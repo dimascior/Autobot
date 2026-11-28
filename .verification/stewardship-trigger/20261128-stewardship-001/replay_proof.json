@@ -1,0 +1,89 @@
+{
+ "counts_after": {
+  "capability_demonstrations": 27,
+  "proposals": 36,
+  "retention_decisions": 8,
+  "seat_history": 7,
+  "stewardship_reasoning": 1,
+  "stewardship_triggers": 1,
+  "taskforce_memberships": 3,
+  "taskforce_seats": 4,
+  "workforce_events": 71
+ },
+ "counts_before": {
+  "capability_demonstrations": 27,
+  "proposals": 36,
+  "retention_decisions": 8,
+  "seat_history": 7,
+  "stewardship_reasoning": 1,
+  "stewardship_triggers": 1,
+  "taskforce_memberships": 3,
+  "taskforce_seats": 4,
+  "workforce_events": 71
+ },
+ "delta": {
+  "capability_demonstrations": 0,
+  "proposals": 0,
+  "retention_decisions": 0,
+  "seat_history": 0,
+  "stewardship_reasoning": 0,
+  "stewardship_triggers": 0,
+  "taskforce_memberships": 0,
+  "taskforce_seats": 0,
+  "workforce_events": 0
+ },
+ "planner_asked": false,
+ "result": "PASS",
+ "steps": [
+  {
+   "returned": "srn:1968178a228f149e877207660785adc5d2899b6b496e1f6d940b6480dc567e3d",
+   "step": "evaluate"
+  },
+  {
+   "returned_results": 5,
+   "step": "apply"
+  },
+  {
+   "pair": [
+    "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "research",
+    "builder"
+   ],
+   "seat_status": "RETAINED",
+   "status": "CONVERGED",
+   "step": "retain_again"
+  },
+  {
+   "pair": [
+    "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "research",
+    "investigator"
+   ],
+   "seat_status": "ESTABLISHED",
+   "status": "CONVERGED",
+   "step": "retain_again"
+  },
+  {
+   "pair": [
+    "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+    "verification",
+    "reviewer"
+   ],
+   "seat_status": "ESTABLISHED",
+   "status": "CONVERGED",
+   "step": "retain_again"
+  },
+  {
+   "pair": [
+    "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+    "architecture",
+    "builder"
+   ],
+   "seat_status": "ESTABLISHED",
+   "status": "CONVERGED",
+   "step": "retain_again"
+  }
+ ],
+ "trigger_id": "trg:1db8d4a36c6c29f03329e8022041875acaa498f7920a062aff77d30209fe3de4",
+ "workforce_applied": false
+}

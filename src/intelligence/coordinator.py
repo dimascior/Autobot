@@ -24,8 +24,11 @@ Design:
 
 import hashlib
 import json
+import logging
 
 from .proposals_util import canonical_json_digest
+
+log = logging.getLogger(__name__)
 
 COORDINATOR_POLICY_ID = "coordinator-admission/v1"
 
@@ -204,6 +207,104 @@ class PassthroughCoordinatorPolicy(CoordinatorPolicy):
         }
 
 
+COORDINATOR_SYSTEM_PROMPT = """\
+You are the Coordinator of Autobot, the admission and routing layer.
+
+You receive one objective at a time. Your job is to decide how that \
+objective enters the organization. You NEVER solve technical problems, \
+decompose into work units, or assign specialists — other roles do that.
+
+## Elevation modes
+
+DIRECT — bounded work suited to a single specialist realization. \
+No orchestrator, no engineer planning. The Taskforce dispatches it.
+
+ENGINEER_ELEVATED — focused high-complexity technical design. \
+The Engineer plans the approach and may open a project.
+
+ORCHESTRATOR_ELEVATED — multi-domain objective requiring decomposition \
+into independent work units with dependencies and parallel execution.
+
+## Decision criteria
+
+Evaluate the objective for these complexity features:
+- research_required: the objective asks for investigation or analysis
+- engineering_design: architecture, protocol, schema, or system design
+- multi_domain: spans more than one technical area or data source
+- high_parallelism: multiple independent streams of work
+- organizational_complexity: needs workforce coordination
+- external_effects: modifies files, deploys, or publishes
+- deep_dependencies: work units depend on each other's results
+- cross_artifact_synthesis: combines findings from multiple sources
+
+DIRECT: 0-1 features, bounded scope, single specialist can handle it.
+ENGINEER_ELEVATED: engineering_design without multi-domain decomposition.
+ORCHESTRATOR_ELEVATED: 3+ features, or multi_domain + parallelism.
+
+## Answer format
+
+Answer with exactly one JSON object:
+{
+  "elevation_mode": "DIRECT" | "ENGINEER_ELEVATED" | "ORCHESTRATOR_ELEVATED",
+  "features": {"feature_name": true, ...},
+  "route": "opus-orchestrator/v1" | "opus-engineer/v1" | null,
+  "reasoning": "One paragraph explaining why this mode was chosen."
+}
+"""
+
+
+class OpusCoordinatorPolicy(CoordinatorPolicy):
+    """Model-backed admission classifier.
+
+    Uses a ClaudeCliReasoner to read the objective and decide the
+    elevation mode with reasoning. One model call per admission."""
+
+    policy_id = "opus-coordinator/v1"
+
+    def __init__(self, reasoner):
+        self.reasoner = reasoner
+
+    def evaluate(self, objective, context):
+        from .policy import extract_json_object, ReasonerError
+        text = objective.get("text") or ""
+        active = context.get("active_runs", 0)
+        prompt = (
+            "Objective to admit:\n\n%s\n\n"
+            "Organizational state: %d active run(s), %d active project(s).\n"
+            "Decide the elevation mode."
+            % (text[:8000], active, context.get("active_projects", 0)))
+        try:
+            answer = self.reasoner(prompt)
+        except ReasonerError as exc:
+            log.warning("Coordinator model call failed: %s; "
+                        "falling back to deterministic", exc)
+            return ProductionCoordinatorPolicy().evaluate(objective, context)
+        result = extract_json_object(answer)
+        if not result or "elevation_mode" not in result:
+            log.warning("Coordinator model returned invalid JSON; "
+                        "falling back to deterministic")
+            return ProductionCoordinatorPolicy().evaluate(objective, context)
+        mode = result.get("elevation_mode", "DIRECT")
+        if mode not in ELEVATION_MODES:
+            mode = "DIRECT"
+        features = {}
+        raw_features = result.get("features") or {}
+        for k, v in raw_features.items():
+            if k in COMPLEXITY_FEATURES and v:
+                features[k] = True
+        route = result.get("route")
+        if mode == "ORCHESTRATOR_ELEVATED" and not route:
+            route = "opus-orchestrator/v1"
+        elif mode == "ENGINEER_ELEVATED" and not route:
+            route = "opus-engineer/v1"
+        return {
+            "elevation_mode": mode,
+            "features": features,
+            "route": route,
+            "reasoning": result.get("reasoning", ""),
+        }
+
+
 class CoordinatorService:
     """The Coordinator's admission mechanics.
 
@@ -264,7 +365,8 @@ class CoordinatorService:
                 cur, decision_id, objective_id,
                 self.policy.policy_id, input_digest,
                 mode, evaluation.get("features"),
-                evaluation.get("route"), now)
+                evaluation.get("route"), now,
+                reasoning=evaluation.get("reasoning"))
 
             run_id = "run_" + canonical_json_digest({
                 "objective": objective_id,

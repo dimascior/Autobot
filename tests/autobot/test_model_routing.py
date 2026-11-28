@@ -489,7 +489,12 @@ class RouteReplacementTests(RoutingTestCase):
              "selected_by": "agent_factory"})
         self.assertEqual(self.transport.session[second["call_id"]],
                          {"effort": "max", "args": LUNA_ARGS})
-        self.assertNotIn(first["call_id"], self.transport.session_args)
+        # The Sonnet route has no session arguments of its own. Its attempt
+        # is read-only work under command governance on Claude Code, so it
+        # launches with that provider's own file-reading tools switched off
+        # (D-TF-40, 2026-11-28): every read is then a gated command.
+        self.assertEqual(self.transport.session_args[first["call_id"]],
+                         ["--disallowedTools=Read,Glob,Grep"])
         self.assertEqual(self.transport.session_args[second["call_id"]],
                          LUNA_ARGS)
 

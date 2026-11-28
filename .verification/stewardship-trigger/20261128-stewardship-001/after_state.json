@@ -1,0 +1,410 @@
+{
+ "pairs": [
+  {
+   "decisions": [
+    {
+     "capability": "architecture",
+     "decided_by": "planner",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:c2b73235f1ff025b1c48f0f675753e975922bae7bebb906b60dffac3fa7944ea",
+     "demonstration_ids": [
+      "dem:1ae750c4a4c1ec4c2feca74989bd6f35cabdaa02a0623a1196cb251c68fecf70",
+      "dem:7e6e3d8a2989a73e63655ab9278b2eae20fdb56f52556c49c040a3da82e9e4b4",
+      "dem:c6a738609c181c75fadb6d99aca9e378f5612340de28a1efa59f2bec03df105a"
+     ],
+     "kind": "RETAIN",
+     "objective_id": "obj-eng-20261128111116",
+     "project_id": null,
+     "proposal_id": "prop:0183cc72e92b340363d196fe7cb983cd9cb461b37da1d3d173f6b8bd27f74b04",
+     "rationale": "Three qualifying demonstrations at the established threshold, spanning three separate runs (Cross-system synthesis, Revised synthesis, Evidence synthesis), all reviewed as EXAMINED and all sequences COMPLETED. architecture:builder is an actively asked pair. The 2 not-qualifying attempts are noted, but the 3 qualifying deliveries are solid and consistent, showing the specialist can produce accepted architecture work reliably.",
+     "reason": null,
+     "role": "builder",
+     "seat_id": "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+     "specialist_id": "sp_1b5a69b53515ca0f654e6bb5ee7d2f24"
+    },
+    {
+     "capability": "architecture",
+     "decided_by": "taskforce",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:f644c3cfe7829381f40e62400bd8e2ae01c7b741b9b0847f43265a4f7208102c",
+     "demonstration_ids": [
+      "dem:1ae750c4a4c1ec4c2feca74989bd6f35cabdaa02a0623a1196cb251c68fecf70",
+      "dem:7e6e3d8a2989a73e63655ab9278b2eae20fdb56f52556c49c040a3da82e9e4b4",
+      "dem:c6a738609c181c75fadb6d99aca9e378f5612340de28a1efa59f2bec03df105a"
+     ],
+     "kind": "ESTABLISH",
+     "objective_id": null,
+     "project_id": null,
+     "proposal_id": null,
+     "rationale": "3 independent verified qualifying demonstrations reached the established threshold of 3",
+     "reason": null,
+     "role": "builder",
+     "seat_id": "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+     "specialist_id": "sp_1b5a69b53515ca0f654e6bb5ee7d2f24"
+    }
+   ],
+   "membership": {
+    "ended_utc": null,
+    "joined_by_decision": "dec:c2b73235f1ff025b1c48f0f675753e975922bae7bebb906b60dffac3fa7944ea",
+    "joined_utc": "2026-11-28T17:05:16.757Z",
+    "membership_id": "tm_7f10ea5c60578245817eb5d975616888",
+    "specialist_id": "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+    "status": "ACTIVE",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "pair": [
+    "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+    "architecture",
+    "builder"
+   ],
+   "seat": {
+    "capability": "architecture",
+    "created_utc": "2026-11-28T17:05:16.757Z",
+    "last_assignment_id": null,
+    "membership_id": "tm_7f10ea5c60578245817eb5d975616888",
+    "retained_since_utc": "2026-11-28T17:05:16.757Z",
+    "role": "builder",
+    "seat_id": "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+    "specialist_id": "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+    "status": "ESTABLISHED",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "seat_history": [
+    {
+     "assignment_id": null,
+     "cause": "retention_decision",
+     "decision_id": "dec:c2b73235f1ff025b1c48f0f675753e975922bae7bebb906b60dffac3fa7944ea",
+     "demonstration_id": null,
+     "from_status": "OUTSIDE",
+     "history_id": 6,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+     "to_status": "RETAINED"
+    },
+    {
+     "assignment_id": null,
+     "cause": "established_threshold",
+     "decision_id": "dec:f644c3cfe7829381f40e62400bd8e2ae01c7b741b9b0847f43265a4f7208102c",
+     "demonstration_id": null,
+     "from_status": "RETAINED",
+     "history_id": 7,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+     "to_status": "ESTABLISHED"
+    }
+   ]
+  },
+  {
+   "decisions": [
+    {
+     "capability": "research",
+     "decided_by": "planner",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:9de3ed84b7df6808fb0047cb0c962962cb1339f49c643e76a8762925079c24a9",
+     "demonstration_ids": [
+      "dem:c1d89a10dba23f161663f1c29f9125e15261777abdad9a6fc6bfb2697d12b83a",
+      "dem:f4cd8053af7200cf0deda4b6849185afd350c713a20880fa61715d239b15aecd"
+     ],
+     "kind": "RETAIN",
+     "objective_id": "obj-eng-20261127184752",
+     "project_id": null,
+     "proposal_id": "prop:afcc155d5e523b4206b7f49f5937b27e8d21c2f060e42ba03cc3fbd59a65419c",
+     "rationale": "Two qualifying demonstrations across Evidence chains and Catalog schema units, both COMPLETED and EXAMINED, with zero not-qualifying. research:builder is an actively asked pair. Below established threshold but the capability is in demand and the record is clean.",
+     "reason": null,
+     "role": "builder",
+     "seat_id": "ts_a00b38008da14327dee90e1281c23c25",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    }
+   ],
+   "membership": {
+    "ended_utc": null,
+    "joined_by_decision": "dec:9de3ed84b7df6808fb0047cb0c962962cb1339f49c643e76a8762925079c24a9",
+    "joined_utc": "2026-11-28T17:05:16.757Z",
+    "membership_id": "tm_e7b516c517b4964c58a3f4adae62f269",
+    "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "status": "ACTIVE",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "pair": [
+    "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "research",
+    "builder"
+   ],
+   "seat": {
+    "capability": "research",
+    "created_utc": "2026-11-28T17:05:16.757Z",
+    "last_assignment_id": null,
+    "membership_id": "tm_e7b516c517b4964c58a3f4adae62f269",
+    "retained_since_utc": "2026-11-28T17:05:16.757Z",
+    "role": "builder",
+    "seat_id": "ts_a00b38008da14327dee90e1281c23c25",
+    "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "status": "RETAINED",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "seat_history": [
+    {
+     "assignment_id": null,
+     "cause": "retention_decision",
+     "decision_id": "dec:9de3ed84b7df6808fb0047cb0c962962cb1339f49c643e76a8762925079c24a9",
+     "demonstration_id": null,
+     "from_status": "OUTSIDE",
+     "history_id": 1,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_a00b38008da14327dee90e1281c23c25",
+     "to_status": "RETAINED"
+    }
+   ]
+  },
+  {
+   "decisions": [
+    {
+     "capability": "research",
+     "decided_by": "planner",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:b034a233570d69d7525ab58cc96fbf26b9dd19f5ddbd24b6bc06e9de055a1154",
+     "demonstration_ids": [
+      "dem:03774eaa3876e4815e38d584c324092d56d91da4119b2c523b3905a335c6a289",
+      "dem:069bf47ee6c831b93638e76b4026e34ca0361faaac4cde6804060f612ec6e26c",
+      "dem:17fcf79a7a3097306fd90272917c90f5bf527a431741cafa220494cf2f2e386b",
+      "dem:20c2b763e402f8aaf5a32c465b79f20742fe00af4d81af86403b0089e68ee989",
+      "dem:2c0444c79b9b95bd5f8dc4a0585fa3ff5ca9418ea8be86bb393fa705aeb63322",
+      "dem:440aafc9fea717f3a3a3bd6984d04edfae0f1c2ec842b15f017ba14bdd5ca1f6",
+      "dem:4783b87096adf1056588b259a0646cc043f5101fb174d199c07255e94fbd20c3",
+      "dem:568ed8da75165d99cf069ee73cc94128c02b3101f0c9b66196f814e3ab8d720f",
+      "dem:824cb751ccdf0e4320d0abf92954c40070a2781ea9833bd951bd2aff44099a8f",
+      "dem:d8ee9e000527f2baf4ec462dc1af99ddab439eb1bedd2bc997b9b519904c1bdb"
+     ],
+     "kind": "RETAIN",
+     "objective_id": "obj-eng-20261128111116",
+     "project_id": null,
+     "proposal_id": "prop:3cceb26d82e793330e924924a4bf3e449ffa51bd0a5354dacff3340d9dc1fc17",
+     "rationale": "Outstanding record: 10 qualifying demonstrations across three separate runs and diverse units (Taskforce findings, Orchestration graph, Authority plane, Catalog currency, Pilot gate chains, Witnesses, Execution layer, Authority ledger, Denial chains, Command census), zero not-qualifying. Well above the established threshold of 3. research:investigator is an actively asked pair. This is the strongest candidate in the batch.",
+     "reason": null,
+     "role": "investigator",
+     "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    },
+    {
+     "capability": "research",
+     "decided_by": "taskforce",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:03e94f39d70ef2fc34f9c810751e2d5c46f53c4a7cf2a1401fcb6f3ee588e9fd",
+     "demonstration_ids": [
+      "dem:03774eaa3876e4815e38d584c324092d56d91da4119b2c523b3905a335c6a289",
+      "dem:069bf47ee6c831b93638e76b4026e34ca0361faaac4cde6804060f612ec6e26c",
+      "dem:17fcf79a7a3097306fd90272917c90f5bf527a431741cafa220494cf2f2e386b",
+      "dem:20c2b763e402f8aaf5a32c465b79f20742fe00af4d81af86403b0089e68ee989",
+      "dem:2c0444c79b9b95bd5f8dc4a0585fa3ff5ca9418ea8be86bb393fa705aeb63322",
+      "dem:440aafc9fea717f3a3a3bd6984d04edfae0f1c2ec842b15f017ba14bdd5ca1f6",
+      "dem:4783b87096adf1056588b259a0646cc043f5101fb174d199c07255e94fbd20c3",
+      "dem:568ed8da75165d99cf069ee73cc94128c02b3101f0c9b66196f814e3ab8d720f",
+      "dem:824cb751ccdf0e4320d0abf92954c40070a2781ea9833bd951bd2aff44099a8f",
+      "dem:d8ee9e000527f2baf4ec462dc1af99ddab439eb1bedd2bc997b9b519904c1bdb"
+     ],
+     "kind": "ESTABLISH",
+     "objective_id": null,
+     "project_id": null,
+     "proposal_id": null,
+     "rationale": "10 independent verified qualifying demonstrations reached the established threshold of 3",
+     "reason": null,
+     "role": "investigator",
+     "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    }
+   ],
+   "membership": {
+    "ended_utc": null,
+    "joined_by_decision": "dec:9de3ed84b7df6808fb0047cb0c962962cb1339f49c643e76a8762925079c24a9",
+    "joined_utc": "2026-11-28T17:05:16.757Z",
+    "membership_id": "tm_e7b516c517b4964c58a3f4adae62f269",
+    "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "status": "ACTIVE",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "pair": [
+    "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "research",
+    "investigator"
+   ],
+   "seat": {
+    "capability": "research",
+    "created_utc": "2026-11-28T17:05:16.757Z",
+    "last_assignment_id": null,
+    "membership_id": "tm_e7b516c517b4964c58a3f4adae62f269",
+    "retained_since_utc": "2026-11-28T17:05:16.757Z",
+    "role": "investigator",
+    "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+    "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "status": "ESTABLISHED",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "seat_history": [
+    {
+     "assignment_id": null,
+     "cause": "retention_decision",
+     "decision_id": "dec:b034a233570d69d7525ab58cc96fbf26b9dd19f5ddbd24b6bc06e9de055a1154",
+     "demonstration_id": null,
+     "from_status": "OUTSIDE",
+     "history_id": 2,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+     "to_status": "RETAINED"
+    },
+    {
+     "assignment_id": null,
+     "cause": "established_threshold",
+     "decision_id": "dec:03e94f39d70ef2fc34f9c810751e2d5c46f53c4a7cf2a1401fcb6f3ee588e9fd",
+     "demonstration_id": null,
+     "from_status": "RETAINED",
+     "history_id": 3,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+     "to_status": "ESTABLISHED"
+    }
+   ]
+  },
+  {
+   "decisions": [
+    {
+     "capability": "verification",
+     "decided_by": "planner",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:7cf756bddf7244cfd4df90bc615b664709e806512491408bd135c3a1f2473ce5",
+     "demonstration_ids": [
+      "dem:12bc16f8d88f0b1c335f0a53e0b9d48f326b9a2e161f2b83d9999ceb883570f1"
+     ],
+     "kind": "RELEASE_OUTSIDE",
+     "objective_id": "obj-eng-20261127184752",
+     "project_id": null,
+     "proposal_id": "prop:e8176b7bce802adcda0f9652ffb86d38b6ca8a1ce54b6217722d53d2b0ea69fc",
+     "rationale": "Only 1 qualifying demonstration as verification:investigator — the record is too thin to justify a retained seat. This specialist's strength is clearly in research (12 qualifying demos across builder and investigator roles). A single verification investigation appears incidental to their primary work rather than a sustained capability worth retaining.",
+     "reason": "task_only",
+     "role": "investigator",
+     "seat_id": null,
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    }
+   ],
+   "membership": {
+    "ended_utc": null,
+    "joined_by_decision": "dec:9de3ed84b7df6808fb0047cb0c962962cb1339f49c643e76a8762925079c24a9",
+    "joined_utc": "2026-11-28T17:05:16.757Z",
+    "membership_id": "tm_e7b516c517b4964c58a3f4adae62f269",
+    "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "status": "ACTIVE",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "pair": [
+    "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+    "verification",
+    "investigator"
+   ],
+   "seat": null,
+   "seat_history": []
+  },
+  {
+   "decisions": [
+    {
+     "capability": "verification",
+     "decided_by": "planner",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:6905866f48165e40ecd57d4e3b541ee9126dd14600b535c5b55c897609a49c7d",
+     "demonstration_ids": [
+      "dem:10bcc95410721cdf3e0ac6e299c063897c65ed5dd0b4cc3088ff73ef010269e2",
+      "dem:16ded930d77f465d71d87f930f7de916fcf150d41c146049932d3d458c029d44",
+      "dem:31cc25191ec807278fbae7c9d93d3a085d51183f22bd2f4d21226473f1663ea8",
+      "dem:5f044aba3fefb14bd115d71ce9f18f6bdd73881ad174daf0e4803390bebba24e",
+      "dem:7c0294349f066f01e71975da6c109e4af7c205a9dbd7ad5239c40721c67d4b9b",
+      "dem:af81f6cb960d80ad71759d712c8be0ede830e5d4bb28b8b792ec6a181437a187",
+      "dem:c842812c43e19433403526a586d3844552e39a9dc96a1c25ba569ddb8e18e268",
+      "dem:ffc4fc9f261e1674823e13821aa4d90b5d7f4eb502a465892e091bd45e35c37d"
+     ],
+     "kind": "RETAIN",
+     "objective_id": "obj-eng-20261128111116",
+     "project_id": null,
+     "proposal_id": "prop:6aa5dcf024d8a2133de0a55de10566e9b699024e2b2c4a4c63965557b351f23e",
+     "rationale": "Eight qualifying demonstrations across three runs, all EXAMINED, all sequences COMPLETED. Well above the established threshold. verification:reviewer is an actively asked pair. The 1 not-qualifying instance is minor against 8 qualifying — consistent, reliable reviewer.",
+     "reason": null,
+     "role": "reviewer",
+     "seat_id": "ts_12f6e0b0f9c5eeea0b0a1016e66c35ba",
+     "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee"
+    },
+    {
+     "capability": "verification",
+     "decided_by": "taskforce",
+     "decided_utc": "2026-11-28T17:05:16.757Z",
+     "decision_id": "dec:dc9ab9ca179846fed6a267d45dccf00b3d3257060b71d57315f405374a121000",
+     "demonstration_ids": [
+      "dem:10bcc95410721cdf3e0ac6e299c063897c65ed5dd0b4cc3088ff73ef010269e2",
+      "dem:16ded930d77f465d71d87f930f7de916fcf150d41c146049932d3d458c029d44",
+      "dem:31cc25191ec807278fbae7c9d93d3a085d51183f22bd2f4d21226473f1663ea8",
+      "dem:5f044aba3fefb14bd115d71ce9f18f6bdd73881ad174daf0e4803390bebba24e",
+      "dem:7c0294349f066f01e71975da6c109e4af7c205a9dbd7ad5239c40721c67d4b9b",
+      "dem:af81f6cb960d80ad71759d712c8be0ede830e5d4bb28b8b792ec6a181437a187",
+      "dem:c842812c43e19433403526a586d3844552e39a9dc96a1c25ba569ddb8e18e268",
+      "dem:ffc4fc9f261e1674823e13821aa4d90b5d7f4eb502a465892e091bd45e35c37d"
+     ],
+     "kind": "ESTABLISH",
+     "objective_id": null,
+     "project_id": null,
+     "proposal_id": null,
+     "rationale": "8 independent verified qualifying demonstrations reached the established threshold of 3",
+     "reason": null,
+     "role": "reviewer",
+     "seat_id": "ts_12f6e0b0f9c5eeea0b0a1016e66c35ba",
+     "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee"
+    }
+   ],
+   "membership": {
+    "ended_utc": null,
+    "joined_by_decision": "dec:6905866f48165e40ecd57d4e3b541ee9126dd14600b535c5b55c897609a49c7d",
+    "joined_utc": "2026-11-28T17:05:16.757Z",
+    "membership_id": "tm_869ae8be4c55d62ba389cf2a5f8601b3",
+    "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+    "status": "ACTIVE",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "pair": [
+    "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+    "verification",
+    "reviewer"
+   ],
+   "seat": {
+    "capability": "verification",
+    "created_utc": "2026-11-28T17:05:16.757Z",
+    "last_assignment_id": null,
+    "membership_id": "tm_869ae8be4c55d62ba389cf2a5f8601b3",
+    "retained_since_utc": "2026-11-28T17:05:16.757Z",
+    "role": "reviewer",
+    "seat_id": "ts_12f6e0b0f9c5eeea0b0a1016e66c35ba",
+    "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+    "status": "ESTABLISHED",
+    "updated_utc": "2026-11-28T17:05:16.757Z"
+   },
+   "seat_history": [
+    {
+     "assignment_id": null,
+     "cause": "retention_decision",
+     "decision_id": "dec:6905866f48165e40ecd57d4e3b541ee9126dd14600b535c5b55c897609a49c7d",
+     "demonstration_id": null,
+     "from_status": "OUTSIDE",
+     "history_id": 4,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_12f6e0b0f9c5eeea0b0a1016e66c35ba",
+     "to_status": "RETAINED"
+    },
+    {
+     "assignment_id": null,
+     "cause": "established_threshold",
+     "decision_id": "dec:dc9ab9ca179846fed6a267d45dccf00b3d3257060b71d57315f405374a121000",
+     "demonstration_id": null,
+     "from_status": "RETAINED",
+     "history_id": 5,
+     "recorded_utc": "2026-11-28T17:05:16.757Z",
+     "seat_id": "ts_12f6e0b0f9c5eeea0b0a1016e66c35ba",
+     "to_status": "ESTABLISHED"
+    }
+   ]
+  }
+ ]
+}

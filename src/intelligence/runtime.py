@@ -337,8 +337,13 @@ class AuthorityRuntime:
                  holder="autobot-authority",
                  lease_seconds=3600, established_threshold=3,
                  engineer_model=None, repository_context=None,
-                 isolate_read_only=True, chief_engineer_model=None):
+                 isolate_read_only=True, chief_engineer_model=None,
+                 self_update=False):
         self.isolate_read_only = isolate_read_only
+        # DEC-35, DEC-38: [deployment] self_update, your one-time word that
+        # verified fixes to this repository's own code are published under
+        # the standing allowance and the driver restarts into them.
+        self.self_update = bool(self_update)
         self.db = db
         self.store = store
         self.registry = registry
@@ -479,6 +484,8 @@ class AuthorityRuntime:
             engineer_model=engineer_model,
             isolate_read_only=bool(authority_section.get(
                 "isolate_read_only", True)),
+            self_update=bool(file_config.get("deployment", {}).get(
+                "self_update", False)),
             repository_context=authority_section.get(
                 "repository_context",
                 "repository %s, canonical ref %s"
@@ -610,7 +617,7 @@ class AuthorityRuntime:
             gate_root=getattr(self.transport, "_gate_root", None),
             coordinator_policy=coordinator_policy,
             orchestrator_policy=orchestrator_policy,
-            tracer=tracer)
+            tracer=tracer, self_update=self.self_update)
         return self._driver
 
     # -------------------------------------------------------------- public
@@ -666,9 +673,15 @@ class AuthorityRuntime:
         now = instant(self.clock.now())
         signalled = []
         objectives = self.plan.active_objectives()
+        from .problems import standing_objective
+        standing = standing_objective(self.plan)
         with self.plan.transaction() as cur:
             for objective in objectives:
                 objective_id = objective["objective_id"]
+                if objective_id == standing:
+                    # I-29: only a problem prompts the Engineer about the
+                    # standing objective, never your resume.
+                    continue
                 if self.plan.emit_workforce_event(
                         cur, "operator_resumed:%s:%s" % (objective_id, now),
                         "operator_resumed", objective_id,
@@ -693,8 +706,22 @@ class AuthorityRuntime:
             tracer=tracer)
         return driver.run(**kwargs)
 
-    def production_coordinator_policy(self):
-        """The production Coordinator admission policy."""
+    def production_coordinator_policy(self, reasoner=None):
+        """The production Coordinator admission policy.
+
+        Uses a ClaudeCliReasoner on the planner model to evaluate
+        objectives with reasoning. Falls back to deterministic keyword
+        scoring if the model call fails."""
+        from .coordinator import (
+            COORDINATOR_SYSTEM_PROMPT, OpusCoordinatorPolicy)
+        from .policy import ClaudeCliReasoner
+        if reasoner is None:
+            model = self.engineer_model
+            if model:
+                reasoner = ClaudeCliReasoner(
+                    model, system_prompt=COORDINATOR_SYSTEM_PROMPT)
+        if reasoner is not None:
+            return OpusCoordinatorPolicy(reasoner=reasoner)
         from .coordinator import ProductionCoordinatorPolicy
         return ProductionCoordinatorPolicy()
 
@@ -704,7 +731,10 @@ class AuthorityRuntime:
         Uses the same configured model as the Engineer by default.
         The reasoner is a headless ClaudeCliReasoner over the
         organization's planner model."""
-        from .orchestrator_policy import OpusOrchestratorPolicy
+        from .orchestrator_policy import (
+            ORCHESTRATOR_SYSTEM_PROMPT,
+            OpusOrchestratorPolicy,
+        )
         from .policy import ClaudeCliReasoner
         if reasoner is None:
             model = self.engineer_model
@@ -712,7 +742,10 @@ class AuthorityRuntime:
                 raise ConfigError(
                     "no model configured for the Orchestrator:"
                     " set [engineer] model or [models] planner")
-            reasoner = ClaudeCliReasoner(model)
+            # The Orchestrator answers under its own role, not the
+            # Engineer's.
+            reasoner = ClaudeCliReasoner(
+                model, system_prompt=ORCHESTRATOR_SYSTEM_PROMPT)
         return OpusOrchestratorPolicy(reasoner=reasoner)
 
     def production_policies(self, reasoner=None):
@@ -729,13 +762,31 @@ class AuthorityRuntime:
         """The production Engineer policy for this runtime: the reasoning
         policy over the configured model, given the environment facts the
         model should know (plain data only)."""
-        from .policy import ClaudeCliReasoner, ReasoningEngineerPolicy
+        from .policy import (
+            ASSESSMENT_SYSTEM_PROMPT,
+            DIAGNOSIS_SYSTEM_PROMPT,
+            STEWARDSHIP_SYSTEM_PROMPT,
+            ClaudeCliReasoner,
+            ReasoningEngineerPolicy,
+        )
+        assessment_reasoner = None
+        diagnosis_reasoner = None
+        stewardship_reasoner = None
         if reasoner is None:
             if not self.engineer_model:
                 raise ConfigError(
                     "no Engineer model is configured: set [engineer]"
                     " model or [models] planner")
             reasoner = ClaudeCliReasoner(self.engineer_model)
+            # The Engineer block assesses delegated units, and diagnoses
+            # engineering problems, under its own role, not the planning
+            # prompt's.
+            assessment_reasoner = ClaudeCliReasoner(
+                self.engineer_model, system_prompt=ASSESSMENT_SYSTEM_PROMPT)
+            diagnosis_reasoner = ClaudeCliReasoner(
+                self.engineer_model, system_prompt=DIAGNOSIS_SYSTEM_PROMPT)
+            stewardship_reasoner = ClaudeCliReasoner(
+                self.engineer_model, system_prompt=STEWARDSHIP_SYSTEM_PROMPT)
         delegation = self.environment.delegation
         context = {
             "repository_id": self.environment.repository_id,
@@ -747,7 +798,11 @@ class AuthorityRuntime:
                     " delegated scope; anything outside it is queued for"
                     " the operator instead of executed.",
         }
-        return ReasoningEngineerPolicy(reasoner, context=context)
+        return ReasoningEngineerPolicy(
+            reasoner, context=context,
+            assessment_reasoner=assessment_reasoner,
+            diagnosis_reasoner=diagnosis_reasoner,
+            stewardship_reasoner=stewardship_reasoner)
 
     # The name this method had before the organizational model was
     # aligned.

@@ -51,11 +51,12 @@ specialists run under, never a billed API key.
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 
 from .capabilities import CAPABILITIES
-from .engineer import EngineerPolicy
+from .engineer import EngineerPolicy, validate_assessment
 from .findings import FINDING_CLASSES
 from .proposals import (
     CONTRACT_CLASSES,
@@ -86,6 +87,10 @@ ROUTINE_WORKFORCE_EVENTS = frozenset((
     "outside_specialist_assigned", "retained_seat_assigned",
     "seat_retained", "seat_released", "seat_deactivated",
     "seat_established", "outside_specialist_released",
+    # The driver's own standing rules (DEC-35, DEC-38): what they change
+    # reaches the Delegator through the problem's state, not the Engineer.
+    "standing_permit", "self_update", "self_update_failed",
+    "self_update_blocked",
 ))
 
 # The order a batch is applied in, whatever order the model wrote it in:
@@ -141,6 +146,16 @@ How to reason
   needs, propose that work and cite the finding in provenance.findings.
   When verified findings change what the project should do, adjust the
   plan — add, repair or re-scope workstreams — and say why.
+- A finding whose role is "engineer" is your own diagnosis of an
+  engineering problem one of the organization's runs hit: a unit that is
+  stuck until the fix its statement describes is in effect. Its follow-up
+  belongs to the objective marked "standing" (the standing engineering
+  objective): open a project there if none is open, propose the fix as
+  SOURCE_MODIFYING work whose allowed_paths are the exact files the fix
+  changes, inside the delegated scope, and cite the finding in
+  provenance.findings. A fix never changes a frozen authority surface.
+  Propose work for the standing objective only for such findings, never
+  on its own.
 - Write guidance a specialist can carry out with what it has. A
   READ_ONLY specialist can only READ FILES, in a checkout of the
   repository at the latest accepted revision: no shell, no network, no
@@ -321,6 +336,183 @@ Finding classes you may see: %(finding_classes)s
 """
 
 
+# The Engineer block (DEC-3): the Orchestrator delegates units of work;
+# the Engineer assesses each and writes the guidance its session is seeded
+# with. The deterministic layer composes that guidance with the execution
+# contracts into the frozen prompt. The block answers under its own system
+# prompt: the planning prompt asks for typed proposals only.
+ASSESSMENT_SYSTEM_PROMPT = (
+    "You are the Engineer of Autobot, assessing units of work the"
+    " Orchestrator delegated to you. For each unit you decide whether it"
+    " can be done as one specialist session and write that session's"
+    " instructions. You do not execute work, you do not choose providers,"
+    " models, specialists or routes, and you cannot change authority"
+    " state. Answer with exactly one JSON object and nothing else."
+)
+
+ASSESSMENT_INSTRUCTIONS = """\
+The Orchestrator has delegated units of work to you (UNITS, below). For each
+unit, assess it as the Engineer and write the guidance the specialist
+session that does it will be seeded with.
+
+The session that does a unit:
+- when the unit's work_profile is RESEARCH, is read-only: it changes nothing
+  in the repository and reads through commands that only read, in its own
+  shell; every command is admitted by the Helios command gate, and the gate
+  file each refusal describes is the only file it writes;
+- works on this machine only: no web, no connectors, no other agents;
+- may, where the unit names it, use this machine's CODEAPI terminal
+  bridge: gated requests from its own shell to 127.0.0.1 open a visible
+  terminal of its own, where it runs the unit's read-only commands one at
+  a time (this is how the Helios Evidence Catalog is read);
+- is given the objective as context, the accepted results of the units it
+  depends on (its inputs) as files, and your guidance as its task;
+- reports structured findings and, for research, claims that cite what it
+  read.
+
+Your guidance is the session's task in full: what to find out or produce,
+from which sources (paths, databases, commands that only read) and what the
+result must contain. It is specific to the unit, never the whole objective.
+Never name a provider, a model, a specialist or a route.
+
+Verdicts:
+- READY: the unit can be done as a session of that kind; give "guidance".
+- NEEDS_OPERATOR: the unit cannot be done without something only the
+  operator can provide (an access, a permission, a missing input); say
+  what in "operator_action". Nothing waits for it: the Orchestrator revises
+  or retires the unit, and the run's completion names what was needed.
+- INFEASIBLE: the unit cannot be done as such a session; say why in
+  "reason".
+
+Answer with exactly one JSON object:
+{"assessments": [{"node_id": "<the unit's node_id>", "verdict": "READY",
+  "guidance": "<the session's task>", "sources": ["..."],
+  "expected_commands": ["..."], "deliverables": ["..."],
+  "acceptance": ["..."], "risks": ["..."], "escalation": "none"}]}
+One assessment for every unit listed. escalation is none, high_context or
+deep_reasoning: words about what the unit needs, never a model.
+"""
+
+
+# The Engineer's diagnosis of engineering problems (design addendum §22,
+# DEC-30, DEC-31): asked only when a stuck unit's cause needs engineering
+# (I-29), under its own system prompt.
+DIAGNOSIS_SYSTEM_PROMPT = (
+    "You are the Engineer of Autobot, diagnosing engineering problems the"
+    " organization's runs hit: units of work stuck for a reason planning"
+    " cannot fix. For each problem you decide what it needs. You do not"
+    " execute work, you do not choose providers, models, specialists or"
+    " routes, and you cannot change authority state. Answer with exactly"
+    " one JSON object and nothing else."
+)
+
+DIAGNOSIS_INSTRUCTIONS = """\
+Units of the organization's runs are stuck (PROBLEMS, below). Each problem
+says what happened to its unit, its cause as the records show it, and the
+facts behind it: the evidence the unit's receipt is missing, the tools its
+session's transcript shows it used, the integrity rules that failed, why
+verification halted, how its attempts failed, or, for a "governance"
+problem, what the gate decided on each command its session tried (the
+refusal codes and the shell the gate named).
+
+For each problem decide what it needs:
+- FIX: something in the organization's own code, configuration or
+  documentation must change before the unit can succeed. Say what in
+  "fix": a "summary" of the change, the repository-relative
+  "affected_paths" it changes, and "acceptance", how to tell it worked.
+  The fix becomes engineering work under the standing engineering
+  objective; the unit waits for it and runs again once it is in effect.
+- TRANSIENT: nothing needs to change; running the unit again as it is
+  should succeed (an outage, a timeout, a lost race).
+- INSTRUCTION: the unit's own instruction caused it; say what is wrong
+  with it in "instruction_issue". The Orchestrator revises the unit.
+- EXTERNAL: what it needs is outside what the organization may change (an
+  access or permission only the operator holds, an outside service); say
+  what in "external". The unit is revised or retired and the run's
+  completion names it. Nothing waits for it.
+
+Rules:
+- Base each diagnosis on the facts given and say what you could not
+  determine.
+- A fix never changes a frozen authority surface
+  (frozen_authority_paths): a problem that needs one is EXTERNAL.
+- A fix stays inside the delegated scope (ENVIRONMENT).
+- Never name a provider, a model, a specialist or a route.
+
+Answer with exactly one JSON object:
+{"diagnoses": [{"problem_id": "<the problem's id>", "verdict": "FIX",
+  "diagnosis": "<what caused it, from the facts>",
+  "fix": {"summary": "<the change>", "affected_paths": ["<path>"],
+          "acceptance": ["<how to tell it worked>"]},
+  "confidence": "medium"}]}
+One diagnosis for every problem listed. confidence is low, medium or high.
+"""
+
+
+# The Engineer as steward of the Taskforce for orchestrated work (design
+# addendum §11, DEC-22): asked once at the driver's end state, under its own
+# system prompt and the planning prompt's retention rules, with no planning
+# instructions.
+STEWARDSHIP_SYSTEM_PROMPT = (
+    "You are the Engineer of Autobot, acting as steward of its Taskforce:"
+    " you decide which outside specialists become Taskforce members with a"
+    " retained seat, on the strength of their verified work. You do not"
+    " plan work, you do not choose providers, models or routes, and you"
+    " cannot change authority state. Answer with exactly one JSON object"
+    " and nothing else."
+)
+
+STEWARDSHIP_INSTRUCTIONS = """\
+Outside specialists did verified work on the organization's orchestrated
+runs (CANDIDATES, below). Each candidate is one specialist in one capability
+and role, with the qualifying demonstrations no decision has considered yet:
+for each, the unit it came from, its run and objective, whether its sequence
+was accepted, what its reviews said, the judgment the review of exactly that
+result stated, and "counts": whether it counts toward a seat. A
+demonstration whose review rejected it, or whose session had every command
+refused at the gate, has "counts": false and its "held" reason: it stays on
+the record, and retention binds only demonstrations that count. qualifying
+counts those; not_qualifying counts the candidate's work in that pair that
+did not qualify.
+
+The project team is temporary; the Taskforce is persistent. Working on a
+unit does not make a specialist a member: decide each candidate explicitly,
+from its demonstrations.
+- RETAIN_SPECIALIST when the demonstrated capability is useful to the
+  organization: in particular when its units keep asking for that capability
+  and role (asked_pairs lists the pairs orchestrated units asked for that no
+  retained seat holds). Retention creates Taskforce membership and a retained
+  seat; later units asking for that capability and role are staffed from it.
+  Bind the qualifying demonstrations that support it in "demonstrations".
+- RELEASE_SPECIALIST with reason "task_only" when the capability was needed
+  once and is not needed again, or the record is too thin to keep; with
+  "poor_performance" when the work fell short (not-qualifying work, a
+  review that rejected it). An outside specialist's release changes no
+  membership: the specialist stays available outside.
+- An attempt that failed before the specialist did any work is evidence
+  about the provider, not about the specialist.
+- A seat becomes established at established_threshold qualifying
+  demonstrations; a retained seat below it is right when the capability is
+  needed.
+- Each decision is charged to the retention budget of the objective named in
+  the candidate's charged_to (budgets, below); a decision past a budget is
+  refused.
+- Name specialists by specialist_id only.
+
+Answer with exactly one JSON object:
+{"reasoning": "<a few sentences>",
+ "decisions": [
+  {"class": "RETAIN_SPECIALIST", "specialist_id": "<id>",
+   "capability": "<capability>", "role": "<role>",
+   "demonstrations": ["<demonstration id>"],
+   "rationale": "<why, from the demonstrations>"},
+  {"class": "RELEASE_SPECIALIST", "specialist_id": "<id>",
+   "capability": "<capability>", "role": "<role>", "reason": "task_only",
+   "rationale": "<why>"}]}
+One decision for every candidate listed.
+"""
+
+
 class ReasonerError(Exception):
     """The reasoning model could not be asked, or did not answer."""
 
@@ -336,6 +528,18 @@ def _loads(text, default):
         return json.loads(text)
     except ValueError:
         return default
+
+
+def _write_thinking(path, chunks):
+    """Write accumulated thinking chunks to a live file the dashboard reads."""
+    try:
+        text = "".join(chunks)
+        lines = text.strip().split("\n")
+        tail = "\n".join(lines[-20:]) if len(lines) > 20 else text.strip()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(tail)
+    except OSError:
+        pass
 
 
 def extract_json_object(text):
@@ -372,13 +576,18 @@ class ClaudeCliReasoner:
     touches nothing: every tool is disabled, the session is not
     persisted, and the prompt travels on stdin."""
 
-    def __init__(self, model, cli=None, timeout_seconds=900, cwd=None):
+    def __init__(self, model, cli=None, timeout_seconds=900, cwd=None,
+                 system_prompt=None):
+        """``system_prompt`` is the role the model answers as. It defaults
+        to the Engineer's; another reasoning role (the Orchestrator)
+        passes its own, so no role answers under another's rules."""
         if not (isinstance(model, str) and model):
             raise ReasonerError("the Engineer's model is not configured")
         self.model = model
         self.cli = cli or shutil.which("claude")
         self.timeout_seconds = timeout_seconds
         self.cwd = cwd
+        self.system_prompt = system_prompt or SYSTEM_PROMPT
         self.last_meta = None
 
     def __call__(self, prompt):
@@ -387,7 +596,7 @@ class ClaudeCliReasoner:
         argv = [self.cli, "-p", "--output-format", "json",
                 "--model", self.model, "--tools", "",
                 "--no-session-persistence",
-                "--system-prompt", SYSTEM_PROMPT]
+                "--system-prompt", self.system_prompt]
         try:
             proc = subprocess.run(
                 argv, input=prompt, capture_output=True, text=True,
@@ -407,8 +616,6 @@ class ClaudeCliReasoner:
                 key: envelope.get(key) for key in (
                     "session_id", "duration_ms", "num_turns", "is_error",
                     "subtype") if key in envelope}
-            # The model identifiers the provider itself reports having
-            # served this call with (the configured name may be an alias).
             usage = envelope.get("modelUsage")
             if isinstance(usage, dict) and usage:
                 self.last_meta["models"] = sorted(usage)
@@ -465,6 +672,7 @@ def render_projection(view, context=None):
             "text": objective["text"],
             "constraints": _loads(objective.get("constraints"), []),
             "new": objective.get("consumed_in_cycle") is None,
+            "standing": bool(objective.get("standing")),
             "budget": view.budget.get(objective_id),
             "project": _without_routing(
                 view.projects.get(objective_id)
@@ -557,15 +765,28 @@ class ReasoningEngineerPolicy(EngineerPolicy):
     policy_id = POLICY_ID
 
     def __init__(self, reasoner, context=None, max_attempts=2,
-                 max_proposals=12):
+                 max_proposals=12, assessment_reasoner=None,
+                 diagnosis_reasoner=None, stewardship_reasoner=None):
         """``reasoner`` is a callable ``prompt -> text``. ``context`` is
         static plain data the model should know about the environment
-        (the repository, the delegated scope) — never a handle."""
+        (the repository, the delegated scope) — never a handle.
+        ``assessment_reasoner`` answers the Engineer block's assessments
+        and ``diagnosis_reasoner`` its diagnoses of engineering problems
+        (each under its own system prompt in production); by default
+        ``reasoner``."""
         self.reasoner = reasoner
+        self.assessment_reasoner = assessment_reasoner or reasoner
+        self.diagnosis_reasoner = diagnosis_reasoner or \
+            self.assessment_reasoner
+        self.stewardship_reasoner = stewardship_reasoner or \
+            self.assessment_reasoner
         self.context = dict(context or {})
         self.max_attempts = max_attempts
         self.max_proposals = max_proposals
         self.last_exchange = None
+        self.last_assessment_exchange = None
+        self.last_diagnosis_exchange = None
+        self.last_stewardship_exchange = None
 
     # ---------------------------------------------------- deterministic
 
@@ -596,6 +817,12 @@ class ReasoningEngineerPolicy(EngineerPolicy):
         # Engineer's to declare. A cycle opens only on a stimulus, so
         # this asks once per change, never in a loop.
         for objective in view.objectives:
+            if objective.get("standing") and not (
+                    view.projects.get(objective["objective_id"]) or {}).get(
+                        "project_id"):
+                # DEC-32: the standing objective never completes; with no
+                # fix project open, its finished fixes decide nothing.
+                continue
             streams = self._work(view, objective["objective_id"])
             if streams and all(w["state"] == "COMPLETED" for w in streams):
                 return True
@@ -1146,6 +1373,9 @@ class ReasoningEngineerPolicy(EngineerPolicy):
                 continue
             entry["response_sha256"] = _sha256(answer or "")
             entry["response"] = (answer or "")[:20000]
+            thinking = getattr(self.reasoner, "last_exchange_thinking", None)
+            if thinking:
+                entry["thinking"] = thinking[:8000]
             meta = getattr(self.reasoner, "last_meta", None)
             if meta:
                 entry["meta"] = meta
@@ -1200,6 +1430,196 @@ class ReasoningEngineerPolicy(EngineerPolicy):
             proposals = [p for p in proposals
                          if p["class"] != "PROJECT_COMPLETE"]
         return reflex + proposals
+
+    def assess(self, view):
+        """The Engineer block (DEC-3, PROP-3): one reasoned answer for a
+        batch of delegated units, one ``research-assessment/v1`` per unit.
+        An unusable answer is returned to the model once with its
+        problems; units still unanswered stay unassessed (their sessions
+        are not seeded) and the rest are kept."""
+        units = view.get("units", [])
+        unit_ids = {u["node_id"] for u in units}
+        base_prompt = ASSESSMENT_INSTRUCTIONS
+        if self.context:
+            base_prompt += "\nENVIRONMENT\n" + json.dumps(
+                self.context, sort_keys=True, indent=1, default=str)
+        base_prompt += "\nUNITS\n" + json.dumps(
+            view, sort_keys=True, indent=1, default=str)
+        prompt = base_prompt
+        exchange = {"policy_id": self.policy_id, "kind": "assessment",
+                    "attempts": []}
+        self.last_assessment_exchange = exchange
+        # A unit's latest usable assessment stands; a retry that answers
+        # only the units it was told about keeps the others.
+        merged = {}
+        for attempt in range(self.max_attempts):
+            errors = []
+            entry = {"prompt_sha256": _sha256(prompt)}
+            exchange["attempts"].append(entry)
+            try:
+                answer = self.assessment_reasoner(prompt)
+            except ReasonerError as exc:
+                entry["error"] = str(exc)
+                continue
+            entry["response_sha256"] = _sha256(answer or "")
+            entry["response"] = (answer or "")[:20000]
+            parsed = extract_json_object(answer)
+            if parsed is None or not isinstance(
+                    parsed.get("assessments"), list):
+                errors.append("the answer is not one JSON object with an"
+                              " assessments list")
+            else:
+                seen = set()
+                for raw in parsed["assessments"]:
+                    item, problem = validate_assessment(raw, unit_ids)
+                    if problem:
+                        errors.append(problem)
+                        continue
+                    if item["node_id"] in seen:
+                        errors.append("unit %s is assessed twice"
+                                      % item["node_id"])
+                        continue
+                    seen.add(item["node_id"])
+                    merged[item["node_id"]] = item
+                missing = sorted(unit_ids - set(merged))
+                if missing:
+                    errors.append("no assessment for %s" % missing)
+            entry["errors"] = errors
+            if not errors:
+                break
+            prompt = (base_prompt + "\n\nYOUR PREVIOUS ANSWER WAS NOT"
+                      " USABLE AS GIVEN. Problems:\n- " + "\n- ".join(errors)
+                      + "\nAnswer again with one corrected JSON object.")
+        if not any("response_sha256" in entry
+                   for entry in exchange["attempts"]):
+            # No answer was given at all (the reasoner failed every time):
+            # there is nothing to record, and the batch is asked again.
+            raise ReasonerError("no assessment answer: %s" % "; ".join(
+                entry.get("error", "?") for entry in exchange["attempts"]))
+        assessments = [merged[u["node_id"]] for u in units
+                       if u["node_id"] in merged]
+        exchange["assessed"] = len(assessments)
+        return assessments
+
+    def diagnose(self, view):
+        """The Engineer's diagnosis of a batch of engineering problems
+        (DEC-30, DEC-31): one ``problem-diagnosis/v1`` per problem. Asked
+        only when problems exist (I-29). An unusable answer is returned to
+        the model once with its problems; problems still undiagnosed are
+        asked again when their batch changes."""
+        from .problems import validate_diagnosis
+        problems = view.get("problems", [])
+        problem_ids = {p["problem_id"] for p in problems}
+        base_prompt = DIAGNOSIS_INSTRUCTIONS
+        if self.context:
+            base_prompt += "\nENVIRONMENT\n" + json.dumps(
+                self.context, sort_keys=True, indent=1, default=str)
+        base_prompt += "\nPROBLEMS\n" + json.dumps(
+            view, sort_keys=True, indent=1, default=str)
+        prompt = base_prompt
+        exchange = {"policy_id": self.policy_id, "kind": "diagnosis",
+                    "attempts": []}
+        self.last_diagnosis_exchange = exchange
+        merged = {}
+        for attempt in range(self.max_attempts):
+            errors = []
+            entry = {"prompt_sha256": _sha256(prompt)}
+            exchange["attempts"].append(entry)
+            try:
+                answer = self.diagnosis_reasoner(prompt)
+            except ReasonerError as exc:
+                entry["error"] = str(exc)
+                continue
+            entry["response_sha256"] = _sha256(answer or "")
+            entry["response"] = (answer or "")[:20000]
+            parsed = extract_json_object(answer)
+            if parsed is None or not isinstance(
+                    parsed.get("diagnoses"), list):
+                errors.append("the answer is not one JSON object with a"
+                              " diagnoses list")
+            else:
+                for raw in parsed["diagnoses"]:
+                    item, problem = validate_diagnosis(raw, problem_ids)
+                    if problem:
+                        errors.append(problem)
+                        continue
+                    merged[item["problem_id"]] = raw
+                missing = sorted(problem_ids - set(merged))
+                if missing:
+                    errors.append("no diagnosis for %s" % missing)
+            entry["errors"] = errors
+            if not errors:
+                break
+            prompt = (base_prompt + "\n\nYOUR PREVIOUS ANSWER WAS NOT"
+                      " USABLE AS GIVEN. Problems:\n- " + "\n- ".join(errors)
+                      + "\nAnswer again with one corrected JSON object.")
+        if not any("response_sha256" in entry
+                   for entry in exchange["attempts"]):
+            raise ReasonerError("no diagnosis answer: %s" % "; ".join(
+                entry.get("error", "?") for entry in exchange["attempts"]))
+        diagnoses = [merged[p["problem_id"]] for p in problems
+                     if p["problem_id"] in merged]
+        exchange["diagnosed"] = len(diagnoses)
+        return diagnoses
+
+    def steward(self, view):
+        """The Engineer's stewardship of the Taskforce for orchestrated work
+        (DEC-22): one RETAIN_SPECIALIST or RELEASE_SPECIALIST per candidate.
+        An unusable answer is returned to the model once with its problems;
+        candidates still undecided are asked again when their set
+        changes."""
+        from .stewardship import validate_decision
+        wanted = {(c["specialist_id"], c["capability"], c["role"])
+                  for c in view.get("candidates", [])}
+        base_prompt = STEWARDSHIP_INSTRUCTIONS + "\nCANDIDATES\n" + \
+            json.dumps(view, sort_keys=True, indent=1, default=str)
+        prompt = base_prompt
+        exchange = {"policy_id": self.policy_id, "kind": "stewardship",
+                    "attempts": []}
+        self.last_stewardship_exchange = exchange
+        merged = {}
+        for attempt in range(self.max_attempts):
+            errors = []
+            entry = {"prompt_sha256": _sha256(prompt)}
+            exchange["attempts"].append(entry)
+            try:
+                answer = self.stewardship_reasoner(prompt)
+            except ReasonerError as exc:
+                entry["error"] = str(exc)
+                continue
+            entry["response_sha256"] = _sha256(answer or "")
+            entry["response"] = (answer or "")[:20000]
+            parsed = extract_json_object(answer)
+            if parsed is None or not isinstance(
+                    parsed.get("decisions"), list):
+                errors.append("the answer is not one JSON object with a"
+                              " decisions list")
+            else:
+                entry["reasoning"] = str(parsed.get("reasoning", ""))[:4000]
+                for raw in parsed["decisions"]:
+                    item, problem = validate_decision(raw, view)
+                    if problem:
+                        errors.append(problem)
+                        continue
+                    merged[(item["specialist_id"], item["capability"],
+                            item["role"])] = raw
+                missing = sorted(wanted - set(merged))
+                if missing:
+                    errors.append("no decision for %s" % [
+                        "%s %s:%s" % key for key in missing])
+            entry["errors"] = errors
+            if not errors:
+                break
+            prompt = (base_prompt + "\n\nYOUR PREVIOUS ANSWER WAS NOT"
+                      " USABLE AS GIVEN. Problems:\n- " + "\n- ".join(errors)
+                      + "\nAnswer again with one corrected JSON object.")
+        if not any("response_sha256" in entry
+                   for entry in exchange["attempts"]):
+            raise ReasonerError("no stewardship answer: %s" % "; ".join(
+                entry.get("error", "?") for entry in exchange["attempts"]))
+        decisions = list(merged.values())
+        exchange["decided"] = len(decisions)
+        return decisions
 
 
 # The names this policy carried before the organizational model was

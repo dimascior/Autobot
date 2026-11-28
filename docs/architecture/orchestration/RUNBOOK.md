@@ -71,7 +71,7 @@ The project lines and the `--report` payload use the list of active objectives t
 | `--objective TEXT` | str | none | Text of a new objective. If it is absent or an empty string, the command **resumes** and does not report an error (`cli.py:662`). |
 | `--objective-id ID` | str | none | **Fresh run:** the id of the new objective. If omitted, the id is `obj-eng-<YYYYmmddHHMMSS>`, which has one-second resolution (`cli.py:663-664`). **Resume:** selects which active objective the budget flags apply to (`cli.py:683-688`). It does **not** narrow the run. If you give it without any budget flag on a resume, it is silently ignored. |
 | `--constraint TEXT` | str, repeatable | none | Passed to `add_objective` on a fresh run only (`cli.py:671`). It is **silently ignored on a resume**. |
-| `--evidence-profile` | `READ_ONLY_REPORT` \| `READ_ONLY_GOVERNED` \| `SOURCE_MODIFYING_GOVERNED` \| `BY_CLASS` | `BY_CLASS` | Passed to `bootstrap` on **every** invocation, resumes included (`cli.py:655-656`). A resume can therefore run with a different profile from the original run. The `run` command defaults to `READ_ONLY_REPORT` instead. |
+| `--evidence-profile` | `READ_ONLY_REPORT` \| `READ_ONLY_GOVERNED` \| `RESEARCH_GOVERNED` \| `SOURCE_MODIFYING_GOVERNED` \| `BY_CLASS` | `BY_CLASS` | Passed to `bootstrap` on **every** invocation, resumes included (`cli.py:655-656`). A resume can therefore run with a different profile from the original run. The `run` command defaults to `READ_ONLY_GOVERNED` (2026-11-27; it was `READ_ONLY_REPORT`): read-only work runs commands, so it is governed. Under `BY_CLASS`, READ_ONLY work is `READ_ONLY_GOVERNED`, and READ_ONLY RESEARCH work is `RESEARCH_GOVERNED` (its session transcript too). |
 | `--max-contracts N` | int | not set | Budget key. See [Budget flags](#budget-flags). |
 | `--max-attempts N` | int | not set | Budget key. Every attempt, including a retry, spends this budget (`taskforce.py:423-429`). |
 | `--max-outside-specialists N` | int | not set | Budget key. |
@@ -328,6 +328,149 @@ For sandboxed Codex, the approval request is one of three native kinds: command 
 2. **What a per-tool approval provider can reach.** For a provider that asks before each tool use (`can_use_tool`), `decide` recognizes only the three tool lists, and its last statement refuses any tool outside them. Connectors and the web are not in those lists (`supervision.py:76-79`, `supervision.py:523-525`).
 
 3. **What the sandboxed default route can reach.** The default `luna-6-max` route uses `workspace-write` sandboxing, `on-request` approval and configured writable gate paths. Its session arguments switch off apps and plugins, computer and browser use, image generation, goals, web search and the configured `node_repl` MCP server (`config.toml:63`, `config.toml:91-106`). They also set `features.multi_agent=false`, which the comment says does not remove sub-agent tools; the execution contract forbids those tools (`config.toml:83-86`). The comment says the overrides switch off inherited apps and connectors, plugins, MCP servers, web search, browser and desktop control for this session only, without changing the operator's configuration (`config.toml:75-82`). `_route` preserves the route's argument values when it builds the route (`routing.py:93-123`).
+
+### 5.9 Read-only orchestration (the Coordinator path)
+
+Added 2026-11-27 (design `autobot-readonly-orchestration-design-20261127.md`, DEC-1..14). Enabled with `--coordinator --orchestrator` on `engineer` or `run`. It is for strictly research work, with no engineering project.
+
+1. **Coordinator.** It admits each new objective and routes it. An objective it routes `DIRECT` or `ORCHESTRATOR_ELEVATED` is never planned by the Engineer's planning cycle (I-1). Only `ENGINEER_ELEVATED` objectives, and objectives without a decision, are planned there.
+2. **Delegator** (the Objective Orchestrator). It runs under its own system prompt and field schema. It creates units (`CREATE_NODE`), dependencies (`ADD_EDGE`) and review units (`REQUEST_REVIEW`), and closes the run (`COMPLETE_RUN`). Every answer is recorded before use, empty answers included; unchanged state is never asked twice.
+   - A `COMPLETE_RUN` that passes the closure check completes the objective in the same transaction, unless another run or a project of that objective is still `ACTIVE`. The applied result then carries `objective_status`, and a `note` says why the objective stays `ACTIVE` when it does (`orchestrator.py`, `_complete_projectless_objective`).
+   - Before 2026-11-28 only a decision that named a project closed an objective. Run 2's objective `obj-eng-20261128013329` stayed `ACTIVE` after its run completed, and objectives from before the fix still need `objectives --close`.
+3. **Engineer block.** Every contract unit gets one engineering request, filed by the applicator. The Engineer assesses each batch of units in one call, under its own system prompt, and returns one `research-assessment/v1` per unit:
+   - `READY`: the unit is admitted, and its session is seeded with the Engineer's guidance byte for byte.
+   - `NEEDS_OPERATOR`: the unit waits for you. The trace says `the Engineer assessed it NEEDS_OPERATOR`, and the Delegator's view shows the operator action.
+   - `INFEASIBLE`: the unit goes back to the Delegator with the reason.
+
+   An answer is recorded before use (plan-store meta `assessment:<digest>` names its address in the content store). An unchanged batch is never re-asked. If the reasoner gives no answer at all, nothing is recorded, and the batch is asked again on a later step.
+4. **Admission and staffing.** A unit's contract states the unit's own instruction as its objective. A research unit compiles READ_ONLY with `RESEARCH_GOVERNED` evidence, and its frozen prompt carries the governed read-only contract and the claims contract. Units no project owns are staffed by the standing rule (`standing-outside-rule/v1`, recorded on the assignment's selection reason). A dependent receives each input as `.autobot/inputs/<unit key>.md`.
+   - **On Claude Code** (the `opus-4-6-1m` route), a governed read-only session launches with `--disallowedTools=Read,Glob,Grep`. Every read, the inputs included, is then a gated command, so its result carries the command-governance witness (obj-12) its contract requires.
+   - **Why.** Before 2026-11-28 such a session could read with its own file tools and run no command. Its receipt then stayed INCOMPLETE until the sequence halted: pilot 1's stream7 re-run, `sq_30dd9415…`.
+   - **Where to see it.** AutoSwarm's `task.json` for the call shows the argument in `command`.
+5. **Review units.** A `REQUEST_REVIEW` becomes a reviewer unit. Its contract is a `REQUEST_REVIEW` of the reviewed unit's frozen record, waits for that record's acceptance, carries the review contract, and is staffed independently of the reviewed work's specialists.
+6. **Closure.** An orchestrated run completes only when every unit is COMPLETED or retired, and an `EXAMINED` review covers every research unit that was not retired. Coverage is either direct or through a reviewed unit that consumes it. The objective's closure reads coverage the same way, so a unit whose own review examined nothing does not hold the objective open when its consumer's review covers it.
+7. **Stuck units** (2026-11-28, DEC-15 to DEC-20; ARCHITECTURE.md §3.9).
+   - **What it shows.** A unit that cannot move on its own appears in the Delegator's view as an outcome, with its reason and the decisions it permits. The trace prints `unit <key>: <outcome> (<reason>)`. The driver's closing report prints `units that cannot move on their own:` with the same lines.
+   - **What the Delegator may do.** `RETRY_UNIT`, `REVISE_UNIT` or `RETIRE_UNIT`. A refused one is recorded with its reason and shown in its next view, and the trace prints it.
+   - **Nothing is "yours" any more** (2026-11-28, DEC-35; item 8). A halt the Delegator could once only retire is now an engineering problem the Engineer diagnoses. A `NEEDS_OPERATOR` goes back to the Delegator to revise or retire, and the completion names what was needed.
+   - **What is left behind.** A completed run's result names its retired units and the sequences its units replaced that the ledger still holds (HALTED, BLOCKED). `objectives --close` prints them too. Closing them in the ledger waits for the registered operator arcs (OPEN-12).
+   - **Not yet built.** The Taskforce waits (nobody offers the pair, everyone busy, budget spent) appear only from DEC-21. A rejected review is not an outcome until DEC-25. The dashboard does not show stuck units yet.
+8. **Engineering problems; nothing waits on you** (2026-11-28, DEC-29 to DEC-40; ARCHITECTURE.md §3.10).
+   - **What it shows.** A stuck unit whose cause needs engineering (every attempt failed, the result could not be certified, integrity failed, verification halted) carries an engineering problem: its cause in words, for example "the session ran no governed command (its transcript shows Read x12, Glob x3)", and where it stands. The trace prints `diagnosed <kind> on <unit> -> <verdict>`. The closing report prints `engineering problems:` with each one's cause, verdict and state.
+   - **What prompts the Engineer.** Only a problem: one diagnosis request per problem, answered once and recorded before use. A run with no problem leaves the Engineer's cycle reflex.
+   - **One-time setup: the standing engineering objective.** Run `python -m intelligence.cli objectives --standing` once. A FIX goes there as the Engineer's own finding, and the Engineer plans the fix under it. Without it, a FIX is EXTERNAL "no standing engineering objective is set". Its limits renew at each driver start: 6 contracts, 4 repairs, 12 attempts, 6 outside specialists.
+   - **Optional one-time setup: fixes to this repository take effect by themselves.**
+     - Run the driver from a clean checkout of the published ref, a detached worktree: `git worktree add --detach <path> main`.
+     - Set `[authority] repo_path` to the repository and `[deployment] self_update = true`.
+     - Verified fixes of the standing objective are then published under the standing allowance (three per driver start). At a quiet point the driver moves its checkout to the canonical ref, checks that the new code starts, and restarts as a resume.
+     - Without this setup a verified fix shows EXTERNAL "publishing it is not set up": the unit is revised or retired, and the fix waits for your `permit` whenever you choose.
+     - A checkout with uncommitted changes is never moved.
+   - **The end state.** When nothing moves and nothing is in flight, a stuck run's Delegator is told once that the run cannot move. If nothing changes, the driver retires each unit not done, with the reason ("no move left within the run's limits", plus the unit's problem), and completes the run. The completion names the retired units, the sequences left in the ledger, and research no accepting review covered.
+   - **What stays yours.** The objective, its limits, the delegation, the routes, standing permits and the deployment setup, all set before a run needs them. You read the completions when you choose.
+9. **Taskforce seats from orchestrated work** (2026-11-28, DEC-22; ARCHITECTURE.md D-TF-56).
+   - **When.** At each driver end state, the Engineer, as steward of the Taskforce, decides the specialists whose verified, qualifying work on orchestrated units no decision has considered yet. The trace prints `stewardship <class> <specialist> <capability>:<role> -> <status>`. The closing report prints `taskforce stewardship:` with each decision and the objective it was charged to. The Taskforce lines after it show the new members and their retained seats.
+   - **What it decides.** RETAIN_SPECIALIST creates the membership and a retained seat; later units asking for that capability and role are staffed from it. A retained seat runs as many sessions at once as its specialist's `max_concurrent`. RELEASE_SPECIALIST lets an outside specialist go for that pair; nothing about its membership changes.
+   - **Budget.** Each decision is charged to the objective of the candidate's newest demonstration: `--max-retention-decisions` on that objective's run. A decision past the budget is refused, and the report names it.
+   - **Asked once.** An unchanged candidate set is never asked again. A failed answer is asked again at the next end state.
+   - **Outside a run.** `python -m intelligence.cli taskforce --steward` runs the same pass once and then prints the Taskforce report. The `engineer` command needs an active objective, so this is how candidates left by earlier runs get decided before the next run. Run it while no driver is running, because it takes the driver lease.
+
+**Before the first research run on an existing ledger, run `seed`.** Seed `pilot-read-only-v2` adds one VerifierRegistration, `research-checker`; every v1 object is unchanged. Only where it is registered does a research contract bind assertion `r1`. That assertion fails a result with no claims block, an empty one, or a claim that cites no source. Without the registration, research contracts compile without `r1`, and nothing reports that.
+
+**Known limits** (design §10):
+- The research verifier does not yet check citations against what the session actually read (OPEN-9).
+- A v1 record cannot name an execution profile (D-36), so research reach is judged under `luna-local/v1`, which is machine-local (OPEN-10).
+- The delegation's mandatory floors are per finalization class, so `r1` is required by the compiler's rule, not by the delegation (OPEN-11).
+
+### 5.11 Stewardship triggers and their proof packages (B22)
+
+Every demonstration commits with a `StewardshipTrigger`; the driver's end state (or `taskforce --steward` with no driver running) evaluates each pending trigger once and applies its RETAIN and RELEASE decisions through the roster. To prove one:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m intelligence.cli verify stewardship --list
+python -m intelligence.cli verify stewardship <trigger_id> --output .verification\stewardship-trigger\<name> --regression-log <pytest output> --regression-baseline <known failures, one per line> --regression-command "<the pytest command>"
+```
+
+- Live state is only read (read-only connections); the replay runs on a copy in a scratch directory.
+- The command exits 0 only when the oracle passes, every planted fault is caught and the manifest verifies.
+- Recheck a package at any time, with nothing of Autobot imported: `python verification\stewardship_oracle.py <package directory>`.
+- A package rebuilds byte for byte from unchanged records.
+
+### 5.10 Reaching the Helios Evidence Catalog through CODEAPI
+
+Added 2026-11-28 at the operator's direction. Verified live through gates `20261127-roimpl-047` to `-053`.
+
+A session reaches the catalog through a visible CODEAPI terminal in the swarm-coordinator VS Code window:
+- The session's own shell sends gated HTTP requests to that window's CODEAPI port.
+- The catalog command runs in the terminal. That terminal runs inside VS Code, which can read the catalog's runtime secret.
+
+In pilot run 1, the same wrapper run in a session's own sandboxed shell stopped at `Invoke-Catalog.ps1:38` with "Access is denied".
+
+This section points to documents that already exist; read them for the detail.
+
+| What | Where it is documented |
+|---|---|
+| The route and the endpoints | `C:\Users\dimas\Desktop\HeliosEvidenceCatalog\docs\command-awareness.md`, Part I "CODEAPI terminal bridge" (lines 319–506): endpoints, response shapes, terminal types, line wrapping, line terminators, ANSI codes, PSReadLine |
+| Finding the swarm-coordinator window | `C:\Users\dimas\swarm-coordinator\prompts\codeapi_db_research.md`, "Discover the CODEAPI Port" (lines 19–36) and "Reusable Discovery Protocol" (lines 257–268). `docs/ARCHITECTURE.md:55` (codex-handoff matches `codeapiWindowId` the same way). command-awareness C12 (lines 1001–1015) |
+| Buffer size | command-awareness C10 (lines 921–961): `maxBytes` sets the retained buffer in characters, default 1,000,000; `scrollback` is ignored |
+| Bootstrap | command-awareness Part III "Bootstrap sequence" (lines 1428–1509) |
+| One command's cycle | command-awareness "Execution cycle: write, read, parse" (lines 1313–1427) |
+| Gates for each HTTP call | command-awareness "Gate schema reference" and "SHA round-trip procedure" (lines 1510–1606), "Gotchas" (lines 1607–1628) |
+| Gates for a terminal write | `C:\Users\dimas\Desktop\CODEAPI-clone\docs\SECURITY.md`, "Write-gate verification" (lines 67–93); the hook's write-field step, `C:\Users\dimas\Desktop\MythosJustAFable\.command-gate\hooks\gate_check.ps1:813-924` |
+| A write a Codex session made | `C:\Users\dimas\Desktop\MythosJustAFable\.command-gate\evidence\20261106-20261106-014328-luna-095.gate.json` |
+| Catalog commands | command-awareness "Operation table" (lines 1830–1904), "Investigation recipes" (lines 1648–1731), "Search surfaces" and "Match modes" (lines 1087–1122), "Output format guide" (lines 1629–1647) |
+| When access is denied | command-awareness Part V, Example 5 (lines 2833–3060) |
+
+**The sequence, as verified on 2026-11-28.** Window13's runtime log shows CODEAPI 0.1.8 on port 47339 with `policy=restricted` and `gate_root` set, so every terminal write passes the write guard.
+
+1. **Find the window.** `Invoke-RestMethod -Uri 'http://127.0.0.1:47339/session'` returned `workspaceUri: file:///c%3A/Users/dimas/swarm-coordinator` (roimpl-047). Ports follow window start order and change when a window's extension host restarts: after the 01:02Z crash (step 9) the same window answered on 47338 (roimpl-062). So confirm the window by its `workspaceUri`, and scan 47337–47400 when the port has moved. A window's current port is also on line 2 of its newest `*CODEAPI Runtime.log` under `E:\AppData\Roaming\Code\logs\<session>\window<n>\exthost\output_logging_*\`.
+2. **Create the terminal.** `Invoke-RestMethod -Uri 'http://127.0.0.1:47339/term/create' -Method Post -ContentType 'application/json' -Body '{"shell":"powershell.exe","show":true,"cols":220,"rows":50,"maxBytes":5242880}'` returned `surface: vscode-terminal` and `cwd: c:\Users\dimas\swarm-coordinator` (roimpl-048).
+   - `show:true` makes it a visible terminal tab.
+   - `maxBytes` gives it a 5 MB buffer.
+   - A string-literal body keeps the command at tier 0.
+3. **Write each command in the shape the hook parses:**
+
+   ```powershell
+   Invoke-RestMethod -Uri 'http://127.0.0.1:47339/term/<id>/write' -Method Post -ContentType 'application/json' -Body (ConvertTo-Json -Compress @{
+   data='<one command, with each single quote doubled>'
+   enter=(1 -eq 1)
+   })
+   ```
+
+   The gate for a write carries `data_sha256` (the SHA-256 of the command text in `data`), `terminal_id` and `enter: true`, beside the usual fields.
+   - On the first try, put any 64-hex placeholder in `data_sha256`. The hook answers `WRITE FIELD: data_sha256 mismatch ... computed='<hash>'`.
+   - Copy that hash into the gate and run the identical command (roimpl-049, -050, -052).
+   - One gate authorizes one write.
+4. **Remove PSReadLine.** The first write is `Remove-Module PSReadLine`. Then the catalog's `status`: `& 'C:\Users\dimas\Desktop\HeliosEvidenceCatalog\scripts\Invoke-Catalog.ps1' status` (roimpl-050).
+5. **Read.** `(Invoke-RestMethod -Uri 'http://127.0.0.1:47339/term/<id>/read').buffer` (roimpl-051). Repeating the same read command keeps its SHA under a new correlation id (roimpl-053).
+6. **Attribute output by VS Code's shell-integration markers in the buffer:**
+   - `ESC]633;E;<command line>` names the command that ran.
+   - `ESC]633;C` starts its output.
+   - `ESC]633;D;<exit code>` ends it.
+
+   A grey history suggestion can show on a typed line even after PSReadLine is removed (seen in roimpl-051). The `633;E` marker names what actually ran.
+7. **Strip escape sequences before reading JSON.** Output lines carry erase sequences (`ESC[<n>X`, `ESC[K`) as well as colours. Strip the CSI and OSC sequences first (command-awareness Part I, "ANSI escape codes").
+8. **Keep complex commands short.** Keep each write's whole command under about 1,100 characters: on 2026-11-12, gate matching failed for longer commands. For output that runs long:
+   - read with `--format summary`, or `--limit`;
+   - the 5 MB buffer keeps all of it for the read.
+9. **Leave terminals open, and lend them on (DEC-43, B21).** Nothing closes a CODEAPI terminal: neither a session, nor the driver, nor a run's end. Each session ends with `AUTOBOT_TERMINAL: <port> <terminal id>` naming the terminal it used last; the Taskforce records it and lends it to the next governed read-only assignment, named in that working directory's `.autobot/inputs/TERMINAL.md`. A session reads the lent terminal's tail first, uses it when its last `633;D` finish marker is followed by a prompt (its PSReadLine is already removed, so step 4's first write is skipped), and creates its own when it is busy or gone. `taskforce --terminals` lists the ledger; `taskforce --adopt-terminal PORT:ID` adds one you name. Judge a terminal by its markers, never by `term/list`'s `shellState`: on 2026-11-28 `tmx0ddv1o9` sat idle at its prompt while CODEAPI reported it BUSY with 39 `B_while_busy` anomalies (roimpl-127, -129).
+   - **Why nothing closes them.**
+   - **What happened.** On 2026-11-28, `Invoke-RestMethod -Uri 'http://127.0.0.1:47339/term/tmwzo30nw2' -Method Delete` ran at 01:02:05.25Z (roimpl-060). It answered `killed: True`. At 01:02:05.97Z the window's extension host exited with code 3221226356, `0xC0000374`, heap corruption (`main.log`). VS Code restarted it (`renderer.log`: "terminated unexpectedly").
+   - **Why everything died.** CODEAPI runs each terminal's `node-pty` inside the extension host (`extension.js:516`). A visible terminal's panel close calls the same `rec.pty.kill()` (`extension.js:471`). So one native fault took down every CODEAPI terminal in the window, including two the operator was working in.
+   - **The new runtime came up on another port**, 47338, with an empty terminal list (roimpl-062, -063). The old panels stayed on screen with nothing behind them, so they ignored keystrokes.
+   - **Earlier closes** of three terminals by another session that day did not crash it, so the fault is intermittent.
+   - **For long-running processes** such as the driver, use a normal VS Code terminal (Terminal → New Terminal). VS Code hosts those in its own pty host, outside the extension host.
+
+At 00:26Z, `status` returned `integrity.closed: true` and `latest_committed_utc 2026-11-28T00:26:32Z`, so ingestion is live. A search of helios `command` fields worked the same way (roimpl-052, -053).
+
+**What sessions are told** (added 2026-11-28):
+- **The governed read-only contract names the route.** `TERMINAL_BRIDGE_RULES` (`prompts.py`) follows `TOOL_RULES` in `READ_ONLY_GOVERNED_CONTRACT`, the research path's contract. Where a session's instruction names the bridge, it reaches it from its own shell with `Invoke-RestMethod` to 127.0.0.1, uses the terminal lent to it (or creates one visible terminal), writes one read-only command per write, leaves the terminal at its prompt and reports it (step 9). The ungoverned and source-modifying contracts leave it out.
+- **Every contract says how a gate file is written (DEC-42, B21).** `GATE_FILE_RULES` (`prompts.py`): with the session's own file-writing tool, at the exact path the refusal gives, a full Windows path beginning with its drive letter, filling in the refusal's template with its shell value as printed. Pilot 3's `execution_layer` session (Codex `01a221e0`) was told "Shell: bash" by the gate, switched to `/c/Users/...` and `../../../../Desktop/...` paths, and its patch tool refused both as outside its sandbox; it finished with both commands refused and no catalog read.
+- **The Engineer block is told too.** `GOVERNED_READ_ONLY_CONSTRAINTS` (`engineer.py`) and `ASSESSMENT_INSTRUCTIONS` (`policy.py`) count the bridge as this machine, so a unit that names it is assessed like any other read-only unit.
+- **Loopback from the sandbox works.** `codex sandbox -- powershell.exe -NoProfile -Command "Invoke-RestMethod -Uri 'http://127.0.0.1:47339/health'"` returned `status ok` (roimpl-056). That sandbox has network access off, like the `luna-6-max` route's `workspace-write` sandbox, whose pilot-1 sessions reported `network_access: false` (rollout `01a21ed7`, line 8).
+- **The objective that uses it** is `prompts/cross_system_catalog_research.md`: `python run_db_research.py prompts\cross_system_catalog_research.md`, on the existing ledgers.
+
+**Still wrong:** `prompts/codeapi_terminal_probe.md` and `prompts/codeapi_parallel_probe.md` say the bridge "is not gated because it is HTTP to localhost". Every request goes through the session's gated shell. Since CODEAPI 0.1.8, a write runs only against an admitted gate with matching write fields.
 
 ---
 

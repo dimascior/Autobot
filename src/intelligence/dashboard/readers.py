@@ -6,6 +6,7 @@ The model layer converts these to frozen view dataclasses.
 
 import json
 import os
+import re
 import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
@@ -49,6 +50,7 @@ class IntelligenceReader:
     """Read-only over intelligence.db — organizational state."""
 
     def __init__(self, db_path):
+        self.db_path = str(db_path)
         self.conn = _ro_connect(db_path)
 
     def close(self):
@@ -275,6 +277,137 @@ class IntelligenceReader:
                          " ORDER BY orchestration_cycle_id")
         except sqlite3.OperationalError:
             return []
+
+    def all_cycle_reasoning(self):
+        """All engineer cycle reasoning records, newest first. A cycle
+        names no objective (``cycles`` has no such column; selecting it
+        failed and this returned nothing)."""
+        try:
+            rows = _rows(self.conn,
+                         "SELECT cr.cycle_id, cr.policy_id, cr.proposals,"
+                         " cr.exchange, cr.recorded_utc,"
+                         " NULL AS objective_id"
+                         " FROM cycle_reasoning cr"
+                         " JOIN cycles c ON c.cycle_id = cr.cycle_id"
+                         " ORDER BY cr.cycle_id DESC LIMIT 20")
+            out = []
+            for row in rows:
+                proposals = json.loads(row["proposals"]) if row["proposals"] else []
+                exchange = json.loads(row["exchange"]) if row["exchange"] else {}
+                out.append({
+                    "cycle_id": row["cycle_id"],
+                    "policy_id": row["policy_id"],
+                    "objective_id": row["objective_id"],
+                    "recorded_utc": row["recorded_utc"],
+                    "proposals": proposals,
+                    "exchange": exchange,
+                })
+            return out
+        except sqlite3.OperationalError:
+            return []
+
+    def all_orchestration_reasoning(self):
+        """All orchestrator reasoning cycles, newest first."""
+        try:
+            rows = _rows(self.conn,
+                         "SELECT orchestration_cycle_id, policy_id,"
+                         " decisions, application_results, objectives,"
+                         " recorded_utc FROM orchestration_reasoning"
+                         " ORDER BY orchestration_cycle_id DESC LIMIT 20")
+            out = []
+            for row in rows:
+                decisions = json.loads(row["decisions"]) if row["decisions"] else []
+                app_results = json.loads(row["application_results"]) \
+                    if row["application_results"] else []
+                out.append({
+                    "cycle_id": row["orchestration_cycle_id"],
+                    "policy_id": row["policy_id"],
+                    "recorded_utc": row["recorded_utc"],
+                    "decisions": decisions,
+                    "application_results": app_results,
+                })
+            return out
+        except sqlite3.OperationalError:
+            return []
+
+    def latest_reasoning(self):
+        """The most recent reasoning from each principal: Engineer
+        (cycle_reasoning exchange + proposals), Orchestrator
+        (orchestration_reasoning decisions), Coordinator (decisions).
+        Returns a dict with keys 'engineer', 'orchestrator', 'coordinator',
+        each holding the reasoning data or None."""
+        result = {}
+        try:
+            rows = _rows(self.conn,
+                         "SELECT cr.cycle_id, cr.policy_id, cr.proposals,"
+                         " cr.exchange, cr.recorded_utc,"
+                         " NULL AS objective_id"
+                         " FROM cycle_reasoning cr"
+                         " JOIN cycles c ON c.cycle_id = cr.cycle_id"
+                         " ORDER BY cr.cycle_id DESC LIMIT 10")
+            row = None
+            for candidate in rows:
+                ex = candidate.get("exchange")
+                if ex:
+                    parsed = json.loads(ex) if isinstance(ex, str) else ex
+                    if parsed.get("reasoned"):
+                        row = candidate
+                        break
+            if row is None and rows:
+                row = rows[0]
+            if row:
+                proposals = json.loads(row["proposals"]) if row["proposals"] else []
+                exchange = json.loads(row["exchange"]) if row["exchange"] else {}
+                result["engineer"] = {
+                    "cycle_id": row["cycle_id"],
+                    "policy_id": row["policy_id"],
+                    "objective_id": row["objective_id"],
+                    "recorded_utc": row["recorded_utc"],
+                    "proposals": proposals,
+                    "exchange": exchange,
+                }
+        except sqlite3.OperationalError:
+            pass
+        try:
+            row = _one(self.conn,
+                       "SELECT orchestration_cycle_id, policy_id,"
+                       " decisions, application_results, objectives,"
+                       " recorded_utc FROM orchestration_reasoning"
+                       " ORDER BY orchestration_cycle_id DESC LIMIT 1")
+            if row:
+                decisions = json.loads(row["decisions"]) if row["decisions"] else []
+                app_results = json.loads(row["application_results"]) \
+                    if row["application_results"] else []
+                objectives = json.loads(row["objectives"]) \
+                    if row["objectives"] else []
+                result["orchestrator"] = {
+                    "cycle_id": row["orchestration_cycle_id"],
+                    "policy_id": row["policy_id"],
+                    "recorded_utc": row["recorded_utc"],
+                    "decisions": decisions,
+                    "application_results": app_results,
+                    "objectives": objectives,
+                }
+        except sqlite3.OperationalError:
+            pass
+        try:
+            rows = _rows(self.conn,
+                         "SELECT decision_id, objective_id, policy_id,"
+                         " elevation_mode, features, route, created_utc,"
+                         " reasoning"
+                         " FROM coordinator_decisions"
+                         " ORDER BY created_utc DESC LIMIT 3")
+            if rows:
+                for r in rows:
+                    if r.get("features"):
+                        try:
+                            r["features"] = json.loads(r["features"])
+                        except (ValueError, TypeError):
+                            pass
+                result["coordinator"] = rows
+        except sqlite3.OperationalError:
+            pass
+        return result
 
     def last_assignment_routes(self):
         """specialist_id -> the route that specialist's newest assignment
@@ -1073,6 +1206,53 @@ class AuthorityReader:
         cache[key] = found
         return found
 
+    def latest_attempt_transitions(self, attempt_ids):
+        """Latest transition journal entry per attempt, for display.
+
+        Scans the tail of the journal for entries whose subject_id is
+        one of the given attempt_ids (machine=attempt) or whose facts
+        reference one (machine=sequence with attempt_id in facts).
+        Returns {attempt_id: description} for display."""
+        if not attempt_ids:
+            return {}
+        result = {}
+        try:
+            rows = _rows(self.conn,
+                         "SELECT seq, payload, appended_utc"
+                         " FROM transition_journal"
+                         " ORDER BY seq DESC LIMIT 80")
+        except sqlite3.OperationalError:
+            return {}
+        wanted = set(attempt_ids)
+        for r in rows:
+            try:
+                p = json.loads(r.get("payload") or "{}")
+            except (ValueError, TypeError):
+                continue
+            machine = p.get("machine", "")
+            sid = p.get("subject_id", "")
+            facts = p.get("facts") if isinstance(
+                p.get("facts"), dict) else {}
+            match_id = None
+            if machine == "attempt" and sid in wanted:
+                match_id = sid
+            elif machine == "sequence":
+                aid = facts.get("attempt_id", "")
+                if aid in wanted:
+                    match_id = aid
+            if match_id and match_id not in result:
+                rule = p.get("rule", "")
+                to = p.get("to_state", "")
+                detail = facts.get("reason") or facts.get(
+                    "completeness") or facts.get("kind") or ""
+                text = "%s %s" % (rule, to) if to else rule
+                if detail:
+                    text += " (%s)" % str(detail)[:60]
+                result[match_id] = text.strip()
+            if len(result) >= len(wanted):
+                break
+        return result
+
     def running_attempts(self):
         try:
             return _rows(self.conn,
@@ -1328,6 +1508,113 @@ class AutoSwarmReader:
             st["finished"] = True
 
     @staticmethod
+    def _workspace_to_slug(workspace):
+        """Convert a workspace path to the Claude Code project slug.
+
+        Claude Code stores transcripts at
+        ~/.claude/projects/<slug>/<session_id>.jsonl where the slug is
+        the workspace path with EVERY character outside A-Z, a-z and 0-9
+        turned into a dash (C:\\repo\\autobot-wt-w5c7q_sl becomes
+        C--repo-autobot-wt-w5c7q-sl): the same rule as
+        autobot.autoswarm_transport.claude_project_slug, kept here so the
+        readers work without the authority package."""
+        if not workspace:
+            return None
+        return re.sub(r"[^A-Za-z0-9]", "-", workspace)
+
+    def claude_code_activity(self, native_session_id, workspace):
+        """Read the latest assistant thought from a Claude Code session
+        transcript at ~/.claude/projects/<slug>/<session_id>.jsonl."""
+        if not native_session_id or not workspace:
+            return None
+        slug = self._workspace_to_slug(workspace)
+        if not slug:
+            return None
+        claude_home = Path.home() / ".claude" / "projects"
+        transcript = claude_home / slug / ("%s.jsonl" % native_session_id)
+        if not transcript.is_file():
+            return None
+        try:
+            size = transcript.stat().st_size
+            with open(str(transcript), "rb") as fh:
+                if size > 32768:
+                    fh.seek(size - 32768)
+                data = fh.read().decode("utf-8", errors="replace")
+        except OSError:
+            return None
+        lines = data.strip().split("\n")
+        doing = None
+        tool_calls = 0
+        for line in reversed(lines):
+            try:
+                obj = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            msg_type = obj.get("type")
+            if msg_type == "assistant" and doing is None:
+                content = obj.get("message", {}).get("content") or []
+                for block in reversed(content):
+                    if isinstance(block, dict):
+                        if block.get("type") == "text":
+                            text = (block.get("text") or "").strip()
+                            if text:
+                                doing = text.split("\n")[0][:120]
+                                break
+                        elif block.get("type") == "tool_use":
+                            tool_calls += 1
+                            if doing is None:
+                                doing = self._describe_tool_use(block)
+                if doing:
+                    break
+            elif msg_type == "result" and doing is None:
+                result_text = obj.get("result", "")
+                if isinstance(result_text, str) and result_text.strip():
+                    doing = result_text.strip().split("\n")[0][:120]
+                    break
+        if doing is None and tool_calls == 0:
+            return None
+        return {"doing": doing, "tool_calls": tool_calls}
+
+    @staticmethod
+    def _describe_tool_use(block):
+        """Human-readable summary of a tool_use block from a Claude Code
+        session transcript, pulling the description or key parameter."""
+        name = block.get("name", "")
+        inp = block.get("input") or {}
+        if not isinstance(inp, dict):
+            return "calling %s" % name if name else None
+        desc = inp.get("description")
+        if desc and isinstance(desc, str):
+            return desc.strip().split("\n")[0][:120]
+        if name in ("PowerShell", "Bash"):
+            cmd = inp.get("command", "")
+            if isinstance(cmd, str) and cmd.strip():
+                short = cmd.strip().split("\n")[0][:100]
+                return "shell: %s" % short
+        elif name in ("Read", "ReadFile"):
+            fp = inp.get("file_path", "")
+            if fp:
+                parts = fp.replace("\\", "/").split("/")
+                return "reading %s" % "/".join(parts[-2:])
+        elif name in ("Write", "WriteFile"):
+            fp = inp.get("file_path", "")
+            if fp:
+                parts = fp.replace("\\", "/").split("/")
+                return "writing %s" % "/".join(parts[-2:])
+        elif name in ("Edit", "EditFile"):
+            fp = inp.get("file_path", "")
+            if fp:
+                parts = fp.replace("\\", "/").split("/")
+                return "editing %s" % "/".join(parts[-2:])
+        elif name in ("Grep", "Search"):
+            pat = inp.get("pattern", "")
+            return "grep %s" % pat[:60] if pat else "searching"
+        elif name in ("Glob", "ListFiles"):
+            pat = inp.get("pattern", "")
+            return "glob %s" % pat[:60] if pat else "listing files"
+        return "calling %s" % name if name else None
+
+    @staticmethod
     def _read_json(path):
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -1364,6 +1651,7 @@ class AutoSwarmReader:
             return {}
         handle = self._read_json(d / "handle.json")
         manifest = self._read_json(d / "manifest.json")
+        task = self._read_json(d / "task.json")
         assignment = manifest.get("provider_assignment") or {}
         constraints = manifest.get("constraints") or {}
         output_lines, tail, output_utc = 0, [], None
@@ -1386,6 +1674,12 @@ class AutoSwarmReader:
         if assignment.get("provider") == "codex":
             activity = self.codex_activity(handle.get("native_session_id"),
                                            handle.get("started_at"))
+        elif assignment.get("provider") == "claude-code":
+            workspace = (task.get("workspace")
+                        or handle.get("workspace")
+                        or manifest.get("workspace"))
+            activity = self.claude_code_activity(
+                handle.get("native_session_id"), workspace)
         return {
             "finished_utc": finished_utc,
             "activity": activity,

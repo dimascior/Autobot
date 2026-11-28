@@ -114,6 +114,78 @@ def extract_review_verdict(text):
     return stated.pop() if len(stated) == 1 else None
 
 
+def extract_review_judgment(text):
+    """What a reviewer concluded about the work, from the judgment line the
+    review contract names (``prompts.JUDGMENT_MARK``, DEC-25): ``ACCEPT``,
+    ``ACCEPT_WITH_NOTES`` or ``REJECT``. The same strict rule as the
+    examined line: None when there is no such line, a line with any other
+    word, or lines that disagree."""
+    from .prompts import JUDGMENT_MARK, REVIEW_JUDGMENTS
+    if not isinstance(text, str):
+        return None
+    stated = set()
+    for line in text.splitlines():
+        line = line.strip().strip("*`>").strip()
+        if not line.startswith(JUDGMENT_MARK):
+            continue
+        rest = line[len(JUDGMENT_MARK):].lstrip()
+        if not rest.startswith(":"):
+            continue
+        value = rest[1:].strip().strip("*`.").strip().upper()
+        if value not in REVIEW_JUDGMENTS:
+            return None
+        stated.add(value)
+    return stated.pop() if len(stated) == 1 else None
+
+
+def legacy_review_judgment(text):
+    """The judgment of a review collected before the judgment line existed
+    (DEC-25 backfill): its response's first non-empty line, when that line
+    is one judgment word, alone or after a heading's label ("REJECT",
+    "## Overall assessment: REJECT"). Pilot 1's, run 2's and pilot 3's
+    reviewers all opened that way. None otherwise: prose is never read for
+    a judgment."""
+    from .prompts import REVIEW_JUDGMENTS
+    if not isinstance(text, str):
+        return None
+    for line in text.splitlines():
+        line = line.strip().lstrip("#").strip().strip("*`>_").strip()
+        if not line:
+            continue
+        value = line.rsplit(":", 1)[-1].strip().strip("*`._").strip()
+        value = value.upper()
+        return value if value in REVIEW_JUDGMENTS else None
+    return None
+
+
+def extract_terminal(text):
+    """The CODEAPI terminal a session says it used last and left at its
+    prompt (``prompts.TERMINAL_MARK``, DEC-43): ``(port, terminal_id)``.
+    None when there is no such line, a line that is not exactly a port and a
+    terminal id, or lines that disagree."""
+    import re
+    from .prompts import TERMINAL_MARK
+    if not isinstance(text, str):
+        return None
+    stated = set()
+    for line in text.splitlines():
+        line = line.strip().strip("*`>").strip()
+        if not line.startswith(TERMINAL_MARK):
+            continue
+        rest = line[len(TERMINAL_MARK):].lstrip()
+        if not rest.startswith(":"):
+            continue
+        parts = [p.strip("`*.,") for p in rest[1:].split()]
+        if len(parts) != 2:
+            return None
+        port, terminal_id = parts
+        if not (port.isdigit() and 0 < int(port) < 65536) or \
+                re.match(r"^t[0-9a-z]{4,32}$", terminal_id) is None:
+            return None
+        stated.add((int(port), terminal_id))
+    return stated.pop() if len(stated) == 1 else None
+
+
 def extract_findings(text):
     """The structured findings a specialist reported in its final
     response, from the block the findings contract names

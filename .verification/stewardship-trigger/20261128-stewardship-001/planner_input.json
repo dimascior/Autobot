@@ -1,0 +1,379 @@
+{
+ "input_digest": "85fbacf2f9738959e6a1f2f0a24145bf346d6ca9b4fa1e4aa48a2a21d9c2fef6",
+ "payload": {
+  "policy_id": "reasoning-engineer/v1",
+  "view": {
+   "asked_pairs": [
+    "architecture:builder",
+    "research:builder",
+    "research:investigator",
+    "verification:investigator",
+    "verification:reviewer"
+   ],
+   "budgets": {
+    "obj-eng-20261127184752": {
+     "limit": 4,
+     "used": 0
+    },
+    "obj-eng-20261128111116": {
+     "limit": 4,
+     "used": 0
+    }
+   },
+   "candidates": [
+    {
+     "capability": "research",
+     "charged_to": "obj-eng-20261127184752",
+     "demonstrations": [
+      {
+       "demonstration_id": "dem:c1d89a10dba23f161663f1c29f9125e15261777abdad9a6fc6bfb2697d12b83a",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T18:59:56.218Z",
+       "reviews": [
+        "review_stream5: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream5_evidence_chains",
+       "unit_title": "Evidence chains"
+      },
+      {
+       "demonstration_id": "dem:f4cd8053af7200cf0deda4b6849185afd350c713a20880fa61715d239b15aecd",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:02:31.526Z",
+       "reviews": [
+        "review_stream4: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream4_catalog_schema",
+       "unit_title": "Catalog schema"
+      }
+     ],
+     "not_qualifying": 0,
+     "qualifying": 2,
+     "role": "builder",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    },
+    {
+     "capability": "research",
+     "charged_to": "obj-eng-20261128111116",
+     "demonstrations": [
+      {
+       "demonstration_id": "dem:d8ee9e000527f2baf4ec462dc1af99ddab439eb1bedd2bc997b9b519904c1bdb",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:08:47.929Z",
+       "reviews": [
+        "review_stream3: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream3_taskforce_findings",
+       "unit_title": "Taskforce and findings"
+      },
+      {
+       "demonstration_id": "dem:2c0444c79b9b95bd5f8dc4a0585fa3ff5ca9418ea8be86bb393fa705aeb63322",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:14:15.610Z",
+       "reviews": [
+        "review_stream2: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream2_orchestration_graph",
+       "unit_title": "Orchestration graph"
+      },
+      {
+       "demonstration_id": "dem:4783b87096adf1056588b259a0646cc043f5101fb174d199c07255e94fbd20c3",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:42:46.075Z",
+       "reviews": [
+        "review_stream1: NOT_EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream1_authority_plane",
+       "unit_title": "Authority plane"
+      },
+      {
+       "demonstration_id": "dem:20c2b763e402f8aaf5a32c465b79f20742fe00af4d81af86403b0089e68ee989",
+       "objective_id": "obj-eng-20261128013329",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T02:20:16.003Z",
+       "reviews": [],
+       "run": "run_8003263618edd6218d332b707c2125de",
+       "sequence_state": "COMPLETED",
+       "unit": "catalog_currency",
+       "unit_title": "Catalog currency"
+      },
+      {
+       "demonstration_id": "dem:568ed8da75165d99cf069ee73cc94128c02b3101f0c9b66196f814e3ab8d720f",
+       "objective_id": "obj-eng-20261128013329",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T02:20:43.292Z",
+       "reviews": [],
+       "run": "run_8003263618edd6218d332b707c2125de",
+       "sequence_state": "COMPLETED",
+       "unit": "pilot_gate_chains",
+       "unit_title": "Pilot gate chains"
+      },
+      {
+       "demonstration_id": "dem:440aafc9fea717f3a3a3bd6984d04edfae0f1c2ec842b15f017ba14bdd5ca1f6",
+       "objective_id": "obj-eng-20261128013329",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T02:35:26.983Z",
+       "reviews": [],
+       "run": "run_8003263618edd6218d332b707c2125de",
+       "sequence_state": "COMPLETED",
+       "unit": "witness_catalog_join",
+       "unit_title": "Witnesses in the catalog"
+      },
+      {
+       "demonstration_id": "dem:17fcf79a7a3097306fd90272917c90f5bf527a431741cafa220494cf2f2e386b",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T11:21:45.504Z",
+       "reviews": [],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "execution_layer",
+       "unit_title": "The execution layer"
+      },
+      {
+       "demonstration_id": "dem:069bf47ee6c831b93638e76b4026e34ca0361faaac4cde6804060f612ec6e26c",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T11:58:18.925Z",
+       "reviews": [],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "authority_ledger_audit",
+       "unit_title": "The authority ledger"
+      },
+      {
+       "demonstration_id": "dem:03774eaa3876e4815e38d584c324092d56d91da4119b2c523b3905a335c6a289",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T12:34:19.315Z",
+       "reviews": [],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "denial_chains",
+       "unit_title": "Denials in the catalog"
+      },
+      {
+       "demonstration_id": "dem:824cb751ccdf0e4320d0abf92954c40070a2781ea9833bd951bd2aff44099a8f",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T13:25:37.736Z",
+       "reviews": [],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "command_census",
+       "unit_title": "The command census"
+      }
+     ],
+     "not_qualifying": 0,
+     "qualifying": 10,
+     "role": "investigator",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    },
+    {
+     "capability": "verification",
+     "charged_to": "obj-eng-20261128111116",
+     "demonstrations": [
+      {
+       "demonstration_id": "dem:7c0294349f066f01e71975da6c109e4af7c205a9dbd7ad5239c40721c67d4b9b",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:10:11.006Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream5",
+       "unit_title": "Review: Evidence chains findings"
+      },
+      {
+       "demonstration_id": "dem:5f044aba3fefb14bd115d71ce9f18f6bdd73881ad174daf0e4803390bebba24e",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:26:25.637Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream4",
+       "unit_title": "Review: Catalog schema findings"
+      },
+      {
+       "demonstration_id": "dem:31cc25191ec807278fbae7c9d93d3a085d51183f22bd2f4d21226473f1663ea8",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T19:48:39.085Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream3",
+       "unit_title": "Review: Taskforce and findings"
+      },
+      {
+       "demonstration_id": "dem:16ded930d77f465d71d87f930f7de916fcf150d41c146049932d3d458c029d44",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T20:20:48.435Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream2",
+       "unit_title": "Review: Orchestration graph findings"
+      },
+      {
+       "demonstration_id": "dem:10bcc95410721cdf3e0ac6e299c063897c65ed5dd0b4cc3088ff73ef010269e2",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T21:44:36.607Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream6",
+       "unit_title": "Review: Command reference completeness"
+      },
+      {
+       "demonstration_id": "dem:ffc4fc9f261e1674823e13821aa4d90b5d7f4eb502a465892e091bd45e35c37d",
+       "objective_id": "obj-eng-20261128013329",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T03:47:22.050Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_8003263618edd6218d332b707c2125de",
+       "sequence_state": "COMPLETED",
+       "unit": "review_cross_system_synthesis",
+       "unit_title": "Review of the synthesis"
+      },
+      {
+       "demonstration_id": "dem:c842812c43e19433403526a586d3844552e39a9dc96a1c25ba569ddb8e18e268",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T09:38:40.788Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "review_stream7_revised",
+       "unit_title": "Review: Revised cross-system synthesis"
+      },
+      {
+       "demonstration_id": "dem:af81f6cb960d80ad71759d712c8be0ede830e5d4bb28b8b792ec6a181437a187",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T14:39:59.769Z",
+       "reviews": [
+        "EXAMINED"
+       ],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "review_evidence_synthesis",
+       "unit_title": "Review of the synthesis"
+      }
+     ],
+     "not_qualifying": 1,
+     "qualifying": 8,
+     "role": "reviewer",
+     "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee"
+    },
+    {
+     "capability": "verification",
+     "charged_to": "obj-eng-20261127184752",
+     "demonstrations": [
+      {
+       "demonstration_id": "dem:12bc16f8d88f0b1c335f0a53e0b9d48f326b9a2e161f2b83d9999ceb883570f1",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-27T21:08:42.760Z",
+       "reviews": [
+        "review_stream6: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream6_documentation",
+       "unit_title": "Command reference"
+      }
+     ],
+     "not_qualifying": 0,
+     "qualifying": 1,
+     "role": "investigator",
+     "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2"
+    },
+    {
+     "capability": "architecture",
+     "charged_to": "obj-eng-20261128111116",
+     "demonstrations": [
+      {
+       "demonstration_id": "dem:1ae750c4a4c1ec4c2feca74989bd6f35cabdaa02a0623a1196cb251c68fecf70",
+       "objective_id": "obj-eng-20261128013329",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T02:54:02.917Z",
+       "reviews": [
+        "review_cross_system_synthesis: EXAMINED"
+       ],
+       "run": "run_8003263618edd6218d332b707c2125de",
+       "sequence_state": "COMPLETED",
+       "unit": "cross_system_synthesis",
+       "unit_title": "Cross-system synthesis"
+      },
+      {
+       "demonstration_id": "dem:7e6e3d8a2989a73e63655ab9278b2eae20fdb56f52556c49c040a3da82e9e4b4",
+       "objective_id": "obj-eng-20261127184752",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T09:18:23.533Z",
+       "reviews": [
+        "review_stream7_revised: EXAMINED"
+       ],
+       "run": "run_6e9384fbee68791f2a3d48f25f532470",
+       "sequence_state": "COMPLETED",
+       "unit": "stream7_revised_synthesis",
+       "unit_title": "Cross-system synthesis (revised scope)"
+      },
+      {
+       "demonstration_id": "dem:c6a738609c181c75fadb6d99aca9e378f5612340de28a1efa59f2bec03df105a",
+       "objective_id": "obj-eng-20261128111116",
+       "outcome": "QUALIFYING",
+       "recorded_utc": "2026-11-28T13:50:28.254Z",
+       "reviews": [
+        "review_evidence_synthesis: EXAMINED"
+       ],
+       "run": "run_c58100fe7e028fabb9d3d628f088e81a",
+       "sequence_state": "COMPLETED",
+       "unit": "evidence_synthesis",
+       "unit_title": "Evidence synthesis"
+      }
+     ],
+     "not_qualifying": 2,
+     "qualifying": 3,
+     "role": "builder",
+     "specialist_id": "sp_1b5a69b53515ca0f654e6bb5ee7d2f24"
+    }
+   ],
+   "established_threshold": 3,
+   "shape": "taskforce-stewardship/v1"
+  }
+ },
+ "policy_id": "reasoning-engineer/v1",
+ "reasoning_id": "srn:1968178a228f149e877207660785adc5d2899b6b496e1f6d940b6480dc567e3d"
+}

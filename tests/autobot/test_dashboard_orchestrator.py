@@ -287,6 +287,41 @@ class OrchestratorWorkTests(unittest.TestCase):
         self.assertIn_any("7 runs ACTIVE → 1 working · 2 stuck · 2 waiting"
                           " · 2 done", rows)
 
+    def test_the_planner_leads_the_box_and_no_session_is_shown_in_it(self):
+        # 2026-11-27: a reviewer's running Luna session led this box while
+        # the Opus Orchestrator sat far down its scroll buffer. Sessions
+        # are the Taskforce's (TASKFORCE box, EXECUTING band).
+        rows = box(self.lines, "ORCHESTRATOR")
+        self.assertTrue(rows[0].startswith("plans on claude-opus-4-6[1m]"),
+                        rows)
+        for marker in ("executing now", "result ready", " calls"):
+            self.assertFalse(any(marker in r for r in rows), rows)
+
+    def test_the_engineer_box_leads_with_its_model_and_counts_its_work(self):
+        # 2026-11-27, the ORCHESTRATOR box's order applied to the ENGINEER
+        # box: who reasons first, and the Orchestrator's units (proposals
+        # of an objective routed to it, DEC-4) are not counted as the
+        # Engineer's.
+        tmp = tempfile.mkdtemp()
+        try:
+            fx = OrchestratorFixture(tmp)
+            c = fx._open(fx.intel_path)
+            for n in range(3):
+                _insert(c, "proposals", proposal_id="prop:orc%d" % n,
+                        cycle_id=901, **{"class": "INVESTIGATE"},
+                        objective_id="obj-orc", status="ADMITTED",
+                        rationale="OrchestrationNode", body="{}",
+                        snapshot_entries=0,
+                        created_utc="2026-11-21T17:59:5%dZ" % n)
+            c.commit()
+            c.close()
+            rows = box(frame(fx.snapshot(), 146, 80), "ENGINEER")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertTrue(rows[0].startswith("reasons on claude-opus-4-6[1m]"),
+                        rows)
+        self.assertFalse(any("INVESTIGATE" in r for r in rows), rows)
+
     def test_a_runs_tasks_are_named_by_who_made_them(self):
         # the Coordinator's direct work is not an Orchestrator plan
         rows = band(self.lines, "DAG")

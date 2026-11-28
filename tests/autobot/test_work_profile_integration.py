@@ -63,7 +63,10 @@ class WorkProfileInRequirementTests(unittest.TestCase):
 
 
 class WorkProfileInCompilerTests(unittest.TestCase):
-    """work_profile passes through the compiler into the payload."""
+    """work_profile reaches the compiler, which keeps it out of the
+    payload: a v1 TaskContractRecord has no such field and the Registry
+    rejects unknown fields (D-36; 2026-11-27, every record that carried
+    one was REJECTED)."""
 
     def _make_environment(self):
         from intelligence.compiler import RepositoryEnvironment
@@ -138,7 +141,8 @@ class WorkProfileInCompilerTests(unittest.TestCase):
         env = self._make_environment()
         proposal = self._make_proposal(work_profile="ENGINEERING")
         payload = compile_proposal(proposal, env, SystemClock())
-        self.assertEqual(payload["work_profile"], "ENGINEERING")
+        self.assertNotIn("work_profile", payload)
+        self.assertNotIn("execution_profile", payload)
 
     def test_none_work_profile_absent_from_payload(self):
         from intelligence.compiler import compile_proposal
@@ -155,7 +159,7 @@ class WorkProfileInCompilerTests(unittest.TestCase):
         proposal = self._make_proposal(
             work_profile="RESEARCH", fin_class="READ_ONLY")
         payload = compile_proposal(proposal, env, SystemClock())
-        self.assertEqual(payload["work_profile"], "RESEARCH")
+        self.assertNotIn("work_profile", payload)
         self.assertEqual(payload["finalization_class"], "READ_ONLY")
 
 

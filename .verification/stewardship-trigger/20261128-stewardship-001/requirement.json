@@ -1,0 +1,64 @@
+{
+ "acceptance_rules": [
+  "t-s14",
+  "t-s20"
+ ],
+ "exporter": "stewardship-proof-exporter/v1",
+ "independence": "independence/v1: distinct demonstration, assignment, attempt and sequence, on a distinct work unit",
+ "requirements": [
+  {
+   "claim": "The trigger's id is the digest of its kind, its before and after demonstration-set digests and its affected pairs.",
+   "id": "R1"
+  },
+  {
+   "claim": "before_state.json is the trigger's frozen snapshot, and its digest is the trigger's snapshot_digest.",
+   "id": "R2"
+  },
+  {
+   "claim": "The planner input is that snapshot verbatim, and its digest is the recorded input_digest.",
+   "id": "R3"
+  },
+  {
+   "claim": "The demonstration delta joins the before set to the after set, and both set digests recompute.",
+   "id": "R4"
+  },
+  {
+   "claim": "Every planner decision is RETAIN_SPECIALIST or RELEASE_SPECIALIST; none establishes a seat.",
+   "id": "R5"
+  },
+  {
+   "claim": "Every applied RETAIN binds only its pair's undecided qualifying demonstrations that count toward a seat, as the input showed.",
+   "id": "R6"
+  },
+  {
+   "claim": "Every applied decision has its roster record with the same pair and demonstrations, and the seat transitions it caused.",
+   "id": "R7"
+  },
+  {
+   "claim": "Every ESTABLISHED transition rests on at least the threshold of independent qualifying demonstrations of a retained seat's pair, each accepted by authority with passing verification receipts.",
+   "id": "R8"
+  },
+  {
+   "claim": "The durable state after application is the state the mutations describe.",
+   "id": "R9"
+  },
+  {
+   "claim": "Replaying the trigger on a copy of the records asked no planner and wrote no organizational record.",
+   "id": "R10"
+  },
+  {
+   "claim": "An independent oracle agrees, and catches every planted fault for its expected reason.",
+   "id": "R11"
+  },
+  {
+   "claim": "The regression this package cites ran with recorded counts and exit status.",
+   "id": "R12"
+  }
+ ],
+ "source": {
+  "clean": false,
+  "commit": "202d25f9001335cfff369758cc86879fa18d9c80",
+  "tree": "020976dfde57eb79179e9b1a74faf308e7c047d4"
+ },
+ "version": "stewardship-proof-requirement/v1"
+}

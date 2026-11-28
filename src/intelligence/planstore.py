@@ -28,7 +28,7 @@ from contextlib import contextmanager
 
 from .proposals_util import canonical_json_digest
 
-PLAN_SCHEMA_VERSION = 6
+PLAN_SCHEMA_VERSION = 8
 
 # The objective-scoped engineering-work budget applied when you set none
 # (cap-47: the limits are yours; these are only the conservative default).
@@ -717,8 +717,58 @@ def _migrate_v6(cur):
         " ADD COLUMN orchestration_node_id TEXT")
 
 
+_DDL_V7 = (
+    "ALTER TABLE coordinator_decisions ADD COLUMN reasoning TEXT",
+)
+
+# Schema v8 (B22, 2026-11-28, additive): the frozen organizational input to
+# stewardship. A trigger is minted in the transaction that records the
+# change it names (a demonstration), with the decision-relevant closure
+# frozen beside it; one reasoning per trigger is recorded, with the exact
+# canonical input the planner was given, before it is applied.
+# ``stewardship.py`` owns both tables.
+_DDL_V8 = (
+    """CREATE TABLE IF NOT EXISTS stewardship_triggers (
+        trigger_id TEXT PRIMARY KEY,
+        trigger_kind TEXT NOT NULL CHECK (trigger_kind IN
+            ('DEMONSTRATION_SET_CHANGED','DEMONSTRATION_INVALIDATED',
+             'ORGANIZATIONAL_DEMAND_CHANGED','SEAT_STATE_CHANGED')),
+        before_demonstration_digest TEXT NOT NULL,
+        after_demonstration_digest TEXT NOT NULL,
+        delta_digest TEXT NOT NULL,
+        delta_json TEXT NOT NULL,
+        snapshot_digest TEXT NOT NULL,
+        snapshot_json TEXT NOT NULL,
+        affected_pairs TEXT NOT NULL,
+        source_event_ids TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN
+            ('PENDING','CONSUMED','SUPERSEDED','OUT_OF_SCOPE')),
+        status_note TEXT,
+        origin TEXT NOT NULL,
+        created_utc TEXT NOT NULL,
+        consumed_utc TEXT,
+        reasoning_id TEXT,
+        superseded_by TEXT
+    )""",
+    """CREATE INDEX IF NOT EXISTS idx_stewardship_trigger_status
+        ON stewardship_triggers(status, created_utc)""",
+    """CREATE TABLE IF NOT EXISTS stewardship_reasoning (
+        reasoning_id TEXT PRIMARY KEY,
+        trigger_id TEXT NOT NULL UNIQUE
+            REFERENCES stewardship_triggers(trigger_id),
+        input_digest TEXT NOT NULL,
+        policy_id TEXT NOT NULL,
+        input_payload TEXT NOT NULL,
+        decisions TEXT NOT NULL,
+        exchange TEXT,
+        recorded_utc TEXT NOT NULL,
+        application TEXT,
+        applied_utc TEXT
+    )""",
+)
+
 _MIGRATIONS = {1: _DDL_V1, 2: _DDL_V2, 3: _DDL_V3, 4: _DDL_V4,
-               5: _DDL_V5, 6: _migrate_v6}
+               5: _DDL_V5, 6: _migrate_v6, 7: _DDL_V7, 8: _DDL_V8}
 
 
 class PlanStoreTooNew(Exception):
@@ -1335,9 +1385,12 @@ class PlanStore:
             " WHERE objective_id = ? AND status != 'ABANDONED'"
             " AND selection_path = 'OUTSIDE_SPECIALIST'",
             (objective_id,)).fetchone()["n"]
+        # The Engineer's REPAIR_TASK and the Delegator's RETRY_UNIT and
+        # REVISE_UNIT are repairs alike (design addendum I-24, DEC-16).
         repairs = conn.execute(
             "SELECT COUNT(*) AS n FROM proposals WHERE objective_id = ?"
-            " AND class = 'REPAIR_TASK' AND status = 'APPLIED'",
+            " AND class IN ('REPAIR_TASK','RETRY_UNIT','REVISE_UNIT')"
+            " AND status = 'APPLIED'",
             (objective_id,)).fetchone()["n"]
         retention = conn.execute(
             "SELECT COUNT(*) AS n FROM retention_decisions"
@@ -1442,16 +1495,17 @@ class PlanStore:
 
     def record_coordinator_decision(self, cur, decision_id, objective_id,
                                      policy_id, input_digest,
-                                     elevation_mode, features, route, now):
+                                     elevation_mode, features, route, now,
+                                     reasoning=None):
         cur.execute(
             "INSERT OR IGNORE INTO coordinator_decisions"
             " (decision_id, objective_id, policy_id, input_digest,"
-            "  elevation_mode, features, route, created_utc)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "  elevation_mode, features, route, created_utc, reasoning)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (decision_id, objective_id, policy_id, input_digest,
              elevation_mode,
              json.dumps(features, sort_keys=True) if features else None,
-             route, now))
+             route, now, reasoning))
         return decision_id
 
     def coordinator_decision(self, decision_id):
@@ -1734,6 +1788,61 @@ class PlanStore:
             "SELECT * FROM orchestration_engineering_bindings"
             " WHERE node_id = ?", (node_id,)).fetchone()
         return dict(row) if row else None
+
+    def engineering_request(self, request_id):
+        """One engineering request (and its adoption), by its id."""
+        row = self.conn.execute(
+            "SELECT * FROM orchestration_engineering_bindings"
+            " WHERE engineering_request_id = ?", (request_id,)).fetchone()
+        return dict(row) if row else None
+
+    # ---------------------------------------- Engineer assessments
+
+    def assessment_for_digest(self, input_digest):
+        """The content address of the Engineer's recorded answer for one
+        assessment batch (I-9: recorded before use; replay never
+        re-asks), or None."""
+        row = self.conn.execute(
+            "SELECT value FROM meta WHERE key = ?",
+            ("assessment:" + input_digest,)).fetchone()
+        return row["value"] if row else None
+
+    def record_assessment(self, cur, input_digest, address):
+        cur.execute(
+            "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)",
+            ("assessment:" + input_digest, address))
+
+    # ---------------------------------------- Engineer diagnoses
+
+    def diagnosis_for_digest(self, input_digest):
+        """The content address of the Engineer's recorded diagnosis of one
+        batch of engineering problems (DEC-30; I-9: recorded before use,
+        never re-asked), or None."""
+        row = self.conn.execute(
+            "SELECT value FROM meta WHERE key = ?",
+            ("diagnosis:" + input_digest,)).fetchone()
+        return row["value"] if row else None
+
+    def record_diagnosis(self, cur, input_digest, address):
+        cur.execute(
+            "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)",
+            ("diagnosis:" + input_digest, address))
+
+    # ---------------------------------------- Taskforce stewardship
+
+    def stewardship_for_digest(self, input_digest):
+        """The content address of the Engineer's recorded stewardship
+        answer for one candidate set (DEC-22; I-9: recorded before use,
+        never re-asked), or None."""
+        row = self.conn.execute(
+            "SELECT value FROM meta WHERE key = ?",
+            ("stewardship:" + input_digest,)).fetchone()
+        return row["value"] if row else None
+
+    def record_stewardship(self, cur, input_digest, address):
+        cur.execute(
+            "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)",
+            ("stewardship:" + input_digest, address))
 
     # ---------------------------------------- project bindings
 

@@ -67,6 +67,10 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     "REQUEST_ENGINEERING_DECISION",
     "REQUEST_CAPABILITY",
     "REQUEST_REVIEW",
+    # The Delegator's repairs of units that cannot move (DEC-16).
+    "RETRY_UNIT",
+    "REVISE_UNIT",
+    "RETIRE_UNIT",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -137,6 +141,14 @@ def _taskforce_digest_input(taskforce):
     return {"members": members, "seats": seats}
 
 
+def _outcome_digest_input(outcomes):
+    """The unit outcomes that permit a decision, as kind and reason only
+    (DEC-15, I-16)."""
+    from .outcomes import digest_entries
+    return [list(entry) for entry in digest_entries(
+        [o for o in (outcomes or []) if isinstance(o, dict)])]
+
+
 class OrchestrationDecisionError(Exception):
     """A typed orchestration decision failed structural validation."""
 
@@ -190,6 +202,27 @@ def _backfill_context(decisions, objectives):
                     if d.get(alt):
                         d["node_key"] = d[alt]
                         break
+            # The unit's instruction is its description. A model that
+            # names it otherwise (2026-11-27: "intent") is understood,
+            # never silently dropped.
+            if not d.get("description"):
+                for alt in ("instruction", "instructions", "intent", "task",
+                            "objective", "goal", "summary", "details"):
+                    if isinstance(d.get(alt), str) and d[alt].strip():
+                        d["description"] = d[alt]
+                        break
+            if not d.get("title"):
+                for alt in ("label", "heading", "name"):
+                    if isinstance(d.get(alt), str) and d[alt].strip():
+                        d["title"] = d[alt]
+                        break
+            if d.get("resource_scope") is None:
+                for alt in ("resources", "scope"):
+                    if d.get(alt) is not None:
+                        d["resource_scope"] = d[alt]
+                        break
+            if not d.get("organizational_role") and d.get("role"):
+                d["organizational_role"] = d["role"]
             if not d.get("realization_kind"):
                 d.setdefault("realization_kind", "TASK_CONTRACT")
             if not d.get("work_profile"):
@@ -207,6 +240,71 @@ def _backfill_context(decisions, objectives):
             for tgt in ("target", "to", "to_node", "successor"):
                 if not d.get("target_node") and d.get(tgt):
                     d["target_node"] = d[tgt]
+        if cls == "BIND_NODE_TO_PROJECT":
+            if not d.get("node_id"):
+                for alt in ("node", "id", "node_key"):
+                    if d.get(alt):
+                        d["node_id"] = d[alt]
+                        break
+            if not d.get("project_id"):
+                for alt in ("project", "project_name"):
+                    if d.get(alt):
+                        d["project_id"] = d[alt]
+                        break
+        if cls.startswith("SET_NODE_") or cls.startswith("SET_"):
+            if not d.get("node_id"):
+                for alt in ("node", "id", "node_key", "workstream_id"):
+                    if d.get(alt):
+                        d["node_id"] = d[alt]
+                        break
+            if not d.get("organizational_role") and d.get("role"):
+                d["organizational_role"] = d["role"]
+            if not d.get("resource_scope"):
+                for alt in ("scope", "resources"):
+                    if d.get(alt):
+                        d["resource_scope"] = d[alt]
+                        break
+            if not d.get("execution_profile") and d.get("profile"):
+                d["execution_profile"] = d["profile"]
+            if not d.get("work_profile"):
+                for alt in ("profile", "work_type"):
+                    if d.get(alt) and not d.get("execution_profile"):
+                        d["work_profile"] = d[alt]
+                        break
+            if "value" in d:
+                field_map = {
+                    "SET_NODE_ROLE": "organizational_role",
+                    "SET_ROLE": "organizational_role",
+                    "SET_NODE_RESOURCE_SCOPE": "resource_scope",
+                    "SET_RESOURCE_SCOPE": "resource_scope",
+                    "SET_NODE_EXECUTION_PROFILE": "execution_profile",
+                    "SET_EXECUTION_PROFILE": "execution_profile",
+                    "SET_NODE_WORK_PROFILE": "work_profile",
+                    "SET_WORK_PROFILE": "work_profile",
+                }
+                target_field = field_map.get(cls)
+                if target_field and not d.get(target_field):
+                    d[target_field] = d["value"]
+
+
+# Execution identities no orchestration decision may name (I-8): which
+# provider, model, specialist or route runs a unit is decided downstream of
+# the plan, by staffing and the routing policy.
+EXECUTION_IDENTITY_KEYS = ("provider", "model", "route", "specialist",
+                           "specialist_id", "specialist_handle", "handle")
+
+
+def _validated_scope(value):
+    """``(scope, None)`` for a ResourceScope in its canonical form, or
+    ``(None, reason)`` when the value is not one."""
+    from autobot.resource_scope import build_scope
+    if not isinstance(value, list):
+        return None, ("resource_scope must be a list of entries with kind,"
+                      " identity, activity_class and constraints")
+    try:
+        return build_scope(value), None
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        return None, "resource_scope refused: %s" % exc
 
 
 def validate_orchestration_decision(decision):
@@ -231,7 +329,7 @@ def validate_orchestration_decision(decision):
                 "CREATE_PROJECT requires title")
     elif cls in ("SET_WORK_PROFILE", "SET_NODE_WORK_PROFILE"):
         wp = decision.get("work_profile")
-        if wp not in VALID_PROFILES:
+        if not isinstance(wp, str) or wp not in VALID_PROFILES:
             raise OrchestrationDecisionError(
                 "%s requires valid work_profile, got %r" % (cls, wp))
     elif cls in ("ADD_DEPENDENCY", "ADD_EDGE"):
@@ -257,6 +355,15 @@ def validate_orchestration_decision(decision):
             raise OrchestrationDecisionError(
                 "SET_NODE_REALIZATION_KIND requires valid realization_kind,"
                 " got %r" % rk)
+    elif cls in ("RETRY_UNIT", "REVISE_UNIT", "RETIRE_UNIT"):
+        if not (decision.get("node_key") or decision.get("node_id")):
+            raise OrchestrationDecisionError(
+                "%s requires node_key" % cls)
+        if cls == "REVISE_UNIT" and not (
+                isinstance(decision.get("description"), str)
+                and decision["description"].strip()):
+            raise OrchestrationDecisionError(
+                "REVISE_UNIT requires the new description")
     return decision
 
 
@@ -348,7 +455,9 @@ class OrchestratorPlanningView:
                  execution_profiles=None, dependency_state=None,
                  runs=None, nodes=None, edges=None,
                  authority_bindings=None, engineering_bindings=None,
-                 project_bindings=None, node_outputs=None):
+                 project_bindings=None, node_outputs=None,
+                 unit_outcomes=None, refusals=None, open_problems=None,
+                 closing=False):
         self.objectives = list(objectives)
         self.projects = list(projects)
         self.taskforce = dict(taskforce_state) if taskforce_state else {}
@@ -367,6 +476,15 @@ class OrchestratorPlanningView:
         self.engineering_bindings = list(engineering_bindings or [])
         self.project_bindings = list(project_bindings or [])
         self.node_outputs = list(node_outputs or [])
+        # DEC-15: the units that cannot move on their own, each with its
+        # reason and the decisions it permits; and the Delegator's unit
+        # decisions that were refused, with why (DEC-16).
+        self.unit_outcomes = list(unit_outcomes or [])
+        self.refusals = list(refusals or [])
+        # DEC-33: the run's engineering problems a new unit could still
+        # hit; DEC-36: the run cannot move by itself (asked once).
+        self.open_problems = list(open_problems or [])
+        self.closing = bool(closing)
 
     def for_objective(self, objective_id):
         """Return the view narrowed to one objective."""
@@ -403,6 +521,13 @@ class OrchestratorPlanningView:
             engineering_bindings=self.engineering_bindings,
             project_bindings=self.project_bindings,
             node_outputs=self.node_outputs,
+            unit_outcomes=[o for o in self.unit_outcomes
+                           if o.get("node_id") in {
+                               n.get("node_id") for n in self.nodes
+                               if n.get("orchestration_id") in run_ids}],
+            refusals=self.refusals,
+            open_problems=self.open_problems,
+            closing=self.closing,
         )
 
     def to_dict(self):
@@ -427,6 +552,10 @@ class OrchestratorPlanningView:
             "engineering_bindings": self.engineering_bindings,
             "project_bindings": self.project_bindings,
             "node_outputs": self.node_outputs,
+            "unit_outcomes": self.unit_outcomes,
+            "refusals": self.refusals,
+            "open_problems": self.open_problems,
+            "closing": self.closing,
         }
 
 
@@ -460,7 +589,32 @@ class OrchestratorService:
         """Canonical digest over all state that can change an orchestration
         decision. Two materially different organizational states must
         produce different digests. Uses Run/Node state as primary."""
-        return _decision_digest({
+        state = self._digest_state(view)
+        # DEC-15, I-16: an outcome that permits a decision asks the
+        # Delegator once, as kind and reason only (no clock reading); a
+        # refused unit decision asks it once more, with the reason. Both
+        # enter only when present, so a state without them keeps the
+        # digest it always had and is never asked again.
+        outcomes = _outcome_digest_input(view.unit_outcomes)
+        if outcomes:
+            state["unit_outcomes"] = outcomes
+        refusals = sorted(r.get("proposal_id", "") for r in view.refusals
+                          if isinstance(r, dict))
+        if refusals:
+            state["refusals"] = refusals
+        # DEC-33, DEC-36: a change in the run's open engineering problems,
+        # and the run's end state, ask the Delegator once each; neither
+        # enters a digest when absent.
+        problems = sorted((p.get("problem_id", ""), p.get("state", ""))
+                          for p in view.open_problems if isinstance(p, dict))
+        if problems:
+            state["open_problems"] = problems
+        if view.closing:
+            state["closing"] = True
+        return _decision_digest(state)
+
+    def _digest_state(self, view):
+        return dict({
             "objectives": sorted(
                 (o.get("objective_id", ""), o.get("status", ""))
                 for o in view.objectives),
@@ -509,6 +663,10 @@ class OrchestratorService:
             "failed_attempts": sorted(
                 a.get("attempt_id", "") if isinstance(a, dict)
                 else str(a) for a in view.failed_attempts),
+            "engineering": sorted(
+                (b.get("node_id", ""), b.get("engineering_decision_id") or "",
+                 b.get("verdict") or "")
+                for b in view.engineering_bindings if isinstance(b, dict)),
             "taskforce": _taskforce_digest_input(view.taskforce),
         })
 
@@ -568,8 +726,15 @@ class OrchestratorService:
                                 or project.get("title", "unnamed"))
 
         had_activity = bool(decisions) and not replayed
+        # An answer is recorded before it is used, an empty one included,
+        # when the policy reasons with a model: the same organizational
+        # state is then never asked twice (I-9; 2026-11-27 an unrecorded
+        # empty answer was asked again on every waiting step).
+        record = had_activity or (
+            not replayed
+            and getattr(self.policy, "records_empty_answers", False))
 
-        if had_activity and self.plan and \
+        if record and self.plan and \
                 hasattr(self.plan, "record_orchestration_reasoning"):
             from autobot.models import instant
             now = instant(self.clock.now()) if self.clock else None
@@ -597,6 +762,50 @@ class OrchestratorService:
         return dict(self._last_cycle)
 
 
+def _complete_projectless_objective(cur, objective_id, now):
+    """Complete the objective of a run that COMPLETE_RUN has just
+    completed, when nothing else realizes that objective.
+
+    The Delegator's COMPLETE_RUN means "the objective is achieved"
+    (orchestrator_policy.py). A project-bound run closes its objective
+    together with its project. A run on the Coordinator's project-less path
+    has no project, and until 2026-11-28 its objective stayed ACTIVE after
+    the run completed: the Engineer never plans a routed objective, so only
+    an operator's `objectives --close` ended it (run 2,
+    obj-eng-20261128013329).
+
+    The objective closes only when no other run of it is ACTIVE and no
+    project of it is ACTIVE. Otherwise it stays ACTIVE and the reason is
+    returned. The caller runs this only after can_complete_run has passed,
+    and that check includes the objective's full obligations
+    (closure._full_obligations), so this writer keeps the closure invariant.
+
+    Returns (status, note): the objective's status after the call, and why
+    it stays ACTIVE when it does."""
+    active_runs = cur.execute(
+        "SELECT COUNT(*) FROM orchestration_runs"
+        " WHERE objective_id = ? AND status = 'ACTIVE'",
+        (objective_id,)).fetchone()[0]
+    if active_runs:
+        return "ACTIVE", ("%d other run(s) of the objective are ACTIVE"
+                          % active_runs)
+    active_projects = cur.execute(
+        "SELECT COUNT(*) FROM projects"
+        " WHERE objective_id = ? AND status = 'ACTIVE'",
+        (objective_id,)).fetchone()[0]
+    if active_projects:
+        return "ACTIVE", ("%d ACTIVE project(s) of the objective; a"
+                          " project's completion closes it" % active_projects)
+    cur.execute(
+        "UPDATE objectives SET status = 'COMPLETE', completed_utc = ?"
+        " WHERE objective_id = ? AND status = 'ACTIVE'",
+        (now, objective_id))
+    row = cur.execute(
+        "SELECT status FROM objectives WHERE objective_id = ?",
+        (objective_id,)).fetchone()
+    return (row[0] if row is not None else None), None
+
+
 class OrchestrationApplicator:
     """Apply validated orchestration decisions to durable organizational state.
 
@@ -608,21 +817,149 @@ class OrchestrationApplicator:
     The Orchestrator itself holds no persistence handle.
     """
 
-    def __init__(self, plan, orchestration_id=None, ro=None):
+    def __init__(self, plan, orchestration_id=None, ro=None, store=None,
+                 context=None):
         self.plan = plan
         self.orchestration_id = orchestration_id
         self._ro = ro
+        # The content store, read for a unit outcome's reason in words
+        # (the receipt's missing evidence); outcomes derive without it.
+        self._store = store
+        # What an engineering problem's state needs (DEC-33, DEC-34): the
+        # driver's own; a default one otherwise.
+        if context is None:
+            from .problems import ProblemContext
+            context = ProblemContext(store=store)
+        elif context.store is None:
+            context.store = store
+        self._context = context
+
+    def end_run(self, now, reason):
+        """DEC-36 (PROP-32): end a run nobody can move. The Delegator was
+        asked once at this state and nothing moved: every unit not done is
+        retired with ``reason`` (and what was stuck), and the run completes
+        with its gaps named. A research unit no accepting review covers is
+        named unreviewed instead of holding the run open (I-21, §22.10);
+        one its review rejected, and a unit whose session admitted no
+        command, are named the same way (B21)."""
+        from . import outcomes as units
+        from .closure import DONE_NODE_STATES
+        from .problems import stuck_outcomes
+        run_id = self.orchestration_id
+        run = self.plan.orchestration_run(run_id)
+        if run is None or run.get("status") != "ACTIVE":
+            return {"status": "SKIPPED", "reason": "the run is not active"}
+        nodes = self.plan.orchestration_nodes(run_id)
+        stuck = {o["node_id"]: o for o in stuck_outcomes(
+            self.plan, self._ro, nodes, self._context)}
+        retired = []
+        for node in nodes:
+            node = self.plan.orchestration_node(node["node_id"]) or node
+            if node.get("status") in DONE_NODE_STATES:
+                continue
+            outcome = stuck.get(node["node_id"])
+            why = reason
+            if outcome is not None:
+                why = "%s: %s (%s)" % (reason, outcome["label"],
+                                       outcome["reason"])
+                problem = outcome.get("problem")
+                if problem:
+                    why += "; engineering problem %s: %s" % (
+                        problem["problem_id"], problem["words"])
+                    if problem.get("note"):
+                        why += " (%s)" % problem["note"]
+            else:
+                why = "%s: the unit was %s" % (reason, node.get("status"))
+            decision = {"class": units.RETIRE_UNIT,
+                        "node_key": node.get("node_key"), "rationale": why}
+            proposal_id = units.decision_identity(
+                units.RETIRE_UNIT, node, outcome, decision, "APPLIED")
+            with self.plan.transaction() as cur:
+                effect = units.retire_unit(self.plan, self._ro, cur, node,
+                                           now)
+                effect["by"] = "driver/end-state (DEC-36)"
+                units.record_unit_decision(
+                    self.plan, cur, units.RETIRE_UNIT, node, run, outcome,
+                    decision, "APPLIED", now, effect=effect,
+                    proposal_id=proposal_id)
+            retired.append(node.get("node_key"))
+        completion = self._apply_complete_run(
+            {"class": "COMPLETE_RUN", "orchestration_id": run_id,
+             "rationale": reason},
+            "end-state:%s" % run_id, now, end_state=True)
+        completion["retired_by_driver"] = retired
+        return completion
 
     def apply(self, decisions, now):
         """Apply a batch of validated orchestration decisions.
 
-        Returns a list of application results, one per decision."""
+        Returns a list of application results, one per decision.
+
+        Builds a symbolic→database ID mapping as it goes so that
+        BIND_NODE_TO_PROJECT and SET_NODE_* decisions can reference
+        nodes and projects by the symbolic IDs the model assigned
+        in earlier CREATE_NODE / CREATE_PROJECT decisions."""
+        self._batch_refs = {}
         results = []
         for decision in decisions:
             normalized = normalize_decision(decision)
+            self._resolve_batch_refs(normalized)
             result = self._apply_one(normalized, now)
+            self._capture_batch_refs(normalized, result)
             results.append(result)
+        self._batch_refs = {}
+        self._file_assessment_requests(results, now)
         return results
+
+    def _file_assessment_requests(self, results, now):
+        """PROP-2: every contract unit this batch created gets exactly one
+        engineering request, filed here, deterministically, rather than
+        left to the model. Filed after the whole batch, so the edges the
+        batch added name the unit's inputs."""
+        if not (hasattr(self.plan, "create_engineering_binding")
+                and hasattr(self.plan, "orchestration_node")
+                and hasattr(self.plan, "edges_for_node")):
+            return
+        from .engineer import (
+            assessment_request, file_assessment_request, unit_inputs)
+        for result in results:
+            if result.get("class") not in ("CREATE_NODE", "REQUEST_REVIEW") \
+                    or result.get("status") != "CREATED":
+                continue
+            node = self.plan.orchestration_node(result["node_id"])
+            if node is None or node.get("realization_kind") != \
+                    "TASK_CONTRACT":
+                continue
+            request = assessment_request(node, unit_inputs(self.plan, node))
+            with self.plan.transaction() as cur:
+                file_assessment_request(self.plan, cur, request, now)
+            result["engineering_request_id"] = request["request_id"]
+
+    def _capture_batch_refs(self, decision, result):
+        """After a CREATE, record symbolic→database ID mapping."""
+        if result.get("status") not in ("CREATED", "EXISTS"):
+            return
+        cls = decision.get("class", "")
+        if cls in ("CREATE_NODE", "REQUEST_REVIEW"):
+            sym = decision.get("id") or decision.get("node_key")
+            db_id = result.get("node_id")
+            if sym and db_id and sym != db_id:
+                self._batch_refs[sym] = db_id
+        elif cls == "CREATE_PROJECT":
+            sym = decision.get("id") or decision.get("project_name") \
+                or decision.get("name")
+            db_id = result.get("project_id")
+            if sym and db_id and sym != db_id:
+                self._batch_refs[sym] = db_id
+
+    def _resolve_batch_refs(self, decision):
+        """Resolve symbolic IDs in a decision using the batch mapping."""
+        if not self._batch_refs:
+            return
+        for field in ("node_id", "project_id"):
+            val = decision.get(field)
+            if val and val in self._batch_refs:
+                decision[field] = self._batch_refs[val]
 
     def _resolve_node_ref(self, ref, orchestration_id):
         """Resolve a node reference to a node_id.
@@ -646,6 +983,27 @@ class OrchestrationApplicator:
         cls = decision["class"]
         decision_id = "orc_" + _decision_digest(decision)[:32]
 
+        # I-8: an orchestration decision names no provider, model,
+        # specialist or route. A name it carries is dropped — never applied,
+        # never persisted — and the rest of the decision stands, so a unit
+        # is not lost to a stray field (2026-11-27: the seven-stream
+        # objective asked the Delegator to name a specialist for each unit,
+        # and refusing the whole decision would have dropped the unit).
+        named = [key for key in EXECUTION_IDENTITY_KEYS if decision.get(key)]
+        if named:
+            decision = {key: value for key, value in decision.items()
+                        if key not in EXECUTION_IDENTITY_KEYS}
+        result = self._apply_class(cls, decision, decision_id, now)
+        if named:
+            result["dropped"] = named
+            note = ("dropped %s: an orchestration decision names no"
+                    " provider, model, specialist or route"
+                    % ", ".join(named))
+            result["note"] = "%s; %s" % (result["note"], note) \
+                if result.get("note") else note
+        return result
+
+    def _apply_class(self, cls, decision, decision_id, now):
         if cls == "CREATE_PROJECT":
             return self._apply_create_project(decision, decision_id, now)
         elif cls == "CREATE_NODE":
@@ -688,8 +1046,79 @@ class OrchestrationApplicator:
         elif cls in ("RESTRUCTURE_RUN", "RESTRUCTURE_PROJECT"):
             return self._apply_restructure(
                 decision, decision_id, now)
+        elif cls in ("RETRY_UNIT", "REVISE_UNIT", "RETIRE_UNIT"):
+            return self._apply_unit_decision(cls, decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
+
+    def _apply_unit_decision(self, cls, decision, decision_id, now):
+        """DEC-16 to DEC-19: one of the Delegator's repairs of a unit that
+        cannot move on its own. It applies only when the unit's outcome
+        permits it and, for RETRY_UNIT and REVISE_UNIT, while the
+        objective's repairs budget lasts (I-24). Otherwise it is refused
+        with the reason, recorded, and shown in the Delegator's next view.
+        Applied or refused, the decision is a durable proposal row."""
+        from . import outcomes as units
+        orch_id = self.orchestration_id or decision.get("orchestration_id")
+        ref = decision.get("node_key") or decision.get("node_id")
+        result = {"decision_id": decision_id, "class": cls}
+        run = self.plan.orchestration_run(orch_id) \
+            if orch_id and hasattr(self.plan, "orchestration_run") else None
+        node = self.plan.orchestration_node(
+            self._resolve_node_ref(ref, orch_id)) \
+            if run is not None and ref else None
+        if run is None or node is None or \
+                node.get("orchestration_id") != orch_id:
+            result.update(status="REFUSED",
+                          reason="%s names no unit of this run (%r)"
+                                 % (cls, ref))
+            return result
+        result.update(node_id=node["node_id"], node_key=node.get("node_key"))
+        # DEC-33: what a stuck unit permits follows its engineering
+        # problem's state, exactly as the Delegator's view showed it.
+        from .problems import stuck_outcomes
+        outcome = next((o for o in stuck_outcomes(
+            self.plan, self._ro, self.plan.orchestration_nodes(orch_id),
+            self._context) if o["node_id"] == node["node_id"]), None)
+        headroom = self.plan.budget_headroom(run["objective_id"], "repairs") \
+            if cls in units.REPAIR_CLASSES else None
+        why = units.refusal(cls, node, outcome, headroom)
+        if outcome is not None:
+            result["outcome"] = outcome["outcome"]
+        if why is not None:
+            with self.plan.transaction() as cur:
+                result["proposal_id"] = units.record_unit_decision(
+                    self.plan, cur, cls, node, run, outcome, decision,
+                    "REJECTED", now, note=why)
+            result.update(status="REFUSED", reason=why)
+            return result
+        proposal_id = units.decision_identity(cls, node, outcome, decision,
+                                              "APPLIED")
+        with self.plan.transaction() as cur:
+            if cls == units.RETRY_UNIT:
+                effect = units.retry_unit(self.plan, self._ro, cur, node,
+                                          outcome, proposal_id, now)
+            elif cls == units.REVISE_UNIT:
+                effect = units.revise_unit(self.plan, self._ro, cur, node,
+                                           outcome, decision, now)
+            else:
+                effect = units.retire_unit(self.plan, self._ro, cur, node,
+                                           now)
+            units.record_unit_decision(
+                self.plan, cur, cls, node, run, outcome, decision, "APPLIED",
+                now, effect=effect, proposal_id=proposal_id)
+        if cls == units.REVISE_UNIT:
+            # The revised instruction is a new engineering request: the
+            # Engineer block assesses it before anything is admitted.
+            from .engineer import file_assessment_request, unit_request
+            revised = self.plan.orchestration_node(node["node_id"])
+            request = unit_request(self.plan, revised)
+            with self.plan.transaction() as cur:
+                file_assessment_request(self.plan, cur, request, now)
+            effect["engineering_request_id"] = request["request_id"]
+        result.update(status="APPLIED", proposal_id=proposal_id,
+                      effect=effect)
+        return result
 
     def _apply_create_project(self, decision, decision_id, now):
         objective_id = decision["objective_id"]
@@ -711,6 +1140,9 @@ class OrchestrationApplicator:
         wp = decision.get("work_profile")
         ep = decision.get("execution_profile")
         rs = decision.get("resource_scope")
+        scope_note = None
+        if rs is not None:
+            rs, scope_note = _validated_scope(rs)
         role = decision.get("organizational_role")
         rk = decision.get("realization_kind")
         cap = decision.get("capability")
@@ -736,6 +1168,8 @@ class OrchestrationApplicator:
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "CREATED", "node_id": node_id,
                       "node_key": node_key}
+            if scope_note:
+                result["note"] = scope_note
         else:
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "SKIPPED",
@@ -786,17 +1220,34 @@ class OrchestrationApplicator:
 
     def _apply_set_node_dimension(self, decision, decision_id, field, now):
         node_id = decision.get("node_id") or decision.get("workstream_id")
+        if node_id:
+            node_id = self._resolve_node_ref(
+                node_id, self.orchestration_id)
         value = decision.get(field)
         if not node_id or value is None:
             return {"decision_id": decision_id, "class": decision["class"],
                     "status": "SKIPPED",
                     "note": "missing node_id or value"}
+        if field == "resource_scope":
+            value, reason = _validated_scope(value)
+            if value is None:
+                return {"decision_id": decision_id,
+                        "class": decision["class"], "status": "REFUSED",
+                        "node_id": node_id, "reason": reason}
+        # A role decision may carry the capability the role is for; both
+        # are the unit's (2026-11-27: the capability was dropped).
+        extra = {}
+        if field == "organizational_role" and decision.get("capability"):
+            extra["capability"] = decision["capability"]
 
         if hasattr(self.plan, "update_node_dimension"):
             try:
                 with self.plan.transaction() as cur:
                     self.plan.update_node_dimension(
                         cur, node_id, field, value)
+                    for extra_field, extra_value in extra.items():
+                        self.plan.update_node_dimension(
+                            cur, node_id, extra_field, extra_value)
             except Exception:
                 pass
 
@@ -817,6 +1268,9 @@ class OrchestrationApplicator:
 
     def _apply_complete_node(self, decision, decision_id, now):
         node_id = decision.get("node_id") or decision.get("workstream_id")
+        if node_id:
+            node_id = self._resolve_node_ref(
+                node_id, self.orchestration_id)
         if not node_id:
             return {"decision_id": decision_id,
                     "class": "COMPLETE_NODE",
@@ -848,19 +1302,50 @@ class OrchestrationApplicator:
         return {"decision_id": decision_id, "class": "COMPLETE_NODE",
                 "status": "APPLIED", "node_id": node_id}
 
-    def _apply_complete_run(self, decision, decision_id, now):
+    def _apply_complete_run(self, decision, decision_id, now,
+                            end_state=False):
+        """COMPLETE_RUN. ``end_state`` is the driver's own completion of a
+        run nobody can move (``end_run``, DEC-36), never a Delegator's."""
         run_id = decision.get("orchestration_id") \
-            or decision.get("project_id")
+            or decision.get("run_id") or decision.get("project_id") \
+            or self.orchestration_id
+        if not run_id:
+            # A completion that names no run completes nothing; it is
+            # refused, never reported as applied (2026-11-27).
+            return {"decision_id": decision_id, "class": "COMPLETE_RUN",
+                    "status": "REFUSED",
+                    "reason": "COMPLETE_RUN names no run"}
 
+        closure_checked = False
+        unreviewed = []
+        rejected = []
+        blocked = []
         if run_id and self.plan and self._ro:
-            from .closure import can_complete_run
+            from .closure import (can_complete_run, no_command_units,
+                                  rejected_research_units,
+                                  unreviewed_research_units)
             eligible, reason, objective_id = can_complete_run(
-                self.plan, self._ro, run_id)
+                self.plan, self._ro, run_id, end_state=end_state,
+                store=self._store)
             if not eligible:
                 return {"decision_id": decision_id,
                         "class": "COMPLETE_RUN",
                         "status": "REFUSED",
                         "reason": reason}
+            closure_checked = True
+            if end_state:
+                run_nodes = self.plan.orchestration_nodes(run_id)
+                unreviewed = [n.get("node_key") or n["node_id"]
+                              for n in unreviewed_research_units(
+                                  self.plan, run_nodes)]
+                # B21: named in the completion, as unreviewed research is.
+                rejected = [{"node_key": r["node"].get("node_key"),
+                             "review": r["review_key"]}
+                            for r in rejected_research_units(
+                                self.plan, run_nodes)]
+                blocked = [b["node"].get("node_key")
+                           for b in no_command_units(
+                               self.plan, self._ro, self._store, run_nodes)]
         elif run_id and self.plan:
             objective_id = decision.get("objective_id")
             if self._ro is None:
@@ -871,11 +1356,19 @@ class OrchestrationApplicator:
         else:
             objective_id = decision.get("objective_id")
 
+        project_id = decision.get("project_id")
+        objective_status = objective_note = None
         if run_id and hasattr(self.plan, "complete_orchestration_run"):
             with self.plan.transaction() as cur:
                 self.plan.complete_orchestration_run(cur, run_id, now)
+                # A run on the Coordinator's project-less path completes
+                # its objective in the same transaction; a project-bound
+                # run closes it with its project below.
+                if objective_id and closure_checked and not project_id:
+                    objective_status, objective_note = \
+                        _complete_projectless_objective(
+                            cur, objective_id, now)
 
-        project_id = decision.get("project_id")
         if project_id:
             with self.plan.transaction() as cur:
                 cur.execute(
@@ -890,14 +1383,44 @@ class OrchestrationApplicator:
                         " WHERE objective_id = ? AND status = 'ACTIVE'",
                         (now, objective_id))
 
-        return {"decision_id": decision_id, "class": "COMPLETE_RUN",
-                "status": "APPLIED",
-                "orchestration_id": run_id,
-                "project_id": project_id}
+        result = {"decision_id": decision_id, "class": "COMPLETE_RUN",
+                  "status": "APPLIED",
+                  "orchestration_id": run_id,
+                  "project_id": project_id}
+        if closure_checked and hasattr(self.plan, "orchestration_nodes"):
+            # DEC-27: the completion names the units the run gave up, with
+            # their reasons. DEC-28: and the sequences its units replaced
+            # that the ledger still holds, inert (OPEN-12 closes them).
+            from . import outcomes as units
+            retired = units.retired_units(self.plan, run_id)
+            if retired:
+                result["retired_units"] = retired
+            left = units.left_in_ledger(
+                self.plan, self._ro, self.plan.orchestration_nodes(run_id))
+            if left:
+                result["left_in_ledger"] = left
+            if end_state:
+                result["ended_by"] = "driver/end-state (DEC-36)"
+            if unreviewed:
+                # §22.10: named, instead of holding the run open.
+                result["unreviewed_research"] = unreviewed
+            if rejected:
+                result["rejected_research"] = rejected
+            if blocked:
+                result["no_command_units"] = blocked
+        if objective_status is not None:
+            result["objective_id"] = objective_id
+            result["objective_status"] = objective_status
+            if objective_note:
+                result["note"] = "objective stays ACTIVE: " + objective_note
+        return result
 
     def _apply_bind_to_project(self, decision, decision_id, now):
         node_id = decision.get("node_id")
         project_id = decision.get("project_id")
+        if node_id:
+            node_id = self._resolve_node_ref(
+                node_id, self.orchestration_id)
         if not node_id or not project_id:
             return {"decision_id": decision_id,
                     "class": "BIND_NODE_TO_PROJECT",
@@ -914,6 +1437,9 @@ class OrchestrationApplicator:
 
     def _apply_engineering_request(self, decision, decision_id, now):
         node_id = decision.get("node_id") or decision.get("workstream_id")
+        if node_id:
+            node_id = self._resolve_node_ref(
+                node_id, self.orchestration_id)
         question = decision.get("question", "")
         orch_id = self.orchestration_id or decision.get("orchestration_id")
 
@@ -957,11 +1483,67 @@ class OrchestrationApplicator:
                 or decision.get("workstream_id")}
 
     def _apply_review_request(self, decision, decision_id, now):
-        return {"decision_id": decision_id,
-                "class": "REQUEST_REVIEW",
-                "status": "APPLIED",
-                "node_id": decision.get("node_id")
-                or decision.get("workstream_id")}
+        """PROP-11: an independent review of one unit's accepted result is
+        a contract unit of its own: a reviewer node (verification,
+        read-only) with a REVIEW_OF edge from the unit it reviews. Once
+        that unit is admitted, the review's contract binds its frozen
+        record (``review_of``), waits for its acceptance, carries the
+        review contract and is staffed independently of its authors
+        (D-TF-15). (2026-11-27: applied as a no-op.)"""
+        from .proposals_util import canonical_json_digest
+        orch_id = self.orchestration_id or decision.get("orchestration_id")
+        reviewed_ref = next((decision.get(k) for k in (
+            "review_of", "reviews", "subject", "node_id", "workstream_id",
+            "target_node") if decision.get(k)), None)
+        refusal = {"decision_id": decision_id, "class": "REQUEST_REVIEW",
+                   "status": "REFUSED"}
+        if not orch_id or not reviewed_ref \
+                or not hasattr(self.plan, "orchestration_node"):
+            refusal["reason"] = "REQUEST_REVIEW names no unit to review"
+            return refusal
+        reviewed_id = self._resolve_node_ref(reviewed_ref, orch_id)
+        reviewed = self.plan.orchestration_node(reviewed_id)
+        if reviewed is None or reviewed.get("orchestration_id") != orch_id:
+            refusal["reason"] = ("the unit to review (%s) is not in this run"
+                                 % reviewed_ref)
+            return refusal
+        if reviewed.get("realization_kind") != "TASK_CONTRACT":
+            refusal["reason"] = ("only a contract unit's accepted result can"
+                                 " be reviewed (%s is %s)" % (
+                                     reviewed_ref,
+                                     reviewed.get("realization_kind")))
+            return refusal
+        key = decision.get("node_key") or "review-%s" % reviewed["node_key"]
+        title = decision.get("title") or "Review of %s" % (
+            reviewed.get("title") or reviewed["node_key"])
+        description = decision.get("description") or (
+            "Independently review the accepted result of unit %s (%s):"
+            " whether it does what its instruction asked, and whether each"
+            " of its conclusions rests on what it read." % (
+                reviewed["node_key"], reviewed.get("title") or "-"))
+        node_id = "nd_" + canonical_json_digest({
+            "run": orch_id, "key": key})[:32]
+        edge_id = "oe_" + canonical_json_digest({
+            "source": reviewed_id, "target": node_id,
+            "kind": "REVIEW_OF"})[:32]
+        with self.plan.transaction() as cur:
+            self.plan.create_orchestration_node(
+                cur, node_id, orch_id, key, now,
+                title=title, description=description,
+                work_profile="RESEARCH"
+                if reviewed.get("work_profile") == "RESEARCH" else None,
+                organizational_role="reviewer",
+                realization_kind="TASK_CONTRACT",
+                capability="verification",
+                resource_scope=reviewed.get("resource_scope"),
+                created_by_decision=decision_id)
+            if hasattr(self.plan, "create_orchestration_edge"):
+                self.plan.create_orchestration_edge(
+                    cur, edge_id, orch_id, reviewed_id, node_id,
+                    "REVIEW_OF")
+        return {"decision_id": decision_id, "class": "REQUEST_REVIEW",
+                "status": "CREATED", "node_id": node_id, "node_key": key,
+                "reviews": reviewed_id}
 
     def _apply_restructure(self, decision, decision_id, now):
         return {"decision_id": decision_id,

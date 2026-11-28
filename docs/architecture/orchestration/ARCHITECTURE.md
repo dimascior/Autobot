@@ -442,6 +442,184 @@ organization makes of it:
 Another review is a new `REQUEST_REVIEW` of the same record: a new
 contract, staffed independently again.
 
+### 3.8 Work no project owns: read-only orchestration
+
+Some work is strictly research: no engineering project, just
+orchestration (2026-11-27; design
+`autobot-readonly-orchestration-design-20261127.md`). It reaches
+authority without a project, along this path:
+
+```text
+   objective
+   → Coordinator      routes it; the decision binds (D-TF-36)
+   → Delegator        units, edges, review units, COMPLETE_RUN (D-TF-37)
+   → Engineer block   one request per unit; READY / NEEDS_OPERATOR /
+                      INFEASIBLE; guidance for the seeded session (D-TF-38)
+   → admission        READY units only; the unit's contract (D-TF-39)
+   → staffing         the standing rule (D-TF-41)
+   → seeded session   governed read-only, claims contract (D-TF-40)
+   → review units     independent, EXAMINED coverage (D-TF-42)
+   → research verifier                                      (D-TF-43)
+```
+
+**Who decides what:**
+- The Coordinator routes the objective. The Engineer's planning cycle never
+  plans an objective routed `DIRECT` or `ORCHESTRATOR_ELEVATED` (no project,
+  task, decomposition, assignment or wait), and is not shown its work.
+  Organization-wide Taskforce stewardship is unaffected.
+- The Delegator decides the units and their dependencies, and when the run
+  is complete. It does not decide how a unit is carried out.
+- The Engineer block decides, for each unit, whether it can be done as one
+  session, and writes that session's task.
+- The deterministic layer composes the frozen prompt from the Engineer's
+  guidance and the execution contracts. It compiles the contract and admits
+  it. No model role touches authority or names a provider, model,
+  specialist or route.
+
+**Staffing.** Work no project owns has no Project Manager to select an
+outside specialist for it. When no retained seat can take a unit, the
+Taskforce applies the standing rule of 3.5 itself: the first eligible
+outside specialist in catalog order, free ones first, independence kept.
+The assignment records the rule's id (`standing-outside-rule/v1`). This is
+the one case in which the Taskforce brings an outside specialist (D-TF-18),
+and the reason is that no project exists to compose a team.
+
+**Inputs.** A unit that consumes another unit's result has an edge from it.
+It is admitted once its predecessors are bound, and released when they are
+accepted. Each accepted result is placed as `.autobot/inputs/<unit
+key>.md`.
+
+**Closure.** An orchestrated run completes only when:
+- every unit is COMPLETED, or retired by the Delegator with a reason; and
+- an `EXAMINED` review covers every research unit that was not retired,
+  either directly or through a reviewed unit that consumes it.
+
+Either review granularity covers every unit: one review per unit, or a
+review of the synthesis and the units it rests on (OPEN-8). The objective's
+closure follows the same coverage rule for orchestrated work: a unit whose
+own review examined nothing does not hold the objective open when an
+examined review of its consumer covers it. A COMPLETE_RUN on the
+project-less path completes the objective too, unless another run or a
+project of it is still active.
+
+### 3.9 Units that cannot move on their own
+
+A unit can stop in a state it can't leave by itself: halted, retries
+exhausted, waiting for a word, blocked behind another unit, or assessed
+infeasible (2026-11-28; design addendum
+`autobot-stuck-units-and-retention-design-20261127.md`, DEC-15 to DEC-20,
+with DEC-27 and DEC-28). On this path the Engineer's planning cycle no longer
+handles these, so the organization gives each one an owner:
+
+```text
+   authority and plan state, every Delegator cycle
+   → unit outcome        kind, reason, since, permitted decisions (D-TF-44)
+   → engineering problem O5, O7, O8, O9: the Engineer diagnoses it (§3.10)
+   → Delegator           RETRY_UNIT / REVISE_UNIT / RETIRE_UNIT (D-TF-45)
+   → applicator          re-run, re-bind, retire; refusals with reasons (D-TF-46)
+   → closure             discharged work; completions name the gaps (D-TF-48)
+```
+
+**Outcomes** (`intelligence/outcomes.py`). Nothing is yours (§3.10, D-TF-49):
+for an engineering problem, what the Delegator may do follows the problem's
+state.
+
+| Outcome | When | The Delegator may |
+|---|---|---|
+| O4 waiting for a repair word | READY again after a failed attempt (t-s08) or a failed verification (t-s11), with no word | RETRY (same sequence), REVISE, RETIRE |
+| O5 retries exhausted | the attempt failed and the frozen retries are spent | by its problem's state (§3.10) |
+| O6 evidence incomplete | frozen with an INCOMPLETE receipt, inside its window | nothing (it waits) |
+| O7 halted: evidence incomplete | t-a13 + t-s45 after the window | by its problem's state |
+| O8 halted: integrity failed | t-s45 on INTEGRITY_FAILED | by its problem's state; a re-run at most once, never with the failing specialist |
+| O9 halted in verification | t-s12 `unknown`, `env_mismatch`, `bound_artifact_unavailable` | by its problem's state |
+| O10 halted: repairs spent | t-s12 `budget_exhausted` | REVISE, RETIRE |
+| O11 blocked behind a stuck unit | BLOCKED behind O5 or O7–O10 | nothing (it follows) |
+| O12 review did not examine | finished research no review examined, nothing pending | REQUEST_REVIEW, RETIRE |
+| O13 Engineer: INFEASIBLE | the adopted assessment | REVISE, RETIRE |
+| O14 Engineer: NEEDS_OPERATOR | the adopted assessment; nothing waits for it | REVISE, RETIRE |
+
+Not yet built: the Taskforce waits O1 to O3 (DEC-21) and a rejected review
+O15 (DEC-25).
+
+**The effects.**
+- A RETRY of O4 writes the AUTHORIZED seat a REPAIR_TASK writes.
+- A RETRY of O5 or O7 sets the unit's binding FAILED. The unit is admitted
+  again as a new sequence of the same contract (`force_new_sequence`,
+  INV-54), under its next binding ordinal and its own proposal identity.
+- A REVISE is a new instruction: a new engineering request, assessed by the
+  Engineer block, and then the unit's next binding.
+- A RETIRE sets the unit CANCELLED, with its pending outbound edges. Its
+  reviews are retired with it. Every other dependent is re-assessed without
+  its input, because its engineering request now names the retired input.
+- A dependent that was admitted BLOCKED against a replaced record is
+  re-bound: its binding becomes SUPERSEDED and it is admitted against the
+  new record.
+- The ledger keeps the old sequences, inert. The run's and the objective's
+  completions name them, and name the retired units with their reasons.
+
+### 3.10 Engineering problems, and nothing waits on you
+
+Built 2026-11-28 (design addendum §22, DEC-29 to DEC-40, at your words "im
+looking for this system to not wait for my input" and "the prompts should
+be generated based on if the problems exist that require engineering").
+Who acts on a stuck unit depends on what its cause needs, not on who
+planned the objective:
+
+```text
+   stuck unit (O5, O7, O8, O9)
+   → engineering problem   cause in words, from the receipt, the transcript
+                           witness, the halt entry (problems.problem_of)
+   → Engineer block        one diagnosis request per problem: FIX,
+                           TRANSIENT, INSTRUCTION or EXTERNAL (D-TF-50)
+   → FIX                   the Engineer's own finding (role engineer) for the
+                           standing engineering objective; its planning cycle
+                           proposes the fix with provenance to it (D-TF-51)
+   → Delegator             permits follow the problem's state (D-TF-52)
+   → end state             a run nobody can move is told so once, then the
+                           driver retires what is stuck and completes it with
+                           its gaps named (D-TF-54)
+```
+
+**The problem's states** (`intelligence/problems.py`):
+
+| State | Means | The Delegator may |
+|---|---|---|
+| asked | the Engineer is diagnosing it | RETIRE (the unit waits for engineering) |
+| fix planned / fix under way | FIX: the standing objective's work is being planned or run | RETIRE |
+| fix published | accepted and published, not yet in the code the driver runs | RETIRE |
+| fix in effect / transient | the fix runs, or there was nothing to fix | RETRY, RETIRE |
+| instruction / external | the unit's instruction caused it, or it is outside what the organization may change | REVISE, RETIRE |
+
+**No prompt without a problem.** A run with no engineering problem never
+prompts the Engineer: its planning cycle stays reflex. The Engineer's cycle
+still hands a routed run's events and findings to the orchestration
+sentinel unread (DEC-4), except its own FIX findings, which it keeps for the
+standing objective (I-29, I-31). A finding still never becomes work by
+itself: the Engineer's proposal does (I-30).
+
+**The standing engineering objective.** You author it once
+(`objectives --standing`; cap-01 stays yours). The Coordinator never routes
+it, and it never wakes the Engineer by itself. Completing one of its fix
+projects closes that project only. Its limits renew at each driver start: 6
+contracts, 4 repairs, 12 attempts and 6 outside specialists above what it
+has used (DEC-40; attempts and outside specialists at the default budget's
+ratio).
+
+**Fixes in effect** (`intelligence/deployment.py`). A fix to another
+repository is in effect once published. A fix to this repository's own code
+is in effect only when the driver runs it. With `[deployment] self_update =
+true` and a repository to publish to (`[authority] repo_path`):
+- verified fix work of the standing objective is published under the
+  standing allowance, three permits per driver start (`standing_permit`);
+- at a quiet point the driver moves its own checkout to the canonical ref,
+  checks that the new code starts, and restarts into it;
+- a failed check moves the checkout back and the problem says so.
+
+A checkout with uncommitted changes is never moved. Without that setup a
+verified fix is EXTERNAL "publishing it is not set up": named, not awaited.
+A fix never changes a frozen authority surface (`problems.FROZEN_AUTHORITY_PATHS`),
+checked in the diagnosis and again at admission.
+
 ## 4. The Taskforce
 
 The Taskforce is the persistent engineering organization. It owns retained
@@ -1019,7 +1197,7 @@ refused. The authority database is not touched.
 | D-TF-9 | The production Engineer reasons with a model behind the seam, with no tools and no handles. |
 | D-TF-10 | Reasoning is recorded before disposal and replayed after an interruption. |
 | D-TF-11 | Every objective has an engineering-work budget whose usage is derived from durable rows. |
-| D-TF-12 | Evidence requirements may be set per finalization class: READ_ONLY work that runs no command is witnessed by its execution lifecycle. |
+| D-TF-12 | Evidence requirements may be set per finalization class: READ_ONLY work that runs no command is witnessed by its execution lifecycle. *(Revised 2026-11-27 by D-TF-40: READ_ONLY work runs commands, so it is governed; there is no zero-command case.)* |
 | D-TF-13 | The frozen `agent_factory` principal is preserved as the wire identity of cap-14. |
 | D-TF-14 | Every specialist works from a frozen source revision in an isolated worktree, removed when its assignment settles. |
 | D-TF-15 | A review is staffed independently of the specialists whose work it examines, on both staffing paths. |
@@ -1043,6 +1221,39 @@ refused. The authority database is not touched.
 | D-TF-33 | A dependent session is told what its working directory holds, by a note written at launch from ledger facts and recorded by content address; a review is also given what the reviewed work was given. |
 | D-TF-34 | One assignment is one specialist doing its own task in one session. The execution contracts say so for every provider: no sub-agent, other agent or other session; the project objective is context and its other parts are other assignments; a check of one's own work is not an independent review. Independence is the organization's to arrange and nothing a session does to itself supplies it. The contract names no provider and no provider's tool. |
 | D-TF-35 | An assignment's session reaches nothing outside the machine's files and its own shell. The execution contracts say so for every provider, and name no provider and no service. The default route's session arguments switch off, for the session only, every provider feature that would give it more: apps and their connectors, plugins, MCP servers (by name), web search, browser and desktop control, image generation. They are the provider's own configuration, passed through exactly like every other route argument; what they switch off is established by probing a session's tool registry, not by a test, and is re-established the same way when the provider changes. |
+| D-TF-36 | The Coordinator's decision binds. An objective it routes `DIRECT` or `ORCHESTRATOR_ELEVATED` is never planned by the Engineer's planning cycle, which is not shown that objective's work; `ENGINEER_ELEVATED` objectives, and objectives without a decision, are (section 3.8). |
+| D-TF-37 | The Delegator (Objective Orchestrator) answers under its own role and field schema. Every answer is recorded before use, empty answers included, and unchanged state is never asked twice. An unusable answer is returned once with its problems. A provider, model, specialist or route a decision names is dropped, never applied or persisted, and the rest of the decision stands, so a unit is never lost to a stray field. A completion that names no run is refused, never reported applied. |
+| D-TF-38 | Every contract unit gets exactly one engineering request, filed deterministically by the applicator. The Engineer block answers a batch of units in one reasoned call, one `research-assessment/v1` per unit (READY, NEEDS_OPERATOR, INFEASIBLE), recorded before use. Only a READY unit is admitted, and its session is seeded with the Engineer's guidance byte for byte. |
+| D-TF-39 | A unit's contract states the unit's own instruction as its objective, so units with different instructions never share a contract. A research unit's proposal carries its work profile, execution profile and resource scope. They choose the record's evidence and the prompt's contracts; the v1 record holds none of them (F-TF-37). |
+| D-TF-40 | READ_ONLY work reads through commands, so it is governed: there is no ungoverned READ_ONLY path and no zero-command case. The governed read-only contract says that the gate file is the one kind of file the session writes, and that every file is read with a command, its inputs included. READ_ONLY RESEARCH work also requires its session transcript (`RESEARCH_GOVERNED`) and states its conclusions as claims that cite their sources. On the Claude Code provider, whose own file tools read without a command, a READ_ONLY contract that requires `COMMAND_GOVERNANCE` launches with `--disallowedTools=Read,Glob,Grep` (`taskforce.governed_session_args`). The switch is derived at each launch from the provider and the frozen record. Since such a session cannot edit a gate file, it corrects one by writing a new one: the gate uses the pending gate that matches. 2026-11-28: a re-run that read its inputs with Read and Glob ran no command, left no command-governance witness, and could not be accepted. |
+| D-TF-41 | Work no project owns is staffed by the standing rule (D-TF-20), applied by the Taskforce and recorded with the rule's id. |
+| D-TF-42 | A review unit is a `REQUEST_REVIEW` of the reviewed unit's frozen record: it waits for that record's acceptance, carries the review contract, and is staffed independently (D-TF-15). An orchestrated run completes only when an `EXAMINED` review covers every research unit. |
+| D-TF-43 | A research contract binds the registered research verifier (assertion `r1`, `research-checker`, seed `pilot-read-only-v2`) wherever it is registered. The verifier fails a result with no claims or with a claim citing nothing. The requirement is the compiler's rule: the delegation's floors are per finalization class, and research is not a class. |
+| D-TF-44 | Every orchestrated unit that cannot move on its own is a unit outcome. It is derived from state every Delegator cycle and shown to the Delegator and in the closing report. The outcomes that permit a decision enter the Delegator's input digest as kind and reason only, so a change asks it once (DEC-15). |
+| D-TF-45 | The Delegator repairs stuck units with RETRY_UNIT, REVISE_UNIT and RETIRE_UNIT, and only as each unit's outcome permits (DEC-16). Amended 2026-11-28: for an engineering problem the permits follow the problem's state (D-TF-52); DEC-19's operator share is superseded (DEC-35). |
+| D-TF-46 | A decision is applied deterministically. A retry is the same sequence's AUTHORIZED seat, or a new sequence of the same contract under the unit's next binding. A revision is re-assessed by the Engineer block. A retirement takes the unit's reviews with it and has its other dependents re-assessed. BLOCKED dependents of a replaced record are re-bound. A refused decision is recorded with its reason and shown in the next view (DEC-17, DEC-18). |
+| D-TF-47 | RETRY_UNIT and REVISE_UNIT count against the objective's repairs budget, beside REPAIR_TASK. A re-run spends a contract (I-24). |
+| D-TF-48 | Closure counts discharged work: a retired unit, and a contract that completed, ended in the ledger, or was replaced or retired with nothing in flight. Orchestrated review coverage is the run's rule (I-14). A run's completion names its retired units and the sequences left in the ledger (DEC-20, DEC-27, DEC-28). |
+| D-TF-49 | Nothing a run needs waits on you while it runs (DEC-35). Limits and permits are set before a run needs them. A spent budget refuses a decision for the rest of the run. NEEDS_OPERATOR goes back to the Delegator (O14: REVISE, RETIRE). Problem-driven work is proposed only inside the delegation. Whatever only you could provide ends as a gap named in the completion. |
+| D-TF-50 | A stuck unit whose cause needs engineering (O5, O7, O8, O9) is an engineering problem. Its cause and facts are read from existing records, with no receipt schema change. Each problem files one engineering request, answered by the Engineer block (`problem-diagnosis/v1`: FIX, TRANSIENT, INSTRUCTION, EXTERNAL) and recorded before use. No problem, no prompt (DEC-29 to DEC-31). |
+| D-TF-51 | A FIX is recorded as the Engineer's own finding (role `engineer`) for the standing engineering objective, which you author once. The Engineer's planning cycle keeps that finding when it hands a routed run's work over, and proposes the fix with provenance to it. The standing objective is never routed, never woken by itself, and survives its fix projects (DEC-32). |
+| D-TF-52 | What a stuck unit with an engineering problem permits follows the problem's state. Diagnosing, fix planned, under way or published: RETIRE only. Fix in effect or TRANSIENT: RETRY. INSTRUCTION or EXTERNAL: REVISE. The Delegator sees each problem's cause and state and the run's open problems. A substitute unit is its informed choice (DEC-33). |
+| D-TF-53 | A fix counts once it is in effect: published, and for this repository's own code, run by the driver. The driver restarts itself into a published fix after a start-up self-check, from a clean checkout, with `[deployment] self_update`. A fix never changes a frozen authority surface (DEC-34, DEC-38, I-33). |
+| D-TF-54 | Every run ends by itself (DEC-36). At the driver's end state a stuck run's Delegator is told once that the run cannot move. If the same state holds at the next end state, the driver retires each unit not done and completes the run, naming its gaps, unreviewed research included. The bounded `run_until_stable` does this only with `end_state=True`. |
+| D-TF-55 | An integrity-halted unit re-runs at most once, after the Engineer's answer permits it, and never with the specialist whose session failed it: the re-run's staffing is independent of that specialist (DEC-37). |
+| D-TF-56 | Retention from orchestrated work is the Engineer's, as steward of the Taskforce, in its own seam (`steward`, `intelligence/stewardship.py`; DEC-22). It runs once at each driver end state, stable or timed out, over the undecided qualifying demonstrations from orchestrated assignments. The view shows each demonstration's unit, run, objective and reviews, the pairs units asked for that no retained seat holds, and each objective's retention budget. The answer is recorded before use by its view's digest. Each decision is charged to the objective of the candidate's newest demonstration and applied by `_dispose_workforce` with the roster's checks. 2026-11-28: the planning cycle's retention decisions in cycles 26 and 28 were all refused for lack of an objective. |
+| D-TF-57 | The Engineer's hand-over covers routed objectives that have closed as well as active ones. The COMPLETE_RUN that closes one lands in the same step as its last findings and demonstrations, which otherwise woke the planning cycle with nothing to plan. |
+| D-TF-58 | A review states its judgment on a fixed line, `AUTOBOT_REVIEW_JUDGMENT: ACCEPT \| ACCEPT_WITH_NOTES \| REJECT`, read by the examined line's strict rule and recorded beside it (`execution.review.judgment`). An orchestrated research unit is covered only when the newest examined review of it that stated a judgment accepts it (I-25); such a review of a consumer covers that consumer's inputs. A review that states no judgment covers nothing (O12). Reviews collected before the line existed are read once from their first line (`facts.backfill_review_judgments`). DEC-25, built at B21 after pilot 3's review said REJECT and nothing read it. |
+| D-TF-59 | A rejected research unit is an outcome, O15, carrying the review's findings: REVISE_UNIT, RETRY_UNIT, REQUEST_REVIEW (a second review with its own instruction; the newest counts) or RETIRE_UNIT. A unit whose accepted attempt's session had every command refused at the gate (at least one DENY, no ALLOW among its obj-12 witnesses) is an engineering problem, O16, kind `governance` (DEC-41). Either holds COMPLETE_RUN; at the end state both are named in the completion (`rejected_research`, `no_command_units`). |
+| D-TF-60 | A retry or revision of a COMPLETED unit (O15, O16) runs it again as a new sequence: authority keeps the accepted one, the plan's binding becomes SUPERSEDED, the node PENDING. Whatever used the replaced result runs again with the new one, transitively: its reviews, its completed consumers, and dependents not yet started, a released one with no attempt included. The Taskforce staffs no sequence whose plan binding was replaced or retired. |
+| D-TF-61 | A demonstration counts toward no seat when the examined review of exactly that result rejected it, or its session admitted no command (`facts.demonstration_hold`). It stays a recorded fact: retention cannot bind it, establishment does not count it, and the stewardship view shows its judgment and its hold. |
+| D-TF-62 | Every contract says how a gate file is written: with the session's own file-writing tool, at the refusal's exact Windows path, from the refusal's template with its shell value as printed (`prompts.GATE_FILE_RULES`, DEC-42). |
+| D-TF-64 | Stewardship runs on a first-class `StewardshipTrigger` (`stewardship_triggers`, B22). A trigger is minted in the transaction that records the demonstration it names (`DemonstrationRecorder` → `observe_demonstration`), so a committed demonstration always leaves the fact that stewardship must look again. Its id is the digest of its kind, its before and after demonstration-set digests and its affected (specialist, capability, role) pairs; the same change is one trigger. It freezes the decision-relevant closure of each pair (`pair_closure`): standing, membership, seat, every demonstration with its unit, hold, review state and whether a decision considered it, demand and budget. Only `DEMONSTRATION_SET_CHANGED` is minted from events; `DEMONSTRATION_INVALIDATED` and refreshes are minted at evaluation when the frozen facts moved. |
+| D-TF-65 | `StewardshipService` evaluates one pending trigger exactly once (`stewardship_reasoning`, unique per trigger): the newest pending trigger per pair is evaluated and older ones superseded; a trigger whose decision facts moved since minting (a review finished after its unit's demonstration) is refreshed into a trigger of the current state. The planner (`StewardshipPolicy`, `organizational-steward/v1`, today the Engineer's stewardship reasoner on the frozen input) is given the exact canonical input, recorded with its answer before anything applies it. Decisions are RETAIN_SPECIALIST or RELEASE_SPECIALIST only; ESTABLISH is refused. They are applied through the Engineer service's workforce path, so `TaskforceRoster` alone mutates the Taskforce and alone establishes a seat. DEC-22's recorded passes are backfilled once as CONSUMED triggers with their recorded reasoning. |
+| D-TF-66 | Independence (independence/v1): a seat is established by distinct demonstrations on distinct sequences and distinct work units (the orchestration node, else the workstream, else the sequence); a retry or re-run of one work unit counts once. |
+| D-TF-67 | A stewardship proof package (`.verification/`, `intelligence/proof/`) is a deterministic, rebuildable projection of `intelligence.db`, `autobot.db` and the content store, never read by the runtime. `verify stewardship <trigger>` reads live state through read-only connections, replays the trigger on a copy (no planner asked, no record written), walks each establishing demonstration down to its verification receipts and its acceptance in the transition journal, and writes the files with `manifest.json` last and `manifest.sha256` over it. |
+| D-TF-68 | An independent oracle (`verification/stewardship_oracle.py`) imports nothing of Autobot and recomputes every identity, digest, admissibility check, roster record and threshold predicate from a package's facts. Its adversarial matrix plants fifteen faults (a demonstration removed, changed or duplicated; a receipt removed or replaced; the threshold, the planner input or a decision changed; ESTABLISH requested; a consumed trigger replayed; the trigger's pairs or a roster record changed), each of which must fail for its expected reason. |
+| D-TF-63 | The Taskforce lends CODEAPI terminals (`intelligence/terminals.py`, DEC-43). A session reports the terminal it used last (`AUTOBOT_TERMINAL: <port> <id>`); the ledger lends it to the next governed read-only assignment, one live holder at a time, named in that working directory's `TERMINAL.md`. A report of another terminal retires the lent one. Nothing closes a terminal, and the driver never calls CODEAPI. `taskforce --terminals` lists the ledger; `--adopt-terminal PORT:ID` adds one. |
 
 ## 12. Findings
 
@@ -1080,3 +1291,5 @@ refused. The authority database is not touched.
 | F-TF-30 | Found in production, 2026-11-18 (Pilot 5). The independent reviewer read the change under review in its session's default shell, then set its command tool to `bash`. On that host the only `bash` is the WSL launcher, and WSL refuses a sandboxed process: every later read returned `Bash/Service/CreateInstance/E_ACCESSDENIED`. Helios had admitted each command, no permission request was raised, and no file was unreadable: the default shell would have read everything, which two probe sessions confirmed. The reviewer took the failure for a denial, looked for a file-reading tool, found none and reported that it could not determine whether the reviewed text was accurate. Three things then went wrong above it. Authority, correctly, accepted the result. The reviewer was credited with a qualifying demonstration. And the Engineer completed the project, reasoning that the review had reported no defect. | Fixed. The contract keeps a session in its default shell and says a shell that cannot start is not a denial (D-TF-31). A review states whether it examined the work; one that says it could not leaves the work unreviewed, earns no qualifying demonstration and blocks completion (D-TF-32, section 3.7). The reviewed text itself was checked against the source outside the organization and is accurate. The review of Pilot 5 stays on record as what it was: an accepted result that examined nothing. Confirmed in production, 2026-11-19 (Pilot 6, `obj-pilot6-review-confirmation-001`): the reviewer (specialist `sp_b2f72881be89546de36037d84fea287d`, assignment `asg_dc9b5f700a37a8722dbe85010295754c`, call `call_08e03c806919cb2e66c1e955661d3f10`), a different specialist, assignment, call and session than the builder, ran all 33 of its commands in its default shell, named the files and line ranges it read, subsection 5.5 and the source it cites among them, and stated `AUTOBOT_REVIEW: EXAMINED`. The verdict was recorded with its assignment, the result was verified and accepted, and the project was completed on it ([PRODUCTION_PROOF.md](PRODUCTION_PROOF.md) section 21). |
 | F-TF-31 | Found in production, 2026-11-19 (Pilot 6), from the session records. A specialist session can start sub-agent threads of its own provider inside its session. The builder did, alone among the eleven sessions the default route had run by then and alone among the fifteen it has run to date: it named the thread `independent_review`, had it check its citations, and wrote in its result that "an independent review checked the citations". The sub-agent ran in the builder's worktree and sandbox. Each of its commands passed Helios, and their decisions are stored under the builder's session, in the folder authority collects for the attempt; it asked for nothing outside the sandbox. | No guarantee of section 6 was affected: the assignment was still one specialist, one call, one sandbox and one body of command evidence. It is not an independent review in the sense of section 3.7, which is another specialist staffed by the organization, and it is never counted as one; the organization's review of that work was done separately. The likely trigger was in the builder's own prompt: the project objective it was shown as context also asked for the result to be independently reviewed. Fixed as far as Autobot owns it: D-TF-34, section 6.2. Not closed: on the default route's provider the tool cannot be switched off by session argument (two probes), so a session there can still break the rule; Autobot does not detect that by itself, and the sub-agent's reasoning record is a second provider session file that is not a collected witness. Confirmed in production, 2026-11-19 (Pilot 7, `obj-pilot7-one-session-001`): shown a project objective that again asked for an independent review, neither the builder's session nor the reviewer's called any of the provider's six sub-agent tools, and each session's stored command decisions are as many as its own commands (54 and 13). The same held in Pilot 8 (36 and 16), whose builder wrote of its own checking that it "did not perform an independent review, which belongs to a separate assignment". |
 | F-TF-32 | Found in production, 2026-11-19 (Pilot 7), from the session records, then measured over all thirteen sessions the default route had run. A session of that provider inherits the operator's own provider configuration: 158 tools in its registry, 141 of them provider-side apps (89 of a GitHub connector, tools that write among them), 3 of a node REPL server, with web search and image generation beside them. None passes the sandbox or the command gate, none is in an attempt's command evidence, and no assignment grants one. Two sessions used the connector, both of them reviewers, in 16 tool-use scripts, every one a read of the remote repository: Pilot 3's `argument-review` read its source from the remote's `main`, and Pilot 7's reviewer, after three gate files it had addressed to the wrong folder were refused, read the source there at the parent of the commit under review. Two reviewers asked the provider's desktop-control tool for its state and got nothing usable. No tool that writes was called. | No guarantee of the authority plane was touched: each result was verified and accepted as what it was, and what the two reviewers read was the content of the revision they were to read (in Pilot 7 the reviewer said where it had read it and why that was the same content). What failed is the organization's own rule that an assignment is a working directory and a shell, which nothing stated or enforced on this provider. Fixed: D-TF-35, section 6.2. The route switches the tools off (a session's registry: 158 tools before, 5 after) and every contract forbids them. Not closed: an MCP server is switched off by name, so one configured later is covered by the contract alone until its line is added to the route; and Autobot does not itself read a provider's session record. Confirmed in production, 2026-11-19 (Pilot 8, `obj-pilot8-session-reach-001`): with the route's arguments on each provider command line, the builder's session and the reviewer's called the shell (36 and 16 commands), the patch tool and the clock and nothing else, and the reviewer read the work and the source it must agree with in its own worktree ([PRODUCTION_PROOF.md](PRODUCTION_PROOF.md) section 21). |
+| F-TF-37 | Found 2026-11-27 while building D-TF-39. The compiler wrote `work_profile`, `execution_profile` and `resource_scope` into the compiled record. The v1 TaskContractRecord schema has no such fields, and the Registry rejects unknown fields (D-36, `ERR_UNKNOWN_FIELD`). Every record that carried one was REJECTED. The bridge had always dropped the profile, which hid it. "ExecutionProfile authority binding: IMPLEMENTED" in the production proof was proven at compile only. | Fixed: the compiler writes none of the three, and still validates a scope; a test pins every compiled record as valid for the Registry. Their consequences reach the record as evidence and as the frozen prompt. Open: a receipt judges reach under the default `luna-local/v1`, because a record cannot name its execution profile (design OPEN-10). |
+| F-TF-38 | Found in production, 2026-11-27 (a seven-stream research objective). Two planners worked the same objective. The Orchestrator created units, and the Engineer's planning cycle, ignoring the Coordinator's decision, planned the same streams as project workstreams: ten sequences for seven streams, and waits on work it had not created. The Orchestrator also ran under the Engineer's system prompt with no field schema. Its units' descriptions were dropped, and it was re-asked on every step after an empty answer. | Fixed: D-TF-36, D-TF-37, D-TF-38. The units' prompts no longer fall back to the objective text, and each unit gets its own contract. |

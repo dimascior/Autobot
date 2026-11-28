@@ -349,8 +349,11 @@ class CoordinatorIntegrationTests(unittest.TestCase):
 
         req = proposal["requirement"]
         self.assertEqual(req["capability"], "research")
-        self.assertNotIn("work_profile", req,
-                         "organizational dimension stays on the node")
+        # I-4 (governed read-only orchestration, 2026-11-27): a research
+        # unit's profile reaches its contract; it was dropped here, so no
+        # research contract carried one.
+        self.assertEqual(req["work_profile"], "RESEARCH")
+        self.assertEqual(req["execution_profile"], "luna-research/v1")
         self.assertIn("roles", req)
         self.assertIn("objective", req)
         self.assertIn("guidance", req)

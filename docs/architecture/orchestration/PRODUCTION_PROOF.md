@@ -2735,7 +2735,7 @@ different native provider sessions.
 | SESSION_TRANSCRIPT | LIVE — PRODUCTION CONFIRMED | Pilot 11 |
 | CommandExecution-to-Helios correlation | PROVEN — SEMANTICS CORRECTED | F-TF-34, Pilot 11 |
 | Observed execution reach | AUTHORITY VISIBLE | Pilot 11 |
-| ExecutionProfile authority binding | IMPLEMENTED | Compiler freezes from work_profile; receipt reads from record |
+| ExecutionProfile authority binding | CORRECTED 2026-11-27 (F-TF-37) | Was proven at compile only: a v1 record cannot carry `execution_profile` (D-36), and every record that did was REJECTED. Compiled records no longer write it; reach is judged under `luna-local/v1` (design OPEN-10) |
 | Reach-policy derivation from frozen profile | IMPLEMENTED | Receipt resolves registered policy; historical fallback to luna-local/v1 |
 | Execution-reach integrity | LIVE — PRODUCTION CONFIRMED | Pilot 11 |
 | Engineering WorkProfile | IMPLEMENTED | Pilot 11 (implicit ENGINEERING) |

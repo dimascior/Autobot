@@ -511,3 +511,11 @@ class ActivitySnapshot:
     orchestrator: Optional[OrchestratorView] = None
     after_session: Dict[str, int] = field(default_factory=dict)
     before_session: int = 0
+
+    # reasoning from each principal (latest cycle)
+    latest_reasoning: Dict = field(default_factory=dict)
+    # full reasoning history (newest first, for scrollable box views)
+    all_engineer_reasoning: list = field(default_factory=list)
+    all_orchestrator_reasoning: list = field(default_factory=list)
+    # live thinking text from the engineer while it reasons (file-based)
+    live_engineer_thinking: Optional[str] = None

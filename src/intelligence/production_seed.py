@@ -1,4 +1,4 @@
-"""Production authority seed profile: pilot-read-only-v1.
+"""Production authority seed profile: pilot-read-only-v2.
 
 Owns the deterministic construction of every production authority object
 the first READ_ONLY pilot requires. The same seed version under the same
@@ -8,6 +8,12 @@ objects and object hashes — a second seed adds zero new authority objects.
 Seed evolution is explicit: when a closure, interpreter, delegation scope,
 or registration version intentionally changes, that becomes a new seed
 version with new object hashes.
+
+v1 -> v2 (governed read-only orchestration, DEC-6): one new
+VerifierRegistration, ``research-checker``, the research verifier every
+research contract binds as assertion ``r1``. Every v1 object is unchanged
+(same bytes, same object hash); seeding v2 over a v1 ledger admits the one
+new registration.
 """
 
 import sys
@@ -16,11 +22,24 @@ from pathlib import Path
 from autobot.environment_probe import interpreter_identity
 from contract_library import artifact_root, content_address
 
-SEED_VERSION = "pilot-read-only-v1"
+SEED_VERSION = "pilot-read-only-v2"
+
+# The research verifier (PROP-10): the registered closure that judges a
+# research result by the claims its session stated, and the assertion id
+# a research contract binds it under.
+RESEARCH_VERIFIER_ID = "research-checker"
+RESEARCH_ASSERTION_ID = "r1"
 
 EVIDENCE_PROFILES = {
     "READ_ONLY_REPORT": ["EXECUTION_LIFECYCLE"],
     "READ_ONLY_GOVERNED": ["COMMAND_GOVERNANCE", "EXECUTION_LIFECYCLE"],
+    # Research is READ_ONLY work that reads through governed commands; its
+    # provider session transcript is admitted so its execution reach is
+    # always judged against its research ExecutionProfile and the sources
+    # it read are on record (governed read-only orchestration, DEC-5).
+    "RESEARCH_GOVERNED": [
+        "COMMAND_GOVERNANCE", "EXECUTION_LIFECYCLE",
+        "SESSION_TRANSCRIPT"],
     "SOURCE_MODIFYING_GOVERNED": [
         "COMMAND_GOVERNANCE", "EXECUTION_LIFECYCLE",
         "SESSION_TRANSCRIPT"],
@@ -28,13 +47,21 @@ EVIDENCE_PROFILES = {
 
 # The engineering-organization profile: an objective whose workstreams
 # mix finalization classes takes each contract's evidence requirements
-# from its own class — READ_ONLY work that runs no command is witnessed by
-# its execution lifecycle, SOURCE_MODIFYING work is always governed and
-# its provider session transcript is admitted for execution-reach authority.
+# from its own class. READ_ONLY work reads through the session's shell,
+# and every command passes the Helios gate, so it is governed: there is no
+# ungoverned READ_ONLY path and no zero-command case (DEC-2).
+# SOURCE_MODIFYING work is always governed and its provider session
+# transcript is admitted for execution-reach authority.
 BY_CLASS_PROFILE = "BY_CLASS"
 EVIDENCE_BY_CLASS = {
-    "READ_ONLY": EVIDENCE_PROFILES["READ_ONLY_REPORT"],
+    "READ_ONLY": EVIDENCE_PROFILES["READ_ONLY_GOVERNED"],
     "SOURCE_MODIFYING": EVIDENCE_PROFILES["SOURCE_MODIFYING_GOVERNED"],
+}
+# Under the same profile a READ_ONLY contract whose WorkProfile has its
+# own evidence takes it instead of its class's: RESEARCH work is witnessed
+# by its transcript as well (DEC-5).
+EVIDENCE_BY_WORK_PROFILE = {
+    "RESEARCH": EVIDENCE_PROFILES["RESEARCH_GOVERNED"],
 }
 
 SEED_EPOCH = "2026-11-16T00:00:00.000Z"
@@ -62,6 +89,117 @@ def main():
         "conclusion": "PASS",
         "detail": "subject bytes verified against their content"
                   " addresses"}}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+# The research verifier's closure: stdlib only, judging the result's own
+# bytes. It applies the research rules the result alone can show:
+# a claims block exists (a result that states nothing it read did not do
+# the work, I-11) and citation_coverage (every claim cites at least one
+# source). claim_to_source_linkage and source_capture need the session's
+# captured sources, which a verifier is not given today (OPEN-9).
+RESEARCH_CHECK_SCRIPT = b'''import json
+import sys
+
+BEGIN = "AUTOBOT_CLAIMS_BEGIN"
+END = "AUTOBOT_CLAIMS_END"
+
+
+def texts_of(data):
+    text = data.decode("utf-8", "replace")
+    out = [text]
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        return out
+    stack = [parsed]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            out.append(item)
+        elif isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return out
+
+
+def claims_block(texts):
+    problem = None
+    for text in texts:
+        start = text.rfind(BEGIN)
+        if start < 0:
+            continue
+        end = text.find(END, start)
+        if end < 0:
+            problem = "the claims block is not closed"
+            continue
+        body = text[start + len(BEGIN):end].strip()
+        if body.startswith("`"):
+            body = body.strip("`").strip()
+            if body.startswith("json"):
+                body = body[4:]
+        try:
+            return json.loads(body), None
+        except ValueError:
+            problem = "the claims block is not a JSON array"
+    return None, problem or "the result carries no claims block"
+
+
+def problems_of(claims):
+    if not isinstance(claims, list):
+        return ["the claims block is not a JSON array"]
+    if not claims:
+        return ["the result states no claim bound to what it read"]
+    problems = []
+    seen = set()
+    for index, claim in enumerate(claims):
+        label = "claim %d" % (index + 1)
+        if not isinstance(claim, dict):
+            problems.append(label + " is not an object")
+            continue
+        claim_id = claim.get("claim_id")
+        if not isinstance(claim_id, str) or not claim_id.strip():
+            problems.append(label + " has no claim_id")
+        elif claim_id in seen:
+            problems.append("claim " + claim_id + " is stated twice")
+        else:
+            seen.add(claim_id)
+            label = "claim " + claim_id
+        statement = claim.get("statement")
+        if not isinstance(statement, str) or not statement.strip():
+            problems.append(label + " has no statement")
+        sources = claim.get("sources")
+        cited = [s for s in sources if isinstance(s, str) and s.strip()] \\
+            if isinstance(sources, list) else []
+        if not cited:
+            problems.append(label + " cites no source (citation_coverage)")
+    return problems
+
+
+def main():
+    with open(sys.argv[1], "r", encoding="utf-8") as fh:
+        context = json.load(fh)
+    texts = []
+    for artifact in context["subject"]["artifacts"]:
+        with open(artifact["file"], "rb") as fh:
+            texts.extend(texts_of(fh.read()))
+    claims, problem = claims_block(texts)
+    problems = [problem] if problem else problems_of(claims)
+    if problems:
+        conclusion = "FAIL"
+        detail = "; ".join(problems[:10])
+    else:
+        conclusion = "PASS"
+        detail = ("%d claim(s), each citing at least one source"
+                  " (citation_coverage); claim-to-source linkage is not"
+                  " judged here (OPEN-9)" % len(claims))
+    print(json.dumps({"autobot_verifier_result": {
+        "conclusion": conclusion, "detail": detail}}))
     return 0
 
 
@@ -135,8 +273,8 @@ def _make_closure(script):
     }
 
 
-def verifier_registration(verifier_id, suffix):
-    closure = _make_closure(LIVE_PASS_SCRIPT)
+def verifier_registration(verifier_id, suffix, script=LIVE_PASS_SCRIPT):
+    closure = _make_closure(script)
     return {
         "schema_version": "v1",
         "kind": "VerifierRegistration",
@@ -180,6 +318,9 @@ def all_seed_objects():
         ("verifier/vector-checker", verifier_registration(
             "vector-checker", "c2")),
         ("transform/identity-projection", transform_registration()),
+        # v2: the research verifier (PROP-10).
+        ("verifier/research-checker", verifier_registration(
+            RESEARCH_VERIFIER_ID, "c3", RESEARCH_CHECK_SCRIPT)),
     ]
 
 
@@ -188,6 +329,7 @@ def store_closure_bytes(store):
     store.put(LIVE_LOCK)
     store.put(LIVE_PASS_SCRIPT)
     store.put(LIVE_IDENTITY_SCRIPT)
+    store.put(RESEARCH_CHECK_SCRIPT)
 
 
 def production_defaults(project_root=None, evidence_profile="READ_ONLY_REPORT"):
@@ -195,7 +337,10 @@ def production_defaults(project_root=None, evidence_profile="READ_ONLY_REPORT"):
 
     ``evidence_profile`` selects the evidence requirements:
     READ_ONLY_REPORT requires only EXECUTION_LIFECYCLE;
-    READ_ONLY_GOVERNED also requires COMMAND_GOVERNANCE.
+    READ_ONLY_GOVERNED also requires COMMAND_GOVERNANCE;
+    RESEARCH_GOVERNED also requires SESSION_TRANSCRIPT;
+    BY_CLASS takes them per finalization class, and for READ_ONLY work per
+    WorkProfile where the profile names its own.
 
     Reads the V-A engineering profile from the frozen fixtures and
     patches the environment constraint to match the running interpreter,
@@ -244,4 +389,7 @@ def production_defaults(project_root=None, evidence_profile="READ_ONLY_REPORT"):
     if by_class:
         defaults["evidence_requirements_by_class"] = {
             key: list(value) for key, value in EVIDENCE_BY_CLASS.items()}
+        defaults["evidence_requirements_by_work_profile"] = {
+            key: list(value)
+            for key, value in EVIDENCE_BY_WORK_PROFILE.items()}
     return defaults

@@ -64,6 +64,8 @@ class RepositoryEnvironment:
         self.verifier_hashes = _sorted_set([
             object_hash("VerifierRegistration", payload)
             for payload in verifier_registrations])
+        self.verifier_ids = frozenset(
+            payload.get("verifier_id") for payload in verifier_registrations)
         self.transform_hashes = _sorted_set([
             object_hash("TransformRegistration", payload)
             for payload in transform_registrations])
@@ -79,17 +81,43 @@ class RepositoryEnvironment:
         return _sorted_set(entry)
 
 
-def evidence_requirements_for(environment, finalization_class):
+def evidence_requirements_for(environment, finalization_class,
+                              work_profile=None):
     """The evidence requirements a contract of this class is compiled
     with. The engineering profile may state them per finalization class
-    (``evidence_requirements_by_class``): a READ_ONLY investigation that
-    runs no command has no command governance to witness, while
-    SOURCE_MODIFYING work is always governed. Absent that, the profile's
-    single ``evidence_requirements`` applies to every class."""
+    (``evidence_requirements_by_class``); READ_ONLY work reads through
+    governed commands, so the production profile governs it, while
+    SOURCE_MODIFYING work is always governed. A READ_ONLY contract whose
+    WorkProfile names its own evidence
+    (``evidence_requirements_by_work_profile``, RESEARCH: its transcript
+    too) takes that instead. Absent both, the profile's single
+    ``evidence_requirements`` applies to every class."""
     defaults = environment.defaults
+    if finalization_class == "READ_ONLY" and work_profile:
+        by_profile = defaults.get("evidence_requirements_by_work_profile") \
+            or {}
+        if by_profile.get(work_profile):
+            return list(by_profile[work_profile])
     by_class = defaults.get("evidence_requirements_by_class") or {}
     return list(by_class.get(finalization_class)
                 or defaults["evidence_requirements"])
+
+
+def _with_research_assertion(environment, assertions):
+    """A research contract binds the research verifier (PROP-10, I-13):
+    assertion ``r1`` on ``research-checker``, wherever that verifier is
+    registered. Where it is not, the record could not freeze (SEM-07: an
+    assertion's verifier must be bound), so none is added; production's
+    seed v2 registers it."""
+    from .production_seed import RESEARCH_ASSERTION_ID, RESEARCH_VERIFIER_ID
+    if RESEARCH_VERIFIER_ID not in getattr(environment, "verifier_ids", ()):
+        return assertions
+    if any(a.get("assertion_id") == RESEARCH_ASSERTION_ID
+           for a in assertions):
+        return assertions
+    return assertions + [{"assertion_id": RESEARCH_ASSERTION_ID,
+                          "verifier_id": RESEARCH_VERIFIER_ID,
+                          "mode": "DETERMINISTIC"}]
 
 
 def compile_proposal(proposal, environment, clock):
@@ -130,6 +158,9 @@ def compile_proposal(proposal, environment, clock):
 
     assertions = requirement.get(
         "acceptance_assertions", defaults["acceptance_assertions"])
+    assertion_list = list(assertions["ids_and_environment_constraints"])
+    if fin_class == "READ_ONLY" and work_profile == "RESEARCH":
+        assertion_list = _with_research_assertion(environment, assertion_list)
     scope = requirement.get("allowed_scope", defaults["allowed_scope"])
 
     payload = {
@@ -138,7 +169,10 @@ def compile_proposal(proposal, environment, clock):
         "task_contract_id": mint_id("tc"),
         "authored_by": "planner",
         "revision": 1,
-        "force_new_sequence": False,
+        # DEC-17: a re-run of a unit whose sequence the plan replaced
+        # forces a new sequence of the same contract (INV-54); every other
+        # compile converges on a live sequence as a DUPLICATE.
+        "force_new_sequence": bool(proposal.get("force_new_sequence")),
         "frozen_utc": instant(clock.now()),
         "objective": requirement["objective"],
         "finalization_class": fin_class,
@@ -152,10 +186,11 @@ def compile_proposal(proposal, environment, clock):
         "capability_requirements": _sorted_set(
             defaults["capability_requirements"]),
         "evidence_requirements": _sorted_set(
-            evidence_requirements_for(environment, fin_class)),
+            evidence_requirements_for(environment, fin_class,
+                                      work_profile)),
         "acceptance_assertions": {
             "ids_and_environment_constraints": _sorted_assertions(
-                assertions["ids_and_environment_constraints"]),
+                assertion_list),
         },
         "allowed_scope": {
             "paths": _sorted_set(scope.get("paths", [])),
@@ -205,21 +240,15 @@ def compile_proposal(proposal, environment, clock):
             "no SEM-05 derivation for class %r at location %r"
             % (fin_class, location))
     payload["finalization_requirements"] = derived
-    if work_profile is not None:
-        payload["work_profile"] = work_profile
-        from autobot.work_profile import default_execution_profile
-        ep = requirement.get("execution_profile")
-        if ep is None:
-            ep = default_execution_profile(work_profile)
-        if ep is not None:
-            payload["execution_profile"] = ep
-    else:
-        ep = requirement.get("execution_profile")
-        if ep is not None:
-            payload["execution_profile"] = ep
+    # The work profile, execution profile and resource scope belong to the
+    # work, not to the record. They choose what the record does carry: the
+    # evidence requirements (above) and the contracts of the frozen prompt
+    # (engineer._freeze_prompt). A v1 TaskContractRecord has no field for
+    # them, and the Registry rejects unknown fields (D-36), so none is
+    # written here. (2026-11-27: they were written here, and every contract
+    # that carried one was REJECTED at admission.) A scope is still checked.
     rs = requirement.get("resource_scope")
     if rs is not None:
         from autobot.resource_scope import validate_scope
         validate_scope(rs)
-        payload["resource_scope"] = rs
     return payload

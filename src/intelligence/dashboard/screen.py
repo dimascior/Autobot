@@ -27,6 +27,11 @@ WRAP_ON = "\033[?7h"
 # it sends the mouse wheel as up/down arrow keys, which scroll ACTIVITY.
 ALT_SCROLL_ON = "\033[?1007h"
 ALT_SCROLL_OFF = "\033[?1007l"
+# SGR mouse tracking: the terminal sends wheel and button events as
+# \033[<btn;col;rowM sequences. Works in VS Code / conpty where
+# ALT_SCROLL_ON is not supported.
+MOUSE_ON = "\033[?1000h\033[?1006h"
+MOUSE_OFF = "\033[?1000l\033[?1006l"
 
 
 def _style(fg, bg, bold):
