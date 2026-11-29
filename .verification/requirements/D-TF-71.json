@@ -1,0 +1,24 @@
+{
+ "id": "D-TF-71",
+ "build": "B24",
+ "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+ "requirement": "The governed contract names the lent terminal's file exactly: .autobot/inputs/TERMINAL.md, relative to the directory the session starts in.",
+ "mechanism": [
+  {"path": "src/intelligence/prompts.py",
+   "commit_contains": ".autobot/inputs/\" + TERMINAL_NOTE + \".md, in your working directory"}
+ ],
+ "tests": [
+  "tests/autobot/test_terminal_lease.py::ContractTests::test_the_contract_names_the_lent_terminals_file_exactly",
+  "tests/autobot/test_terminal_lease.py::ContractTests::test_governed_work_reports_its_terminal_and_reads_the_lent_one"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "CONTRACT_MARK", "era_basis": "record_frozen",
+   "applies_to": "governed",
+   "mark": ".autobot/inputs/TERMINAL.md, in your working directory"},
+  {"check": "TERMINAL_CLAIM", "era_basis": "record_frozen",
+   "applies_to": "lent", "expect_before": "FAIL"},
+  {"check": "TERMINAL_EXACT_PATH", "era_basis": "record_frozen",
+   "applies_to": "lent", "path": ".autobot/inputs/TERMINAL.md"}
+ ]
+}

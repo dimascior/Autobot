@@ -18,6 +18,15 @@ records the results, the reconciliation and the manifest in the package.
 
     python verification/b23_verify.py --package .verification/b23
         --repo C:/Users/dimas/swarm-coordinator --matrix --write
+
+v2 (the operator's "Yes, extend it", 2026-11-29) checks a package from the
+v2 extractor for B24 and B25 as well, by the same method: its own cut of
+each staged file into parts, its own reading of the inputs notes and of
+each revision's result, the worktrees still on disk, and git for each
+fix's commit and era. Rows D-TF-71 (the lent terminal's exact path),
+D-TF-72 (staged parts, and what a revision read through them) and D-TF-73
+(the citation rule) join the reconciliation, each with its own commit's
+mechanism and tests. A v1 package is checked as before.
 """
 
 import argparse
@@ -35,7 +44,7 @@ import tempfile
 from datetime import datetime, timezone
 from urllib.request import pathname2url
 
-VERIFIER_ID = "b23-evidence-verifier/v1"
+VERIFIER_ID = "b23-evidence-verifier/v2"
 INVESTIGATORS = ("record_and_trace", "search_surfaces", "digest_traversal",
                  "currency_and_runtime")
 SYNTHESIS = "command_synthesis"
@@ -53,10 +62,22 @@ GENERATED = ("source_snapshot.json", "requirement.json",
              "terminal_lease_chain.json", "revision_chain.json",
              "authority_path.json", "durable_rows.json",
              "content_objects.json")
+GENERATED_V2 = GENERATED + ("staging_chain.json",)
 OUTPUTS = ("independent_validation.json", "adversarial_matrix.json",
            "claim_reconciliation.json")
 ADDRESS_FIELDS = ("content_sha256", "content_address", "specialist_prompt",
                   "transcript", "result", "receipt")
+# v2: B24 and B25 as a unit's prompt, staging and note show them.
+B24_MARK = b".autobot/inputs/TERMINAL.md, in your working directory"
+PART_BYTES = 16000
+B25_MARK = b"Your result's reviewer is given your result"
+B25_WITH_INPUTS = b"and the accepted results above it rests on"
+ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth",
+            "seventh", "eighth", "ninth", "tenth")
+PARTS_SENTENCE = re.compile(
+    r"At (\d+) bytes and (\d+) lines it is longer than one tool output"
+    r" shows, so it is also here in (\d+) parts: read (\S+)\.md to (\S+)\.md"
+    r" in order")
 
 
 # ---------------------------------------------------------------- basics
@@ -313,19 +334,25 @@ def derive_consumption(u, store, auth):
     seen = fold_text("\n".join(t for _, t in results.values()))
     gate = gate_decisions(auth, store, u["attempt_id"]) \
         if u["attempt_id"] else {}
+    recorded = u["execution"].get("staged_parts") or {}
     out = []
     for e in entries:
         name = (e.get("name") or "") + ".md"
+        # v2 (B24): a call naming one of the file's parts reads the file.
+        parts = [p.get("name", "") + ".md"
+                 for p in recorded.get(e.get("name")) or []]
         lines = lines_for(store.get(e.get("content_sha256")) or b"")
         reads, texts = [], []
         for pos, call_id, text in calls:
-            if name not in re.sub(r"\\+", lambda m: "\\", text):
+            flat = re.sub(r"\\+", lambda m: "\\", text)
+            named = [p for p in parts if p in flat]
+            if name not in flat and not named:
                 continue
             res = results.get(call_id)
             texts.append(res[1] if res else "")
             reads.append([pos[0], pos[1], res[0][0] if res else None,
                           res[0][1] if res else None,
-                          gate.get(call_id, [])])
+                          gate.get(call_id, []), named])
         named = fold_text("\n".join(texts))
         note_line, note_names = None, False
         if note:
@@ -342,6 +369,9 @@ def derive_consumption(u, store, auth):
                     "attempt_id": e.get("attempt_id"),
                     "content_sha256": e.get("content_sha256"),
                     "judgment": e.get("judgment"),
+                    "parts": parts,
+                    "parts_read": sorted({p for r in reads for p in r[5]},
+                                         key=part_number),
                     "note_line": note_line, "reads": reads,
                     "lines_total": len(lines),
                     "lines_seen_in_its_reads": sum(
@@ -351,25 +381,246 @@ def derive_consumption(u, store, auth):
     return out
 
 
-def consumption_view(c):
-    """The package's consumption in the re-derivation's shape."""
+def consumption_view(c, v2=False):
+    """The package's consumption in the re-derivation's shape (v2 adds the
+    parts each input was staged in and read through)."""
     if not c:
         return None
-    return [{"name": i["name"], "kind": i["kind"],
-             "sequence_id": i["sequence_id"], "attempt_id": i["attempt_id"],
-             "content_sha256": i["content_sha256"],
-             "judgment": i["judgment"],
-             "note_line": [i["note_line"]["byte_offset"],
-                           i["note_line"]["line_sha256"]]
-             if i["note_line"] else None,
-             "reads": [[r["call"]["line"], r["call"]["line_sha256"],
-                        r["output"]["line"], r["output"]["line_sha256"],
-                        [g["verdict"] for g in r["gate"]]]
-                       for r in i["reads"]],
-             "lines_total": i["lines_total"],
-             "lines_seen_in_its_reads": i["lines_seen_in_its_reads"],
-             "lines_seen_in_any_output": i["lines_seen_in_any_output"]}
-            for i in c["inputs"]]
+    out = []
+    for i in c["inputs"]:
+        view = {"name": i["name"], "kind": i["kind"],
+                "sequence_id": i["sequence_id"],
+                "attempt_id": i["attempt_id"],
+                "content_sha256": i["content_sha256"],
+                "judgment": i["judgment"],
+                "note_line": [i["note_line"]["byte_offset"],
+                              i["note_line"]["line_sha256"]]
+                if i["note_line"] else None,
+                "reads": [[r["call"]["line"], r["call"]["line_sha256"],
+                           r["output"]["line"], r["output"]["line_sha256"],
+                           [g["verdict"] for g in r["gate"]]] +
+                          ([r.get("parts")] if v2 else [])
+                          for r in i["reads"]],
+                "lines_total": i["lines_total"],
+                "lines_seen_in_its_reads": i["lines_seen_in_its_reads"],
+                "lines_seen_in_any_output": i["lines_seen_in_any_output"]}
+        if v2:
+            view["parts"] = i.get("parts")
+            view["parts_read"] = i.get("parts_read")
+        out.append(view)
+    return out
+
+
+def consumption_truth(t, v2=False):
+    """The re-derived consumption, in the package's version's shape."""
+    if t is None:
+        return None
+    out = []
+    for e in t:
+        e = {k: v for k, v in e.items()
+             if k != "note_names_sequence_and_judgment"}
+        if not v2:
+            e = {k: v for k, v in e.items() if k not in ("parts",
+                                                         "parts_read")}
+            e["reads"] = [r[:5] for r in e["reads"]]
+        out.append(e)
+    return out
+
+
+# ------------------------------------------- staging (v2: B24 and B25)
+
+def part_number(name):
+    m = re.search(r"\.part(\d+)(?:\.md)?$", name or "")
+    return (int(m.group(1)) if m else 0, name or "")
+
+
+def cut_parts(name, data, limit=PART_BYTES):
+    """The verifier's own reading of D-TF-72's rule, by byte offsets. A
+    file over ``limit`` bytes is cut into parts of at most ``limit`` bytes.
+    A part closes before the line that would overflow it; a line longer
+    than a part is split into ``limit``-byte pieces, each moved back off a
+    UTF-8 continuation byte, its tail opening the next part."""
+    if len(data) <= limit:
+        return []
+    ends = [m.end() for m in re.finditer(rb"\r\n|\r|\n", data)]
+    if not ends or ends[-1] != len(data):
+        ends.append(len(data))
+    spans, start, line_start = [], 0, 0
+    for end in ends:
+        if end - line_start > limit:
+            if line_start > start:
+                spans.append((start, line_start))
+            at = line_start
+            while end - at > limit:
+                cut = at + limit
+                while cut > at and (data[cut] & 0xC0) == 0x80:
+                    cut -= 1
+                if cut == at:
+                    cut = at + limit
+                spans.append((at, cut))
+                at = cut
+            start = at
+        elif end - start > limit:
+            spans.append((start, line_start))
+            start = line_start
+        line_start = end
+    if start < len(data):
+        spans.append((start, len(data)))
+    return [{"name": "%s.part%d" % (name, n), "part_sha256": digest(
+        data[a:b]), "byte_count": b - a} for n, (a, b) in enumerate(spans, 1)]
+
+
+def review_names(text):
+    """The verifier's own reading of a line naming a review of the unit:
+    the word "review" or "reviews" (or the review unit's key) at a word's
+    start, then separators and one or two digits; or an ordinal word, then
+    "review"."""
+    low = text.lower()
+    found = []
+    at = low.find("review")
+    while at >= 0:
+        before = low[at - 1] if at else " "
+        if not (before.isalnum() or before == "_"):
+            j = at + len("review")
+            if low.startswith("s", j):
+                j += 1
+            if low.startswith("_command_synthesis", j):
+                j += len("_command_synthesis")
+            while j < len(low) and low[j] in " ._#-":
+                j += 1
+            k = j
+            while k < len(low) and "0" <= low[k] <= "9":
+                k += 1
+            if 1 <= k - j <= 2:
+                found.append(text[at:k])
+        at = low.find("review", at + 1)
+    for word in ORDINALS:
+        found += [text[m.start():m.end()] for m in re.finditer(
+            r"\b%s\s+review\b" % word, low)]
+    return found
+
+
+def count_lines(data):
+    if not data:
+        return 0
+    return data.count(b"\n") + (0 if data.endswith(b"\n") else 1)
+
+
+def staged_names(execution):
+    """(kind, staged name, address) of each file staged for an assignment."""
+    out = []
+    for i in execution.get("predecessor_inputs") or []:
+        if i.get("given_to"):
+            out.append(("given", "%s.given.%s" % (i["given_to"],
+                                                  i.get("workstream")),
+                        i.get("content_sha256")))
+        else:
+            out.append(("predecessor", i.get("workstream"),
+                        i.get("content_sha256")))
+    for i in execution.get("revision_inputs") or []:
+        out.append((i.get("kind"), i.get("name"), i.get("content_sha256")))
+    return out
+
+
+def worktrees_on_disk(repo):
+    """Each Autobot worktree still on disk with an inputs note, by the
+    note's address: (worktree, {file name: (address, bytes)})."""
+    out = {}
+    for name in sorted(os.listdir(repo)):
+        inputs = os.path.join(repo, name, ".autobot", "inputs")
+        readme = os.path.join(inputs, "README.md")
+        if not (name.startswith("autobot-wt-") and os.path.isfile(readme)):
+            continue
+        files = {}
+        for entry in os.listdir(inputs):
+            path = os.path.join(inputs, entry)
+            if os.path.isfile(path):
+                files[entry] = (hash_path(path), os.path.getsize(path))
+        # Two attempts staged alike share a note; the last one listed is
+        # taken, as the extractor takes it.
+        out[hash_path(readme)] = (name, files)
+    return out
+
+
+def derive_staging(u, store, disk):
+    """D-TF-72 and D-TF-73 for one binding, from its assignment, the store
+    and its worktree, by the verifier's own reading."""
+    ex = u["execution"]
+    note_address = ex.get("inputs_note")
+    note = store.get(note_address) if note_address else None
+    note_lines = list(byte_lines(note)) if note else []
+    recorded = ex.get("staged_parts") or {}
+    tree = disk.get(note_address if str(note_address or "").startswith(
+        "sha256:") else "sha256:%s" % note_address) if note_address else None
+    files = []
+    for kind, name, address in staged_names(ex):
+        data = store.get(address) or b""
+        marker = ("together they are exactly %s.md." % name).encode("utf-8")
+        line = next(((o, raw) for _, o, raw in note_lines if marker in raw),
+                    None)
+        noted = recorded.get(name)
+        files.append({
+            "name": "%s.md" % name, "kind": kind, "content_sha256": address,
+            "byte_count": len(data), "line_count": count_lines(data),
+            "needs_parts": len(data) > PART_BYTES,
+            "parts_by_rule": cut_parts(name, data),
+            "parts_recorded": [{"name": p.get("name"),
+                                "part_sha256": p.get("content_sha256"),
+                                "byte_count": p.get("byte_count")}
+                               for p in noted] if noted is not None else None,
+            "parts_on_disk": sorted(
+                ([f, a, n] for f, (a, n) in tree[1].items()
+                 if f.startswith(name + ".part")), key=lambda x: part_number(
+                    x[0])) if tree else None,
+            "note_parts_line": [line[0], digest(line[1])] if line else None,
+            "note_parts_text": line[1].decode("utf-8", "replace")
+            if line else None})
+    rule = next(((o, raw) for _, o, raw in note_lines if B25_MARK in raw),
+                None)
+    return {"inputs_note": note_address, "files": files,
+            "recorded_part_names": sorted(recorded),
+            "b25_rule_line": [rule[0], digest(rule[1])] if rule else None,
+            "b25_rule_with_inputs": bool(rule) and B25_WITH_INPUTS in rule[1],
+            "worktree": tree[0] if tree else None}
+
+
+def staging_view(s):
+    """The package's staging of one binding in the re-derivation's shape."""
+    return {
+        "unit": s.get("unit"), "binding_ordinal": s.get("binding_ordinal"),
+        "sequence_id": s.get("sequence_id"),
+        "attempt_id": s.get("attempt_id"),
+        "attempt_created_utc": s.get("attempt_created_utc"),
+        "record_frozen_utc": s.get("record_frozen_utc"),
+        "inputs_note": s.get("inputs_note"),
+        "recorded_part_names": s.get("recorded_part_names"),
+        "b25_rule_line": [s["b25_rule_line"]["byte_offset"],
+                          s["b25_rule_line"]["line_sha256"]]
+        if s.get("b25_rule_line") else None,
+        "worktree": s.get("worktree"),
+        "files": [{
+            "name": f.get("name"), "kind": f.get("kind"),
+            "content_sha256": f.get("content_sha256"),
+            "byte_count": f.get("byte_count"),
+            "line_count": f.get("line_count"),
+            "needs_parts": f.get("needs_parts"),
+            "parts_by_rule": f.get("parts_by_rule"),
+            "parts_recorded": f.get("parts_recorded"),
+            "parts_on_disk": [[d["name"], d["file_sha256"], d["byte_count"]]
+                              for d in f["parts_on_disk"]]
+            if f.get("parts_on_disk") is not None else None,
+            "note_parts_line": [f["note_parts_line"]["byte_offset"],
+                                f["note_parts_line"]["line_sha256"]]
+            if f.get("note_parts_line") else None}
+            for f in s.get("files", [])]}
+
+
+def staging_truth(t):
+    """The re-derived staging, in the package's shape."""
+    out = {k: v for k, v in t.items() if k != "b25_rule_with_inputs"}
+    out["files"] = [{k: v for k, v in f.items() if k != "note_parts_text"}
+                    for f in t["files"]]
+    return out
 
 
 def byte_lines(data):
@@ -520,8 +771,10 @@ def escaped_line(data, text):
 
 # ------------------------------------------------------------ derivation
 
-def derive(repo, snaps, store, objective_id, commit_ref, probes_list):
-    """Every fact, from the snapshots, the store and git only."""
+def derive(repo, snaps, store, objective_id, commit_ref, probes_list,
+           v2=False, eras=None):
+    """Every fact, from the snapshots, the store and git only (v2: and the
+    worktrees still on disk; ``eras`` names each fix's commit)."""
     intel, auth = snaps["intelligence.db"], snaps["autobot.db"]
     truth = {"probes": list(probes_list)}
 
@@ -589,7 +842,16 @@ def derive(repo, snaps, store, objective_id, commit_ref, probes_list):
     syntheses = []
     for u in units[SYNTHESIS]:
         ex = u["execution"]
+        result = store.get(u["result"]) if u["result"] else None
+        mentions = None
+        if result is not None:
+            mentions = []
+            for number, _, raw in byte_lines(result):
+                names = review_names(raw.decode("utf-8", "replace"))
+                if names:
+                    mentions.append([number, digest(raw), names])
         syntheses.append({
+            "review_mentions": mentions,
             "binding_ordinal": u["binding_ordinal"],
             "sequence_id": u["sequence_id"],
             "record_hash": u["record_hash"],
@@ -683,6 +945,34 @@ def derive(repo, snaps, store, objective_id, commit_ref, probes_list):
     truth["revision"] = {"investigations": investigations,
                          "syntheses": syntheses, "reviews": reviews,
                          "decisions": decisions, "regressions": regressions}
+
+    # v2: what each binding was staged (D-TF-72, D-TF-73), and each fix's
+    # commit, parent and time from git (its era).
+    if v2:
+        disk = worktrees_on_disk(repo)
+        staging = []
+        for key in UNIT_ORDER:
+            for u in units[key]:
+                s = derive_staging(u, store, disk)
+                s.update(unit=key, binding_ordinal=u["binding_ordinal"],
+                         sequence_id=u["sequence_id"],
+                         attempt_id=u["attempt_id"],
+                         attempt_created_utc=u["attempt_created_utc"],
+                         record_frozen_utc=u["record_frozen_utc"])
+                staging.append(s)
+        truth["staging"] = staging
+    truth["eras"] = {}
+    for era, stated in sorted((eras or {}).items()):
+        full = (git_out(repo, "rev-parse", stated["commit"]) or "").strip() \
+            if stated.get("commit") else ""
+        when = (git_out(repo, "log", "-1", "--format=%cI", full) or ""
+                ).strip() if full else ""
+        truth["eras"][era] = {
+            "commit": full,
+            "parent": (git_out(repo, "rev-parse", full + "^") or "").strip()
+            if full else "",
+            "committed_utc": datetime.fromisoformat(when).astimezone(
+                timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if when else None}
 
     # Authority: every accepted sequence used.
     accepted = sorted({u["sequence_id"] for k in units for u in units[k]
@@ -848,7 +1138,8 @@ def derive_claim(number, key, u, store, ledger, repo, accepted_by):
         "attempt_created_utc": u["attempt_created_utc"],
         "record_frozen_utc": u["record_frozen_utc"],
         "prompt_has_b23_contract": bool(prompt) and
-        b"the directory your session starts in" in prompt}
+        b"the directory your session starts in" in prompt,
+        "prompt_has_b24_contract": bool(prompt) and B24_MARK in prompt}
     # The links each claim's chain rests on, in the re-derived facts.
     repo_root = os.path.abspath(repo).replace("/", "\\").rstrip("\\").lower()
     cwd = (claim["cwd"] or "").replace("/", "\\").rstrip("\\").lower()
@@ -949,6 +1240,8 @@ def walk_refs(value, out):
 def walk_addresses(value, out, key=None):
     if isinstance(value, dict):
         for k, v in value.items():
+            if k == "staged_parts":
+                continue    # B24 stages parts and never stores them
             walk_addresses(v, out, k)
     elif isinstance(value, list):
         for v in value:
@@ -958,9 +1251,14 @@ def walk_addresses(value, out, key=None):
         out.add(value)
 
 
-def check_package(pkg, truth, snaps, store, fails, sections):
+ERA_OF_REQUIREMENT = {"D-TF-69": "B23", "D-TF-70": "B23", "D-TF-71": "B24",
+                      "D-TF-72": "B24", "D-TF-73": "B25"}
+
+
+def check_package(pkg, truth, snaps, store, fails, sections, v2=False):
     docs = {}
-    for name in GENERATED:
+    generated = GENERATED_V2 if v2 else GENERATED
+    for name in generated:
         path = os.path.join(pkg, name)
         if not os.path.isfile(path):
             fails.add("FILE_MISSING", name)
@@ -969,7 +1267,7 @@ def check_package(pkg, truth, snaps, store, fails, sections):
             docs[name] = read_json(path)
         except ValueError as exc:
             fails.add("FILE_UNREADABLE", name, exc)
-    if len(docs) != len(GENERATED):
+    if len(docs) != len(generated):
         return docs
     src = docs["source_snapshot.json"]
 
@@ -1120,11 +1418,15 @@ def check_package(pkg, truth, snaps, store, fails, sections):
                    sorted(i.get("content_sha256") for i in s.get("given", [])),
                    t["given"])
         fails.same("CHAIN_MISMATCH", where + ".consumption",
-                   consumption_view(s.get("consumption")),
-                   [{k: v for k, v in e.items()
-                     if k != "note_names_sequence_and_judgment"}
-                    for e in t["consumption"]]
-                   if t["consumption"] is not None else None)
+                   consumption_view(s.get("consumption"), v2),
+                   consumption_truth(t["consumption"], v2))
+        if v2:
+            stated = s.get("result_review_mentions")
+            fails.same("CHAIN_MISMATCH", where + ".result_review_mentions",
+                       [[m["line"], m["line_sha256"]] for m in stated]
+                       if stated is not None else None,
+                       [m[:2] for m in t["review_mentions"]]
+                       if t["review_mentions"] is not None else None)
     fails.same("CHAIN_MISMATCH", "review count", len(rc["reviews"]),
                len(rv["reviews"]))
     for s, t in zip(rc["reviews"], rv["reviews"]):
@@ -1154,6 +1456,57 @@ def check_package(pkg, truth, snaps, store, fails, sections):
             t["cycles"])
     fails.same("CHAIN_MISMATCH", "regressions", rc["regressions"],
                rv["regressions"])
+
+    # v2: the staging of every binding, file by file, and each fix's era.
+    if v2:
+        sc = docs["staging_chain.json"]
+        for key, mark in (("part_bytes", PART_BYTES),
+                          ("b24_contract", B24_MARK.decode("ascii")),
+                          ("b25_rule", B25_MARK.decode("ascii"))):
+            fails.same("STAGING_MISMATCH", "staging_chain.json:" + key,
+                       sc.get(key), mark)
+        fails.same("STAGING_MISMATCH", "staging count", len(sc["units"]),
+                   len(truth["staging"]))
+        for s, t in zip(sc["units"], truth["staging"]):
+            where = "staging %s b%s" % (t["unit"], t["binding_ordinal"])
+            view, derived = staging_view(s), staging_truth(t)
+            for field in sorted((set(view) | set(derived)) - {"files"}):
+                fails.same("STAGING_MISMATCH", where + "." + field,
+                           view.get(field), derived.get(field))
+            fails.same("STAGING_MISMATCH", where + ".file count",
+                       len(view["files"]), len(derived["files"]))
+            for f, g in zip(view["files"], derived["files"]):
+                for field in sorted(set(f) | set(g)):
+                    fails.same("STAGING_MISMATCH", "%s.%s.%s" % (
+                        where, g["name"], field), f.get(field), g.get(field))
+        stated = src.get("eras") or {}
+        for era in sorted(set(stated) | set(truth["eras"])):
+            s, t = stated.get(era) or {}, truth["eras"].get(era) or {}
+            for k in ("commit", "parent", "committed_utc"):
+                fails.same("GIT_MISMATCH", "eras.%s.%s" % (era, k), s.get(k),
+                           t.get(k))
+            if era == "B23":
+                fails.same("ERA_MISMATCH", "eras.B23.boundary_utc",
+                           s.get("boundary_utc"), src["freeze"]["boundary_utc"])
+            elif not (s.get("boundary_basis") or "").startswith(
+                    "set by hand") and s.get("boundary_utc") != t.get(
+                    "committed_utc"):
+                fails.add("ERA_MISMATCH", "eras." + era,
+                          "boundary %s is not the commit's time %s" % (
+                              s.get("boundary_utc"), t.get("committed_utc")))
+        for r in docs["requirement.json"]["requirements"]:
+            era = ERA_OF_REQUIREMENT.get(r["id"])
+            if era:
+                fails.same("GIT_MISMATCH", "requirement %s commit" % r["id"],
+                           r.get("commit"),
+                           (truth["eras"].get(era) or {}).get("commit"))
+        sections["staging"] = {
+            "bindings": len(truth["staging"]),
+            "files_over_one_part": sum(1 for s in truth["staging"]
+                                       for f in s["files"]
+                                       if f["needs_parts"]),
+            "worktrees_on_disk": sum(1 for s in truth["staging"]
+                                     if s["worktree"])}
 
     # The authority path.
     fails.same("AUTHORITY_MISMATCH", "accepted_sequences",
@@ -1234,9 +1587,14 @@ def package_files(pkg):
 # ------------------------------------------------- mechanism and tests
 
 def mechanism(repo, requirement, truth):
-    commit, parent = truth["git"]["commit"], truth["git"]["parent"]
+    """Each requirement's phrases and tests in its own commit (v2: a
+    requirement names its commit; v1: the package's) and not before it."""
     rows = []
     for req in requirement["requirements"]:
+        commit = truth["git"]["commit"]
+        if req.get("commit"):
+            commit = (git_out(repo, "rev-parse", req["commit"]) or "").strip()
+        parent = (git_out(repo, "rev-parse", commit + "^") or "").strip()
         for m in req.get("mechanism", []):
             now = git_out(repo, "show", "%s:%s" % (commit, m["path"])) or ""
             before = git_out(repo, "show", "%s:%s" % (parent, m["path"])) \
@@ -1255,9 +1613,17 @@ def mechanism(repo, requirement, truth):
                          "in_commit": ("class %s(" % cls) in text and
                          ("def %s(" % name) in text,
                          "in_parent": ("def %s(" % name) in old})
-    frozen = [p for p in truth["git"]["changed_files"]
-              if any(p.startswith(f) for r in requirement["requirements"]
-                     for f in r.get("frozen_paths", []))]
+    frozen_paths = [f for r in requirement["requirements"]
+                    for f in r.get("frozen_paths", [])]
+    changed = set(truth["git"]["changed_files"])
+    for r in requirement["requirements"]:
+        for ref in r.get("commits", []):
+            commit = (git_out(repo, "rev-parse", ref) or "").strip()
+            changed |= {p for p in (git_out(
+                repo, "diff", "--name-only", commit + "^", commit) or ""
+                ).splitlines() if p}
+    frozen = sorted(p for p in changed
+                    if any(p.startswith(f) for f in frozen_paths))
     return rows, frozen
 
 
@@ -1272,6 +1638,11 @@ def test_outcomes(log, ids):
         elif re.search(r"(?m)^(FAILED|ERROR) .*%s\b" % re.escape(short),
                        text) or re.search(r"(?m)%s (FAILED|ERROR)" %
                                           re.escape(short), text):
+            out[t] = "FAILED"
+        elif re.search(r"(?m)^ERROR (?:\S*/)?%s(?: - |\s*$)" % re.escape(
+                short.split("::")[0]), text):
+            # v2: its module could not be collected (B24's test module
+            # imports what its parent does not have).
             out[t] = "FAILED"
         else:
             out[t] = "NOT_RUN"
@@ -1289,50 +1660,108 @@ def extract_tree(repo, ref, dest):
                      ).strip(), "archive_sha256": digest(data)}
 
 
+def test_groups(repo, requirement, truth):
+    """(commit, parent, test ids) for each commit the requirements' tests
+    belong to, in the order the requirements name them (v1: one, the
+    package's commit)."""
+    order, ids = [], {}
+    for r in requirement["requirements"]:
+        if not r.get("tests"):
+            continue
+        commit = truth["git"]["commit"]
+        if r.get("commit"):
+            commit = (git_out(repo, "rev-parse", r["commit"]) or "").strip()
+        if commit not in ids:
+            order.append(commit)
+            ids[commit] = []
+        ids[commit] += [t for t in r["tests"] if t not in ids[commit]]
+    return [(c, (git_out(repo, "rev-parse", c + "^") or "").strip(), ids[c])
+            for c in order]
+
+
 def run_tests(repo, pkg, requirement, truth, tree_parent, python, full,
-              keep_trees):
+              keep_trees, v2=False):
     """Each tree is extracted from git into a new folder directly inside
     ``tree_parent`` (the repository's own parent by default), so a test
     that finds a sibling checkout from the tree's parent folder, as
     test_execution_boundary finds AutoSwarm, finds it as it does from the
-    repository. The folders are removed afterwards unless kept."""
-    ids = [t for r in requirement["requirements"] for t in r.get("tests", [])]
-    runs = {}
-    sides = (("commit", truth["git"]["commit"]),
-             ("parent", truth["git"]["parent"]))
-    trees, roots = {}, {}
-    for side, ref in sides:
-        roots[side] = tempfile.mkdtemp(prefix="b23-tree-%s-%s-" % (
-            side, ref[:7]), dir=tree_parent)
-        trees[side] = extract_tree(repo, ref, roots[side])
-        trees[side]["root"] = roots[side]
-    overlaid = sorted({t.split("::")[0] for t in ids})
-    for rel in overlaid:
-        shutil.copyfile(os.path.join(roots["commit"], rel),
-                        os.path.join(roots["parent"], rel))
-    for side, _ in sides:
-        root = roots[side]
-        cmd = [python, "-m", "pytest"] + [
-            t.replace("tests/autobot/", "", 1) for t in ids] + [
-            "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
-            "--continue-on-collection-errors"]
-        done = subprocess.run(cmd, cwd=os.path.join(root, "tests", "autobot"),
-                              env=dict(os.environ, PYTHONPATH=os.path.join(
-                                  root, "src")),
-                              stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT)
-        name = "tests-b23-%s.log" % side
-        with open(os.path.join(pkg, name), "wb") as fh:
-            fh.write(done.stdout)
-        outcomes, summary = test_outcomes(done.stdout, ids)
-        runs[side] = dict(trees[side], log=name,
-                          log_sha256=digest(done.stdout),
-                          exit_code=done.returncode, outcomes=outcomes,
-                          summary=summary, command=" ".join(cmd[1:]),
-                          overlaid_from_commit=overlaid
-                          if side == "parent" else [])
+    repository. The folders are removed afterwards unless kept. v2 runs
+    each commit's tests on that commit's tree and on its parent's."""
+    runs, by_commit, roots = {}, {}, {}
+    for commit, parent, ids in test_groups(repo, requirement, truth):
+        label = commit[:7] if v2 else "b23"
+        sides = (("commit", commit), ("parent", parent))
+        pair = {}
+        for side, ref in sides:
+            root = tempfile.mkdtemp(prefix="b23-tree-%s-%s-" % (
+                side, ref[:7]), dir=tree_parent)
+            roots[(commit, side)] = root
+            pair[side] = dict(extract_tree(repo, ref, root), root=root)
+        overlaid = sorted({t.split("::")[0] for t in ids})
+        for rel in overlaid:
+            shutil.copyfile(os.path.join(roots[(commit, "commit")], rel),
+                            os.path.join(roots[(commit, "parent")], rel))
+        # One pytest per test file: a module the parent cannot import
+        # stops its own run (pytest finds no collector for its ids and runs
+        # nothing), never another file's.
+        files = []
+        for t in ids:
+            if t.split("::")[0] not in files:
+                files.append(t.split("::")[0])
+        for side, _ in sides:
+            root = roots[(commit, side)]
+            log, codes, commands = b"", [], []
+            for rel in files:
+                cmd = [python, "-m", "pytest"] + [
+                    t.replace("tests/autobot/", "", 1) for t in ids
+                    if t.split("::")[0] == rel] + [
+                    "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
+                    "--continue-on-collection-errors"]
+                done = subprocess.run(
+                    cmd, cwd=os.path.join(root, "tests", "autobot"),
+                    env=dict(os.environ, PYTHONPATH=os.path.join(root,
+                                                                 "src")),
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                log += ("=== b23_verify: %s ===\n" % rel).encode("utf-8") \
+                    + done.stdout
+                codes.append(done.returncode)
+                commands.append(" ".join(cmd[1:]))
+            name = "tests-%s-%s.log" % (label, side)
+            with open(os.path.join(pkg, name), "wb") as fh:
+                fh.write(log)
+            outcomes, summary = test_outcomes(log, ids)
+            pair[side] = dict(pair[side], log=name, log_sha256=digest(log),
+                              exit_code=max(codes), exit_codes=codes,
+                              outcomes=outcomes, summary=summary,
+                              command=" ; ".join(commands),
+                              overlaid_from_commit=overlaid
+                              if side == "parent" else [])
+        by_commit[commit] = pair
+    main = truth["git"]["commit"]
+    if v2:
+        runs["by_commit"] = by_commit
+    elif main in by_commit:
+        runs.update(by_commit[main])
+    if not full:
+        # A full regression already recorded for this commit's tree stays;
+        # check_tests re-hashes its log and checks its tree.
+        try:
+            before = read_json(os.path.join(pkg, "test_runs.json"))["runs"]
+        except (OSError, ValueError, KeyError):
+            before = {}
+        kept = before.get("full_regression")
+        if kept and kept.get("ref") == main:
+            runs["full_regression"] = kept
     if full:
-        root = roots["commit"]
+        if main in by_commit:
+            tree = {k: by_commit[main]["commit"][k]
+                    for k in ("ref", "tree", "archive_sha256", "root")}
+        else:
+            roots[(main, "commit")] = tempfile.mkdtemp(
+                prefix="b23-tree-commit-%s-" % main[:7], dir=tree_parent)
+            tree = dict(extract_tree(repo, main, roots[(main, "commit")]),
+                        root=roots[(main, "commit")])
+        root = roots[(main, "commit")]
         cmd = [python, "-m", "pytest", ".", "-q", "-p", "no:cacheprovider",
                "--tb=line", "-rfs"]
         done = subprocess.run(cmd, cwd=os.path.join(root, "tests", "autobot"),
@@ -1344,7 +1773,7 @@ def run_tests(repo, pkg, requirement, truth, tree_parent, python, full,
         with open(os.path.join(pkg, name), "wb") as fh:
             fh.write(done.stdout)
         runs["full_regression"] = dict(
-            trees["commit"], log=name, log_sha256=digest(done.stdout),
+            tree, log=name, log_sha256=digest(done.stdout),
             exit_code=done.returncode, command=" ".join(cmd[1:]),
             summary=test_outcomes(done.stdout, [])[1])
     if not keep_trees:
@@ -1366,11 +1795,36 @@ def check_tests(pkg, repo, requirement, truth, fails):
     if not os.path.isfile(path):
         return None
     runs = read_json(path)["runs"]
-    ids = [t for r in requirement["requirements"] for t in r.get("tests", [])]
-    expect = {"commit": truth["git"]["commit"],
-              "parent": truth["git"]["parent"],
-              "full_regression": truth["git"]["commit"]}
-    for side, run in runs.items():
+    main = truth["git"]["commit"]
+    checks = []
+    if "by_commit" in runs:     # v2: each commit's tests and its parent's
+        groups = {c: (p, ids) for c, p, ids in test_groups(
+            repo, requirement, truth)}
+        for commit, pair in sorted(runs["by_commit"].items()):
+            if commit not in groups:
+                fails.add("TEST_TREE_MISMATCH", commit,
+                          "no requirement's tests are for this commit")
+                continue
+            parent, ids = groups[commit]
+            checks += [("commit@" + commit[:7], pair.get("commit"), commit,
+                        ids),
+                       ("parent@" + commit[:7], pair.get("parent"), parent,
+                        ids)]
+        for commit in sorted(set(groups) - set(runs["by_commit"])):
+            fails.add("TEST_LOG_MISSING", commit, "its tests were not run")
+    else:
+        ids = [t for r in requirement["requirements"]
+               for t in r.get("tests", [])]
+        for side in ("commit", "parent"):
+            if side in runs:
+                checks.append((side, runs[side], truth["git"][side], ids))
+    if "full_regression" in runs:
+        checks.append(("full_regression", runs["full_regression"], main,
+                       None))
+    for label, run, expect, ids in checks:
+        if not run:
+            fails.add("TEST_LOG_MISSING", label)
+            continue
         log_path = os.path.join(pkg, run["log"])
         if not os.path.isfile(log_path):
             fails.add("TEST_LOG_MISSING", run["log"])
@@ -1379,9 +1833,9 @@ def check_tests(pkg, repo, requirement, truth, fails):
             log = fh.read()
         fails.same("TEST_LOG_MISMATCH", run["log"], run["log_sha256"],
                    digest(log))
-        fails.same("TEST_TREE_MISMATCH", side, run["ref"], expect[side])
-        if side != "full_regression":
-            fails.same("TEST_LOG_MISMATCH", side + ".outcomes",
+        fails.same("TEST_TREE_MISMATCH", label, run["ref"], expect)
+        if ids is not None:
+            fails.same("TEST_LOG_MISMATCH", label + ".outcomes",
                        run["outcomes"], test_outcomes(log, ids)[0])
     return runs
 
@@ -1549,16 +2003,87 @@ def _rehash_row(doc):
     e["row_sha256"] = digest(canon(e["row"]).encode("utf-8"))
 
 
-def run_matrix(pkg, truth, snaps, store, work):
+# v2: one planted fault for each new check; each has data to change in
+# any package that holds a revision and a staged file over one part.
+
+def _first_long_file(doc):
+    return next(f for s in doc["units"] for f in s["files"]
+                if f["needs_parts"])
+
+
+def _first_revision_staging(doc):
+    return next(s for s in doc["units"] if any(
+        f["kind"] in ("previous", "review") for f in s["files"]))
+
+
+def _first_mentioning(doc):
+    return next(s for s in doc["syntheses"]
+                if s.get("result_review_mentions"))
+
+
+def _flip_recorded_parts(doc):
+    f = _first_long_file(doc)
+    f["parts_recorded"] = [dict(p) for p in f["parts_by_rule"]] \
+        if f["parts_recorded"] is None else None
+
+
+def _flip_rule_line(doc):
+    s = _first_revision_staging(doc)
+    s["b25_rule_line"] = None if s["b25_rule_line"] else {
+        "byte_offset": 0, "byte_length": 1,
+        "line_sha256": "sha256:" + "5" * 64,
+        "text": B25_MARK.decode("ascii")}
+
+
+def _add_part_read(doc):
+    entry = _first_revised(doc)["consumption"]["inputs"][0]
+    entry["parts_read"] = entry.get("parts_read", []) + [
+        "%s.part99.md" % entry["name"][:-3]]
+
+
+def _move_era(doc):
+    doc["eras"]["B24"].update(boundary_basis="the commit's own time",
+                              boundary_utc="2026-11-01T00:00:00Z")
+
+
+FAULTS_V2 = [
+    ("a part the rule gives changed", "STAGING_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "staging_chain.json"),
+                          lambda d: _first_long_file(d)["parts_by_rule"][0]
+                          .update(part_sha256="sha256:" + "4" * 64))),
+    ("recorded parts added or removed", "STAGING_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "staging_chain.json"),
+                          _flip_recorded_parts)),
+    ("a note's citation rule added or removed", "STAGING_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "staging_chain.json"),
+                          _flip_rule_line)),
+    ("a result's review mention removed", "CHAIN_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "revision_chain.json"),
+                          lambda d: _first_mentioning(d)[
+                              "result_review_mentions"].pop())),
+    ("a part read added", "CHAIN_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "revision_chain.json"),
+                          _add_part_read)),
+    ("an era moved off its commit's time", "ERA_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "source_snapshot.json"),
+                          _move_era)),
+    ("an era's commit time changed", "GIT_MISMATCH",
+     lambda p: _edit_json(os.path.join(p, "source_snapshot.json"),
+                          lambda d: d["eras"]["B25"].update(
+                              committed_utc="2026-11-30T00:00:00Z"))),
+]
+
+
+def run_matrix(pkg, truth, snaps, store, work, v2=False):
     results = []
-    for title, expected, plant in FAULTS:
+    for title, expected, plant in FAULTS + (FAULTS_V2 if v2 else []):
         tmp = tempfile.mkdtemp(prefix="b23-fault-", dir=work)
         copy = os.path.join(tmp, "package")
         shutil.copytree(pkg, copy)
         try:
             plant(copy)
             fails = Failures()
-            check_package(copy, truth, snaps, store, fails, {})
+            check_package(copy, truth, snaps, store, fails, {}, v2)
             codes = fails.codes()
             results.append({"fault": title, "expected": expected,
                             "caught": expected in codes, "codes": codes})
@@ -1615,10 +2140,32 @@ def status_of(flags):
     return "PASS" if all(flags) else "FAIL"
 
 
+def parts_hold(f):
+    """D-TF-72 for one staged file (re-derived): a file over one part was
+    recorded in exactly the parts the rule gives, the note names them with
+    the file's size and line count, and any worktree still on disk holds
+    them; a file within one part has none."""
+    rule = f["parts_by_rule"]
+    if not f["needs_parts"]:
+        return f["parts_recorded"] is None and f["note_parts_line"] is None
+    if f["parts_recorded"] != rule or not f["note_parts_text"]:
+        return False
+    m = PARTS_SENTENCE.search(f["note_parts_text"])
+    if not m or [int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                 m.group(4), m.group(5)] != [
+                     f["byte_count"], f["line_count"], len(rule),
+                     rule[0]["name"], rule[-1]["name"]]:
+        return False
+    return f["parts_on_disk"] is None or f["parts_on_disk"] == [
+        [p["name"] + ".md", p["part_sha256"], p["byte_count"]] for p in rule]
+
+
 def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
-              boundary, lease_held, guard_tests):
+              boundary, lease_held, guard_tests, v2=False, eras=None,
+              req_commits=None):
     integrity = not fails.items
     caught = all(m["caught"] for m in matrix) if matrix else None
+    eras = eras or {}
     by_req = {}
     for m in mech:
         by_req.setdefault(m["requirement"], []).append(m)
@@ -1631,6 +2178,8 @@ def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
                                 for r in code) and all(r["in_commit"]
                                                        for r in tests)
         ran = runs or {}
+        if "by_commit" in ran:      # v2: the requirement's own commit
+            ran = ran["by_commit"].get((req_commits or {}).get(req)) or {}
         if not (ran.get("commit") and ran.get("parent")):
             return "OPEN" if ok else "FAIL"
         guards = set(guard_tests.get(req, []))
@@ -1642,6 +2191,15 @@ def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
             else:
                 ok = ok and ran["parent"]["outcomes"].get(t) == "FAILED"
         return "PASS" if ok else "FAIL"
+
+    # v2: each fix's era, from its stated start (checked against git).
+    b24 = (eras.get("B24") or {}).get("boundary_utc") or "9999"
+    b25 = (eras.get("B25") or {}).get("boundary_utc") or "9999"
+
+    def era_of(when):
+        when = when or ""
+        return "B25" if when >= b25 else "B24" if when >= b24 else \
+            "B23" if when >= boundary else "before B23"
 
     # A unit's terminal guidance is its frozen prompt: B23's contract text
     # reaches only records frozen after the boundary, whenever dispatched.
@@ -1774,13 +2332,15 @@ def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
                  "sequence_id": s["sequence_id"],
                  "selection_as_review_history_gives": got == expected,
                  "expected": expected, "staged_as_accepted": staged}
+        if v2:
+            entry["era"] = era_of(s["attempt_created_utc"])
         if s["accepted"]:
             files = []
             for i in s["consumption"] or []:
                 total = i["lines_total"]
                 ratio = i["lines_seen_in_any_output"] / float(total) \
                     if total else 1.0
-                files.append({
+                files.append(dict({
                     "name": i["name"], "lines_total": total,
                     "lines_seen_in_its_reads": i["lines_seen_in_its_reads"],
                     "lines_seen_in_any_output":
@@ -1788,7 +2348,9 @@ def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
                     "reads": len(i["reads"]),
                     "gate_verdicts": sorted({v for r in i["reads"]
                                              for v in r[4] if v}),
-                    "consumed": ratio >= 0.95})
+                    "consumed": ratio >= 0.95}, **({
+                        "parts": len(i["parts"]),
+                        "parts_read": len(i["parts_read"])} if v2 else {})))
             q3.append(bool(files) and all(f["consumed"] for f in files))
             entry["files"] = files
         else:
@@ -1880,6 +2442,163 @@ def reconcile(truth, links, mech, frozen, fails, matrix, regression, runs,
             " driver lease held; re-run the extractor with"
             " --require-freeze once the driver stops."),
     ]
+    if not v2:
+        return rows
+    control = [e for e in ("B24", "B25") if (eras.get(e) or {}).get(
+        "boundary_basis", "").startswith("set by hand")]
+    control_note = (" CONTROL RUN: the era start of %s was set by hand, so"
+                    " this row tests the check; it is not evidence."
+                    % " and ".join(control)) if control else ""
+
+    # D-TF-71: a unit whose prompt was frozen after B24's commit is told
+    # the lent terminal's exact path, reports the lent terminal, and read
+    # .autobot/inputs/TERMINAL.md in its own directory.
+    def post24(c):
+        return (c.get("record_frozen_utc") or "") >= b24
+    era71 = [c["prompt_has_b24_contract"] == post24(c)
+             for c in truth["claims"] if c["guidance"]]
+    after71 = [c for c in truth["claims"] if post24(c)]
+    fix71 = [c["result"] == "MATCH" for c in after71
+             if c["result"] in ("MATCH", "MISMATCH")]
+    exact71, detail71 = [], []
+    for c in after71:
+        if not c["lent"]:
+            continue
+        probed = sorted({p for pr in c["probes"] or [] for p in pr[2]})
+        exact = any(p.replace("/", "\\").lower().endswith(
+            ".autobot\\inputs\\terminal.md") and under(p, c["cwd"] or "")
+            for p in probed)
+        if c["probes"] is not None:
+            exact71.append(exact)
+        detail71.append({
+            "claim_id": c["claim_id"], "unit": c["unit"],
+            "binding_ordinal": c["binding_ordinal"],
+            "record_frozen_utc": c["record_frozen_utc"],
+            "lent": c["lent"], "reported": c["reported"],
+            "result": c["result"], "paths_probed": probed,
+            "exact_path_read": exact if c["probes"] is not None else None,
+            "lent_terminal_calls": c["lent_calls"]})
+
+    # D-TF-72: a binding dispatched after B24's commit is staged each long
+    # file in exactly the parts the rule gives; a revision reads them.
+    def after_dispatch(s, start):
+        return (s.get("attempt_created_utc") or "") >= start
+    era72, parts72, detail72 = [], [], []
+    for s in truth.get("staging", []):
+        if not s["inputs_note"]:
+            continue    # nothing was staged for it
+        after = after_dispatch(s, b24)
+        long_ = [f for f in s["files"] if f["needs_parts"]]
+        if long_ or not after:
+            era72.append(bool(s["recorded_part_names"]) ==
+                         (after and bool(long_)))
+        if not after:
+            continue
+        held = [parts_hold(f) for f in s["files"]]
+        parts72 += held
+        detail72.append({
+            "unit": s["unit"], "binding_ordinal": s["binding_ordinal"],
+            "attempt_created_utc": s["attempt_created_utc"],
+            "worktree": s["worktree"],
+            "files": [{"name": f["name"], "byte_count": f["byte_count"],
+                       "parts_by_rule": len(f["parts_by_rule"]),
+                       "parts_recorded": len(f["parts_recorded"])
+                       if f["parts_recorded"] is not None else None,
+                       "parts_on_disk": len(f["parts_on_disk"])
+                       if f["parts_on_disk"] is not None else None,
+                       "holds": h} for f, h in zip(s["files"], held)]})
+    read72 = [bool(e["files"]) and all(f["consumed"] for f in e["files"])
+              for e in detail70 if e.get("era") in ("B24", "B25") and
+              isinstance(e["files"], list)]
+
+    # D-TF-73: a revision dispatched after B25's commit is told to cite
+    # what its reviewer is given, and its result names no review.
+    era73, rule73, cites73, detail73 = [], [], [], []
+    for s in truth.get("staging", []):
+        if not s["inputs_note"]:
+            continue
+        revision = any(f["kind"] in ("previous", "review")
+                       for f in s["files"])
+        era73.append(bool(s["b25_rule_line"]) ==
+                     (revision and after_dispatch(s, b25)))
+        if revision and after_dispatch(s, b25):
+            with_inputs = any(f["kind"] == "predecessor" for f in s["files"])
+            rule73.append(bool(s["b25_rule_line"]) and
+                          s["b25_rule_with_inputs"] == with_inputs)
+    for syn in syntheses:
+        s = next((x for x in truth.get("staging", [])
+                  if x["unit"] == SYNTHESIS and
+                  x["sequence_id"] == syn["sequence_id"]), None)
+        if s is None or not s["inputs_note"] or not syn["revision_inputs"] \
+                or not after_dispatch(s, b25):
+            continue
+        if syn["accepted"] and syn["review_mentions"] is not None:
+            cites73.append(not syn["review_mentions"])
+        detail73.append({
+            "binding_ordinal": syn["binding_ordinal"],
+            "sequence_id": syn["sequence_id"],
+            "attempt_created_utc": syn["attempt_created_utc"],
+            "rule_stated": bool(s["b25_rule_line"]),
+            "result_lines_naming_a_review": [[m[0], m[2]] for m in
+                                             syn["review_mentions"] or []]
+            if syn["accepted"] else "not collected at capture"})
+
+    proofs = ["independent_validation.json", "adversarial_matrix.json"]
+    rows[2:2] = [
+        row("D-TF-71", mech_status("D-TF-71"),
+            ["requirement.json", "test_runs.json"],
+            {"guidance_era_consistent": status_of(era71),
+             "fix_after_b24": status_of(fix71) if fix71 else "OPEN",
+             "exact_path_read_after_b24": status_of(exact71) if exact71
+             else "OPEN",
+             "claims_after_b24": detail71},
+            ["terminal_lease_chain.json"], proof, proofs,
+            "A unit's guidance is its frozen prompt, so the fix is shown by"
+            " a unit whose record was frozen after B24's commit, lent a"
+            " terminal and collected: it reports the lent terminal, and its"
+            " session read .autobot/inputs/TERMINAL.md in its own"
+            " directory." + control_note),
+        row("D-TF-72", mech_status("D-TF-72"),
+            ["requirement.json", "test_runs.json"],
+            {"staging_era_consistent": status_of(era72),
+             "parts_as_the_rule_gives_after_b24": status_of(parts72)
+             if parts72 else "OPEN",
+             "revision_inputs_read_after_b24": status_of(read72) if read72
+             else "OPEN",
+             "units_after_b24": detail72},
+            ["staging_chain.json", "revision_chain.json"], proof, proofs,
+            "Staging happens at dispatch, so the fix is shown by a binding"
+            " whose attempt was created after B24's commit. Each staged file"
+            " over 16,000 bytes is recorded in exactly the parts the"
+            " verifier's own cut gives, named in the note with its size and"
+            " line count, and so held by its worktree when still on disk. A"
+            " revision's input counts as read when 95% of its distinct lines"
+            " reached the session's outputs." + control_note),
+        row("D-TF-73", mech_status("D-TF-73"),
+            ["requirement.json", "test_runs.json"],
+            {"note_era_consistent": status_of(era73),
+             "rule_stated_after_b25": status_of(rule73) if rule73
+             else "OPEN",
+             "result_names_no_review_after_b25": status_of(cites73)
+             if cites73 else "OPEN",
+             "revisions_after_b25": detail73},
+            ["staging_chain.json", "revision_chain.json"], proof, proofs,
+            "A revision dispatched after B25's commit: its inputs note states"
+            " the rule, in the variant for work with predecessor inputs, and"
+            " its accepted result names no review (its reviewer is never"
+            " given one). Each line naming a review is listed. The"
+            " Engineer's revision instruction is not checked here."
+            + control_note)]
+    for r in rows:
+        if r["requirement"] == "NO_AUTHORITY_BYPASS":
+            r["note"] = ("B23, B24 and B25 touch no file under the frozen"
+                         " paths; each accepted sequence used is VERIFIED,"
+                         " all assertions PASS, receipt COMPLETE, accepted by"
+                         " t-s14/t-s20 in a journal re-hashed from genesis.")
+        elif r["requirement"] == "NO_REGRESSION":
+            r["note"] = ("The recorded run is %s; the independent run, when"
+                         " present, is the commit's own tree extracted from"
+                         " git." % (regression or {}).get("log"))
     return rows
 
 
@@ -1919,9 +2638,16 @@ def main(argv=None):
         snaps[name] = Snapshot(s["snapshot_path"])
         snaps[name].file_hash = hash_path(s["snapshot_path"])
     store = Store(src["store"]["root"])
+    # v2: a package from the v2 extractor carries B24 and B25.
+    v2 = str(src.get("extractor") or "").endswith("/v2")
     truth = derive(repo, snaps, store,
                    objective["objective"]["objective_id"],
-                   requirement["commit"], probes)
+                   requirement["commit"], probes, v2=v2,
+                   eras=src.get("eras") if v2 else None)
+    req_commits = {r["id"]: (git_out(repo, "rev-parse", r["commit"]) or ""
+                             ).strip() if r.get("commit")
+                   else truth["git"]["commit"]
+                   for r in requirement["requirements"]}
 
     runs = None
     if args.run_tests or args.full_regression:
@@ -1929,11 +2655,11 @@ def main(argv=None):
                          os.path.abspath(args.tree_parent or
                                          os.path.dirname(repo)),
                          sys.executable, args.full_regression,
-                         args.keep_trees)
+                         args.keep_trees, v2)
 
     fails = Failures()
     sections = {}
-    check_package(pkg, truth, snaps, store, fails, sections)
+    check_package(pkg, truth, snaps, store, fails, sections, v2)
     runs = check_tests(pkg, repo, requirement, truth, fails)
     mech, frozen = mechanism(repo, requirement, truth)
     regression = None
@@ -1947,7 +2673,7 @@ def main(argv=None):
     if not args.write and os.path.isfile(os.path.join(pkg, "manifest.json")):
         check_manifest(pkg, fails)
 
-    matrix = run_matrix(pkg, truth, snaps, store, work) if args.matrix \
+    matrix = run_matrix(pkg, truth, snaps, store, work, v2) if args.matrix \
         else []
     if args.matrix:
         matrix.append(manifest_fault(pkg, work))
@@ -1956,7 +2682,13 @@ def main(argv=None):
                      matrix, regression, runs, boundary,
                      src["freeze"]["driver_lease_held"],
                      {r["id"]: r.get("guard_tests", [])
-                      for r in requirement["requirements"]})
+                      for r in requirement["requirements"]},
+                     v2=v2, eras=src.get("eras"), req_commits=req_commits)
+    if v2:
+        for era in ("B24", "B25"):
+            e = (src.get("eras") or {}).get(era) or {}
+            print("era %s from %s (%s)" % (era, e.get("boundary_utc"),
+                                           e.get("boundary_basis")))
 
     print("integrity failures: %d %s" % (len(fails.items), fails.codes()))
     for f in fails.items[:25]:
@@ -1990,22 +2722,47 @@ def main(argv=None):
             r["independent_proof"]))
         if r["requirement"] == "D-TF-70":
             for e in pe["revisions_after_b23"]:
-                print("    revision b%s %s: selection as review_history"
+                print("    revision b%s %s%s: selection as review_history"
                       " gives: %s; staged as accepted: %s" % (
                           e["binding_ordinal"], e["sequence_id"],
+                          " (%s era)" % e["era"] if "era" in e else "",
                           e["selection_as_review_history_gives"],
                           e["staged_as_accepted"]))
                 for f in e["files"] if isinstance(e["files"], list) else []:
                     print("      %-34s %4d of %4d lines seen (%d in its own"
-                          " reads), %d reads, gate %s" % (
+                          " reads), %d reads%s, gate %s" % (
                               f["name"], f["lines_seen_in_any_output"],
                               f["lines_total"], f["lines_seen_in_its_reads"],
-                              f["reads"], ",".join(f["gate_verdicts"]) or
-                              "-"))
+                              f["reads"], ", parts read %d of %d" % (
+                                  f["parts_read"], f["parts"])
+                              if "parts" in f else "",
+                              ",".join(f["gate_verdicts"]) or "-"))
                 if not isinstance(e["files"], list):
                     print("      %s" % e["files"])
             print("    instruction missing: %s" % canon(
                 pe["fix_after_b23_instruction_missing"]))
+        if r["requirement"] == "D-TF-71":
+            for c in pe["claims_after_b24"]:
+                print("    %s %s b%s: %s, exact path read %s, paths %s" % (
+                    c["claim_id"], c["unit"], c["binding_ordinal"],
+                    c["result"], c["exact_path_read"], c["paths_probed"]))
+        if r["requirement"] == "D-TF-72":
+            for u in pe["units_after_b24"]:
+                for f in u["files"]:
+                    if f["parts_by_rule"] or f["parts_recorded"]:
+                        print("    %s b%s %-44s %6d bytes: %d parts by rule,"
+                              " recorded %s, on disk %s, holds %s" % (
+                                  u["unit"], u["binding_ordinal"],
+                                  f["name"], f["byte_count"],
+                                  f["parts_by_rule"], f["parts_recorded"],
+                                  f["parts_on_disk"], f["holds"]))
+        if r["requirement"] == "D-TF-73":
+            for e in pe["revisions_after_b25"]:
+                print("    revision b%s: rule stated %s; result lines naming"
+                      " a review: %s" % (e["binding_ordinal"],
+                                         e["rule_stated"], canon(
+                                             e["result_lines_naming_a_review"
+                                               ])))
 
     if args.write:
         stamp = {n: s["sha256"] for n, s in src["sources"].items()}

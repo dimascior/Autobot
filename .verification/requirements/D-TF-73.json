@@ -1,0 +1,25 @@
+{
+ "id": "D-TF-73",
+ "build": "B25",
+ "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+ "requirement": "A unit run again cites every fact from what its reviewer is given: its result and the accepted results it rests on, or a file or command named there.",
+ "mechanism": [
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "\"Your result's reviewer is given your result and\""},
+  {"path": "src/intelligence/policy.py",
+   "commit_contains": "Its reviewer is given its result and those accepted results; the"}
+ ],
+ "tests": [
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_cites_what_its_reviewer_is_given",
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_engineer_is_told_to_cite_what_the_reviewer_is_given"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "NOTE_MARK", "era_basis": "attempt_created",
+   "applies_to": "revision",
+   "mark": "Your result's reviewer is given your result",
+   "with_inputs_mark": "and the accepted results above it rests on"},
+  {"check": "RESULT_NAMES_NO_REVIEW", "era_basis": "attempt_created",
+   "applies_to": "revision", "expect_before": "FAIL"}
+ ]
+}

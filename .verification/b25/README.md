@@ -21,6 +21,15 @@ claim.
 The focused suites with B25's two tests passed, 182 (gate roimpl-229).
 
 Not yet here: B25 in production. Revision 7 is the first unit to run on
-it. `verification/b23_verify.py` can then check whether its inputs note
-carries the citation rule, and whether its result still cites a review as
-the source of a fact.
+it.
+
+Correction (2026-11-29, after the merge): this README first said that
+`verification/b23_verify.py` could check whether revision 7's inputs note
+carries the citation rule, and whether its result still cites a review.
+The verifier committed with B25 (cd6c713) had no such check. The tools'
+v2, at the operator's "Yes, extend it", adds both checks as row D-TF-73.
+A revision dispatched after B25's commit must have the rule in its inputs
+note, and its accepted result must name no review: each line naming one
+is listed. A control run with B25's era moved back to B23's boundary
+lists 28 such lines in synthesis 5's result and 16 in synthesis 6's,
+among them the "Review 4" line review 6 rejected.
