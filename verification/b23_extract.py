@@ -21,6 +21,19 @@ that proof. It imports nothing of Autobot.
 
 ``verification/b23_verify.py`` checks the result. It trusts none of this
 program's conclusions.
+
+v2 (the operator's "Yes, extend it", 2026-11-29) adds what B24 and B25
+changed, for the units that ran after them. D-TF-71: the frozen prompt names
+the lent terminal's file exactly. D-TF-72: each staged file's parts as the
+rule gives them, as the assignment recorded them and as the worktree holds
+them, and every read of a part. D-TF-73: the inputs note's citation rule,
+and each line of a revision's result that names a review. Each fix's era
+starts at its own commit's time, and each requirement names its commit:
+
+    python verification/b23_extract.py --repo C:/Users/dimas/swarm-coordinator
+        --objective obj-eng-20261128195156 --commit cd6c713
+        --snapshot-dir E:/Users/dimas/autobot-proof-snapshots/b25-<stamp>
+        --out <package>
 """
 
 import argparse
@@ -34,7 +47,7 @@ import sys
 from datetime import datetime, timezone
 from urllib.request import pathname2url
 
-EXTRACTOR_ID = "b23-evidence-extractor/v1"
+EXTRACTOR_ID = "b23-evidence-extractor/v2"
 DATABASES = ("intelligence.db", "autobot.db")
 # Store objects up to this size are copied into the package, where they
 # re-hash to their own names. Session transcripts are never copied: they
@@ -46,9 +59,25 @@ INVESTIGATORS = ("record_and_trace", "search_surfaces", "digest_traversal",
 SYNTHESIS = "command_synthesis"
 REVIEW = "review_command_synthesis"
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
-# The phrases gate roimpl-177 located each review's corrections by.
+# The phrases gate roimpl-177 located each review's corrections by, then
+# (v2) review 5's (the Q2 latest-valid result, C5's falsification
+# condition) and review 6's (C10's arithmetic, the timeline interval, C4's
+# reason-search and its "Review 4" source, C15's record).
 CARRY_PROBES = ("query text", "metavariable", "2026-11-01", "C8", "303583",
-                "identity basis")
+                "identity basis", "latest-valid", "falsification",
+                "occurrences minus resolved", "timeline", "reason-search",
+                "Review 4", "305873")
+# B24 and B25 as the units that ran on them show them (v2).
+B24_CONTRACT = b".autobot/inputs/TERMINAL.md, in your working directory"
+PART_BYTES = 16000
+B25_RULE = "Your result's reviewer is given your result"
+# A review of this unit named in a line: "Review 4", "reviews 4 and 5",
+# "review_command_synthesis.5.md", "the fourth review". A year or a longer
+# number is not.
+REVIEW_MENTION = re.compile(
+    r"(?i)\breviews?(?:_command_synthesis)?[ ._#-]*\d{1,2}(?!\d)|"
+    r"\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|"
+    r"tenth)\s+review\b")
 JUDGMENT_MARK = "AUTOBOT_REVIEW_JUDGMENT"
 TERMINAL_MARK = "AUTOBOT_TERMINAL"
 JUDGMENTS = ("ACCEPT", "ACCEPT_WITH_NOTES", "REJECT")
@@ -333,6 +362,117 @@ def probes_in(text):
     return {p: p in text for p in CARRY_PROBES}
 
 
+# ------------------------------------------------ staging (B24, B25: v2)
+
+def rule_parts(name, data, limit=PART_BYTES):
+    """D-TF-72's rule as this program reads it: a file over ``limit`` bytes
+    is also staged in parts of at most ``limit`` bytes, each ending at a
+    line end (a longer line is cut where a character ends), named
+    ``<name>.part1`` onward; joined, they are the file byte for byte."""
+    if len(data) <= limit:
+        return []
+    parts, current = [], b""
+    for line in data.splitlines(True):
+        while len(line) > limit:
+            if current:
+                parts.append(current)
+                current = b""
+            cut = limit
+            while cut > 0 and (line[cut] & 0xC0) == 0x80:
+                cut -= 1
+            cut = cut or limit
+            parts.append(line[:cut])
+            line = line[cut:]
+        if current and len(current) + len(line) > limit:
+            parts.append(current)
+            current = b""
+        current += line
+    if current:
+        parts.append(current)
+    # A part is no store object (B24 stages it, never stores it), so its
+    # hash is no content address the package lists.
+    return [{"name": "%s.part%d" % (name, n), "part_sha256": address_of(p),
+             "byte_count": len(p)} for n, p in enumerate(parts, 1)]
+
+
+def part_order(name):
+    """A part file's number, so part10 follows part9."""
+    m = re.search(r"\.part(\d+)(?:\.md)?$", name)
+    return (int(m.group(1)) if m else 0, name)
+
+
+def staged_entries(execution):
+    """Each file staged for an assignment, by the name it was staged as:
+    (kind, name, the recorded entry)."""
+    out = []
+    for i in execution.get("predecessor_inputs") or []:
+        if i.get("given_to"):
+            out.append(("given", "%s.given.%s" % (i["given_to"],
+                                                  i["workstream"]), i))
+        else:
+            out.append(("predecessor", i["workstream"], i))
+    for i in execution.get("revision_inputs") or []:
+        out.append((i.get("kind"), i["name"], i))
+    return out
+
+
+def staging(store, unit, worktree):
+    """D-TF-72 and D-TF-73 for one binding: each file staged for it, with
+    its parts as the rule gives them, as the assignment recorded them and
+    as its worktree holds them, the inputs note's line naming the parts,
+    and the note's citation rule."""
+    execution = (unit.get("assignment") or {}).get("execution") or {}
+    note_address = execution.get("inputs_note")
+    note = store.read(note_address, "inputs note") if note_address else None
+    note_lines = lines_of(note) if note else []
+    recorded = execution.get("staged_parts") or {}
+    on_disk = {f["name"]: f for f in (worktree or {}).get("files", [])}
+    files = []
+    for kind, name, entry in staged_entries(execution):
+        data = store.read(entry["content_sha256"],
+                          "staged input (%s)" % kind) or b""
+        marker = ("together they are exactly %s.md." % name).encode("utf-8")
+        parts_line = next((cite(o, r) for o, r in note_lines if marker in r),
+                          None)
+        disk = sorted((n for n in on_disk if n.startswith(name + ".part")),
+                      key=part_order)
+        noted = recorded.get(name)
+        files.append({
+            "name": name + ".md", "kind": kind,
+            "content_sha256": entry["content_sha256"],
+            "byte_count": len(data),
+            "line_count": data.count(b"\n") + (
+                0 if not data or data.endswith(b"\n") else 1),
+            "needs_parts": len(data) > PART_BYTES,
+            "parts_by_rule": rule_parts(name, data),
+            "parts_recorded": [{"name": p.get("name"),
+                                "part_sha256": p.get("content_sha256"),
+                                "byte_count": p.get("byte_count")}
+                               for p in noted] if noted is not None else None,
+            "parts_on_disk": [{"name": n,
+                               "file_sha256": on_disk[n]["file_sha256"],
+                               "byte_count": on_disk[n]["byte_count"]}
+                              for n in disk] if worktree else None,
+            "note_parts_line": parts_line})
+    rule = B25_RULE.encode("utf-8")
+    return {"inputs_note": note_address, "files": files,
+            "recorded_part_names": sorted(recorded),
+            "b25_rule_line": next((cite(o, r) for o, r in note_lines
+                                   if rule in r), None),
+            "worktree": (worktree or {}).get("worktree")}
+
+
+def review_mentions(data):
+    """Each line of a result that names a review of the unit (D-TF-73: its
+    reviewer is given no review)."""
+    out = []
+    for number, (offset, raw) in enumerate(lines_of(data), 1):
+        found = REVIEW_MENTION.findall(raw.decode("utf-8", "replace"))
+        if found:
+            out.append(dict(cite(offset, raw, number), names=found))
+    return out
+
+
 # ----------------------------------------------------------- transcripts
 
 def _flatten(value):
@@ -546,16 +686,21 @@ def consumption(store, auth, rowset, unit, data):
     seen = fold("\n".join(o["text"] for o in outputs.values()))
     decisions = governance(store, auth, rowset, unit["attempt_id"]) \
         if unit.get("attempt_id") else {}
+    recorded = execution.get("staged_parts") or {}
     out = []
     for entry in inputs:
         name = entry["name"] + ".md"
+        # B24 (v2): a call naming one of the file's parts reads the file.
+        parts = [p["name"] + ".md" for p in recorded.get(entry["name"]) or []]
         body = store.read(entry["content_sha256"],
                           "revision input (%s)" % entry["kind"]) or b""
         lines = distinct_lines(body)
         reads = []
         named_text = []
         for call in calls:
-            if name not in _collapse(call["text"]):
+            text = _collapse(call["text"])
+            named = [p for p in parts if p in text]
+            if name not in text and not named:
                 continue
             result = outputs.get(call["call_id"]) or {}
             named_text.append(result.get("text", ""))
@@ -575,7 +720,7 @@ def consumption(store, auth, rowset, unit, data):
                 "line", "line_sha256", "call_id", "timestamp")},
                 "output": {k: result.get(k) for k in ("line",
                                                       "line_sha256")},
-                "gate": gate})
+                "gate": gate, "parts": named})
         in_named = fold("\n".join(named_text))
         note_line = None
         if note:
@@ -588,6 +733,10 @@ def consumption(store, auth, rowset, unit, data):
                     "attempt_id": entry["attempt_id"],
                     "content_sha256": entry["content_sha256"],
                     "judgment": entry.get("judgment"),
+                    "parts": parts,
+                    "parts_read": sorted({p for r in reads
+                                          for p in r["parts"]},
+                                         key=part_order),
                     "note_line": note_line, "reads": reads,
                     "lines_total": len(lines),
                     "lines_seen_in_its_reads": sum(
@@ -705,7 +854,8 @@ class Extractor:
         current = verified[-1] if verified else (
             attempts[-1][0] if attempts else None)
         out["attempts"] = [{"attempt_id": a["attempt_id"],
-                            "state": a["state"], "source": r}
+                            "state": a["state"],
+                            "created_utc": a["created_utc"], "source": r}
                            for a, r in attempts]
         out["attempt_id"] = current["attempt_id"] if current else None
         out["accepted"] = bool(verified)
@@ -1008,6 +1158,30 @@ def build(args):
             repo, "status", "--porcelain", "--untracked-files=no"
             ).splitlines() if p)}
 
+    # v2: each fix's era starts at its own commit's time. The driver was
+    # stopped from before B24's first source change until after B25's
+    # commit, so a unit after a boundary ran on that fix's code; the
+    # verifier checks each unit's era against what its prompt, staging and
+    # note show.
+    eras = {}
+    for era, ref, moved in (("B23", args.b23_commit, None),
+                            ("B24", args.b24_commit, args.b24_boundary),
+                            ("B25", args.b25_commit, args.b25_boundary)):
+        full = git(repo, "rev-parse", ref).strip()
+        stamp_ = git(repo, "log", "-1", "--format=%cI", full).strip()
+        committed = datetime.fromisoformat(stamp_).astimezone(
+            timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        eras[era] = {"commit": full, "committed_utc": committed,
+                     "parent": git(repo, "rev-parse", full + "^").strip()}
+        if era == "B23":
+            eras[era]["boundary_utc"] = args.freeze_before
+            eras[era]["boundary_basis"] = "the freeze boundary below"
+        else:
+            eras[era]["boundary_utc"] = moved or committed
+            eras[era]["boundary_basis"] = (
+                "set by hand (--%s-boundary): a control run, not evidence"
+                % era.lower()) if moved else "the commit's own time"
+
     # 3. The objective, its run, units and edges.
     (objective, objective_ref), = ex.plan(
         "objectives", "SELECT * FROM objectives WHERE objective_id = ?",
@@ -1059,6 +1233,32 @@ def build(args):
                 data, rowset, ledger))
     staged = staged_worktrees(repo, store,
                               [u for k in units for u in units[k]])
+
+    # 5b. D-TF-72 and D-TF-73 (v2): what each binding was staged. A
+    # worktree is the one whose README.md is the binding's inputs note (the
+    # last listed, when attempts staged alike share a note: their inputs,
+    # and so their parts, are the same).
+    by_note = {}
+    for w in staged:
+        for f in w["files"]:
+            if f["name"] == "README.md":
+                by_note[f["file_sha256"]] = w
+    stagings = []
+    for key in INVESTIGATORS + (SYNTHESIS, REVIEW):
+        for unit in units[key]:
+            attempt = next((a for a in unit["attempts"]
+                            if a["attempt_id"] == unit.get("attempt_id")),
+                           {})
+            note = ((unit.get("assignment") or {}).get("execution") or {}
+                    ).get("inputs_note")
+            stagings.append(dict(
+                staging(store, unit,
+                        by_note.get(Objects.normal(note)) if note else None),
+                unit=key, binding_ordinal=unit["binding"]["binding_ordinal"],
+                sequence_id=unit["sequence"]["sequence_id"],
+                attempt_id=unit.get("attempt_id"),
+                attempt_created_utc=attempt.get("created_utc"),
+                record_frozen_utc=unit["record"]["frozen_utc"]))
 
     # 6. D-TF-70: reviews, decisions and what each revision was given.
     investigations = {key: units[key][-1]["artifact"]["content_sha256"]
@@ -1133,6 +1333,11 @@ def build(args):
                                  field="execution.predecessor_inputs")
             if unit.get("assignment") else None,
             "revision_inputs": execution.get("revision_inputs"),
+            # v2, D-TF-73: each line of its result naming a review.
+            "result_review_mentions": review_mentions(
+                unit["artifact"]["_bytes"])
+            if (unit.get("artifact") or {}).get("_bytes") is not None
+            else None,
             "acceptance": unit.get("acceptance")})
     decisions = []
     synth_node = nodes[SYNTHESIS][0]["node_id"]
@@ -1260,10 +1465,17 @@ def build(args):
                     " the driver ran: consistent, but not at a quiescent"
                     " point. The verifier checks that the facts the pre-B23"
                     " claims rest on were recorded before the boundary."},
-        "git": gitinfo, "sources": sources,
+        "git": gitinfo, "sources": sources, "eras": eras,
         "store": {"root": os.path.join(repo, "store")}}))
+    regression_log = os.path.basename(args.regression_log)
+    with open(os.path.join(repo, args.regression_log.replace(
+            "/", os.sep)), "rb") as fh:
+        log_bytes = fh.read()
+    with open(os.path.join(out, regression_log), "wb") as fh:
+        fh.write(log_bytes)
+    b23, b24, b25 = (eras[e]["commit"] for e in ("B23", "B24", "B25"))
     write("requirement.json", dict(stamp, commit=commit, requirements=[
-        {"id": "D-TF-69",
+        {"id": "D-TF-69", "commit": b23,
          "requirement": "A governed session finds the terminal lent to it:"
                         " TERMINAL.md is named relative to the directory"
                         " the session starts in.",
@@ -1280,7 +1492,7 @@ def build(args):
              "tests/autobot/test_terminal_lease.py::ContractTests::"
              "test_the_engineer_names_the_lent_terminal_in_the_sessions_"
              "directory"]},
-        {"id": "D-TF-70",
+        {"id": "D-TF-70", "commit": b23,
          "requirement": "A unit run again after a rejection is given its"
                         " previous result and every judged review, and the"
                         " revision carries every review's corrections.",
@@ -1306,15 +1518,77 @@ def build(args):
          "guard_tests": [
              "tests/autobot/test_completed_units.py::CumulativeRevisionTests"
              "::test_a_review_run_again_is_given_no_earlier_results"]},
-        {"id": "NO_AUTHORITY_BYPASS",
-         "requirement": "B23 changes no authority code, and every accepted"
-                        " sequence the claims use was verified, receipted"
-                        " and accepted through the journal.",
+        {"id": "D-TF-71", "commit": b24,
+         "requirement": "The governed contract names the lent terminal's"
+                        " file exactly: .autobot/inputs/TERMINAL.md,"
+                        " relative to the directory the session starts in.",
+         "mechanism": [
+             {"path": "src/intelligence/prompts.py",
+              "commit_contains": '.autobot/inputs/" + TERMINAL_NOTE + ".md,'
+                                 ' in your working directory'}],
+         "tests": [
+             "tests/autobot/test_terminal_lease.py::ContractTests::"
+             "test_the_contract_names_the_lent_terminals_file_exactly",
+             "tests/autobot/test_terminal_lease.py::ContractTests::"
+             "test_governed_work_reports_its_terminal_and_reads_the_lent_"
+             "one"]},
+        {"id": "D-TF-72", "commit": b24,
+         "requirement": "A staged file longer than 16,000 bytes is also"
+                        " staged in parts, cut at line ends and together the"
+                        " file byte for byte; the inputs note names them and"
+                        " the assignment records each part's address.",
+         "mechanism": [
+             {"path": "src/intelligence/taskforce.py",
+              "commit_contains": "def staged_parts("},
+             {"path": "src/intelligence/taskforce.py",
+              "commit_contains": 'execution["staged_parts"] = {'},
+             {"path": "src/intelligence/policy.py",
+              "commit_contains": "longer than one tool output shows (16,000"
+                                 " bytes) is also there in parts,"},
+             {"path": "src/intelligence/engineer.py",
+              "commit_contains": "also there in parts (<name>.part1.md"
+                                 " onward, named in"}],
+         "tests": [
+             "tests/autobot/test_staged_parts.py::PartsTests::" + t
+             for t in ("test_a_file_within_one_part_has_none",
+                       "test_the_parts_rebuild_the_file_and_keep_its_lines_"
+                       "whole",
+                       "test_a_line_longer_than_a_part_is_cut_between_"
+                       "characters")] + [
+             "tests/autobot/test_staged_parts.py::StagedPartsTests::" + t
+             for t in ("test_a_long_previous_result_is_staged_whole_and_in_"
+                       "parts",
+                       "test_the_inputs_note_says_to_read_the_parts_in_order",
+                       "test_a_short_input_has_no_parts",
+                       "test_the_engineer_is_told_of_the_parts")]},
+        {"id": "D-TF-73", "commit": b25,
+         "requirement": "A unit run again cites every fact from what its"
+                        " reviewer is given: its result and the accepted"
+                        " results it rests on, or a file or command named"
+                        " there.",
+         "mechanism": [
+             {"path": "src/intelligence/taskforce.py",
+              "commit_contains": "\"Your result's reviewer is given your"
+                                 " result and\""},
+             {"path": "src/intelligence/policy.py",
+              "commit_contains": "Its reviewer is given its result and those"
+                                 " accepted results; the"}],
+         "tests": [
+             "tests/autobot/test_completed_units.py::CumulativeRevisionTests"
+             "::" + t for t in (
+                 "test_the_unit_run_again_cites_what_its_reviewer_is_given",
+                 "test_the_engineer_is_told_to_cite_what_the_reviewer_is_"
+                 "given")]},
+        {"id": "NO_AUTHORITY_BYPASS", "commits": [b23, b24, b25],
+         "requirement": "B23, B24 and B25 change no authority code, and"
+                        " every accepted sequence the claims use was"
+                        " verified, receipted and accepted through the"
+                        " journal.",
          "frozen_paths": ["src/autobot/", "src/contract_library/"]},
         {"id": "NO_REGRESSION",
-         "requirement": "The full tests/autobot regression of the B23 tree"
-                        " fails exactly the 31 known tests.",
-         "log": "regression-roimpl-184.log",
+         "requirement": "The full tests/autobot regression of the commit's"
+                        " code fails exactly the 31 known tests.",
+         "log": regression_log, "log_from": args.regression_log,
          "baseline": ".verification/stewardship-trigger/"
                      "known-failures-31.txt"}]))
     write("pilot4_objective.json", dict(stamp, objective=dict(
@@ -1336,6 +1610,10 @@ def build(args):
     write("units.json", dict(stamp, units=units))
     write("terminal_lease_chain.json", dict(stamp, claims=claims,
                                             staged_worktrees=staged))
+    write("staging_chain.json", dict(
+        stamp, part_bytes=PART_BYTES,
+        b24_contract=B24_CONTRACT.decode("ascii"), b25_rule=B25_RULE,
+        units=stagings))
     write("revision_chain.json", dict(
         stamp, carry_probes=list(CARRY_PROBES),
         investigation_results=investigations, syntheses=syntheses,
@@ -1369,9 +1647,25 @@ def build(args):
     for s in syntheses:
         for i in (s.get("consumption") or {}).get("inputs", []):
             print("  synthesis b%s input %-34s %4d of %4d lines seen, %d"
-                  " reads" % (s["binding_ordinal"], i["name"],
-                              i["lines_seen_in_any_output"],
-                              i["lines_total"], len(i["reads"])))
+                  " reads, parts read %s" % (
+                      s["binding_ordinal"], i["name"],
+                      i["lines_seen_in_any_output"], i["lines_total"],
+                      len(i["reads"]), len(i["parts_read"])))
+        if s["result_review_mentions"]:
+            print("  synthesis b%s result names a review at line(s) %s" % (
+                s["binding_ordinal"], ", ".join(
+                    str(m["line"]) for m in s["result_review_mentions"])))
+    for era in ("B24", "B25"):
+        print("era %s from %s (%s)" % (era, eras[era]["boundary_utc"],
+                                       eras[era]["boundary_basis"]))
+    for s in stagings:
+        long_ = [f for f in s["files"] if f["needs_parts"]]
+        if long_ or s["recorded_part_names"] or s["b25_rule_line"]:
+            print("  staged %-26s b%s: %d over %d bytes, parts recorded for"
+                  " %d, citation rule %s" % (
+                      s["unit"], s["binding_ordinal"], len(long_),
+                      PART_BYTES, len(s["recorded_part_names"]),
+                      "stated" if s["b25_rule_line"] else "absent"))
     print("objects: %d listed, %d copied; stale copies removed: %d" % (
         len(store.index), sum(1 for e in store.index.values()
                               if e["included"]), len(removed)))
@@ -1388,6 +1682,17 @@ def main(argv=None):
     p.add_argument("--freeze-before", default="2026-11-29T04:13:00Z")
     p.add_argument("--require-freeze", action="store_true",
                    help="refuse when the driver lease is held")
+    p.add_argument("--b23-commit", default="bae8067")
+    p.add_argument("--b24-commit", default="cef942b")
+    p.add_argument("--b25-commit", default="cd6c713")
+    p.add_argument("--b24-boundary", default=None,
+                   help="move B24's era start (a control run, not evidence)")
+    p.add_argument("--b25-boundary", default=None,
+                   help="move B25's era start (a control run, not evidence)")
+    p.add_argument("--regression-log",
+                   default=".verification/b25/regression-roimpl-230.log",
+                   help="the full regression of the commit's code, relative"
+                        " to the repository; copied into the package")
     return build(p.parse_args(argv))
 
 

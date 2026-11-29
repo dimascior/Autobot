@@ -18,5 +18,16 @@ roimpl-217, the copies here.
 Not yet here: B24 in production. No unit has run on B24's code. The next
 pilot shows whether a governed session finds its lent terminal at
 `.autobot/inputs/TERMINAL.md` and reads a long input whole through its
-parts, and `verification/b23_verify.py`'s three revision questions can
-check it.
+parts.
+
+Correction (2026-11-29, after the merge): this README first said that
+`verification/b23_verify.py`'s three revision questions could check that.
+They could only in part. The verifier then credited reading through the
+parts only in its count of lines seen in any output. It listed no read of
+a part, checked no staged part, and had no era for B24. The lent terminal
+is a terminal claim, which those questions do not cover. The tools' v2,
+at the operator's "Yes, extend it", check both. Row D-TF-71 checks the
+lent terminal's exact path, for prompts frozen after B24's commit. Row
+D-TF-72 covers work dispatched after it: each staged file's parts against
+the verifier's own cut, the note and the worktree, and what a revision
+read through them.
