@@ -1,0 +1,168 @@
+## Verdict: REJECT
+
+I read the synthesis, all four accepted investigation results, the operation table and conclusion-record guidance in `command-awareness.md`, the lifecycle guidance in `README.md`, the relevant `DATABASE.md` sections, and the CLI parser. I re-ran catalog commands through CODEAPI and a SQLite query in my shell. The CODEAPI terminal is at its prompt.
+
+### Central claims re-run
+
+- **Seed execution identities and digest coverage:** `query execution` for each of the three seeds returned the same command hashes, correlation IDs and execution keys as the synthesis. At captures from **2026-11-29 01:40:59 to 01:42:57 UTC**, all three were covered by `operational-default` and not `causal-command`; the moving watermarks and revisions had advanced, so they do not invalidate the synthesis’s earlier snapshots. The results also retain the stated missing exit codes; seed 2’s duration remains null.
+
+- **First seed’s trace and causal links:** `query trace 20261127-synthesis-001` at **01:47:04 UTC** matched its command hash, correlation key, execution key and tool-use ID; it still showed `NOT_CAPTURED_BY_PRODUCER` for the invocation. `query chain abec17012a08a03b868490f152981a08836f00b32a484dc1a614cae6aab3f4e0` at **01:53:09 UTC** returned the L3 execution and L4 chain nodes. `query edges 479976...` at **01:52:12 UTC** returned four edges, including a `same_command` edge with the exact command hash and a denied execution key. These results match the synthesis’s identities and link descriptions.
+
+- **Searches for the first seed’s command hash:** The typed decision search at **01:48:01 UTC** returned records 303629, 303589 and 303587. The typed blocked search at **01:50:09 UTC** returned 303603 and 303583. The blocked reason-text search at **01:48:57 UTC** returned four rows, including 303603 and newer matches. The typed results agree with the search investigation; the synthesis omits 303583 and the other search findings listed below.
+
+- **`query fact` rows:** `query fact gate.tool_use_id toolu_01SBuo4q9cFecb9cSPNtcx4q` returned five rows at **2026-11-29 02:16:23 UTC**, for records 303611 and 303626–303629. It printed no currency block, as the investigation reports. The synthesis does not report this required result.
+
+- **Digest traversal and 2026-11-01 re-tests:** `query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z` returned ten rows at **01:54:03 UTC**, so the synthesis’s “expected now PASS” characterization is correct. `query ancestors 247306` returned `[]` at **01:55:04 UTC`; the same operation on the correct digest key returned the L3→L4→L5 path at **01:55:56 UTC**. These confirm the input-type explanation for the earlier failure. The synthesis nevertheless overstates how far traversals reach.
+
+- **Runtime and currency:** `doctor` at **02:03:47 UTC** still showed only the integrity-directory failure. `attest status` at **02:04:43 UTC** showed 280,339 unattested outcomes, up from the synthesis’s earlier count. `runtime correlation 20261127-synthesis-001` at **02:05:35 UTC** still returned a null chain. `runtime bootstrap plan --summary` at **02:06:29 UTC** reported 2,200 chains, up from 2,004. These are time-moving differences and do not contradict the synthesis’s dated captures. `status` at **02:02:34 UTC** also showed newer record and revision watermarks.
+
+- **Pilot 3’s count correction and current journal linkage:** A correctly quoted `query commands 'sqlite3 -readonly' --match behavior --format summary --limit 10` returned **342 matched occurrences, 302 matched executions, 341 resolved occurrences and 1 ambiguous occurrence** at **2026-11-29 02:19:24 UTC**. Those distinct columns support the synthesis’s correction not to compare occurrences with resolved counts; the newer values reflect a later capture. The SQLite adjacency query returned **3,964 rows**, sequence 1–3,964, 3,964 distinct sequence values and zero adjacency mismatches at **01:59:33 UTC**. This supports current linkage only, consistent with the synthesis’s limit on what that check proves.
+
+- **`query text`:** I attempted a re-run, but the retained terminal buffer did not let me isolate that command’s payload or currency block. I could not independently verify its result; the synthesis and investigation both state that limitation.
+
+### Help shapes checked
+
+| Family and operation | Installed help captured | Comparison with synthesis |
+|---|---|---|
+| Record inspection — `query trace --help` | At **01:35:50 UTC**: `query trace [-h] identity`; positional `identity`. | Shape matches. |
+| Search — `query search --help` | At **01:36:46 UTC**: positional `pattern`; source choices `{helios,akashic,catalog,digest}`; match choices `{substring,exact,text,regex}`; formats `{json,summary,tree}`; `--schema`, `--field`, `--limit`, `--full`. | Shape matches. |
+| Digest traversal — `query tree --help` | At **01:37:35 UTC**: formats `{json,tree,summary}`, plus depth, type, digest-type, status, boundary, hide-artifacts, and positional `digest_key`. Installed metavariables are `FILTER_TYPE`, `FILTER_DIGEST_TYPE`, `FILTER_STATUS`, and `FILTER_BOUNDARY`. | Options and formats match, but the synthesis table uses `TYPE`, `DIGEST_TYPE`, `STATUS`, and `BOUNDARY` at `.autobot/inputs/command_synthesis.md:30`; those labels are not the installed help shape. |
+| Runtime — `attest failures --help` | At **01:38:44 UTC**: states `{unattested,unavailable,mismatch,stale,error}` and `--limit`. | Matches the synthesis’s correction to the historical examples. |
+| Additional check — `query text --help` | At **02:09:24 UTC**: positional `query`, optional `--limit LIMIT`. | Shape matches. |
+
+### Discipline and investigation cross-checks
+
+- **Conclusion records: fail.** C1–C12 provide claim, evidence, capture time, scope and “what would change,” but no explicit identity basis. C13–C15 appear only in the claims list, without complete conclusion records containing capture time, identity basis and falsification condition. This falls short of `command-awareness.md:2147`–`:2159`; see `.autobot/inputs/command_synthesis.md:369`, `:446`, `:558` and `:560`.
+
+- **Moving values: mostly pass.** The synthesis dates the changing snapshots used in its main narrative. C13–C15 lack the required complete records; in particular, C14 lacks a separate capture-time field and C15 lacks one. Keep the time of each moving value attached to the claim record itself.
+
+- **Historical-integrity overclaim: pass.** The pilot correction limits the journal check to current adjacency and does not use linked rows as proof that history was never changed.
+
+- **Snapshot resolution: pass.** The pilot correction treats `UNIQUE` as a snapshot resolution, not a permanent state.
+
+- **Like-for-like metrics: pass.** The corrected occurrence and resolved counts are kept distinct, with the ambiguous occurrence reported separately.
+
+- **Record and trace investigation: agreement.** The invocation’s `NOT_CAPTURED_BY_PRODUCER` status is consistent with `.autobot/inputs/command_synthesis.given.record_and_trace.md:41`. The synthesis also preserves the investigation’s limitation that refusal records did not resolve through the attempted record lookups.
+
+- **Search investigation: discrepancy and omissions.** The investigation reports blocked match 303583, five `gate.tool_use_id` facts, twelve `gate.command_sha256` facts, and the result-set limitation caused by `query gates --command-contains ".tables" --limit 1` (`.autobot/inputs/command_synthesis.given.search_surfaces.md:27`, `:64`, `:73`–`:76`). The synthesis reports only the zero-row `chain.previous_correlation_id` fact at `.autobot/inputs/command_synthesis.md:117`–`:118`, and omits those results and the limit caveat.
+
+- **Digest investigation: contradiction.** The synthesis says traversals “reach all links that `query trace` shows” at `.autobot/inputs/command_synthesis.md:163`. The investigation says the semantic traversal exposes a six-record hierarchy while artifact-trace labels eight evidence roles, and does not present all roles as individually named nodes (`.autobot/inputs/command_synthesis.given.digest_traversal.md:117`). The synthesis’s broader statement is unsupported.
+
+- **Currency and runtime investigation: agreement at the stated captures.** The newer doctor, attestation, status and runtime-plan values changed over time, as the synthesis’s capture-time framing allows.
+
+### 2026-11-01 re-tests
+
+The synthesis addresses the failures documented in `command-awareness.md:3601`–`:3637`. My spot checks confirm two of its characterizations: the formerly empty valid timeline range returned ten rows at **2026-11-29 01:54:03 UTC**, and the record-ID ancestor query still returned `[]` at **01:55:04 UTC**, while the correct digest key returned the hierarchy at **01:55:56 UTC**. The synthesis’s explanation of the ancestor input mismatch is correct.
+
+### Required corrections
+
+1. Add an explicit **identity basis** to each central conclusion record, and give C13–C15 complete records with claim, evidence, UTC capture time, identity basis and falsification condition.
+2. Narrow the traversal claim to distinguish the six-record semantic hierarchy from the eight labeled artifact-trace roles.
+3. Include the search investigation’s blocked result 303583, the five and twelve `query fact` row counts with their capture window and lack of currency, and the `--limit 1` caveat for the `command-contains` comparison.
+4. Restrict the read-surface table to the read operation `runtime bootstrap plan --summary`; identify `--out` as outside the read-only surface.
+5. Make the `query tree` metavariable labels match installed help, or clarify that the table normalizes them.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: REJECT
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "missing_requirement",
+    "affected_component": ".autobot/inputs/command_synthesis.md conclusion records",
+    "statement": "C1–C12 do not state an explicit identity basis, and C13–C15 lack complete conclusion records with capture time, identity basis and falsification condition. The synthesis therefore does not meet the required conclusion-record format.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Add identity basis to C1–C12 and complete conclusion records for C13–C15.",
+    "evidence_refs": [".autobot/inputs/command_synthesis.md:369", ".autobot/inputs/command_synthesis.md:446", ".autobot/inputs/command_synthesis.md:558", ".autobot/inputs/command_synthesis.md:560", "C:\\Users\\dimas\\Desktop\\HeliosEvidenceCatalog\\docs\\command-awareness.md:2147"]
+  },
+  {
+    "finding_class": "documentation_mismatch",
+    "affected_component": ".autobot/inputs/command_synthesis.md digest traversal section",
+    "statement": "The claim that traversals reach all links shown by query trace overstates the investigation: tree and descendant traversal expose the six-record hierarchy, while artifact-trace labels eight roles that are not all individually named record nodes.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Qualify the claim to distinguish semantic digest nodes from artifact-trace evidence roles.",
+    "evidence_refs": [".autobot/inputs/command_synthesis.md:163", ".autobot/inputs/command_synthesis.given.digest_traversal.md:117"]
+  },
+  {
+    "finding_class": "missing_requirement",
+    "affected_component": ".autobot/inputs/command_synthesis.md search findings",
+    "statement": "The synthesis omits the blocked search result 303583, the five gate.tool_use_id and twelve gate.command_sha256 fact rows, and the query-gates comparison limitation caused by --limit 1. These were material search investigation results, with the fact counts captured during 2026-11-28 21:56–22:00 UTC.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Add the omitted identities, counts, capture window and result-set limitation, preserving the facts’ no-currency status.",
+    "evidence_refs": [".autobot/inputs/command_synthesis.given.search_surfaces.md:27", ".autobot/inputs/command_synthesis.given.search_surfaces.md:64", ".autobot/inputs/command_synthesis.given.search_surfaces.md:73", ".autobot/inputs/command_synthesis.given.search_surfaces.md:76", ".autobot/inputs/command_synthesis.md:28", ".autobot/inputs/command_synthesis.md:117"]
+  },
+  {
+    "finding_class": "documentation_mismatch",
+    "affected_component": ".autobot/inputs/command_synthesis.md read-surface table",
+    "statement": "The table includes runtime bootstrap plan --out as part of the read surface, even though the assigned scope identifies that output-writing form as an operator operation and includes only --summary for read-only runtime inspection.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "List runtime bootstrap plan --summary as the read operation and mark --out as outside this read-only surface.",
+    "evidence_refs": [".autobot/inputs/command_synthesis.md:51"]
+  },
+  {
+    "finding_class": "documentation_mismatch",
+    "affected_component": ".autobot/inputs/command_synthesis.md query tree help shape",
+    "statement": "The query tree row uses TYPE, DIGEST_TYPE, STATUS and BOUNDARY, while installed help prints FILTER_TYPE, FILTER_DIGEST_TYPE, FILTER_STATUS and FILTER_BOUNDARY.",
+    "significance": "low",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Use the installed metavariables or state that the table normalizes metavariable names.",
+    "evidence_refs": [".autobot/inputs/command_synthesis.md:30", "query tree --help (captured 2026-11-29 01:37:35 UTC)"]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_CLAIMS_BEGIN
+[
+  {
+    "claim_id": "c1",
+    "statement": "The synthesis matches the re-run execution identities and digest coverage for all three seeds at the stated earlier captures; later watermarks and revisions advanced without invalidating those snapshots.",
+    "sources": ["query execution for the three seed execution keys (captured 2026-11-29 01:40:59, 01:42:04 and 01:42:57 UTC)", ".autobot/inputs/command_synthesis.md:369"]
+  },
+  {
+    "claim_id": "c2",
+    "statement": "Typed command-hash searches re-returned the admitted decision and refusal records described by the investigations, including blocked record 303583; later reason-text matches include additional rows.",
+    "sources": ["query search 701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a --source akashic --schema decision --field command_sha256 --match exact --format summary --limit 10 (captured 2026-11-29 01:48:01 UTC)", "query search 701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a --source akashic --schema blocked --field command_sha256 --match exact --format summary --limit 10 (captured 2026-11-29 01:50:09 UTC)", ".autobot/inputs/command_synthesis.given.search_surfaces.md:27"]
+  },
+  {
+    "claim_id": "c3",
+    "statement": "The first seed's trace identities, physical digest chain and four outgoing digest edges re-run consistently; timeline and ancestor behavior match the synthesis's explanations when the correct input key type is used.",
+    "sources": ["query trace 20261127-synthesis-001 (captured 2026-11-29 01:47:04 UTC)", "query chain abec17012a08a03b868490f152981a08836f00b32a484dc1a614cae6aab3f4e0 (captured 2026-11-29 01:53:09 UTC)", "query edges 479976... (captured 2026-11-29 01:52:12 UTC)", "query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z (captured 2026-11-29 01:54:03 UTC)", ".autobot/inputs/command_synthesis.given.digest_traversal.md:117"]
+  },
+  {
+    "claim_id": "c4",
+    "statement": "The synthesis's captured doctor, attestation, runtime correlation and bootstrap census claims remain consistent with later reads after accounting for moving state.",
+    "sources": ["status (captured 2026-11-29 02:02:34 UTC)", "doctor (captured 2026-11-29 02:03:47 UTC)", "attest status (captured 2026-11-29 02:04:43 UTC)", "runtime correlation 20261127-synthesis-001 (captured 2026-11-29 02:05:35 UTC)", "runtime bootstrap plan --summary (captured 2026-11-29 02:06:29 UTC)", ".autobot/inputs/command_synthesis.md:432"]
+  },
+  {
+    "claim_id": "c5",
+    "statement": "The pilot corrections properly limit the journal query to current adjacency, treat UNIQUE as snapshot resolution, and keep occurrence counts distinct from resolved counts.",
+    "sources": ["sqlite3 -readonly 'C:\\Users\\dimas\\swarm-coordinator\\autobot.db' \"SELECT COUNT(*), MIN(seq), MAX(seq), COUNT(DISTINCT seq), SUM(CASE WHEN seq > 1 AND previous_hash IS NOT (SELECT entry_hash FROM transition_journal p WHERE p.seq = transition_journal.seq - 1) THEN 1 ELSE 0 END) FROM transition_journal\" (captured 2026-11-29 01:59:33 UTC)", "query commands 'sqlite3 -readonly' --match behavior --format summary --limit 10 (captured 2026-11-29 02:19:24 UTC)", ".autobot/inputs/command_synthesis.md:301"]
+  },
+  {
+    "claim_id": "c6",
+    "statement": "The conclusion record form is incomplete because it lacks an explicit identity basis and C13–C15 are not complete records.",
+    "sources": [".autobot/inputs/command_synthesis.md:369", ".autobot/inputs/command_synthesis.md:558", ".autobot/inputs/command_synthesis.md:560", "C:\\Users\\dimas\\Desktop\\HeliosEvidenceCatalog\\docs\\command-awareness.md:2147"]
+  },
+  {
+    "claim_id": "c7",
+    "statement": "The read-surface table has a scope and help-label mismatch, and it omits material search findings identified by the accepted investigation.",
+    "sources": [".autobot/inputs/command_synthesis.md:30", ".autobot/inputs/command_synthesis.md:51", ".autobot/inputs/command_synthesis.given.search_surfaces.md:64", ".autobot/inputs/command_synthesis.given.search_surfaces.md:73"]
+  },
+  {
+    "claim_id": "c8",
+    "statement": "I could not independently verify query text's full result set or currency because the terminal buffer did not isolate that command's payload.",
+    "sources": ["query text 20261127-synthesis-001 --limit 1 (rerun attempted; output not isolatable)", ".autobot/inputs/command_synthesis.given.search_surfaces.md:117"]
+  }
+]
+AUTOBOT_CLAIMS_END
+
+AUTOBOT_TERMINAL: 47338 tmx15gi0hh

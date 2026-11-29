@@ -84,6 +84,22 @@ OUTSIDE = "OUTSIDE"
 SEAT_STATES = ("RETAINED", "ESTABLISHED", "INACTIVE", "RELEASED")
 # Seat states that carry retained standing (the Taskforce may resolve them).
 MEMBER_STATES = ("RETAINED", "ESTABLISHED")
+
+
+def independence_key(conn, demonstration):
+    """The work unit a demonstration is evidence of (B22, independence/v1):
+    its orchestration node, else its workstream, else its sequence. Two
+    demonstrations on one work unit (a retry, a re-run) are one piece of
+    independent work. ``conn`` is any connection to the plan store."""
+    row = conn.execute(
+        "SELECT orchestration_node_id, workstream_id FROM project_assignments"
+        " WHERE assignment_id = ?",
+        (demonstration.get("assignment_id"),)).fetchone()
+    if row is not None and row[0]:
+        return "node:" + row[0]
+    if row is not None and row[1]:
+        return "workstream:" + row[1]
+    return "sequence:" + str(demonstration.get("sequence_id"))
 MEMBERSHIP_STATES = ("ACTIVE", "INACTIVE", "RELEASED")
 
 # The deterministic seat transition table: (from, to) -> the one cause
@@ -319,6 +335,21 @@ class TaskforceRoster:
         self.established_threshold = established_threshold
         # A runtime availability narrowing (None = every provider is up).
         self.available_providers = available_providers
+        # B21: why a QUALIFYING demonstration does not count toward a seat
+        # (``facts.demonstration_hold``), set by the Taskforce, which holds
+        # the authority reader and the content store; None reads no holds.
+        self.hold_reader = None
+
+    def hold(self, demonstration):
+        """Why one demonstration does not count toward a seat, or None
+        (DEC-25: its review rejected that result; DEC-41: its session had
+        every command refused at the gate). It stays a recorded fact."""
+        if self.hold_reader is None or not demonstration:
+            return None
+        try:
+            return self.hold_reader(dict(demonstration))
+        except Exception:
+            return None
 
     # ------------------------------------------------------ pool mirror
 
@@ -684,16 +715,26 @@ class TaskforceRoster:
         if seat["status"] != "RETAINED":
             return seat
         rows = [dict(r) for r in cur.execute(
-            "SELECT demonstration_id, sequence_id FROM"
+            "SELECT * FROM"
             " capability_demonstrations WHERE specialist_id = ? AND"
             " capability = ? AND role = ? AND outcome = 'QUALIFYING'"
             " ORDER BY recorded_utc, rowid",
             (seat["specialist_id"], seat["capability"],
              seat["role"])).fetchall()]
-        independent = {}
+        # B22, independence/v1: one demonstration per sequence and per
+        # work unit (its orchestration node, else its workstream, else its
+        # sequence), so a retry or a re-run of the same work counts once.
+        independent, sequences = {}, set()
         for row in rows:
-            independent.setdefault(row["sequence_id"],
-                                   row["demonstration_id"])
+            if self.hold(row):
+                continue  # B21: a held demonstration counts toward no seat
+            if row["sequence_id"] in sequences:
+                continue
+            unit = independence_key(cur, row)
+            if unit in independent:
+                continue
+            independent[unit] = row["demonstration_id"]
+            sequences.add(row["sequence_id"])
         if len(independent) < self.established_threshold:
             return seat
         ids = sorted(independent.values())
@@ -701,7 +742,8 @@ class TaskforceRoster:
             cur, "ESTABLISH", seat["specialist_id"], seat["seat_id"],
             seat["capability"], seat["role"], None, None, ids, None,
             "%d independent verified qualifying demonstrations reached"
-            " the established threshold of %d"
+            " the established threshold of %d (independence/v1: distinct"
+            " sequence and work unit)"
             % (len(independent), self.established_threshold),
             "taskforce", now)
         seat = self._transition(cur, seat, "ESTABLISHED", now,
@@ -1026,6 +1068,11 @@ class TaskforceRoster:
                         "note": "demonstration %r is NOT_QUALIFYING and"
                                 " cannot support retention"
                                 % (demonstration_id,)}
+            held = self.hold(row)
+            if held:
+                return {"status": "REJECTED",
+                        "note": "demonstration %r does not count toward a"
+                                " seat: %s" % (demonstration_id, held)}
         with self.plan.transaction() as cur:
             membership = cur.execute(
                 "SELECT * FROM taskforce_memberships WHERE specialist_id"

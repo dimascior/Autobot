@@ -1,0 +1,575 @@
+{
+ "authority": [
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4606,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3330,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3955,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3008,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4537,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_40489d0862235f6f0553874d860382bc",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4368,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3879,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_47ad487da930672a5c98cf81d908f343",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4093,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 2767,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4715,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4285,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3618,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 3684,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4791,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  },
+  {
+   "acceptance_rule": "t-s14",
+   "acceptance_seq": 4152,
+   "attempt_state": "VERIFIED",
+   "receipt_completeness": "COMPLETE",
+   "sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "verification_outcomes": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ]
+  }
+ ],
+ "claim_links": [
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T01",
+   "guidance_names_the_repository_checkout": true,
+   "guidance_reached_the_session": true,
+   "it_reported_a_terminal_it_created": true,
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "lent_terminal_never_used": true,
+   "no_probe_looked_in_its_own_directory": true,
+   "result_states_the_reported_terminal": true,
+   "session_started_elsewhere": true,
+   "transcript_is_the_call_session": true,
+   "unit": "record_and_trace"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T02",
+   "guidance_names_the_repository_checkout": true,
+   "guidance_reached_the_session": true,
+   "it_reported_a_terminal_it_created": true,
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "lent_terminal_never_used": true,
+   "no_probe_looked_in_its_own_directory": true,
+   "result_states_the_reported_terminal": true,
+   "session_started_elsewhere": true,
+   "transcript_is_the_call_session": true,
+   "unit": "search_surfaces"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T03",
+   "guidance_names_the_repository_checkout": true,
+   "guidance_reached_the_session": true,
+   "it_reported_a_terminal_it_created": true,
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "lent_terminal_never_used": true,
+   "no_probe_looked_in_its_own_directory": true,
+   "result_states_the_reported_terminal": true,
+   "session_started_elsewhere": true,
+   "transcript_is_the_call_session": true,
+   "unit": "digest_traversal"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T04",
+   "guidance_names_the_repository_checkout": true,
+   "guidance_reached_the_session": true,
+   "it_reported_a_terminal_it_created": true,
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "lent_terminal_never_used": true,
+   "no_probe_looked_in_its_own_directory": true,
+   "result_states_the_reported_terminal": true,
+   "session_started_elsewhere": true,
+   "transcript_is_the_call_session": true,
+   "unit": "currency_and_runtime"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T05",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 2,
+   "claim_id": "B23-T06",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 3,
+   "claim_id": "B23-T07",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 4,
+   "claim_id": "B23-T08",
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 5,
+   "claim_id": "B23-T09",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 6,
+   "claim_id": "B23-T10",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 1,
+   "claim_id": "B23-T11",
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "review_command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 2,
+   "claim_id": "B23-T12",
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "review_command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 3,
+   "claim_id": "B23-T13",
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "review_command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 4,
+   "claim_id": "B23-T14",
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "review_command_synthesis"
+  },
+  {
+   "accepted": true,
+   "binding_ordinal": 5,
+   "claim_id": "B23-T15",
+   "ledger_retired_the_lent_one_for_this_attempt": true,
+   "result_states_the_reported_terminal": true,
+   "transcript_is_the_call_session": true,
+   "unit": "review_command_synthesis"
+  },
+  {
+   "binding_ordinal": 6,
+   "claim_id": "B23-T16",
+   "unit": "review_command_synthesis"
+  }
+ ],
+ "failures": [],
+ "frozen_paths_touched": [],
+ "mechanism": [
+  {
+   "blob": "36135dcab7edec13c7aa4962ec39dc96d655cde8",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/prompts.py",
+   "phrase": "the directory your session starts in",
+   "requirement": "D-TF-69"
+  },
+  {
+   "blob": "b89ffde3396c05f9a5a34b07d1469d82247751da",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/policy.py",
+   "phrase": ".autobot/inputs/TERMINAL.md",
+   "requirement": "D-TF-69"
+  },
+  {
+   "blob": "26b3acfe762aa433609b11b3430cd32acb4044fe",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/engineer.py",
+   "phrase": ".autobot/inputs/TERMINAL.md",
+   "requirement": "D-TF-69"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-69",
+   "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-69",
+   "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+  },
+  {
+   "blob": "424f29704a0ac48ffc637e1d1aa837f5804af5e7",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/taskforce.py",
+   "phrase": "def revision_inputs",
+   "requirement": "D-TF-70"
+  },
+  {
+   "blob": "45db2a25a345d0abca68ce7c631bbc7db351f42b",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/closure.py",
+   "phrase": "def review_history",
+   "requirement": "D-TF-70"
+  },
+  {
+   "blob": "60fd388f50f20660f55a09ec7eb758ccce39aeb5",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/outcomes.py",
+   "phrase": "review_history(plan, nodes, node)",
+   "requirement": "D-TF-70"
+  },
+  {
+   "blob": "c09539e43b4170add410821df480e4dcd456ef64",
+   "in_commit": true,
+   "in_parent": false,
+   "path": "src/intelligence/orchestrator_policy.py",
+   "phrase": "the earlier reviews' included",
+   "requirement": "D-TF-70"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-70",
+   "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-70",
+   "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-70",
+   "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+  },
+  {
+   "in_commit": true,
+   "in_parent": false,
+   "requirement": "D-TF-70",
+   "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+  }
+ ],
+ "regression": {
+  "baseline_not_failed": [],
+  "equals_baseline": true,
+  "failed": 31,
+  "log": "regression-roimpl-184.log",
+  "missing_from_baseline": [],
+  "summary": "31 failed, 1454 passed, 1 warning in 632.00s (0:10:32)"
+ },
+ "revision_links": {
+  "regressions": [
+   {
+    "dropped_by_decision": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+    "first_raised_by_review": 1,
+    "not_raised_by_review": 2,
+    "probe": "query text",
+    "raised_again_by_review": 3
+   },
+   {
+    "dropped_by_decision": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+    "first_raised_by_review": 1,
+    "not_raised_by_review": 3,
+    "probe": "identity basis",
+    "raised_again_by_review": 4
+   }
+  ]
+ },
+ "sections": {
+  "journal": {
+   "chain_from_genesis": true,
+   "head": {
+    "appended_utc": "2026-11-29T09:15:42.306Z",
+    "entry_hash": "sha256:e883648f0c53f852dc09029920e04da6a10b49e0f32207fd5c20e1879bc115d0",
+    "seq": 4801
+   },
+   "segment_entries": 2411,
+   "snapshot_entries": 4801
+  },
+  "objects": {
+   "cited": 164,
+   "included": 212,
+   "listed": 284
+  },
+  "rows": {
+   "references": 437,
+   "rows": 361
+  },
+  "snapshot": {
+   "driver_lease_held": false,
+   "stamp": {
+    "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+    "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+   }
+  }
+ },
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ },
+ "test_runs": {
+  "commit": {
+   "archive_sha256": "sha256:2cf6d018037389491bbff6cd5b1d8ad6778f15528f3acffa8bd97ec7cef74d59",
+   "command": "-m pytest test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all -v -rA -p no:cacheprovider --tb=line --continue-on-collection-errors",
+   "exit_code": 0,
+   "log": "tests-b23-commit.log",
+   "log_sha256": "sha256:b26e1c7e5f950b53ccdef44961cf7425e3a8b713f37a61947cea0e37c69c6ca7",
+   "outcomes": {
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result": "PASSED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory": "PASSED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts": "PASSED"
+   },
+   "overlaid_from_commit": [],
+   "ref": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "root": "C:\\Users\\dimas\\b23-tree-commit-bae8067-pp31rssr",
+   "summary": "6 passed in 11.28s",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  "full_regression": {
+   "archive_sha256": "sha256:2cf6d018037389491bbff6cd5b1d8ad6778f15528f3acffa8bd97ec7cef74d59",
+   "baseline_not_failed": [],
+   "command": "-m pytest . -q -p no:cacheprovider --tb=line -rfs",
+   "equals_baseline": true,
+   "exit_code": 1,
+   "failed": 31,
+   "log": "regression-bae8067-tree.log",
+   "log_sha256": "sha256:785ebd8827befa83fc042a4cd5c3359cedb2f97a6c274f1be304e0e9bca0d184",
+   "missing_from_baseline": [],
+   "ref": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "root": "C:\\Users\\dimas\\b23-tree-commit-bae8067-pp31rssr",
+   "summary": "31 failed, 1454 passed, 1 warning in 640.25s (0:10:40)",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  "parent": {
+   "archive_sha256": "sha256:ccc135c446642217c3c2bc7fded173d86d680956e9fb97563ce05733a321312b",
+   "command": "-m pytest test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all -v -rA -p no:cacheprovider --tb=line --continue-on-collection-errors",
+   "exit_code": 1,
+   "log": "tests-b23-parent.log",
+   "log_sha256": "sha256:7666b43bed94943007e684d14afc8a3eb94b63881b002c5445eca83456cf4bb4",
+   "outcomes": {
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings": "FAILED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all": "FAILED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result": "FAILED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory": "FAILED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts": "FAILED"
+   },
+   "overlaid_from_commit": [
+    "tests/autobot/test_completed_units.py",
+    "tests/autobot/test_terminal_lease.py"
+   ],
+   "ref": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "root": "C:\\Users\\dimas\\b23-tree-parent-0062b4a-hzrvflqy",
+   "summary": "5 failed, 1 passed in 10.80s",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  }
+ },
+ "verified_utc": "2026-11-29T11:47:00Z",
+ "verifier": "b23-evidence-verifier/v1"
+}

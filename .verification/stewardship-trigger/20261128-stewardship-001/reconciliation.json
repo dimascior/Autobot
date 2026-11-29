@@ -1,0 +1,107 @@
+{
+ "claims": [
+  {
+   "claim": "The trigger's id is the digest of its kind, its before and after demonstration-set digests and its affected pairs.",
+   "evidence": [
+    "stewardship_trigger.json"
+   ],
+   "id": "R1",
+   "status": "PASS"
+  },
+  {
+   "claim": "before_state.json is the trigger's frozen snapshot, and its digest is the trigger's snapshot_digest.",
+   "evidence": [
+    "before_state.json",
+    "stewardship_trigger.json"
+   ],
+   "id": "R2",
+   "status": "PASS"
+  },
+  {
+   "claim": "The planner input is that snapshot verbatim, and its digest is the recorded input_digest.",
+   "evidence": [
+    "planner_input.json",
+    "before_state.json"
+   ],
+   "id": "R3",
+   "status": "PASS"
+  },
+  {
+   "claim": "The demonstration delta joins the before set to the after set, and both set digests recompute.",
+   "evidence": [
+    "demonstration_delta.json"
+   ],
+   "id": "R4",
+   "status": "PASS"
+  },
+  {
+   "claim": "Every planner decision is RETAIN_SPECIALIST or RELEASE_SPECIALIST; none establishes a seat.",
+   "evidence": [
+    "planner_decisions.json",
+    "decision_validation.json"
+   ],
+   "id": "R5",
+   "status": "PASS"
+  },
+  {
+   "claim": "Every applied RETAIN binds only its pair's undecided qualifying demonstrations that count toward a seat, as the input showed.",
+   "evidence": [
+    "decision_validation.json",
+    "planner_input.json"
+   ],
+   "id": "R6",
+   "status": "PASS"
+  },
+  {
+   "claim": "Every applied decision has its roster record with the same pair and demonstrations, and the seat transitions it caused.",
+   "evidence": [
+    "mutation_receipts.json",
+    "planner_decisions.json"
+   ],
+   "id": "R7",
+   "status": "PASS"
+  },
+  {
+   "claim": "Every ESTABLISHED transition rests on at least the threshold of independent qualifying demonstrations of a retained seat's pair, each accepted by authority with passing verification receipts.",
+   "evidence": [
+    "establishment_evidence.json"
+   ],
+   "id": "R8",
+   "status": "PASS"
+  },
+  {
+   "claim": "The durable state after application is the state the mutations describe.",
+   "evidence": [
+    "after_state.json",
+    "mutation_receipts.json"
+   ],
+   "id": "R9",
+   "status": "PASS"
+  },
+  {
+   "claim": "Replaying the trigger on a copy of the records asked no planner and wrote no organizational record.",
+   "evidence": [
+    "replay_proof.json"
+   ],
+   "id": "R10",
+   "status": "PASS"
+  },
+  {
+   "claim": "An independent oracle agrees, and catches every planted fault for its expected reason.",
+   "evidence": [
+    "adversarial_matrix.json"
+   ],
+   "id": "R11",
+   "status": "PASS"
+  },
+  {
+   "claim": "The regression this package cites ran with recorded counts and exit status.",
+   "evidence": [
+    "regression.json"
+   ],
+   "id": "R12",
+   "status": "PASS"
+  }
+ ],
+ "oracle": "PASS"
+}

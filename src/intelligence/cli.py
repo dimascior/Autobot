@@ -25,6 +25,7 @@ components and never introduces new protocol semantics.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -36,6 +37,7 @@ from .prompts import SOURCE_MODIFYING_CONTRACT
 from .runtime import AuthorityRuntime, ConfigError
 
 EVIDENCE_PROFILE_CHOICES = ["READ_ONLY_REPORT", "READ_ONLY_GOVERNED",
+                            "RESEARCH_GOVERNED",
                             "SOURCE_MODIFYING_GOVERNED", "BY_CLASS"]
 
 BUDGET_KEYS = ("max_contracts", "max_attempts", "max_outside_specialists",
@@ -57,10 +59,11 @@ def cmd_seed(args):
     and interpreter identity always produces the same canonical objects
     and object hashes.  A second seed adds zero new authority objects.
 
-    Admits (pilot-read-only-v1):
+    Admits (pilot-read-only-v2):
       - RepositoryAuthorityDeclaration (LOCAL, autobot)
       - DelegationContract (pilot-read-only)
-      - VerifierRegistration (registry-checker, vector-checker)
+      - VerifierRegistration (registry-checker, vector-checker,
+        research-checker — new in v2; every v1 object is unchanged)
       - TransformRegistration (identity-projection)
       - Live closure bytes and dependency lock in CAS"""
     from autobot import Database, Registry, Sequencer, Store, SystemClock
@@ -308,6 +311,73 @@ def _evidence_store(args):
     if not (store_root / "objects").is_dir():
         return None
     return Store(store_root)
+
+
+def _stuck_unit_lines(stuck):
+    """DEC-15, DEC-33: each orchestrated unit that cannot move on its own —
+    what happened, why, since when, its engineering problem and what the
+    Delegator may decide — for the closing report. Nothing is yours
+    (DEC-35)."""
+    if not stuck:
+        return []
+    lines = ["units that cannot move on their own:"]
+    for unit in stuck:
+        line = "  %s · %s %s (%s)" % (
+            unit.get("objective_id"), unit.get("node_key"),
+            unit.get("label"), unit.get("reason"))
+        if unit.get("since"):
+            line += " since %s" % unit["since"]
+        problem = unit.get("problem")
+        if problem:
+            line += " · engineering problem %s: %s" % (
+                problem.get("kind"), problem.get("words"))
+        line += " · open to the Delegator: %s" % (
+            ", ".join(unit.get("permits") or [])
+            or "nothing of its own (it follows the unit it waits on)")
+        lines.append(line)
+    return lines
+
+
+def _stewardship_lines(results):
+    """DEC-22: the Engineer's retention decisions for orchestrated work,
+    made at the driver's end state, for the closing report."""
+    if not results:
+        return []
+    lines = ["taskforce stewardship:"]
+    for result in results:
+        if result.get("error"):
+            lines.append("  not decided (asked again at the next end"
+                         " state): %s" % result["error"])
+            continue
+        line = "  %s %s %s:%s -> %s" % (
+            result.get("class"), result.get("specialist_id"),
+            result.get("capability"), result.get("role"),
+            result.get("status"))
+        if result.get("charged_to"):
+            line += " (charged to %s)" % result["charged_to"]
+        if result.get("status") not in ("APPLIED",) and (
+                result.get("reason") or result.get("note")):
+            line += ": %s" % (result.get("reason") or result.get("note"))
+        lines.append(line)
+    return lines
+
+
+def _problem_lines(problems):
+    """DEC-29: every engineering problem of an active run, with its cause
+    and where it stands, for the closing report."""
+    if not problems:
+        return []
+    lines = ["engineering problems:"]
+    for problem in problems:
+        line = "  %s · %s %s on %s: %s · %s" % (
+            problem.get("problem_id"), problem.get("kind"),
+            problem.get("verdict") or "awaiting diagnosis",
+            problem.get("node_key"), problem.get("cause"),
+            problem.get("words"))
+        if problem.get("note"):
+            line += " (%s)" % str(problem["note"])[:300]
+        lines.append(line)
+    return lines
 
 
 def _taskforce_lines(report):
@@ -784,7 +854,26 @@ def cmd_engineer(args):
     Without --objective the command RESUMES: it runs the loop over the
     objectives already active (after a timeout, a restart, or attempts
     the provider failed). A resume may change one active objective's
-    budget: name it with --objective-id and give the budget flags."""
+    budget: name it with --objective-id and give the budget flags.
+
+    DEC-38: when the driver moved its own checkout to a published fix,
+    this command restarts itself into it, as a resume of the same run
+    controls, and returns the restarted run's exit code."""
+    box = {}
+    code = _engineer_run(args, box)
+    restart = box.get("restart")
+    if restart:
+        import subprocess
+        from . import deployment
+        argv = deployment.resume_argv(sys.argv[1:])
+        print("restarting the driver into %s (it holds the published"
+              " fix %s)" % (str(restart.get("to"))[:12], ", ".join(
+                  str(c)[:12] for c in restart.get("commits") or [])))
+        return subprocess.call(argv)
+    return code
+
+
+def _engineer_run(args, box):
     try:
         rt = AuthorityRuntime.bootstrap(
             project_root=args.root, evidence_profile=args.evidence_profile)
@@ -884,6 +973,9 @@ def cmd_engineer(args):
                   % ("stable" if result["stable"] else "TIMED OUT",
                      result["steps"], result["waits"]))
             rounds += 1
+            if result.get("restart"):
+                box["restart"] = result["restart"]
+                break
             if not (result["stable"] and args.authorize_publication):
                 break
             ours = set()
@@ -910,6 +1002,12 @@ def cmd_engineer(args):
                                         p["proposal_id"]))
         if result["in_flight"]:
             print("attempts still in flight: %s" % result["in_flight"])
+        for line in _stuck_unit_lines(result.get("stuck_units") or []):
+            print(line)
+        for line in _problem_lines(result.get("engineering_problems") or []):
+            print(line)
+        for line in _stewardship_lines(result.get("stewardship") or []):
+            print(line)
         ro = readonly_view(rt._authority_db_path)
         try:
             projects = [query.project_state(rt.plan, ro, p["project_id"],
@@ -1005,6 +1103,20 @@ def cmd_objectives(args):
             if resolved:
                 print("resolved WAIT_FOR_AUTHORITY proposal(s)")
             db.close()
+        if getattr(args, "standing", False):
+            # DEC-32: you author the standing engineering objective once;
+            # problems the organization's runs hit that need engineering
+            # are fixed under it, within limits renewed at each driver
+            # start (DEC-40).
+            from .problems import ensure_standing_objective
+            objective_id, created = ensure_standing_objective(plan, now)
+            print("%s: %s" % ("standing engineering objective authored"
+                              if created else
+                              "standing engineering objective already set",
+                              objective_id))
+            limits = plan.budget_limits(objective_id)
+            print("  limits now: %s (renewed at each driver start)" % ", ".join(
+                "%s=%d" % (key, limits[key]) for key in sorted(limits)))
         if args.close:
             row = plan.objective(args.close)
             if row is None:
@@ -1031,6 +1143,23 @@ def cmd_objectives(args):
             if row["status"] == "ACTIVE":
                 plan.complete_objective(args.close, now)
                 print("closed: %s" % args.close)
+                # DEC-28: the completion names the sequences its units
+                # replaced that the ledger still holds (OPEN-12 closes
+                # them), and DEC-27 the units its runs gave up.
+                from .outcomes import left_in_ledger, retired_units
+                for run in plan.conn.execute(
+                        "SELECT orchestration_id FROM orchestration_runs"
+                        " WHERE objective_id = ? ORDER BY created_utc",
+                        (args.close,)).fetchall():
+                    run_id = run["orchestration_id"]
+                    for unit in retired_units(plan, run_id):
+                        print("  retired: %s (%s)" % (unit["node_key"],
+                                                      unit["reason"]))
+                    for left in left_in_ledger(
+                            plan, ro, plan.orchestration_nodes(run_id)):
+                        print("  left in the ledger: %s %s (%s, binding %s)"
+                              % (left["node_key"], left["sequence_id"],
+                                 left["state"], left["binding"]))
             else:
                 print("already %s: %s" % (row["status"], args.close))
         for row in plan.conn.execute(
@@ -1049,8 +1178,213 @@ def cmd_objectives(args):
     return 0
 
 
+def _steward_once(args):
+    """DEC-22, on your word outside a run: the stewardship pass a driver
+    runs at each end state. The Engineer decides retention for the
+    undecided qualifying work of orchestrated units; nothing is decided by
+    rule. Run it when no driver is running (it takes the driver lease)."""
+    try:
+        rt = AuthorityRuntime.bootstrap(project_root=getattr(args, "root",
+                                                             None))
+    except ConfigError as exc:
+        print("bootstrap FAILED: %s" % exc, file=sys.stderr)
+        return 1
+    try:
+        try:
+            policy = rt.engineer_policy()
+        except ConfigError as exc:
+            print("cannot start the Engineer: %s" % exc, file=sys.stderr)
+            return 1
+        results = rt._ensure_driver(policy).steward()
+        if not results:
+            print("taskforce stewardship: no undecided candidates from"
+                  " orchestrated work")
+        for line in _stewardship_lines(results):
+            print(line)
+    finally:
+        rt.close()
+    return 0
+
+
+def _terminal_lines(rows, ro=None):
+    """The CODEAPI terminal ledger (DEC-43), one line per terminal."""
+    from . import terminals
+    if not rows:
+        return ["CODEAPI terminals: none recorded yet. Sessions report the"
+                " terminal they used; taskforce --adopt-terminal PORT:ID adds"
+                " one you name."]
+    lines = ["CODEAPI terminals (%d):" % len(rows)]
+    for row in rows:
+        if row["retired_utc"]:
+            state = "retired %s: %s" % (row["retired_utc"],
+                                        row["retired_reason"] or "-")
+        elif row["holder_attempt"] and terminals._live(
+                ro, row["holder_attempt"]):
+            state = "lent to attempt %s" % row["holder_attempt"]
+        else:
+            state = "free"
+        lines.append("  %s on port %d: %s; last reported %s by %s" % (
+            row["terminal_id"], row["port"], state,
+            row["last_reported_utc"], row["last_reported_by"] or "-"))
+    return lines
+
+
+def _terminals_cmd(args, adopt):
+    """DEC-43: list the terminals the Taskforce lends, after adopting any
+    you name as PORT:ID. Adopting writes only the plan store's ledger; it
+    sends nothing to CODEAPI."""
+    from autobot import SystemClock, instant
+    from . import terminals
+    try:
+        plan, ro = _open_read_only(args)
+    except ConfigError as exc:
+        print("cannot read state: %s" % exc, file=sys.stderr)
+        return 1
+    try:
+        now = instant(SystemClock().now())
+        for item in adopt:
+            port, _, terminal_id = str(item).partition(":")
+            try:
+                terminals.adopt(plan, port, terminal_id.strip(), now)
+            except terminals.TerminalError as exc:
+                print("adopt %s: %s" % (item, exc), file=sys.stderr)
+                return 2
+            print("adopted %s on port %s" % (terminal_id.strip(), port))
+        for line in _terminal_lines(terminals.ledger(plan), ro):
+            print(line)
+    finally:
+        plan.close()
+        ro.close()
+    return 0
+
+
+def _regression_record(log_path, baseline_path=None, command=None):
+    """What a pytest log says: its summary counts and failed test ids, and
+    which failures the baseline does not name."""
+    import re
+    if not log_path:
+        return {"status": "not provided"}
+    with open(log_path, "rb") as handle:
+        raw = handle.read()
+    text = raw.decode("utf-8", "replace")
+    failed = sorted(set(re.findall(r"^FAILED (\S+)", text, re.M)))
+    summary = re.findall(r"=*\s*((?:\d+ \w+(?:, )?)+) in [\d.]+s", text)
+    counts = {}
+    for part in (summary[-1] if summary else "").split(", "):
+        bits = part.split()
+        if len(bits) == 2 and bits[0].isdigit():
+            counts[bits[1]] = int(bits[0])
+    out = {"command": command, "log": os.path.basename(log_path),
+           "log_sha256": hashlib.sha256(raw).hexdigest(),
+           "counts": counts, "failed": failed}
+    if baseline_path:
+        with open(baseline_path, "r", encoding="utf-8") as handle:
+            known = {line.strip() for line in handle if line.strip()}
+        out["baseline"] = sorted(known)
+        out["new_failures"] = [f for f in failed if f not in known]
+        out["exit_status"] = "known" if not out["new_failures"] else 1
+    else:
+        out["exit_status"] = 0 if not failed and counts else 1
+    return out
+
+
+def _source_state(root):
+    from . import deployment
+    try:
+        commit = deployment.revision(root)
+        code, tree, _err = deployment._git(root, ["rev-parse", "HEAD^{tree}"])
+        return {"commit": commit, "tree": tree if code == 0 else None,
+                "clean": bool(deployment.clean(root))}
+    except Exception as exc:
+        return {"error": str(exc)[:200]}
+
+
+def cmd_verify(args):
+    """B22: one stewardship trigger's proof package. Live state is read
+    through read-only connections; the replay runs on a copy in a scratch
+    directory; the independent oracle (verification/stewardship_oracle.py)
+    checks the facts and the adversarial matrix; the manifest is last."""
+    import importlib.util
+    import sqlite3
+    import tempfile
+    from .proof import replay as proof_replay
+    from .proof import stewardship as proof
+    authority_db, intelligence_db = _data_paths(args)
+    plan_ro = sqlite3.connect("file:%s?mode=ro" % str(intelligence_db)
+                              .replace("\\", "/"), uri=True)
+    plan_ro.row_factory = sqlite3.Row
+    ro = readonly_view(authority_db)
+    try:
+        if args.list or not args.trigger_id:
+            rows = plan_ro.execute(
+                "SELECT trigger_id, trigger_kind, status, origin,"
+                " created_utc, affected_pairs FROM stewardship_triggers"
+                " ORDER BY created_utc, rowid").fetchall()
+            print("stewardship triggers (%d):" % len(rows))
+            for row in rows:
+                print("  %s %s %s (%s) %s %s" % tuple(row))
+            return 0
+        store = _evidence_store(args)
+        root = args.root or _project_root()
+        docs = proof.collect(plan_ro, ro, store, args.trigger_id,
+                             source=_source_state(root))
+        with tempfile.TemporaryDirectory() as scratch:
+            docs["replay_proof.json"] = proof_replay.replay(
+                str(intelligence_db), ro, store, args.trigger_id, scratch)
+        spec = importlib.util.spec_from_file_location(
+            "stewardship_oracle", os.path.join(
+                str(root), "verification", "stewardship_oracle.py"))
+        oracle = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(oracle)
+        regression = _regression_record(args.regression_log,
+                                        args.regression_baseline,
+                                        args.regression_command)
+        docs["regression.json"] = regression
+        verdict = oracle.verify(docs)
+        matrix = oracle.run_matrix(docs)
+        output = args.output or os.path.join(
+            str(root), ".verification", "stewardship-trigger",
+            args.trigger_id.split(":", 1)[-1][:16])
+        manifest = proof.write_package(
+            docs, output, extras={"adversarial_matrix.json": matrix},
+            oracle=verdict)
+        on_disk = oracle.verify_manifest(output)
+        with open(os.path.join(output, "manifest.sha256"), "r",
+                  encoding="utf-8") as handle:
+            sealed = handle.read().split()[0]
+        print("package: %s" % output)
+        print("trigger: %s" % manifest["trigger_id"])
+        print("oracle: %s%s" % (verdict["result"], "" if not verdict[
+            "failures"] else " (%s)" % ", ".join(sorted(
+                {f["code"] for f in verdict["failures"]}))))
+        print("adversarial matrix: %s (%d faults)" % (matrix["result"],
+                                                      len(matrix["rows"])))
+        print("replay: %s" % docs["replay_proof.json"].get("result"))
+        print("manifest: %s, %s" % (sealed, "verified" if not on_disk
+                                    else "MISMATCH"))
+        recon = json.loads(open(os.path.join(output, "reconciliation.json"),
+                                encoding="utf-8").read())
+        for claim in recon["claims"]:
+            print("  %s %s" % (claim["id"], claim["status"]))
+        return 0 if verdict["result"] == "PASS" and not on_disk and \
+            matrix["result"] == "PASS" else 1
+    finally:
+        plan_ro.close()
+        ro.close()
+
+
 def cmd_taskforce(args):
-    """The engineering-organization state report."""
+    """The engineering-organization state report. With --steward, the
+    Engineer first decides retention for orchestrated work (DEC-22), as a
+    driver does at its end state. With --terminals (or --adopt-terminal),
+    the CODEAPI terminal ledger the Taskforce lends from (DEC-43)."""
+    adopt = getattr(args, "adopt_terminal", None) or []
+    if adopt or getattr(args, "terminals", False):
+        return _terminals_cmd(args, adopt)
+    if getattr(args, "steward", False):
+        code = _steward_once(args)
+        if code:
+            return code
     try:
         plan, ro = _open_read_only(args)
     except ConfigError as exc:
@@ -1888,9 +2222,11 @@ def main():
                        help="capability the task needs (default: research)")
     run_p.add_argument("--role", default="builder",
                        help="role the task needs (default: builder)")
-    run_p.add_argument("--evidence-profile", default="READ_ONLY_REPORT",
+    # Read-only work reads through governed commands (DEC-2), so the
+    # single-task command is governed by default too.
+    run_p.add_argument("--evidence-profile", default="READ_ONLY_GOVERNED",
                        choices=EVIDENCE_PROFILE_CHOICES,
-                       help="evidence profile (default: READ_ONLY_REPORT)")
+                       help="evidence profile (default: READ_ONLY_GOVERNED)")
     run_p.add_argument("--finalization-class", default="READ_ONLY",
                        choices=["READ_ONLY", "SOURCE_MODIFYING"],
                        help="finalization class (default: READ_ONLY)")
@@ -1906,6 +2242,10 @@ def main():
     obj_p.add_argument("--close", default=None, metavar="OBJECTIVE_ID",
                        help="close an objective whose work is all"
                             " COMPLETED")
+    obj_p.add_argument("--standing", action="store_true",
+                       help="author the standing engineering objective"
+                            " (DEC-32): the engineering problems the"
+                            " organization's runs hit are fixed under it")
     obj_p.add_argument("--force", action="store_true",
                        help="operator override: close even when"
                             " organizational obligations remain")
@@ -1918,6 +2258,19 @@ def main():
                           help="the engineering-organization report")
     tf_p.add_argument("--json", action="store_true",
                       help="print the full report as JSON")
+    tf_p.add_argument("--steward", action="store_true",
+                      help="first let the Engineer decide retention for"
+                           " orchestrated work (DEC-22), as a driver does"
+                           " at its end state; run it with no driver"
+                           " running")
+    tf_p.add_argument("--terminals", action="store_true",
+                      help="list the CODEAPI terminals the Taskforce lends"
+                           " to governed read-only sessions (DEC-43)")
+    tf_p.add_argument("--adopt-terminal", action="append", default=[],
+                      metavar="PORT:ID",
+                      help="add a CODEAPI terminal to the ledger, for"
+                           " example 47338:tmx0ddv1o9 (repeatable); it is"
+                           " lent from then on, and never closed")
 
     coord_p = sub.add_parser(
         "coordinator",
@@ -1946,12 +2299,31 @@ def main():
                      help="the identity to query (objective id, sequence"
                           " id, seat id, capability, ...)")
 
+    v_p = sub.add_parser(
+        "verify", help="export and check a proof package (B22); read-only"
+                       " against live state, replayed on a copy")
+    v_p.add_argument("kind", choices=["stewardship"])
+    v_p.add_argument("trigger_id", nargs="?", default=None,
+                     help="the stewardship trigger (see --list)")
+    v_p.add_argument("--output", default=None,
+                     help="the package directory, for example"
+                          " .verification/stewardship-trigger/<name>")
+    v_p.add_argument("--list", action="store_true",
+                     help="list the stewardship triggers")
+    v_p.add_argument("--regression-log", default=None,
+                     help="a pytest output file the package cites")
+    v_p.add_argument("--regression-baseline", default=None,
+                     help="the known failures, one test id per line")
+    v_p.add_argument("--regression-command", default=None,
+                     help="the command that produced --regression-log")
+
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
         return 1
 
     commands = {
+        "verify": cmd_verify,
         "seed": cmd_seed,
         "bootstrap": cmd_bootstrap,
         "reset": cmd_reset,

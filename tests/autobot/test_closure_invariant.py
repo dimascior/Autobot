@@ -308,7 +308,7 @@ class ClosureApplicatorTests(unittest.TestCase):
             self._ro_conn = readonly_view(str(self.dir / "autobot.db"))
         return self._ro_conn
 
-    def _make_run(self, objective_id):
+    def _make_run(self, objective_id, mode="DIRECT"):
         from intelligence.proposals_util import canonical_json_digest
         now = instant(self.clock.now())
         self.plan.add_objective(objective_id, "test", "operator", now)
@@ -317,14 +317,121 @@ class ClosureApplicatorTests(unittest.TestCase):
         with self.plan.transaction() as cur:
             self.plan.record_coordinator_decision(
                 cur, cd_id, objective_id, "test-policy/v1",
-                "digest_test", "DIRECT", {}, None, now)
+                "digest_test", mode, {}, None, now)
         run_id = "run_" + canonical_json_digest(
             {"obj": objective_id})[:32]
         with self.plan.transaction() as cur:
             self.plan.create_orchestration_run(
-                cur, run_id, objective_id, cd_id, "DIRECT",
+                cur, run_id, objective_id, cd_id, mode,
                 "test", now)
         return run_id
+
+    def _another_run(self, objective_id, key, mode="ORCHESTRATOR_ELEVATED"):
+        """A second run of an objective _make_run created."""
+        from intelligence.proposals_util import canonical_json_digest
+        now = instant(self.clock.now())
+        cd_id = "cd_" + canonical_json_digest(
+            {"obj": objective_id, "t": "decision"})[:32]
+        run_id = "run_" + canonical_json_digest(
+            {"obj": objective_id, "key": key})[:32]
+        with self.plan.transaction() as cur:
+            self.plan.create_orchestration_run(
+                cur, run_id, objective_id, cd_id, mode, "test", now)
+        return run_id
+
+    def _completed_control_node(self, run_id, key):
+        from intelligence.proposals_util import canonical_json_digest
+        now = instant(self.clock.now())
+        node_id = "nd_" + canonical_json_digest(
+            {"run": run_id, "key": key})[:32]
+        with self.plan.transaction() as cur:
+            self.plan.create_orchestration_node(
+                cur, node_id, run_id, key, now,
+                realization_kind="CONTROL")
+            self.plan.update_node_status(cur, node_id, "COMPLETED")
+        return node_id
+
+    def _complete_run(self, run_id):
+        applicator = OrchestrationApplicator(
+            self.plan, orchestration_id=run_id, ro=self._ro())
+        return applicator.apply([
+            {"class": "COMPLETE_RUN", "run_id": run_id,
+             "rationale": "every unit is complete"},
+        ], instant(self.clock.now()))
+
+    def test_a_projectless_run_completes_its_objective(self):
+        """COMPLETE_RUN on the Coordinator's project-less path closes the
+        objective with the run. Run 2 (2026-11-28) completed its run and
+        left obj-eng-20261128013329 ACTIVE: only a decision naming a
+        project closed an objective."""
+        run_id = self._make_run("obj-app-2", mode="ORCHESTRATOR_ELEVATED")
+        self._completed_control_node(run_id, "done")
+
+        results = self._complete_run(run_id)
+
+        self.assertEqual(results[0]["status"], "APPLIED")
+        self.assertEqual(results[0]["objective_id"], "obj-app-2")
+        self.assertEqual(results[0]["objective_status"], "COMPLETE")
+        self.assertNotIn("note", results[0])
+        self.assertEqual(
+            self.plan.orchestration_run(run_id)["status"], "COMPLETED")
+        objective = self.plan.objective("obj-app-2")
+        self.assertEqual(objective["status"], "COMPLETE")
+        self.assertIsNotNone(objective["completed_utc"])
+
+    def test_another_active_run_keeps_the_objective_active(self):
+        run_id = self._make_run("obj-app-3", mode="ORCHESTRATOR_ELEVATED")
+        other = self._another_run("obj-app-3", "second")
+        self._completed_control_node(run_id, "done")
+
+        results = self._complete_run(run_id)
+
+        self.assertEqual(results[0]["status"], "APPLIED")
+        self.assertEqual(results[0]["objective_status"], "ACTIVE")
+        self.assertIn("1 other run(s) of the objective are ACTIVE",
+                      results[0]["note"])
+        self.assertEqual(
+            self.plan.orchestration_run(run_id)["status"], "COMPLETED")
+        self.assertEqual(
+            self.plan.orchestration_run(other)["status"], "ACTIVE")
+        self.assertEqual(self.plan.objective("obj-app-3")["status"],
+                         "ACTIVE")
+
+    def test_an_active_project_keeps_the_objective_active(self):
+        """A project realizes the objective; its own completion closes it,
+        so an unnamed project is never closed out from under it."""
+        run_id = self._make_run("obj-app-4")
+        self._completed_control_node(run_id, "done")
+        with self.plan.transaction() as cur:
+            self.plan.open_project(cur, "obj-app-4", "the project", None,
+                                   "IMPLICIT", None,
+                                   instant(self.clock.now()))
+
+        results = self._complete_run(run_id)
+
+        self.assertEqual(results[0]["status"], "APPLIED")
+        self.assertEqual(results[0]["objective_status"], "ACTIVE")
+        self.assertIn("1 ACTIVE project(s)", results[0]["note"])
+        self.assertEqual(self.plan.objective("obj-app-4")["status"],
+                         "ACTIVE")
+
+    def test_a_refused_run_completion_leaves_the_objective_active(self):
+        run_id = self._make_run("obj-app-5", mode="ORCHESTRATOR_ELEVATED")
+        from intelligence.proposals_util import canonical_json_digest
+        now = instant(self.clock.now())
+        with self.plan.transaction() as cur:
+            self.plan.create_orchestration_node(
+                cur, "nd_" + canonical_json_digest(
+                    {"run": run_id, "key": "busy"})[:32],
+                run_id, "busy", now, realization_kind="TASK_CONTRACT")
+
+        results = self._complete_run(run_id)
+
+        self.assertEqual(results[0]["status"], "REFUSED")
+        self.assertEqual(
+            self.plan.orchestration_run(run_id)["status"], "ACTIVE")
+        self.assertEqual(self.plan.objective("obj-app-5")["status"],
+                         "ACTIVE")
 
     def test_complete_node_refused_via_applicator(self):
         """COMPLETE_NODE through the applicator is refused for

@@ -1,0 +1,932 @@
+"""Units that cannot move on their own, and the Delegator's repairs.
+
+Design addendum ``autobot-stuck-units-and-retention-design-20261127.md``:
+PROP-12 to PROP-17, approved as DEC-15 to DEC-20 (B15, built on B16), with
+the named-gaps rulings DEC-27 (OPEN-13) and DEC-28 (OPEN-14).
+
+**Unit outcomes (DEC-15).** Every Delegator cycle, each unit of a run that
+cannot progress by itself gets an outcome, derived from authority and plan
+STATE, never from one-shot events: the derivation is restart-safe and
+consumes nothing. An outcome names its kind, its reason in words, since
+when, and the decisions it permits. The ones that permit a decision enter
+the Delegator's input digest as kind and reason only, never a clock
+reading, so a change asks it exactly once (I-16).
+
+**Nothing is yours (DEC-35; DEC-19 and I-20 superseded, §22).** An outcome
+whose cause needs engineering (O5, O7, O8, O9) is an engineering problem
+(``problems``): the Engineer diagnoses it, and the decisions it permits
+follow the problem's state (DEC-33). The permits derived here are the base
+that state replaces. HALTED stays a registered human-queue state in the
+ledger; the plan routes around it with new sequences and names what it
+left (DEC-28).
+
+**The three decisions (DEC-16), applied deterministically (DEC-17,
+DEC-18).**
+
+``RETRY_UNIT``
+    The same instruction again. Where authority returned the sequence to
+    READY (O4), the word is the AUTHORIZED seat a REPAIR_TASK writes. Where
+    it cannot (O5, O7), the unit's binding becomes FAILED and the node is
+    admitted again as a new sequence of the same contract
+    (``force_new_sequence``, INV-54) under its next binding.
+``REVISE_UNIT``
+    A new instruction for the same unit. The Engineer block assesses it
+    (a new engineering request); on READY it is admitted as the unit's
+    next binding.
+``RETIRE_UNIT``
+    Give the unit up, with its reason. The node becomes CANCELLED, its
+    pending outbound edges and its reviews with it, and every other
+    dependent is re-assessed without its input.
+
+Dependents admitted against a replaced record can never be released by
+another record (RECORD-tier edges, ``review_of`` by record): they have not
+started (BLOCKED), so their binding becomes SUPERSEDED and the node PENDING
+again, to be admitted against the new record (I-19). The ledger keeps the
+old sequences, inert; completions name them (DEC-27, DEC-28).
+
+**A completed unit can be wrong (B21, 2026-11-28).** O15: the newest
+examined review of a research unit judged REJECT (DEC-25, §14); the
+Delegator revises, retries, has it reviewed again, or retires it. O16: the
+unit's session had every command it tried refused at the gate (DEC-41), an
+engineering problem the Engineer diagnoses. A retry or revision of a
+COMPLETED unit runs it again as a new sequence: authority keeps the
+accepted one (t-s14), the plan's binding becomes SUPERSEDED, and whatever
+used the replaced result, its reviews included, runs again with the new
+one (``rerun_consumers``, I-19 extended to completed dependents).
+
+Not in this build: the Taskforce waits O1 to O3 (DEC-21).
+"""
+
+import json
+
+from .proposals_util import canonical_json_digest
+
+RETRY_UNIT = "RETRY_UNIT"
+REVISE_UNIT = "REVISE_UNIT"
+RETIRE_UNIT = "RETIRE_UNIT"
+REQUEST_REVIEW = "REQUEST_REVIEW"
+UNIT_DECISION_CLASSES = (RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT)
+# What the objective's ``repairs`` budget counts besides REPAIR_TASK (I-24).
+REPAIR_CLASSES = (RETRY_UNIT, REVISE_UNIT)
+
+LABELS = {
+    "O4": "waiting for a repair word",
+    "O5": "retries exhausted",
+    "O6": "evidence incomplete, inside its window",
+    "O7": "halted: evidence incomplete",
+    "O8": "halted: integrity failed",
+    "O9": "halted in verification",
+    "O10": "halted: repairs spent",
+    "O11": "blocked behind a stuck unit",
+    "O12": "review did not examine",
+    "O13": "Engineer assessed INFEASIBLE",
+    "O14": "Engineer assessed NEEDS_OPERATOR",
+    "O15": "review rejected",
+    "O16": "no command admitted",
+}
+# Outcomes of a COMPLETED unit: a retry or revision runs it again.
+RERUN_OUTCOMES = ("O15", "O16")
+
+# The witness kinds a receipt can miss, in words (receipts.py:63-68).
+WITNESS_WORDS = {
+    "obj-11": "execution lifecycle record",
+    "obj-12": "command governance decisions",
+    "obj-13": "session transcript",
+    "obj-14": "remote check",
+}
+
+# A dependent BLOCKED behind a unit in one of these follows it (O11).
+STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10")
+# Sequence states authority never moves again by itself, and states it
+# reports for a contract that ended (models.SEQUENCE_TERMINAL).
+AUTHORITY_TERMINAL = ("COMPLETED", "SUPERSEDED", "ABANDONED",
+                      "DELEGATION_REVOKED", "PUBLISHED_UNVERIFIED")
+DISCHARGING_STATES = ("COMPLETED", "SUPERSEDED", "ABANDONED",
+                      "DELEGATION_REVOKED")
+# Attempt states whose outcome is still coming.
+IN_FLIGHT_ATTEMPTS = ("DISPATCHED", "RUNNING", "FINISHED",
+                      "CANDIDATE_FROZEN", "EVIDENCE_COMPLETE")
+# The bindings a plan replaced or retired.
+REPLACED_BINDINGS = ("FAILED", "SUPERSEDED")
+_VERIFICATION_HALTS = ("unknown", "env_mismatch",
+                       "bound_artifact_unavailable")
+
+# ------------------------------------------------------- authority reads
+
+def _one(ro, sql, args):
+    if ro is None:
+        return None
+    row = ro.execute(sql, args).fetchone()
+    return dict(row) if row is not None else None
+
+
+def _all(ro, sql, args):
+    if ro is None:
+        return []
+    return [dict(r) for r in ro.execute(sql, args).fetchall()]
+
+
+def _sequence(ro, sequence_id):
+    if not sequence_id:
+        return None
+    return _one(ro, "SELECT * FROM sequences WHERE sequence_id = ?",
+                (sequence_id,))
+
+
+def _attempts(ro, sequence_id):
+    return _all(ro, "SELECT * FROM attempts WHERE sequence_id = ?"
+                    " ORDER BY rowid", (sequence_id,))
+
+
+def _attempt(ro, attempt_id):
+    if not attempt_id:
+        return None
+    return _one(ro, "SELECT * FROM attempts WHERE attempt_id = ?",
+                (attempt_id,))
+
+
+def _receipt(ro, store, attempt_id):
+    """The newest admitted receipt row of one attempt and its payload (the
+    payload only when a content store is given), or (None, None)."""
+    row = _one(ro, "SELECT * FROM attempt_receipts WHERE attempt_id = ?"
+                   " ORDER BY rowid DESC LIMIT 1", (attempt_id,)) \
+        if attempt_id else None
+    if row is None:
+        return None, None
+    payload = None
+    if store is not None:
+        try:
+            payload = json.loads(
+                store.get(row["content_sha256"]).decode("utf-8"))
+        except Exception:
+            payload = None
+    return row, payload
+
+
+def _halt_entry(ro, sequence_id):
+    """The journal entry that halted a sequence: its rule, facts and time.
+    Journal payloads are canonical JSON, so the subject and the target
+    state are matched as written, then confirmed on the parsed entry."""
+    if ro is None or not sequence_id:
+        return None
+    rows = ro.execute(
+        "SELECT payload FROM transition_journal WHERE payload LIKE ?"
+        " AND payload LIKE ? ORDER BY seq DESC LIMIT 8",
+        ('%"subject_id":"' + sequence_id + '"%',
+         '%"to_state":"HALTED"%')).fetchall()
+    for row in rows:
+        try:
+            entry = json.loads(row["payload"])
+        except (TypeError, ValueError):
+            continue
+        if entry.get("machine") == "sequence" and \
+                entry.get("subject_id") == sequence_id and \
+                entry.get("to_state") == "HALTED":
+            return entry
+    return None
+
+
+def _missing_words(payload):
+    words = []
+    for _role, entry in sorted(
+            ((payload or {}).get("completeness_by_role") or {}).items()):
+        for kind in (entry or {}).get("missing_kinds") or []:
+            word = "%s (%s)" % (WITNESS_WORDS.get(kind, kind), kind)
+            if word not in words:
+                words.append(word)
+    return words
+
+
+def _integrity_words(payload):
+    rules = []
+    for item in list((payload or {}).get("integrity_failures") or []) + \
+            list((payload or {}).get("contradictions") or []):
+        rule = item.get("rule") if isinstance(item, dict) else None
+        rule = rule or (item.get("kind") if isinstance(item, dict) else None)
+        if rule and rule not in rules:
+            rules.append(rule)
+    inputs = (payload or {}).get("input_rehash") or {}
+    if any(not (entry or {}).get("intact", True)
+           for entry in inputs.values()):
+        rules.append("a declared input no longer re-hashes")
+    return rules
+
+
+def _retry_exhausted(plan, sequence_id, attempt_id):
+    """The Taskforce recorded that this attempt's sequence has no frozen
+    retries left (``retry_exhausted``, taskforce.py:1236-1272): durable
+    state, read here, never consumed."""
+    row = plan.conn.execute(
+        "SELECT 1 FROM workforce_events WHERE event_key = ?",
+        ("retry_exhausted:%s:%s" % (sequence_id, attempt_id),)).fetchone()
+    return row is not None
+
+
+# -------------------------------------------------------------- plan reads
+
+def live_edges(plan, node_id, direction="inbound"):
+    """A node's edges, without the ones a retirement cancelled."""
+    return [e for e in plan.edges_for_node(node_id, direction)
+            if e.get("status") != "CANCELLED"]
+
+
+def _is_review(node):
+    return (node.get("organizational_role") or "").lower() == "reviewer"
+
+
+def unit_decisions(plan, node_id=None, orchestration_id=None,
+                   classes=UNIT_DECISION_CLASSES, statuses=("APPLIED",)):
+    """The Delegator's recorded unit decisions, oldest first, with their
+    bodies parsed. Each is a proposal row (class RETRY_UNIT, REVISE_UNIT or
+    RETIRE_UNIT), so the repairs budget, the once-per-unit rule and the
+    names in a completion all derive from durable rows."""
+    sql = ("SELECT * FROM proposals WHERE class IN (%s) AND status IN (%s)"
+           % (",".join("?" for _ in classes),
+              ",".join("?" for _ in statuses)))
+    args = list(classes) + list(statuses)
+    if node_id is not None:
+        sql += " AND origin_id = ?"
+        args.append(node_id)
+    out = []
+    for row in plan.conn.execute(sql + " ORDER BY created_utc, rowid",
+                                 tuple(args)).fetchall():
+        entry = dict(row)
+        try:
+            entry["body"] = json.loads(entry.get("body") or "{}")
+        except ValueError:
+            entry["body"] = {}
+        if orchestration_id is not None and \
+                entry["body"].get("orchestration_id") != orchestration_id:
+            continue
+        out.append(entry)
+    return out
+
+
+def retired_inputs(plan, node):
+    """The units a retirement took from this node's inputs, sorted. The
+    node's engineering request covers them, so the Engineer re-assesses a
+    dependent that lost an input (DEC-18)."""
+    out = []
+    for edge in plan.edges_for_node(node["node_id"], "inbound"):
+        if edge.get("status") != "CANCELLED":
+            continue
+        source = plan.orchestration_node(edge["source_node_id"]) or {}
+        if source.get("status") == "CANCELLED":
+            out.append(edge["source_node_id"])
+    return sorted(set(out))
+
+
+# ------------------------------------------------------------- derivation
+
+def _outcome(node, kind, reason, since=None, permits=(), yours=None,
+             sequence_id=None):
+    return {"node_id": node["node_id"],
+            "node_key": node.get("node_key"),
+            "title": node.get("title"),
+            "outcome": kind,
+            "label": LABELS[kind],
+            "reason": reason,
+            "since": since,
+            "permits": list(permits),
+            "yours": yours,
+            "sequence_id": sequence_id}
+
+
+def _assessment_outcome(plan, node):
+    from .engineer import adopted_verdict, unit_request
+    request = plan.engineering_request(unit_request(plan, node)["request_id"])
+    meta = adopted_verdict(request)
+    if not meta:
+        return None
+    since = (request or {}).get("adopted_utc")
+    note = meta.get("note")
+    if meta.get("verdict") == "INFEASIBLE":
+        return _outcome(node, "O13", note or "the Engineer found it"
+                        " infeasible", since=since,
+                        permits=(REVISE_UNIT, RETIRE_UNIT))
+    if meta.get("verdict") == "NEEDS_OPERATOR":
+        # DEC-35: nothing waits for it. The Delegator revises or retires
+        # the unit, and the run's completion names what was needed.
+        return _outcome(node, "O14", note or "the Engineer needs an"
+                        " operator action", since=since,
+                        permits=(REVISE_UNIT, RETIRE_UNIT))
+    return None
+
+
+def _halted_outcome(plan, ro, node, seq, store):
+    sequence_id = seq["sequence_id"]
+    entry = _halt_entry(ro, sequence_id) or {}
+    rule = entry.get("rule")
+    facts = entry.get("facts") or {}
+    since = entry.get("recorded_utc") or seq.get("updated_utc")
+    if rule == "t-s45":
+        _row, payload = _receipt(
+            ro, store, facts.get("attempt_id") or seq.get(
+                "current_attempt_id"))
+        if facts.get("completeness") == "INCOMPLETE":
+            words = _missing_words(payload)
+            reason = ("evidence incomplete: missing %s" % ", ".join(words)
+                      if words else "evidence incomplete")
+            return _outcome(node, "O7", reason, since=since,
+                            permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
+                            sequence_id=sequence_id)
+        rules = _integrity_words(payload)
+        reason = ("integrity failed: %s" % ", ".join(rules) if rules
+                  else "integrity failed")
+        return _outcome(node, "O8", reason, since=since,
+                        permits=(RETIRE_UNIT,), sequence_id=sequence_id)
+    if rule == "t-s12":
+        why = facts.get("reason")
+        if why == "budget_exhausted":
+            failed = facts.get("failed_assertion_ids") or []
+            reason = "verification failed after its frozen repairs"
+            if failed:
+                reason += " (%s)" % ", ".join(sorted(failed))
+            return _outcome(node, "O10", reason, since=since,
+                            permits=(REVISE_UNIT, RETIRE_UNIT),
+                            sequence_id=sequence_id)
+        return _outcome(node, "O9", "verification halted: %s" % (
+            why if why in _VERIFICATION_HALTS else (why or "unknown")),
+            since=since, permits=(RETIRE_UNIT,), sequence_id=sequence_id)
+    return _outcome(node, "O9", "halted (%s)" % (rule or "no recorded rule"),
+                    since=since, permits=(RETIRE_UNIT,),
+                    sequence_id=sequence_id)
+
+
+def unit_outcome(plan, ro, node, store=None):
+    """One unit's own outcome, or None while it can move (or is done).
+    O11 and O12 depend on other units: ``derive_outcomes`` adds them."""
+    if node.get("realization_kind") != "TASK_CONTRACT" or \
+            node.get("status") in ("COMPLETED", "CANCELLED"):
+        return None
+    binding = plan.authority_binding_for_node(node["node_id"])
+    if binding is None:
+        if node.get("status") != "PENDING":
+            return None
+        return _assessment_outcome(plan, node)
+    seq = _sequence(ro, binding.get("sequence_id"))
+    if seq is None:
+        return None
+    sequence_id = seq["sequence_id"]
+    state = seq["state"]
+    if state == "READY":
+        attempts = _attempts(ro, sequence_id)
+        if not attempts or plan.open_authorization(sequence_id) is not None:
+            return None
+        last = attempts[-1]
+        why = {"FAILED": "its last attempt failed at the provider",
+               "STALE": "its last attempt went stale",
+               "REJECTED": "its last attempt failed verification"}.get(
+            last["state"], "its last attempt ended %s" % last["state"])
+        return _outcome(node, "O4", why + "; authority returned it to"
+                        " READY and its next attempt needs a word",
+                        since=seq.get("updated_utc"),
+                        permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
+                        sequence_id=sequence_id)
+    if state == "EXECUTING":
+        attempt = _attempt(ro, seq.get("current_attempt_id"))
+        if attempt is not None and attempt["state"] in ("FAILED", "STALE") \
+                and _retry_exhausted(plan, sequence_id,
+                                     attempt["attempt_id"]):
+            return _outcome(node, "O5", "its attempt ended %s and the"
+                            " contract's frozen retries are spent"
+                            % attempt["state"], since=seq.get("updated_utc"),
+                            permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
+                            sequence_id=sequence_id)
+        return None
+    if state == "CANDIDATE_FROZEN":
+        row, payload = _receipt(ro, store, seq.get("current_attempt_id"))
+        if row is not None and row.get("completeness") == "INCOMPLETE":
+            words = _missing_words(payload)
+            reason = "evidence incomplete"
+            if words:
+                reason += ": missing %s" % ", ".join(words)
+            reason += "; it fails at %s unless the evidence arrives" % (
+                row.get("evidence_complete_by_utc"))
+            return _outcome(node, "O6", reason, since=seq.get("updated_utc"),
+                            sequence_id=sequence_id)
+        return None
+    if state == "HALTED":
+        return _halted_outcome(plan, ro, node, seq, store)
+    return None
+
+
+def _uncovered_reviews(plan, nodes):
+    """O12: research units no examined review covers whose own reviews are
+    finished and examined nothing, with no review still pending that could
+    cover them (their own, or one of a unit that consumes them)."""
+    from .closure import unreviewed_research_units
+    from .query import review_verdict_of_sequence
+    uncovered = {n["node_id"] for n in unreviewed_research_units(
+        plan, nodes)}
+    by_id = {n["node_id"]: n for n in nodes}
+    out = []
+    for node in nodes:
+        if node["node_id"] not in uncovered or \
+                node.get("status") != "COMPLETED":
+            continue
+        reviews, pending = [], False
+        consumers = []
+        for edge in live_edges(plan, node["node_id"], "outbound"):
+            target = by_id.get(edge["target_node_id"]) or \
+                plan.orchestration_node(edge["target_node_id"]) or {}
+            if _is_review(target):
+                reviews.append(target)
+            else:
+                consumers.append(target)
+        for consumer in consumers:
+            for edge in live_edges(plan, consumer.get("node_id", ""),
+                                   "outbound"):
+                target = by_id.get(edge["target_node_id"]) or \
+                    plan.orchestration_node(edge["target_node_id"]) or {}
+                if _is_review(target) and target.get("status") not in (
+                        "COMPLETED", "CANCELLED"):
+                    pending = True
+        finished = [r for r in reviews if r.get("status") == "COMPLETED"]
+        if any(r.get("status") not in ("COMPLETED", "CANCELLED")
+               for r in reviews):
+            pending = True
+        if pending or not finished:
+            continue
+        said = []
+        for review in finished:
+            binding = plan.authority_binding_for_node(review["node_id"]) or {}
+            verdict = review_verdict_of_sequence(
+                plan, binding.get("sequence_id")) or "nothing"
+            if verdict == "EXAMINED":
+                # DEC-25: an examined review with no judgment covers nothing.
+                verdict += " and stated no judgment"
+            said.append("%s said %s" % (review.get("node_key"), verdict))
+        out.append(_outcome(node, "O12", "no review examined it: %s"
+                            % "; ".join(said),
+                            permits=(REQUEST_REVIEW, RETIRE_UNIT)))
+    return out
+
+
+def _review_findings(plan, sequence_id, limit=8):
+    """What a review found, as its admitted findings say it, for the
+    Delegator (DEC-25: it sees the review's own findings), each with the
+    follow-up the review asked for. B23: up to eight, where four hid the
+    rest of pilot 4's third review."""
+    if not sequence_id:
+        return []
+    rows = plan.conn.execute(
+        "SELECT affected_component, statement, significance,"
+        " suggested_follow_up FROM findings WHERE sequence_id = ? ORDER BY"
+        " admitted_utc, finding_id", (sequence_id,)).fetchall()
+    return [{"component": r["affected_component"],
+             "statement": (r["statement"] or "")[:300],
+             "significance": r["significance"],
+             "follow_up": (r["suggested_follow_up"] or "")[:200]}
+            for r in rows[:limit]]
+
+
+def _pending_review(plan, node):
+    """Whether a review of ``node`` is still to finish."""
+    for edge in live_edges(plan, node["node_id"], "outbound"):
+        target = plan.orchestration_node(edge["target_node_id"]) or {}
+        if _reviews_unit(plan, target, edge) and target.get("status") not in (
+                "COMPLETED", "CANCELLED"):
+            return True
+    return False
+
+
+def _rejected_outcomes(plan, nodes):
+    """O15 (DEC-25, I-26): a research unit its newest examined review
+    rejected, with no review of it still to finish. Nothing repairs it by
+    itself: the Delegator sees the review's findings and decides. B23: it
+    also sees every earlier judged review of the unit with its findings,
+    so a revision can carry all of their corrections."""
+    from .closure import rejected_research_units, review_history
+    out = []
+    for item in rejected_research_units(plan, nodes):
+        node = item["node"]
+        if node.get("status") != "COMPLETED" or _pending_review(plan, node):
+            continue
+        findings = _review_findings(plan, item["review_sequence_id"])
+        reason = "%s rejected it" % item["review_key"]
+        if findings:
+            reason += ": " + "; ".join(f["statement"] for f in findings[:2])
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        outcome = _outcome(node, "O15", reason,
+                           permits=(REVISE_UNIT, RETRY_UNIT, REQUEST_REVIEW,
+                                    RETIRE_UNIT),
+                           sequence_id=binding.get("sequence_id"))
+        outcome["review"] = {"node_key": item["review_key"],
+                             "sequence_id": item["review_sequence_id"],
+                             "judgment": "REJECT", "findings": findings,
+                             "history": [
+            dict(entry, findings=_review_findings(plan,
+                                                  entry["sequence_id"]))
+            for entry in review_history(plan, nodes, node)
+            if entry["sequence_id"] != item["review_sequence_id"]]}
+        out.append(outcome)
+    return out
+
+
+def _no_command_outcomes(plan, ro, nodes, store):
+    """O16 (DEC-41): a completed unit whose accepted attempt's session had
+    every command it tried refused at the gate. Its cause needs
+    engineering: the Engineer diagnoses it (``problems``)."""
+    from .closure import no_command_units
+    from .facts import commands_words
+    out = []
+    for item in no_command_units(plan, ro, store, nodes):
+        outcome = _outcome(
+            item["node"], "O16",
+            "every command its session tried was refused at the gate: %s"
+            % commands_words(item["commands"]),
+            permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
+            sequence_id=item["sequence_id"])
+        outcome["attempt_id"] = item["attempt_id"]
+        out.append(outcome)
+    return out
+
+
+def derive_outcomes(plan, ro, nodes, store=None):
+    """Every unit of one run that cannot move on its own, in node order
+    (DEC-15, I-15)."""
+    nodes = list(nodes)
+    found = {}
+    for node in nodes:
+        outcome = unit_outcome(plan, ro, node, store)
+        if outcome is not None:
+            found[node["node_id"]] = outcome
+    by_id = {n["node_id"]: n for n in nodes}
+    for node in nodes:
+        if node["node_id"] in found or \
+                node.get("realization_kind") != "TASK_CONTRACT" or \
+                node.get("status") in ("COMPLETED", "CANCELLED"):
+            continue
+        binding = plan.authority_binding_for_node(node["node_id"])
+        seq = _sequence(ro, (binding or {}).get("sequence_id"))
+        if seq is None or seq["state"] != "BLOCKED":
+            continue
+        for edge in live_edges(plan, node["node_id"], "inbound"):
+            source = by_id.get(edge["source_node_id"]) or \
+                plan.orchestration_node(edge["source_node_id"]) or {}
+            stuck = found.get(edge["source_node_id"])
+            if stuck is not None and stuck["outcome"] in STUCK_KINDS:
+                found[node["node_id"]] = _outcome(
+                    node, "O11", "it waits on %s, which is %s" % (
+                        source.get("node_key"), stuck["label"]),
+                    since=seq.get("updated_utc"),
+                    sequence_id=seq["sequence_id"])
+                break
+    # B21: a completed unit can still need a decision. Its engineering
+    # cause first (O16), then its review's rejection (O15), then a review
+    # that examined nothing or stated no judgment (O12).
+    for outcome in _no_command_outcomes(plan, ro, nodes, store):
+        found.setdefault(outcome["node_id"], outcome)
+    for outcome in _rejected_outcomes(plan, nodes):
+        found.setdefault(outcome["node_id"], outcome)
+    for outcome in _uncovered_reviews(plan, nodes):
+        found.setdefault(outcome["node_id"], outcome)
+    return [found[n["node_id"]] for n in nodes if n["node_id"] in found]
+
+
+def _problem_key(outcome):
+    problem = outcome.get("problem") or {}
+    if not problem:
+        return ""
+    return "%s:%s" % (problem.get("problem_id"), problem.get("state"))
+
+
+def digest_entries(outcomes):
+    """The outcomes that permit a decision, as kind, reason and the state
+    of their engineering problem only: what enters the Delegator's input
+    digest (I-16). A problem's change of state asks it once (DEC-33)."""
+    return sorted((o["node_id"], o["outcome"], o["reason"],
+                   tuple(o["permits"]), _problem_key(o))
+                  for o in outcomes if o["permits"])
+
+
+def refusal(cls, node, outcome, repairs_headroom=None):
+    """Why the Delegator's ``cls`` decision on ``node`` is refused, or None
+    when it may be applied (DEC-16, DEC-19)."""
+    key = node.get("node_key") or node["node_id"]
+    if outcome is None:
+        return ("%s is not stuck: no outcome of it permits %s"
+                % (key, cls))
+    if cls not in outcome["permits"]:
+        why = "%s is %s (%s)" % (key, outcome["label"], outcome["reason"])
+        problem = outcome.get("problem")
+        if problem:
+            why += "; engineering problem %s: %s" % (
+                problem["problem_id"], problem["words"])
+        if outcome["permits"]:
+            why += "; it permits %s" % ", ".join(outcome["permits"])
+        return "%s does not permit %s" % (why, cls)
+    if cls in REPAIR_CLASSES and repairs_headroom is not None and \
+            repairs_headroom <= 0:
+        # DEC-35: no grant is awaited; the limit was set before the run.
+        return ("the objective's repairs budget is spent: %s is refused"
+                " for the rest of the run" % cls)
+    return None
+
+
+# ------------------------------------------------------------- the effects
+
+def decision_identity(cls, node, outcome, decision, status, note=None):
+    core = {"class": cls, "node": node["node_id"],
+            "outcome": (outcome or {}).get("outcome"),
+            "sequence": (outcome or {}).get("sequence_id"),
+            "reason": (outcome or {}).get("reason"),
+            "description": decision.get("description")
+            if cls == REVISE_UNIT else None,
+            "status": status}
+    if status != "APPLIED":
+        core["refusal"] = note
+    return "prop:" + canonical_json_digest(core)
+
+
+def record_unit_decision(plan, cur, cls, node, run, outcome, decision,
+                         status, now, note=None, effect=None,
+                         proposal_id=None):
+    """One Delegator unit decision as a durable proposal row (APPLIED or
+    REJECTED, with the refusal's reason, and what applying it did).
+    Returns its id; recording the same decision twice records it once."""
+    proposal_id = proposal_id or decision_identity(
+        cls, node, outcome, decision, status, note)
+    body = {"class": cls,
+            "node_id": node["node_id"],
+            "node_key": node.get("node_key"),
+            "orchestration_id": run["orchestration_id"],
+            "objective_id": run["objective_id"],
+            "outcome": (outcome or {}).get("outcome"),
+            "reason": (outcome or {}).get("reason"),
+            "sequence_id": (outcome or {}).get("sequence_id"),
+            "rationale": decision.get("rationale") or "",
+            "decision": {k: decision[k] for k in (
+                "description", "capability", "organizational_role")
+                if decision.get(k)}}
+    if effect:
+        body["effect"] = effect
+    cur.execute(
+        "INSERT OR IGNORE INTO proposals (proposal_id, cycle_id, class,"
+        " objective_id, status, rationale, body, snapshot_entries,"
+        " snapshot_head, created_utc, decided_utc, sequence_id, note,"
+        " origin_kind, origin_id) VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL,"
+        " ?, ?, ?, ?, 'ORCHESTRATION_NODE', ?)",
+        (proposal_id, plan.orchestration_sentinel_cycle(), cls,
+         run["objective_id"], status, body["rationale"] or cls,
+         json.dumps(body, sort_keys=True), now, now,
+         body["sequence_id"], note, node["node_id"]))
+    return proposal_id
+
+
+def _replace_binding(plan, cur, node, status, now):
+    """The node's current binding becomes ``status`` (FAILED for a unit the
+    plan replaces or retires, SUPERSEDED for a dependent re-bound to a new
+    record). A COMPLETED binding stays as it is: that contract finished.
+    Returns the replaced binding, or None when there was none to replace."""
+    binding = plan.authority_binding_for_node(node["node_id"])
+    if binding is None or binding.get("status") == "COMPLETED":
+        return None
+    plan.update_authority_binding(cur, binding["binding_id"], status=status,
+                                  superseded_utc=now)
+    return binding
+
+
+def _reviews_unit(plan, review, edge):
+    """Whether ``review`` is a review OF the edge's source: its REVIEW_OF
+    edge, else (a reviewer with no REVIEW_OF edge) its first inbound edge,
+    as admission binds it (driver._reviewed_edge)."""
+    if not _is_review(review):
+        return False
+    if edge.get("dependency_kind") == "REVIEW_OF":
+        return True
+    inbound = plan.edges_for_node(review["node_id"], "inbound")
+    if any(e.get("dependency_kind") == "REVIEW_OF" for e in inbound):
+        return False
+    return bool(inbound) and inbound[0]["edge_id"] == edge["edge_id"]
+
+
+def rebind_dependents(plan, ro, cur, node_id, now, seen=None):
+    """DEC-18: every dependent admitted against a record the plan just
+    replaced. It has not started (BLOCKED), so its binding becomes
+    SUPERSEDED and its node PENDING, to be admitted again against the new
+    record. Transitive. Returns the re-bound node keys."""
+    seen = set() if seen is None else seen
+    out = []
+    for edge in live_edges(plan, node_id, "outbound"):
+        target = plan.orchestration_node(edge["target_node_id"])
+        if target is None or target["node_id"] in seen or \
+                target.get("status") in ("COMPLETED", "CANCELLED"):
+            continue
+        seen.add(target["node_id"])
+        binding = plan.authority_binding_for_node(target["node_id"])
+        if binding is None:
+            continue
+        seq = _sequence(ro, binding.get("sequence_id"))
+        if seq is None or seq["state"] not in ("BLOCKED", "DECLARED"):
+            continue
+        plan.update_authority_binding(cur, binding["binding_id"],
+                                      status="SUPERSEDED",
+                                      superseded_utc=now)
+        plan.update_node_status(cur, target["node_id"], "PENDING")
+        out.append(target.get("node_key"))
+        out.extend(rebind_dependents(plan, ro, cur, target["node_id"], now,
+                                     seen))
+    return out
+
+
+def rerun_consumers(plan, ro, cur, node_id, now, seen=None):
+    """B21 (DEC-25, DEC-41): everything that used a completed unit's
+    replaced result runs again with its new one, transitively: a review of
+    it is re-bound to the new record (§14), a COMPLETED consumer's binding
+    becomes SUPERSEDED, and one not yet started is re-bound as DEC-18 does.
+    Each goes back to PENDING, to be admitted against the new record. A
+    consumer still running is named, never stopped. Returns (re-run keys,
+    running keys)."""
+    seen = set() if seen is None else seen
+    rerun, running = [], []
+    for edge in live_edges(plan, node_id, "outbound"):
+        target = plan.orchestration_node(edge["target_node_id"])
+        if target is None or target["node_id"] in seen or \
+                target.get("status") == "CANCELLED":
+            continue
+        seen.add(target["node_id"])
+        binding = plan.authority_binding_for_node(target["node_id"])
+        if binding is None:
+            continue  # not admitted yet: it binds the new record
+        if binding.get("status") != "COMPLETED":
+            seq = _sequence(ro, binding.get("sequence_id"))
+            # Not started: still BLOCKED or DECLARED, or released with no
+            # attempt yet (the Taskforce staffs no replaced sequence).
+            started = seq is None or not (
+                seq["state"] in ("BLOCKED", "DECLARED") or (
+                    seq["state"] == "READY"
+                    and not _attempts(ro, seq["sequence_id"])))
+            if started:
+                running.append(target.get("node_key"))
+                continue
+        plan.update_authority_binding(cur, binding["binding_id"],
+                                      status="SUPERSEDED",
+                                      superseded_utc=now)
+        plan.update_node_status(cur, target["node_id"], "PENDING")
+        rerun.append(target.get("node_key"))
+        more, also = rerun_consumers(plan, ro, cur, target["node_id"], now,
+                                     seen)
+        rerun.extend(more)
+        running.extend(also)
+    return rerun, running
+
+
+def _rerun_completed(plan, ro, cur, node, outcome, now):
+    """A COMPLETED unit runs again (O15, O16): authority keeps its accepted
+    sequence (t-s14); the plan's binding becomes SUPERSEDED and the node
+    PENDING, so admission files a new sequence of the same contract
+    (INV-54); everything that used its result runs again with it."""
+    binding = plan.authority_binding_for_node(node["node_id"])
+    if binding is not None:
+        plan.update_authority_binding(cur, binding["binding_id"],
+                                      status="SUPERSEDED", superseded_utc=now)
+    plan.update_node_status(cur, node["node_id"], "PENDING")
+    rerun, running = rerun_consumers(plan, ro, cur, node["node_id"], now)
+    effect = {"mode": "rerun_completed",
+              "replaced_sequence": (binding or {}).get("sequence_id")
+              or outcome.get("sequence_id"),
+              "rerun": rerun}
+    if running:
+        effect["running_on_replaced"] = running
+    return effect
+
+
+def retry_unit(plan, ro, cur, node, outcome, decision_id, now):
+    """DEC-17. O4: the AUTHORIZED seat for the same sequence's next attempt.
+    O5, O7: the binding FAILED and the node PENDING, so admission files a
+    new sequence of the same contract; its BLOCKED dependents re-bound.
+    O15, O16: the completed unit runs again (``_rerun_completed``)."""
+    from . import query
+    sequence_id = outcome.get("sequence_id")
+    if outcome["outcome"] in RERUN_OUTCOMES:
+        return _rerun_completed(plan, ro, cur, node, outcome, now)
+    if outcome["outcome"] == "O4":
+        work = query.work_requirement(plan, sequence_id) or {}
+        seat_id = "st_" + canonical_json_digest(
+            {"proposal": decision_id})[:32]
+        cur.execute(
+            "INSERT OR IGNORE INTO seats (seat_id, sequence_id, role,"
+            " capability, provider, cycle_id, authorized_by_proposal,"
+            " status, created_utc, updated_utc) VALUES (?, ?, ?, ?,"
+            " 'unassigned', ?, ?, 'AUTHORIZED', ?, ?)",
+            (seat_id, sequence_id, work.get("role") or "",
+             node.get("capability") or work.get("capability") or "",
+             plan.orchestration_sentinel_cycle(), decision_id, now, now))
+        return {"mode": "same_sequence", "seat_id": seat_id,
+                "sequence_id": sequence_id}
+    _replace_binding(plan, cur, node, "FAILED", now)
+    plan.update_node_status(cur, node["node_id"], "PENDING")
+    rebound = rebind_dependents(plan, ro, cur, node["node_id"], now)
+    effect = {"mode": "new_sequence", "replaced_sequence": sequence_id,
+              "rebound": rebound}
+    if outcome["outcome"] == "O8":
+        # DEC-37: never again with the specialist whose session failed
+        # integrity; the Taskforce staffs the re-run independently of it.
+        from .problems import specialists_of
+        effect["exclude_specialists"] = specialists_of(plan, sequence_id)
+    return effect
+
+
+def revise_unit(plan, ro, cur, node, outcome, decision, now):
+    """DEC-16, DEC-17: a new instruction for the same unit. The node keeps
+    its key and edges; its new instruction is a new engineering request,
+    and once READY it is admitted as the unit's next binding."""
+    plan.update_node_dimension(cur, node["node_id"], "description",
+                               decision["description"].strip())
+    for field in ("capability", "organizational_role"):
+        if decision.get(field):
+            plan.update_node_dimension(cur, node["node_id"], field,
+                                       decision[field])
+    if (outcome or {}).get("outcome") in RERUN_OUTCOMES:
+        effect = _rerun_completed(plan, ro, cur, node, outcome, now)
+        effect["mode"] = "revised"
+        return effect
+    replaced = _replace_binding(plan, cur, node, "FAILED", now)
+    plan.update_node_status(cur, node["node_id"], "PENDING")
+    rebound = rebind_dependents(plan, ro, cur, node["node_id"], now) \
+        if replaced is not None else []
+    return {"mode": "revised",
+            "replaced_sequence": (replaced or {}).get("sequence_id"),
+            "rebound": rebound}
+
+
+def retire_unit(plan, ro, cur, node, now, seen=None):
+    """DEC-16, DEC-18: give the unit up. The node becomes CANCELLED and its
+    pending outbound edges with it; a review of it is retired with it; every
+    other dependent that was admitted is re-bound (its engineering request
+    now covers the retired input, so the Engineer re-assesses it)."""
+    seen = set() if seen is None else seen
+    seen.add(node["node_id"])
+    _replace_binding(plan, cur, node, "FAILED", now)
+    plan.update_node_status(cur, node["node_id"], "CANCELLED")
+    retired_with = []
+    reassessed = []
+    for edge in plan.edges_for_node(node["node_id"], "outbound"):
+        if edge.get("status") == "PENDING":
+            cur.execute("UPDATE orchestration_edges SET status = 'CANCELLED'"
+                        " WHERE edge_id = ? AND status = 'PENDING'",
+                        (edge["edge_id"],))
+        target = plan.orchestration_node(edge["target_node_id"])
+        if target is None or target["node_id"] in seen or \
+                target.get("status") in ("COMPLETED", "CANCELLED"):
+            continue
+        if _reviews_unit(plan, target, edge):
+            retire_unit(plan, ro, cur, target, now, seen)
+            retired_with.append(target.get("node_key"))
+            continue
+        binding = plan.authority_binding_for_node(target["node_id"])
+        if binding is not None:
+            seq = _sequence(ro, binding.get("sequence_id"))
+            if seq is not None and seq["state"] in ("BLOCKED", "DECLARED"):
+                plan.update_authority_binding(
+                    cur, binding["binding_id"], status="SUPERSEDED",
+                    superseded_utc=now)
+                plan.update_node_status(cur, target["node_id"], "PENDING")
+        reassessed.append(target.get("node_key"))
+    return {"mode": "retired", "retired_with": retired_with,
+            "reassessed": reassessed}
+
+
+# ------------------------------------------------------------- completions
+
+def retired_units(plan, orchestration_id):
+    """DEC-27: the units a run gave up, with the reason the Delegator
+    stated, in order. Units retired with a reviewed unit name it."""
+    out = []
+    for entry in unit_decisions(plan, orchestration_id=orchestration_id,
+                                classes=(RETIRE_UNIT,)):
+        body = entry["body"]
+        out.append({"node_key": body.get("node_key"),
+                    "node_id": body.get("node_id"),
+                    "reason": body.get("rationale") or "",
+                    "outcome": body.get("outcome"),
+                    "decided_utc": entry.get("decided_utc")})
+        for key in (body.get("effect") or {}).get("retired_with") or []:
+            out.append({"node_key": key, "node_id": None,
+                        "reason": "retired with %s, the unit it reviews"
+                                  % body.get("node_key"),
+                        "outcome": None,
+                        "decided_utc": entry.get("decided_utc")})
+    return out
+
+
+def left_in_ledger(plan, ro, nodes):
+    """DEC-28: the sequences a run's units replaced or retired that the
+    ledger still holds outside a terminal state (HALTED, BLOCKED, READY…):
+    inert, named in the completion until you close them (OPEN-12)."""
+    out = []
+    for node in nodes:
+        for row in plan.conn.execute(
+                "SELECT * FROM orchestration_authority_bindings"
+                " WHERE node_id = ? AND status IN ('FAILED','SUPERSEDED')"
+                " ORDER BY binding_ordinal", (node["node_id"],)).fetchall():
+            seq = _sequence(ro, row["sequence_id"])
+            if seq is None or seq["state"] in AUTHORITY_TERMINAL:
+                continue
+            out.append({"node_key": node.get("node_key"),
+                        "sequence_id": seq["sequence_id"],
+                        "state": seq["state"],
+                        "binding": row["status"]})
+    return out

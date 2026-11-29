@@ -38,7 +38,55 @@ from datetime import timedelta
 from autobot import project_state
 from autobot.models import instant
 
-from .engineer import EngineerService
+from .engineer import (
+    ASSESSMENT_SHAPE,
+    EngineerService,
+    adopted_verdict,
+    assessment_request,
+    assessment_view,
+    file_assessment_request,
+    standing_assessment_rule,
+    unit_inputs,
+    unit_request,
+    validate_assessment,
+)
+from .outcomes import (
+    UNIT_DECISION_CLASSES,
+    derive_outcomes,
+    live_edges,
+    unit_decisions,
+)
+from . import deployment
+from .problems import (
+    DIAGNOSIS_SHAPE,
+    FIX_PUBLISHED,
+    STANDING_PUBLICATIONS,
+    ProblemContext,
+    diagnosis_note,
+    diagnosis_view,
+    file_problem_request,
+    fix_finding,
+    open_problems,
+    problem_of,
+    problem_request,
+    renew_standing_limits,
+    run_problems,
+    standing_diagnosis_rule,
+    standing_objective,
+    stuck_outcomes,
+    validate_diagnosis,
+)
+
+from .stewardship import (
+    STEWARDSHIP_SHAPE,
+    proposal_for,
+    standing_stewardship_rule,
+    stewardship_view,
+    validate_decision,
+)
+
+# DEC-36: why the driver ends a run nobody can move.
+NO_MOVE_LEFT = "no move left within the run's limits"
 from .coordinator import (
     CoordinatorService,
     PassthroughCoordinatorPolicy,
@@ -60,7 +108,8 @@ def _any_activity(planning, sweep, orchestration=None, coordinator=None):
         return True
     if orchestration:
         for key in ("admitted_nodes", "admitted_workstreams",
-                     "engineer_nodes"):
+                     "engineer_nodes", "assessed_units",
+                     "diagnosed_problems"):
             for entry in (orchestration.get(key) or []):
                 if isinstance(entry, dict) and entry.get("result") \
                         and entry["result"].get("sequence_id"):
@@ -87,7 +136,7 @@ class ContinuousDriver:
                  gate_root=None, isolate_read_only=False,
                  orchestrator_policy=None,
                  coordinator_policy=None,
-                 tracer=None):
+                 tracer=None, self_update=False):
         """``pool`` is the specialist catalog (``SpecialistPool``): the
         workers that exist, whether or not any is a Taskforce member.
         ``freeze_prompts`` makes every contract
@@ -95,7 +144,10 @@ class ContinuousDriver:
         ``isolate_read_only`` gives READ_ONLY specialists a frozen source
         revision in an isolated worktree, as SOURCE_MODIFYING ones always
         have. Both are the production settings; the deterministic suites
-        that script provider witnesses leave them off."""
+        that script provider witnesses leave them off. ``self_update`` is
+        ``[deployment] self_update``: verified fixes to this repository's
+        own code are published under the standing allowance and the
+        driver restarts into them (DEC-35, DEC-38)."""
         self.plan = plan
         self.clock = clock
         self.holder = holder
@@ -131,6 +183,26 @@ class ContinuousDriver:
         # The organization the Engineer reasons over exists before its
         # first cycle: mirror the specialist catalog now.
         self.taskforce.roster.sync_pool(instant(self.clock.now()))
+        # DEC-34, DEC-38: what an engineering problem's state needs: the
+        # code this driver runs and the repository fixes publish to.
+        root = deployment.code_root()
+        self.problem_context = ProblemContext(
+            store=store, code_root=root,
+            code_revision=deployment.revision(root),
+            repo_path=repo_path, self_update=self_update)
+        # DEC-40: the standing objective's limits renew at each driver
+        # start, and so does its publication allowance (DEC-35).
+        renew_standing_limits(self.plan, instant(self.clock.now()))
+        self.taskforce.standing_publication = {
+            "left": STANDING_PUBLICATIONS} \
+            if self.problem_context.publication else None
+        # DEC-25: reviews collected before the judgment line existed are
+        # read once for the judgment they stated (idempotent).
+        from .facts import backfill_review_judgments
+        try:
+            backfill_review_judgments(self.plan, self.ro, store)
+        except Exception:
+            pass
 
     def _acquire(self):
         now_dt = self.clock.now()
@@ -188,9 +260,20 @@ class ContinuousDriver:
             else:
                 t.sub("no new objectives to admit")
 
+        # DEC-29 to DEC-31: the Engineer diagnoses the engineering problems
+        # stuck units hit, before the Delegator looks, so its view carries
+        # the answer. No problem, no prompt (I-29).
+        if t:
+            t.phase("diagnose_problems")
+        diagnosed = self._diagnose_problems(now)
+        if t and not diagnosed:
+            t.sub("no engineering problems await the Engineer's diagnosis")
+
         if t:
             t.phase("orchestrator_cycles")
         orchestration = self._run_orchestration_cycles(now)
+        if diagnosed:
+            orchestration["diagnosed_problems"] = diagnosed
         if t:
             decs = orchestration.get("decisions", [])
             if decs:
@@ -211,6 +294,12 @@ class ContinuousDriver:
                 t.sub("no ENGINEER_REASONING nodes pending")
 
         if t:
+            t.phase("assess_units")
+        assessed = self._assess_units(now)
+        if t and not assessed:
+            t.sub("no contract units await the Engineer's assessment")
+
+        if t:
             t.phase("admit_ready_nodes")
         admitted = self._admit_ready_workstreams(now)
         node_admitted = self._admit_ready_nodes(now)
@@ -220,8 +309,8 @@ class ContinuousDriver:
             if node_admitted:
                 for na in node_admitted:
                     nid = na.get("node_id", "?")[:20]
-                    seq = (na.get("result") or {}).get("sequence_id", "?")
-                    t.result("admitted %s -> seq %s" % (nid, seq[:16]))
+                    seq = (na.get("result") or {}).get("sequence_id") or "?"
+                    t.result("admitted %s -> seq %s" % (nid, str(seq)[:16]))
             if not node_admitted and not admitted:
                 t.sub("no PENDING nodes ready (all bound or waiting on predecessors)")
             elif admitted and not node_admitted:
@@ -229,6 +318,8 @@ class ContinuousDriver:
 
         if engineer_nodes:
             orchestration["engineer_nodes"] = engineer_nodes
+        if assessed:
+            orchestration["assessed_units"] = assessed
         if admitted:
             orchestration["admitted_workstreams"] = admitted
         if node_admitted:
@@ -296,8 +387,13 @@ class ContinuousDriver:
                       PassthroughCoordinatorPolicy):
             return {}
         admissions = []
+        standing = standing_objective(self.plan)
         for objective in self.plan.active_objectives():
             oid = objective["objective_id"]
+            if oid == standing:
+                # DEC-32: the standing engineering objective is the
+                # Engineer's own; the Coordinator never routes it.
+                continue
             existing_runs = self.plan.active_orchestration_runs(oid)
             if existing_runs:
                 continue
@@ -332,6 +428,331 @@ class ContinuousDriver:
                 })
         return {"admitted": admissions} if admissions else {}
 
+    def _unit_refusals(self, orchestration_id, limit=10):
+        """The Delegator's refused unit decisions on one run, newest first:
+        what it is shown so it can decide otherwise (DEC-16)."""
+        rows = unit_decisions(self.plan, orchestration_id=orchestration_id,
+                              statuses=("REJECTED",))
+        return [{"proposal_id": r["proposal_id"], "class": r["class"],
+                 "node_key": r["body"].get("node_key"),
+                 "reason": r.get("note") or "",
+                 "decided_utc": r.get("decided_utc")}
+                for r in reversed(rows)][:limit]
+
+    def stuck_units(self):
+        """Every unit of an active orchestrated run that cannot move on its
+        own, with its run, objective and engineering problem: the closing
+        report's list (DEC-15, DEC-33)."""
+        out = []
+        for run in self.plan.active_orchestration_runs():
+            if run["mode"] != "ORCHESTRATOR_ELEVATED":
+                continue
+            for outcome in stuck_outcomes(
+                    self.plan, self.ro,
+                    self.plan.orchestration_nodes(run["orchestration_id"]),
+                    self.problem_context):
+                entry = dict(outcome)
+                entry["orchestration_id"] = run["orchestration_id"]
+                entry["objective_id"] = run["objective_id"]
+                out.append(entry)
+        return out
+
+    def engineering_problems(self):
+        """Every engineering problem of an active orchestrated run, with its
+        state: the closing report's list (DEC-29)."""
+        out = []
+        for run in self.plan.active_orchestration_runs():
+            if run["mode"] != "ORCHESTRATOR_ELEVATED":
+                continue
+            for problem in run_problems(self.plan, self.ro,
+                                        run["orchestration_id"],
+                                        self.problem_context):
+                entry = dict(problem)
+                entry["orchestration_id"] = run["orchestration_id"]
+                out.append(entry)
+        return out
+
+    # ------------------------------------------------- the end state (DEC-36)
+
+    def _closing_key(self, run_id, nodes):
+        """The identity of one run's stuck state: its units not done, and
+        (B21) the completed units that still need a decision, a rejected
+        result (O15) or a session that admitted no command (O16), with the
+        sequence each concerns."""
+        from .closure import DONE_NODE_STATES
+        from .outcomes import RERUN_OUTCOMES, derive_outcomes
+        from .proposals_util import canonical_json_digest
+        open_nodes = sorted((n["node_id"], n.get("status") or "")
+                            for n in nodes
+                            if n.get("status") not in DONE_NODE_STATES)
+        state = open_nodes
+        completed = [n for n in nodes if n.get("status") == "COMPLETED"]
+        undecided = sorted(
+            (o["node_id"], o["outcome"], o.get("sequence_id") or "")
+            for o in derive_outcomes(self.plan, self.ro, nodes,
+                                     self.taskforce.store)
+            if o["outcome"] in RERUN_OUTCOMES) if completed else []
+        if undecided:
+            state = {"open": open_nodes, "undecided": undecided}
+        return "closing:%s:%s" % (run_id, canonical_json_digest(state)[:32])
+
+    def _closing_asked(self, run_id, nodes):
+        """Whether the Delegator was told this run cannot move by itself,
+        in exactly this state: its view then says so (asked once)."""
+        return self.plan.conn.execute(
+            "SELECT 1 FROM meta WHERE key = ?",
+            (self._closing_key(run_id, nodes),)).fetchone() is not None
+
+    def end_state(self, now=None):
+        """DEC-36 (PROP-32): every run ends by itself. At the driver's end
+        state (quiet, nothing in flight) an active orchestrated run is
+        stuck. The first time in a given state the Delegator is told so,
+        once (its view's ``closing``). If the next end state finds the
+        same state, the driver retires each unit not done, with the reason,
+        and completes the run with its gaps named. Returns what it did, one
+        entry per run; empty when no run was left open."""
+        now = now or instant(self.clock.now())
+        acted = []
+        for run in self.plan.active_orchestration_runs():
+            if run["mode"] != "ORCHESTRATOR_ELEVATED":
+                continue
+            run_id = run["orchestration_id"]
+            nodes = self.plan.orchestration_nodes(run_id)
+            if not nodes:
+                continue
+            key = self._closing_key(run_id, nodes)
+            if self.plan.conn.execute("SELECT 1 FROM meta WHERE key = ?",
+                                      (key,)).fetchone() is None:
+                with self.plan.transaction() as cur:
+                    cur.execute("INSERT OR IGNORE INTO meta (key, value)"
+                                " VALUES (?, ?)", (key, now))
+                acted.append({"orchestration_id": run_id,
+                              "objective_id": run["objective_id"],
+                              "asked": True})
+                continue
+            applicator = OrchestrationApplicator(
+                self.plan, orchestration_id=run_id, ro=self.ro,
+                store=self.taskforce.store, context=self.problem_context)
+            ended = applicator.end_run(now, NO_MOVE_LEFT)
+            ended["orchestration_id"] = run_id
+            ended["objective_id"] = run["objective_id"]
+            acted.append(ended)
+            t = self._tracer
+            if t:
+                t.result("run %s ended at the end state: %s" % (
+                    run_id[:24], ended.get("status")))
+        return acted
+
+    # ------------------------------------------- fixes in effect (DEC-38)
+
+    def self_update(self, now=None):
+        """DEC-38: put a published fix to this repository's own code in
+        effect. With ``[deployment] self_update`` and a clean checkout, the
+        driver moves its checkout to the canonical ref's commit when that
+        commit holds every fix that is published but not yet run, checks
+        that the new code starts, and asks to be restarted into it. A
+        failed check moves the checkout back and is recorded, so the
+        problem says the fix failed the start-up check. Returns the
+        restart ({"from", "to", "commits"}), or None."""
+        ctx = self.problem_context
+        if not (ctx.self_update and ctx.repo_is_code):
+            return None
+        pending = []
+        for problem in self.engineering_problems():
+            if problem["state"] == FIX_PUBLISHED:
+                for commit in problem.get("pending_commits") or []:
+                    if commit not in pending:
+                        pending.append(commit)
+        if not pending:
+            return None
+        now = now or instant(self.clock.now())
+        root = ctx.code_root
+        canonical = self.engineer.environment.declaration.get(
+            "canonical_ref") or "refs/heads/main"
+        target = deployment.ref_commit(ctx.repo_path, canonical)
+        if not target or not all(deployment.is_ancestor(c, target, root)
+                                 for c in pending):
+            return None
+        if not deployment.clean(root):
+            with self.plan.transaction() as cur:
+                self.plan.emit_workforce_event(
+                    cur, "self_update_blocked:%s" % target,
+                    "self_update_blocked", target,
+                    {"reason": "the driver's checkout has uncommitted"
+                               " changes", "code_root": str(root)}, now)
+            return None
+        previous = ctx.code_revision
+        ok, words = deployment.checkout_detached(root, target)
+        if ok:
+            ok, words = deployment.self_check(root)
+        if not ok:
+            if previous:
+                deployment.checkout_detached(root, previous)
+            with self.plan.transaction() as cur:
+                for commit in pending:
+                    self.plan.emit_workforce_event(
+                        cur, "self_update_failed:%s:%s" % (target, commit),
+                        "self_update_failed", commit,
+                        {"reason": (words or "")[-600:], "target": target,
+                         "from": previous}, now)
+            return None
+        with self.plan.transaction() as cur:
+            self.plan.emit_workforce_event(
+                cur, "self_update:%s" % target, "self_update", target,
+                {"from": previous, "to": target, "commits": pending}, now)
+        return {"from": previous, "to": target, "commits": pending}
+
+    # ------------------------------------- Taskforce stewardship (DEC-22)
+
+    def _journal_snapshot(self):
+        row = self.ro.execute(
+            "SELECT COUNT(*) AS n FROM transition_journal").fetchone()
+        head = self.ro.execute(
+            "SELECT entry_hash FROM transition_journal ORDER BY seq DESC"
+            " LIMIT 1").fetchone()
+        return {"entries": int(row["n"] if row else 0),
+                "head_hash": head["entry_hash"] if head else None}
+
+    def stewardship_service(self):
+        """B22: stewardship over frozen triggers. The Engineer's stewardship
+        reasoner judges; the Engineer service's workforce path applies
+        through the roster, with the objective's retention budget."""
+        from .proposals import ProposalError, validate_proposal
+        from .stewardship import EngineerStewardshipPolicy, StewardshipService
+
+        def apply_decision(proposal, now):
+            try:
+                validate_proposal(proposal)
+                return self.engineer._dispose_workforce(proposal, None, now)
+            except ProposalError as exc:
+                return {"class": proposal["class"], "status": "REFUSED",
+                        "reason": str(exc)[:500]}
+
+        return StewardshipService(
+            self.plan, self.ro, self.taskforce.roster,
+            EngineerStewardshipPolicy(self.engineer.policy),
+            apply_decision=apply_decision, snapshot=self._journal_snapshot,
+            tracer=self._tracer)
+
+    def steward(self, now=None):
+        """DEC-22 at the driver's end state, over B22's frozen triggers: the
+        DEC-22 passes recorded before triggers existed are backfilled once,
+        then every pending trigger is evaluated exactly once and applied
+        through the roster. Returns one entry per decision; empty when there
+        was nothing to decide."""
+        from .stewardship import backfill_dec22
+        now = now or instant(self.clock.now())
+        try:
+            backfill_dec22(self.plan, self.taskforce.store, now)
+        except Exception as exc:
+            if self._tracer:
+                self._tracer.warn("DEC-22 backfill failed: %s" % exc)
+        service = self.stewardship_service()
+        try:
+            return service.run_pending(now)
+        except Exception as exc:
+            # No answer is applied without being recorded first; what was
+            # recorded is applied at the next end state.
+            if self._tracer:
+                self._tracer.warn("stewardship failed: %s" % exc)
+            return [{"error": "%s: %s" % (type(exc).__name__, exc)}]
+
+    def _steward_dec22(self, now=None):
+        """Superseded by ``steward`` (B22); kept for its record format,
+        which ``stewardship.backfill_dec22`` reads.
+
+        DEC-22 (PROP-19): the Engineer, as steward of the Taskforce,
+        decides retention for orchestrated work once at the driver's end
+        state. The candidates are the undecided qualifying demonstrations
+        from orchestrated assignments; the answer is recorded before use by
+        the view's digest, so an unchanged candidate set is never asked
+        again (I-9). Each decision is charged to the objective of its
+        candidate's newest demonstration and applied by the Engineer
+        service's own workforce path, with the roster's checks. Returns one
+        entry per decision; empty when there was nothing to decide."""
+        import json as _json
+        from .proposals import ProposalError, validate_proposal
+        from .proposals_util import canonical_json_digest
+        view = stewardship_view(self.plan, self.ro, self.taskforce.roster)
+        if not view["candidates"]:
+            return []
+        now = now or instant(self.clock.now())
+        t = self._tracer
+        store = self.taskforce.store
+        policy = self.engineer.policy
+        policy_id = getattr(policy, "policy_id", None) \
+            or type(policy).__name__
+        digest = canonical_json_digest({"policy_id": policy_id, "view": view})
+        address = self.plan.stewardship_for_digest(digest)
+        if address is not None:
+            record = _json.loads(store.get(address).decode("utf-8"))
+        else:
+            if t:
+                t.sub("steward %d retention candidate(s)"
+                      % len(view["candidates"]))
+            steward = getattr(policy, "steward", None)
+            try:
+                answer = steward(view) if callable(steward) \
+                    else standing_stewardship_rule(view)
+            except Exception as exc:
+                # No answer: nothing is recorded, and the candidates are
+                # asked again at the next end state.
+                if t:
+                    t.warn("stewardship failed: %s" % exc)
+                return [{"error": "%s: %s" % (type(exc).__name__, exc)}]
+            record = {"shape": STEWARDSHIP_SHAPE, "input_digest": digest,
+                      "policy_id": policy_id, "view": view,
+                      "decisions": list(answer or [])}
+            exchange = getattr(policy, "last_stewardship_exchange", None)
+            if callable(steward) and exchange:
+                record["exchange"] = exchange
+            address = store.put(_json.dumps(
+                record, sort_keys=True, default=str).encode("utf-8"))
+            with self.plan.transaction() as cur:
+                self.plan.record_stewardship(cur, digest, address)
+        by_key = {(c["specialist_id"], c["capability"], c["role"]): c
+                  for c in view["candidates"]}
+        snapshot = self._journal_snapshot()
+        results, seen = [], set()
+        for raw in record.get("decisions") or []:
+            item, why = validate_decision(raw, view)
+            if item is None:
+                results.append({"status": "REFUSED", "reason": why})
+                continue
+            key = (item["specialist_id"], item["capability"], item["role"])
+            if key in seen:
+                continue
+            seen.add(key)
+            proposal = proposal_for(item, by_key[key], snapshot, digest)
+            try:
+                validate_proposal(proposal)
+                result = self.engineer._dispose_workforce(proposal, None, now)
+            except ProposalError as exc:
+                result = {"class": item["class"], "status": "REFUSED",
+                          "reason": str(exc)[:500]}
+            result["charged_to"] = proposal["objective_id"]
+            results.append(result)
+            if t:
+                t.result("stewardship %s %s %s:%s -> %s" % (
+                    item["class"], item["specialist_id"][:16],
+                    item["capability"], item["role"],
+                    result.get("status")))
+        return results
+
+    def _findings_of(self, sequence_ids):
+        """The findings specialists reported on these sequences, as plain
+        rows, oldest first."""
+        if not sequence_ids:
+            return []
+        marks = ",".join("?" for _ in sequence_ids)
+        try:
+            return [dict(row) for row in self.plan.conn.execute(
+                "SELECT * FROM findings WHERE sequence_id IN (%s)"
+                " ORDER BY admitted_utc, finding_id" % marks,
+                list(sequence_ids))]
+        except Exception:
+            return []
+
     def _run_orchestration_cycles(self, now):
         """Run the Orchestrator per active ORCHESTRATOR_ELEVATED run.
 
@@ -363,30 +784,76 @@ class ContinuousDriver:
                     run_bindings.append(ab)
                 run_outputs.extend(
                     self.plan.outputs_for_node(nd["node_id"]))
+            # The Delegator reads what its units found and what the
+            # Engineer made of each unit, from the work itself.
+            run_engineering = []
+            for nd in run_nodes:
+                eb = self._engineering_view_of(nd)
+                if eb:
+                    run_engineering.append(eb)
+            run_findings = self._findings_of(
+                [b["sequence_id"] for b in run_bindings
+                 if b.get("sequence_id")])
+            # DEC-15: the units that cannot move on their own, derived from
+            # state every cycle, each with its engineering problem and the
+            # decisions the problem's state permits (DEC-33); the unit
+            # decisions refused (DEC-16); the run's open problems; and
+            # whether the run cannot move by itself (DEC-36).
+            run_outcomes = stuck_outcomes(
+                self.plan, self.ro, run_nodes, self.problem_context)
+            run_refusals = self._unit_refusals(run_id)
+            run_open = open_problems(self.plan, self.ro, run_id,
+                                     self.problem_context)
+            closing = self._closing_asked(run_id, run_nodes)
             t = self._tracer
             if t:
                 t.sub("orchestrate %s (%d nodes)" % (
                     run["objective_id"][:24], len(run_nodes)))
+                for outcome in run_outcomes:
+                    line = "unit %s: %s (%s)" % (
+                        outcome.get("node_key"), outcome["label"],
+                        outcome["reason"])
+                    problem = outcome.get("problem")
+                    if problem:
+                        line += " · problem %s: %s" % (
+                            problem["kind"], problem["words"])
+                    t.sub(line)
+                if closing:
+                    t.sub("the run cannot move by itself: the Delegator is"
+                          " asked once to retire or complete")
             orch = self.orchestrator.run_cycle(
                 objectives=[obj],
                 projects=self.plan.projects(run["objective_id"]),
                 taskforce_state=self.taskforce.roster.snapshot(),
                 runs=[run], nodes=run_nodes, edges=run_edges,
                 authority_bindings=run_bindings,
-                node_outputs=run_outputs)
+                node_outputs=run_outputs,
+                findings=run_findings,
+                engineering_bindings=run_engineering,
+                unit_outcomes=run_outcomes,
+                refusals=run_refusals,
+                open_problems=run_open,
+                closing=closing)
             if orch.get("decisions") and \
                     not orch.get("already_applied"):
                 if t:
                     kinds = {}
                     for d in orch["decisions"]:
-                        k = d.get("action", "?")
+                        k = d.get("class", "?")
                         kinds[k] = kinds.get(k, 0) + 1
                     t.result("opus decisions: %s" % ", ".join(
                         "%s x%d" % (k, n) for k, n in sorted(kinds.items())))
                 applicator = OrchestrationApplicator(
                     self.plan, orchestration_id=run_id,
-                    ro=self.ro)
+                    ro=self.ro, store=self.taskforce.store,
+                    context=self.problem_context)
                 applied = applicator.apply(orch["decisions"], now)
+                if t:
+                    for item in applied:
+                        if item.get("class") in UNIT_DECISION_CLASSES:
+                            t.result("%s %s: %s" % (
+                                item["class"], item.get("node_key", "?"),
+                                item.get("reason") or item.get("status")))
                 orch["applied"] = applied
                 if hasattr(self.plan,
                            "persist_orchestration_application"):
@@ -479,6 +946,340 @@ class ContinuousDriver:
                             type(exc).__name__, exc),
                     })
         return results
+
+    # ------------------------------------------------- the Engineer block
+
+    def _engineering_view_of(self, node):
+        """What the Delegator sees of the Engineer's work on one unit: a
+        contract unit's assessment request, with the adopted verdict and
+        its reason or operator action; otherwise the node's engineering
+        binding, if any."""
+        if node.get("realization_kind") == "TASK_CONTRACT":
+            binding = self.plan.engineering_request(
+                unit_request(self.plan, node)["request_id"])
+            if binding is not None:
+                binding = dict(binding)
+                meta = adopted_verdict(binding)
+                if meta:
+                    binding["verdict"] = meta.get("verdict")
+                    if meta.get("note"):
+                        binding["note"] = meta["note"]
+                return binding
+        return self.plan.engineering_binding_for_node(node["node_id"])
+
+    def _assess_units(self, now):
+        """The Engineer block (DEC-3; PROP-2 to PROP-4; I-2, I-9).
+
+        Every contract unit is assessed by the Engineer before it is
+        admitted, and its session is seeded with the guidance the
+        Engineer wrote. Per run, the units awaiting assessment form one
+        batch: one view, one answer, one adopted decision per unit. The
+        answer is recorded before anything uses it, keyed by the view's
+        digest, so a replay never re-asks; a unit the answer leaves
+        unassessed waits, visibly, until the batch changes. A policy
+        without an ``assess`` seam is answered by the standing
+        assessment rule.
+
+        Returns one entry per unit considered (adopted ones carry their
+        ``decision_id``) and one per batch that could not be assessed."""
+        import json as _json
+        from .proposals_util import canonical_json_digest
+        results = []
+        t = self._tracer
+        store = self.taskforce.store
+        policy = self.engineer.policy
+        policy_id = getattr(policy, "policy_id", None) \
+            or type(policy).__name__
+        for run in self.plan.active_orchestration_runs():
+            run_id = run["orchestration_id"]
+            objective = self.plan.objective(run["objective_id"])
+            if objective is None:
+                continue
+            batch = []
+            for node in self.plan.orchestration_nodes(
+                    run_id, status="PENDING"):
+                if node.get("realization_kind") != "TASK_CONTRACT":
+                    continue
+                if self.plan.authority_binding_for_node(
+                        node["node_id"]) is not None:
+                    continue
+                inputs = unit_inputs(self.plan, node)
+                request = unit_request(self.plan, node)
+                binding = self.plan.engineering_request(
+                    request["request_id"])
+                if binding is None:
+                    # A unit the applicator did not file (the
+                    # Coordinator's direct unit, or one created before
+                    # requests were filed) is filed here, identically.
+                    with self.plan.transaction() as cur:
+                        file_assessment_request(
+                            self.plan, cur, request, now)
+                    binding = self.plan.engineering_request(
+                        request["request_id"])
+                if binding.get("adopted_utc"):
+                    continue
+                batch.append((node, request, inputs))
+            if not batch:
+                continue
+            view = assessment_view(
+                objective["text"], run_id, batch,
+                repository=self.engineer.repository_context)
+            digest = canonical_json_digest(
+                {"policy_id": policy_id, "view": view})
+            address = self.plan.assessment_for_digest(digest)
+            replayed = address is not None
+            if replayed:
+                record = _json.loads(store.get(address).decode("utf-8"))
+            else:
+                if t:
+                    t.sub("assess %d unit(s) of %s" % (
+                        len(batch), run_id[:24]))
+                assess = getattr(policy, "assess", None)
+                try:
+                    answer = assess(view) if callable(assess) \
+                        else standing_assessment_rule(view)
+                except Exception as exc:
+                    # No answer was given: nothing is recorded, and the
+                    # batch is asked again on a later step.
+                    if t:
+                        t.warn("assessment of %s failed: %s" % (
+                            run_id[:24], exc))
+                    results.append({
+                        "orchestration_id": run_id,
+                        "error": "%s: %s" % (type(exc).__name__, exc)})
+                    continue
+                record = {"shape": ASSESSMENT_SHAPE,
+                          "input_digest": digest,
+                          "policy_id": policy_id,
+                          "view": view,
+                          "assessments": list(answer or [])}
+                exchange = getattr(policy, "last_assessment_exchange", None)
+                if callable(assess) and exchange:
+                    record["exchange"] = exchange
+                address = store.put(_json.dumps(
+                    record, sort_keys=True, default=str).encode("utf-8"))
+                with self.plan.transaction() as cur:
+                    self.plan.record_assessment(cur, digest, address)
+            unit_ids = set(node["node_id"] for node, _r, _i in batch)
+            answered = {}
+            for raw in record.get("assessments") or []:
+                item, _problem = validate_assessment(raw, unit_ids)
+                if item is not None and item["node_id"] not in answered:
+                    answered[item["node_id"]] = (
+                        item, raw.get("rule") if isinstance(raw, dict)
+                        else None)
+            for node, request, _inputs in batch:
+                hit = answered.get(node["node_id"])
+                if hit is None:
+                    if t:
+                        t.sub("unit %s: no usable assessment; it waits"
+                              % node.get("node_key", "?"))
+                    results.append({
+                        "node_id": node["node_id"], "assessed": False,
+                        "input_digest": digest, "replayed": replayed})
+                    continue
+                item, rule = hit
+                decision = {"shape": ASSESSMENT_SHAPE,
+                            "input_digest": digest,
+                            "policy_id": policy_id,
+                            "engineering_request_id": request["request_id"],
+                            "assessment": item}
+                if rule:
+                    decision["rule"] = rule
+                decision_address = store.put(_json.dumps(
+                    decision, sort_keys=True, default=str).encode("utf-8"))
+                decision_id = "ed_" + decision_address.split(":", 1)[-1][:32]
+                meta = {"verdict": item["verdict"], "policy_id": policy_id,
+                        "shape": ASSESSMENT_SHAPE,
+                        "address": decision_address}
+                note = item.get("operator_action") or item.get("reason")
+                if note:
+                    meta["note"] = str(note)[:500]
+                if rule:
+                    meta["rule"] = rule
+                with self.plan.transaction() as cur:
+                    self.plan.adopt_engineering_decision(
+                        cur, request["request_id"], decision_id,
+                        decision_address, now,
+                        route_metadata=_json.dumps(meta, sort_keys=True),
+                        input_digest=digest)
+                if t:
+                    t.result("assessed %s -> %s" % (
+                        node.get("node_key", "?"), item["verdict"]))
+                results.append({"node_id": node["node_id"],
+                                "decision_id": decision_id,
+                                "verdict": item["verdict"],
+                                "replayed": replayed})
+        return results
+
+    def _diagnose_problems(self, now):
+        """The Engineer's diagnosis of engineering problems (DEC-29 to
+        DEC-31; I-9, I-29, I-30).
+
+        Each stuck unit of an orchestrated run whose cause needs
+        engineering files one engineering request. Per run, the problems
+        awaiting a diagnosis form one batch: one view, one answer, one
+        adopted decision per problem, recorded before use and keyed by the
+        view's digest, so a replay never re-asks. A run with no problem
+        prompts nothing. A FIX is recorded as the Engineer's own finding
+        for the standing engineering objective, which its planning cycle
+        acts on; without a standing objective the problem says so. A
+        policy without a ``diagnose`` seam is answered by the standing
+        diagnosis rule. Returns one entry per problem considered."""
+        import json as _json
+        from .findings import FindingError, admit_finding
+        from .proposals_util import canonical_json_digest
+        results = []
+        t = self._tracer
+        store = self.taskforce.store
+        policy = self.engineer.policy
+        policy_id = getattr(policy, "policy_id", None) \
+            or type(policy).__name__
+        standing = standing_objective(self.plan)
+        for run in self.plan.active_orchestration_runs():
+            if run["mode"] != "ORCHESTRATOR_ELEVATED":
+                continue
+            run_id = run["orchestration_id"]
+            objective = self.plan.objective(run["objective_id"])
+            if objective is None:
+                continue
+            nodes = self.plan.orchestration_nodes(run_id)
+            by_id = {n["node_id"]: n for n in nodes}
+            batch = []
+            for outcome in derive_outcomes(self.plan, self.ro, nodes, store):
+                problem = problem_of(self.plan, self.ro, outcome, store)
+                if problem is None:
+                    continue
+                request = problem_request(problem)
+                binding = self.plan.engineering_request(request["request_id"])
+                if binding is None:
+                    with self.plan.transaction() as cur:
+                        file_problem_request(self.plan, cur, request, now)
+                    binding = self.plan.engineering_request(
+                        request["request_id"])
+                if binding.get("adopted_utc"):
+                    continue
+                batch.append((problem, by_id.get(problem["node_id"]) or {},
+                              request))
+            if not batch:
+                continue
+            view = diagnosis_view(
+                objective["text"], run_id,
+                [(problem, node) for problem, node, _r in batch],
+                repository=self.engineer.repository_context,
+                standing_objective=standing)
+            digest = canonical_json_digest(
+                {"policy_id": policy_id, "view": view})
+            address = self.plan.diagnosis_for_digest(digest)
+            replayed = address is not None
+            if replayed:
+                record = _json.loads(store.get(address).decode("utf-8"))
+            else:
+                if t:
+                    t.sub("diagnose %d engineering problem(s) of %s" % (
+                        len(batch), run_id[:24]))
+                diagnose = getattr(policy, "diagnose", None)
+                try:
+                    answer = diagnose(view) if callable(diagnose) \
+                        else standing_diagnosis_rule(view)
+                except Exception as exc:
+                    # No answer: nothing is recorded, and the batch is
+                    # asked again on a later step.
+                    if t:
+                        t.warn("diagnosis of %s failed: %s" % (
+                            run_id[:24], exc))
+                    results.append({
+                        "orchestration_id": run_id,
+                        "error": "%s: %s" % (type(exc).__name__, exc)})
+                    continue
+                record = {"shape": DIAGNOSIS_SHAPE,
+                          "input_digest": digest,
+                          "policy_id": policy_id,
+                          "view": view,
+                          "diagnoses": list(answer or [])}
+                exchange = getattr(policy, "last_diagnosis_exchange", None)
+                if callable(diagnose) and exchange:
+                    record["exchange"] = exchange
+                address = store.put(_json.dumps(
+                    record, sort_keys=True, default=str).encode("utf-8"))
+                with self.plan.transaction() as cur:
+                    self.plan.record_diagnosis(cur, digest, address)
+            problem_ids = set(p["problem_id"] for p, _n, _r in batch)
+            answered = {}
+            for raw in record.get("diagnoses") or []:
+                item, _why = validate_diagnosis(raw, problem_ids)
+                if item is not None and item["problem_id"] not in answered:
+                    answered[item["problem_id"]] = (
+                        item, raw.get("rule") if isinstance(raw, dict)
+                        else None)
+            for problem, node, request in batch:
+                hit = answered.get(problem["problem_id"])
+                if hit is None:
+                    if t:
+                        t.sub("problem on %s: no usable diagnosis; it waits"
+                              % problem.get("node_key", "?"))
+                    results.append({"problem_id": problem["problem_id"],
+                                    "diagnosed": False,
+                                    "input_digest": digest,
+                                    "replayed": replayed})
+                    continue
+                item, rule = hit
+                meta = {"verdict": item["verdict"], "policy_id": policy_id,
+                        "shape": DIAGNOSIS_SHAPE,
+                        "problem_id": problem["problem_id"],
+                        "note": diagnosis_note(item)}
+                if rule:
+                    meta["rule"] = rule
+                if item["verdict"] == "FIX" and standing:
+                    try:
+                        meta["finding_id"] = admit_finding(
+                            self.plan, fix_finding(
+                                problem, item, standing,
+                                run["objective_id"]), now)
+                    except FindingError as exc:
+                        meta["finding_error"] = str(exc)[:300]
+                decision = {"shape": DIAGNOSIS_SHAPE,
+                            "input_digest": digest,
+                            "policy_id": policy_id,
+                            "engineering_request_id": request["request_id"],
+                            "problem": problem,
+                            "diagnosis": item}
+                if rule:
+                    decision["rule"] = rule
+                decision_address = store.put(_json.dumps(
+                    decision, sort_keys=True, default=str).encode("utf-8"))
+                decision_id = "ed_" + decision_address.split(":", 1)[-1][:32]
+                meta["address"] = decision_address
+                with self.plan.transaction() as cur:
+                    self.plan.adopt_engineering_decision(
+                        cur, request["request_id"], decision_id,
+                        decision_address, now,
+                        route_metadata=_json.dumps(meta, sort_keys=True),
+                        input_digest=digest)
+                if t:
+                    t.result("diagnosed %s on %s -> %s" % (
+                        problem["kind"], problem.get("node_key", "?"),
+                        item["verdict"]))
+                results.append({"problem_id": problem["problem_id"],
+                                "node_id": problem["node_id"],
+                                "decision_id": decision_id,
+                                "verdict": item["verdict"],
+                                "replayed": replayed})
+        return results
+
+    def _adopted_guidance(self, meta):
+        """The guidance of an adopted assessment, read back from its
+        content-addressed decision (I-2: the bytes the session is seeded
+        with are the bytes the Engineer wrote)."""
+        import json as _json
+        address = (meta or {}).get("address")
+        if not address:
+            return None
+        decision = _json.loads(
+            self.taskforce.store.get(address).decode("utf-8"))
+        guidance = (decision.get("assessment") or {}).get("guidance")
+        return guidance if isinstance(guidance, str) and guidance.strip() \
+            else None
 
     def _repair_incomplete_bindings(self, now):
         """One-time repair: backfill missing identity tiers on existing
@@ -655,9 +1456,35 @@ class ContinuousDriver:
                     node["node_id"])
                 if binding is not None:
                     continue
+                # DEC-17, DEC-18: a unit whose binding the plan replaced
+                # (FAILED by a retry, revision or retirement upstream;
+                # SUPERSEDED for a re-bound dependent) is admitted again as
+                # its next binding, forcing a new sequence (INV-54).
+                prior = self.plan.authority_binding_for_node(
+                    node["node_id"], current_only=False)
+                rerun_ordinal = int(prior.get("binding_ordinal") or 1) + 1 \
+                    if prior is not None else None
 
-                inbound = self.plan.edges_for_node(
-                    node["node_id"], direction="inbound")
+                # I-2, PROP-4: only a unit the Engineer assessed READY is
+                # admitted, seeded with the guidance the Engineer wrote.
+                # NEEDS_OPERATOR waits for you; INFEASIBLE goes back to
+                # the Delegator (it sees the verdict and the reason).
+                verdict = adopted_verdict(self.plan.engineering_request(
+                    unit_request(self.plan, node)["request_id"]))
+                if verdict is None:
+                    if t:
+                        t.sub("node %s: awaiting the Engineer's assessment"
+                              % node.get("node_key", "?"))
+                    continue
+                if verdict.get("verdict") != "READY":
+                    if t:
+                        t.sub("node %s: the Engineer assessed it %s"
+                              % (node.get("node_key", "?"),
+                                 verdict.get("verdict")))
+                    continue
+
+                # An edge a retirement cancelled delivers nothing (DEC-18).
+                inbound = live_edges(self.plan, node["node_id"], "inbound")
                 all_bound = all(
                     self.plan.authority_binding_for_node(
                         e["source_node_id"]) is not None
@@ -668,26 +1495,54 @@ class ContinuousDriver:
                               % node.get("node_key", "?"))
                     continue
 
-                pred_edges = self._compile_node_predecessors(node)
+                # PROP-11: a review unit binds the frozen record of the
+                # unit it reviews (its REVIEW_OF edge, else its first
+                # inbound edge); the compiler adds that edge itself.
+                reviewed_edge = self._reviewed_edge(node, inbound)
+                review_of = None
+                if reviewed_edge is not None:
+                    reviewed_binding = self.plan.authority_binding_for_node(
+                        reviewed_edge["source_node_id"]) or {}
+                    review_of = reviewed_binding.get("record_hash")
+                    if not review_of:
+                        if t:
+                            t.sub("node %s: the reviewed unit has no frozen"
+                                  " record yet" % node.get("node_key", "?"))
+                        continue
+
+                pred_edges = self._compile_node_predecessors(
+                    node, exclude_edge_id=reviewed_edge["edge_id"]
+                    if reviewed_edge is not None else None)
                 if t:
                     t.sub("node %s: predecessors compiled (%d edges)"
                           % (node.get("node_key", "?"), len(pred_edges)))
 
-                proposal = node_to_proposal(
-                    node, objective["text"],
-                    predecessors=pred_edges if pred_edges else None)
-                proposal["objective_id"] = run["objective_id"]
-
                 try:
+                    guidance = self._adopted_guidance(verdict)
+                    if guidance is None:
+                        raise ValueError(
+                            "the adopted READY assessment carries no"
+                            " guidance")
+                    proposal = node_to_proposal(
+                        node, objective["text"],
+                        predecessors=pred_edges if pred_edges else None,
+                        guidance=guidance, review_of=review_of)
+                    proposal["objective_id"] = run["objective_id"]
+                    if rerun_ordinal is not None:
+                        proposal["force_new_sequence"] = True
+                        proposal["rerun_ordinal"] = rerun_ordinal
                     result = self.engineer._dispose_contract(
                         proposal, None, self.ro, now)
                     if result and result.get("sequence_id"):
                         self._create_full_authority_binding(
-                            node, result, now)
+                            node, result, now,
+                            binding_ordinal=rerun_ordinal or 1)
                         if t:
-                            t.result("admitted %s -> seq %s (6 tiers bound)"
+                            t.result("admitted %s -> seq %s (6 tiers bound%s)"
                                      % (node.get("node_key", "?"),
-                                        result["sequence_id"][:16]))
+                                        result["sequence_id"][:16],
+                                        ", binding %d" % rerun_ordinal
+                                        if rerun_ordinal else ""))
                     results.append({
                         "node_id": node["node_id"],
                         "result": result})
@@ -701,17 +1556,32 @@ class ContinuousDriver:
                     })
         return results
 
-    def _compile_node_predecessors(self, node):
+    @staticmethod
+    def _reviewed_edge(node, inbound):
+        """The inbound edge naming the unit a review unit reviews: its
+        REVIEW_OF edge, else (a reviewer unit with an inbound edge,
+        PROP-11) its first one. None for a unit that is not a review."""
+        if (node.get("organizational_role") or "").lower() != "reviewer":
+            return None
+        for edge in inbound:
+            if edge.get("dependency_kind") == "REVIEW_OF":
+                return edge
+        return inbound[0] if inbound else None
+
+    def _compile_node_predecessors(self, node, exclude_edge_id=None):
         """Compile orchestration edges into authority predecessor edges.
 
         Uses the source node's authority binding to determine the
         correct identity tier (record_hash, contract_digest, or
         requirement_digest). Compiles from all inbound edges regardless
         of organizational release status — authority readiness is
-        determined by binding availability, not edge RELEASED state."""
+        determined by binding availability, not edge RELEASED state.
+        ``exclude_edge_id`` is a review's own edge on the record it
+        reviews, which the compiler binds as ``review-of``."""
         pred_edges = []
-        inbound = self.plan.edges_for_node(
-            node["node_id"], direction="inbound")
+        inbound = [e for e in live_edges(self.plan, node["node_id"],
+                                         "inbound")
+                   if e["edge_id"] != exclude_edge_id]
         for edge in inbound:
             source_binding = self.plan.authority_binding_for_node(
                 edge["source_node_id"])
@@ -739,7 +1609,8 @@ class ContinuousDriver:
             })
         return pred_edges
 
-    def _create_full_authority_binding(self, node, result, now):
+    def _create_full_authority_binding(self, node, result, now,
+                                       binding_ordinal=1):
         """Create a complete authority binding with all six identity tiers.
 
         Recovers every tier from the authority plane:
@@ -796,6 +1667,7 @@ class ContinuousDriver:
         with self.plan.transaction() as cur:
             self.plan.create_authority_binding(
                 cur, binding_id, node["node_id"], now,
+                binding_ordinal=binding_ordinal,
                 proposal_id=proposal_id,
                 task_contract_id=task_contract_id,
                 requirement_digest=requirement_digest,
@@ -856,7 +1728,8 @@ class ContinuousDriver:
                         "release": rel_sha,
                     })
 
-                if node["status"] not in ("COMPLETED", "FAILED"):
+                if node["status"] not in ("COMPLETED", "FAILED",
+                                          "CANCELLED"):
                     artifact_sha = self._resolve_accepted_artifact(
                         seq_id, binding)
                     if artifact_sha:
@@ -929,11 +1802,17 @@ class ContinuousDriver:
             "waiting": self.plan.proposals_by_status(
                 "WAITING", "QUEUED_FOR_YOU"),
             "in_flight": self.taskforce.in_flight(),
+            # DEC-15: each unit that cannot move on its own, with its
+            # reason, its engineering problem and the decisions open to the
+            # Delegator; and every engineering problem with its state.
+            "stuck_units": self.stuck_units(),
+            "engineering_problems": self.engineering_problems(),
         }
         report.update(extra)
         return report
 
-    def run_until_stable(self, max_steps=64, quiet_steps=2):
+    def run_until_stable(self, max_steps=64, quiet_steps=2,
+                         end_state=False):
         """Repeat ``step`` until the loop is stable: ``quiet_steps``
         consecutive steps with no planning cycle and no Taskforce
         activity. Returns the closing report with what remains: active
@@ -941,7 +1820,9 @@ class ContinuousDriver:
 
         This form never waits: an attempt still executing at a provider
         simply leaves the loop quiet (``in_flight`` names it). ``run`` is
-        the form that waits for it."""
+        the form that waits for it. With ``end_state`` this bounded form
+        also ends the runs nobody can move (DEC-36), as ``run`` always
+        does; without it, a stuck run stays as it is for inspection."""
         steps = []
         quiet = 0
         while len(steps) < max_steps:
@@ -949,11 +1830,19 @@ class ContinuousDriver:
             steps.append(report)
             quiet = quiet + 1 if report["quiet"] else 0
             if quiet >= quiet_steps:
+                if end_state and not self.taskforce.in_flight() and \
+                        self.end_state():
+                    quiet = 0
+                    continue
                 break
         else:
             raise RuntimeError(
                 "no stable state within %d steps (runaway loop guard)"
                 % max_steps)
+        if end_state:
+            # DEC-22: the steward decides retention at the end state,
+            # before the closing report, so the report shows its decisions.
+            return self._closing(steps, stewardship=self.steward())
         return self._closing(steps)
 
     def run(self, max_wall_seconds=3600.0, poll_seconds=15.0,
@@ -999,11 +1888,26 @@ class ContinuousDriver:
                 elapsed = (self.clock.now() - started).total_seconds()
                 if elapsed >= max_wall_seconds:
                     return self._closing(steps, stable=False,
-                                         timed_out=True, waits=waited)
+                                         timed_out=True, waits=waited,
+                                         stewardship=self.steward())
                 waited += 1
                 sleep(poll_seconds)
                 continue
             quiet += 1
             if quiet >= quiet_steps:
+                # DEC-38: a published fix to this driver's own code is put
+                # in effect first, so the unit waiting on it can run again.
+                restart = self.self_update()
+                if restart:
+                    return self._closing(steps, stable=True,
+                                         timed_out=False, waits=waited,
+                                         restart=restart)
+                # DEC-36: every run ends by itself.
+                if self.end_state():
+                    quiet = 0
+                    continue
+                # DEC-22: the steward decides retention for orchestrated
+                # work, before the closing report shows it.
                 return self._closing(steps, stable=True, timed_out=False,
-                                     waits=waited)
+                                     waits=waited,
+                                     stewardship=self.steward())

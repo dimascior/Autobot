@@ -1,0 +1,977 @@
+{
+ "accepted_sequences": [
+  "sq_1998c6d919dc67625e84e3c6eebac6df",
+  "sq_2ef5ef56d741fbf95c72b8868713f235",
+  "sq_3b210ac8fceb1eb19733a3963a790592",
+  "sq_3ba19b540c5cc82e57943a701c61c576",
+  "sq_40489d0862235f6f0553874d860382bc",
+  "sq_40e93cd77ea16f41cdda497e0fc76775",
+  "sq_47ad487da930672a5c98cf81d908f343",
+  "sq_4d806db9ecd2acb95b8326034997a452",
+  "sq_5114244a9f044161a5ee271cf3c666b2",
+  "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+  "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+  "sq_d537d55869ecdffc985a25cd75a760f1",
+  "sq_de7d29283e4800726651be044d2e44fc",
+  "sq_e5735d82044f55187adf4f6e7e7e087e",
+  "sq_fb832135fea0c253136015b7b62fc28b"
+ ],
+ "extractor": "b23-evidence-extractor/v1",
+ "journal_head": {
+  "appended_utc": "2026-11-29T09:15:42.306Z",
+  "entry_hash": "sha256:e883648f0c53f852dc09029920e04da6a10b49e0f32207fd5c20e1879bc115d0",
+  "seq": 4801
+ },
+ "journal_segment_start_seq": 2391,
+ "released_edges": [
+  {
+   "acceptance_sha256": "sha256:73e58a551214e35625ee6ee8cafad8bb5f50bdf0eca6f2a4d677f2ce20f481bf",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:3192569142a5e04050c1421b17875b469fd4836dfdd38d04ab3a193125d008b3",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "release_id": "rel_d9af3f44d5ac4d52e78aa80ade59b4be",
+   "release_sha256": "sha256:461f0050cb5b27b07ce8a2fa5e1ab3c4cab4b5707186c5f71339fefb6c1d4f0e",
+   "released_utc": "2026-11-29T06:51:03.778Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_d9af3f44d5ac4d52e78aa80ade59b4be"
+    },
+    "row_sha256": "sha256:8081ae8d1907a604a044d7ab61bd1156841614097836d816313988474a4cc111",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:73e58a551214e35625ee6ee8cafad8bb5f50bdf0eca6f2a4d677f2ce20f481bf",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:8fff66c7caa5395994c936d05821d9b07e94e1801f82bacb6cead5e4e3a2d7ff",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "release_id": "rel_093f2f00b8eddca3fdabad7989a82079",
+   "release_sha256": "sha256:461f0050cb5b27b07ce8a2fa5e1ab3c4cab4b5707186c5f71339fefb6c1d4f0e",
+   "released_utc": "2026-11-29T06:51:03.778Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_093f2f00b8eddca3fdabad7989a82079"
+    },
+    "row_sha256": "sha256:4a9cd67dc0152868be4d2c8d009183986b5cbba6e54a95710f0e41cfd784e7ee",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:73e58a551214e35625ee6ee8cafad8bb5f50bdf0eca6f2a4d677f2ce20f481bf",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:6c9ac51787d50ed4158eb3dc028ef8c4c8004de88295fdcf5b3abadd98d5439a",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "release_id": "rel_f3798808cc5b1a441a3b182afc54f5b2",
+   "release_sha256": "sha256:461f0050cb5b27b07ce8a2fa5e1ab3c4cab4b5707186c5f71339fefb6c1d4f0e",
+   "released_utc": "2026-11-29T06:51:03.778Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_f3798808cc5b1a441a3b182afc54f5b2"
+    },
+    "row_sha256": "sha256:9243dac29bcf0069625e415bc5c279122b45a9def8bbbdc34f4fe2338addcd51",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:832985ec19fb1272dc25429d527c65acdd5ee55a7ffb0027a6f58a8d2bfa5f5f",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:d400ea4f84136fb37230980e6803d01c9ef48117eeae87160e39ccf49ee2a3be",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+   "release_id": "rel_20fc1ffdfd63950a11750665187f8cb7",
+   "release_sha256": "sha256:feb046bab2cd08705453407ceaea8faba8a175c53eca8151a665c887f0415fe9",
+   "released_utc": "2026-11-28T22:25:13.505Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_20fc1ffdfd63950a11750665187f8cb7"
+    },
+    "row_sha256": "sha256:68033203dd2d3401c9a538a27a8c3d4a042db305ff8031d9a82749c3d41d2937",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:832985ec19fb1272dc25429d527c65acdd5ee55a7ffb0027a6f58a8d2bfa5f5f",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:6c5a7facbcf0b5f4822045cf9e07cd8b39cde15afcd103b64ad01d7aaa9c1d6f",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+   "release_id": "rel_47161e1d5bb7508290a1e698524e41d2",
+   "release_sha256": "sha256:feb046bab2cd08705453407ceaea8faba8a175c53eca8151a665c887f0415fe9",
+   "released_utc": "2026-11-28T22:25:13.505Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_47161e1d5bb7508290a1e698524e41d2"
+    },
+    "row_sha256": "sha256:ff6ff1ab15df449dbd516d198633ed51d2a8bca3a5934a9ea5f55bdd08bb586f",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:832985ec19fb1272dc25429d527c65acdd5ee55a7ffb0027a6f58a8d2bfa5f5f",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:37cf8f1a334b3a378908946a83db3c6b0b567e10639d086fa110b5dcf7fff689",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+   "release_id": "rel_4d8ab75d8ecabb04efbe82ece1f7e2d1",
+   "release_sha256": "sha256:feb046bab2cd08705453407ceaea8faba8a175c53eca8151a665c887f0415fe9",
+   "released_utc": "2026-11-28T22:25:13.505Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_4d8ab75d8ecabb04efbe82ece1f7e2d1"
+    },
+    "row_sha256": "sha256:352013e6eb3cd3c217971229398eb40582a38301d98b18b15a4a2e28b6898ec4",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:54105e8225b4aad5946cd4e5850788337775603bc4beadd52d6c091d7736383b",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:b978b5ccff7cd6e378531eaab5bbad8473a45f6dca0d8486f6c5a16279469f16",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "release_id": "rel_a0bf34d874a3927a6f2d23e3c0cdc924",
+   "release_sha256": "sha256:072f6cf7606dd0e73a920109586ab4ab3f1ca6198a9ecf33fe2edd8ec6b66cbd",
+   "released_utc": "2026-11-29T01:13:01.143Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_a0bf34d874a3927a6f2d23e3c0cdc924"
+    },
+    "row_sha256": "sha256:ec40b6cd73f43a36bc49499df257becc1f500b523609f21650f09b2de785b296",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:54105e8225b4aad5946cd4e5850788337775603bc4beadd52d6c091d7736383b",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:4489425961fb5ec13653578664973100cb8ea6eaac7e50720d5da2da6c7df13c",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "release_id": "rel_e48d854fa6e85125f2b380a81b7d9514",
+   "release_sha256": "sha256:072f6cf7606dd0e73a920109586ab4ab3f1ca6198a9ecf33fe2edd8ec6b66cbd",
+   "released_utc": "2026-11-29T01:13:01.143Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_e48d854fa6e85125f2b380a81b7d9514"
+    },
+    "row_sha256": "sha256:875247008e931adee65df74087ab99ca8accd93a9f4d51967329ab24f3a0380a",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:54105e8225b4aad5946cd4e5850788337775603bc4beadd52d6c091d7736383b",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:1dc7f5beabec7d87010f3f3fe17c6383986a093fd66ed879fee0c6dcde34c564",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "release_id": "rel_20c67302f7ab052c249f2ff53cde875d",
+   "release_sha256": "sha256:072f6cf7606dd0e73a920109586ab4ab3f1ca6198a9ecf33fe2edd8ec6b66cbd",
+   "released_utc": "2026-11-29T01:13:01.143Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_20c67302f7ab052c249f2ff53cde875d"
+    },
+    "row_sha256": "sha256:b27b86bda3f24cfc8d12b5bf5be6fe3a8397e0e6668d392454b2bac9e5d20a17",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:6e9f4a154c3d53872dfe157aa590122b54b8acbc54ecdc7bbeef69d0aee5dc56",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:1d17dc2283a25501d9c3652fb8fd178397edfe3d8084ecf5f6f2156baf5bcd60",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+   "release_id": "rel_58248fb2f5705886abdcd12e6b7d3ebf",
+   "release_sha256": "sha256:d5701228d0fbf30fafc0069c9c5ca949e9ab333569e775352719ab40d42cf339",
+   "released_utc": "2026-11-28T22:06:59.295Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_58248fb2f5705886abdcd12e6b7d3ebf"
+    },
+    "row_sha256": "sha256:4d472c106f12ef96d5da2b48f17e9be7904a023e505d10232b5869861dd1840a",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:6e9f4a154c3d53872dfe157aa590122b54b8acbc54ecdc7bbeef69d0aee5dc56",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:2314130bc26bffbafdd6bebc9b7ef2fb8bfe89b79ce415f73f35e8a7f72d8dcf",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+   "release_id": "rel_5cfa26c4d28d97824568cb4be4bf0ed8",
+   "release_sha256": "sha256:d5701228d0fbf30fafc0069c9c5ca949e9ab333569e775352719ab40d42cf339",
+   "released_utc": "2026-11-28T22:06:59.295Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_5cfa26c4d28d97824568cb4be4bf0ed8"
+    },
+    "row_sha256": "sha256:02343f7578d8decb033057be19135dbb29b8574f28a531b65e05380e887c4270",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:6e9f4a154c3d53872dfe157aa590122b54b8acbc54ecdc7bbeef69d0aee5dc56",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:e33ed28e95eb9f06a16c68abbb834177e8d1be5a7faf36b10c265c57e93084b6",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+   "release_id": "rel_d0bbac0ea2443f222160039613add647",
+   "release_sha256": "sha256:d5701228d0fbf30fafc0069c9c5ca949e9ab333569e775352719ab40d42cf339",
+   "released_utc": "2026-11-28T22:06:59.295Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_d0bbac0ea2443f222160039613add647"
+    },
+    "row_sha256": "sha256:76bb9d2ce2b43f68ba5c63db39c9b7572d1d33538c530c76df6d8a4abfb55d67",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c2f13158f87af2e53d5da4d3dbdae3f2f00f22336d5fc93563df4c3d5ef60a6f",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:7121114361ceb6318d42e49144e359977409395ef94c03b792005f245e468bca",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40489d0862235f6f0553874d860382bc",
+   "release_id": "rel_c1ce0548dc4eedfeef1d95219f740a3b",
+   "release_sha256": "sha256:28b8795aff9cf1bcca4f39de2625ee28dc796017e196351b68ffcff8d7e9b8c3",
+   "released_utc": "2026-11-29T06:19:54.444Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_c1ce0548dc4eedfeef1d95219f740a3b"
+    },
+    "row_sha256": "sha256:452c2f0669c42392db0c9fac50c2819f0733ebef48cba99f689788d5eb4fb5c1",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c2f13158f87af2e53d5da4d3dbdae3f2f00f22336d5fc93563df4c3d5ef60a6f",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:39ef0e4bf9cd89c2b972350ce18ad952ef223471e43176f09a7ae9ab366b3ac6",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40489d0862235f6f0553874d860382bc",
+   "release_id": "rel_d76d152cf2bc0bc00fbbc3d3f3bcba78",
+   "release_sha256": "sha256:28b8795aff9cf1bcca4f39de2625ee28dc796017e196351b68ffcff8d7e9b8c3",
+   "released_utc": "2026-11-29T06:19:54.444Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_d76d152cf2bc0bc00fbbc3d3f3bcba78"
+    },
+    "row_sha256": "sha256:804f3c80a922f69b10a8c08ab7276b93017bf23d6fad1b5626bcc927a4f29223",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c2f13158f87af2e53d5da4d3dbdae3f2f00f22336d5fc93563df4c3d5ef60a6f",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:070aa956ce3af50b3de69da4bc1c8e451c8f5be2063b5a447077f5d267800714",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40489d0862235f6f0553874d860382bc",
+   "release_id": "rel_8fa5d0234fc02116ce62169446d44fee",
+   "release_sha256": "sha256:28b8795aff9cf1bcca4f39de2625ee28dc796017e196351b68ffcff8d7e9b8c3",
+   "released_utc": "2026-11-29T06:19:54.444Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_8fa5d0234fc02116ce62169446d44fee"
+    },
+    "row_sha256": "sha256:911abf4398490601f69e4d7c65d0b5e50bc419b1765a0c9c44119d96ba44b2c0",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:b24e5e543b50eca3babaa80d356bbb06a9a598726def1ec35318869692dd12ec",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:9db8a672814ba3e628084520c7299c1771cb3a60da5efe64ad373da9f1a78f17",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "release_id": "rel_a7a72634be13c18d963e55660c541869",
+   "release_sha256": "sha256:da9d0f0fe7cd3e9efd8d60721b7841bb4cb813a02bda2de920ee9c4d50a54a1b",
+   "released_utc": "2026-11-29T04:44:32.929Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_a7a72634be13c18d963e55660c541869"
+    },
+    "row_sha256": "sha256:1744fc26ad3838473401dc9020f7e9c65b81f083bf4415be1bc51495f3c30674",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:b24e5e543b50eca3babaa80d356bbb06a9a598726def1ec35318869692dd12ec",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:4850bde4157f0fabd19947e44431d4fcd5ed590b1cc3582f0944780081b2f73c",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "release_id": "rel_28f158c7f9ccd6e995d19f45f847d653",
+   "release_sha256": "sha256:da9d0f0fe7cd3e9efd8d60721b7841bb4cb813a02bda2de920ee9c4d50a54a1b",
+   "released_utc": "2026-11-29T04:44:32.929Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_28f158c7f9ccd6e995d19f45f847d653"
+    },
+    "row_sha256": "sha256:c04aae3a6dc1c8c96b4502e54d7469abbe493ab53c75b580fbd47804d97b4dd0",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:b24e5e543b50eca3babaa80d356bbb06a9a598726def1ec35318869692dd12ec",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:262622f4b7404536e14f332a374424f6a605b32eab6939ff5a92964f7f62b8f7",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "release_id": "rel_7ef8be1e9241aba09d180e61cd8724a2",
+   "release_sha256": "sha256:da9d0f0fe7cd3e9efd8d60721b7841bb4cb813a02bda2de920ee9c4d50a54a1b",
+   "released_utc": "2026-11-29T04:44:32.929Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_7ef8be1e9241aba09d180e61cd8724a2"
+    },
+    "row_sha256": "sha256:ae30302e45130631124ed187b3837473be768fe5c94b9e6adfac4c48f81f8624",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c4ac6e759687817ec41577ffadc041839300aabf5a98efc395352f5ebbbf3a4c",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:0079d8d500a8a3c392f034a3d23e42bddae35712dfe3914a7ff8e6c724dc9ac9",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_47ad487da930672a5c98cf81d908f343",
+   "release_id": "rel_3768bd73b444dad3158418fdf9315975",
+   "release_sha256": "sha256:b5758be817882a27eda0f68837d0e92cc295cfbbf60d02b43ff8b0df7a315e71",
+   "released_utc": "2026-11-29T00:28:41.760Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_3768bd73b444dad3158418fdf9315975"
+    },
+    "row_sha256": "sha256:5f33412dc20f7407864e06957e99b8d1653bb84256587a4b88a5d89d2510b5ed",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c4ac6e759687817ec41577ffadc041839300aabf5a98efc395352f5ebbbf3a4c",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:97c9c2ccdf35ae908caae93ae1f328ac8d92a64a88fbd4cfce2eb970601cb971",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_47ad487da930672a5c98cf81d908f343",
+   "release_id": "rel_c695332b6cb4df8b26dbb7df51709d50",
+   "release_sha256": "sha256:b5758be817882a27eda0f68837d0e92cc295cfbbf60d02b43ff8b0df7a315e71",
+   "released_utc": "2026-11-29T00:28:41.760Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_c695332b6cb4df8b26dbb7df51709d50"
+    },
+    "row_sha256": "sha256:28311b5aeb6789362b14983515ad957c14a190b0162decbb0446304bd021f857",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:c4ac6e759687817ec41577ffadc041839300aabf5a98efc395352f5ebbbf3a4c",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:070aa956ce3af50b3de69da4bc1c8e451c8f5be2063b5a447077f5d267800714",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_47ad487da930672a5c98cf81d908f343",
+   "release_id": "rel_7d47006b6b7ae475d869a46d550699a7",
+   "release_sha256": "sha256:b5758be817882a27eda0f68837d0e92cc295cfbbf60d02b43ff8b0df7a315e71",
+   "released_utc": "2026-11-29T00:28:41.760Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_7d47006b6b7ae475d869a46d550699a7"
+    },
+    "row_sha256": "sha256:cc095b00223faf967db773c5cea80944e634a6421eef306b5624b3488de0e770",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:9abad040103515fa15a3b13c95c29252ca716ad6eae8de9972be82e2b1fa1616",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:3742b093dea0f323c64be82c731c18172716c43c1bfe7514f8b87717bc3e7999",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_4d806db9ecd2acb95b8326034997a452",
+   "release_id": "rel_b2f35884d2b62e543cbfd5eafeee16f3",
+   "release_sha256": "sha256:70ee68baa66a48dae454f97d1c3da445382c12cdaa839c70748738646e19081c",
+   "released_utc": "2026-11-29T02:22:04.872Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_b2f35884d2b62e543cbfd5eafeee16f3"
+    },
+    "row_sha256": "sha256:3057d9c8b6f3ec9358870fc52b5b1e1a33753e1b3d090fd84554093182fd1476",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:9abad040103515fa15a3b13c95c29252ca716ad6eae8de9972be82e2b1fa1616",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:3232ad52b4f4f7a99d4d44f262dafccb4e4634dac50d276cdbbcbc4f0a4f1870",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_4d806db9ecd2acb95b8326034997a452",
+   "release_id": "rel_125b95a70b7f3c18dee0e703a022d6bd",
+   "release_sha256": "sha256:70ee68baa66a48dae454f97d1c3da445382c12cdaa839c70748738646e19081c",
+   "released_utc": "2026-11-29T02:22:04.872Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_125b95a70b7f3c18dee0e703a022d6bd"
+    },
+    "row_sha256": "sha256:187b72db36d8971e1783b0d976ec61caf91540c90452c4b6b2b6b80a64a4623e",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:9abad040103515fa15a3b13c95c29252ca716ad6eae8de9972be82e2b1fa1616",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:070aa956ce3af50b3de69da4bc1c8e451c8f5be2063b5a447077f5d267800714",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_4d806db9ecd2acb95b8326034997a452",
+   "release_id": "rel_5c5e56f2eeb87211d1826e8fef539eca",
+   "release_sha256": "sha256:70ee68baa66a48dae454f97d1c3da445382c12cdaa839c70748738646e19081c",
+   "released_utc": "2026-11-29T02:22:04.872Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_5c5e56f2eeb87211d1826e8fef539eca"
+    },
+    "row_sha256": "sha256:9c5735bf2976080ca9ffe50749ffdde645b24973530660e4c45314a0fe16e5cd",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:eff2cbe441f02e8ddde27d62c5df5501bc83c3f5ebef7e8bcd3a93733f6b9b94",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:85287baafa647d2bc9fb5e484a4c5a3fc69faf7c4dca2de2c46073aac3fb8d91",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+   "release_id": "rel_0621e3913858d9b54cc05a9e7cefbda0",
+   "release_sha256": "sha256:3e2d85fbc1a1744c14e5908fe7069cc3c18a99378916c87bf37f0da975c7bf7b",
+   "released_utc": "2026-11-28T22:04:40.421Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_0621e3913858d9b54cc05a9e7cefbda0"
+    },
+    "row_sha256": "sha256:038abe754f7cfd8906375ea16e9452ef2d47257861168c65e90935d1974a26f1",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:eff2cbe441f02e8ddde27d62c5df5501bc83c3f5ebef7e8bcd3a93733f6b9b94",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:a47c30d7d22567a9478abf58dc679599ade24363e002ae7a5507384bfcf16dcc",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+   "release_id": "rel_3cffdf4fee58cfa73ca1fff8f568e0c5",
+   "release_sha256": "sha256:3e2d85fbc1a1744c14e5908fe7069cc3c18a99378916c87bf37f0da975c7bf7b",
+   "released_utc": "2026-11-28T22:04:40.421Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_3cffdf4fee58cfa73ca1fff8f568e0c5"
+    },
+    "row_sha256": "sha256:99d3f401f7ae59fc54eb27054ce255ba68c8c789167b39539050262280e8a234",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:eff2cbe441f02e8ddde27d62c5df5501bc83c3f5ebef7e8bcd3a93733f6b9b94",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:9c2cff1ba9239780e017f1e25b4363223bda0ba030459c1fba4104a2f0b4f03a",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+   "release_id": "rel_43cc30c0585652e9b17e3612049295dd",
+   "release_sha256": "sha256:3e2d85fbc1a1744c14e5908fe7069cc3c18a99378916c87bf37f0da975c7bf7b",
+   "released_utc": "2026-11-28T22:04:40.421Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_43cc30c0585652e9b17e3612049295dd"
+    },
+    "row_sha256": "sha256:c33aff2ec7a1b028f2f071fdc22c1d4251e5f0492e095cc2f9361f55d54442f5",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:7b71c42f48653dd457a3b5332a02ff5380edc2a2b6c4a6f0393231dc5000b737",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:ffde53e0ac0308a037a7df3cec8ea20aa2e423c0b6ebb831a2df5a2a1f291dbb",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+   "release_id": "rel_2e423ee7276f3861e43b5a743a4f8ccf",
+   "release_sha256": "sha256:0c3c6f33f9980a5c1160fcd3109c2469a5ce0d06b5d475a45a14850cf5a6655f",
+   "released_utc": "2026-11-29T07:48:40.095Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_2e423ee7276f3861e43b5a743a4f8ccf"
+    },
+    "row_sha256": "sha256:7c90a98faa941cd53c296fc6be374fc6e60eff2cd46314b570de180f498cc9ed",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:7b71c42f48653dd457a3b5332a02ff5380edc2a2b6c4a6f0393231dc5000b737",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:e11ae06f43458ff29f02cd61cb9f2bf38dd0ee16814a956ce9460f89d72d1106",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+   "release_id": "rel_8de0f1b16bcfe07ce069300f986358b8",
+   "release_sha256": "sha256:0c3c6f33f9980a5c1160fcd3109c2469a5ce0d06b5d475a45a14850cf5a6655f",
+   "released_utc": "2026-11-29T07:48:40.095Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_8de0f1b16bcfe07ce069300f986358b8"
+    },
+    "row_sha256": "sha256:f48d5c5171caf968c895c085681ed6fc89801a889c140943ff3d5649f6137478",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:7b71c42f48653dd457a3b5332a02ff5380edc2a2b6c4a6f0393231dc5000b737",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:3081ff858f61ccf1a17feaafc8c1da38ce0f5ed39c3f2bcc07ec9e3de15d20dd",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+   "release_id": "rel_d05cffe3e303e879e78e053132c71934",
+   "release_sha256": "sha256:0c3c6f33f9980a5c1160fcd3109c2469a5ce0d06b5d475a45a14850cf5a6655f",
+   "released_utc": "2026-11-29T07:48:40.095Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_d05cffe3e303e879e78e053132c71934"
+    },
+    "row_sha256": "sha256:4233580c7453897bd335d5e68e4d1b89448f9b9350f1fbdb6e22509c28634076",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:fc96fd22d547217dd689be87e5cc06e467158955517d2af3c3754b4fa96eb8c8",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:4ba030e38115a16529b077fe7122a807e8040c83ffc4fd5ffc258005ef95f816",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+   "release_id": "rel_e1b87fadcb5ad584a1e1633427a39ea1",
+   "release_sha256": "sha256:bc11b65c6f54fb6a2cc2a5161d8fe900b0f1ee2dbe78c502dbef548f2f365e60",
+   "released_utc": "2026-11-29T03:45:26.072Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_e1b87fadcb5ad584a1e1633427a39ea1"
+    },
+    "row_sha256": "sha256:6d1a4b8352d472a5e4ba3d2bc6cdde147ae3831b80908a5abd4b66101ca468e1",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:fc96fd22d547217dd689be87e5cc06e467158955517d2af3c3754b4fa96eb8c8",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:f869f40b43065911c9cd85dcbe1ebcf734237d2836248370ff998f0e460a9848",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+   "release_id": "rel_55b386a35242f5352763e255f69a4638",
+   "release_sha256": "sha256:bc11b65c6f54fb6a2cc2a5161d8fe900b0f1ee2dbe78c502dbef548f2f365e60",
+   "released_utc": "2026-11-29T03:45:26.072Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_55b386a35242f5352763e255f69a4638"
+    },
+    "row_sha256": "sha256:43f91585c1c306356923a5c1abe365859c67b45675dd257d07e20a9327565aa7",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:fc96fd22d547217dd689be87e5cc06e467158955517d2af3c3754b4fa96eb8c8",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:070aa956ce3af50b3de69da4bc1c8e451c8f5be2063b5a447077f5d267800714",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+   "release_id": "rel_3926f80ed709d706915c9b8542ad30c5",
+   "release_sha256": "sha256:bc11b65c6f54fb6a2cc2a5161d8fe900b0f1ee2dbe78c502dbef548f2f365e60",
+   "released_utc": "2026-11-29T03:45:26.072Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_3926f80ed709d706915c9b8542ad30c5"
+    },
+    "row_sha256": "sha256:1696866d7b4d519f378a06c9c6832180a7f8374361e9b83b53bf2485fc736c47",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:86408185a9e5e8f5a5bc6d6d9ce6884ff1d690ecd5b50ed00971807720b6aae9",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:c5d7d46b19708bb84f2ff2fcac4de309434f17472c91bec40c4a4624ead2f362",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+   "release_id": "rel_5674327093d32952db23433643101a66",
+   "release_sha256": "sha256:e9badfbccb2a5800650bb3654c7c171845016d5083319c38e162ef89b30fcbcb",
+   "released_utc": "2026-11-28T22:41:32.720Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_5674327093d32952db23433643101a66"
+    },
+    "row_sha256": "sha256:6c0b8b12a279321ce161b1358326eeed93631b246471e4539ddb9ad13d166f44",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:86408185a9e5e8f5a5bc6d6d9ce6884ff1d690ecd5b50ed00971807720b6aae9",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:61ed85ac136d1cce0215227c291c11e21e95942a4ac0ae83cd7e1adfbad316b0",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+   "release_id": "rel_044688d43f800c94c7fc853db52ab4f5",
+   "release_sha256": "sha256:e9badfbccb2a5800650bb3654c7c171845016d5083319c38e162ef89b30fcbcb",
+   "released_utc": "2026-11-28T22:41:32.720Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_044688d43f800c94c7fc853db52ab4f5"
+    },
+    "row_sha256": "sha256:c41666ceedab6b9dddcfeb9c3bce1110657b9d0b8a8e43bae196fb083e5b46fa",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:86408185a9e5e8f5a5bc6d6d9ce6884ff1d690ecd5b50ed00971807720b6aae9",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:a96798fe241eed4d2cf21aacf9ca670856283bc472d03af4dda143824b0ab1e3",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+   "release_id": "rel_c3143b48adba106c947242ca903f24f2",
+   "release_sha256": "sha256:e9badfbccb2a5800650bb3654c7c171845016d5083319c38e162ef89b30fcbcb",
+   "released_utc": "2026-11-28T22:41:32.720Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_c3143b48adba106c947242ca903f24f2"
+    },
+    "row_sha256": "sha256:7a699731133a798dcab18f09c7c0ea8a4dc203013a915941548d7a9e64a58a6f",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:4f7a008a09bed321e98d4dfdffc9dc32d9e86fa628d10efe15ed251610547140",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:8309f779b49adf448bfc624fd79e638d6aa483d91ae6122c67fe23594d41d0c3",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "release_id": "rel_8880925f051226f83fd241d938d8c639",
+   "release_sha256": "sha256:5f3a058054b5dfb2d4e5ab4076382f0d30bc77f70cb26f74ba3cd01563260951",
+   "released_utc": "2026-11-28T23:03:15.715Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_8880925f051226f83fd241d938d8c639"
+    },
+    "row_sha256": "sha256:a41c779c8c75eabf349d1424b0ac8b42dbabf3995dc9945f8ee48c0b01a67d29",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:4f7a008a09bed321e98d4dfdffc9dc32d9e86fa628d10efe15ed251610547140",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:39e69fc5d9588414f5c0b5fde911c359375ebb9c4b5de7d18c4f14827d1c86d1",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "release_id": "rel_72a106a0e76efa96762cac3b73803316",
+   "release_sha256": "sha256:5f3a058054b5dfb2d4e5ab4076382f0d30bc77f70cb26f74ba3cd01563260951",
+   "released_utc": "2026-11-28T23:03:15.715Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_72a106a0e76efa96762cac3b73803316"
+    },
+    "row_sha256": "sha256:18ed993ae04ecc72db5f03227ac52f8de80ceaa7c6fc69762cd5ee3539acfa05",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:4f7a008a09bed321e98d4dfdffc9dc32d9e86fa628d10efe15ed251610547140",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:4175da9e28fe467e584d6ec26f45c05910b89aa1897efa59b12dc93d298c28b8",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "release_id": "rel_27a172186af4b1f94dda0c5b097271a2",
+   "release_sha256": "sha256:5f3a058054b5dfb2d4e5ab4076382f0d30bc77f70cb26f74ba3cd01563260951",
+   "released_utc": "2026-11-28T23:03:15.715Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_27a172186af4b1f94dda0c5b097271a2"
+    },
+    "row_sha256": "sha256:aa6beb901e26d63d983f30455336bf82c262448484d1db2a0e8755a99c58e6f7",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:3e210fb21f6fd9fdadd5fec8796ccbaec3f5adf7b8d87a223d2f33087353f99a",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:c997b453e19dc7a03f8c4d249b96689b64d9bfdeb8a65f0c6e70dbea1edcd71c",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "release_id": "rel_fc4693a97761d8ed0220b85d828ad2a9",
+   "release_sha256": "sha256:39b6649b22b3c58951eb357018b38ddea08ce28f70e9b171cfba32f5b4b8e911",
+   "released_utc": "2026-11-29T08:23:01.588Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_fc4693a97761d8ed0220b85d828ad2a9"
+    },
+    "row_sha256": "sha256:d39a27a07b4fce7de534c34cbd461aa90bb34a76dedaa86b0be795c1070cd45f",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:3e210fb21f6fd9fdadd5fec8796ccbaec3f5adf7b8d87a223d2f33087353f99a",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:8cf334e9fc616e07a29d4a294677d0d3cee4f265a6e3475393c5a4b0cfa6846c",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "release_id": "rel_2f0e4302d088aae3a00984768472a84c",
+   "release_sha256": "sha256:39b6649b22b3c58951eb357018b38ddea08ce28f70e9b171cfba32f5b4b8e911",
+   "released_utc": "2026-11-29T08:23:01.588Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_2f0e4302d088aae3a00984768472a84c"
+    },
+    "row_sha256": "sha256:03b66077394ecee6789251b942a7cca531def805594716d17b7497572cc5f60a",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:3e210fb21f6fd9fdadd5fec8796ccbaec3f5adf7b8d87a223d2f33087353f99a",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:f06dd6c9676ed2f82659b44cd3a5ba559b6b6812f24cbb45f8da24278d0d75ac",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "release_id": "rel_cf2e1e669425fcf32d11e7d4065676d9",
+   "release_sha256": "sha256:39b6649b22b3c58951eb357018b38ddea08ce28f70e9b171cfba32f5b4b8e911",
+   "released_utc": "2026-11-29T08:23:01.588Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_cf2e1e669425fcf32d11e7d4065676d9"
+    },
+    "row_sha256": "sha256:609ddc187eae2627d566db86491ffb17c245e06df9cb9482b63ff07b0552411f",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:d84645f8c8cd08efb658d4482e4bb0e858d9c99977ee006611cb74856bc5eab8",
+   "edge_kind": "CONTRACT",
+   "edge_value": "sha256:6290ac7fcdb81320e8aefceec668c134d3948bd00b106f2fb398ed9bee0b1110",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "release_id": "rel_a97c6d77eadef59d8be022e270120025",
+   "release_sha256": "sha256:606ab2f9e035c504ad84808eb09f50a10b68c737f55513706d45a02a8d591855",
+   "released_utc": "2026-11-29T02:42:31.556Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_a97c6d77eadef59d8be022e270120025"
+    },
+    "row_sha256": "sha256:cfd6a8d488891484b6bb92b39488b65cd770a04ab5ed33801b2cc435a3b75fa8",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:d84645f8c8cd08efb658d4482e4bb0e858d9c99977ee006611cb74856bc5eab8",
+   "edge_kind": "RECORD",
+   "edge_value": "sha256:9f0286e8effb65fb91fb99ee67469403e51070e9138ddec22c7a4df252d5f583",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "release_id": "rel_8818a3539eb532fb91ae90f05a65bf82",
+   "release_sha256": "sha256:606ab2f9e035c504ad84808eb09f50a10b68c737f55513706d45a02a8d591855",
+   "released_utc": "2026-11-29T02:42:31.556Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_8818a3539eb532fb91ae90f05a65bf82"
+    },
+    "row_sha256": "sha256:c7241130b0b34dbb499443e56cbb2b8e575f47f291437f76c8bb62316e8165bf",
+    "table": "released_edges"
+   }
+  },
+  {
+   "acceptance_sha256": "sha256:d84645f8c8cd08efb658d4482e4bb0e858d9c99977ee006611cb74856bc5eab8",
+   "edge_kind": "REQUIREMENT",
+   "edge_value": "sha256:738c71332f3d446a4fa7786f03af34b2eb12662fbb51959c52a0bebe41045e3b",
+   "in_store": {
+    "acceptance_sha256": true,
+    "release_sha256": true
+   },
+   "predecessor_sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "release_id": "rel_5c8313b005b7ddc925d287f8163f9b1e",
+   "release_sha256": "sha256:606ab2f9e035c504ad84808eb09f50a10b68c737f55513706d45a02a8d591855",
+   "released_utc": "2026-11-29T02:42:31.556Z",
+   "source": {
+    "database": "autobot.db",
+    "primary_key": {
+     "release_id": "rel_5c8313b005b7ddc925d287f8163f9b1e"
+    },
+    "row_sha256": "sha256:627652d3f447c4dd0e09c485fa621838df2dc35df61ee8dfc6aa33e712a99c3d",
+    "table": "released_edges"
+   }
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ }
+}

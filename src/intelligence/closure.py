@@ -12,13 +12,31 @@ calls them and is never changed by them.
 
 A NOT_EXAMINED review is valid authority work (VERIFIED, ACCEPTED,
 COMPLETED). It does not satisfy the organization's review coverage.
+
+Discharged work (design addendum PROP-17, DEC-20). A node is done when it
+is COMPLETED, or CANCELLED by the Delegator's RETIRE_UNIT with a reason.
+An admitted contract is discharged when its sequence is COMPLETED or
+authority-terminal (SUPERSEDED, ABANDONED, DELEGATION_REVOKED), or when the
+plan replaced or retired it (its binding is FAILED or SUPERSEDED) and no
+attempt of it is in flight. Orchestrated research is covered by the run's
+rule (I-14: an examined review of it, or of a unit that consumes it), not
+by a review of its own record, so one finished review that examined
+nothing does not hold the objective open when another covers the unit.
 """
 
+import json
+
+from .prompts import ACCEPTING_JUDGMENTS, JUDGMENT_REJECT
 from .query import (
     completion_obligations_from_work,
+    review_judgment_of_sequence,
+    review_verdict_of_sequence,
     tasks,
     unexamined_reviews,
 )
+
+# A node that needs nothing more: done, or retired with a reason.
+DONE_NODE_STATES = ("COMPLETED", "CANCELLED")
 
 
 _NODE_COMPLETION_RULES = {
@@ -89,12 +107,19 @@ def can_complete_node(plan, ro, node_id):
     return False, "unrecognized rule %s" % rule
 
 
-def can_complete_run(plan, ro, orchestration_id):
+def can_complete_run(plan, ro, orchestration_id, end_state=False,
+                     store=None):
     """Whether a run may be marked COMPLETED.
 
     Derives the objective_id from the durable run record (never trusts
     the decision payload). Checks that every node is COMPLETED and that
-    organizational obligations are satisfied.
+    organizational obligations are satisfied. ``end_state`` is the
+    driver's completion of a run nobody can move (DEC-36): a research unit
+    no accepting review covers, one its review rejected (DEC-25) and one
+    whose session admitted no command (DEC-41) are then named in the
+    completion instead of holding the run open (§22.10); everything else
+    holds as written. ``store`` lets the check read the gate's decisions on
+    each unit's commands; without it that check is skipped.
 
     Returns (eligible, reason, objective_id)."""
     run = plan.orchestration_run(orchestration_id) if hasattr(
@@ -106,18 +131,266 @@ def can_complete_run(plan, ro, orchestration_id):
 
     nodes = plan.orchestration_nodes(orchestration_id)
     for node in nodes:
-        if node["status"] not in ("COMPLETED",):
+        if node["status"] not in DONE_NODE_STATES:
             return (False,
                     "node %s is %s" % (node["node_id"], node["status"]),
                     objective_id)
 
+    if run.get("mode") == "ORCHESTRATOR_ELEVATED" and not end_state:
+        unreviewed = unreviewed_research_units(plan, nodes)
+        if unreviewed:
+            return (False,
+                    "%d research unit(s) without an EXAMINED review that"
+                    " accepts it: %s" % (len(unreviewed), ", ".join(
+                        n.get("node_key") or n["node_id"]
+                        for n in unreviewed)),
+                    objective_id)
+        rejected = rejected_research_units(plan, nodes)
+        if rejected:
+            return (False,
+                    "%d research unit(s) their review rejected: %s" % (
+                        len(rejected), ", ".join(
+                            "%s (by %s)" % (r["node"].get("node_key"),
+                                            r["review_key"])
+                            for r in rejected)),
+                    objective_id)
+        blocked = no_command_units(plan, ro, store, nodes)
+        if blocked:
+            return (False,
+                    "%d unit(s) whose session admitted no command: %s" % (
+                        len(blocked), ", ".join(
+                            b["node"].get("node_key") for b in blocked)),
+                    objective_id)
+
     if objective_id:
-        obligations = _full_obligations(plan, ro, objective_id)
+        obligations = _full_obligations(plan, ro, objective_id,
+                                        end_state=end_state, store=store)
         if not obligations["eligible"]:
             reasons = _format_reasons(obligations)
             return False, reasons, objective_id
 
     return True, "all nodes COMPLETED, obligations met", objective_id
+
+
+def _is_review_unit(node):
+    return (node.get("organizational_role") or "").lower() == "reviewer"
+
+
+def _research_units(nodes):
+    # A retired unit needs no review: it was given up, with its reason.
+    return [n for n in nodes
+            if n.get("realization_kind") == "TASK_CONTRACT"
+            and n.get("work_profile") == "RESEARCH"
+            and n.get("status") != "CANCELLED"
+            and not _is_review_unit(n)]
+
+
+def _judged_reviews(plan, nodes):
+    """The finished review units of a run that examined their work and
+    stated a judgment (DEC-25): each with the units it reviews directly
+    (its REVIEW_OF edge, else its first inbound edge), its judgment, its
+    sequence and when its binding was made."""
+    out = []
+    for node in nodes:
+        if not _is_review_unit(node) or node["status"] != "COMPLETED":
+            continue
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        sequence_id = binding.get("sequence_id")
+        if review_verdict_of_sequence(plan, sequence_id) != "EXAMINED":
+            continue
+        judgment = review_judgment_of_sequence(plan, sequence_id)
+        if judgment is None:
+            continue
+        inbound = plan.edges_for_node(node["node_id"], "inbound")
+        reviewed = [e for e in inbound
+                    if e.get("dependency_kind") == "REVIEW_OF"] \
+            or inbound[:1]
+        out.append({"node": node,
+                    "reviews": [e["source_node_id"] for e in reviewed],
+                    "judgment": judgment, "sequence_id": sequence_id,
+                    "order": _binding_order(plan, binding)})
+    return out
+
+
+def _binding_order(plan, binding):
+    """When a binding was made: its time, then the order it was written in
+    (one clock reading can stamp two)."""
+    row = plan.conn.execute(
+        "SELECT rowid FROM orchestration_authority_bindings WHERE"
+        " binding_id = ?", (binding.get("binding_id"),)).fetchone() \
+        if binding.get("binding_id") else None
+    return (binding.get("bound_utc") or "", row[0] if row else 0)
+
+
+def _newest_judgments(judged):
+    """For each directly reviewed unit, its newest judged review: a second
+    review is the Delegator's deliberate decision (OPEN-19's recommended
+    reading)."""
+    newest = {}
+    for review in judged:
+        for source in review["reviews"]:
+            if source not in newest or \
+                    review["order"] > newest[source]["order"]:
+                newest[source] = review
+    return newest
+
+
+def _reviewed_sources(plan, review):
+    """The units a review unit reviews directly: its REVIEW_OF edges, else
+    its first inbound edge (as ``_judged_reviews`` reads them)."""
+    inbound = plan.edges_for_node(review["node_id"], "inbound")
+    reviewed = [e for e in inbound
+                if e.get("dependency_kind") == "REVIEW_OF"] or inbound[:1]
+    return [e["source_node_id"] for e in reviewed]
+
+
+def review_history(plan, nodes, node):
+    """Every finished review of ``node`` that examined it and stated a
+    judgment, across every binding its review units have had, oldest
+    first (B23, after pilot 4: each revision was told only its newest
+    review's corrections, so the next one undid earlier fixes). Each entry
+    names the review unit, its binding ordinal, its sequence and its
+    judgment."""
+    out = []
+    for review in nodes:
+        if not _is_review_unit(review) or \
+                node["node_id"] not in _reviewed_sources(plan, review):
+            continue
+        for binding in plan.authority_bindings_for_node(review["node_id"]):
+            sequence_id = binding.get("sequence_id")
+            if not sequence_id or review_verdict_of_sequence(
+                    plan, sequence_id) != "EXAMINED":
+                continue
+            judgment = review_judgment_of_sequence(plan, sequence_id)
+            if judgment is None:
+                continue
+            out.append({"node_key": review.get("node_key"),
+                        "binding_ordinal": binding.get("binding_ordinal"),
+                        "sequence_id": sequence_id, "judgment": judgment,
+                        "order": _binding_order(plan, binding)})
+    out.sort(key=lambda entry: entry["order"])
+    for entry in out:
+        del entry["order"]
+    return out
+
+
+def unreviewed_research_units(plan, nodes):
+    """I-14, sharpened by I-25 (DEC-25): the research units of an
+    orchestrated run whose accepted result no examined review covers. A
+    unit is covered when the newest finished review of it that examined it
+    and stated a judgment judged it ACCEPT or ACCEPT_WITH_NOTES, or when
+    such a review (whatever its judgment) reviews a unit that consumes it:
+    a synthesis review is given what the synthesis was given. Both review
+    granularities of OPEN-8 cover every unit. A review that said
+    NOT_EXAMINED, nothing, or no judgment covers none. A unit its review
+    rejected is not listed here: ``rejected_research_units`` names it."""
+    research = _research_units(nodes)
+    if not research:
+        return []
+    judged = _judged_reviews(plan, nodes)
+    newest = _newest_judgments(judged)
+    covered = {source for source, review in newest.items()
+               if review["judgment"] in ACCEPTING_JUDGMENTS}
+    rejected = {source for source, review in newest.items()
+                if review["judgment"] == JUDGMENT_REJECT}
+    for review in judged:
+        for source in review["reviews"]:
+            covered.update(e["source_node_id"]
+                           for e in plan.edges_for_node(source, "inbound"))
+    return [n for n in research
+            if n["node_id"] not in covered and n["node_id"] not in rejected]
+
+
+def rejected_research_units(plan, nodes):
+    """DEC-25 (I-25, I-26): the research units whose newest examined review
+    of them judged REJECT, each with that review: ``{"node", "review",
+    "review_key", "review_sequence_id"}``, in node order."""
+    research = _research_units(nodes)
+    if not research:
+        return []
+    newest = _newest_judgments(_judged_reviews(plan, nodes))
+    out = []
+    for node in research:
+        review = newest.get(node["node_id"])
+        if review is None or review["judgment"] != JUDGMENT_REJECT:
+            continue
+        out.append({"node": node, "review": review["node"],
+                    "review_key": review["node"].get("node_key"),
+                    "review_sequence_id": review["sequence_id"]})
+    return out
+
+
+def no_command_units(plan, ro, store, nodes):
+    """DEC-41: the completed contract units whose accepted attempt's
+    session had every command it tried refused at the gate, each with the
+    gate's decisions: ``{"node", "sequence_id", "attempt_id",
+    "commands"}``. Empty without the stores to read them from."""
+    from .facts import accepted_attempt, commands_of, no_command_admitted
+    if ro is None or store is None:
+        return []
+    out = []
+    for node in nodes:
+        if node.get("realization_kind") != "TASK_CONTRACT" or \
+                node.get("status") != "COMPLETED":
+            continue
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        sequence_id = binding.get("sequence_id")
+        attempt_id = accepted_attempt(ro, sequence_id)
+        commands = commands_of(ro, store, attempt_id)
+        if no_command_admitted(commands):
+            out.append({"node": node, "sequence_id": sequence_id,
+                        "attempt_id": attempt_id, "commands": commands})
+    return out
+
+
+def _reviewed_record(plan, binding):
+    """The record a review binding's contract reviews (its proposal's
+    ``review_of``), or None."""
+    proposal = plan.proposal(binding.get("proposal_id")) \
+        if binding.get("proposal_id") and hasattr(plan, "proposal") else None
+    try:
+        body = json.loads((proposal or {}).get("body") or "{}")
+    except (TypeError, ValueError):
+        return None
+    review_of = body.get("review_of")
+    if isinstance(review_of, dict):
+        return review_of.get("record_hash")
+    return review_of if isinstance(review_of, str) else None
+
+
+def record_judgment(plan, node_id, record_hash):
+    """The newest judgment an examined review stated on exactly one record
+    of a unit (any binding of any review unit of it, current or replaced),
+    with the review's key: ``{"judgment", "review_key"}``; None when no
+    examined review of that record stated one. A demonstration is held on
+    this (``facts.demonstration_hold``), not on the unit's current reviews,
+    which follow its re-runs."""
+    from .outcomes import _reviews_unit, live_edges
+    if not (node_id and record_hash):
+        return None
+    best = None
+    for edge in live_edges(plan, node_id, "outbound"):
+        review = plan.orchestration_node(edge["target_node_id"])
+        if review is None or not _reviews_unit(plan, review, edge):
+            continue
+        for binding in plan.conn.execute(
+                "SELECT * FROM orchestration_authority_bindings WHERE"
+                " node_id = ? ORDER BY binding_ordinal",
+                (review["node_id"],)).fetchall():
+            binding = dict(binding)
+            if _reviewed_record(plan, binding) != record_hash:
+                continue
+            sequence_id = binding.get("sequence_id")
+            if review_verdict_of_sequence(plan, sequence_id) != "EXAMINED":
+                continue
+            judgment = review_judgment_of_sequence(plan, sequence_id)
+            if judgment is None:
+                continue
+            order = _binding_order(plan, binding)
+            if best is None or order > best[0]:
+                best = (order, {"judgment": judgment,
+                                "review_key": review.get("node_key")})
+    return best[1] if best else None
 
 
 def can_complete_objective(plan, ro, objective_id):
@@ -131,36 +404,91 @@ def can_complete_objective(plan, ro, objective_id):
     return True, "eligible"
 
 
-def _full_obligations(plan, ro, objective_id):
+def _binding_of_sequence(plan, sequence_id):
+    if not sequence_id or not hasattr(plan, "authority_binding_for_sequence"):
+        return None
+    return plan.authority_binding_for_sequence(sequence_id)
+
+
+def discharged(plan, item):
+    """DEC-20: whether one admitted contract (a ``query.task`` row) needs
+    nothing more — COMPLETED or authority-terminal, or replaced or retired
+    by the plan with no attempt of it in flight."""
+    from .outcomes import (
+        DISCHARGING_STATES, IN_FLIGHT_ATTEMPTS, REPLACED_BINDINGS)
+    if item.get("state") in DISCHARGING_STATES:
+        return True
+    binding = _binding_of_sequence(plan, item.get("sequence_id"))
+    if binding is None or binding.get("status") not in REPLACED_BINDINGS:
+        return False
+    return not any(a.get("state") in IN_FLIGHT_ATTEMPTS
+                   for a in item.get("attempts") or [])
+
+
+def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
     """The complete organizational obligations for an objective,
-    including both authority-admitted work and orchestration nodes."""
+    including both authority-admitted work and orchestration nodes.
+    ``end_state``: unreviewed or rejected orchestrated research, and units
+    whose session admitted no command, are named, not blocking (DEC-36,
+    §22.10)."""
     work = tasks(plan, ro, objective_id)
-    result = completion_obligations_from_work(work)
+    live = [w for w in work if not discharged(plan, w)]
+    result = completion_obligations_from_work(live)
+    result["has_work"] = bool(work)
+    # Orchestrated research is covered by its run's rule (I-14), checked
+    # below over the run's units; the per-record rule stays the
+    # engineering path's (design addendum §14). It reads finished
+    # reviews, so it runs over all the work, not only what is unfinished.
+    result["unexamined_reviews"] = unexamined_reviews(
+        [w for w in work
+         if _binding_of_sequence(plan, w.get("sequence_id")) is None])
+    result["eligible"] = (result["has_work"]
+                          and not result["unfinished_work"]
+                          and not result["unexamined_reviews"])
 
     pending_nodes = []
+    completed_nodes = []
+    unreviewed = []
+    rejected = []
+    blocked = []
     if hasattr(plan, "active_orchestration_runs"):
         for run in plan.active_orchestration_runs(objective_id):
-            for node in plan.orchestration_nodes(
-                    run["orchestration_id"]):
-                if node["status"] not in ("COMPLETED",):
+            nodes = plan.orchestration_nodes(run["orchestration_id"])
+            for node in nodes:
+                if node["status"] not in DONE_NODE_STATES:
                     pending_nodes.append({
                         "node_id": node["node_id"],
                         "node_key": node.get("node_key"),
                         "status": node["status"]})
+                elif node["status"] == "COMPLETED":
+                    completed_nodes.append(node["node_id"])
+            if run.get("mode") == "ORCHESTRATOR_ELEVATED":
+                unreviewed.extend(
+                    n.get("node_key") or n["node_id"]
+                    for n in unreviewed_research_units(plan, nodes))
+                rejected.extend(
+                    r["node"].get("node_key") or r["node"]["node_id"]
+                    for r in rejected_research_units(plan, nodes))
+                blocked.extend(
+                    b["node"].get("node_key") or b["node"]["node_id"]
+                    for b in no_command_units(plan, ro, store, nodes))
     if pending_nodes:
         result["pending_nodes"] = pending_nodes
         result["eligible"] = False
-    completed_nodes = []
-    if hasattr(plan, "active_orchestration_runs"):
-        for run in plan.active_orchestration_runs(objective_id):
-            for node in plan.orchestration_nodes(
-                    run["orchestration_id"]):
-                if node["status"] == "COMPLETED":
-                    completed_nodes.append(node["node_id"])
+    named = False
+    for key, units in (("unreviewed_research", unreviewed),
+                       ("rejected_research", rejected),
+                       ("no_command_units", blocked)):
+        if units:
+            result[key] = units
+            named = True
+            if not end_state:
+                result["eligible"] = False
     if completed_nodes and not result["has_work"]:
         result["has_work"] = True
         if not result["unfinished_work"] and not result.get(
-                "unexamined_reviews") and not pending_nodes:
+                "unexamined_reviews") and not pending_nodes \
+                and (end_state or not named):
             result["eligible"] = True
     return result
 
@@ -175,6 +503,16 @@ def _format_reasons(obligations):
     if obligations.get("pending_nodes"):
         reasons.append("%d pending node(s)" % len(
             obligations["pending_nodes"]))
+    if obligations.get("unreviewed_research"):
+        reasons.append("research without an EXAMINED review that accepts"
+                       " it: %s" % ", ".join(
+                           obligations["unreviewed_research"]))
+    if obligations.get("rejected_research"):
+        reasons.append("research its review rejected: %s" % ", ".join(
+            obligations["rejected_research"]))
+    if obligations.get("no_command_units"):
+        reasons.append("units whose session admitted no command: %s"
+                       % ", ".join(obligations["no_command_units"]))
     if not obligations.get("has_work") and not obligations.get("pending_nodes"):
         reasons.append("no admitted work")
     return "; ".join(reasons) or "not eligible"

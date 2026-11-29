@@ -1,0 +1,61 @@
+{
+ "runs": {
+  "commit": {
+   "archive_sha256": "sha256:2cf6d018037389491bbff6cd5b1d8ad6778f15528f3acffa8bd97ec7cef74d59",
+   "command": "-m pytest test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all -v -rA -p no:cacheprovider --tb=line --continue-on-collection-errors",
+   "exit_code": 0,
+   "log": "tests-b23-commit.log",
+   "log_sha256": "sha256:b26e1c7e5f950b53ccdef44961cf7425e3a8b713f37a61947cea0e37c69c6ca7",
+   "outcomes": {
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result": "PASSED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory": "PASSED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts": "PASSED"
+   },
+   "overlaid_from_commit": [],
+   "ref": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "root": "C:\\Users\\dimas\\b23-tree-commit-bae8067-pp31rssr",
+   "summary": "6 passed in 11.28s",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  "full_regression": {
+   "archive_sha256": "sha256:2cf6d018037389491bbff6cd5b1d8ad6778f15528f3acffa8bd97ec7cef74d59",
+   "command": "-m pytest . -q -p no:cacheprovider --tb=line -rfs",
+   "exit_code": 1,
+   "log": "regression-bae8067-tree.log",
+   "log_sha256": "sha256:785ebd8827befa83fc042a4cd5c3359cedb2f97a6c274f1be304e0e9bca0d184",
+   "ref": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "root": "C:\\Users\\dimas\\b23-tree-commit-bae8067-pp31rssr",
+   "summary": "31 failed, 1454 passed, 1 warning in 640.25s (0:10:40)",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  "parent": {
+   "archive_sha256": "sha256:ccc135c446642217c3c2bc7fded173d86d680956e9fb97563ce05733a321312b",
+   "command": "-m pytest test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all -v -rA -p no:cacheprovider --tb=line --continue-on-collection-errors",
+   "exit_code": 1,
+   "log": "tests-b23-parent.log",
+   "log_sha256": "sha256:7666b43bed94943007e684d14afc8a3eb94b63881b002c5445eca83456cf4bb4",
+   "outcomes": {
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results": "PASSED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings": "FAILED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all": "FAILED",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result": "FAILED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory": "FAILED",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts": "FAILED"
+   },
+   "overlaid_from_commit": [
+    "tests/autobot/test_completed_units.py",
+    "tests/autobot/test_terminal_lease.py"
+   ],
+   "ref": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "root": "C:\\Users\\dimas\\b23-tree-parent-0062b4a-hzrvflqy",
+   "summary": "5 failed, 1 passed in 10.80s",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  }
+ },
+ "tree_parent": "C:\\Users\\dimas",
+ "trees_removed": true,
+ "verifier": "b23-evidence-verifier/v1"
+}

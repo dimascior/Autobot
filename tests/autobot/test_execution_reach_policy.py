@@ -149,52 +149,46 @@ class ReceiptPolicyDerivationTests(unittest.TestCase):
 
 
 class CompilerExecutionProfileTests(unittest.TestCase):
-    """The compiler freezes execution_profile from work_profile."""
+    """A v1 TaskContractRecord has no execution_profile, work_profile or
+    resource_scope field, and the Registry rejects unknown fields (D-36):
+    the compiler writes none of them, whatever the work's profile.
+    (2026-11-27: it wrote them, and every record that carried one was
+    REJECTED at admission; a record's reach is judged under the default
+    policy, luna-local/v1.)"""
 
-    def test_engineering_profile_derived(self):
-        from intelligence.compiler import compile_proposal
-        proposal = _make_proposal(work_profile="ENGINEERING")
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertEqual(payload["work_profile"], "ENGINEERING")
-        self.assertEqual(payload["execution_profile"], "luna-local/v1")
+    CASES = ({"work_profile": "ENGINEERING"},
+             {"work_profile": "RESEARCH"},
+             {"work_profile": "GENERAL_OPERATION"},
+             {"work_profile": "ENGINEERING",
+              "execution_profile": "opus-engineer/v1"},
+             {},
+             {"execution_profile": "opus-high-context/v1"},
+             {"work_profile": "RESEARCH", "resource_scope": [
+                 {"kind": "REPOSITORY", "identity": "/repo",
+                  "activity_class": "OBSERVATION", "constraints": {}}]})
 
-    def test_research_profile_derived(self):
+    def _payload(self, **kwargs):
         from intelligence.compiler import compile_proposal
-        proposal = _make_proposal(work_profile="RESEARCH")
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertEqual(payload["execution_profile"], "luna-research/v1")
+        return compile_proposal(_make_proposal(**kwargs), _make_env(),
+                                _clock())
 
-    def test_operations_profile_derived(self):
-        from intelligence.compiler import compile_proposal
-        proposal = _make_proposal(work_profile="GENERAL_OPERATION")
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertEqual(payload["execution_profile"], "luna-resource/v1")
+    def test_no_profile_reaches_the_record(self):
+        for kwargs in self.CASES:
+            with self.subTest(**{k: str(v) for k, v in kwargs.items()}):
+                payload = self._payload(**kwargs)
+                for field in ("work_profile", "execution_profile",
+                              "resource_scope"):
+                    self.assertNotIn(field, payload)
 
-    def test_explicit_profile_overrides_default(self):
-        from intelligence.compiler import compile_proposal
-        proposal = _make_proposal(work_profile="ENGINEERING",
-                                  execution_profile="opus-engineer/v1")
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertEqual(payload["execution_profile"], "opus-engineer/v1")
-
-    def test_no_work_profile_no_execution_profile(self):
-        from intelligence.compiler import compile_proposal
-        proposal = _make_proposal()
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertNotIn("execution_profile", payload)
-
-    def test_no_work_profile_explicit_execution_profile(self):
-        from intelligence.compiler import compile_proposal
-        proposal = _make_proposal(execution_profile="opus-high-context/v1")
-        env = _make_env()
-        payload = compile_proposal(proposal, env, _clock())
-        self.assertEqual(payload["execution_profile"],
-                         "opus-high-context/v1")
+    def test_every_compiled_record_is_valid_for_the_registry(self):
+        from contract_library import load_schemas, validate_payload
+        from autobot.registry import SCHEMAS_DIR
+        schemas = load_schemas(str(SCHEMAS_DIR))
+        for kwargs in self.CASES:
+            with self.subTest(**{k: str(v) for k, v in kwargs.items()}):
+                result = validate_payload(
+                    "TaskContractRecord", self._payload(**kwargs), schemas)
+                self.assertTrue(result.ok, result.codes())
 
 
 class SessionRecognizerZstdTests(unittest.TestCase):
@@ -305,15 +299,16 @@ def _make_proposal(work_profile=None, execution_profile=None,
 
 
 class CompilerResourceScopeTests(unittest.TestCase):
-    """The compiler freezes resource_scope into the TaskContractRecord."""
+    """The compiler checks a work's resource_scope; the scope stays with
+    the work (a v1 record has no field for it, D-36)."""
 
-    def test_scope_frozen_when_present(self):
+    def test_a_valid_scope_is_checked_and_kept_out_of_the_record(self):
         from intelligence.compiler import compile_proposal
         scope = [{"kind": "REPOSITORY", "identity": "/repo",
                   "activity_class": "OBSERVATION", "constraints": {}}]
         proposal = _make_proposal(resource_scope=scope)
         payload = compile_proposal(proposal, _make_env(), _clock())
-        self.assertEqual(payload["resource_scope"], scope)
+        self.assertNotIn("resource_scope", payload)
 
     def test_no_scope_means_absent(self):
         from intelligence.compiler import compile_proposal
@@ -332,11 +327,9 @@ class CompilerResourceScopeTests(unittest.TestCase):
         proposal = _make_proposal(work_profile="RESEARCH",
                                   resource_scope=scope)
         payload = compile_proposal(proposal, _make_env(), _clock())
-        self.assertEqual(payload["work_profile"], "RESEARCH")
-        self.assertEqual(payload["execution_profile"], "luna-research/v1")
-        self.assertEqual(len(payload["resource_scope"]), 2)
-        kinds = [e["kind"] for e in payload["resource_scope"]]
-        self.assertIn("WEB_SOURCE", kinds)
+        self.assertEqual(payload["finalization_class"], "READ_ONLY")
+        for field in ("work_profile", "execution_profile", "resource_scope"):
+            self.assertNotIn(field, payload)
 
     def test_invalid_scope_rejected(self):
         from intelligence.compiler import compile_proposal

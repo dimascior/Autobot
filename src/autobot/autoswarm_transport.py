@@ -18,12 +18,27 @@ Evidence families and their actual locations:
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 from .transport import Transport, normalize_outcome
 from .witnesses import WITNESS_KINDS
+
+
+# Claude Code names a session's transcript folder after the session's
+# working directory with EVERY character outside A-Z, a-z and 0-9 turned
+# into a dash: C:\Users\me\repo\autobot-wt-w5c7q_sl becomes
+# C--Users-me-repo-autobot-wt-w5c7q-sl. Worktree names come from
+# tempfile.mkdtemp, whose suffixes may hold "_" (and may end in one).
+_CLAUDE_PROJECT_UNSAFE = re.compile(r"[^A-Za-z0-9]")
+
+
+def claude_project_slug(workspace):
+    """The ~/.claude/projects folder name Claude Code uses for a session
+    whose working directory is ``workspace``."""
+    return _CLAUDE_PROJECT_UNSAFE.sub("-", workspace)
 
 
 def _read_json(path):
@@ -713,6 +728,15 @@ class AutoSwarmTransport(Transport):
                 data = match.read_bytes()
                 if data:
                     return data
+        # Try the Claude Code projects directory: the CLI stores session
+        # transcripts at ~/.claude/projects/<slug>/<session_id>.jsonl
+        # where the slug is the workspace path with separators replaced.
+        claude_match = self._find_claude_code_transcript(
+            directory, session_id)
+        if claude_match is not None:
+            data = claude_match.read_bytes()
+            if data:
+                return data
         return None
 
     @staticmethod
@@ -725,4 +749,27 @@ class AutoSwarmTransport(Transport):
                 if session_id in name and (name.endswith(".jsonl")
                                            or name.endswith(".jsonl.zst")):
                     return Path(dirpath) / name
+        return None
+
+    @staticmethod
+    def _find_claude_code_transcript(call_directory, session_id):
+        """Find a Claude Code session transcript by session UUID.
+
+        Claude Code stores transcripts at:
+        ~/.claude/projects/<slug>/<session_id>.jsonl
+        where <slug> is ``claude_project_slug(workspace)``. The workspace
+        is read from task.json in the call directory."""
+        if not session_id:
+            return None
+        task = _read_json(call_directory / "task.json")
+        if not isinstance(task, dict):
+            return None
+        workspace = task.get("workspace")
+        if not isinstance(workspace, str) or not workspace:
+            return None
+        slug = claude_project_slug(workspace)
+        claude_projects = Path.home() / ".claude" / "projects"
+        candidate = claude_projects / slug / ("%s.jsonl" % session_id)
+        if candidate.is_file():
+            return candidate
         return None

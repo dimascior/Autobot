@@ -1,0 +1,11 @@
+﻿{
+    "correlation_id":  "20261129-synth5-prevsyn-001",
+    "integrity_status":  "CLEAN",
+    "verdict":  "ALLOW",
+    "session_id":  "aa37c0ab-83e8-4414-affa-dff433c28479",
+    "command_sha256":  "37f2d445ff8a91a05b07af8b4b0ee4f4021cf57e15a762a004d63e31ba18a477",
+    "timestamp_utc":  "2026-11-29T07:59:38.9983144Z",
+    "tier":  1,
+    "reason":  null,
+    "tool_use_id":  "toolu_013r5qSSdPBCtKBfjB2imY7G"
+}

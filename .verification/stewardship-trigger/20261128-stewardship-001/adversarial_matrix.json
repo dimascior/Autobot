@@ -1,0 +1,128 @@
+{
+ "oracle": "verification/stewardship_oracle.py",
+ "result": "PASS",
+ "rows": [
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "remove one demonstration",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "change a demonstration's specialist",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "change a demonstration's capability",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "change a demonstration's role",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "QUALIFYING becomes NOT_QUALIFYING",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "duplicate one demonstration",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "remove an acceptance receipt",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "replace a verification receipt",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "ESTABLISH_PREDICATE",
+   "fault": "change the threshold",
+   "observed": [
+    "ESTABLISH_PREDICATE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "INPUT_DIGEST",
+   "fault": "change the planner input after its digest",
+   "observed": [
+    "INPUT_DIGEST"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "DECISIONS_DIGEST",
+   "fault": "change a planner decision after it was recorded",
+   "observed": [
+    "DECISIONS_DIGEST"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "DECISION_CLASS",
+   "fault": "directly request ESTABLISH",
+   "observed": [
+    "DECISION_CLASS"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "EXACTLY_ONCE",
+   "fault": "replay a consumed trigger",
+   "observed": [
+    "DECISION_RECORD",
+    "EXACTLY_ONCE"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "TRIGGER_IDENTITY",
+   "fault": "change the trigger's affected pairs",
+   "observed": [
+    "DELTA",
+    "TRIGGER_IDENTITY"
+   ],
+   "result": "PASS"
+  },
+  {
+   "expected": "DECISION_RECORD",
+   "fault": "remove a RETAIN's roster record",
+   "observed": [
+    "DECISION_RECORD"
+   ],
+   "result": "PASS"
+  }
+ ]
+}

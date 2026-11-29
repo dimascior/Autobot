@@ -12,7 +12,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from autobot.autoswarm_transport import AutoSwarmTransport, _read_json
+from autobot.autoswarm_transport import (
+    AutoSwarmTransport, _read_json, claude_project_slug)
 from autobot.transport import Transport, reconcile_dispatched, normalize_outcome
 from autobot.witnesses import WITNESS_KINDS
 
@@ -290,6 +291,71 @@ class CollectTests(unittest.TestCase):
         witness = json.loads(obj11[0][2])
         self.assertEqual(witness["call_id"], call_id)
         self.assertEqual(collected["outcome"], "failed")
+
+
+class ClaudeCodeTranscriptTests(unittest.TestCase):
+    """obj-13 for a Claude Code session is its own transcript, found in the
+    folder Claude Code names after the session's working directory (every
+    character outside A-Z, a-z and 0-9 turned into a dash). On 2026-11-27
+    the pilot's builder ran in autobot-wt-w5c7q_sl; Claude Code wrote
+    ...-autobot-wt-w5c7q-sl, the old rule looked for ..._sl, obj-13 never
+    arrived and the frozen candidate could only fail."""
+
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmpdir.name)
+        self.user_home = self.home / "user"
+        self.store = _MockStore()
+        self.transport = AutoSwarmTransport(
+            self.store, str(self.home), str(self.home))
+
+    def tearDown(self):
+        self.tmpdir.cleanup()
+
+    def _finished_call(self, call_id, workspace, session_id):
+        d = self.home / "calls" / call_id
+        _write_json(d / "task.json",
+                    {"call_id": call_id, "provider": "claude-code",
+                     "workspace": workspace})
+        _write_json(d / "result.json",
+                    {"call_id": call_id, "outcome": "completed",
+                     "native_session_id": session_id})
+
+    def _transcript(self, folder, session_id, data):
+        path = (self.user_home / ".claude" / "projects" / folder
+                / ("%s.jsonl" % session_id))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def test_the_folder_name_follows_claude_codes_rule(self):
+        self.assertEqual(
+            claude_project_slug(
+                "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-w5c7q_sl"),
+            "C--Users-dimas-swarm-coordinator-autobot-wt-w5c7q-sl")
+        self.assertEqual(claude_project_slug("E:\\Users\\dimas"),
+                         "E--Users-dimas")
+        # A suffix may END in "_": its dash stays.
+        self.assertEqual(
+            claude_project_slug("C:\\repo\\autobot-wt-1f8yjgk_"),
+            "C--repo-autobot-wt-1f8yjgk-")
+        self.assertEqual(claude_project_slug("/home/me/a.b c"),
+                         "-home-me-a-b-c")
+
+    def test_transcript_of_an_underscored_worktree_is_collected(self):
+        call_id = "call_" + "9" * 32
+        session_id = "c2ebcb30-0f9f-43ab-b01c-87b293ab4bb8"
+        self._finished_call(
+            call_id, "C:\\Users\\me\\repo\\autobot-wt-w5c7q_sl", session_id)
+        data = b'{"type":"user","sessionId":"%s"}\n' % session_id.encode()
+        self._transcript("C--Users-me-repo-autobot-wt-w5c7q-sl",
+                         session_id, data)
+        with patch("autobot.autoswarm_transport.Path.home",
+                   return_value=self.user_home):
+            collected = self.transport.collect(call_id)
+        obj13 = [w for w in collected["witness_files"] if w[0] == "obj-13"]
+        self.assertEqual(len(obj13), 1)
+        self.assertEqual(obj13[0][1], WITNESS_KINDS["obj-13"]["producer"])
+        self.assertEqual(obj13[0][2], data)  # the provider's exact bytes
 
 
 class LaunchProjectionTests(unittest.TestCase):

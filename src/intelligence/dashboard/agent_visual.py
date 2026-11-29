@@ -49,7 +49,8 @@ from .model import SEQUENCE_TERMINAL
 from .readers import ATTEMPT_TERMINAL
 from .screen import (
     Screen, HIDE_CURSOR, SHOW_CURSOR, ALT_SCREEN_ON, ALT_SCREEN_OFF,
-    CLEAR_SCREEN, WRAP_OFF, WRAP_ON, ALT_SCROLL_ON, ALT_SCROLL_OFF)
+    CLEAR_SCREEN, WRAP_OFF, WRAP_ON, ALT_SCROLL_ON, ALT_SCROLL_OFF,
+    MOUSE_ON, MOUSE_OFF)
 
 # ── 256-color palette ─────────────────────────────────────────────────
 
@@ -329,13 +330,21 @@ def _draw_box(scr, x, y, w, h, key, rows, offset=0, focused=False):
             scr.put(x, ry, "║", C["accent"])
             scr.put(x + w - 1, ry, "║", C["accent"])
     visible = h - 2
-    if offset > 0 and len(rows) > visible:
-        offset = min(offset, max(0, len(rows) - visible))
+    total = len(rows)
+    if offset > 0 and total > visible:
+        offset = min(offset, max(0, total - visible))
         window = rows[offset:]
     else:
+        offset = 0
         window = rows
     for i, segs in enumerate(_more(window, visible)):
         _paint(scr, x + 2, y + 1 + i, segs, w - 4)
+    if focused and total > visible:
+        indicator = " %d/%d ↕ " % (offset + 1, total)
+        ix = x + w - 2 - len(indicator)
+        if ix > x + 5:
+            for ci, ch in enumerate(indicator):
+                scr.put(ix + ci, y, ch, C["accent"], bold=True)
 
 
 def _active_objectives(snapshot):
@@ -348,92 +357,97 @@ def _coord_lines(snapshot, now):
     active = _active_objectives(snapshot)
     done = len(snapshot.objectives) - len(active)
     decisions = snapshot.coordinator_decisions
-    modes = {}
-    policies = {}
-    routes = {}
-    for cd in decisions:
-        modes[cd.elevation_mode] = modes.get(cd.elevation_mode, 0) + 1
-        if cd.policy_id:
-            policies[cd.policy_id] = policies.get(cd.policy_id, 0) + 1
-        if cd.route:
-            routes[cd.route] = routes.get(cd.route, 0) + 1
-    lines = [L(P(S("%d decisions" % len(decisions), C["bright"], True),
-                 S(" · %d active" % len(active), C["accent"]),
-                 S(" · %d complete" % done, C["dim"])),
-               *_sep_parts(
-            [[S("%s %d" % (MODE_SHORT.get(m, m[:3]), n),
-                MODE_COLOR.get(m, C["dim"]), True)]
-             for m, n in sorted(modes.items())], first="  ", sep="  "))]
-    if policies:
-        lines.append(L(P(S("policy ", C["dim"])),
-                       *_sep_parts(
-            [[S("%s ×%d" % (k, n), C["dim"])]
-             for k, n in sorted(policies.items())], first="", sep=" · ")))
-    if routes:
-        lines.append(L(P(S("routes ", C["dim"])),
-                       *_sep_parts(
-            [[S("%s ×%d" % (k, n), C["luna"])]
-             for k, n in sorted(routes.items())], first="", sep=" · ")))
-    decision = {cd.objective_id: cd for cd in decisions}
-    working = [o for o in active if o.work_state == "working"]
-    stale_obj = [o for o in active
-                 if o.work_state in ("work finished", None)
-                 or o.work_state == ""]
-    if len(active) != len(working):
-        lines[0] = L(P(S("%d decisions" % len(decisions), C["bright"], True),
-                       S(" · %d active" % len(active), C["accent"]),
-                       S(" (%d working, %d stale)" % (
-                           len(working), len(stale_obj)), C["dim"])
-                       if stale_obj else None,
-                       S(" · %d complete" % done, C["dim"])),
-                     *_sep_parts(
-            [[S("%s %d" % (MODE_SHORT.get(m, m[:3]), n),
-                MODE_COLOR.get(m, C["dim"]), True)]
-             for m, n in sorted(modes.items())], first="  ", sep="  "))
-    for o in active:
-        cd = decision.get(o.objective_id)
-        mode = cd.elevation_mode if cd else "?"
-        feature_parts = []
-        if cd and cd.features:
-            for fk, fv in sorted(cd.features.items()):
-                if fv:
-                    feature_parts.append(fk)
-        feature_str = (" [%s]" % ", ".join(feature_parts)
-                       if feature_parts else "")
-        route_str = ""
-        if cd and cd.route:
-            route_str = " → %s" % cd.route
-        work_label = ""
-        if o.work_state:
-            wcolor = (C["accent"] if o.work_state == "working"
-                      else C["halted"] if o.work_state == "HALTED"
-                      else C["warn"] if o.work_state in (
-                          "blocked", "queued")
-                      else C["dim"])
-            work_label_text = o.work_state
-            if o.work_note:
-                work_label_text = "%s: %s" % (o.work_state, o.work_note)
+
+    # Driver liveness — what the coordinator loop is doing right now
+    lv = snapshot.liveness
+    if lv.driver_step_utc:
+        expires = _parse_utc(lv.driver_expires_utc)
+        live = expires is not None and expires >= now
+        if live:
+            left = (expires - now).total_seconds()
+            phase_parts = []
+            # Show what each layer did in the latest step
+            events = snapshot.recent_events
+            if events:
+                latest_by_layer = {}
+                for ev in events[:20]:
+                    if ev.layer not in latest_by_layer:
+                        latest_by_layer[ev.layer] = ev
+                for layer in ("coordinator", "orchestrator", "engineer",
+                              "taskforce", "authority"):
+                    ev = latest_by_layer.get(layer)
+                    if ev:
+                        icon, color = LAYER.get(layer, ("·", C["dim"]))
+                        phase_parts.append(
+                            [S("%s %s" % (icon, ev.kind), color)])
+            lines = [L(P(S("DRIVER ● ", C["success"], True),
+                         S("running", C["success"]),
+                         S("  lease %s" % _dur(left), C["dim"]),
+                         S("  step %s" % _when(lv.driver_step_utc, now),
+                           C["dim"])),
+                       *_sep_parts(phase_parts, first="  ", sep=" "))]
         else:
-            wcolor = C["dim"]
-            work_label_text = "no work recorded"
+            lines = [L(P(S("DRIVER ○ ", C["warn"], True),
+                         S("lease expired", C["warn"]),
+                         S("  last step %s" % _ago(lv.driver_step_utc, now),
+                           C["dim"])))]
+    else:
+        lines = [L(P(S("DRIVER ○ ", C["dim"]),
+                     S("not running", C["dim"])))]
+    # Admission reasoning — the Coordinator's primary output
+    r_data = snapshot.latest_reasoning
+    coord_r = r_data.get("coordinator") if r_data else None
+    if coord_r:
+        all_cd = coord_r if isinstance(coord_r, list) else [coord_r]
+        for cd in all_cd:
+            if not isinstance(cd, dict):
+                continue
+            obj = cd.get("objective_id", "?")
+            mode = cd.get("elevation_mode", "?")
+            route = cd.get("route") or "none"
+            ts = (cd.get("created_utc") or "")[:19]
+            features = cd.get("features") or {}
+            feat_on = [k for k, v in sorted(features.items()) if v]
+            lines.append(L(
+                P(S(ts + "  ", C["dim"]),
+                  S(_short(obj, 30), C["bright"]),
+                  S(" → %s" % mode, C["accent"], True),
+                  S(" route %s" % route, C["luna"]))))
+            if feat_on:
+                lines.append(L(
+                    P(S("  detected: %s" % ", ".join(feat_on), C["dim"]))))
+            reasoning = (cd.get("reasoning") or cd.get("rationale")
+                        or cd.get("reason") or "")
+            if reasoning:
+                for tl in reasoning.strip().split("\n")[:8]:
+                    lines.append(L(P(S("  ", C["frame"]),
+                                     S(tl.strip(), C["dim"]))))
+
+    # Active objectives with their current work state
+    for o in active:
+        cd_match = {c.objective_id: c for c in decisions}.get(o.objective_id)
+        mode = cd_match.elevation_mode if cd_match else "?"
+        route_str = " → %s" % cd_match.route if cd_match and cd_match.route else ""
+        wcolor = (C["accent"] if o.work_state == "working"
+                  else C["halted"] if o.work_state == "HALTED"
+                  else C["warn"] if o.work_state in ("blocked", "queued")
+                  else C["dim"])
+        work_text = o.work_state or "no work"
+        if o.work_note:
+            work_text = "%s: %s" % (o.work_state, o.work_note)
         lines.append(L(
-            P(S("● ", C["active"]), S(o.objective_id, C["bright"]),
+            P(S("● ", C["active"]),
+              S(_short(o.objective_id, 30), C["bright"]),
               S("  %s" % MODE_SHORT.get(mode, mode[:3]),
                 MODE_COLOR.get(mode, C["dim"]), True),
-              S(route_str, C["luna"]),
-              S(feature_str, C["dim"]),
-              S("  %s" % _dur(_seconds(o.created_utc, now)), C["dim"])),
-            P(S("  %s" % work_label_text, wcolor))))
-    stamped = [cd for cd in decisions if cd.created_utc]
-    if stamped:
-        last = max(stamped, key=lambda cd: cd.created_utc)
-        lines.append(L(
-            P(S("last ", C["dim"]),
-              S(last.objective_id, C["bright"]),
-              S(" %s" % MODE_SHORT.get(last.elevation_mode,
-                                       last.elevation_mode),
-                MODE_COLOR.get(last.elevation_mode, C["dim"]), True),
-              S(" %s" % _ago(last.created_utc, now), C["dim"]))))
+              S(route_str, C["luna"])),
+            P(S("  %s" % work_text, wcolor)),
+            P(S("  %s" % _dur(_seconds(o.created_utc, now)), C["dim"]))))
+
+    # Summary
+    lines.append(L(P(S("%d decisions" % len(decisions), C["dim"]),
+                     S(" · %d active" % len(active), C["accent"]),
+                     S(" · %d complete" % done, C["dim"]))))
     return lines
 
 
@@ -456,56 +470,187 @@ def _effective_groups(runs):
                 k.split(" (")[0], EFFECTIVE["unknown"]))[2])]
 
 
+def _effective_counts(runs):
+    """How many runs are in each derived state, in the states' order (why
+    each one waits is on its own row)."""
+    counts = {}
+    for r in runs:
+        k = r.effective_state or "unknown"
+        counts[k] = counts.get(k, 0) + 1
+    order = sorted(counts, key=lambda k: EFFECTIVE.get(
+        k, EFFECTIVE["unknown"])[2])
+    return [[S("%d %s" % (counts[k], k),
+               EFFECTIVE.get(k, EFFECTIVE["unknown"])[1])] for k in order]
+
+
+def _planner_lines(snapshot, o, now, narrow):
+    """Who plans, first in the ORCHESTRATOR box: the model the
+    Orchestrator reasons on and its policy, how often it reasoned and when
+    it last did, and what became of its decisions. Before its first cycle
+    the model is the one it will reason on (the Engineer's configured
+    model, runtime.py)."""
+    if o is None or not o.cycles:
+        return [L(P(S("plans on ", C["dim"]),
+                    S(snapshot.routing.planner_model or "?", C["luna"])),
+                  P(S(" · no reasoning cycle yet", C["dim"])))]
+    lines = [L(
+        P(S("plans on ", C["dim"]), S(o.model or "?", C["luna"])),
+        P(S(" · %s" % o.policy_id, C["dim"])),
+        P(S(" · %d cycle%s" % (o.cycles, "" if o.cycles == 1 else "s"),
+            C["dim"])),
+        P(S(" · last %s (%s)" % (_when(o.last_utc, now),
+                                 _ago(o.last_utc, now)), C["dim"]))
+        if o.last_utc else None)]
+    parts = []
+    for status in ("APPLIED", "CONVERGED", "SUPERSEDED", "SKIPPED",
+                   "REJECTED", "FAILED", "INVALID"):
+        n = o.decision_breakdown.get(status, 0)
+        if n:
+            color = (C["success"] if status == "APPLIED"
+                     else C["dim"] if status in ("CONVERGED", "SUPERSEDED")
+                     else C["warn"])
+            parts.append([S("%s %d" % (status.lower(), n), color)])
+    if parts:
+        lines.append(L(P(S("decisions %d " % o.decisions, C["dim"])),
+                       *_sep_parts(parts, first="", sep=" · ")))
+    if o.not_applied and narrow:
+        lines.append(L(P(S("not applied: %d of %d decisions" % (
+            sum(o.not_applied.values()), o.decisions), C["warn"]))))
+    elif o.not_applied:
+        lines.append(L(P(S("not applied: ", C["warn"])), *_sep_parts(
+            [[S("%s ×%d" % (k, n), C["warn"])]
+             for k, n in sorted(o.not_applied.items())])))
+    return lines
+
+
 def _orch_lines(snapshot, now, narrow=False):
+    """The ORCHESTRATOR box. Who plans leads it, and its scroll buffer:
+    the model the Orchestrator reasons on. Then every run's state and
+    units, then the Orchestrator's decisions. The sessions that execute
+    those units are the Taskforce's, shown in the TASKFORCE box and the
+    EXECUTING band, never here (2026-11-27: a reviewer's Luna session led
+    this box and the Opus Orchestrator sat far down its buffer)."""
     runs = list(snapshot.runs)
+    lines = _planner_lines(snapshot, snapshot.orchestrator, now, narrow)
     if not runs:
-        return [L(P(S("no orchestration runs", C["dim"])))]
-    active_obj = {o.objective_id for o in snapshot.objectives
-                  if o.status not in _COMPLETE}
-    operational = [r for r in runs if r.objective_id in active_obj]
-    stale_runs = [r for r in runs
-                  if r.status == "ACTIVE"
-                  and r.objective_id not in active_obj]
-    total_nodes = sum(len(r.nodes) for r in runs)
-    lines = [L(P(S("runs: %d total" % len(runs), C["bright"], True),
-                 S(" · %d operational" % len(operational), C["accent"]),
-                 S(" · %d stale" % len(stale_runs), C["warn"])
-                 if stale_runs else None,
-                 S(" · %d nodes" % total_nodes, C["dim"])),
-               *_sep_parts(_effective_groups(runs), first=" → "))]
-    o = snapshot.orchestrator
-    if o is not None and o.cycles:
-        lines.append(L(
-            P(S("plans on ", C["dim"]), S(o.model or "?", C["luna"])),
-            P(S(" · %s" % o.policy_id, C["dim"])),
-            P(S(" · %d cycle%s" % (o.cycles, "" if o.cycles == 1 else "s"),
-                C["dim"])),
-            P(S(" · last %s (%s)" % (_when(o.last_utc, now),
-                                     _ago(o.last_utc, now)), C["dim"]))
-            if o.last_utc else None))
-        bd = o.decision_breakdown
-        if bd:
-            parts = []
-            for status in ("APPLIED", "CONVERGED", "SUPERSEDED",
-                           "SKIPPED", "REJECTED", "FAILED", "INVALID"):
-                n = bd.get(status, 0)
-                if n:
-                    color = (C["success"] if status == "APPLIED"
-                             else C["dim"] if status in (
-                                 "CONVERGED", "SUPERSEDED")
-                             else C["warn"])
-                    parts.append([S("%s %d" % (status.lower(), n), color)])
-            if parts:
-                lines.append(L(
-                    P(S("decisions %d " % o.decisions, C["dim"])),
-                    *_sep_parts(parts, first="", sep=" · ")))
-        elif o.not_applied and narrow:
-            lines.append(L(P(S("not applied: %d of %d decisions" % (
-                sum(o.not_applied.values()), o.decisions), C["warn"]))))
-        elif o.not_applied:
-            lines.append(L(P(S("not applied: ", C["warn"])), *_sep_parts(
-                [[S("%s ×%d" % (k, n), C["warn"])]
-                 for k, n in sorted(o.not_applied.items())])))
+        lines.append(L(P(S("no orchestration runs", C["dim"]))))
+        return lines
+    statuses = {}
+    for r in runs:
+        statuses[r.status] = statuses.get(r.status, 0) + 1
+    recorded = (" %s" % next(iter(statuses)) if len(statuses) == 1
+                else ": " + ", ".join("%d %s" % (n, s) for s, n
+                                      in sorted(statuses.items())))
+    lines.append(L(P(S("%d run%s%s" % (len(runs), "" if len(runs) == 1
+                                         else "s", recorded),
+                       C["bright"], True)),
+                   *_sep_parts(_effective_counts(runs), first=" → "),
+                   P(S(" · %d nodes" % sum(len(r.nodes) for r in runs),
+                       C["dim"]))))
+    lines.extend(_orch_run_lines(runs, now, narrow))
+    lines.extend(_orch_history_lines(snapshot))
+    return lines
+
+
+def _orch_history_lines(snapshot):
+    """The Orchestrator's decisions: the newest cycle that decided
+    something, then every other cycle, newest first (the box's scroll
+    buffer)."""
+    lines = []
+
+    # Latest cycle with substantive decisions (not just COMPLETE_RUN)
+    all_orch = snapshot.all_orchestrator_reasoning
+    _SUBSTANTIVE = {"CREATE_NODE", "SET_NODE_ROLE", "SET_NODE_RESOURCE_SCOPE",
+                    "SET_NODE_EXECUTION_PROFILE", "ADD_EDGE", "REMOVE_NODE"}
+    latest = None
+    for cyc in (all_orch or []):
+        decisions = cyc.get("decisions") or []
+        if any(d.get("class") in _SUBSTANTIVE for d in decisions):
+            latest = cyc
+            break
+    if latest is None:
+        for cyc in (all_orch or []):
+            if cyc.get("decisions"):
+                latest = cyc
+                break
+    if latest:
+        latest_ts = (latest.get("recorded_utc") or "")[:19]
+        all_decisions = latest.get("decisions") or []
+        app_results = latest.get("application_results") or []
+        app_by_key = {}
+        for ar in app_results:
+            nk = ar.get("node_key")
+            if nk:
+                app_by_key[nk] = ar
+        lines.append(L(P(
+            S("decided in cycle %s  " % latest.get("cycle_id", "?"),
+              C["accent"], True),
+            S(latest_ts, C["dim"]),
+            S("  %d decisions" % len(all_decisions), C["dim"]))))
+        for d in all_decisions:
+            cls = d.get("class") or "?"
+            title = d.get("title") or d.get("node_key") or ""
+            nk = d.get("node_key") or ""
+            ar = app_by_key.get(nk)
+            app_status = (" → %s" % (ar.get("status") or "applied")
+                          if ar else "")
+            lines.append(L(P(
+                S("  %s " % cls, C["accent"]),
+                S(title, C["bright"]),
+                S(app_status,
+                  C["success"] if "applied" in (app_status or "").lower()
+                  else C["dim"]))))
+            thought = d.get("description") or d.get("rationale") or ""
+            if thought:
+                for tl in thought.strip().split("\n")[:6]:
+                    lines.append(L(P(S("    ", C["frame"]),
+                                     S(tl.strip(), C["dim"]))))
+
+    # The other reasoning cycles, newest first (scrollable when focused)
+    others = [c for c in (all_orch or []) if c is not latest]
+    if others:
+        lines.append(L(P(S("── other cycles (%d) ──" % len(others),
+                           C["frame"]))))
+        for cycle in others:
+            cycle_ts = (cycle.get("recorded_utc") or "")[:19]
+            cycle_id = cycle.get("cycle_id", "?")
+            cycle_decisions = cycle.get("decisions") or []
+            cycle_app = cycle.get("application_results") or []
+            cab = {}
+            for ar in cycle_app:
+                nk = ar.get("node_key")
+                if nk:
+                    cab[nk] = ar
+            lines.append(L(P(
+                S("cycle %s  " % cycle_id, C["accent"], True),
+                S(cycle_ts, C["dim"]),
+                S("  %d decisions" % len(cycle_decisions), C["dim"]))))
+            for d in cycle_decisions:
+                cls = d.get("class") or "?"
+                title = d.get("title") or d.get("node_key") or ""
+                nk = d.get("node_key") or ""
+                ar = cab.get(nk)
+                app_status = (" → %s" % (ar.get("status") or "applied")
+                              if ar else "")
+                lines.append(L(P(
+                    S("  %s " % cls, C["accent"]),
+                    S(title, C["bright"]),
+                    S(app_status,
+                      C["success"] if "applied"
+                      in (app_status or "").lower() else C["dim"]))))
+                thought = (d.get("description") or d.get("rationale")
+                           or "")
+                if thought:
+                    for tl in thought.strip().split("\n")[:4]:
+                        lines.append(L(P(S("    ", C["frame"]),
+                                         S(tl.strip(), C["dim"]))))
+    return lines
+
+
+def _orch_run_lines(runs, now, narrow):
+    """Every run: its recorded status next to what its objective and work
+    are, then its units and their edges."""
+    lines = []
     runs.sort(key=lambda r: r.created_utc or "", reverse=True)
     runs.sort(key=lambda r: _effective_of(r)[2])
     done = [r for r in runs if r.effective_state == "done"]
@@ -548,9 +693,26 @@ def _orch_lines(snapshot, now, narrow=False):
         else:
             head.append(P(S(" · 0 nodes", C["dim"])))
         lines.append(L(*head))
+    if done:
+        newest = max(done, key=lambda r: r.effective_since_utc or "")
+        lines.append(L(P(S("✦ ", C["success"]),
+                         S("%d done" % len(done), C["success"])),
+                       P(S(" · newest %s %s" % (
+                           newest.objective_id,
+                           _when(newest.effective_since_utc, now)),
+                           C["dim"]))))
+    if stale:
+        lines.append(L(P(S("recorded ACTIVE until an Orchestrator "
+                           "COMPLETE_RUN (O2)", C["dim"]))))
+    # Each run's units and their edges follow every run's row (the box's
+    # scroll buffer), so the runs' states stay in view however many units
+    # they hold.
+    for r in shown:
         # expand nodes for non-done runs (up to 8)
         nkw = 24 if narrow else 50
         if r.nodes and r.effective_state != "done":
+            lines.append(L(P(S("── %s ──" % _short(r.objective_id, ow),
+                               C["frame"]))))
             for n in r.nodes[:8]:
                 nsym, ncolor = _state_mark(n.status)
                 binding = ""
@@ -604,47 +766,137 @@ def _orch_lines(snapshot, now, narrow=False):
                       S(" [%s]" % e.status,
                         C["success"] if e.status == "RELEASED"
                         else C["dim"]))))
-            if len(r.edges) > 4:
+            if len(r.edges) > 6:
                 lines.append(L(P(S("  + %d more edges" % (
-                    len(r.edges) - 4), C["dim"]))))
-    if done:
-        newest = max(done, key=lambda r: r.effective_since_utc or "")
-        lines.append(L(P(S("✦ ", C["success"]),
-                         S("%d done" % len(done), C["success"])),
-                       P(S(" · newest %s %s" % (
-                           newest.objective_id,
-                           _when(newest.effective_since_utc, now)),
-                           C["dim"]))))
-    if stale:
-        lines.append(L(P(S("recorded ACTIVE until an Orchestrator "
-                           "COMPLETE_RUN (O2)", C["dim"]))))
+                    len(r.edges) - 6), C["dim"]))))
     return lines
 
 
+_ROUTED_AWAY_FROM_ENGINEER = ("DIRECT", "ORCHESTRATOR_ELEVATED")
+
+
+def _routed_away_from_engineer(snapshot):
+    """The objectives the Coordinator's newest decision routed away from
+    the Engineer (DEC-4, engineer.ROUTED_AWAY_FROM_ENGINEER): their work
+    is the Orchestrator's or a direct unit's, not the Engineer's."""
+    newest = {}
+    for cd in snapshot.coordinator_decisions:
+        held = newest.get(cd.objective_id)
+        if held is None or (cd.created_utc or "") >= (held.created_utc
+                                                      or ""):
+            newest[cd.objective_id] = cd
+    return {oid for oid, cd in newest.items()
+            if cd.elevation_mode in _ROUTED_AWAY_FROM_ENGINEER}
+
+
+def _reasoned_cycle(all_eng):
+    """The newest Engineer cycle that reasoned or proposed (empty reflex
+    cycles skipped)."""
+    for cyc in (all_eng or []):
+        ex = cyc.get("exchange") or {}
+        if ex.get("reasoned") or cyc.get("proposals"):
+            return cyc
+    return None
+
+
 def _eng_lines(snapshot, now, narrow=False):
+    """The ENGINEER box. Who reasons leads it, and its scroll buffer: the
+    model the Engineer reasons on and its policy, then its newest cycle.
+    Then what it is doing and its own work; its reasoning text and other
+    cycles last. Work it does not plan is not shown as its own: the
+    Orchestrator's units are the ORCHESTRATOR box's (2026-11-27, as that
+    box was reordered)."""
     e = snapshot.engineer
-    t = snapshot.trust
     lines = []
     planner = snapshot.routing.planner_model
+    policy = next((c.get("policy_id") for c in
+                   (snapshot.all_engineer_reasoning or [])
+                   if c.get("policy_id")), None)
+    lines.append(L(
+        P(S("reasons on ", C["dim"]),
+          S(planner if planner and planner != "?" else "?", C["luna"])),
+        P(S(" · %s" % policy, C["dim"])) if policy else None))
     if e.cycles:
         c = e.cycles[0]
         is_open = c.status == "OPEN"
-        line = L(
+        lines.append(L(
             P(S("cycle %s " % c.cycle_id, C["bright"], True),
               S(c.status, C["accent"] if is_open else C["dim"], is_open)),
-            P(S(" %s" % _ago(c.started_utc, now), C["dim"])),
+            P(S(" · started %s (%s)" % (_when(c.started_utc, now),
+                                        _ago(c.started_utc, now)),
+                C["dim"])),
             P(S(" · %d proposal%s" % (c.proposals,
-                                      "" if c.proposals == 1 else "s"))))
-        if planner and planner != "?":
-            line.append(P(S(" · %s" % planner, C["luna"])))
-        if e.decisions_stored:
-            line.append(P(S(" · %d/%d reasoning stored"
-                            % (e.decisions_stored, e.decisions_total),
-                            C["dim"])))
-        lines.append(line)
+                                      "" if c.proposals == 1 else "s")))))
     else:
         lines.append(L(P(S("no cycles recorded", C["dim"]))))
 
+    # What the Engineer is doing now: live thinking, when it streams
+    live = snapshot.live_engineer_thinking
+    if live:
+        lines.append(L(P(S("thinking... ", C["accent"], True))))
+        for tl in live.strip().split("\n")[-5:]:
+            lines.append(L(P(S("  ", C["frame"]),
+                             S(tl.strip(), C["bright"]))))
+    lines.extend(_eng_project_lines(snapshot, narrow))
+    lines.extend(_eng_work_lines(snapshot, now, narrow))
+    lines.extend(_eng_reasoning_lines(snapshot))
+    return lines
+
+
+def _eng_reasoning_lines(snapshot):
+    """The Engineer's newest reasoning text, then its other cycles (the
+    box's scroll buffer)."""
+    lines = []
+    reasoned_cycle = _reasoned_cycle(snapshot.all_engineer_reasoning)
+    if reasoned_cycle:
+        exchange = reasoned_cycle.get("exchange") or {}
+        eng_ts = (reasoned_cycle.get("recorded_utc") or "")[:19]
+        lines.append(L(P(
+            S("latest reasoning · cycle %s  "
+              % reasoned_cycle.get("cycle_id", "?"), C["accent"], True),
+            S("reasoned" if exchange.get("reasoned") else "reflex",
+              C["accent"] if exchange.get("reasoned") else C["dim"]),
+            S("  %s" % eng_ts, C["dim"]))))
+        attempts = exchange.get("attempts") or []
+        for att in attempts[-1:]:
+            thinking = (att.get("thinking") or att.get("reasoning")
+                        or att.get("response") or "")
+            if thinking:
+                for tl in thinking.strip().split("\n")[:12]:
+                    lines.append(L(P(S("  ", C["frame"]),
+                                     S(tl.strip(), C["dim"]))))
+        proposals = reasoned_cycle.get("proposals") or []
+        if proposals:
+            lines.append(L(P(S("  proposals:", C["accent"]))))
+        for p in proposals:
+            cls = p.get("class", "?")
+            ws = p.get("workstream", "")
+            rationale = p.get("rationale", "")
+            spec_id = p.get("specialist_id", "")
+            detail = ""
+            if cls == "ASSIGN_SPECIALIST":
+                staffing = p.get("staffing") or {}
+                spec = staffing.get("specialist_id") or spec_id
+                mode = staffing.get("mode", "")
+                detail = " %s (%s)" % (spec, mode) if spec else ""
+            elif ws:
+                detail = " %s" % ws
+            lines.append(L(P(S("    %s" % cls, C["accent"]),
+                             S(detail, C["bright"]))))
+            if rationale:
+                for tl in rationale.strip().split("\n")[:4]:
+                    lines.append(L(P(S("      ", C["frame"]),
+                                     S(tl.strip(), C["dim"]))))
+    lines.extend(_eng_other_cycles_lines(snapshot, reasoned_cycle))
+    return lines
+
+
+def _eng_work_lines(snapshot, now, narrow):
+    """What else the Engineer has in hand: its engineering decisions (the
+    Engineer block's assessments), its own proposals, and findings."""
+    e = snapshot.engineer
+    t = snapshot.trust
+    lines = []
     if e.engineering_decisions:
         for d in e.engineering_decisions[-3:]:
             adopted = "adopted" if d.adopted_utc else "pending"
@@ -656,10 +908,13 @@ def _eng_lines(snapshot, now, narrow=False):
                 P(S(" %s" % _ago(d.adopted_utc or d.created_utc, now),
                     C["dim"]))))
 
-    # Proposal breakdown
-    if e.recent_proposals:
+    # Proposal breakdown: the Engineer's own (DEC-4); the Orchestrator's
+    # units are counted in the ORCHESTRATOR box
+    routed = _routed_away_from_engineer(snapshot)
+    own = [p for p in e.recent_proposals if p.objective_id not in routed]
+    if own:
         by_class = {}
-        for p in e.recent_proposals:
+        for p in own:
             by_class[p.proposal_class] = by_class.get(
                 p.proposal_class, 0) + 1
         lines.append(L(P(S("recent ", C["dim"])),
@@ -680,6 +935,14 @@ def _eng_lines(snapshot, now, narrow=False):
         lines.append(L(P(S("findings %d " % total_f, C["dim"])),
                        *_sep_parts(f_parts, first="", sep=" · ")))
 
+    return lines
+
+
+def _eng_project_lines(snapshot, narrow):
+    """The Engineer's own Project Manager work, first after who reasons:
+    its projects and what waits on it."""
+    e = snapshot.engineer
+    lines = []
     # Projects
     projects = [p for p in snapshot.projects if p.status == "ACTIVE"]
     with_work = [p for p in projects if p.items]
@@ -765,6 +1028,60 @@ def _eng_lines(snapshot, now, narrow=False):
                       S(" obj=%s" % (p.objective_id or "?"), C["dim"])),
                     P(S(" %s" % _short(p.rationale or "", 60),
                         C["dim"]))))
+
+    return lines
+
+
+def _eng_other_cycles_lines(snapshot, reasoned_cycle):
+    """Every Engineer cycle but the one whose text is shown, newest first
+    (scrollable when focused)."""
+    lines = []
+    others = [c for c in (snapshot.all_engineer_reasoning or [])
+              if c is not reasoned_cycle]
+    if others:
+        lines.append(L(P(S("── other cycles (%d) ──" % len(others),
+                           C["frame"]))))
+        for cycle in others:
+            exchange = cycle.get("exchange") or {}
+            reasoned = exchange.get("reasoned", True)
+            eng_ts = (cycle.get("recorded_utc") or "")[:19]
+            cycle_id = cycle.get("cycle_id", "?")
+            lines.append(L(P(
+                S("cycle %s  " % cycle_id, C["accent"], True),
+                S("reasoned" if reasoned else "reflex",
+                  C["accent"] if reasoned else C["dim"]),
+                S("  %s" % eng_ts, C["dim"]))))
+            attempts = exchange.get("attempts") or []
+            for att in attempts[-1:]:
+                thinking = (att.get("thinking") or att.get("reasoning")
+                            or att.get("response") or "")
+                if thinking:
+                    for tl in thinking.strip().split("\n")[:6]:
+                        lines.append(L(P(S("  ", C["frame"]),
+                                         S(tl.strip(), C["dim"]))))
+            proposals = cycle.get("proposals") or []
+            if proposals:
+                lines.append(L(P(S("  proposals:", C["accent"]))))
+            for p in proposals:
+                cls = p.get("class", "?")
+                ws = p.get("workstream", "")
+                rationale = p.get("rationale", "")
+                spec_id = p.get("specialist_id", "")
+                detail = ""
+                if cls == "ASSIGN_SPECIALIST":
+                    staffing = p.get("staffing") or {}
+                    spec = staffing.get("specialist_id") or spec_id
+                    mode = staffing.get("mode", "")
+                    detail = " %s (%s)" % (spec, mode) if spec else ""
+                elif ws:
+                    detail = " %s" % ws
+                lines.append(L(P(S("    %s" % cls, C["accent"]),
+                                 S(detail, C["bright"]))))
+                if rationale:
+                    for tl in rationale.strip().split("\n")[:3]:
+                        lines.append(L(P(S("      ", C["frame"]),
+                                         S(tl.strip(), C["dim"]))))
+
     return lines
 
 
@@ -827,15 +1144,88 @@ def _tf_lines(snapshot, now, narrow=False):
         lines.append(line)
     working = _working_now(snapshot)
     busy_handles = {handle for handle, _, _ in working}
+    # Index sessions by sequence_id for per-task detail
+    session_by_seq = {}
+    session_by_handle = {}
+    for s in snapshot.sessions:
+        if s.specialist_handle:
+            session_by_handle[s.specialist_handle] = s
+            if s.sequence_id:
+                session_by_seq[s.sequence_id] = s
     if working:
-        lines.append(L(P(S("working now ", C["dim"])), *_sep_parts(
-            [[S(handle, C["bright"]),
-              S(" → %s" % _short(work, 36), C["accent"]),
-              S(" (%s)" % how if how else "", C["dim"])]
-             for handle, work, how in working])))
+        lines.append(L(P(S("working now  %d tasks" % len(working),
+                           C["dim"]))))
+        # Group work items by specialist so each handle appears once
+        by_handle = {}
+        for handle, work, how in working:
+            by_handle.setdefault(handle, []).append((work, how))
+        for handle, tasks in sorted(by_handle.items()):
+            sess_main = session_by_handle.get(handle)
+            started = (sess_main.started_utc or sess_main.attempt_since_utc
+                       if sess_main else None)
+            dur_text = (" · session %s" % _dur(_seconds(started, now))
+                        if sess_main and started else "")
+            calls_text = (" · %d calls" % sess_main.activity_tools
+                          if sess_main and sess_main.activity_tools else "")
+            lines.append(L(
+                P(S("  ", C["frame"]),
+                  S(handle, C["bright"]),
+                  S("  %d task%s" % (len(tasks),
+                    "" if len(tasks) == 1 else "s"), C["dim"]),
+                  S(dur_text, C["dim"]),
+                  S(calls_text, C["dim"]))))
+            for work, how in tasks:
+                # Find the session for THIS specific task
+                seq_id = None
+                for s in snapshot.sessions:
+                    if (s.specialist_handle == handle
+                            and (s.workstream_key == work
+                                 or (s.sequence_id
+                                     and s.sequence_id[:16] == work))):
+                        seq_id = s.sequence_id
+                        break
+                task_sess = session_by_seq.get(seq_id) if seq_id else None
+                state_text = ""
+                if task_sess:
+                    if task_sess.session_state == "finished":
+                        state_text = " ✓ result ready"
+                    elif task_sess.activity_doing:
+                        state_text = " · %s" % _short(
+                            task_sess.activity_doing.strip(), 50)
+                    elif task_sess.last_line:
+                        state_text = " · %s" % _short(
+                            task_sess.last_line.strip(), 50)
+                lines.append(L(
+                    P(S("    → ", C["accent"]),
+                      S(_short(work, 36), C["bright"]),
+                      S(" (%s)" % how if how else "", C["dim"]),
+                      S(state_text, C["dim"]))))
+            # Session's latest thinking line (once per specialist)
+            thought = ""
+            if sess_main:
+                if sess_main.session_state == "running":
+                    thought = sess_main.activity_doing or sess_main.last_line or ""
+                elif sess_main.session_state == "finished":
+                    thought = "result ready, awaiting collection"
+            if thought and len(tasks) == 1:
+                pass  # already shown inline
+            elif thought:
+                lines.append(L(P(S("    ", C["frame"]),
+                                 S(_short(thought.strip(), 90), C["dim"]))))
     else:
         lines.append(L(P(S("working now ", C["dim"]),
                          S("nobody", C["dim"]))))
+    if tf.outside_pool:
+        idle_handles = [h for h in tf.outside_pool
+                        if h not in busy_handles]
+        if idle_handles:
+            lines.append(L(P(S("idle specialists", C["dim"]))))
+            for handle in idle_handles:
+                lines.append(L(
+                    P(S("    ", C["frame"]),
+                      S(handle, C["bright"]),
+                      S(" [idle]", C["dim"]))))
+
     def label(s):
         return "%s/%s" % (s.capability, ROLE_SHORT.get(s.role, s.role))
 
@@ -1161,51 +1551,132 @@ def _exec_tail(snapshot):
 
 
 def _exec_lines(snapshot, now):
-    """One row per attempt with a live session: the work, the route its
-    session runs on and who holds it, its state, and what it is doing.
-    A session that wrote its result has a stopped clock."""
+    """The reasoning that led to what is executing: what each principal
+    was thinking when it admitted, decomposed, and staffed the current
+    work. Session identity and runtime details are in the Taskforce box."""
+    return _reasoning_lines(snapshot, now)
+
+
+def _reasoning_lines(snapshot, now):
+    """The reasoning block under EXECUTING: what each principal was
+    thinking when it made the decisions that led to the current work."""
     lines = []
-    for s in snapshot.sessions:
-        how = HOW.get(s.selection_path, s.selection_path or "?")
-        started = s.started_utc or s.attempt_since_utc
-        ended = s.session_state == "finished"
-        route = s.route_name or "%s/%s" % (s.provider or "?", s.model or "?")
-        line = L(
-            P(S("■ " if ended else "▶ ", C["dim"] if ended else C["accent"]),
-              S(_short(s.workstream_key or s.sequence_id[:16], 44),
-                C["bright"], True)),
-            P(S("  " + route, C["luna"]),
-              S(" · %s (%s)" % (s.specialist_handle or "?", how))),
-            P(S("  %s since %s" % (s.attempt_state, _when(
-                s.attempt_since_utc, now)), C["accent"])))
-        if ended:
-            line.append(P(S(" · session ended %s after %s" % (
-                _when(s.finished_utc, now),
-                _dur(_seconds(started, s.finished_utc))), C["dim"])))
-            line.append(P(S(" · result not collected yet", C["warn"])))
-        else:
-            line.append(P(S(" · session %s" % _dur(_seconds(started, now)))))
-            line.append(_activity_part(s, now))
-            if s.pid:
-                line.append(P(S(" · pid %s" % s.pid, C["dim"])))
-        if s.finalization_class:
-            line.append(P(S(" · " + s.finalization_class, C["dim"])))
-        if s.objective_id:
-            line.append(P(S(" · " + s.objective_id, C["dim"])))
-        lines.append(line)
-    if not lines:
-        settled = [a for a in snapshot.recent_assignments
-                   if a.status == "SETTLED" and a.settled_utc]
-        line = L(P(S("nothing executing", C["dim"])))
-        if settled:
-            last = max(settled, key=lambda a: a.settled_utc)
-            label = OUTCOME_LABEL.get(last.outcome, ("?", (
-                last.outcome or "settled").lower()))[1]
-            line.append(P(S(" · last: %s %s %s (%s)" % (
-                last.workstream_key or last.sequence_id[:16], label,
-                _when(last.settled_utc, now), _ago(last.settled_utc, now)),
-                C["dim"])))
-        lines.append(line)
+    r = snapshot.latest_reasoning
+    if not r:
+        return lines
+
+    coord = r.get("coordinator")
+    if coord:
+        lines.append(L(P(S("  ┌ COORDINATOR ", C["coord"], True),
+                         S("admission reasoning", C["dim"]))))
+        for d in (coord if isinstance(coord, list) else [coord]):
+            mode = d.get("elevation_mode", "?")
+            route = d.get("route") or "none"
+            obj = d.get("objective_id", "?")
+            ts = (d.get("created_utc") or "")[:19]
+            features = d.get("features") or {}
+            feat_names = ", ".join(sorted(features)) if features else "none"
+            lines.append(L(P(S("  │ ", C["frame"]),
+                             S(ts + "  ", C["dim"]),
+                             S(obj, C["bright"]),
+                             S(" → %s" % mode, C["accent"]),
+                             S(" route %s" % route, C["dim"]))))
+            lines.append(L(P(S("  │ ", C["frame"]),
+                             S(ts + "  ", C["dim"]),
+                             S("features: %s" % feat_names, C["dim"]))))
+
+    orch = r.get("orchestrator")
+    if orch:
+        orch_ts = (orch.get("recorded_utc") or "")[:19]
+        lines.append(L(P(S("  ├ ORCHESTRATOR ", C["orch"], True),
+                         S("cycle %s" % orch.get("cycle_id", "?"), C["dim"]),
+                         S("  %s" % orch.get("policy_id", ""), C["dim"]),
+                         S("  %s" % orch_ts, C["dim"]))))
+        decisions = orch.get("decisions") or []
+        for d in decisions:
+            cls = d.get("class") or "?"
+            title = d.get("title") or d.get("node_key") or ""
+            d_ts = (d.get("created_utc") or d.get("recorded_utc")
+                    or orch_ts)[:19]
+            status = ""
+            app = orch.get("application_results") or []
+            for ar in app:
+                if ar.get("node_key") == d.get("node_key"):
+                    status = " → %s" % (ar.get("status") or "applied")
+                    break
+            lines.append(L(P(S("  │ ", C["frame"]),
+                             S(d_ts + "  ", C["dim"]),
+                             S(cls, C["accent"]),
+                             S(" %s" % _short(title, 50), C["bright"]),
+                             S(status, C["dim"]))))
+            thought = d.get("description") or d.get("rationale") \
+                or d.get("question") or ""
+            if thought:
+                for tl in thought.strip().split("\n")[:3]:
+                    lines.append(L(P(S("  │   ", C["frame"]),
+                                     S("          ", C["dim"]),
+                                     S(_short(tl.strip(), 70), C["dim"]))))
+
+    live_thinking = snapshot.live_engineer_thinking
+    if live_thinking:
+        lines.append(L(P(S("  ├ ENGINEER ", C["eng"], True),
+                         S("thinking...", C["accent"]))))
+        for i, tl in enumerate(live_thinking.strip().split("\n")[-8:]):
+            lines.append(L(P(S("  │ ", C["frame"]),
+                             S(_short(tl.strip(), 90),
+                               C["bright"] if i == 0 else C["dim"]))))
+
+    eng = r.get("engineer")
+    if eng:
+        exchange = eng.get("exchange") or {}
+        reasoned = exchange.get("reasoned", True)
+        eng_ts = (eng.get("recorded_utc") or "")[:19]
+        lines.append(L(P(S("  ├ ENGINEER ", C["eng"], True),
+                         S("cycle %s" % eng.get("cycle_id", "?"), C["dim"]),
+                         S("  %s" % ("reasoned" if reasoned else "reflex"),
+                           C["accent"] if reasoned else C["dim"]),
+                         S("  %s" % eng_ts, C["dim"]))))
+        attempts = exchange.get("attempts") or []
+        for att in attempts[-1:]:
+            thought_text = (att.get("thinking") or att.get("reasoning")
+                            or att.get("response") or "")
+            if thought_text:
+                for i, text_line in enumerate(
+                        thought_text.strip().split("\n")[-8:]):
+                    lines.append(L(P(S("  │ ", C["frame"]),
+                                     S(eng_ts + "  " if i == 0
+                                       else "                     ", C["dim"]),
+                                     S(_short(text_line.strip(), 80),
+                                       C["bright"] if i == 0
+                                       else C["dim"]))))
+        # proposals
+        proposals = eng.get("proposals") or []
+        for p in proposals:
+            cls = p.get("class", "?")
+            rationale = p.get("rationale", "")
+            spec_id = p.get("specialist_id", "")
+            ws = p.get("workstream", "")
+            p_ts = (p.get("created_utc") or p.get("recorded_utc")
+                    or eng_ts)[:19]
+            detail = ""
+            if cls == "ASSIGN_SPECIALIST":
+                staffing = p.get("staffing") or {}
+                spec = staffing.get("specialist_id") or spec_id
+                mode = staffing.get("mode", "")
+                detail = " %s (%s)" % (spec, mode) if spec else ""
+            elif ws:
+                detail = " %s" % ws
+            lines.append(L(P(S("  │ ", C["frame"]),
+                             S(p_ts + "  ", C["dim"]),
+                             S(cls, C["accent"]),
+                             S(detail, C["bright"]))))
+            if rationale:
+                lines.append(L(P(S("  │   ", C["frame"]),
+                                 S("          ", C["dim"]),
+                                 S(_short(rationale, 70), C["dim"]))))
+
+    if lines:
+        lines.append(L(P(S("  └", C["frame"]))))
     return lines
 
 
@@ -1465,9 +1936,9 @@ def _activity_lines(snapshot, now):
 
 # ── the ACTIVITY band: a window over the history, scrolled by keys ──────
 
-SECTION_NAMES = ("tf", "eng", "orch", "coord", "auth", "dag", "activity")
+SECTION_NAMES = ("tf", "eng", "orch", "coord", "auth", "exec", "dag", "activity")
 SECTION_KEYS = {"1": "tf", "2": "eng", "3": "orch", "4": "coord",
-                "5": "auth", "6": "dag", "7": "activity"}
+                "5": "auth", "6": "exec", "7": "dag", "8": "activity"}
 
 
 class ActivityView:
@@ -1508,7 +1979,7 @@ class ActivityView:
         return self.section_offsets.get(name, 0)
 
 
-KEY_HELP = ("1-7 focus section · ↑↓ scroll "
+KEY_HELP = ("1-8 focus section · ↑↓ scroll "
             "· a expand · Esc back · q quit")
 
 
@@ -1833,10 +2304,9 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
     dag_rows = _layout(_dag_lines(snapshot, now, wide=w >= 100), band_w,
                        indent=8)
     act_rows = _layout(_activity_lines(snapshot, now), band_w, indent=16)
-    # what the bands keep before the boxes get their full height: every
-    # live session (up to 8), and more of the rest on a taller terminal
+    exec_visible = 3
     k = max(3, (h - 30) // 4)
-    band_floor = (1 + min(max(len(exec_rows), 1), 8)) + \
+    band_floor = (1 + min(max(len(exec_rows), 1), exec_visible)) + \
         (1 + min(max(len(dag_rows), 1), k)) + \
         (1 + min(max(len(act_rows), 1), k))
 
@@ -1924,10 +2394,17 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
     e_rows, d_rows, a_rows = _split_bands(h - y, len(exec_rows),
                                           len(dag_rows), len(act_rows))
     if y < h:
-        _band_title(scr, y, w, "EXECUTING", C["trail1"],
-                    _exec_tail(snapshot))
+        exec_focused = view is not None and view.focus == "exec"
+        exec_cap = e_rows if exec_focused else min(e_rows, exec_visible)
+        total_reasoning = len(exec_rows)
+        tail = _exec_tail(snapshot)
+        if total_reasoning > exec_cap and not exec_focused:
+            tail += " · %d thoughts (press 6 to scroll)" % total_reasoning
+        _band_title(scr, y, w, "EXECUTING", C["trail1"], tail)
         y += 1
-        for segs in _more(exec_rows, e_rows):
+        exec_off = _soff("exec")
+        exec_window = exec_rows[exec_off:] if exec_off > 0 else exec_rows
+        for segs in _more(exec_window, exec_cap):
             _paint(scr, 3, y, segs, band_w)
             y += 1
     if y < h:
@@ -1966,7 +2443,8 @@ _VT_KEYS = (("\x1b[5~", "pgup"), ("\x1b[6~", "pgdn"), ("\x1b[1~", "home"),
 
 def _parse_vt(data):
     """Key names from what a VT terminal sent: named keys for the escape
-    sequences above, characters for the rest (other sequences dropped)."""
+    sequences above, characters for the rest (other sequences dropped).
+    SGR mouse wheel events (\033[<64;…M / \033[<65;…M) become up/down."""
     keys, i = [], 0
     while i < len(data):
         for seq, name in _VT_KEYS:
@@ -1977,7 +2455,36 @@ def _parse_vt(data):
         else:
             if data[i] == "\x1b":
                 j = i + 1
-                if j < len(data) and data[j] in "[O":
+                if j < len(data) and data[j] == "[":
+                    j += 1
+                    # SGR mouse: \033[<btn;col;rowM
+                    if j < len(data) and data[j] == "<":
+                        j += 1
+                        end = j
+                        while end < len(data) and data[end] not in "Mm":
+                            end += 1
+                        if end < len(data):
+                            params = data[j:end]
+                            parts = params.split(";")
+                            if len(parts) >= 1:
+                                try:
+                                    btn = int(parts[0])
+                                except ValueError:
+                                    btn = -1
+                                if btn == 64:
+                                    keys.append("up")
+                                elif btn == 65:
+                                    keys.append("down")
+                            i = end + 1
+                            continue
+                    if j < len(data) and data[j] in "O[":
+                        pass
+                    while j < len(data) and not data[j].isalpha() \
+                            and data[j] != "~":
+                        j += 1
+                    i = j + 1
+                    continue
+                if j < len(data) and data[j] == "O":
                     j += 1
                     while j < len(data) and not data[j].isalpha() \
                             and data[j] != "~":
@@ -1992,9 +2499,21 @@ def _parse_vt(data):
     return keys
 
 
+_VK_MAP = {
+    0x26: "up", 0x28: "down", 0x25: "left", 0x27: "right",
+    0x21: "pgup", 0x22: "pgdn", 0x24: "home", 0x23: "end",
+    0x1B: "escape",
+}
+
+
 def _read_keys(timeout):
     """The keys pressed within ``timeout`` seconds, returned as soon as one
-    arrives; [] once the time is up, or when no keys can be read."""
+    arrives; [] once the time is up, or when no keys can be read.
+
+    On Windows, uses msvcrt with VK_MAP for special keys (arrows, pgup/dn).
+    Mouse wheel is not available in VS Code terminals without activating
+    mouse tracking, which blocks text selection — use j/k to scroll instead.
+    """
     if timeout <= 0:
         timeout = 0
     if os.name == "nt":
@@ -2010,9 +2529,26 @@ def _read_keys(timeout):
                 while msvcrt.kbhit():
                     ch = msvcrt.getwch()
                     if ch in ("\x00", "\xe0"):
-                        keys.append(_WIN_KEYS.get(msvcrt.getwch()))
+                        scan = msvcrt.getwch()
+                        name = _WIN_KEYS.get(scan)
+                        if not name:
+                            name = _VK_MAP.get(ord(scan))
+                        if name:
+                            keys.append(name)
                     elif ch == "\x1b":
-                        keys.append("escape")
+                        buf = ch
+                        seq_end = time.monotonic() + 0.05
+                        while time.monotonic() < seq_end:
+                            if msvcrt.kbhit():
+                                buf += msvcrt.getwch()
+                                while msvcrt.kbhit():
+                                    buf += msvcrt.getwch()
+                                break
+                            time.sleep(0.005)
+                        if len(buf) > 1:
+                            keys.extend(_parse_vt(buf))
+                        else:
+                            keys.append("escape")
                     else:
                         keys.append(ch)
             except OSError:
@@ -2031,6 +2567,37 @@ def _read_keys(timeout):
     except (OSError, ValueError, ImportError):
         time.sleep(timeout)
         return []
+
+
+def _setup_win_console():
+    """Enable ENABLE_VIRTUAL_TERMINAL_PROCESSING on stdout only.
+
+    Without this flag, the console drops private-mode sequences like
+    \\033[?1049h (alternate screen). Colors and cursor movement work
+    through ConPTY anyway, but mode switches require the flag.
+
+    Does NOT touch the input handle — ENABLE_MOUSE_INPUT and clearing
+    ENABLE_QUICK_EDIT_MODE both activate mouse tracking in ConPTY,
+    which blocks text selection in VS Code's terminal.
+
+    Returns a restore function, or None.
+    """
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        out_h = kernel32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+        out_mode = ctypes.c_ulong()
+        if not kernel32.GetConsoleMode(out_h, ctypes.byref(out_mode)):
+            return None
+        saved = out_mode.value
+        if saved & 0x0004:
+            return None
+        kernel32.SetConsoleMode(out_h, saved | 0x0004)
+        return lambda: kernel32.SetConsoleMode(out_h, saved)
+    except Exception:
+        return None
 
 
 def _cbreak():
@@ -2100,10 +2667,13 @@ def stream(intelligence_path, authority_path, step_log_path=None,
     full_every = max(1, int(round(FULL_REPAINT_SECONDS / interval))) \
         if interval > 0 else 1
     since_full = 0
+    first_frame = True
     restore = None
+    restore_console = None
 
     try:
         if interactive:
+            restore_console = _setup_win_console()
             restore = _cbreak()
             _write(ALT_SCREEN_ON + CLEAR_SCREEN + HIDE_CURSOR + WRAP_OFF
                    + ALT_SCROLL_ON)
@@ -2136,7 +2706,11 @@ def stream(intelligence_path, authority_path, step_log_path=None,
                     _ground(snapshot)
                 break
             if repaint or (built and since_full >= full_every):
-                _write(CLEAR_SCREEN + scr.full_render())
+                if first_frame or repaint:
+                    _write(CLEAR_SCREEN + scr.full_render())
+                    first_frame = False
+                else:
+                    _write(scr.full_render())
                 repaint = max(repaint - 1, 0)
                 since_full = 0
             else:
@@ -2151,9 +2725,12 @@ def stream(intelligence_path, authority_path, step_log_path=None,
         pass
     finally:
         if interactive:
-            _write(ALT_SCROLL_OFF + WRAP_ON + SHOW_CURSOR + ALT_SCREEN_OFF)
+            _write(ALT_SCROLL_OFF + WRAP_ON + SHOW_CURSOR
+                   + ALT_SCREEN_OFF)
         if restore is not None:
             restore()
+        if restore_console is not None:
+            restore_console()
         intel.close()
         auth.close()
 

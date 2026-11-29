@@ -23,6 +23,19 @@ Enforced DENYs classify nothing: DENY counts stay diagnostic.
 
 import hashlib
 import json
+import re
+
+_HANDOFF_PATTERN = re.compile(
+    r'^AUTOSWARM_HANDOFF_CONTEXT_V1\n.*?\nEND_AUTOSWARM_HANDOFF_CONTEXT_V1\n+',
+    re.DOTALL)
+
+
+def _strip_transport_framing(prompt):
+    """Remove AutoSwarm handoff context framing prepended to Codex
+    session prompts. The framing is transport metadata, not part of
+    the engineering prompt the role-transform binds."""
+    return _HANDOFF_PATTERN.sub('', prompt)
+
 
 # The Helios producer verdicts that AUTHORIZE execution (the command
 # proceeds). Every other non-empty verdict is a denial: DENY, DENY_FATAL,
@@ -173,6 +186,7 @@ def extract_facts(witness_kind, data):
         # registered transform's recomputed output.
         prompt = source.get("prompt")
         if isinstance(prompt, str) and prompt:
+            prompt = _strip_transport_framing(prompt)
             facts["prompt_sha256"] = "sha256:" + hashlib.sha256(
                 prompt.encode("utf-8")).hexdigest()
     return facts

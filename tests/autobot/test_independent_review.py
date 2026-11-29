@@ -355,7 +355,7 @@ class ReviewFlowTests(WorkforceTestCase):
         final, _source, work, review = self._run(EXAMINED)
         self.assertEqual(final["active_objectives"], [])
         self.assertEqual(json.loads(review["execution"])["review"],
-                         {"verdict": "EXAMINED"})
+                         {"verdict": "EXAMINED", "judgment": None})
         # Only a review carries a verdict.
         self.assertNotIn("review", json.loads(work["execution"]))
         demonstration = self._demonstration(review)
@@ -381,7 +381,7 @@ class ReviewFlowTests(WorkforceTestCase):
         # Authority: verified, accepted, completed. Nothing here changed.
         self.assertEqual(review["outcome"], "VERIFIED_ACCEPTED")
         self.assertEqual(json.loads(review["execution"])["review"],
-                         {"verdict": "NOT_EXAMINED"})
+                         {"verdict": "NOT_EXAMINED", "judgment": None})
         # The organization: no qualifying demonstration for it...
         demonstration = self._demonstration(review)
         self.assertEqual(demonstration["outcome"], "NOT_QUALIFYING")
@@ -424,7 +424,7 @@ class ReviewFlowTests(WorkforceTestCase):
         judge; only a stated NOT_EXAMINED is decided for it."""
         _final, _source, _work, review = self._run(b"looks fine\n")
         self.assertEqual(json.loads(review["execution"])["review"],
-                         {"verdict": None})
+                         {"verdict": None, "judgment": None})
         self.assertEqual(self._streams()["review"]["review_verdict"],
                          "NOT_STATED")
         demonstration = self._demonstration(review)

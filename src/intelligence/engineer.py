@@ -69,6 +69,7 @@ seq and consumed exactly once.
 """
 
 import json
+import sqlite3
 
 from contract_library import compute_tiers
 from contract_library.grammars import NAME_ID_RE
@@ -121,6 +122,75 @@ SUBMITTING_PRINCIPAL = "autobot_service"
 
 class PlanningBudget(Exception):
     """The policy exceeded the per-cycle proposal budget (runaway guard)."""
+
+
+# The Coordinator decides, once per objective, which role realizes it, and
+# its decision binds (DEC-4). An ORCHESTRATOR_ELEVATED objective is broken
+# into units by the Orchestrator; a DIRECT one is a single unit the
+# Taskforce executes. The Engineer's planning cycle plans neither: it plans
+# ENGINEER_ELEVATED objectives and objectives no Coordinator decision
+# covers (the Engineer-driven flow). It still takes part where it is asked
+# (an engineering request, an ENGINEER_REASONING node) and keeps the
+# Taskforce's organization-wide stewardship (PROP-5).
+ROUTED_AWAY_FROM_ENGINEER = frozenset(("DIRECT", "ORCHESTRATOR_ELEVATED"))
+
+# The parts of the project_state() snapshot that list work. Everything
+# else in it (the journal identity, the sequencer lease) is kept whole.
+_SCOPED_AUTHORITY_KEYS = (
+    "sequences", "sequences_by_state", "released_edges", "attempts",
+    "live_attempts", "work_eligibility", "obligations", "permits")
+
+
+def _scope_authority(authority, sequences, attempts):
+    """The authority snapshot without the work of objectives the Engineer
+    does not plan: every id and row tied to one of ``sequences``, or to
+    one of their ``attempts``, is left out, so that work is neither shown
+    as the Engineer's nor mistaken for orphaned work of its own. The
+    journal identity the cycle reasons over is unchanged."""
+    if not sequences and not attempts:
+        return authority
+
+    def keep(item):
+        if isinstance(item, str):
+            return item not in sequences and item not in attempts
+        if isinstance(item, dict):
+            return (item.get("sequence_id") not in sequences
+                    and item.get("predecessor_sequence_id") not in sequences
+                    and item.get("attempt_id") not in attempts)
+        return True
+
+    def scoped(value):
+        if isinstance(value, list):
+            return [item for item in value if keep(item)]
+        if isinstance(value, dict):
+            return {key: scoped(inner) for key, inner in value.items()}
+        return value
+
+    out = dict(authority)
+    for key in _SCOPED_AUTHORITY_KEYS:
+        if key in out:
+            out[key] = scoped(out[key])
+    return out
+
+
+def _about_routed_work(event, routed, sequences, attempts):
+    """Whether one workforce event is news of work the Engineer does not
+    plan: its subject is that work (one of its sequences or attempts, or
+    the routed objective itself), or its facts name the sequence or the
+    objective it concerns (an assignment, a demonstration, a budget)."""
+    subject = event.get("subject_id")
+    if subject in routed or subject in sequences or subject in attempts:
+        return True
+    facts = event.get("facts")
+    if isinstance(facts, str):
+        try:
+            facts = json.loads(facts)
+        except ValueError:
+            facts = None
+    if not isinstance(facts, dict):
+        return False
+    return (facts.get("sequence_id") in sequences
+            or facts.get("objective_id") in routed)
 
 
 class PlanningView:
@@ -223,21 +293,248 @@ def standing_staffing_rule(view, proposals=()):
     return out
 
 
+# The Engineer block (DEC-3): the Orchestrator delegates each unit of work
+# and the Engineer answers it with one assessment of this shape, whose
+# guidance is what the unit's session is seeded with (I-2).
+ASSESSMENT_SHAPE = "research-assessment/v1"
+ASSESSMENT_VERDICTS = ("READY", "NEEDS_OPERATOR", "INFEASIBLE")
+ASSESSMENT_ESCALATIONS = ("none", "high_context", "deep_reasoning")
+STANDING_ASSESSMENT_RULE_ID = "standing-assessment-rule/v1"
+# Execution identities an assessment never names (D-TF-19, D-TF-22).
+_ASSESSMENT_FORBIDDEN_KEYS = ("provider", "model", "route", "specialist",
+                              "specialist_id", "specialist_handle", "handle")
+_ASSESSMENT_FIELDS = ("guidance", "sources", "expected_commands",
+                      "deliverables", "acceptance", "risks",
+                      "operator_action", "reason")
+
+
+def validate_assessment(raw, unit_ids):
+    """One ``research-assessment/v1`` answer, normalized: ``(assessment,
+    None)``, or ``(None, problem)`` saying what makes it unusable."""
+    if not isinstance(raw, dict):
+        return None, "an assessment is not an object"
+    node_id = raw.get("node_id")
+    if node_id not in unit_ids:
+        return None, "an assessment names unknown unit %r" % (node_id,)
+    verdict = raw.get("verdict")
+    if verdict not in ASSESSMENT_VERDICTS:
+        return None, ("unit %s: verdict must be one of %s"
+                      % (node_id, ", ".join(ASSESSMENT_VERDICTS)))
+    guidance = raw.get("guidance")
+    if verdict == "READY" and not (
+            isinstance(guidance, str) and guidance.strip()):
+        return None, ("unit %s: a READY assessment carries the guidance"
+                      " its session is seeded with" % node_id)
+    escalation = raw.get("escalation") or "none"
+    if escalation not in ASSESSMENT_ESCALATIONS:
+        return None, ("unit %s: escalation must be one of %s"
+                      % (node_id, ", ".join(ASSESSMENT_ESCALATIONS)))
+    named = [key for key in _ASSESSMENT_FORBIDDEN_KEYS if raw.get(key)]
+    if named:
+        return None, ("unit %s names %s: an assessment names no provider,"
+                      " model, specialist or route"
+                      % (node_id, ", ".join(named)))
+    out = {"node_id": node_id, "verdict": verdict}
+    for key in _ASSESSMENT_FIELDS:
+        if raw.get(key) not in (None, "", []):
+            out[key] = raw[key]
+    if escalation != "none":
+        out["escalation"] = escalation
+    return out, None
+
+
+def standing_assessment_rule(view):
+    """The standing assessment rule: a policy that does not reason about
+    delegated units (the deterministic policies of the test suites)
+    accepts each unit as instructed. Its guidance is the unit's own
+    instruction, else the objective the unit serves; a unit with neither
+    cannot be assessed and is INFEASIBLE. A reasoning policy assesses for
+    itself."""
+    out = []
+    objective = (view.get("objective") or "").strip()
+    for unit in view.get("units", []):
+        guidance = (unit.get("instruction") or "").strip() or objective
+        if guidance:
+            out.append({"node_id": unit["node_id"], "verdict": "READY",
+                        "guidance": guidance,
+                        "rule": STANDING_ASSESSMENT_RULE_ID})
+        else:
+            out.append({"node_id": unit["node_id"],
+                        "verdict": "INFEASIBLE",
+                        "reason": "the unit states no instruction",
+                        "rule": STANDING_ASSESSMENT_RULE_ID})
+    return out
+
+
+# The governed read-only rules (design §7), as an engineering request
+# states them to the Engineer for a research unit.
+GOVERNED_READ_ONLY_CONSTRAINTS = (
+    "read-only: change nothing in the repository and create no file in it",
+    "every command runs in the session's own shell and passes the Helios"
+    " command gate; the gate file a refusal describes is the only file"
+    " the session writes",
+    "read through commands that only read, the unit's inputs included;"
+    " no interpreter on inline code",
+    "one session doing its own task, with no sub-agents",
+    "this machine's files and the session's shell only",
+    "where the unit names it, this machine's CODEAPI terminal bridge:"
+    " gated Invoke-RestMethod requests from the session's shell to"
+    " 127.0.0.1 reach a visible terminal, the one lent to the session"
+    " (named in .autobot/inputs/TERMINAL.md in its working directory) when"
+    " that one is at its prompt, else one of its own; there it runs the"
+    " unit's read-only commands one per write and leaves the terminal"
+    " open at its prompt when done",
+    "the session starts in a working directory of its own, made at launch;"
+    " the files it is given are under .autobot/inputs there and are named"
+    " by that relative path; a file longer than one tool output shows is"
+    " also there in parts (<name>.part1.md onward, named in"
+    " .autobot/inputs/README.md), read in order",
+    "cite what is relied on as path:line and say what could not be"
+    " determined",
+    "report findings, and claims that cite the sources they rest on",
+)
+
+
+def assessment_request(node, inputs=None, retired=None):
+    """The engineering request for one contract unit (PROP-2), derived
+    from the unit alone: the same unit with the same instruction always
+    names the same request, so filing it again files nothing new.
+    ``retired`` names the inputs a retirement took from the unit (DEC-18):
+    the request then covers them, so the Engineer re-assesses the unit
+    without them; with none, the identity is the unit's alone."""
+    question = (node.get("description") or "").strip()
+    identity = {"node": node["node_id"], "run": node.get("orchestration_id"),
+                "shape": ASSESSMENT_SHAPE, "question": question}
+    if retired:
+        identity["retired_inputs"] = sorted(retired)
+    request_id = "er_" + canonical_json_digest(identity)[:32]
+    scope = node.get("resource_scope")
+    return {
+        "request_id": request_id,
+        "node_id": node["node_id"],
+        "orchestration_id": node.get("orchestration_id"),
+        "question": question,
+        "accepted_inputs": list(inputs) if inputs else None,
+        "constraints": list(GOVERNED_READ_ONLY_CONSTRAINTS)
+        if node.get("work_profile") == "RESEARCH" else None,
+        "resource_context": json.dumps(scope, sort_keys=True)
+        if scope else None,
+        "required_decision_shape": ASSESSMENT_SHAPE,
+    }
+
+
+def file_assessment_request(plan, cur, request, now):
+    """Durably file one unit's engineering request (idempotent)."""
+    plan.create_engineering_binding(
+        cur, request["request_id"], request["node_id"],
+        request["orchestration_id"], request["question"], now,
+        accepted_inputs=request["accepted_inputs"],
+        constraints=request["constraints"],
+        resource_context=request["resource_context"],
+        required_decision_shape=request["required_decision_shape"])
+
+
+def unit_request(plan, node):
+    """The engineering request a unit has now: its inputs as its live edges
+    name them, and the inputs a retirement took from it (DEC-18). Every
+    reader of a unit's assessment goes through this, so filing,
+    admission and the Delegator's view name the same request."""
+    from .outcomes import retired_inputs
+    return assessment_request(node, unit_inputs(plan, node),
+                              retired=retired_inputs(plan, node))
+
+
+def unit_inputs(plan, node):
+    """The units this one consumes, from its inbound edges: what the
+    Engineer is told each will deliver. An edge a retirement cancelled
+    delivers nothing and is left out."""
+    out = []
+    for edge in plan.edges_for_node(node["node_id"], direction="inbound"):
+        if edge.get("status") == "CANCELLED":
+            continue
+        source = plan.orchestration_node(edge["source_node_id"]) or {}
+        out.append({"node_id": edge["source_node_id"],
+                    "node_key": source.get("node_key"),
+                    "title": source.get("title"),
+                    "delivers": (source.get("description") or "")[:600],
+                    "dependency_kind": edge.get("dependency_kind")})
+    return sorted(out, key=lambda i: (i["node_key"] or "", i["node_id"]))
+
+
+def assessment_view(objective_text, orchestration_id, units,
+                    repository=None):
+    """What the Engineer is shown for one batch (design §6): the
+    objective as context, each unit's request, and the repository. Never
+    the planning view, and no provider, model, specialist or route.
+    ``units`` is ``[(node, request, inputs)]``."""
+    if repository is not None and not isinstance(
+            repository, (str, dict, list)):
+        repository = str(repository)
+    return {
+        "shape": ASSESSMENT_SHAPE,
+        "objective": objective_text,
+        "orchestration_id": orchestration_id,
+        "repository": repository,
+        "units": [{
+            "node_id": node["node_id"],
+            "node_key": node.get("node_key"),
+            "title": node.get("title"),
+            "instruction": request["question"],
+            "work_profile": node.get("work_profile"),
+            "capability": node.get("capability"),
+            "organizational_role": node.get("organizational_role"),
+            "resource_scope": node.get("resource_scope"),
+            "inputs": list(inputs or []),
+            "constraints": request["constraints"] or [],
+        } for node, request, inputs in units],
+    }
+
+
+def adopted_verdict(binding):
+    """The adopted assessment's route metadata (verdict, note, address),
+    or None while the unit awaits its assessment."""
+    if not binding or not binding.get("adopted_utc"):
+        return None
+    try:
+        meta = json.loads(binding.get("route_metadata") or "{}")
+    except ValueError:
+        meta = {}
+    return meta if isinstance(meta, dict) else {}
+
+
 class EngineerPolicy:
     """The reasoning seam. Implementations return typed proposals for one
     PlanningView; they hold no authority handles.
 
-    The two methods mirror the Engineer's two roles. ``plan`` is the whole
-    answer of a reasoning policy — technical work and project-management
+    The methods mirror the Engineer's roles. ``plan`` is the whole answer
+    of a reasoning policy — technical work and project-management
     decisions alike. ``staff`` is where a policy that does not reason
     about staffing gets its Project Manager decisions from: by default the
-    standing rule."""
+    standing rule. ``assess`` is the Engineer block: the units the
+    Orchestrator delegated, each answered with one assessment whose
+    guidance seeds its session; by default the standing assessment rule."""
 
     def plan(self, view):
         raise NotImplementedError
 
     def staff(self, view, proposals=()):
         return standing_staffing_rule(view, proposals)
+
+    def assess(self, view):
+        return standing_assessment_rule(view)
+
+    def diagnose(self, view):
+        """The Engineer's diagnosis of engineering problems (DEC-30); by
+        default the standing diagnosis rule."""
+        from .problems import standing_diagnosis_rule
+        return standing_diagnosis_rule(view)
+
+    def steward(self, view):
+        """The Engineer's stewardship of the Taskforce for orchestrated
+        work (DEC-22): RETAIN_SPECIALIST and RELEASE_SPECIALIST decisions;
+        by default none (a policy that does not reason retains nobody)."""
+        from .stewardship import standing_stewardship_rule
+        return standing_stewardship_rule(view)
 
 
 # The name this seam carried before the organizational model was aligned
@@ -293,14 +590,101 @@ class EngineerService:
 
     # ------------------------------------------------------------- cycle
 
+    def _planning_scope(self, ro_conn, objectives):
+        """Split the active objectives by who plans them (DEC-4) and name
+        the work that realizes the ones the Engineer does not plan.
+
+        Returns ``(planned, routed_ids, sequences, attempts)``: the
+        objectives this planning cycle owns, the ids of those the
+        Coordinator routed to another role, and the sequences and attempts
+        of their work (from the proposals that admitted it and the
+        orchestration authority bindings of their runs)."""
+        decisions_for = getattr(self.plan, "coordinator_decisions_for", None)
+        planned, routed = [], []
+        for objective in objectives:
+            decisions = decisions_for(objective["objective_id"]) \
+                if decisions_for is not None else []
+            mode = decisions[-1]["elevation_mode"] if decisions else None
+            if mode in ROUTED_AWAY_FROM_ENGINEER:
+                routed.append(objective["objective_id"])
+            else:
+                planned.append(objective)
+        # A routed objective that has closed is still another planner's:
+        # the COMPLETE_RUN that closes it lands in the same step as its last
+        # findings and demonstrations, which would otherwise wake this cycle
+        # with no objective to plan (pilot 1's cycle 26, pilot 3's 28).
+        if decisions_for is not None:
+            for row in self.plan.conn.execute(
+                    "SELECT objective_id FROM objectives"
+                    " WHERE status != 'ACTIVE'").fetchall():
+                decisions = decisions_for(row["objective_id"])
+                if decisions and decisions[-1]["elevation_mode"] in \
+                        ROUTED_AWAY_FROM_ENGINEER and \
+                        row["objective_id"] not in routed:
+                    routed.append(row["objective_id"])
+        sequences, attempts = set(), set()
+        if routed:
+            marks = ",".join("?" for _ in routed)
+            sequences.update(
+                row["sequence_id"] for row in self.plan.conn.execute(
+                    "SELECT sequence_id FROM proposals WHERE sequence_id"
+                    " IS NOT NULL AND objective_id IN (%s)" % marks,
+                    routed))
+            try:
+                sequences.update(
+                    row["sequence_id"] for row in self.plan.conn.execute(
+                        "SELECT b.sequence_id FROM"
+                        " orchestration_authority_bindings b"
+                        " JOIN orchestration_nodes n"
+                        "   ON n.node_id = b.node_id"
+                        " JOIN orchestration_runs r"
+                        "   ON r.orchestration_id = n.orchestration_id"
+                        " WHERE b.sequence_id IS NOT NULL"
+                        " AND r.objective_id IN (%s)" % marks, routed))
+            except sqlite3.OperationalError:
+                pass
+            for sequence_id in sorted(sequences):
+                attempts.update(
+                    row["attempt_id"] for row in ro_conn.execute(
+                        "SELECT attempt_id FROM attempts"
+                        " WHERE sequence_id = ?", (sequence_id,)))
+        return planned, set(routed), sequences, attempts
+
+    def _hand_over(self, events, findings, workforce_events=()):
+        """Authority events, findings and workforce events about work the
+        Engineer does not plan are not its stimulus. They are marked
+        consumed under the orchestration sentinel cycle, where the
+        orchestration path's work is recorded, so they neither wake a
+        planning cycle nor wait for one; the role that owns that work reads
+        it from the work itself."""
+        sentinel = None
+        if hasattr(self.plan, "orchestration_sentinel_cycle"):
+            sentinel = self.plan.orchestration_sentinel_cycle()
+        if sentinel is None or not (events or findings or workforce_events):
+            return
+        with self.plan.transaction() as cur:
+            self.plan.consume_events(
+                cur, [e["journal_seq"] for e in events], sentinel)
+            self.plan.consume_findings(
+                cur, [f["finding_id"] for f in findings], sentinel)
+            self.plan.consume_workforce_events(
+                cur, [e["event_id"] for e in workforce_events], sentinel)
+
     def build_view(self, ro_conn, project_state_fn, events, findings,
-                   objectives, workforce_events):
+                   objectives, workforce_events, scope=None):
+        """``scope`` (routed objective ids, sequences, attempts) names the
+        work of objectives the Engineer does not plan; it is left out of
+        everything the view shows (DEC-4)."""
         class _View(object):
             pass
 
         ro = _View()
         ro.conn = ro_conn
         authority = project_state_fn(ro)
+        routed = set()
+        if scope:
+            routed, sequences, attempts = scope
+            authority = _scope_authority(authority, sequences, attempts)
         snapshot = {"entries": authority["journal"]["entries"],
                     "head_hash": authority["journal"]["head_hash"]}
         budget = {}
@@ -309,11 +693,14 @@ class EngineerService:
             budget[objective_id] = {
                 "limits": self.plan.budget_limits(objective_id),
                 "used": self.plan.budget_usage(objective_id)}
+        open_proposals = [
+            p for p in self.plan.proposals_by_status(
+                "WAITING", "QUEUED_FOR_YOU", "EVALUATED", "SUBMITTED")
+            if p.get("objective_id") not in routed]
         return PlanningView(
             authority=authority, snapshot=snapshot, events=events,
             findings=findings, objectives=objectives,
-            open_proposals=self.plan.proposals_by_status(
-                "WAITING", "QUEUED_FOR_YOU", "EVALUATED", "SUBMITTED"),
+            open_proposals=open_proposals,
             workstreams=_workstreams(authority),
             taskforce=self.roster.view() if self.roster else None,
             workforce_events=workforce_events,
@@ -328,17 +715,62 @@ class EngineerService:
         """One planning cycle over the read-only authority view. Returns
         a report; opens no cycle when nothing new wakes the planner."""
         pumped = pump_authority_events(ro_conn, self.plan)
+        # Only the objectives the Coordinator left to the Engineer are
+        # planned here (DEC-4); the work of the others is not its stimulus
+        # and is not shown to it.
+        objectives, routed, foreign_sequences, foreign_attempts = \
+            self._planning_scope(ro_conn, self.plan.active_objectives())
+        # DEC-32: the standing engineering objective is planned here like
+        # any objective the Engineer owns; its view says which one it is.
+        from .problems import PROBLEM_FINDING_ROLE, standing_objective
+        standing = standing_objective(self.plan)
+        for objective in objectives:
+            if objective["objective_id"] == standing:
+                objective["standing"] = True
         events = self.plan.unconsumed_events()
         findings = self.plan.unconsumed_findings()
+        if foreign_sequences:
+            foreign_events = [
+                e for e in events
+                if e["subject_id"] in foreign_sequences
+                or e["subject_id"] in foreign_attempts]
+            # I-29, I-31: the Engineer's own diagnosis of a problem a
+            # routed run hit (a FIX) is its stimulus, for the standing
+            # objective; every other finding of routed work is handed over.
+            foreign_findings = [
+                f for f in findings
+                if f["sequence_id"] in foreign_sequences
+                and not (standing and f.get("role") == PROBLEM_FINDING_ROLE)]
+            self._hand_over(foreign_events, foreign_findings)
+            handed = {e["journal_seq"] for e in foreign_events}
+            events = [e for e in events if e["journal_seq"] not in handed]
+            handed = {f["finding_id"] for f in foreign_findings}
+            findings = [f for f in findings
+                        if f["finding_id"] not in handed]
         workforce_events = self.plan.unconsumed_workforce_events()
-        objectives = self.plan.active_objectives()
+        if routed:
+            # The same holds for workforce news of that work: a unit waiting
+            # for a busy reviewer, a settled demonstration, your resume. Each
+            # one used to open a cycle that asked the model about no
+            # objective while the loop waited (the 2026-11-27 pilot: eight
+            # such cycles of one to two minutes each).
+            foreign_workforce = [
+                e for e in workforce_events
+                if _about_routed_work(e, routed, foreign_sequences,
+                                      foreign_attempts)]
+            self._hand_over((), (), foreign_workforce)
+            handed = {e["event_id"] for e in foreign_workforce}
+            workforce_events = [e for e in workforce_events
+                                if e["event_id"] not in handed]
         new_objectives = [o for o in objectives
                           if o["consumed_in_cycle"] is None]
         if not (events or findings or new_objectives or workforce_events):
             return {"cycle_id": None, "pumped": pumped, "proposals": []}
 
         view = self.build_view(ro_conn, project_state_fn, events, findings,
-                               objectives, workforce_events)
+                               objectives, workforce_events,
+                               scope=(routed, foreign_sequences,
+                                      foreign_attempts))
         snapshot = view.snapshot
         # The identity of what woke the planner: exactly this batch of
         # authority events, findings, workforce events and new objectives.
@@ -466,6 +898,7 @@ class EngineerService:
         read_only = proposal["class"] in ("INVESTIGATE", "REQUEST_REVIEW") \
             or requirement.get("finalization_class") == "READ_ONLY"
         fin_class = "READ_ONLY" if read_only else "SOURCE_MODIFYING"
+        work_profile = requirement.get("work_profile")
         scope = requirement.get(
             "allowed_scope", self.environment.defaults["allowed_scope"])
         objective = self.plan.objective(proposal["objective_id"]) or {}
@@ -478,7 +911,10 @@ class EngineerService:
                 proposal.get("provenance", {}).get("findings", [])),
             repository_context=self.repository_context,
             governed="COMMAND_GOVERNANCE" in evidence_requirements_for(
-                self.environment, fin_class),
+                self.environment, fin_class, work_profile),
+            # Research states its conclusions as claims bound to what it
+            # read, for the research verifier (DEC-6).
+            research=work_profile == "RESEARCH",
             # Work with frozen predecessors (or a record it reviews) is
             # told where their accepted results will be.
             predecessor_inputs=bool(requirement.get("predecessors")
@@ -598,6 +1034,22 @@ class EngineerService:
                          "status": "REJECTED", "reason": reason}]
         proposal_id = proposal_identity(proposal)
         project = self.plan.active_project(proposal["objective_id"])
+        from .problems import is_standing
+        if is_standing(self.plan, proposal["objective_id"]):
+            # DEC-32: the standing engineering objective stays: completing
+            # one of its fix projects closes that project only.
+            with self.plan.transaction() as cur:
+                self._insert_proposal(cur, proposal_id, cycle_id, proposal,
+                                      now)
+                if project is not None:
+                    self.plan.close_project(
+                        cur, project["project_id"], "COMPLETED",
+                        proposal_id, now, "project_completed")
+            self.plan.set_proposal_status(proposal_id, "APPLIED", now)
+            return [{"proposal_id": proposal_id, "class": cls,
+                     "status": "APPLIED",
+                     "project_id": project["project_id"] if project
+                     else None, "objective_stays": True}]
         with self.plan.transaction() as cur:
             self._insert_proposal(cur, proposal_id, cycle_id, proposal, now)
             cur.execute(
@@ -662,6 +1114,21 @@ class EngineerService:
             cur, project["project_id"], proposal.get("workstream"),
             proposal_id, now)
 
+    def _frozen_surfaces(self, proposal):
+        """The frozen authority surfaces a SOURCE_MODIFYING proposal of the
+        standing engineering objective may change (I-33): its allowed
+        paths, or the delegation's default scope when it names none."""
+        from .problems import is_standing, touches_frozen_surface
+        if not is_standing(self.plan, proposal.get("objective_id")):
+            return []
+        requirement = proposal.get("requirement") or {}
+        if proposal.get("class") in ("INVESTIGATE", "REQUEST_REVIEW") or \
+                requirement.get("finalization_class") == "READ_ONLY":
+            return []
+        scope = requirement.get("allowed_scope") or \
+            self.environment.defaults.get("allowed_scope") or {}
+        return touches_frozen_surface(scope.get("paths") or [])
+
     def _dispose_contract(self, proposal, cycle_id, ro_conn, now,
                           candidate=None):
         if candidate is None:
@@ -670,6 +1137,16 @@ class EngineerService:
                                          self.clock)
         _rd, cd, _rh = compute_tiers(candidate)
         proposal_id = proposal_identity(proposal, contract_digest=cd)
+        if proposal.get("rerun_ordinal"):
+            # DEC-17: a unit admitted again after the plan replaced its
+            # binding. A re-run of the same contract has the same contract
+            # digest, so it is its own proposal (the unit and its next
+            # binding name it) and its record forces a new sequence
+            # (INV-54); without both it would converge on the halted one.
+            proposal_id = "prop:" + canonical_json_digest({
+                "contract_digest": cd,
+                "origin_id": proposal.get("origin_id"),
+                "rerun_ordinal": proposal["rerun_ordinal"]})
         existing = self.plan.proposal(proposal_id)
         budget_refused = existing is not None and \
             existing["status"] == "REJECTED" and \
@@ -681,6 +1158,20 @@ class EngineerService:
                     "status": existing["status"], "converged": True,
                     "sequence_id": existing.get("sequence_id"),
                     "task_contract_id": existing.get("task_contract_id")}
+        frozen = self._frozen_surfaces(proposal)
+        if frozen:
+            # I-33: problem-driven work never changes a frozen authority
+            # surface, though the delegation's paths may cover it.
+            note = ("a fix never changes a frozen authority surface (I-33):"
+                    " %s" % ", ".join(frozen))
+            with self.plan.transaction() as cur:
+                self._insert_proposal(cur, proposal_id, cycle_id, proposal,
+                                      now, candidate=candidate,
+                                      contract_digest=cd)
+            self.plan.set_proposal_status(proposal_id, "REJECTED", now,
+                                          note=note)
+            return {"proposal_id": proposal_id, "class": proposal["class"],
+                    "status": "REJECTED", "reason": note}
         if existing is None or budget_refused:
             # A NEW contract spends the objective's budget; an interrupted
             # submission being reconciled already holds its row and is

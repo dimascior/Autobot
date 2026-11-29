@@ -30,26 +30,172 @@ from .orchestrator import (
 OPUS_ORCHESTRATOR_POLICY_ID = "opus-orchestrator/v1"
 
 ORCHESTRATOR_SYSTEM_PROMPT = """\
-You are the Autobot Objective Orchestrator. Your role is to decompose
-complex objectives into concrete work nodes that specialists can execute.
+You are the Objective Orchestrator of Autobot: the delegator of work the
+Coordinator routed to orchestration. You break the objective into units of
+work and their dependencies, and you decide when the run is complete. You
+do not decide how a unit is carried out and you do not write session
+prompts: each unit's instruction goes to the Engineer, who assesses it and
+writes the prompt for the session that does it. You hold no authority: the
+Registry and the Sequencer own every authoritative decision, specialists
+execute and verifiers verify.
 
-You receive the current organizational state as a JSON planning view
-and return a JSON array of typed orchestration decisions.
+Answer with ONLY a JSON array of decision objects, with no explanation and
+no markdown. If nothing needs to change, answer [].
 
-RULES:
-1. Each decision has a "class" field from the allowed decision classes.
-2. CREATE_NODE requires: node_key, work_profile, realization_kind.
-3. ADD_EDGE requires: source_node, target_node, dependency_kind.
-4. Node keys must be short kebab-case identifiers.
-5. Work profiles: RESEARCH, ENGINEERING, GENERAL_OPERATION.
-6. Realization kinds: TASK_CONTRACT (specialist executes), ENGINEER_REASONING (Opus solves), CONTROL (organizational).
-7. Dependency kinds: ACCEPTED_ARTIFACT, ACCEPTED_DECISION, REVIEW_OF, COMPLETION.
-8. Never name a provider, model, specialist, or route.
-9. Identify what can run in parallel (no dependencies between independent work).
-10. Create Project bindings only when durable coordinated structure adds value.
+Each decision has a "class". The classes and their fields:
 
-Respond with ONLY a JSON array of decisions. No explanation, no markdown.
+CREATE_NODE: one unit of work.
+  node_key (required): a short lowercase key, unique in the run.
+  title (required): the unit's name, in a few words.
+  description (required): the instruction for this unit only: what must be
+    found or produced, from which sources, and what the result must
+    contain. Never the whole objective.
+  work_profile (required): RESEARCH (read-only investigation), ENGINEERING
+    or GENERAL_OPERATION.
+  realization_kind (required): TASK_CONTRACT (a specialist executes it),
+    ENGINEER_REASONING (the Engineer decides a technical question) or
+    CONTROL.
+  capability (required): research, verification, architecture,
+    documentation or another capability the work needs.
+  organizational_role (required): investigator (finds things out) or
+    builder (produces an artifact, a synthesis included). reviewer is for
+    REQUEST_REVIEW units only.
+  resource_scope (optional): a list of objects with "kind", "identity",
+    "activity_class" and "constraints". kind is one of REPOSITORY,
+    REPOSITORY_PATH, FILESYSTEM_READ, ARTIFACT_WORKSPACE, PERSISTENT_DEST,
+    WEB_SOURCE, SERVICE, DATABASE, EFFECT_TARGET; activity_class is one of
+    OBSERVATION, ARTIFACT_PRODUCTION, EXTERNAL_EFFECT (read-only research
+    only observes); identity is a path, a database file or an address;
+    constraints is an object and may be {}.
+
+ADD_EDGE: a dependency between two units.
+  source_node, target_node (required): node keys. The target needs the
+    source's accepted result.
+  dependency_kind (required): ACCEPTED_ARTIFACT, ACCEPTED_DECISION,
+    REVIEW_OF or COMPLETION.
+
+REQUEST_REVIEW: an independent review of one unit's accepted result.
+  node_key (required): the review unit's own key.
+  review_of (required): the key of the unit it reviews.
+  title, description (required): what the review must check.
+
+REQUEST_ENGINEERING_DECISION: a technical question for the Engineer.
+  node_id (required): the key of the unit it concerns.
+  question (required).
+
+COMPLETE_RUN: the objective is achieved; every unit is complete or retired,
+  and every research result that was not retired has a review that
+  examined it and accepts it (ACCEPT or ACCEPT_WITH_NOTES).
+  orchestration_id (required): the run's id, as the view lists it.
+  rationale (required).
+
+RESTRUCTURE_RUN: why the plan must change.
+  rationale (required).
+
+The view lists, under "Units that cannot move on their own", each unit that
+is stuck: what happened, why, and the decisions open to you for it. For
+such a unit you may decide:
+
+RETRY_UNIT: run the unit's same instruction again.
+  node_key (required): the stuck unit's key.
+  rationale (required): why running it again should succeed.
+
+REVISE_UNIT: give the unit a new instruction. The Engineer assesses it
+  before it runs; the unit keeps its key and its edges.
+  node_key (required): the stuck unit's key.
+  description (required): the new instruction, as for CREATE_NODE.
+  capability, organizational_role (optional): when the unit needs another
+    pair.
+  rationale (required): what was wrong with the old instruction.
+
+RETIRE_UNIT: give the unit up. Its reviews are retired with it, and the
+  units that used its result are assessed again without it.
+  node_key (required): the stuck unit's key.
+  rationale (required): why the run can do without it.
+
+A completed unit can still need a decision:
+- "review rejected" (O15): the newest review that examined it judged
+  REJECT; the view gives the review's findings. REVISE_UNIT when the
+  findings show the instruction was the problem, RETRY_UNIT when the run
+  went wrong and the instruction was right, REQUEST_REVIEW for a second
+  review when the findings show the review itself was mistaken (its own
+  node_key, and a description that says what the first review got wrong;
+  the newest review then counts), or RETIRE_UNIT.
+- "no command admitted" (O16): its session finished, but the gate refused
+  every command it tried, so its result rests on no governed read. It is an
+  engineering problem, below.
+A retry or revision of a completed unit runs it again as a new sequence,
+and everything that used its result (its reviews, the units that consumed
+it) runs again with the new one. The unit run again is a new session: it
+reads its description and its inputs, and its inputs then include the
+result its newest review examined and every judged review of the unit. A
+REVISE_UNIT after a rejection therefore states every correction the
+unit's reviews have asked for, the earlier reviews' included (the view
+lists them after "earlier"), and says to keep what the reviews accepted.
+
+Some stuck units have an engineering problem: their cause needs
+engineering, not planning (every attempt failed, the result could not be
+certified, integrity failed, verification halted, or the gate refused every
+command its session tried). The Engineer
+diagnoses each one and fixes what needs fixing; the view shows the cause
+in words and where it stands. While the Engineer is diagnosing it or its
+fix is under way, the unit waits for engineering: retire it only if the
+run can do without it. Once the fix is in effect, or the Engineer found
+nothing to fix, RETRY_UNIT may run it again. When the Engineer found the
+unit's instruction caused it, or that it is outside what the organization
+may change, REVISE_UNIT or RETIRE_UNIT. "Open engineering problems" lists
+what a new unit on the same route would still hit.
+
+When the view says "The run cannot move by itself", every remaining unit
+is stuck and nothing is coming: retire what the run can do without and
+complete the run, or give the decisions that move it. If you give none,
+the units still stuck are retired and the run completes with its gaps
+named.
+
+Rules:
+1. Units that do not depend on each other have no edge between them; they
+   run in parallel.
+2. A unit that combines other units' results (a synthesis) has an ADD_EDGE
+   from each of them.
+3. Research results are independently reviewed (REQUEST_REVIEW) before the
+   run completes, and a result its review rejected is revised, run again,
+   reviewed again or retired.
+4. Never name a provider, a model, a specialist or a route, and never say
+   how a session should work or which tools it uses: that is decided
+   elsewhere.
+5. The units that already exist are listed in the view with their status;
+   do not create them again.
+6. A stuck unit takes only the decisions listed for it. Nothing waits on
+   the operator: decide what the run needs with the decisions you have,
+   and base each decision on the cause the view states, not on a guess.
+7. A decision the view lists as refused was not applied; its reason says
+   why. Decide again only if something has changed.
 """
+
+# The answer an unusable reply is returned with, once (the Engineer's rule
+# for its own reasoning, ARCHITECTURE section 2.4).
+SECOND_TRY = """\
+Your previous answer could not be used: %s
+Answer again with ONLY a JSON array of decisions, as your instructions
+describe. If nothing needs to change, answer [].
+
+The organizational state, unchanged:
+
+%s"""
+
+
+def _findings_words(findings):
+    """A review's findings as one line: each statement with its component
+    and significance, and the follow-up the review asked for."""
+    words = []
+    for f in findings:
+        text = "%s (%s, %s)" % (f.get("statement", "?"),
+                                f.get("component") or "-",
+                                f.get("significance") or "-")
+        if f.get("follow_up"):
+            text += " → %s" % f["follow_up"]
+        words.append(text)
+    return " | ".join(words)
 
 
 def _render_orchestrator_view(view):
@@ -77,16 +223,29 @@ def _render_orchestrator_view(view):
                 run.get("mode", "?"),
                 run.get("status", "?")))
 
+    verdicts = {}
+    for binding in data.get("engineering_bindings", []) or []:
+        if isinstance(binding, dict) and binding.get("node_id"):
+            verdict = binding.get("verdict") or (
+                "assessed" if binding.get("adopted_utc") else "awaiting")
+            if binding.get("note"):
+                # Why a unit is INFEASIBLE, or what NEEDS_OPERATOR waits on.
+                verdict = "%s: %s" % (verdict, str(binding["note"])[:300])
+            verdicts[binding["node_id"]] = verdict
     if nodes:
         prompt_parts.append("\n## Existing Nodes\n")
         for nd in nodes:
             prompt_parts.append(
-                "- %s (key=%s, profile=%s, kind=%s, status=%s)" % (
+                "- %s (key=%s, title=%s, profile=%s, kind=%s, role=%s,"
+                " status=%s, engineer=%s)" % (
                     nd.get("node_id", "?"),
                     nd.get("node_key", "?"),
+                    nd.get("title") or "-",
                     nd.get("work_profile", "?"),
                     nd.get("realization_kind", "?"),
-                    nd.get("status", "?")))
+                    nd.get("organizational_role") or "-",
+                    nd.get("status", "?"),
+                    verdicts.get(nd.get("node_id"), "-")))
 
     if edges:
         prompt_parts.append("\n## Edges\n")
@@ -106,15 +265,85 @@ def _render_orchestrator_view(view):
                 out.get("output_kind", "?"),
                 (out.get("content_sha256") or "?")[:16]))
 
+    outcomes = data.get("unit_outcomes", []) or []
+    if outcomes:
+        # DEC-15, DEC-33: each stuck unit with its reason, since when, its
+        # engineering problem and the decisions open to the Delegator.
+        prompt_parts.append("\n## Units that cannot move on their own\n")
+        for oc in outcomes:
+            line = "- %s (%s): %s — %s" % (
+                oc.get("node_key", "?"), oc.get("outcome", "?"),
+                oc.get("label", "?"), oc.get("reason", "?"))
+            if oc.get("since"):
+                line += "; since %s" % oc["since"]
+            problem = oc.get("problem")
+            if problem:
+                line += "; engineering problem %s (%s): %s; %s" % (
+                    problem.get("problem_id", "?"),
+                    problem.get("kind", "?"), problem.get("cause", "?"),
+                    problem.get("words", "?"))
+                if problem.get("note"):
+                    line += " — %s" % str(problem["note"])[:400]
+            review = oc.get("review") or {}
+            if review.get("findings"):
+                # DEC-25: the Delegator sees the review's own findings.
+                line += "; %s's findings: %s" % (
+                    review.get("node_key", "the review"),
+                    _findings_words(review["findings"]))
+            for earlier in review.get("history") or []:
+                # B23: every earlier judged review of the unit, so that a
+                # revision carries all of their corrections.
+                line += "; earlier, %s (binding %s) judged %s%s" % (
+                    earlier.get("node_key", "a review"),
+                    earlier.get("binding_ordinal", "?"),
+                    earlier.get("judgment", "?"),
+                    (" and found: %s" % _findings_words(earlier["findings"]))
+                    if earlier.get("findings") else "")
+            line += "; you may decide: %s" % (
+                ", ".join(oc.get("permits") or []) or
+                "nothing (it follows the unit it waits on)")
+            prompt_parts.append(line)
+
+    open_problems = data.get("open_problems", []) or []
+    if open_problems:
+        # DEC-33: what a new unit on the same route would still hit.
+        prompt_parts.append("\n## Open engineering problems\n")
+        for p in open_problems:
+            line = "- %s on %s (%s): %s; %s" % (
+                p.get("problem_id", "?"), p.get("node_key") or "?",
+                p.get("kind", "?"), p.get("cause", "?"),
+                p.get("words", "?"))
+            if p.get("provider"):
+                line += "; it ran on %s" % p["provider"]
+            prompt_parts.append(line)
+
+    if data.get("closing"):
+        # DEC-36: asked once.
+        prompt_parts.append(
+            "\n## The run cannot move by itself\n"
+            "Every remaining unit is stuck and nothing is coming. Retire"
+            " what the run can do without and complete the run, or give the"
+            " decisions that move it. Units still stuck after this answer"
+            " are retired and the run completes with its gaps named.")
+
+    refusals = data.get("refusals", []) or []
+    if refusals:
+        prompt_parts.append("\n## Refused decisions\n")
+        for r in refusals:
+            prompt_parts.append("- %s %s: %s" % (
+                r.get("class", "?"), r.get("node_key", "?"),
+                (r.get("reason") or "")[:400]))
+
     findings = data.get("findings", [])
     if findings:
         prompt_parts.append("\n## Findings\n")
         for f in findings:
             if isinstance(f, dict):
-                prompt_parts.append("- %s: %s (%s)" % (
+                prompt_parts.append("- %s: %s (%s) %s" % (
                     f.get("finding_id", "?"),
                     f.get("finding_class", "?"),
-                    f.get("significance", "?")))
+                    f.get("significance", "?"),
+                    (f.get("statement") or "")[:300]))
 
     taskforce = data.get("taskforce", {})
     if taskforce:
@@ -139,7 +368,8 @@ def _render_orchestrator_view(view):
         "SET_NODE_REALIZATION_KIND, ADD_EDGE, CREATE_PROJECT, "
         "BIND_NODE_TO_PROJECT, COMPLETE_NODE, COMPLETE_RUN, "
         "RESTRUCTURE_RUN, REQUEST_ENGINEERING_DECISION, "
-        "REQUEST_CAPABILITY, REQUEST_REVIEW\n")
+        "REQUEST_CAPABILITY, REQUEST_REVIEW, RETRY_UNIT, REVISE_UNIT, "
+        "RETIRE_UNIT\n")
 
     prompt_parts.append(
         "\nReturn a JSON array of decisions. "
@@ -152,8 +382,14 @@ def _parse_decisions(text):
     """Parse the model's response into a list of decision dicts.
 
     Handles: bare JSON array, JSON wrapped in markdown code fences,
-    or text containing a JSON array."""
+    or text containing a JSON array. Returns None when the response holds
+    text but no JSON array (an unusable answer), and [] when the answer is
+    empty or an empty array (nothing needs to change)."""
+    if not isinstance(text, str):
+        return None
     text = text.strip()
+    if not text:
+        return []
     if text.startswith("```"):
         lines = text.split("\n")
         in_block = False
@@ -171,18 +407,33 @@ def _parse_decisions(text):
         result = json.loads(text)
         if isinstance(result, list):
             return result
-        if isinstance(result, dict) and "decisions" in result:
+        if isinstance(result, dict) and isinstance(
+                result.get("decisions"), list):
             return result["decisions"]
-        return []
+        return None
     except (json.JSONDecodeError, ValueError):
         start = text.find("[")
         end = text.rfind("]")
         if start >= 0 and end > start:
             try:
-                return json.loads(text[start:end + 1])
+                result = json.loads(text[start:end + 1])
             except (json.JSONDecodeError, ValueError):
-                pass
-        return []
+                return None
+            return result if isinstance(result, list) else None
+        return None
+
+
+def _problems(decisions):
+    """What makes a parsed answer unusable: an entry that is not an object,
+    or a decision class nobody can apply."""
+    problems = []
+    for index, decision in enumerate(decisions):
+        if not isinstance(decision, dict):
+            problems.append("entry %d is not an object" % index)
+        elif decision.get("class") not in ORCHESTRATOR_DECISION_CLASSES:
+            problems.append("entry %d has unknown class %r"
+                            % (index, decision.get("class")))
+    return problems
 
 
 class OpusOrchestratorPolicy(OrchestratorPolicy):
@@ -195,6 +446,9 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
 
     policy_id = OPUS_ORCHESTRATOR_POLICY_ID
     lenient_validation = True
+    # A model is asked once per organizational state: its empty answers
+    # are recorded too (I-9).
+    records_empty_answers = True
 
     def __init__(self, reasoner=None, model=None):
         self._reasoner = reasoner
@@ -208,12 +462,16 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
             return self._reasoner
         if self._model:
             from .policy import ClaudeCliReasoner
-            self._reasoner = ClaudeCliReasoner(self._model)
+            self._reasoner = ClaudeCliReasoner(
+                self._model, system_prompt=ORCHESTRATOR_SYSTEM_PROMPT)
         return self._reasoner
 
     def interpret(self, view):
         """Invoke Opus to interpret the organizational state and
-        return typed orchestration decisions."""
+        return typed orchestration decisions. An unusable answer (no JSON
+        array, an entry that is not a decision, an unknown class) is
+        returned to the model once with its problems; what still cannot
+        be used is dropped."""
         prompt = _render_orchestrator_view(view)
         self._last_prompt = prompt
 
@@ -229,6 +487,16 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
             return []
 
         raw_decisions = _parse_decisions(response)
+        problems = (["it held no JSON array of decisions"]
+                    if raw_decisions is None else _problems(raw_decisions))
+        if problems:
+            try:
+                response = reasoner(SECOND_TRY % ("; ".join(problems),
+                                                  prompt))
+                self._last_response = response
+            except Exception:
+                return []
+            raw_decisions = _parse_decisions(response)
         if not raw_decisions:
             return []
 

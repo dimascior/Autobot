@@ -624,17 +624,19 @@ class TestNodeToProposal(unittest.TestCase):
             "realization_kind": "TASK_CONTRACT",
             "execution_profile": "luna-research/v1",
             "resource_scope": [{"kind": "WEB_SOURCE",
-                                "activity": "READ"}],
+                                "identity": "https://example.org/trends",
+                                "activity_class": "OBSERVATION"}],
         }
         proposal = node_to_proposal(node, "Research market trends")
         self.assertEqual(proposal["class"], "INVESTIGATE")
         self.assertEqual(proposal["origin_kind"], "ORCHESTRATION_NODE")
         self.assertEqual(proposal["origin_id"], "nd-r1")
         req = proposal["requirement"]
-        self.assertNotIn("work_profile", req,
-                         "organizational dimension stays on the node")
-        self.assertNotIn("execution_profile", req,
-                         "organizational dimension stays on the node")
+        # I-4 (governed read-only orchestration, 2026-11-27): a research
+        # unit's profile and scope reach its contract.
+        self.assertEqual(req["work_profile"], "RESEARCH")
+        self.assertEqual(req["execution_profile"], "luna-research/v1")
+        self.assertEqual(req["resource_scope"][0]["kind"], "WEB_SOURCE")
 
     def test_engineering_node(self):
         node = {

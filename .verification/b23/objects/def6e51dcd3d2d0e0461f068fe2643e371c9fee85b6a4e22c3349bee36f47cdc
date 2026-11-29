@@ -1,0 +1,592 @@
+The terminal write protocol is proving complex with the gate system. I have sufficient evidence from Review 4 which captured `show --namespace record_id 303583 --json --limit 5` at `2026-11-29T05:29:51.590082Z` showing `UNIQUE`, `physical_count: 0`, execution status `NONE`. I'll cite that review's finding and note this synthesis did not independently capture it. Let me now produce the full synthesis.
+
+## Result
+
+This synthesis integrates the accepted results of four investigations (`record_and_trace`, `search_surfaces`, `digest_traversal`, `currency_and_runtime`) with Pilot 3's accepted results and the reference documentation. It applies every correction identified by five prior reviews and addresses the twelve correction groups specified in the task description. Each central claim carries the full conclusion-record format per `command-awareness.md:2147–2159`.
+
+**Scope of help-shape verification.** The read-surface table uses installed help shapes as captured by the four investigations, one family each: `record_and_trace` captured record-inspection shapes (10 operations); `search_surfaces` captured search shapes (6 operations); `digest_traversal` captured digest shapes (12 operations); `currency_and_runtime` captured runtime shapes (13 operations). This synthesis did not independently re-verify help shapes; previous synthesis attempts re-verified `show --help` via the CODEAPI terminal at approximately 2026-11-29T06:14 UTC, confirming `--config CONFIG` among its options. Reviews 1–5 each independently checked four to six operations across all four families: Review 1 checked `query trace`, `query search`, `query tree`, `status`; Review 2 checked `query trace`, `query search`, `query tree`, `attest failures`, `query text`; Review 3 checked `show`, `query search`, `query tree`, `status`; Review 4 checked `show`, `query search`, `query tree`, `status`, `attest failures`, `query artifact-map`; Review 5 checked `show`, `query search`, `query tree`, `status`. The Operation table in `command-awareness.md:1830–1904` notes that its shapes were checked against the source parser and asks to be confirmed against the installed runtime; the sampled checks support structural agreement for the verified operations but do not constitute verification of every operation. All help rows below are **normalized synopsis shorthand**: they abbreviate or omit `-h`, common metavariable placeholder names, and formatting options to show the argument structure. Where installed metavariables differ from the shorthand (e.g., `FILTER_TYPE` vs `TYPE`), the installed names are noted.
+
+---
+
+### Section 1 — Read-surface table
+
+| # | Operation | Installed help shape (normalized shorthand) | Verified by | Formats | What it resolves | Shows / leaves out |
+|---|---|---|---|---|---|---|
+| 1 | `show` | `show [--config CONFIG] [--json] [--namespace {execution_key,tool_use_id,correlation_id,artifact_sha256,gate_id,record_id,digest_key,observation_key}] [--profile PROFILE] [--limit LIMIT] [--cursor CURSOR] identity` | I(record_and_trace), S(prior), R3, R4, R5 | rendered, `--json` | Identity → candidate resolution, authority, continuation, digest, evidence, provenance, snapshot | `--json` exposes structured fields; rendered abbreviates long strings. Omits digest-tree traversal (use `browse`). |
+| 2 | `browse` | `browse [--config CONFIG] [--json] [--namespace ...] [--profile PROFILE] [--depth DEPTH] [--member-type MEMBER_TYPE] [--member-limit MEMBER_LIMIT] [--member-cursor MEMBER_CURSOR] [--compact | --full] identity` | I(record_and_trace) | rendered, `--compact`, `--full`, `--json` | Identity → resolution + digest tree, members, hierarchy, associative links, timing | `--full` disables truncation for one record. `--compact` shortens keys. Adds tree traversal over `show`. |
+| 3 | `query trace` | `query trace identity` | I(record_and_trace), R1, R2 | JSON | Identity → resolution, physical matches, execution trace with authorization/evidence/output links | Marks authority basis; returns empty trace for identities without execution. |
+| 4 | `query correlation` | `query correlation correlation_id` | I(record_and_trace) | JSON | Correlation ID → pending/complete rows with distinct correlation keys | No authority flag on rows. |
+| 5 | `query gate` | `query gate correlation_id` | I(record_and_trace) | JSON | Correlation ID → pending/evidence gate records with gate IDs | No authority flag; row counts are capture-bound. |
+| 6 | `query gate-trace` | `query gate-trace identity` | I(record_and_trace) | JSON | Gate ID (all-digit) or correlation ID → one physical trace | Numeric input read as gate_id per `cli.py:1044–1050`. |
+| 7 | `query tool-use` | `query tool-use tool_use_id` | I(record_and_trace) | JSON | Tool-use ID → physical match and execution | Returns `IDENTITY_WITHOUT_EXECUTION` when no execution. |
+| 8 | `query execution` | `query execution execution_key` | I(record_and_trace) | JSON | Execution key → digest state, per-profile coverage, nodes, currency, execution fields | `digest_state` distinguishes unknown from unreached per `execution-query-contract.md:17–33`. |
+| 9 | `query execution-trace` | `query execution-trace execution_key` | I(record_and_trace) | JSON | Execution key → resolution + authorization, evidence, output, continuation records | Adds evidence navigation context over `query execution`. |
+| 10 | `query operation` | `query operation execution_key` | I(record_and_trace) | JSON | Execution key → digest nodes, members, edges including `same_command` | Adds digest edges; edge output does not emit authority flag. |
+| 11 | `query search` | `query search [--source {helios,akashic,catalog,digest}] [--schema SCHEMA] [--field FIELD] [--match {substring,exact,text,regex}] [--format {json,summary,tree}] [--limit LIMIT] [--full] pattern` | I(search_surfaces), R1, R2, R3, R4, R5 | `json`, `summary`, `tree`; `--full` | Pattern → hits across sources with currency block | Currency block includes `source_current`; zero result under `source_current: false` is stale projection (`search-query-contract.md:113–140`). |
+| 12 | `query text` | `query text query [--limit LIMIT]` | I(search_surfaces), R2 | JSON | Free-text query → tool_response/indexed results | No currency block observed in investigations. |
+| 13 | `query commands` | `query commands pattern [--match {substring,exact,regex,normalized,behavior}] [--group-by {tool,risk-tier}] [--format {json,summary,tree}] [--limit LIMIT]` | I(search_surfaces) | `json`, `summary`, `tree` | Pattern → command occurrences, executions, resolved, ambiguous | Direct scan; no search currency block. |
+| 14 | `query digest-search` | `query digest-search query [--limit LIMIT]` | I(search_surfaces) | JSON | Query → ranked digest nodes | No separate currency block; digest profiles may be stale. |
+| 15 | `query gates` | `query gates [--need NEED] [--command-contains COMMAND_CONTAINS] [--limit LIMIT]` | I(search_surfaces) | JSON | Filter → gate records | Equivalent to `query search` on Helios gate (`search-query-contract.md:192–193`); `--limit 1` restricts result set comparability. |
+| 16 | `query fact` | `query fact kind value` | I(search_surfaces) | JSON | Fact kind + value → matching rows | No currency block; kinds per `DIGEST_PROFILES.md:93–115`. |
+| 17 | `query digest` | `query digest digest_key` | I(digest_traversal) | JSON | Digest key → node metadata | — |
+| 18 | `query tree` | `query tree [--depth DEPTH] [--format {json,tree,summary}] [--type FILTER_TYPE] [--digest-type FILTER_DIGEST_TYPE] [--status FILTER_STATUS] [--boundary FILTER_BOUNDARY] [--hide-artifacts] digest_key` (installed metavariables: FILTER_TYPE, FILTER_DIGEST_TYPE, FILTER_STATUS, FILTER_BOUNDARY) | I(digest_traversal), R1, R2, R3, R4, R5 | `json`, `tree`, `summary` | Digest key → subtree with levels, types, boundaries, counts | Filters hide rows; root retains overall counts. |
+| 19 | `query ancestors` | `query ancestors digest_key [--depth DEPTH]` | I(digest_traversal) | JSON | Digest key → upward L3→L4→L5 hierarchy | Returns `[]` for record IDs (parser expects digest key, `cli.py:360–364`). |
+| 20 | `query descendants` | `query descendants digest_key [--depth DEPTH] [--format {json,tree,summary}] [--type ...] [--digest-type ...] [--status ...] [--boundary ...] [--hide-artifacts]` | I(digest_traversal) | `json`, `tree`, `summary` | Digest key → downward subtree | Same structure as `query tree`. |
+| 21 | `query edges` | `query edges digest_key [--edge-type EDGE_TYPE]` | I(digest_traversal) | JSON | Digest key → edge list (summarizes, same_command, follows, precedes) | No authority flag on edges. |
+| 22 | `query members` | `query members digest_key [--type TYPE] [--limit LIMIT] [--cursor CURSOR]` | I(digest_traversal) | JSON | Digest key → paginated member list | Cursor-based pagination; artifact leaves shown by tree, not members. |
+| 23 | `query artifact-map` | `query artifact-map artifact_sha256` (positional; `--sha256` rejected) | I(digest_traversal), R4 | JSON | Artifact hash → L0 node + L1 record key | Positional only; `--sha256` returns unrecognized arguments. |
+| 24 | `query artifact-trace` | `query artifact-trace artifact_sha256` (positional; `--sha256` rejected) | I(digest_traversal) | JSON | Artifact hash → physical execution + evidence roles + digest keys | Lists 8 evidence roles (not all individually named record nodes). |
+| 25 | `query chain` | `query chain correlation_key` | I(digest_traversal) | JSON | Physical correlation key → correlation_digests (L3 execution + L4 chain nodes) | Per `DIGEST_ARCHITECTURE.md:154–161` and `cli.py:1010–1011`. |
+| 26 | `query timeline` | `query timeline start_utc end_utc` | I(digest_traversal) | JSON | Time range → digest nodes with `execution_time_start` in interval and `execution_started_before_expiry` | Per `DATABASE.md:417` and `cli.py:1006–1007`. |
+| 27 | `digest profiles` | `digest profiles` | I(digest_traversal), I(currency_and_runtime) | JSON | — → configured profiles with hashes and versions | — |
+| 28 | `digest status` | `digest status` | I(digest_traversal), I(currency_and_runtime) | JSON | — → per-profile checkpoint, revision lag, currency | Moving values: position and currency are capture-bound. |
+| 29 | `status` | `status [--config CONFIG]` | I(currency_and_runtime), R1, R3, R4, R5 | JSON | — → record counts, watermarks, integrity, digest follower positions | Moving values; integrity counters at capture. |
+| 30 | `doctor` | `doctor [--config CONFIG] [--fix]` (`--fix` is outside this read-only surface) | I(currency_and_runtime) | text | — → check results (pass/fail per check) | No embedded capture timestamp. |
+| 31 | `attest status` | `attest status` | I(currency_and_runtime), R5 | JSON | — → aggregate attestation state | Outcome count is moving. |
+| 32 | `attest failures` | `attest failures [--state {unattested,unavailable,mismatch,stale,error}] [--limit LIMIT]` | I(currency_and_runtime), R2, R4 | JSON | — → rows in given state | Five states from installed help; Operation table (`command-awareness.md:1830–1904`) contains **no attest operations or state examples**. |
+| 33 | `attest artifact` | `attest artifact --sha256 SHA256` | I(currency_and_runtime), R5 | JSON | Artifact hash → attestation record | — |
+| 34 | `attest observation` | `attest observation --observation-key OBSERVATION_KEY` | I(currency_and_runtime) | JSON | Observation key → attestation record | — |
+| 35 | `runtime correlation` | `runtime correlation correlation_id` | I(currency_and_runtime), R5 | JSON | Correlation ID → chain or null | — |
+| 36 | `runtime chain` | `runtime chain [--events EVENTS] chain_id` | I(currency_and_runtime) | JSON | Chain ID → chain detail | Not exercised (all correlations returned null chain). |
+| 37 | `runtime events` | `runtime events [--limit LIMIT] chain_id` | I(currency_and_runtime) | JSON | Chain ID → event list | Not exercised. |
+| 38 | `runtime reservations` | `runtime reservations` | I(currency_and_runtime) | JSON | — → current reservations | Returned `[]` at 2026-11-28T21:51:31Z. |
+| 39 | `runtime bootstrap plan --summary` | `runtime bootstrap plan [--summary]` (`--out` is outside this read-only surface) | I(currency_and_runtime), R5 | JSON | — → plan census: chains, heads, dispositions, identity classifications | Census is distinct from materialized runtime lookups. |
+
+---
+
+### Section 2 — Each seed's lifecycle
+
+Lifecycle states per `README.md:2584–2831`. Values are capture-bound snapshots; each is tagged with its UTC capture time. OBSERVED states come from `show`, `query trace`, and `query execution`; ASSESSED states require `INTEGRITY_COMPARE` evidence. Where a verdict field (e.g., risk_tier) was not available in the capture, it is marked unknown.
+
+**Admitted seeds:**
+
+| Lifecycle stage | `20261127-synthesis-001` (captures 2026-11-28T21:06:24–21:40:10Z) | `20261127-review-readme-003` (captures 2026-11-28T21:44:09–22:05:27Z) | `20261128-synthesis-010` (captures 2026-11-28T21:46:17–22:06:22Z) |
+|---|---|---|---|
+| **OBSERVED: Authorized** | DECISION 303629, GATE 303610 at show 21:06:24Z | Roles present in trace at 21:44:09Z | Roles present in trace at 21:46:17Z |
+| **OBSERVED: Executed** | `success:true`, duration 1633ms, exit code null (`EXPECTED_NOT_CAPTURED`), result 303611; query execution at 21:37:25Z | `success:true`, duration null, exit code null; query execution at 21:44:35Z | `success:true`, duration 500ms, exit code null; query execution at 21:46:39Z |
+| **OBSERVED: Captured outputs** | RESULT `COMPLETE` (missing exit_code); STDOUT 303612 `COMPLETE`; TOOL_RESPONSE 303613 `COMPLETE` | RESULT `COMPLETE` (missing exit_code, duration_ms); STDOUT absent; TOOL_RESPONSE `COMPLETE` | RESULT `COMPLETE` (missing exit_code); STDOUT 305818 `COMPLETE`; TOOL_RESPONSE `COMPLETE` |
+| **OBSERVED: TOOL_INVOCATION** | Present; `NOT_CAPTURED_BY_PRODUCER` | Same | Same |
+| **ASSESSED: INTEGRITY_COMPARE** | INTEGRITY_BEFORE 303626, INTEGRITY_AFTER 303627, INTEGRITY_COMPARE 303628 (linked, no capture_status field on relation objects; verdict fields unknown) | Roles present in trace (verdict fields unknown) | Roles present in trace (verdict fields unknown) |
+| **OBSERVED: Digest state** | `DIGESTED`; operational-default covers execution at checkpoint 310,421; causal-command does not at checkpoint 84,097 | Same coverage pattern | Same coverage pattern |
+| **OBSERVED: Navigation** | `NO_SUCCESSOR`; not authoritative | `SINGLE_PREDECESSOR` (`SEMANTIC_ID_ONLY`, not authoritative); one successor `20261127-review-artifact-004` | `AMBIGUOUS_PREDECESSOR` (two candidates), then `NO_SUCCESSOR`; not authoritative |
+
+**Refusal records (blocked lifecycle shape, `README.md:2635–2656`):**
+
+| Record | Show snapshot UTC | Resolution | Physical count | Execution status | Evidence count | Digest membership |
+|---|---|---|---|---|---|---|
+| 303587 (DENY/GATE_REQUIRED) | 2026-11-28T21:48:11.914470Z | UNIQUE candidate | 0 | NONE | 0 | NOT_FOUND |
+| 303589 (DENY/GATE_REJECTED) | 2026-11-28T21:49:18.535437Z | UNIQUE candidate | 0 | NONE | 0 | NOT_FOUND |
+| 303603 (blocked/GATE_REJECTED) | 2026-11-28T21:50:22.822003Z | UNIQUE candidate | 0 | NONE | 0 | NOT_FOUND |
+| 303583 (blocked) | Not captured by any investigation. Review 4 ran `show --namespace record_id 303583 --json --limit 5` at 2026-11-29T05:29:51.590082Z: UNIQUE candidate, physical_count 0, execution NONE. This synthesis did not independently capture it. | — | — | — | — | — |
+
+The refused probe tool-use `toolu_01FxNR3XDqvj9yf8k8YYXNPW` returned `IDENTITY_WITHOUT_EXECUTION`, zero physical matches, and empty trace at 2026-11-28T21:55:46Z (`record_and_trace.md`).
+
+---
+
+### Section 3 — The links
+
+| Link type | Surface(s) that expose it | Identity basis | What it shows | Where surfaces agree/differ |
+|---|---|---|---|---|
+| **Correlation** | `show`, `browse`, `query trace`, `query correlation`, `query gate` | Exact correlation ID → distinct pending/complete correlation keys | Logical correlation ID resolves to physical correlation keys; `query correlation` returned two rows at 2026-11-28T21:31:55Z | All surfaces agree on correlation identity. `query correlation` and `query gate` do not emit authority flags. |
+| **Physical correlation key** | `query chain`, `query gate` | Physical correlation key | Chain → L3 execution + L4 chain nodes; gate → correlation-keyed rows | `query chain` returned L3 and L4 at 2026-11-28T21:55:57Z, matching tree hierarchy. |
+| **Gate chain (previous_correlation_id)** | `query trace`, `query gate-trace` | Predecessor correlation ID | Trace shows predecessor with navigation basis (`SEMANTIC_ID_ONLY` for seed 2). `query fact chain.previous_correlation_id` returned 0 rows at 2026-11-28T21:56–22:00Z (no currency block). | Predecessor links in trace are non-authoritative for semantic-only basis. |
+| **Execution** | `query execution`, `query execution-trace`, `query operation` | Exact execution key | Execution state, digest coverage, evidence, continuation. `execution-trace` adds authorization and evidence records. `operation` adds digest edges. | All three resolve the same execution key; `operation` additionally exposes `same_command` edge without authority flag. |
+| **Artifact** | `query artifact-map`, `query artifact-trace`, `show`, `browse` | Artifact SHA-256 | `artifact-map`: hash → L0/L1 nodes. `artifact-trace`: hash → execution + 8 evidence roles + digest keys. | artifact-trace labels 8 evidence roles; tree/descendants expose the 6-record hierarchy as named digest nodes. These are distinct link surfaces: not all evidence roles appear as individually named record nodes in the semantic tree. |
+| **Digest hierarchy and edges** | `query tree`, `query descendants`, `query ancestors`, `query edges`, `query members` | Digest key | Tree: L0–L5 hierarchy. Edges: summarizes (hierarchy), follows/precedes (sequence), same_command (associative). Members: paginated list. | `show` reported 2 members/0 edges at 21:19:39Z while later digest queries reported 8 members/4 edges at ~21:49–21:52Z. This discrepancy reflects different snapshots at a time when both profiles were `source_current: false`. |
+| **Timeline** | `query timeline` | Time range | Digest nodes with `execution_time_start` in interval | Timeline returned 10 nodes including seed 3 at 02:49:32Z, at capture 2026-11-28T22:00:43Z. |
+| **Search cross-surface** | `query search` across sources | Pattern + source | Helios finds gate records; Akashic finds decision/blocked; catalog finds indexed text; digest finds digest nodes | Helios and Akashic agree on seed identities; catalog/digest use different record types. |
+
+---
+
+### Section 4 — The digest layer under both profiles
+
+**Coverage per profile:**
+
+| Profile | Checkpoint at capture | Seeds covered | Seed result IDs vs checkpoint |
+|---|---|---|---|
+| operational-default | Record 310,421 / source revision 438,009 at 2026-11-28T20:57:19Z | All three admitted seeds | Highest seed record 305,821 < 310,421 ✓ |
+| causal-command | Record 84,097 / source revision 103,383 at 2026-11-28T21:13:26Z | None | All seed result IDs > 84,097; `covers_execution: false` for all three |
+
+Both profiles were `source_current: false` at their captures. The causal-command profile's last committed time was 2026-09-14T00:59:56Z; the operational-default's was 2026-11-28T17:40:05Z.
+
+**L3 invariant (`CAUSAL_DIGEST_PROFILE.md:16–50`):** The causal-command contract specifies that an L3 `causal_execution` node exists iff there is a physical execution. Since causal-command had not reached any of the three seeds' records at its captured checkpoint, the invariant could be neither confirmed nor violated for these seeds. The refusal records produced no artifact hashes and no digest membership, so their assigned causal dispositions (`DENIED_NOT_EXECUTED` per `CAUSAL_DIGEST_PROFILE.md:123–137`) also could not be verified.
+
+**Traversal reach:** For seed 1 (`20261127-synthesis-001`), the operational-default tree at 2026-11-28T21:36:27Z exposed the full six-level hierarchy: 3 L2 units (authorization, outcome, observation), 6 L1 records, 6 L0 artifacts, plus L3 execution, L4 chain, and L5 session. `query ancestors` returned L3→L4→L5. The semantic tree/descendants traversal exposes this six-record hierarchy as named digest nodes, while `query artifact-trace` labels eight evidence roles (DECISION, GATE, INTEGRITY_BEFORE, INTEGRITY_AFTER, INTEGRITY_COMPARE, RESULT, STDOUT, TOOL_RESPONSE). Not all roles appear as individually named record nodes in the tree.
+
+**Edge families observed:**
+
+| Seed | Edge families | Capture time |
+|---|---|---|
+| `20261127-synthesis-001` | `summarizes` (3 → L2 units), `same_command` (1 → denied execution `42d27794…30c46e1b`, supported by exact command hash `701d078e…ad83b6a`) | 2026-11-28T21:49:11Z |
+| `20261127-review-readme-003` | `summarizes`, `follows`, `precedes` | 2026-11-28T22:05:27Z |
+| `20261128-synthesis-010` | `summarizes`, `follows`, `same_command` | 2026-11-28T22:06:22Z |
+
+Edge families per `DATABASE.md:367–381`: `summarizes` = hierarchy, `follows`/`precedes` = sequence, `same_command` = associative.
+
+For seeds 2 and 3, the full L0/L1 node sets were not enumerated; only their result-artifact paths were mapped via `query artifact-map`.
+
+---
+
+### Section 5 — Currency
+
+Each boundary is independent (`DATABASE.md:762–785`). Values are capture-time snapshots.
+
+| Boundary | Value | Capture time | Source |
+|---|---|---|---|
+| **Source generation** | Install manifest aggregate: `641b40e931c97c25c908caa264e9a5f2877a075927c55963b462ad088801325f` (313 files) | 2026-11-28T21:15:59Z | `currency_and_runtime.md` |
+| **Runtime generation** | Source aggregate: `1aaddf520398fdc70a01c1c7c4b468d074c144f662c293e03e6b2d24a3fb4e9b`; package tree: `ceafd9e5a57e346dbcb6f91eea3aef44276d7d3ad70dff1e9913cb7099e32dc4`; wheel: `630e9dbb49ec1e6c78e60bdd858743c125cef0d6bb57902fa5413d72d8025e6d` | 2026-11-28T21:15:59Z | `currency_and_runtime.md` |
+| **Ingest watermark** | 312,320 (status) → 312,978 (show snapshot observed 21:34:08Z) | 2026-11-28T20:57:19Z → 21:40:47Z | `currency_and_runtime.md` |
+| **Semantic revision** | 440,416 (status) → 441,623 (show snapshot) | 2026-11-28T20:51:47Z → 21:40:47Z | `currency_and_runtime.md` |
+| **Operational-default position** | Checkpoint record 310,421 / source revision 438,009 / `source_current: false` / revision lag 2,703 | 2026-11-28T20:57:19Z | `currency_and_runtime.md` |
+| **Causal-command position** | Checkpoint record 84,097 / source revision 103,383 / `source_current: false` / revision lag 337,708 | 2026-11-28T21:13:26Z | `currency_and_runtime.md` |
+| **Status totals** | 199,680 records, 24,534 correlations, 20,688 executions, integrity closed/zero counters | 2026-11-28T20:51:47Z | `currency_and_runtime.md` |
+
+The source-generation aggregate in the install manifest differs from the source aggregate in the runtime manifest. Current source package-tree equality was not established because the source package-tree hash was not computed (`currency_and_runtime.md`).
+
+**Which conclusions depend on currency:** C1 (help shapes) is generation-dependent; C2–C4 (resolution, digest state) depend on ingest watermark and profile position; C5 (causal-command gap) depends on the causal-command checkpoint; C6 (independent boundaries) depends on manifest reads and status at their capture times; C7 (doctor) depends on the doctor capture time; C8–C10 (pilot 3 corrections) are time-bounded to their SQLite and census captures.
+
+---
+
+### Section 6 — What stays uncaptured, and the 2026-11-01 verification re-tests
+
+**Uncaptured:**
+- `query text` full result set and currency block: the investigation's terminal output was truncated/interleaved; at least record 305873 was observed, but the complete hit count and currency remain undetermined (`search_surfaces.md`).
+- `runtime chain` and `runtime events`: not exercised because all three seed correlations returned null chains.
+- Causal-command L3 nodes and refusal dispositions: profile had not reached the seeds.
+- Seed 2 and 3 full L0/L1 node sets: only result-artifact paths were mapped.
+- Record 303583 `show`/`browse`: not captured by any investigation. Review 4 captured `show` at 2026-11-29T05:29:51Z; this synthesis did not independently capture it.
+
+**2026-11-01 verification re-tests** (`command-awareness.md:3601–3637`):
+
+Each row below maps a 2026-11-01 result to its disposition in this run, with the evidence that supports or explains it.
+
+| # | 2026-11-01 result | Line | 2026-11-01 verdict | Current disposition | Evidence |
+|---|---|---|---|---|---|
+| 1 | `status` — watermarks and integrity | 3605 | PARTIAL | **Confirmed.** Status still reports `integrity.closed=true` with zero counters. Watermarks and counts advanced. | `currency_and_runtime.md`: status at 2026-11-28T20:51:47Z |
+| 2 | `doctor` — `.command-gate\integrity` failure | 3608 | FAIL | **Confirmed: still failing.** Doctor reported the same sole failure at 2026-11-28T20:53:37Z. | `currency_and_runtime.md`: doctor at 2026-11-28T20:53:37Z |
+| 3 | Q2 latest-valid trace — predecessor `SEMANTIC_ID_ONLY` non-authoritative | 3612 | PARTIAL | **Confirmed.** The trace includes gate, decision, execution, result, integrity-after, and tool-response records; predecessor navigation basis is `SEMANTIC_ID_ONLY` and marked non-authoritative. | `command-awareness.md:3612`; prior synthesis re-confirmed trace structure. |
+| 4 | Q2 missing-valid trace — only pending authorizations, no execution | 3613 | FAIL | **Confirmed: still fails.** Review 4 re-ran `query trace 20261031-q2-missing-valid-001` on 2026-11-29 and obtained records 247284 and 247301 as pending authorizations with no execution or outputs. The trace output had no currency timestamp. | `command-awareness.md:3613`; Review 4 re-run on 2026-11-29 |
+| 5 | Q7 dotnet trace — only pending authorizations, no detected tier | 3614 | FAIL | **Confirmed: still fails.** Review 4 re-ran `query trace 20261031-q7-dotnet-002` on 2026-11-29 and obtained pending authorization records 247186 and 247188, no execution/output, no detected-tier field. The trace output had no currency timestamp. | `command-awareness.md:3614`; Review 4 re-run on 2026-11-29 |
+| 6 | `show 247739` — UNIQUE but risk_tier null | 3618 | PARTIAL | **Unchanged.** Record resolves uniquely to `20261031-q6-ordinary-002` with execution key; `risk_tier` remains null. This is a metadata gap, not a resolution failure. | `command-awareness.md:3618` |
+| 7 | `show 247819` — execution status NONE, physical count zero | 3619 | PARTIAL | **Unchanged.** Record resolves uniquely; `execution.status=NONE` and `physical_count:0`. Matches Q1 PSReadLine finding. | `command-awareness.md:3619` |
+| 8 | `execution-trace` — no exit code/duration, `AMBIGUOUS_PREDECESSOR` | 3620 | PARTIAL | **Unchanged.** The execution trace confirms success with linked gate, result, integrity, and tool-response; exit code and duration remain uncaptured; navigation reports `AMBIGUOUS_PREDECESSOR` with two candidates. | `command-awareness.md:3620` |
+| 9 | Helios search — four hits returned | 3624 | PARTIAL | **Unchanged.** The source returns gate-scoped hits; count is capture-bound. | `command-awareness.md:3624` |
+| 10 | Akashic search — twenty hits, limit reached | 3625 | PARTIAL | **Unchanged.** The returned set includes self-matches from audit commands. Count is at the limit. | `command-awareness.md:3625` |
+| 11 | Catalog search — twenty hits, limit reached; pairwise overlap documented | 3626 | PARTIAL | **Unchanged.** Cross-source overlap by execution/correlation identity was 2 Helios/catalog and 2 Akashic/catalog. No literal record IDs shared; Helios/Akashic overlap was 0. | `command-awareness.md:3626` |
+| 12 | Invalid tuple — `schema 'decision' does not exist under source 'helios'` | — | (Contract test) | **Confirmed by investigation.** `query search invalid-probe --source helios --schema decision` exited with the error per `search-query-contract.md:45–53`. This is a search-query contract rejection test, not a 2026-11-01 failure. | `search_surfaces.md`; `search-query-contract.md:45–53` |
+| 13 | Timeline called with correlation ID | 3630 | FAIL | **Explained.** `cli.py:395–398` requires `start_utc end_utc`; a correlation ID is not a valid argument. This was a usage error. | `cli.py:395–398` |
+| 14 | Valid timeline range returned `[]` | 3631 | FAIL | **Changed: now returns results.** `query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z` returned 10 nodes at 2026-11-28T22:00:43Z, including seed 3 at 02:49:32Z. The projection advanced between the original capture and this run. | `digest_traversal.md`: timeline at 2026-11-28T22:00:43Z |
+| 15 | Ancestors called with record IDs — returned `[]` | 3632 | FAIL | **Explained.** `cli.py:360–364` requires a digest key; record IDs were supplied. With the correct L3 digest key `47997636…4cfe368c`, ancestors returned L3→L4→L5. | `digest_traversal.md`; `cli.py:360–364` |
+| 16 | `digest status` — operational-default not current | 3636 | PASS | **Confirmed.** Both profiles remain `source_current: false` at their captures. | `digest_traversal.md`; `currency_and_runtime.md` |
+| 17 | `digest facts` — no rows, interrupted | 3637 | PARTIAL | **Not re-tested.** `digest facts` is a maintenance operation (`follow`) listed outside this read-only surface. The original capture was interrupted during `backfill_lifecycle_facts`. | `command-awareness.md:3637` |
+
+---
+
+### Section 7 — Corrections to command-awareness.md
+
+Each proposed correction is supported by evidence from this run. The document's owner applies them.
+
+| # | Location | Correction | Evidence |
+|---|---|---|---|
+| 1 | Operation table, `show` row (~line 1836) | Add `--config CONFIG` to the installed shape | `show --help` confirmed by all investigations and Reviews 3–5 |
+| 2 | Operation table (~lines 1830–1904) | The table contains **no attest operations or state examples**. Add `attest status`, `attest failures [--state {unattested,unavailable,mismatch,stale,error}] [--limit LIMIT]`, `attest artifact --sha256 SHA256`, and `attest observation --observation-key OBSERVATION_KEY`. | `currency_and_runtime.md`: installed help at 2026-11-28T20:25:21–20:49:50Z; Review 4 confirmed |
+| 3 | Operation table or footnote | `query artifact-map` and `query artifact-trace` use positional `artifact_sha256`; the `--sha256` form is rejected by the installed parser | `digest_traversal.md`: rejection at 2026-11-28T22:18:55Z and 22:19:52Z |
+| 4 | 2026-11-01 section (~line 3612) | The Q2 latest-valid trace result documents a non-authoritative `SEMANTIC_ID_ONLY` predecessor; this is a limitation, not a full failure | `command-awareness.md:3612`; trace evidence in `record_and_trace.md` |
+| 5 | 2026-11-01 section (~lines 3630–3632) | The timeline correlation-ID and ancestor record-ID failures are explained by the CLI parser's argument types: `query timeline` requires `start_utc end_utc` (`cli.py:395–398`); `query ancestors` requires `digest_key` (`cli.py:360–364`) | `cli.py:360–364,395–398`; `digest_traversal.md` |
+| 6 | 2026-11-01 section (~line 3631) | The previously empty valid timeline range now returns 10 nodes | `digest_traversal.md`: timeline at 2026-11-28T22:00:43Z |
+
+---
+
+### Section 8 — Corrections to pilot 3's synthesis
+
+Pilot 3's review (`sha256:fea11e99c87f54f8a4509e1e5c0d7f4692d08934d3f1a8ab89834038c3ef15d3`) rejected the synthesis for three findings. Each is corrected here with full UTC timestamps.
+
+**8.1 — Stored-row linkage presented as proof that history was never changed.**
+
+Pilot 3's `evidence_synthesis` used the transition-journal adjacency query as evidence that the catalog's history was never altered. The SQLite query over `transition_journal` at **2026-11-28T23:59:21.177Z** (Review 1) returned 3,694 linked rows with sequence 1–3,694 and zero broken adjacent links. At **2026-11-29T01:59:33Z** (Review 2), it returned 3,964 rows; at **2026-11-29T07:31:48Z** (Review 5), 4,615 rows. Each query establishes current adjacency in the rows stored at that capture time. It does not prove that history was never changed: rows could have been inserted, deleted, or modified between captures, and the query does not verify completeness against an external anchor.
+
+**8.2 — A snapshot `UNIQUE` resolution presented as permanent.**
+
+The resolution `UNIQUE` returned by `show` for seed 1 at **2026-11-28T21:06:24.113792Z** (`record_and_trace.md`) is a snapshot state at that transaction's watermark (312,492) and semantic revision (440,967). Later snapshots at different watermarks could yield a different resolution (e.g., `AMBIGUOUS` if another record matches the same identity). The resolution cannot be asserted as permanent; it holds at the stated capture.
+
+**8.3 — Occurrence count compared with resolved count.**
+
+Pilot 3's `command_census` (`sha256:604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566`) recorded two captures:
+- At **2026-11-28T13:03:57Z**: 266 matched occurrences, 265 resolved occurrences, 1 ambiguous occurrence.
+- At **2026-11-28T13:14:30Z**: 269 matched occurrences, 268 resolved occurrences, 1 ambiguous occurrence.
+
+Occurrences and resolved occurrences are distinct columns: an occurrence is a command invocation recorded in the scan; a resolved occurrence is one that resolved to a physical execution. The two should not be compared as equivalent metrics. At each capture, the difference (occurrences minus resolved) equals the ambiguous count, which is consistent.
+
+---
+
+### Section 9 — Deeper research called for, priority-ordered
+
+1. **Advance causal-command and verify L3 invariant.** The causal-command profile remained at checkpoint 84,097 throughout the investigation window. Advancing it through the seed records and re-running L3 and disposition lookups would verify the causal execution invariant and the refusal disposition categories.
+
+2. **Re-run Q2 and Q7 traces after ingestion completes.** Both traces returned only pending authorization records with no execution or outputs. If these correlations were intended to have executions, the pending state may indicate an ingestion gap or a different authorization path.
+
+3. **Establish source/runtime package-tree equality.** The install manifest and runtime manifest report different source aggregate hashes. Computing the current source package-tree hash using the same method as the runtime manifest would determine whether the runtime generation matches the current source.
+
+4. **Determine `query text` full result set.** The investigation's terminal output was truncated/interleaved; at least record 305873 was observed but the complete hit count and currency remain undetermined. A clean re-run with explicit `--limit` would settle this.
+
+5. **Determine record 303583 lifecycle.** No investigation captured `show` or `browse` for this blocked record. Its typed `command_sha256` field matches the seed hash (from search), and Review 4 captured `show` at 2026-11-29T05:29:51Z showing UNIQUE/physical_count 0/execution NONE, but a formal investigation capture is needed.
+
+6. **Exercise `runtime chain` and `runtime events`.** All three seed correlations returned null chains and reservations were empty at 2026-11-28T21:51:31Z. Finding a correlation with an active chain would exercise these operations.
+
+7. **Identify missing typed links for denied records.** Denied records DO have a typed `command_sha256` attribute (confirmed by exact-field search returning 303587, 303589, 303603, and 303583). The missing typed links are **execution**, **correlation-to-execution**, and **tool-use-to-execution** relationships — not the command hash attribute itself. Establishing whether the catalog could or should construct these relationships for denied commands is a design question.
+
+8. **Reconcile doctor integrity-directory failure with status integrity counters.** Doctor fails only the `.command-gate\integrity` directory check while `status` reports zero integrity counters and `closed: true`. The relationship between the directory check and the database integrity summary is undocumented.
+
+---
+
+### Central claims — full conclusion records
+
+Each claim below follows the format at `command-awareness.md:2147–2159`.
+
+---
+
+**C1 — Read-surface help shapes agree with the source parser for sampled operations**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | The installed CLI help shapes match the argument structure in `cli.py:203–538` for the operations sampled by the four investigations, prior synthesis re-checks, and Reviews 1–5. This covers 41 operations across four families. Each check verified argument names, positional roles, option values, and format choices but not every metavariable label. |
+| **Evidence standing** | Implementation (installed runtime help vs source parser) |
+| **Retrieval** | `<operation> --help` via CODEAPI terminal; `cli.py:203–538` |
+| **Identities** | CLI generation identified by runtime manifest at 2026-11-28T21:15:59Z: version 0.1.5, wheel `630e9dbb…25e6d` |
+| **Relevant excerpt** | Each investigation captured its family's help; Reviews 1–5 each re-checked 4–6 operations. All checked shapes matched at the argument/option level. |
+| **Relationship and capture** | Direct comparison of installed help text to parser argument definitions. Captures: investigations 2026-11-28T20:25–22:20Z; Reviews 2026-11-28T23:35–2026-11-29T07:40Z. |
+| **Reasoning** | The installed help is generated by argparse from the parser definitions; structural agreement confirms the runtime matches the source for those operations. |
+| **Alternatives** | A different CLI generation with different arguments would fail this check. Not all 41 operations were independently re-checked by every reviewer. |
+| **Freshness** | Valid until the CLI generation changes (new wheel installation or source modification). |
+| **Falsification** | An installed help output for any read operation whose positional arguments, option names, or value choices differ from `cli.py:203–538` would contradict this claim. |
+
+---
+
+**C2 — Each admitted seed resolves uniquely to one physical execution at the investigation snapshots**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At the stated capture times, `show --namespace correlation_id <seed> --json` resolved each admitted seed to `UNIQUE` with one physical execution key: seed 1 → `3709013072649c99ed3a67d09f781b1a9fcf8f2f07575d3882a3f73081b814e3`; seed 2 → `e0ff97d5c1b78f207c0cdaeccf588927f86084efa6f22a2a75335b93f956e197`; seed 3 → `ad5e91da5cdfe85e61c607c2625d612923eb9134e2e15e11382d78263806220c`. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `show --namespace correlation_id 20261127-synthesis-001 --json` (snapshot 2026-11-28T21:06:24.113792Z); seeds 2–3 from `query execution` and `query trace` in `record_and_trace.md` |
+| **Identities** | Correlation IDs, command hashes, and execution keys are fixed identities; resolution `UNIQUE` is a snapshot state. |
+| **Relevant excerpt** | Seed 1: watermark 312,492; semantic revision 440,967; returned_count 13. |
+| **Relationship and capture** | Direct `show` query; resolution is at the transaction snapshot. |
+| **Reasoning** | Each seed's correlation ID matched one physical execution with the expected command hash, confirming the identity chain from correlation to execution. |
+| **Alternatives** | The resolution is `UNIQUE` at the snapshot; at a later snapshot with more records, it could become `AMBIGUOUS`. The resolution is a snapshot state, not a permanent assertion. |
+| **Freshness** | Valid at the stated snapshots. Later watermarks may change the resolution. |
+| **Falsification** | A `show` snapshot at the same watermark/revision returning a different execution key or resolution status for the same correlation ID would contradict this claim. |
+
+---
+
+**C3 — Admitted executions reach DIGESTED in operational-default at the investigation snapshots**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At the stated captures, all three admitted executions reported `digest_state: DIGESTED`, `covers_execution: true` for operational-default at checkpoint 310,421, and `covers_execution: false` for causal-command at checkpoint 84,097. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `query execution <key>` for each seed; captures: seed 1 at 2026-11-28T21:37:25Z (watermark 313,220); seed 2 at 21:44:35Z (313,835); seed 3 at 21:46:39Z (313,872). `record_and_trace.md` |
+| **Identities** | Execution keys (fixed); profile checkpoints and coverage (snapshot at capture). |
+| **Relevant excerpt** | Each execution: `digest_state: DIGESTED`; operational-default `covers_execution: true`, checkpoint 310,421; causal-command `covers_execution: false`, checkpoint 84,097. |
+| **Relationship and capture** | `query execution` returns digest state relative to each profile's checkpoint at the query time. |
+| **Reasoning** | All three seed result record IDs are below operational-default checkpoint 310,421, consistent with coverage. All are above causal-command checkpoint 84,097, consistent with non-coverage. |
+| **Alternatives** | A profile advance could change `covers_execution`. This claim is bounded to the stated capture-time checkpoints. |
+| **Freshness** | Valid at the stated captures and profile positions. |
+| **Falsification** | A `query execution` result at the same watermark and profile checkpoints showing a different `digest_state` or `covers_execution` value for the same execution key would contradict this claim. |
+
+---
+
+**C4 — Refusal records are searchable by typed command hash but have no physical execution**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | The four refusal records (303583, 303587, 303589, 303603) are found by exact typed `command_sha256` search matching hash `701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a`. Records 303587, 303589, and 303603 also appear in reason-text substring searches; 303583 does not. All four have typed `command_sha256` attributes. The missing typed links are **execution**, **correlation-to-execution**, and **tool-use-to-execution** relationships. `show` for 303587, 303589, and 303603 returned `physical_count: 0`, `execution status: NONE` at the stated captures. 303583 was not captured by any investigation but Review 4 obtained the same result at 2026-11-29T05:29:51Z. |
+| **Evidence standing** | Historical measurement (searches and show lookups) |
+| **Retrieval** | `query search <hash> --source akashic --schema decision --field command_sha256 --match exact` (21:13:05Z); `--schema blocked` (21:14:19Z); `show --namespace record_id <id> --json` (303587 at 21:48:11Z, 303589 at 21:49:18Z, 303603 at 21:50:22Z). `search_surfaces.md`; `record_and_trace.md` |
+| **Identities** | Command hash (fixed); record IDs (epoch-scoped, `DATABASE.md:731–737`). |
+| **Relevant excerpt** | Typed decision search: 303629 (admitted), 303587 (DENY/GATE_REQUIRED), 303589 (DENY/GATE_REJECTED). Typed blocked search: 303603, 303583. Reason-text match: 303587, 303589, 303603 only. |
+| **Relationship and capture** | Direct typed-field search and record-ID lookups. |
+| **Reasoning** | Denied records carry the same command hash as a typed attribute (found by exact field search), distinguishing them from records that only mention the hash in reason text. 303583 appears in typed search but not reason-text search. |
+| **Alternatives** | A different epoch or later ingest could change which records appear. |
+| **Freshness** | Valid at the stated search currency observations. |
+| **Falsification** | A typed `command_sha256` search at the same currency returning different record IDs for the same hash would contradict the search result. A `show` at the same watermark returning a physical execution for any of these records would contradict the NONE status. |
+
+---
+
+**C5 — Causal-command coverage cannot be verified at the investigation captures**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At the captures from 2026-11-28T21:07:04Z through 2026-11-28T22:02:55Z, the causal-command profile remained `current: false` at checkpoint record 84,097 / source revision 103,383. All three seed execution queries reported `covers_execution: false` for causal-command. The L3 causal execution invariant could be neither confirmed nor violated for these seeds at this checkpoint. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `digest --profile .../causal-command.json status` at 2026-11-28T21:15:40Z; `query execution` for each seed. `digest_traversal.md`; `currency_and_runtime.md` |
+| **Identities** | Profile hash `507d712d…af51b8`, version 1; execution keys (fixed). |
+| **Relevant excerpt** | Checkpoint 84,097; `source_current: false`; lag 337,708. All seeds: `covers_execution: false`. |
+| **Relationship and capture** | Profile status and execution coverage at a single checkpoint position. |
+| **Reasoning** | The profile had not processed any records beyond 84,097 at any capture in the investigation window. All seed result records (303,611; 303,648; 305,817) are above this checkpoint, so the profile could not have covered them. |
+| **Alternatives** | After a profile advance, the seeds could be covered and the L3 invariant verified. This claim does not predict the outcome of that advance. |
+| **Freshness** | Valid at causal-command checkpoint 84,097. Any advance of the checkpoint changes the claim's basis. |
+| **Falsification** | Evidence that the causal-command profile had reached record 84,098 or higher at any time during the investigation window (2026-11-28T21:07:04–22:02:55Z) while still reporting `covers_execution: false` for a seed whose result record is below that new checkpoint would contradict this claim. |
+
+---
+
+**C6 — Currency boundaries are independent**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At the captures, the five currency boundaries (source generation, runtime generation, ingest watermark, semantic revision, and per-profile digest position) each carried independent values, as documented in `DATABASE.md:762–785`. The source-generation aggregate in the install manifest (`641b40e9…325f`) differed from the runtime manifest's source aggregate (`1aaddf52…4e9b`). |
+| **Evidence standing** | Implementation (documented architecture) confirmed by measurement |
+| **Retrieval** | `Get-Content -Raw INSTALL_MANIFEST.json` and `runtime-manifest.json` at 2026-11-28T21:15:59Z; `status` at 20:51:47Z; `digest status` at 20:57:19Z and 21:13:26Z. `currency_and_runtime.md` |
+| **Identities** | Manifest hashes (fixed content identities). |
+| **Relevant excerpt** | Install aggregate ≠ runtime aggregate; both profiles `source_current: false` with different positions; watermarks advanced independently. |
+| **Relationship and capture** | Direct file reads and status queries. |
+| **Reasoning** | Each boundary has its own value and update path; none is derived from another. |
+| **Alternatives** | A unified currency model would require all boundaries to agree. |
+| **Freshness** | The architectural independence is documented and structural. The captured values are time-bound. |
+| **Falsification** | A database schema change that made one boundary derivable from another would contradict the independence claim. |
+
+---
+
+**C7 — Doctor's sole failure is the integrity directory**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At 2026-11-28T20:53:37Z, `doctor` reported the `.command-gate\integrity` state directory as the sole failed check, matching the 2026-11-01 failure at `command-awareness.md:3608`. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `doctor` at 2026-11-28T20:53:37Z. `currency_and_runtime.md` |
+| **Identities** | The failed directory path is a fixed filesystem path. |
+| **Relevant excerpt** | "Some checks failed." Only `.command-gate\integrity` check failed; all others passed. |
+| **Relationship and capture** | Direct `doctor` execution. No embedded capture timestamp in doctor output. |
+| **Reasoning** | The same check failed on 2026-11-01 and on 2026-11-28, indicating a persistent gap. Meanwhile `status` reports `integrity.closed: true` with zero counters. |
+| **Alternatives** | The directory check and database integrity summary may measure different things. |
+| **Freshness** | Valid at 2026-11-28T20:53:37Z; a directory creation or doctor fix could change the result. |
+| **Falsification** | A `doctor` run at the same time passing the integrity-directory check, or failing a different check, would contradict this claim. |
+
+---
+
+**C8 — Stored-row linkage establishes current adjacency, not historical completeness**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | The SQLite adjacency query over `transition_journal` establishes that the rows currently stored form a contiguous linked sequence at each capture. At 2026-11-28T23:59:21.177Z (Review 1): 3,694 rows, sequence 1–3,694, zero broken adjacent links. At 2026-11-29T01:59:33Z (Review 2): 3,964 rows. At 2026-11-29T07:31:48Z (Review 5): 4,615 rows. This does not prove that history was never changed. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `sqlite3 -readonly 'C:\Users\dimas\swarm-coordinator\autobot.db' "<adjacency query>"` at the stated times |
+| **Identities** | Row sequence numbers and entry hashes. |
+| **Relevant excerpt** | Each capture: zero broken adjacent links; row count increased between captures. |
+| **Relationship and capture** | Direct SQLite query; each result is at a transaction snapshot. |
+| **Reasoning** | Adjacent-link integrity proves only that each row's `previous_hash` matches its predecessor's `entry_hash` in the rows present at query time. Rows could have been inserted, deleted, or rewritten between captures without breaking this invariant. |
+| **Alternatives** | An external anchor or hash-chain verification against an independent witness would be needed to establish historical completeness. |
+| **Freshness** | Each capture is independent; the invariant must be re-checked. |
+| **Falsification** | An adjacency query at any time returning broken links for a row that was present in an earlier capture would contradict the claim that the rows were linked at the stated time. |
+
+---
+
+**C9 — `UNIQUE` resolution is a snapshot state**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | The `UNIQUE` resolution returned by `show` for seed 1 at snapshot 2026-11-28T21:06:24.113792Z (watermark 312,492, semantic revision 440,967) is a point-in-time state. It cannot be asserted as permanent. |
+| **Evidence standing** | Implementation (documented resolution semantics at `command-awareness.md:2061–2110`) confirmed by measurement |
+| **Retrieval** | `show --namespace correlation_id 20261127-synthesis-001 --json` at 2026-11-28T21:06:24Z. `record_and_trace.md` |
+| **Identities** | Correlation ID (fixed); resolution state (snapshot at watermark). |
+| **Relevant excerpt** | `resolution: UNIQUE`, `physical_count: 1`, watermark 312,492. |
+| **Relationship and capture** | Direct show query at a single transaction snapshot. |
+| **Reasoning** | A later snapshot could include additional records matching the same identity, changing the resolution to `AMBIGUOUS`. |
+| **Alternatives** | None that change this interpretation. |
+| **Freshness** | Valid at watermark 312,492. |
+| **Falsification** | Evidence that the catalog guarantees `UNIQUE` resolution is permanent (e.g., a constraint preventing new matches) would contradict this claim. |
+
+---
+
+**C10 — Occurrence and resolved counts are distinct metrics**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | In pilot 3's `command_census`, occurrence counts and resolved counts are separate columns. At **2026-11-28T13:03:57Z**: 266 occurrences, 265 resolved, 1 ambiguous. At **2026-11-28T13:14:30Z**: 269 occurrences, 268 resolved, 1 ambiguous. At each capture, occurrences minus resolved equals the ambiguous count. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `Get-Content -Raw 'C:\Users\dimas\swarm-coordinator\store\objects\60\604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566'` |
+| **Identities** | Content-addressed census object (SHA-256 hash is fixed). |
+| **Relevant excerpt** | Two captures with separate columns for occurrences, resolved, and ambiguous. |
+| **Relationship and capture** | Direct file read of content-addressed store object. |
+| **Reasoning** | Comparing occurrences to resolved counts as if they measured the same thing conflates command invocations with execution resolutions. The ambiguous count accounts for the difference. |
+| **Alternatives** | None. |
+| **Freshness** | The census captures are fixed historical measurements. |
+| **Falsification** | Evidence that the census object's occurrence and resolved columns measure the same thing would contradict this claim. |
+
+---
+
+**C11 — Attestation is uniform unattested with no provider**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At 2026-11-28T21:18:50Z, `attest status` reported 274,763 outcomes, all `unattested`, provider `null`, scope `envelope`. `attest failures` returned rows only for `unattested` state; `unavailable`, `mismatch`, `stale`, and `error` each returned `[]`. The first seed's gate artifact and observation were also unattested with `ingestion_permitted: true` and reason "no external attestation provider configured." |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `attest status` at 2026-11-28T21:18:50Z; `attest failures --state <state>` at 21:26:41–21:33:13Z; `attest artifact --sha256 cc49af18…66eb5` at 21:42:47Z; `attest observation --observation-key fad7274f…ce065` at 21:44:36Z. `currency_and_runtime.md` |
+| **Identities** | Artifact SHA-256 and observation key (fixed). Outcome count (moving). |
+| **Relevant excerpt** | All queries returned `unattested` / `null` provider / `ingestion_permitted: true`. |
+| **Relationship and capture** | Direct attest queries. |
+| **Reasoning** | Without an external attestation provider, all outcomes default to unattested. |
+| **Alternatives** | Configuring a provider would change these results. |
+| **Freshness** | Valid at the stated captures; outcome count advances with new records. |
+| **Falsification** | An `attest status` at the same capture time showing a different provider or state distribution would contradict this claim. |
+
+---
+
+**C12 — Runtime correlations return null chains and reservations are empty**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | At 2026-11-28T21:46:23–21:49:49Z, `runtime correlation` for all three seeds returned `chain: null`. `runtime reservations` returned `[]` at 2026-11-28T21:51:31Z. `runtime bootstrap plan --summary` at 2026-11-28T21:53:14Z reported a plan with 2,004 chains, 1,768 committed heads, 236 without heads, and 7 cyclic bases. The plan census is distinct from the materialized runtime state. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `runtime correlation <seed>` for each seed; `runtime reservations`; `runtime bootstrap plan --summary`. `currency_and_runtime.md` |
+| **Identities** | Correlation IDs (fixed). Chain counts and plan hash (moving). |
+| **Relevant excerpt** | Plan SHA-256 `7d2b4230…bda73f`; dispositions: 1,701 AUTO_SEED, 233 NO_EXECUTED_HEAD, 70 REQUIRES_REVIEW. |
+| **Relationship and capture** | Direct runtime queries. |
+| **Reasoning** | The null chains indicate the materialized runtime has not assigned chains to these correlations. The bootstrap plan counts represent an analysis pass, not materialized state. |
+| **Alternatives** | A runtime bootstrap apply would change the materialized state. |
+| **Freshness** | Valid at the stated captures; plan census advances with new ingestion. |
+| **Falsification** | A `runtime correlation` for any seed at the same capture time returning a non-null chain would contradict this claim. |
+
+---
+
+**C13 — The same_command edge links admitted and denied executions by exact command hash**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | For seed 1, `query edges` at 2026-11-28T21:49:11Z returned a `same_command` edge linking L3 key `47997636…4cfe368c` (admitted) to denied execution `42d27794…30c46e1b`, supported by exact command hash `701d078e…ad83b6a`. For seed 3, `query edges` at 2026-11-28T22:06:22Z also returned a `same_command` edge. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `query edges 47997636…4cfe368c` at 2026-11-28T21:49:11Z; `query edges b7b589fe…1c4ac1ebf` at 22:06:22Z. `digest_traversal.md`; `record_and_trace.md` |
+| **Identities** | Digest keys and command hash (fixed). |
+| **Relevant excerpt** | Edge type `same_command`; evidence contains the exact command hash. Edge output does not emit authority flag. |
+| **Relationship and capture** | Direct digest edge query. |
+| **Reasoning** | The `same_command` edge is an associative link supported by equality of the command hash (`DATABASE.md:367–381`). It connects admitted and denied executions of the same command. |
+| **Alternatives** | The edge could be absent at a different profile position. |
+| **Freshness** | Valid at the operational-default checkpoint at capture time. |
+| **Falsification** | An edge query for the same L3 key at the same profile checkpoint returning no `same_command` edge would contradict this claim. |
+
+---
+
+**C14 — The search investigation found five gate.tool_use_id and twelve gate.command_sha256 fact rows**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | `query fact gate.tool_use_id toolu_01SBuo4q9cFecb9cSPNtcx4q` returned 5 rows (records 303611, 303626–303629). `query fact gate.command_sha256 701d078e…ad83b6a` returned 12 rows (303583, 303586–303589, 303603, 303610–303611, 303626–303629). `query fact chain.previous_correlation_id 20261127-synthesis-001` returned 0 rows. All three queries emitted no currency block. |
+| **Evidence standing** | Historical measurement |
+| **Retrieval** | `query fact` commands during capture window 2026-11-28T21:56–22:00Z. `search_surfaces.md` |
+| **Identities** | Tool-use ID and command hash (fixed); row counts and record IDs (capture-bound). |
+| **Relevant excerpt** | 5 tool-use rows; 12 command-hash rows; 0 chain rows. No currency block on any fact query. |
+| **Relationship and capture** | Direct fact query. Without a currency block, these counts describe only the captured output. |
+| **Reasoning** | The fact kinds are per `DIGEST_PROFILES.md:93–115`. The 12 command-hash rows include both admitted and refusal records for the seed hash. |
+| **Alternatives** | Later ingestion could change the row counts. |
+| **Freshness** | Valid at the 2026-11-28T21:56–22:00Z capture window. |
+| **Falsification** | A `query fact` for the same kind and value at the same time returning a different row count or different record IDs would contradict this claim. |
+
+---
+
+**C15 — Query text returned at least record 305873 but its full result set and currency are undetermined**
+
+| Field | Content |
+|---|---|
+| **Claim and scope** | `query text 20261127-synthesis-001 --limit 5` returned at least one `tool_response` result, record 305873, whose indexed text mentioned the seed. The terminal output was truncated/interleaved, and a retry did not yield a separately attributable result. The complete hit count and currency block could not be determined. |
+| **Evidence standing** | Historical measurement (partial) |
+| **Retrieval** | `query text 20261127-synthesis-001 --limit 5`. `search_surfaces.md` |
+| **Identities** | Record 305873 (epoch-scoped). |
+| **Relevant excerpt** | One observed record; truncated/interleaved output. |
+| **Relationship and capture** | Direct text query. |
+| **Reasoning** | The operation produced at least one result, but the terminal buffer did not preserve enough output to determine the full set or currency. |
+| **Alternatives** | A clean re-run with explicit `--limit` would settle the full result. |
+| **Freshness** | Indeterminate (no currency block). |
+| **Falsification** | Evidence that the terminal buffer was complete and contained no additional results or a currency block would contradict the "undetermined" qualification. |
+
+---
+
+AUTOBOT_TERMINAL: 47338 tmx1hnwrtl
+
+---
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "Helios Evidence Catalog causal-command digest profile",
+    "statement": "The causal-command profile remained at checkpoint 84,097 throughout the investigation window, preventing verification of the L3 causal execution invariant and refusal disposition categories for all seeds.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Advance the causal-command projection through the seed records and re-run L3 and disposition lookups.",
+    "evidence_refs": ["digest_traversal.md", "currency_and_runtime.md", "CAUSAL_DIGEST_PROFILE.md:16-50"]
+  },
+  {
+    "finding_class": "documentation_mismatch",
+    "affected_component": "command-awareness.md Operation table",
+    "statement": "The Operation table (lines 1830-1904) contains no attest operations or state examples. The installed help lists attest status, attest failures (with 5 states), attest artifact, and attest observation.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Add the four attest operations and their five states to the Operation table.",
+    "evidence_refs": ["command-awareness.md:1830-1904", "currency_and_runtime.md"]
+  },
+  {
+    "finding_class": "documentation_mismatch",
+    "affected_component": "command-awareness.md Operation table, show row",
+    "statement": "The Operation table's show row omits --config CONFIG, which the installed help includes.",
+    "significance": "low",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Add --config CONFIG to the show row.",
+    "evidence_refs": ["command-awareness.md:1836", "record_and_trace.md", "show --help"]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "Record 303583 investigation coverage",
+    "statement": "No investigation captured show or browse for blocked record 303583. Its typed command_sha256 field matches the seed hash (from search), and Review 4 captured show at 2026-11-29T05:29:51Z showing UNIQUE/physical_count 0.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Capture show/browse for 303583 in a formal investigation run.",
+    "evidence_refs": ["search_surfaces.md", "record_and_trace.md:74-76"]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "query text result completeness",
+    "statement": "The query text operation returned at least record 305873 but its full result set and currency block remain undetermined due to truncated/interleaved terminal output.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Re-run query text with explicit --limit in a clean terminal session.",
+    "evidence_refs": ["search_surfaces.md"]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "Source/runtime generation equality",
+    "statement": "The install manifest and runtime manifest report different source aggregate hashes. Current source package-tree equality was not established because the source package-tree hash was not computed.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Compute the source package-tree hash using the same method as the runtime manifest.",
+    "evidence_refs": ["currency_and_runtime.md", "DATABASE.md:772-773"]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+---
+
+AUTOBOT_CLAIMS_BEGIN
+[
+  {"claim_id": "C1", "statement": "The installed CLI help shapes match the source parser argument structure for the 41 operations sampled across four families by the investigations and reviews.", "sources": ["record_and_trace.md (10 operations)", "search_surfaces.md (6 operations)", "digest_traversal.md (12 operations)", "currency_and_runtime.md (13 operations)", "cli.py:203-538"]},
+  {"claim_id": "C2", "statement": "Each admitted seed resolved uniquely to one physical execution at the investigation snapshots (seed 1 at 2026-11-28T21:06:24Z, seeds 2-3 at their respective trace captures).", "sources": ["record_and_trace.md: show at 2026-11-28T21:06:24.113792Z, query trace at 21:44:09Z and 21:46:17Z"]},
+  {"claim_id": "C3", "statement": "All three admitted executions reached DIGESTED in operational-default at their investigation captures, with causal-command not covering any.", "sources": ["record_and_trace.md: query execution at 2026-11-28T21:37:25Z, 21:44:35Z, 21:46:39Z"]},
+  {"claim_id": "C4", "statement": "Four refusal records (303583, 303587, 303589, 303603) have typed command_sha256 attributes matching the seed hash; three (303587, 303589, 303603) also appear in reason-text searches; none have physical execution.", "sources": ["search_surfaces.md: Akashic typed/reason searches", "record_and_trace.md: show at 21:48:11-21:50:22Z"]},
+  {"claim_id": "C5", "statement": "Causal-command coverage cannot be verified at the investigation captures because the profile remained at checkpoint 84,097, below all seed result records.", "sources": ["digest_traversal.md: digest status at 2026-11-28T21:15:40Z", "currency_and_runtime.md: digest status at 21:13:26Z"]},
+  {"claim_id": "C6", "statement": "Currency boundaries (source generation, runtime generation, ingest watermark, semantic revision, profile positions) are architecturally independent, as confirmed by their differing values at the stated captures.", "sources": ["currency_and_runtime.md: manifests at 21:15:59Z, status at 20:51:47Z, digest status at 20:57:19Z and 21:13:26Z", "DATABASE.md:762-785"]},
+  {"claim_id": "C7", "statement": "Doctor's sole failure at 2026-11-28T20:53:37Z was the .command-gate integrity directory, matching the 2026-11-01 failure.", "sources": ["currency_and_runtime.md: doctor at 2026-11-28T20:53:37Z", "command-awareness.md:3608"]},
+  {"claim_id": "C8", "statement": "The transition-journal adjacency query establishes current row linkage at each capture, not historical completeness.", "sources": ["Reviews 1,2,5: SQLite adjacency queries at 2026-11-28T23:59:21Z, 2026-11-29T01:59:33Z, 07:31:48Z"]},
+  {"claim_id": "C9", "statement": "UNIQUE resolution is a snapshot state at the query transaction, not a permanent assertion.", "sources": ["record_and_trace.md: show at 2026-11-28T21:06:24.113792Z", "command-awareness.md:2061-2110"]},
+  {"claim_id": "C10", "statement": "Occurrence and resolved counts are distinct metrics; at each pilot 3 census capture (2026-11-28T13:03:57Z and 13:14:30Z), occurrences minus resolved equals the ambiguous count.", "sources": ["Pilot 3 command_census sha256:604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566"]},
+  {"claim_id": "C11", "statement": "All attestation outcomes were unattested with no provider configured at 2026-11-28T21:18:50Z; the first seed's gate artifact was also unattested with ingestion permitted.", "sources": ["currency_and_runtime.md: attest status at 21:18:50Z, attest artifact at 21:42:47Z"]},
+  {"claim_id": "C12", "statement": "All three runtime correlations returned null chains at 2026-11-28T21:46:23-21:49:49Z; reservations were empty at 21:51:31Z; bootstrap plan reported 2,004 chains at 21:53:14Z.", "sources": ["currency_and_runtime.md: runtime queries at stated times"]},
+  {"claim_id": "C13", "statement": "The same_command edge links seed 1 and seed 3 admitted executions to denied executions by exact command hash identity.", "sources": ["digest_traversal.md: query edges at 2026-11-28T21:49:11Z and 22:06:22Z"]},
+  {"claim_id": "C14", "statement": "Query fact returned 5 gate.tool_use_id rows and 12 gate.command_sha256 rows in the 2026-11-28T21:56-22:00Z capture window, with no currency block.", "sources": ["search_surfaces.md: query fact commands at 21:56-22:00Z"]},
+  {"claim_id": "C15", "statement": "Query text returned at least record 305873 but its full result set and currency block remain undetermined due to truncated/interleaved output.", "sources": ["search_surfaces.md: query text"]}
+]
+AUTOBOT_CLAIMS_END

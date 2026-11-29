@@ -25,8 +25,8 @@ evidence_catalog_dir = ""   # hdb / HeliosEvidenceCatalog root (child-session da
 akashic_dir          = ""   # Akashic checkout (installs/validates the Helios runtime)
 
 [caps]
-max_concurrent = 3
-max_dispatches_per_cycle = 5
+max_concurrent = 7
+max_dispatches_per_cycle = 7
 max_cycles_per_hour = 6
 daily_ceiling = 50
 
@@ -107,7 +107,9 @@ provider_args = [
 [routing.routes.opus-4-6-1m]
 agent = "claude-code"
 model = "claude-opus-4-6[1m]"
-effort = "high"
+# MAX at the operator's word (2026-11-28, the catalog-operations run); the
+# claude CLI's --effort takes low, medium, high, xhigh or max.
+effort = "max"
 provider_args = ["--dangerously-skip-permissions"]
 
 # Dispatch routes: each maps to a subscription CLI via `autoswarm run --agent`.
@@ -140,24 +142,25 @@ remote_control = false
 # The handle is the organizational identity; execution route is resolved
 # at dispatch and recorded with the assignment.
 
-# --- Opus 4.6 [1M] specialists (3 seats) ---
-# Complex reasoning: architecture, engineering, security review.
-[specialists.opus-architect]
+# --- Opus 4.6 [1M] specialist (1 seat) ---
+# Single session covering all Opus-routed capabilities.
+[specialists.opus-counsel]
 route = "opus-4-6-1m"
-offers = ["architecture:reviewer"]
-
-[specialists.opus-engineer]
-route = "opus-4-6-1m"
-offers = ["software_implementation:builder", "documentation:builder", "domain_engineering:builder"]
-
-[specialists.opus-security]
-route = "opus-4-6-1m"
-offers = ["security_review:reviewer"]
+# architecture:builder: a synthesis unit is a builder (it produces the
+# artifact), so this is where an orchestrated synthesis lands (2026-11-27).
+offers = ["architecture:reviewer", "architecture:builder", "software_implementation:builder", "documentation:builder", "domain_engineering:builder", "security_review:reviewer"]
 
 # --- Luna 6 Max specialists (2 seats) ---
 # High-throughput: research, independent verification.
 [specialists.luna-investigator]
-offers = ["research:investigator"]
+# verification:investigator is TEMPORARY (2026-11-27): the pilot's
+# stream6_documentation froze that pair (the Delegator's system prompt
+# reserves reviewer for REQUEST_REVIEW units) and no specialist offered
+# it, so the unit could never be staffed. Remove with the root-cause fix.
+offers = ["research:investigator", "research:builder", "verification:investigator"]
+# Sessions this worker may run at once (default 1). Five lets independent
+# research units run in parallel (design OPEN-4, set 2026-11-27).
+max_concurrent = 5
 
 [specialists.luna-reviewer]
 offers = ["verification:reviewer"]

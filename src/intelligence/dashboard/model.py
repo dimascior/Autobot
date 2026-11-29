@@ -11,6 +11,7 @@ opened, and the attempts the authority plane still holds in flight.
 import dataclasses
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 from .views import (
     ActivitySnapshot, AuthorityCensus, ObjectiveView,
@@ -20,7 +21,7 @@ from .views import (
     LivenessView, CycleView, ProposalView, StaffingView, EngineerView,
     EngineeringDecisionView, RecentProposalView,
     EdgeRefView, WorkItemView, ProjectView, TrustView, AttentionItem,
-    OrchestratorView, SequenceProvenanceView,
+    OrchestratorView, SequenceProvenanceView, ActivityEvent,
 )
 from .events import (
     events_from_transitions, events_from_workforce, events_from_cycles,
@@ -79,6 +80,24 @@ def _parse_features(raw):
 
 def _is_halted(state):
     return bool(state) and state.startswith("HALTED")
+
+
+def _read_live_thinking(intelligence):
+    """Read the engineer_thinking.txt file if it exists. The reasoner
+    writes it while the engineer model is streaming its thinking."""
+    if intelligence is None:
+        return None
+    db_path = getattr(intelligence, "db_path", None)
+    if not db_path:
+        return None
+    thinking_path = Path(db_path).parent / "engineer_thinking.txt"
+    try:
+        if thinking_path.is_file():
+            text = thinking_path.read_text(encoding="utf-8", errors="replace")
+            return text.strip() if text.strip() else None
+    except OSError:
+        pass
+    return None
 
 
 def _call(reader, name, default, *args):
@@ -952,6 +971,20 @@ def build_snapshot(intelligence, authority, step_reader=None,
             recent_tools=activity.get("recent_tools") or [],
             recent_files=activity.get("recent_files") or []))
 
+    # fill in activity_doing from authority journal for sessions that
+    # have no provider-side activity (Claude Code sessions without
+    # stdout or Codex sessions before the rollout is found)
+    needs_thought = [s for s in sessions if not s.activity_doing]
+    if needs_thought and authority is not None:
+        attempt_ids = [s.attempt_id for s in needs_thought]
+        journal_thoughts = _call(authority, "latest_attempt_transitions",
+                                 {}, attempt_ids)
+        if journal_thoughts:
+            for s in needs_thought:
+                thought = journal_thoughts.get(s.attempt_id)
+                if thought:
+                    object.__setattr__(s, "activity_doing", thought)
+
     # session-level activity: tool calls and file operations from live
     # sessions, injected as activity events so they appear in the stream
     for s_view in sessions:
@@ -1219,6 +1252,9 @@ def build_snapshot(intelligence, authority, step_reader=None,
 
     principal_act = _call(intelligence, "principal_activity", {})
     budget_st = _call(intelligence, "budget_state", [])
+    reasoning = _call(intelligence, "latest_reasoning", {})
+    all_eng_r = _call(intelligence, "all_cycle_reasoning", [])
+    all_orch_r = _call(intelligence, "all_orchestration_reasoning", [])
 
     return ActivitySnapshot(
         captured_utc=now,
@@ -1245,4 +1281,8 @@ def build_snapshot(intelligence, authority, step_reader=None,
         plans=plan_views,
         orchestrator=orchestrator,
         after_session=after_session,
-        before_session=before_session)
+        before_session=before_session,
+        latest_reasoning=reasoning,
+        all_engineer_reasoning=all_eng_r,
+        all_orchestrator_reasoning=all_orch_r,
+        live_engineer_thinking=_read_live_thinking(intelligence))

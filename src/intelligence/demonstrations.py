@@ -368,6 +368,13 @@ class DemonstrationRecorder:
                 (assignment["seat_id"],)).fetchone()
             if seat is not None:
                 self.roster._maybe_establish(cur, dict(seat), now)
+        if created:
+            # B22: the fact that stewardship must look again commits with
+            # the demonstration, in this transaction, or not at all.
+            from .stewardship import observe_demonstration
+            observe_demonstration(self.plan, self.ro, self.roster, cur,
+                                  demonstration_id,
+                                  "demonstration:" + demonstration_id, now)
         return demonstration_id, qualifying
 
     def _settle_one(self, assignment, now):

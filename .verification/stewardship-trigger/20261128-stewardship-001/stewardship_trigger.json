@@ -1,0 +1,95 @@
+{
+ "affected_pairs": [
+  [
+   "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+   "architecture",
+   "builder"
+  ],
+  [
+   "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+   "research",
+   "builder"
+  ],
+  [
+   "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+   "research",
+   "investigator"
+  ],
+  [
+   "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+   "verification",
+   "investigator"
+  ],
+  [
+   "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "verification",
+   "reviewer"
+  ]
+ ],
+ "after_demonstration_digest": "bbed4cb3c39562b3e75e4177ac99d711d682b2213ab60ba553f15aea3cc6c76c",
+ "before_demonstration_digest": "b5c83ab093911a40a2664872b9462c9b3254dc8da1fcfea1d0a079eb6a617e51",
+ "consumed_utc": "2026-11-28T17:05:16.757Z",
+ "created_utc": "2026-11-28T17:05:16.757Z",
+ "delta": [
+  "dem:03774eaa3876e4815e38d584c324092d56d91da4119b2c523b3905a335c6a289",
+  "dem:069bf47ee6c831b93638e76b4026e34ca0361faaac4cde6804060f612ec6e26c",
+  "dem:10bcc95410721cdf3e0ac6e299c063897c65ed5dd0b4cc3088ff73ef010269e2",
+  "dem:12bc16f8d88f0b1c335f0a53e0b9d48f326b9a2e161f2b83d9999ceb883570f1",
+  "dem:16ded930d77f465d71d87f930f7de916fcf150d41c146049932d3d458c029d44",
+  "dem:17fcf79a7a3097306fd90272917c90f5bf527a431741cafa220494cf2f2e386b",
+  "dem:1ae750c4a4c1ec4c2feca74989bd6f35cabdaa02a0623a1196cb251c68fecf70",
+  "dem:20c2b763e402f8aaf5a32c465b79f20742fe00af4d81af86403b0089e68ee989",
+  "dem:2c0444c79b9b95bd5f8dc4a0585fa3ff5ca9418ea8be86bb393fa705aeb63322",
+  "dem:31cc25191ec807278fbae7c9d93d3a085d51183f22bd2f4d21226473f1663ea8",
+  "dem:440aafc9fea717f3a3a3bd6984d04edfae0f1c2ec842b15f017ba14bdd5ca1f6",
+  "dem:4783b87096adf1056588b259a0646cc043f5101fb174d199c07255e94fbd20c3",
+  "dem:568ed8da75165d99cf069ee73cc94128c02b3101f0c9b66196f814e3ab8d720f",
+  "dem:5f044aba3fefb14bd115d71ce9f18f6bdd73881ad174daf0e4803390bebba24e",
+  "dem:7c0294349f066f01e71975da6c109e4af7c205a9dbd7ad5239c40721c67d4b9b",
+  "dem:7e6e3d8a2989a73e63655ab9278b2eae20fdb56f52556c49c040a3da82e9e4b4",
+  "dem:824cb751ccdf0e4320d0abf92954c40070a2781ea9833bd951bd2aff44099a8f",
+  "dem:af81f6cb960d80ad71759d712c8be0ede830e5d4bb28b8b792ec6a181437a187",
+  "dem:c1d89a10dba23f161663f1c29f9125e15261777abdad9a6fc6bfb2697d12b83a",
+  "dem:c6a738609c181c75fadb6d99aca9e378f5612340de28a1efa59f2bec03df105a",
+  "dem:c842812c43e19433403526a586d3844552e39a9dc96a1c25ba569ddb8e18e268",
+  "dem:d8ee9e000527f2baf4ec462dc1af99ddab439eb1bedd2bc997b9b519904c1bdb",
+  "dem:f4cd8053af7200cf0deda4b6849185afd350c713a20880fa61715d239b15aecd",
+  "dem:ffc4fc9f261e1674823e13821aa4d90b5d7f4eb502a465892e091bd45e35c37d"
+ ],
+ "delta_digest": "4b7114d635fc6f5caaa7c6b184f21b997444241bf60c7f0cc0bd125c8f05b6bd",
+ "origin": "dec22-backfill",
+ "reasoning_id": "srn:1968178a228f149e877207660785adc5d2899b6b496e1f6d940b6480dc567e3d",
+ "snapshot_digest": "246a556f21143fd997711544704bb96b3d3c2888e06db095511d6248336197a6",
+ "source_event_ids": [
+  "demonstration:dem:03774eaa3876e4815e38d584c324092d56d91da4119b2c523b3905a335c6a289",
+  "demonstration:dem:069bf47ee6c831b93638e76b4026e34ca0361faaac4cde6804060f612ec6e26c",
+  "demonstration:dem:10bcc95410721cdf3e0ac6e299c063897c65ed5dd0b4cc3088ff73ef010269e2",
+  "demonstration:dem:12bc16f8d88f0b1c335f0a53e0b9d48f326b9a2e161f2b83d9999ceb883570f1",
+  "demonstration:dem:16ded930d77f465d71d87f930f7de916fcf150d41c146049932d3d458c029d44",
+  "demonstration:dem:17fcf79a7a3097306fd90272917c90f5bf527a431741cafa220494cf2f2e386b",
+  "demonstration:dem:1ae750c4a4c1ec4c2feca74989bd6f35cabdaa02a0623a1196cb251c68fecf70",
+  "demonstration:dem:20c2b763e402f8aaf5a32c465b79f20742fe00af4d81af86403b0089e68ee989",
+  "demonstration:dem:2c0444c79b9b95bd5f8dc4a0585fa3ff5ca9418ea8be86bb393fa705aeb63322",
+  "demonstration:dem:31cc25191ec807278fbae7c9d93d3a085d51183f22bd2f4d21226473f1663ea8",
+  "demonstration:dem:440aafc9fea717f3a3a3bd6984d04edfae0f1c2ec842b15f017ba14bdd5ca1f6",
+  "demonstration:dem:4783b87096adf1056588b259a0646cc043f5101fb174d199c07255e94fbd20c3",
+  "demonstration:dem:568ed8da75165d99cf069ee73cc94128c02b3101f0c9b66196f814e3ab8d720f",
+  "demonstration:dem:5f044aba3fefb14bd115d71ce9f18f6bdd73881ad174daf0e4803390bebba24e",
+  "demonstration:dem:7c0294349f066f01e71975da6c109e4af7c205a9dbd7ad5239c40721c67d4b9b",
+  "demonstration:dem:7e6e3d8a2989a73e63655ab9278b2eae20fdb56f52556c49c040a3da82e9e4b4",
+  "demonstration:dem:824cb751ccdf0e4320d0abf92954c40070a2781ea9833bd951bd2aff44099a8f",
+  "demonstration:dem:af81f6cb960d80ad71759d712c8be0ede830e5d4bb28b8b792ec6a181437a187",
+  "demonstration:dem:c1d89a10dba23f161663f1c29f9125e15261777abdad9a6fc6bfb2697d12b83a",
+  "demonstration:dem:c6a738609c181c75fadb6d99aca9e378f5612340de28a1efa59f2bec03df105a",
+  "demonstration:dem:c842812c43e19433403526a586d3844552e39a9dc96a1c25ba569ddb8e18e268",
+  "demonstration:dem:d8ee9e000527f2baf4ec462dc1af99ddab439eb1bedd2bc997b9b519904c1bdb",
+  "demonstration:dem:f4cd8053af7200cf0deda4b6849185afd350c713a20880fa61715d239b15aecd",
+  "demonstration:dem:ffc4fc9f261e1674823e13821aa4d90b5d7f4eb502a465892e091bd45e35c37d"
+ ],
+ "status": "CONSUMED",
+ "status_note": "the DEC-22 pass recorded as stewardship:85fbacf2f9738959e6a1f2f0a24145bf346d6ca9b4fa1e4aa48a2a21d9c2fef6 (content sha256:f2c84202d220f15fc7a088a703f3bebf1e3d520e94ffc5b8df5a3147df0cf7e3)",
+ "superseded_by": null,
+ "supersedes": [],
+ "trigger_id": "trg:1db8d4a36c6c29f03329e8022041875acaa498f7920a062aff77d30209fe3de4",
+ "trigger_kind": "DEMONSTRATION_SET_CHANGED"
+}

@@ -1,0 +1,229 @@
+{
+ "extractor": "b23-evidence-extractor/v1",
+ "objective": {
+  "authored_by": "operator",
+  "completed_utc": null,
+  "created_utc": "2026-11-28T19:51:56.756Z",
+  "objective_id": "obj-eng-20261128195156",
+  "source": {
+   "database": "intelligence.db",
+   "primary_key": {
+    "objective_id": "obj-eng-20261128195156"
+   },
+   "row_sha256": "sha256:8aa2f9bab1db7efa000e908b63b05e9f0867056c51092e608c2347ad47ec832f",
+   "table": "objectives"
+  },
+  "status": "ACTIVE",
+  "text_sha256": "sha256:a0fbba1155f4f6cdeee7dd18fb96897c67bc49c99a1d46137e6106e7bc7c11ee"
+ },
+ "orchestration_edges": [
+  {
+   "authority_edge_kind": null,
+   "authority_edge_target": null,
+   "dependency_kind": "ACCEPTED_ARTIFACT",
+   "edge_id": "oe_dfd4b69a34929520ea3ea58bbc4b0f5f",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "edge_id": "oe_dfd4b69a34929520ea3ea58bbc4b0f5f"
+    },
+    "row_sha256": "sha256:df2a1b3c0844822ccb2dd07ce7cffd61f9410a35c8180040c215bcbbb0584cb5",
+    "table": "orchestration_edges"
+   },
+   "source_node_id": "nd_9deb04f0e601437a9472923eb4278b39",
+   "status": "RELEASED",
+   "target_node_id": "nd_d8bc68e6e355aee26737b7b5791727b4"
+  },
+  {
+   "authority_edge_kind": null,
+   "authority_edge_target": null,
+   "dependency_kind": "ACCEPTED_ARTIFACT",
+   "edge_id": "oe_07cbd7a7d6573798ca3e2fc6f69d2df6",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "edge_id": "oe_07cbd7a7d6573798ca3e2fc6f69d2df6"
+    },
+    "row_sha256": "sha256:443df8c2b636d307f3bbddea7e0fcfc5a8c5a63c7b0832aedd332d948d069221",
+    "table": "orchestration_edges"
+   },
+   "source_node_id": "nd_1b56077171746e137188bc4a96b9fc90",
+   "status": "RELEASED",
+   "target_node_id": "nd_d8bc68e6e355aee26737b7b5791727b4"
+  },
+  {
+   "authority_edge_kind": null,
+   "authority_edge_target": null,
+   "dependency_kind": "ACCEPTED_ARTIFACT",
+   "edge_id": "oe_5282dd25275a98a818e1ef5a9e1f67c5",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "edge_id": "oe_5282dd25275a98a818e1ef5a9e1f67c5"
+    },
+    "row_sha256": "sha256:a32ceb4da17d4d51b0147e58820828336eceb14a4e05ff2b8c80a3d019646d06",
+    "table": "orchestration_edges"
+   },
+   "source_node_id": "nd_add5afef346c9470a736d8d77299bfaf",
+   "status": "RELEASED",
+   "target_node_id": "nd_d8bc68e6e355aee26737b7b5791727b4"
+  },
+  {
+   "authority_edge_kind": null,
+   "authority_edge_target": null,
+   "dependency_kind": "ACCEPTED_ARTIFACT",
+   "edge_id": "oe_707b0fb170f946a4a2c7c6f1bfbc2942",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "edge_id": "oe_707b0fb170f946a4a2c7c6f1bfbc2942"
+    },
+    "row_sha256": "sha256:02d16b3c0c39c72f4343e03c27ffee3c65b2ece291ebd6312271647476555121",
+    "table": "orchestration_edges"
+   },
+   "source_node_id": "nd_5382ffd20af36f02b30dc6869b8bd696",
+   "status": "RELEASED",
+   "target_node_id": "nd_d8bc68e6e355aee26737b7b5791727b4"
+  },
+  {
+   "authority_edge_kind": null,
+   "authority_edge_target": null,
+   "dependency_kind": "REVIEW_OF",
+   "edge_id": "oe_8bfe6c37c3b9487d25ec990049c70821",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "edge_id": "oe_8bfe6c37c3b9487d25ec990049c70821"
+    },
+    "row_sha256": "sha256:c224b02c860121a50810ef16ad431f719f05d3fe917e1a60a42dde9a32b07e6d",
+    "table": "orchestration_edges"
+   },
+   "source_node_id": "nd_d8bc68e6e355aee26737b7b5791727b4",
+   "status": "RELEASED",
+   "target_node_id": "nd_b9acf4a51a228b644c43d7e54a0e96e0"
+  }
+ ],
+ "orchestration_nodes": [
+  {
+   "capability": "research",
+   "completed_utc": "2026-11-28T22:06:52.817Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_9deb04f0e601437a9472923eb4278b39",
+   "node_key": "record_and_trace",
+   "organizational_role": "investigator",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_9deb04f0e601437a9472923eb4278b39"
+    },
+    "row_sha256": "sha256:2b5e87a657d44333f5fb02ebc6555b7c7dafc9adc4dfe68a8f79b002d60729f8",
+    "table": "orchestration_nodes"
+   },
+   "status": "COMPLETED"
+  },
+  {
+   "capability": "research",
+   "completed_utc": "2026-11-28T22:41:25.739Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_1b56077171746e137188bc4a96b9fc90",
+   "node_key": "search_surfaces",
+   "organizational_role": "investigator",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_1b56077171746e137188bc4a96b9fc90"
+    },
+    "row_sha256": "sha256:8b3bd7eb2623fa1b8616776c8f5b6abee5c6554dc24b12fcbc3096d2f828b0d6",
+    "table": "orchestration_nodes"
+   },
+   "status": "COMPLETED"
+  },
+  {
+   "capability": "research",
+   "completed_utc": "2026-11-28T22:25:05.013Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_add5afef346c9470a736d8d77299bfaf",
+   "node_key": "digest_traversal",
+   "organizational_role": "investigator",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_add5afef346c9470a736d8d77299bfaf"
+    },
+    "row_sha256": "sha256:fed7b29ef667e8dfa47ac344644e61aa1b446613f074611921f2976ab735bbf2",
+    "table": "orchestration_nodes"
+   },
+   "status": "COMPLETED"
+  },
+  {
+   "capability": "research",
+   "completed_utc": "2026-11-28T22:04:32.153Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_5382ffd20af36f02b30dc6869b8bd696",
+   "node_key": "currency_and_runtime",
+   "organizational_role": "investigator",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_5382ffd20af36f02b30dc6869b8bd696"
+    },
+    "row_sha256": "sha256:a6b635b87d81baabc0a282b179a35ca53eed4d6d58e813a24d92a96cd7a9ae91",
+    "table": "orchestration_nodes"
+   },
+   "status": "COMPLETED"
+  },
+  {
+   "capability": "architecture",
+   "completed_utc": "2026-11-29T08:22:59.418Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_d8bc68e6e355aee26737b7b5791727b4",
+   "node_key": "command_synthesis",
+   "organizational_role": "builder",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_d8bc68e6e355aee26737b7b5791727b4"
+    },
+    "row_sha256": "sha256:33b0ec992f5591fbbce549dccfdcfa177cf53180fe57f54a05e53c8107d9b50f",
+    "table": "orchestration_nodes"
+   },
+   "status": "COMPLETED"
+  },
+  {
+   "capability": "verification",
+   "completed_utc": "2026-11-29T07:48:36.997Z",
+   "created_utc": "2026-11-28T19:51:57.024Z",
+   "node_id": "nd_b9acf4a51a228b644c43d7e54a0e96e0",
+   "node_key": "review_command_synthesis",
+   "organizational_role": "reviewer",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "node_id": "nd_b9acf4a51a228b644c43d7e54a0e96e0"
+    },
+    "row_sha256": "sha256:0fffde6337bc628515e43c315017558e0eb37638c2c26833690ef4af983d73a2",
+    "table": "orchestration_nodes"
+   },
+   "status": "EXECUTING"
+  }
+ ],
+ "orchestration_run": {
+  "completed_utc": null,
+  "created_utc": "2026-11-28T19:51:57.024Z",
+  "mode": "ORCHESTRATOR_ELEVATED",
+  "orchestration_id": "run_f49825df5255662255a48bdc9a8a89af",
+  "source": {
+   "database": "intelligence.db",
+   "primary_key": {
+    "orchestration_id": "run_f49825df5255662255a48bdc9a8a89af"
+   },
+   "row_sha256": "sha256:96b0ddded17b6f7c7daa2f9bcd3587754ee4ff6806d6a0ae211cb59e30608a56",
+   "table": "orchestration_runs"
+  },
+  "status": "ACTIVE"
+ },
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ }
+}

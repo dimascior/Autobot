@@ -70,6 +70,22 @@ SHELL_RULES = (
     " inline code needs an authorization you cannot give; use plain"
     " commands.")
 
+# How a gate file is written, whatever shell the gate names. Production,
+# 2026-11-28 (pilot 3's execution_layer, Codex session 01a221e0): the gate's
+# refusal named the session's shell "bash"; the session then wrote its gate
+# file through the shell (a heredoc, refused in turn) and with its patch
+# tool at /c/Users/... and ../../../../Desktop/... paths, which resolve
+# outside its sandbox ("writing outside of the project"). The refusal's own
+# Windows path lies inside it. The unit ended without one admitted command
+# (DEC-42, at your word, B21).
+GATE_FILE_RULES = (
+    " Write each gate file with your own file-writing tool, at the exact"
+    " path the refusal gives: a full Windows path that begins with its"
+    " drive letter, such as"
+    " C:\\Users\\...\\.command-gate\\pending\\<name>.gate.json. Fill in the"
+    " template the refusal prints, with its shell value exactly as"
+    " printed.")
+
 # One assignment is one specialist doing its own task in one session.
 # Production, 2026-11-19 (F-TF-31): a builder was shown its project's
 # objective, which also asked for an independent review of the result. It
@@ -99,6 +115,75 @@ TOOL_RULES = (
     " could not read without one you have not read; say so in your"
     " response.")
 
+# This machine's CODEAPI terminal bridge (2026-11-28, at the operator's
+# direction). The Helios Evidence Catalog's wrapper cannot read its
+# runtime secret from a session's own sandboxed shell (pilot 1:
+# Invoke-Catalog.ps1:38, "Access is denied"); a terminal the bridge opens
+# in the operator's VS Code window can. Loopback from the default route's
+# sandbox is proven (gate 20261127-roimpl-056). Every request is a command
+# in the session's own shell, and a write into the bridge's terminal runs
+# only against a gate whose data_sha256, terminal_id and enter the hook
+# verifies (gate_check.ps1 step 6) and the runtime's write guard checks
+# again. Only the governed read-only contract carries it: that is the
+# research path, where the catalog is read.
+#
+# A session leaves its terminal open. The bridge runs every terminal of a
+# window inside that window's extension host, so a native fault there
+# ends them all. On 2026-11-28 one terminal's DELETE (a pty kill) at
+# 01:02:05.25Z was followed 0.7 s later by the extension host's exit with
+# 0xC0000374 (heap corruption), and every terminal in the window died,
+# the operator's own included. So terminals stay open, and the Taskforce
+# lends each one a session reports to later work, one session at a time
+# (DEC-43, at your word, B21; ``terminals``): run 2 and pilot 3 left ten
+# terminals open, one per session, and nobody closed them.
+TERMINAL_MARK = "AUTOBOT_TERMINAL"
+# The launch-time file naming the terminal lent to an assignment, in the
+# working directory's inputs folder (``TERMINAL.md``).
+TERMINAL_NOTE = "TERMINAL"
+
+# B24 (after pilot 4): "under .autobot" sent synthesis 4 and reviews 2, 4
+# and 5 to .autobot/TERMINAL.md; the file is .autobot/inputs/TERMINAL.md.
+TERMINAL_BRIDGE_RULES = (
+    " This machine's CODEAPI terminal bridge belongs to this machine, and"
+    " your instruction may name it. Where it does, reach it from your own"
+    " shell with Invoke-RestMethod requests to 127.0.0.1. When the"
+    " organization lends you a terminal for this assignment, it names the"
+    " terminal and the port of the window that holds it in"
+    " .autobot/inputs/" + TERMINAL_NOTE + ".md, in your working directory"
+    " (the directory your session starts in; read the file by that path,"
+    " relative to that directory): read the end of"
+    " that terminal's output first, and use"
+    " it when its last command's finish marker (ESC]633;D) is followed by a"
+    " prompt; its PSReadLine module is already removed. When no terminal is"
+    " lent to you, or the lent one is busy or gone, create one visible"
+    " terminal of your own in the VS Code window your instruction names."
+    " Write into your terminal the read-only commands your instruction"
+    " names, one command per write, and read their output back. When your"
+    " work is done, leave the terminal at its prompt and put this line in"
+    " your final response, naming the port and the terminal you used last:"
+    " " + TERMINAL_MARK + ": <port> <terminal id>. The organization lends"
+    " that terminal to later work. Each request is a command in your own"
+    " shell and passes the gate; a write's gate also states data_sha256,"
+    " terminal_id and enter, as its refusal describes. The commands you"
+    " run in that terminal are read-only like the rest of this"
+    " assignment.")
+
+# Every read of governed read-only work is a command (D-TF-40), the inputs
+# placed for it included: each command's gate decision is the work's
+# command-governance evidence (obj-12). 2026-11-28: a Claude Code session
+# read its inputs with its own file tools, ran no command, and its result
+# could not be accepted. On that provider the file tools are now switched
+# off for this work (taskforce.governed_session_args), and a gate file
+# cannot be edited without them: a correction is a new gate file, and the
+# gate uses whichever pending gate matches (gate_check.ps1:513-517).
+GOVERNED_READ_RULES = (
+    " Read every file with a command, the inputs your context names"
+    " included: for example Get-Content -Raw <path> in PowerShell, or"
+    " cat <path> in Bash. Each command's gate decision is this work's"
+    " evidence. To correct a gate file the gate refused, write a new gate"
+    " file beside it under its own correlation id; the gate uses the"
+    " pending gate that matches.")
+
 READ_ONLY_CONTRACT = (
     "\n\n--- READ_ONLY EXECUTION CONTRACT ---\n"
     "This is a READ_ONLY assignment. Your working directory is a"
@@ -110,7 +195,8 @@ READ_ONLY_CONTRACT = (
     " this environment are governed by the Helios command gate: a command"
     " is refused until you write the gate file the refusal describes, so"
     " follow the refusal's instructions exactly and retry the identical"
-    " command." + SHELL_RULES + " If the command gate denies a shell"
+    " command." + SHELL_RULES + GATE_FILE_RULES + " If the command gate"
+    " denies a shell"
     " request outright, complete the task with your file-reading tools.\n"
     "- Do not ask questions; nobody will answer. Complete the task from"
     " what the files show, and say what you could not determine.\n"
@@ -125,9 +211,39 @@ SHELL_NOTE = (
     "Shell commands in this environment are governed by the Helios"
     " command gate. A command is refused until you write the gate file"
     " the refusal describes; follow the refusal's instructions exactly"
-    " and retry the identical command." + SHELL_RULES + " Do not ask"
+    " and retry the identical command." + SHELL_RULES + GATE_FILE_RULES
+    + " Do not ask"
     " questions; nobody will answer." + SESSION_RULES + TOOL_RULES + "\n"
     "--- END ---"
+)
+
+# Read-only work that reads through its session's shell (DEC-2). Every
+# command passes the Helios gate, so the one file such an assignment
+# writes is the gate file its refusal describes, in the gate's pending
+# directory and never in the repository. The ungoverned READ_ONLY_CONTRACT
+# above is not used for production read-only work.
+READ_ONLY_GOVERNED_CONTRACT = (
+    "\n\n--- READ-ONLY WORK UNDER COMMAND GOVERNANCE ---\n"
+    "This is read-only work. Your working directory is a checkout of the"
+    " repository at a frozen revision.\n"
+    "- Change nothing in the repository: modify no file and create no file"
+    " in it.\n"
+    "- Read with commands that only read. Shell commands in this"
+    " environment are governed by the Helios command gate: a command is"
+    " refused until you write the gate file the refusal describes. That"
+    " gate file, written where the refusal says (the command gate's pending"
+    " directory, outside the repository), is the one kind of file this"
+    " assignment writes. Follow the refusal's instructions exactly and"
+    " retry the identical command." + SHELL_RULES + GATE_FILE_RULES + "\n"
+    "-" + GOVERNED_READ_RULES + "\n"
+    "- Do not ask questions; nobody will answer. Complete the task from"
+    " what you can read, and say what you could not determine.\n"
+    "-" + SESSION_RULES + "\n"
+    "-" + TOOL_RULES + "\n"
+    "-" + TERMINAL_BRIDGE_RULES + "\n"
+    "- Cite what you rely on as path:line, or name the command whose"
+    " output you quote.\n"
+    "--- END CONTRACT ---"
 )
 
 # A review says, in one line, whether it examined the work. What a
@@ -136,6 +252,21 @@ REVIEW_MARK = "AUTOBOT_REVIEW"
 REVIEW_EXAMINED = "EXAMINED"
 REVIEW_NOT_EXAMINED = "NOT_EXAMINED"
 REVIEW_VERDICTS = (REVIEW_EXAMINED, REVIEW_NOT_EXAMINED)
+
+# What the reviewer concluded, on a second fixed line (design addendum
+# §14: PROP-22, approved as DEC-25 and built at your word, B21). Pilot 3's
+# review put REJECT on its first line and nothing read it: the run closed
+# "completion criteria are fully met", and the stewardship pass retained
+# the synthesis's author on work its reviews had rejected. The line is
+# parsed strictly (``findings.extract_review_judgment``); coverage needs an
+# accepting judgment and a rejection is a unit outcome (O15).
+JUDGMENT_MARK = "AUTOBOT_REVIEW_JUDGMENT"
+JUDGMENT_ACCEPT = "ACCEPT"
+JUDGMENT_ACCEPT_WITH_NOTES = "ACCEPT_WITH_NOTES"
+JUDGMENT_REJECT = "REJECT"
+REVIEW_JUDGMENTS = (JUDGMENT_ACCEPT, JUDGMENT_ACCEPT_WITH_NOTES,
+                    JUDGMENT_REJECT)
+ACCEPTING_JUDGMENTS = (JUDGMENT_ACCEPT, JUDGMENT_ACCEPT_WITH_NOTES)
 
 REVIEW_CONTRACT = (
     "\n\n--- REVIEW CONTRACT ---\n"
@@ -151,6 +282,16 @@ REVIEW_CONTRACT = (
     " are [] when nothing is. If you could not read either one, the line"
     " is " + REVIEW_NOT_EXAMINED + " whatever else you did, and you say"
     " what stopped you.\n"
+    "When you examined the work, also put exactly one of these three lines"
+    " in your final response, with your judgment of it:\n"
+    + JUDGMENT_MARK + ": " + JUDGMENT_ACCEPT + "\n"
+    + JUDGMENT_MARK + ": " + JUDGMENT_ACCEPT_WITH_NOTES + "\n"
+    + JUDGMENT_MARK + ": " + JUDGMENT_REJECT + "\n"
+    + JUDGMENT_ACCEPT + " means the work holds as it stands; "
+    + JUDGMENT_ACCEPT_WITH_NOTES + " means it holds within the limits your"
+    " findings name; " + JUDGMENT_REJECT + " means it does not hold, and"
+    " your findings say why. The organization acts on this line: a"
+    " rejected result is revised, run again, reviewed again or given up.\n"
     "--- END CONTRACT ---"
 )
 
@@ -175,6 +316,29 @@ FINDINGS_CONTRACT = (
     "The block is a JSON array (use [] when you found nothing to"
     " report). A finding is engineering information for the Engineer;"
     " it does not create work by itself.\n"
+    "--- END CONTRACT ---"
+)
+
+
+# Research work states its conclusions as claims bound to what it read,
+# so the research verifier can check citation coverage and claim-to-source
+# linkage (DEC-6, from the research evidence model). A session that could
+# read nothing has no claims, and says why.
+CLAIMS_BEGIN = "AUTOBOT_CLAIMS_BEGIN"
+CLAIMS_END = "AUTOBOT_CLAIMS_END"
+
+CLAIMS_CONTRACT = (
+    "\n\n--- RESEARCH CLAIMS CONTRACT ---\n"
+    "State every conclusion your result rests on as a claim, with the"
+    " sources it rests on. Put this block in your final response:\n"
+    + CLAIMS_BEGIN + "\n"
+    '[{"claim_id": "c1", "statement": "<one conclusion, in one sentence>",\n'
+    '  "sources": ["<path:line, or the command whose output you quote>"]}]\n'
+    + CLAIMS_END + "\n"
+    "Every claim cites at least one source you read in this session. A"
+    " conclusion you could not support is not a claim: say instead what you"
+    " could not determine. The block is [] only when you could read"
+    " nothing, and then your response says why.\n"
     "--- END CONTRACT ---"
 )
 
@@ -204,7 +368,8 @@ def compose_specialist_prompt(guidance, finalization_class,
                               allowed_paths=None, objective=None,
                               task=None, predecessor_findings=None,
                               repository_context=None, governed=False,
-                              predecessor_inputs=False, review=False):
+                              predecessor_inputs=False, review=False,
+                              research=False):
     """The complete prompt for one contract, deterministically.
 
     ``guidance`` is the Engineer's engineering guidance (the task's
@@ -213,7 +378,9 @@ def compose_specialist_prompt(guidance, finalization_class,
     ``predecessor_inputs`` says the work has frozen predecessors, whose
     accepted results will be in its working directory. ``review`` says
     the work is an independent review of accepted work: it then carries
-    the review contract."""
+    the review contract. ``governed`` READ_ONLY work reads through governed
+    commands and carries the governed read-only contract; ``research``
+    work also carries the claims contract its verification reads."""
     if not (isinstance(guidance, str) and guidance.strip()):
         raise ValueError("guidance must be non-empty text")
     # One newline convention in the frozen bytes: a text pipe normalizes
@@ -246,10 +413,12 @@ def compose_specialist_prompt(guidance, finalization_class,
                      % sorted(allowed_paths or []))
     else:
         parts.append(READ_ONLY_CONTRACT if not governed
-                     else SHELL_NOTE)
+                     else READ_ONLY_GOVERNED_CONTRACT)
         if review:
             parts.append(REVIEW_CONTRACT)
         parts.append(FINDINGS_CONTRACT % "")
+        if research:
+            parts.append(CLAIMS_CONTRACT)
     return "".join(parts).replace("\r\n", "\n").replace("\r", "\n")
 
 

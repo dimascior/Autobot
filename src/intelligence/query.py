@@ -203,6 +203,38 @@ def review_verdict(assignments):
     return verdict
 
 
+def review_verdict_of_sequence(plan, sequence_id):
+    """What the review on one sequence said about itself (D-TF-32), as
+    ``review_verdict`` reads it, or None while none of its attempts has
+    been collected."""
+    if not sequence_id:
+        return None
+    return review_verdict([_assignment_summary(r) for r in _plan(
+        plan, "SELECT * FROM project_assignments WHERE sequence_id = ?"
+              " ORDER BY attempt_ordinal", (sequence_id,))])
+
+
+def review_judgment(assignments):
+    """What a review workstream's latest collected attempt concluded about
+    the work (DEC-25): ``ACCEPT``, ``ACCEPT_WITH_NOTES`` or ``REJECT``; None
+    when it stated no judgment, or while none was collected."""
+    judgment = None
+    for assignment in assignments:
+        review = assignment.get("review")
+        if isinstance(review, dict):
+            judgment = review.get("judgment")
+    return judgment
+
+
+def review_judgment_of_sequence(plan, sequence_id):
+    """``review_judgment`` of the review on one sequence."""
+    if not sequence_id:
+        return None
+    return review_judgment([_assignment_summary(r) for r in _plan(
+        plan, "SELECT * FROM project_assignments WHERE sequence_id = ?"
+              " ORDER BY attempt_ordinal", (sequence_id,))])
+
+
 def unexamined_reviews(workstreams):
     """The reviewed records whose reviews are finished and none of which
     examined the work: for each such record, the review workstreams that
@@ -268,6 +300,8 @@ def task(plan, ro, proposal_row):
             "target": reviewed, "observation_requirement": "ACCEPTANCE"})
     return {
         "review_verdict": review_verdict(assignments)
+        if proposal_row["class"] == "REQUEST_REVIEW" else None,
+        "review_judgment": review_judgment(assignments)
         if proposal_row["class"] == "REQUEST_REVIEW" else None,
         "proposal_id": proposal_row["proposal_id"],
         "class": proposal_row["class"],
@@ -587,6 +621,7 @@ def engineering_view(plan, ro, objectives):
                 "record_hash": entry["record_hash"],
                 "reviews_record": entry["reviews_record"],
                 "review_verdict": entry["review_verdict"],
+                "review_judgment": entry.get("review_judgment"),
                 "attempts": len(entry["attempts"]),
                 "repairs_used": entry["repairs_used"],
                 "staffing": [
@@ -1307,6 +1342,7 @@ def project_state(plan, ro, project_id, roster=None, store=None):
             "reviews": key_of_record.get(entry["reviews_record"])
             if entry["reviews_record"] else None,
             "review_verdict": entry["review_verdict"],
+            "review_judgment": entry.get("review_judgment"),
             "capability": entry["capability"],
             "role": entry["roles"][0] if entry["roles"] else None,
             "finalization_class": entry["finalization_class"],
