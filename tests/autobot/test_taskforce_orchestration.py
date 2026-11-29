@@ -2198,8 +2198,11 @@ class PredecessorResultTests(WorkforceTestCase):
         key = self._rows("SELECT workstream_key FROM project_workstreams"
                          " ORDER BY created_utc, rowid")[0]["workstream_key"]
         self.assertNotIn(work["call_id"], self.transport.staged)
-        self.assertNotIn(prompts.INPUTS_DIR,
-                         self.transport.prompts[work["call_id"]])
+        # B24: work with no predecessor is pointed at the inputs folder for
+        # the file naming a lent terminal only.
+        prompt = self.transport.prompts[work["call_id"]]
+        self.assertEqual(prompt.count(prompts.INPUTS_DIR),
+                         prompt.count(prompts.INPUTS_DIR + "/TERMINAL.md"))
         # The accepted result, then the note saying what the workspace
         # holds (test_independent_review pins the note).
         staged = self.transport.staged[review["call_id"]]

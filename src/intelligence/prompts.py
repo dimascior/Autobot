@@ -141,15 +141,17 @@ TERMINAL_MARK = "AUTOBOT_TERMINAL"
 # working directory's inputs folder (``TERMINAL.md``).
 TERMINAL_NOTE = "TERMINAL"
 
+# B24 (after pilot 4): "under .autobot" sent synthesis 4 and reviews 2, 4
+# and 5 to .autobot/TERMINAL.md; the file is .autobot/inputs/TERMINAL.md.
 TERMINAL_BRIDGE_RULES = (
     " This machine's CODEAPI terminal bridge belongs to this machine, and"
     " your instruction may name it. Where it does, reach it from your own"
     " shell with Invoke-RestMethod requests to 127.0.0.1. When the"
-    " organization placed " + TERMINAL_NOTE + ".md for you under .autobot in"
-    " your working directory (the directory your session starts in; read"
-    " the file by its path relative to that directory), it names a"
-    " terminal lent to you for this"
-    " assignment and the port of the window that holds it: read the end of"
+    " organization lends you a terminal for this assignment, it names the"
+    " terminal and the port of the window that holds it in"
+    " .autobot/inputs/" + TERMINAL_NOTE + ".md, in your working directory"
+    " (the directory your session starts in; read the file by that path,"
+    " relative to that directory): read the end of"
     " that terminal's output first, and use"
     " it when its last command's finish marker (ESC]633;D) is followed by a"
     " prompt; its PSReadLine module is already removed. When no terminal is"

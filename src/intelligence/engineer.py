@@ -386,7 +386,9 @@ GOVERNED_READ_ONLY_CONSTRAINTS = (
     " open at its prompt when done",
     "the session starts in a working directory of its own, made at launch;"
     " the files it is given are under .autobot/inputs there and are named"
-    " by that relative path",
+    " by that relative path; a file longer than one tool output shows is"
+    " also there in parts (<name>.part1.md onward, named in"
+    " .autobot/inputs/README.md), read in order",
     "cite what is relied on as path:line and say what could not be"
     " determined",
     "report findings, and claims that cite the sources they rest on",

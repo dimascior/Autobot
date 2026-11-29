@@ -69,18 +69,28 @@ class ContractTests(unittest.TestCase):
         prompt = _compose(governed=True)
         flat = prompt.replace("\n", " ")
         self.assertIn("AUTOBOT_TERMINAL: <port> <terminal id>", flat)
-        self.assertIn("placed TERMINAL.md for you under .autobot", flat)
+        self.assertIn("it names the terminal and the port of the window that"
+                      " holds it in .autobot/inputs/TERMINAL.md", flat)
         self.assertNotIn("operator closes", flat)
-        # Work with no predecessors is never pointed at the inputs folder.
-        self.assertNotIn(".autobot/inputs", flat)
+        # Work with no predecessors is pointed at the inputs folder for its
+        # terminal only.
+        self.assertEqual(flat.count(".autobot/inputs/"),
+                         flat.count(".autobot/inputs/TERMINAL.md"))
 
     def test_the_lent_terminal_is_read_where_the_session_starts(self):
         # Pilot 4: an investigator looked for TERMINAL.md in the
         # repository's own checkout, not the one it was started in.
         flat = _compose(governed=True).replace("\n", " ")
         self.assertIn("in your working directory (the directory your session"
-                      " starts in; read the file by its path relative to"
+                      " starts in; read the file by that path, relative to"
                       " that directory)", flat)
+
+    def test_the_contract_names_the_lent_terminals_file_exactly(self):
+        # B24, after pilot 4: "under .autobot" sent synthesis 4 and reviews
+        # 2, 4 and 5 to .autobot/TERMINAL.md, beside the file.
+        flat = _compose(governed=True).replace("\n", " ")
+        self.assertIn(".autobot/inputs/TERMINAL.md", flat)
+        self.assertNotIn("under .autobot", flat)
 
     def test_the_engineer_names_the_lent_terminal_in_the_sessions_directory(
             self):

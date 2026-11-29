@@ -374,7 +374,10 @@ The session that does a unit:
   depends on (its inputs) as files under .autobot/inputs there, and your
   guidance as its task. Name those files by their path relative to the
   session's working directory, such as .autobot/inputs/TERMINAL.md: the
-  checkout's absolute path exists only once the session starts;
+  checkout's absolute path exists only once the session starts. A file
+  longer than one tool output shows (16,000 bytes) is also there in parts,
+  <name>.part1.md onward, which .autobot/inputs/README.md names: have the
+  session read those parts in order;
 - when it runs again after a review rejected its unit's result, is also
   given that result as .autobot/inputs/<unit key>.previous.md and every
   judged review of the unit as .autobot/inputs/<review key>.<n>.md: your
