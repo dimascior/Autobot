@@ -1265,11 +1265,17 @@ class AuthorityReader:
 
     def recent_transitions(self, limit=20):
         try:
-            rows = _rows(self.conn,
-                         "SELECT seq, entry_hash, payload, appended_utc"
-                         " FROM transition_journal"
-                         " ORDER BY seq DESC LIMIT ?",
-                         (limit,))
+            if limit is None or limit <= 0:
+                rows = _rows(self.conn,
+                             "SELECT seq, entry_hash, payload, appended_utc"
+                             " FROM transition_journal"
+                             " ORDER BY seq DESC")
+            else:
+                rows = _rows(self.conn,
+                             "SELECT seq, entry_hash, payload, appended_utc"
+                             " FROM transition_journal"
+                             " ORDER BY seq DESC LIMIT ?",
+                             (limit,))
             results = []
             for r in rows:
                 payload = r.get("payload", "{}")
@@ -1523,8 +1529,11 @@ class AutoSwarmReader:
         return re.sub(r"[^A-Za-z0-9]", "-", workspace)
 
     def claude_code_activity(self, native_session_id, workspace):
-        """Read the latest assistant thought from a Claude Code session
-        transcript at ~/.claude/projects/<slug>/<session_id>.jsonl."""
+        """Read activity from a Claude Code session transcript at
+        ~/.claude/projects/<slug>/<session_id>.jsonl.
+
+        Returns the same schema as codex_activity: events, tool_calls,
+        last_utc, doing, finished, recent_tools, recent_files."""
         if not native_session_id or not workspace:
             return None
         slug = self._workspace_to_slug(workspace)
@@ -1537,43 +1546,71 @@ class AutoSwarmReader:
         try:
             size = transcript.stat().st_size
             with open(str(transcript), "rb") as fh:
-                if size > 32768:
-                    fh.seek(size - 32768)
+                if size > 65536:
+                    fh.seek(size - 65536)
                 data = fh.read().decode("utf-8", errors="replace")
         except OSError:
             return None
         lines = data.strip().split("\n")
         doing = None
         tool_calls = 0
-        for line in reversed(lines):
+        events = 0
+        last_utc = None
+        recent_tools = []
+        recent_files = []
+        finished = False
+        for line in lines:
             try:
                 obj = json.loads(line)
             except (ValueError, TypeError):
                 continue
+            events += 1
             msg_type = obj.get("type")
-            if msg_type == "assistant" and doing is None:
+            ts = obj.get("timestamp")
+            if isinstance(ts, str) and ts:
+                last_utc = ts
+            if msg_type == "assistant":
                 content = obj.get("message", {}).get("content") or []
-                for block in reversed(content):
-                    if isinstance(block, dict):
-                        if block.get("type") == "text":
-                            text = (block.get("text") or "").strip()
-                            if text:
-                                doing = text.split("\n")[0][:120]
-                                break
-                        elif block.get("type") == "tool_use":
-                            tool_calls += 1
-                            if doing is None:
-                                doing = self._describe_tool_use(block)
-                if doing:
-                    break
-            elif msg_type == "result" and doing is None:
+                for block in content:
+                    if not isinstance(block, dict):
+                        continue
+                    if block.get("type") == "tool_use":
+                        tool_calls += 1
+                        name = block.get("name") or ""
+                        if name:
+                            recent_tools.append(name)
+                            if len(recent_tools) > 10:
+                                recent_tools[:] = recent_tools[-10:]
+                        inp = block.get("input") or {}
+                        if isinstance(inp, dict) and name in (
+                                "Write", "WriteFile", "Edit", "EditFile",
+                                "write", "create", "edit",
+                                "write_file", "create_file"):
+                            fp = inp.get("file_path") or inp.get("path")
+                            if isinstance(fp, str) and fp:
+                                if not recent_files or recent_files[-1] != fp:
+                                    recent_files.append(fp)
+                                    if len(recent_files) > 10:
+                                        recent_files[:] = recent_files[-10:]
+                    elif block.get("type") == "text":
+                        text = (block.get("text") or "").strip()
+                        if text:
+                            doing = text.split("\n")[0][:120]
+            elif msg_type == "result":
                 result_text = obj.get("result", "")
                 if isinstance(result_text, str) and result_text.strip():
                     doing = result_text.strip().split("\n")[0][:120]
-                    break
-        if doing is None and tool_calls == 0:
+        if doing is None and tool_calls == 0 and events == 0:
             return None
-        return {"doing": doing, "tool_calls": tool_calls}
+        return {
+            "events": events,
+            "tool_calls": tool_calls,
+            "last_utc": last_utc,
+            "doing": doing,
+            "finished": finished,
+            "recent_tools": recent_tools,
+            "recent_files": recent_files,
+        }
 
     @staticmethod
     def _describe_tool_use(block):
@@ -1809,6 +1846,140 @@ class AutoSwarmReader:
             except OSError:
                 pass
         return state
+
+    def session_transcript_blocks(self, call_id):
+        """Parse a session transcript into activity blocks for the session
+        view.  Each block is {phase, text, tool, file, ts} where phase is
+        one of: thinking, reading, writing, executing, responding, searching.
+        Returns [] on any failure."""
+        if not self._calls_dir or not call_id:
+            return []
+        d = self._calls_dir / call_id
+        if not d.is_dir():
+            return []
+        handle = self._read_json(d / "handle.json")
+        manifest = self._read_json(d / "manifest.json")
+        task = self._read_json(d / "task.json")
+        assignment = (manifest.get("provider_assignment") or {})
+        provider = assignment.get("provider", "")
+        native = handle.get("native_session_id")
+        if not native:
+            return []
+        if provider == "claude-code":
+            workspace = (task.get("workspace")
+                         or handle.get("workspace")
+                         or manifest.get("workspace"))
+            return self._claude_code_blocks(native, workspace)
+        elif provider == "codex":
+            return self._codex_blocks(native, handle.get("started_at"))
+        return []
+
+    def _claude_code_blocks(self, native_session_id, workspace):
+        """Parse Claude Code JSONL transcript into activity blocks."""
+        slug = self._workspace_to_slug(workspace)
+        if not slug:
+            return []
+        claude_home = Path.home() / ".claude" / "projects"
+        transcript = claude_home / slug / ("%s.jsonl" % native_session_id)
+        if not transcript.is_file():
+            return []
+        try:
+            data = transcript.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return []
+        blocks = []
+        for line in data.strip().split("\n"):
+            try:
+                obj = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            msg_type = obj.get("type")
+            ts = obj.get("timestamp") or ""
+            if msg_type == "assistant":
+                content = obj.get("message", {}).get("content") or []
+                for block in content:
+                    if not isinstance(block, dict):
+                        continue
+                    btype = block.get("type")
+                    if btype == "thinking":
+                        text = (block.get("thinking") or "").strip()
+                        if text:
+                            blocks.append({"phase": "thinking",
+                                           "text": text[:200], "ts": ts})
+                    elif btype == "tool_use":
+                        desc = self._describe_tool_use(block)
+                        name = block.get("name", "")
+                        phase = "executing"
+                        if name in ("Read", "ReadFile", "Grep", "Glob",
+                                    "Search", "ListFiles"):
+                            phase = "reading"
+                        elif name in ("Write", "WriteFile", "Edit",
+                                      "EditFile", "write", "create", "edit"):
+                            phase = "writing"
+                        elif name in ("Bash", "PowerShell"):
+                            phase = "executing"
+                        elif name in ("Grep", "Search", "Glob"):
+                            phase = "searching"
+                        blocks.append({"phase": phase,
+                                       "text": desc or name, "ts": ts,
+                                       "tool": name})
+                    elif btype == "text":
+                        text = (block.get("text") or "").strip()
+                        if text:
+                            blocks.append({"phase": "responding",
+                                           "text": text[:200], "ts": ts})
+            elif msg_type == "result":
+                result_text = obj.get("result", "")
+                if isinstance(result_text, str) and result_text.strip():
+                    blocks.append({"phase": "responding",
+                                   "text": result_text.strip()[:200],
+                                   "ts": ts})
+        return blocks[-100:]
+
+    def _codex_blocks(self, native, started_utc):
+        """Parse Codex rollout JSONL into activity blocks."""
+        path = self._rollout_path(native, started_utc)
+        if path is None:
+            return []
+        try:
+            data = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return []
+        blocks = []
+        for line in data.strip().split("\n"):
+            try:
+                event = json.loads(line)
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(event, dict):
+                continue
+            ts = event.get("timestamp") or ""
+            payload = event.get("payload")
+            payload = payload if isinstance(payload, dict) else {}
+            kind = payload.get("type")
+            if event.get("type") == "response_item":
+                if kind == "reasoning":
+                    for item in payload.get("summary") or []:
+                        text = item.get("text") if isinstance(
+                            item, dict) else None
+                        if text and text.strip():
+                            blocks.append({"phase": "thinking",
+                                           "text": text.strip()[:200],
+                                           "ts": ts})
+                elif kind in _CODEX_TOOL_CALLS:
+                    name = payload.get("name") or ""
+                    blocks.append({"phase": "executing",
+                                   "text": name or "tool call",
+                                   "ts": ts, "tool": name})
+                elif kind == "message":
+                    text = ""
+                    for c in payload.get("content") or []:
+                        if isinstance(c, dict) and c.get("type") == "output_text":
+                            text = (c.get("text") or "").strip()
+                    if text:
+                        blocks.append({"phase": "responding",
+                                       "text": text[:200], "ts": ts})
+        return blocks[-100:]
 
 
 class ConfigReader:
