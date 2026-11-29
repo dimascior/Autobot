@@ -331,6 +331,41 @@ class CumulativeRevisionTests(_Case):
         self.assertIn(".autobot/inputs/<unit key>.previous.md", flat)
         self.assertIn("correct everything any of them asked for", flat)
 
+    def test_the_unit_run_again_cites_what_its_reviewer_is_given(self):
+        # B25, after pilot 4's sixth review: synthesis 6 cited "Review 4"
+        # for a fact, and the review of its result is given no reviews.
+        self._drive_two_rejections()
+        third = self._bindings("catalog")[2]
+        note = dict(self.transport.staged[self._call_of(third)])[
+            INPUTS_README].decode("utf-8")
+        self.assertIn("Your result's reviewer is given your result. Cite"
+                      " every fact from a file or command it names, so that"
+                      " reviewer can retrieve it; the previous result and"
+                      " the reviews show you what to keep and what to"
+                      " correct.", note)
+        taskforce = self.driver.taskforce
+        inputs = [{"name": "trace", "sequence_id": "sq_t",
+                   "attempt_id": "at_t", "bytes": b"trace\n"}]
+        earlier = [{"kind": "review", "name": "catalog-review.1",
+                    "sequence_id": "sq_r", "attempt_id": "at_r",
+                    "judgment": "REJECT", "bytes": b"review\n"}]
+        note = taskforce.inputs_note({"execution": None}, inputs, (),
+                                     earlier).decode("utf-8")
+        self.assertIn("Your result's reviewer is given your result and the"
+                      " accepted results above it rests on. Cite every fact"
+                      " from one of those, or from a file or command named"
+                      " there, so that reviewer can retrieve it", note)
+        # Work run for the first time is given its inputs and no such line.
+        self.assertNotIn("Your result's reviewer", taskforce.inputs_note(
+            {"execution": None}, inputs).decode("utf-8"))
+
+    def test_the_engineer_is_told_to_cite_what_the_reviewer_is_given(self):
+        from intelligence.policy import ASSESSMENT_INSTRUCTIONS
+        flat = ASSESSMENT_INSTRUCTIONS.replace("\n  ", " ")
+        self.assertIn("citing each fact from the accepted results it rests"
+                      " on or a file or command they name. Its reviewer is"
+                      " given its result and those accepted results", flat)
+
 
 class GateDecisionTests(unittest.TestCase):
     """DEC-41: the gate's decisions are read from its decision files."""
