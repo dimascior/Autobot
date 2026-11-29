@@ -159,6 +159,47 @@ def snapshot(live_path, dest):
     return dest
 
 
+REQUEST = "request.json"
+
+
+def read_request(scan):
+    """The driver's scan request (phase 2) and its file hash, or (None,
+    None) for a manual scan."""
+    path = os.path.join(scan, REQUEST)
+    if not os.path.isfile(path):
+        return None, None
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return json.loads(raw.decode("utf-8")), address_of(raw)
+
+
+def freeze_of(lease, request, head):
+    """The copy's freeze class (design §3.7). lease-absent: no driver
+    lease row in the copy. holder-boundary: the lease holder's own copy
+    between its steps, shown by its request: the holder is the copy's
+    lease holder, the journal head it read is the copy's, and neither
+    database changed during its copy. online: anything else."""
+    if lease is None:
+        return "lease-absent", "no driver lease row in the copy"
+    if request is None:
+        return "online", "a driver held the lease when the copy was made"
+    guard = request.get("guard") or {}
+    if guard.get("holder") is None or guard.get("holder") != lease["holder"]:
+        return "online", "the request's holder %r is not the copy's lease" \
+            " holder %r" % (guard.get("holder"), lease["holder"])
+    seen = guard.get("journal_head_seen")
+    if not head or seen != [head[0], head[1]]:
+        return "online", "the journal head the driver read is not the copy's"
+    versions = guard.get("data_version") or {}
+    for name in DATABASES:
+        pair = versions.get(name)
+        if not (isinstance(pair, list) and len(pair) == 2
+                and pair[0] == pair[1]):
+            return "online", "%s's data_version moved during its copy" % name
+    return "holder-boundary", ("the lease holder's copy between its steps:"
+                               " holder, journal head and data_version hold")
+
+
 def open_snapshot(path):
     conn = sqlite3.connect(uri(path, "mode=ro", "immutable=1"), uri=True)
     conn.row_factory = sqlite3.Row
@@ -1301,14 +1342,23 @@ def build(args):
             fh.write("\n")
 
     head = (git(repo, "rev-parse", "HEAD") or "").strip()
+    request, request_sha = read_request(scan)
+    if request is not None and args.from_snapshot and os.path.normcase(
+            snapdir) == os.path.normcase(os.path.join(scan, "snapshots")):
+        taken = "the driver (%s, %s scan)" % (REQUEST, request.get("reason"))
+    freeze, freeze_basis = freeze_of(lease, request, journal["head"])
     write("scan.json", {
         "scan_id": os.path.basename(scan), "captured_utc": captured,
         "finished_utc": finished, "snapshot_taken_by": taken,
         "sources": sources, "lease": lease,
         "instance_lease": first(auth, "SELECT * FROM instance_lease"),
-        "freeze": {"class": "lease-absent" if lease is None else "online",
-                   "basis": "no driver lease row in the copy" if lease is None
-                   else "a driver held the lease when the copy was made"},
+        "request": None if request is None else {
+            "file": REQUEST, "sha256": request_sha,
+            "reason": request.get("reason"),
+            "holder": request.get("holder"),
+            "guard": request.get("guard"),
+            "code_revision": (request.get("code") or {}).get("revision")},
+        "freeze": {"class": freeze, "basis": freeze_basis},
         "journal_head": journal["head"],
         "git": {"head": head, "dirty": sorted(p for p in (git(
             repo, "status", "--porcelain", "--untracked-files=no") or ""

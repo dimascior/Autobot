@@ -1267,6 +1267,35 @@ def requirement_marks(reqs):
 
 # ---------------------------------------------------------- the checks
 
+def driver_request(scan):
+    """``request.json`` as the driver wrote it, with its hash; (None, None)
+    for a manual scan."""
+    path = os.path.join(scan, "request.json")
+    if not os.path.isfile(path):
+        return None, None
+    return read_json(path), hash_path(path)
+
+
+def freeze_class(lease, request, head):
+    """§3.7, read independently of the extractor: no lease row is
+    lease-absent; the lease holder's own guarded copy is holder-boundary;
+    anything else is online."""
+    if not lease:
+        return "lease-absent"
+    guard = (request or {}).get("guard") or {}
+    holds = (
+        request is not None
+        and guard.get("holder") is not None
+        and guard.get("holder") == lease.get("holder")
+        and bool(head) and list(guard.get("journal_head_seen") or [])
+        == [head[0], head[1]]
+        and all(isinstance((guard.get("data_version") or {}).get(n), list)
+                and len(guard["data_version"][n]) == 2
+                and guard["data_version"][n][0] == guard["data_version"][n][1]
+                for n in DATABASES))
+    return "holder-boundary" if holds else "online"
+
+
 def walk_refs(value, out):
     if isinstance(value, dict):
         if {"database", "table", "primary_key", "row_sha256"} <= set(value):
@@ -1319,13 +1348,21 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
                  ("journal_head", truth["journal.json"]["head"])):
         if canon(sdoc.get(k)) != canon(v):
             fails.add("SCAN_MISMATCH", "scan.json:" + k)
-    freeze = "lease-absent" if lease is None else (
-        sdoc.get("freeze") or {}).get("class")
-    if lease is None and (sdoc.get("freeze") or {}).get("class") != \
-            "lease-absent":
-        fails.add("SCAN_MISMATCH", "scan.json:freeze")
-    if lease is not None and freeze == "lease-absent":
-        fails.add("SCAN_MISMATCH", "scan.json:freeze", "a lease row exists")
+    request, request_hash = driver_request(scan)
+    stated_request = sdoc.get("request")
+    if (request is None) != (stated_request is None) or (
+            request is not None and (
+                stated_request.get("sha256") != request_hash
+                or canon(stated_request.get("guard"))
+                != canon(request.get("guard")))):
+        fails.add("SCAN_MISMATCH", "scan.json:request",
+                  "the stated request is not the scan's request.json")
+    freeze = freeze_class(lease, request, truth["journal.json"]["head"])
+    stated_freeze = (sdoc.get("freeze") or {}).get("class")
+    if stated_freeze != freeze:
+        fails.add("SCAN_MISMATCH", "scan.json:freeze",
+                  "stated %s, the copy and its request give %s" % (
+                      stated_freeze, freeze))
     for r in sdoc.get("requirements", []):
         doc = reqs.get(r["id"]) or {}
         if doc.get("missing") or doc.get("_sha256") != r["sha256"]:
@@ -2014,8 +2051,13 @@ def continuity(current, previous):
 # ------------------------------------------------------- planted faults
 
 def _edit(path, change):
+    """Plant one fault. A plant that changes nothing found nothing of its
+    kind to change (StopIteration, as a missing row does)."""
     doc = read_json(path)
+    before = canon(doc)
     change(doc)
+    if canon(doc) == before:
+        raise StopIteration("nothing of the kind in this scan")
     write_json(path, doc)
 
 
@@ -2110,6 +2152,9 @@ FAULTS = [
      lambda d: _first(d["sessions"], lambda s: s["terminal"]["probes"])[
          "terminal"]["probes"][0].__setitem__(
          2, [".autobot/inputs/TERMINAL.md"])),
+    ("a copy's freeze class changed", "SCAN_MISMATCH", "scan.json",
+     lambda d: d["freeze"].update({"class": "holder-boundary" if d[
+         "freeze"]["class"] != "holder-boundary" else "online"})),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2119,7 +2164,8 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "JOURNAL_CHAIN", "CONTINUITY", "ARTIFACT_IN_STORE",
                "SNAPSHOT_FREEZE", "ERAS", "ROWS", "ROWS",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
-               "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH")
+               "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
+               "SNAPSHOT_FREEZE")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -2129,7 +2175,15 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
         facts = os.path.join(tmp, "facts")
         shutil.copytree(os.path.join(scan, "facts"), facts)
         try:
-            _edit(os.path.join(facts, doc), plant)
+            try:
+                _edit(os.path.join(facts, doc), plant)
+            except (StopIteration, IndexError, KeyError, TypeError):
+                # Only the planting: a small ledger may have no row of the
+                # kind (no sequence, no session) to plant the fault in.
+                results.append({"fault": title, "expected": expected,
+                                "feeds": feeds, "caught": None, "codes": [],
+                                "note": "nothing in this scan to plant it in"})
+                continue
             fails = Failures()
             check_facts(scan, facts, truth, snaps, store, repo, reqs, fails,
                         {})
@@ -2137,10 +2191,6 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
                             "feeds": feeds,
                             "caught": expected in fails.codes(),
                             "codes": fails.codes()})
-        except StopIteration:
-            results.append({"fault": title, "expected": expected,
-                            "feeds": feeds, "caught": None, "codes": [],
-                            "note": "nothing in this scan to plant it in"})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     return results
@@ -2158,6 +2208,11 @@ def write_manifest(scan, tools):
     files["summary.txt"] = {"sha256": hash_path(os.path.join(
         scan, "summary.txt")), "bytes": os.path.getsize(os.path.join(
             scan, "summary.txt"))}
+    request = os.path.join(scan, "request.json")
+    if os.path.isfile(request):
+        # The driver's request (phase 2): the guard the freeze rests on.
+        files["request.json"] = {"sha256": hash_path(request),
+                                 "bytes": os.path.getsize(request)}
     raw = (json.dumps({"verifier": VERIFIER_ID, "tools": tools,
                        "files": files}, sort_keys=True, indent=1) +
            "\n").encode("utf-8")
@@ -2358,9 +2413,12 @@ def main(argv=None):
     with open(os.path.join(scan, "summary.txt"), "w", encoding="utf-8",
               newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
-    tools = {rel: hash_path(os.path.join(repo, rel.replace("/", os.sep)))
-             for rel in ("verification/scan/extract.py",
-                         "verification/scan/verify.py")}
+    # The tools that ran: hashed where they are, which is the scanned
+    # repository's own checkout only when the two are one.
+    here = os.path.dirname(os.path.abspath(__file__))
+    tools = {"verification/scan/" + name: hash_path(os.path.join(here, name))
+             for name in ("extract.py", "verify.py", "run.py")
+             if os.path.isfile(os.path.join(here, name))}
     sealed = write_manifest(scan, tools)
     with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8",
               newline="\n") as fh:
