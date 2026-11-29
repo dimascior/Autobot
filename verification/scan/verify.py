@@ -1,0 +1,2385 @@
+"""Verification scan: the verifier (scan design phase 1, 2026-11-29).
+
+A second implementation, on purpose. It imports nothing of Autobot and
+nothing of extract.py. It works from the sources a scan names: the snapshot
+copies, the content store, the worktrees still on disk, the gate's evidence
+folder and git. From them it re-derives, by its own reading, every fact the
+scan's facts/ state, and compares the two. A fact that differs is a failure
+with a reason code. Then:
+
+- it runs the check catalog over every session, unit, decision and
+  reasoning record;
+- it computes each requirement file's row (mechanism, production evidence
+  by era, independent proof);
+- with --previous, it compares the scan with the one before it
+  (continuity);
+- with --matrix, it plants one fault at a time into a copy of the facts,
+  and each must be caught for its reason.
+
+It writes verdicts/, summary.txt and the manifest, and appends a line to the
+scans' index.
+
+    python verification/scan/verify.py --scan <scan folder>
+        --repo C:/Users/dimas/swarm-coordinator
+        [--previous <scan folder>] [--matrix] [--run-tests]
+"""
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+from datetime import datetime, timezone
+from urllib.request import pathname2url
+
+VERIFIER_ID = "scan-verifier/v1"
+DATABASES = ("intelligence.db", "autobot.db")
+ACCEPTING_RULES = ("t-s14", "t-s20")
+CONTRACT_KINDS = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
+SHELL_TOOLS = ("Bash", "PowerShell", "shell", "exec_command",
+               "shell_command", "local_shell")
+REFUSAL_WORDS = ("GATE REQUIRED", "GATE REJECTED")
+JUDGMENT_WORDS = ("ACCEPT", "ACCEPT_WITH_NOTES", "REJECT")
+JUDGMENT_LINE = re.compile(
+    r"^[\s*`>]*AUTOBOT_REVIEW_JUDGMENT\s*:(.*?)[\s*`>]*$")
+EXAMINED_LINE = re.compile(r"^[\s*`>]*AUTOBOT_REVIEW\s*:(.*?)[\s*`>]*$")
+TERMINAL_LINE = re.compile(r"^[\s*`>]*AUTOBOT_TERMINAL\s*:(.*?)[\s*`>]*$")
+JOURNAL_DOMAIN = b"autobot/journal/transition/v1\n"
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
+PART_BYTES = 16000
+ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth",
+            "seventh", "eighth", "ninth", "tenth")
+PARTS_SENTENCE = re.compile(
+    r"At (\d+) bytes and (\d+) lines it is longer than one tool output"
+    r" shows, so it is also here in (\d+) parts: read (\S+)\.md to (\S+)\.md"
+    r" in order")
+FROZEN_PATHS = ("src/autobot/", "src/contract_library/")
+STRICT_TABLES = {
+    "autobot.db": ("records", "objects", "declarations", "transition_journal",
+                   "attempt_witnesses", "attempt_artifacts",
+                   "attempt_verifications", "attempt_receipts",
+                   "released_edges", "attempt_attestations",
+                   "attempt_environments", "attempt_candidates",
+                   "duplicate_admissions"),
+    "intelligence.db": ("coordinator_decisions", "capability_demonstrations",
+                        "retention_decisions", "seat_history")}
+SET_ONCE = {
+    ("intelligence.db", "findings"): ("consumed_in_cycle",),
+    ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
+    ("intelligence.db", "workforce_events"): ("consumed_in_cycle",),
+    ("intelligence.db", "orchestration_reasoning"): ("application_results",),
+}
+FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
+             "sessions.json", "staging.json", "reviews.json",
+             "orchestration.json", "reasoning.json", "journal.json",
+             "continuity.json", "objects.json")
+VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
+
+
+# ------------------------------------------------------------------ basics
+
+def digest(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def canon(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False)
+
+
+def row_hash(row):
+    return digest(canon(row).encode("utf-8"))
+
+
+def read_json(path):
+    with open(path, "rb") as fh:
+        return json.loads(fh.read().decode("utf-8"))
+
+
+def write_json(path, doc):
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, sort_keys=True, indent=1, ensure_ascii=False)
+        fh.write("\n")
+
+
+def parse(text, default=None):
+    if not text:
+        return default
+    try:
+        value = json.loads(text)
+    except (TypeError, ValueError):
+        return default
+    return default if value is None else value
+
+
+def hash_path(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return "sha256:" + h.hexdigest()
+
+
+def utc_now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def to_utc(stamp):
+    return datetime.fromisoformat(stamp.strip()).astimezone(
+        timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def git_out(repo, *args, binary=False):
+    done = subprocess.run(
+        ["git", "-c", "safe.directory=" + repo.replace("\\", "/"), "-C",
+         repo] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if done.returncode != 0:
+        return None
+    return done.stdout if binary else done.stdout.decode("utf-8", "replace")
+
+
+def addr(value):
+    value = str(value or "")
+    return value if value.startswith("sha256:") else "sha256:" + value
+
+
+def entry_hash(payload_text, previous):
+    body = '{"payload":' + payload_text
+    if previous is not None:
+        body += ',"previous":' + json.dumps(previous)
+    return digest(JOURNAL_DOMAIN + (body + "}").encode("utf-8"))
+
+
+def status_of(flags):
+    flags = [f for f in flags if f is not None]
+    if not flags:
+        return "OPEN"
+    return "PASS" if all(flags) else "FAIL"
+
+
+class Failures:
+    def __init__(self):
+        self.items = []
+
+    def add(self, code, where, detail=""):
+        self.items.append({"code": code, "where": where,
+                           "detail": str(detail)[:400]})
+
+    def codes(self):
+        return sorted({f["code"] for f in self.items})
+
+
+def diff(stated, derived, path, out, limit=12):
+    """The paths at which two JSON values differ, at most ``limit``."""
+    if len(out) >= limit:
+        return
+    if isinstance(stated, dict) and isinstance(derived, dict):
+        for k in sorted(set(stated) | set(derived)):
+            if k not in stated or k not in derived:
+                out.append("%s.%s: present on one side only" % (path, k))
+            else:
+                diff(stated[k], derived[k], "%s.%s" % (path, k), out, limit)
+    elif isinstance(stated, list) and isinstance(derived, list):
+        if len(stated) != len(derived):
+            out.append("%s: %d items stated, %d re-derived" % (
+                path, len(stated), len(derived)))
+        for i, (a, b) in enumerate(zip(stated, derived)):
+            diff(a, b, "%s[%d]" % (path, i), out, limit)
+    elif canon(stated) != canon(derived):
+        out.append("%s: stated %s, re-derived %s" % (
+            path, canon(stated)[:120], canon(derived)[:120]))
+
+
+# ---------------------------------------------------- external sources
+
+class Snapshot:
+    def __init__(self, path):
+        self.path = path
+        self.conn = sqlite3.connect(
+            "file:" + pathname2url(os.path.abspath(path)) +
+            "?mode=ro&immutable=1", uri=True)
+        self.conn.row_factory = sqlite3.Row
+        self.pk_cache = {}
+
+    def rows(self, sql, args=()):
+        try:
+            found = self.conn.execute(sql, args).fetchall()
+        except sqlite3.OperationalError:
+            return []
+        out = []
+        for r in found:
+            row = {}
+            for k in r.keys():
+                v = r[k]
+                if isinstance(v, (bytes, bytearray, memoryview)):
+                    v = {"$bytes_hex": bytes(v).hex()}
+                row[k] = v
+            out.append(row)
+        return out
+
+    def one(self, sql, args=()):
+        found = self.rows(sql, args)
+        return found[0] if found else None
+
+    def pk(self, table):
+        if table not in self.pk_cache:
+            info = self.conn.execute(
+                "PRAGMA table_info(%s)" % table).fetchall()
+            self.pk_cache[table] = [n for _, n in sorted(
+                (r["pk"], r["name"]) for r in info if r["pk"])]
+        return self.pk_cache[table]
+
+    def ref(self, database, table, row):
+        return {"database": database, "table": table,
+                "primary_key": {c: row.get(c) for c in self.pk(table)},
+                "row_sha256": row_hash(row)}
+
+    def by_key(self, table, key):
+        if not re.match(r"^[a-z_]+$", table) or not key or not all(
+                re.match(r"^[a-z_]+$", k) for k in key):
+            return None
+        names = sorted(key)
+        return self.one("SELECT * FROM %s WHERE %s" % (
+            table, " AND ".join("%s = ?" % k for k in names)),
+            tuple(key[k] for k in names))
+
+
+class Store:
+    def __init__(self, root):
+        self.root = root
+        self.cache = {}
+        self.read_set = set()
+
+    def get(self, address):
+        if not address:
+            return None
+        address = addr(address)
+        self.read_set.add(address)
+        if address in self.cache:
+            return self.cache[address]
+        hexpart = address[7:]
+        path = os.path.join(self.root, "objects", hexpart[:2], hexpart)
+        data = None
+        if os.path.isfile(path):
+            with open(path, "rb") as fh:
+                data = fh.read()
+            if digest(data) != address:
+                data = None
+        self.cache[address] = data
+        return data
+
+
+# --------------------------------------------------- the verifier's reading
+
+def byte_lines(data):
+    at = 0
+    for number, raw in enumerate(data.split(b"\n"), 1):
+        yield number, at, raw
+        at += len(raw) + 1
+
+
+def judgment_of(text):
+    values = [m.group(1).strip().strip("*`.").strip().upper()
+              for m in (JUDGMENT_LINE.match(l) for l in text.splitlines())
+              if m]
+    if not values or len(set(values)) != 1 or values[0] not in \
+            JUDGMENT_WORDS:
+        return None
+    return values[0]
+
+
+def examined_of(text):
+    values = [m.group(1).strip().strip("*`.").strip().upper()
+              for m in (EXAMINED_LINE.match(l) for l in text.splitlines())
+              if m]
+    if not values or len(set(values)) != 1 or values[0] not in (
+            "EXAMINED", "NOT_EXAMINED"):
+        return None
+    return values[0]
+
+
+def terminal_of(text):
+    values = []
+    for line in text.splitlines():
+        m = TERMINAL_LINE.match(line)
+        if not m:
+            continue
+        parts = [p.strip("`*.,") for p in m.group(1).split()]
+        if len(parts) == 2 and parts[0].isdigit() and \
+                0 < int(parts[0]) < 65536 and \
+                re.match(r"^t[0-9a-z]{4,32}$", parts[1]):
+            values.append([int(parts[0]), parts[1]])
+        else:
+            values.append(None)
+    if not values or None in values or len(set(map(tuple, values))) != 1:
+        return None
+    return values[0]
+
+
+def fold_text(text):
+    return re.sub(r"\s+", " ", re.sub(r"[^\x00-\x7f]", "", text)).strip()
+
+
+def lines_for(data):
+    out = set()
+    for line in data.decode("utf-8", "replace").splitlines():
+        line = fold_text(line)
+        if len(line) >= 12:
+            out.add(line)
+    return sorted(out)
+
+
+def text_of(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return "".join(text_of(v) for v in value)
+    if isinstance(value, dict):
+        for key in ("text", "output", "content", "stdout"):
+            if key in value:
+                return text_of(value[key])
+    return ""
+
+
+def flat(text):
+    return re.sub(r"\\+", lambda m: "\\", text)
+
+
+def terminal_paths(text):
+    text = flat(text)
+    out = set()
+    low = text.lower()
+    at = low.find("terminal.md")
+    while at >= 0:
+        start = at
+        while start > 0 and text[start - 1] not in " \t\r\n'\"`(){}[],;|<>":
+            start -= 1
+        out.add(text[start:at + len("terminal.md")])
+        at = low.find("terminal.md", at + 1)
+    return sorted(out)
+
+
+def under(path, cwd):
+    p = path.replace("/", "\\")
+    if "\\" not in p:
+        return False
+    if not re.match(r"^[A-Za-z]:\\", p):
+        return True
+    base = cwd.replace("/", "\\").rstrip("\\").lower() + "\\"
+    return bool(cwd) and p.lower().startswith(base)
+
+
+def read_transcript(data):
+    """The verifier's own reading of a session transcript: its metadata,
+    tool calls (with names), outputs by call id, and every event in order
+    (calls, outputs, the commands the harness ran)."""
+    meta, calls, results, events = None, [], {}, []
+    for number, offset, raw in byte_lines(data):
+        try:
+            item = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(item, dict):
+            continue
+        pos = [number, digest(raw)]
+        body = item.get("payload")
+        body = body if isinstance(body, dict) else {}
+        if meta is None:
+            if item.get("type") == "session_meta":
+                meta = {"format": "codex-rollout",
+                        "session_id": body.get("id") or
+                        body.get("session_id"), "cwd": body.get("cwd")}
+            elif item.get("sessionId") and item.get("cwd"):
+                meta = {"format": "claude-session",
+                        "session_id": item["sessionId"], "cwd": item["cwd"]}
+        kind = body.get("type")
+        if kind in ("custom_tool_call", "function_call", "local_shell_call"):
+            source = body["input"] if "input" in body else \
+                body.get("arguments") if "arguments" in body else \
+                body.get("action")
+            calls.append((pos, body.get("call_id"), body.get("name") or (
+                "local_shell" if kind == "local_shell_call" else None),
+                text_of(source)))
+            events.append(("call", pos, calls[-1][3]))
+        elif kind in ("custom_tool_call_output", "function_call_output",
+                      "local_shell_call_output"):
+            results[body.get("call_id")] = (pos, text_of(body.get("output")))
+            events.append(("output", pos, results[body.get("call_id")][1]))
+        elif kind in ("exec_command_end", "item_completed"):
+            run = body if kind == "exec_command_end" else body.get("item")
+            if isinstance(run, dict) and (
+                    kind == "exec_command_end" or
+                    run.get("type") == "CommandExecution"):
+                command = run.get("command")
+                events.append(("exec", pos, text_of(run.get("stdout")) or
+                               text_of(run.get("aggregated_output")),
+                               " ".join(str(c) for c in command)
+                               if isinstance(command, list)
+                               else text_of(command),
+                               run.get("id") or run.get("call_id")))
+        msg = item.get("message")
+        if isinstance(msg, dict) and isinstance(msg.get("content"), list):
+            for part in msg["content"]:
+                if not isinstance(part, dict):
+                    continue
+                if part.get("type") == "tool_use":
+                    calls.append((pos, part.get("id"), part.get("name"),
+                                  json.dumps(part.get("input"),
+                                             ensure_ascii=False)))
+                    events.append(("call", pos, calls[-1][3]))
+                elif part.get("type") == "tool_result":
+                    results[part.get("tool_use_id")] = (
+                        pos, text_of(part.get("content")))
+                    events.append(("output", pos, results[
+                        part.get("tool_use_id")][1]))
+    return meta, calls, results, events
+
+
+def terminals_created(events):
+    created, pending = [], False
+    for event in events:
+        kind, pos, text = event[0], event[1], event[2]
+        if kind == "call":
+            if "/term/create" in flat(text):
+                pending = True
+            continue
+        if kind == "exec" and "/term/create" not in flat(event[3]):
+            continue
+        if kind == "output" and not pending:
+            continue
+        m = re.search(r"(?m)^\s*id\s*:\s*(t[0-9a-z]{4,32})\s*\r?\n\s*"
+                      r"shell\s*:", text) or re.search(
+            r'"id"\s*:\s*"(t[0-9a-z]{4,32})"\s*,\s*"shell"\s*:', text)
+        if not m:
+            continue
+        pending = False
+        if m.group(1) not in [c[0] for c in created]:
+            created.append([m.group(1), pos[0], pos[1]])
+    return created
+
+
+def part_number(name):
+    m = re.search(r"\.part(\d+)(?:\.md)?$", name or "")
+    return (int(m.group(1)) if m else 0, name or "")
+
+
+def cut_parts(name, data, limit=PART_BYTES):
+    """Its own reading of D-TF-72's rule, by byte offsets."""
+    if len(data) <= limit:
+        return []
+    ends = [m.end() for m in re.finditer(rb"\r\n|\r|\n", data)]
+    if not ends or ends[-1] != len(data):
+        ends.append(len(data))
+    spans, start, line_start = [], 0, 0
+    for end in ends:
+        if end - line_start > limit:
+            if line_start > start:
+                spans.append((start, line_start))
+            at = line_start
+            while end - at > limit:
+                cut = at + limit
+                while cut > at and (data[cut] & 0xC0) == 0x80:
+                    cut -= 1
+                if cut == at:
+                    cut = at + limit
+                spans.append((at, cut))
+                at = cut
+            start = at
+        elif end - start > limit:
+            spans.append((start, line_start))
+            start = line_start
+        line_start = end
+    if start < len(data):
+        spans.append((start, len(data)))
+    return [{"name": "%s.part%d" % (name, n), "part_sha256": digest(
+        data[a:b]), "byte_count": b - a} for n, (a, b) in enumerate(spans, 1)]
+
+
+def names_a_review(text):
+    """Its own reading of a line naming a review of the unit."""
+    low = text.lower()
+    at = low.find("review")
+    while at >= 0:
+        before = low[at - 1] if at else " "
+        if not (before.isalnum() or before == "_"):
+            j = at + len("review")
+            if low.startswith("s", j):
+                j += 1
+            if low.startswith("_command_synthesis", j):
+                j += len("_command_synthesis")
+            while j < len(low) and low[j] in " ._#-":
+                j += 1
+            k = j
+            while k < len(low) and "0" <= low[k] <= "9":
+                k += 1
+            if 1 <= k - j <= 2:
+                return True
+        at = low.find("review", at + 1)
+    return any(re.search(r"\b%s\s+review\b" % w, low) for w in ORDINALS)
+
+
+def judgment_on_first_line(text):
+    """Its own reading of DEC-25's rule for reviews collected before the
+    judgment line: the first non-empty line, when it is one judgment word,
+    alone or after a heading's label."""
+    for line in text.splitlines():
+        line = line.strip().lstrip("#").strip().strip("*`>_").strip()
+        if line:
+            word = line.rsplit(":", 1)[-1].strip().strip("*`._").strip()
+            return word.upper() if word.upper() in JUDGMENT_WORDS else None
+    return None
+
+
+def tokens_of(text):
+    text = text or ""
+    found = set(re.findall(r"\bC\d{1,3}\b", text))
+    found |= set(re.findall(r"(?<![\w.])\d{6}(?!\w)", text))
+    found |= set(re.findall(r"[\w./\\-]+\.(?:md|py|json|txt|log)[:#]\d+",
+                            text))
+    return sorted(found)
+
+
+def count_lines(data):
+    if not data:
+        return 0
+    return data.count(b"\n") + (0 if data.endswith(b"\n") else 1)
+
+
+def staged_names(execution):
+    out = []
+    for i in execution.get("predecessor_inputs") or []:
+        if i.get("given_to"):
+            out.append(("given", "%s.given.%s" % (i["given_to"],
+                                                  i.get("workstream")), i))
+        else:
+            out.append(("predecessor", i.get("workstream"), i))
+    for i in execution.get("revision_inputs") or []:
+        out.append((i.get("kind"), i.get("name"), i))
+    return out
+
+
+def worktrees_on_disk(repo):
+    out = {}
+    for name in sorted(os.listdir(repo)):
+        inputs = os.path.join(repo, name, ".autobot", "inputs")
+        readme = os.path.join(inputs, "README.md")
+        if not (name.startswith("autobot-wt-") and os.path.isfile(readme)):
+            continue
+        files = {}
+        for entry in os.listdir(inputs):
+            path = os.path.join(inputs, entry)
+            if os.path.isfile(path):
+                files[entry] = [hash_path(path), os.path.getsize(path)]
+        out[hash_path(readme)] = (name, files)
+    return out
+
+
+def gate_files(gate_root, session_id):
+    if not session_id or not gate_root:
+        return None
+    folder = os.path.join(gate_root, "evidence", "integrity", "sessions",
+                          session_id, "commands")
+    if not os.path.isdir(folder):
+        return None
+    out = []
+    for name in sorted(n for n in os.listdir(folder)
+                       if n.endswith(".decision.json")):
+        with open(os.path.join(folder, name), "rb") as fh:
+            raw = fh.read()
+        d = parse(raw.decode("utf-8-sig", "replace"), {})
+        out.append([d.get("tool_use_id"), d.get("verdict"), digest(raw)])
+    return out
+
+
+# ------------------------------------------------------------ derivation
+
+class Derivation:
+    """Every fact, from the snapshots, the store, the worktrees, the gate's
+    folder and git only, in the shape the scan's facts state them."""
+
+    def __init__(self, snaps, store, repo, gate_root, marks):
+        self.intel, self.auth = snaps["intelligence.db"], snaps["autobot.db"]
+        self.store, self.repo, self.gate_root = store, repo, gate_root
+        self.marks = marks
+        self.disk = worktrees_on_disk(repo)
+
+    def pref(self, table, row):
+        return self.intel.ref("intelligence.db", table, row)
+
+    def aref(self, table, row):
+        return self.auth.ref("autobot.db", table, row)
+
+    def journal(self):
+        entries = self.auth.rows("SELECT seq, entry_hash, previous_hash,"
+                                 " payload, appended_utc FROM"
+                                 " transition_journal ORDER BY seq")
+        previous, broken = None, None
+        for e in entries:
+            if e["previous_hash"] != previous or \
+                    entry_hash(e["payload"], previous) != e["entry_hash"]:
+                broken = e["seq"]
+                break
+            previous = e["entry_hash"]
+        accepted = {}
+        for e in entries:
+            p = parse(e["payload"], {})
+            if p.get("machine") == "sequence" and p.get("rule") in \
+                    ACCEPTING_RULES and p.get("subject_id") not in accepted:
+                accepted[p["subject_id"]] = [e["seq"], e["entry_hash"],
+                                             p["rule"], e["appended_utc"]]
+        self.accepted = accepted
+        return {"count": len(entries), "chain_ok": broken is None,
+                "broken_at": broken,
+                "head": [entries[-1]["seq"], entries[-1]["entry_hash"],
+                         entries[-1]["appended_utc"]] if entries else None,
+                "chain": [[e["seq"], e["entry_hash"]] for e in entries],
+                "accepted_by": accepted}
+
+    def objectives(self):
+        claims = {}
+        sources = (
+            ("proposal", "SELECT objective_id, sequence_id FROM proposals"
+                         " WHERE class IN ('CREATE_TASK', 'INVESTIGATE',"
+                         " 'REQUEST_REVIEW') AND sequence_id IS NOT NULL"),
+            ("assignment", "SELECT objective_id, sequence_id FROM"
+                           " project_assignments"),
+            ("binding", "SELECT r.objective_id AS objective_id,"
+                        " b.sequence_id AS sequence_id FROM"
+                        " orchestration_runs r, orchestration_nodes n,"
+                        " orchestration_authority_bindings b WHERE"
+                        " n.orchestration_id = r.orchestration_id AND"
+                        " b.node_id = n.node_id"))
+        for via, sql in sources:
+            for r in self.intel.rows(sql):
+                if r["sequence_id"]:
+                    claims.setdefault(r["objective_id"], {}).setdefault(
+                        r["sequence_id"], set()).add(via)
+        out = []
+        for o in self.intel.rows("SELECT * FROM objectives ORDER BY"
+                                 " created_utc, objective_id"):
+            mine = claims.get(o["objective_id"], {})
+            out.append({
+                "objective_id": o["objective_id"], "status": o["status"],
+                "authored_by": o["authored_by"],
+                "created_utc": o["created_utc"],
+                "completed_utc": o["completed_utc"],
+                "text_sha256": digest((o["text"] or "").encode("utf-8")),
+                "source": self.pref("objectives", o),
+                "sequences": [[s, sorted(mine[s])] for s in sorted(mine)],
+                "runs": [r["orchestration_id"] for r in self.intel.rows(
+                    "SELECT orchestration_id FROM orchestration_runs WHERE"
+                    " objective_id = ? ORDER BY created_utc,"
+                    " orchestration_id", (o["objective_id"],))]})
+        known = {o["objective_id"] for o in out}
+        self.objective_of = {}
+        for oid, seqs in claims.items():
+            for s in seqs:
+                self.objective_of.setdefault(s, set()).add(oid)
+        orphans = [r["sequence_id"] for r in self.auth.rows(
+            "SELECT sequence_id FROM sequences ORDER BY sequence_id")
+            if not (self.objective_of.get(r["sequence_id"], set()) & known)]
+        return {"objectives": out, "orphan_sequences": orphans,
+                "unknown_objective_claims": sorted(
+                    oid or "(none)" for oid in claims if oid not in known)}
+
+    def unit_map(self):
+        unit = {}
+        for p in self.intel.rows("SELECT * FROM proposals WHERE class IN"
+                                 " ('CREATE_TASK', 'INVESTIGATE',"
+                                 " 'REQUEST_REVIEW') AND sequence_id IS NOT"
+                                 " NULL ORDER BY created_utc, proposal_id"):
+            if p["sequence_id"] not in unit:
+                unit[p["sequence_id"]] = ["proposal", p["proposal_id"]]
+            ws = self.intel.one("SELECT workstream_key FROM"
+                                " project_workstreams WHERE proposal_id = ?",
+                                (p["proposal_id"],))
+            if ws:
+                unit[p["sequence_id"]] = ["workstream", ws["workstream_key"]]
+        for b in self.intel.rows(
+                "SELECT b.sequence_id AS sequence_id, n.node_key AS node_key"
+                " FROM orchestration_authority_bindings b JOIN"
+                " orchestration_nodes n ON n.node_id = b.node_id"):
+            if b["sequence_id"]:
+                unit[b["sequence_id"]] = ["node", b["node_key"]]
+        return unit
+
+    def sequence(self, seq, unit):
+        rec = self.auth.one("SELECT * FROM records WHERE record_hash = ?",
+                            (seq["record_hash"],))
+        record = None
+        if rec:
+            data = self.store.get(rec["content_address"])
+            body = parse(data.decode("utf-8"), {}) if data else {}
+            prompt = ((body.get("specification_inputs") or {}).get(
+                "name_to_exact_byte_sha256") or {}).get("specialist_prompt")
+            pdata = self.store.get(prompt) if prompt else None
+            record = {
+                "record_hash": rec["record_hash"],
+                "content_address": rec["content_address"],
+                "frozen_utc": rec["frozen_utc"],
+                "body_present": data is not None,
+                "evidence_requirements": sorted(
+                    body.get("evidence_requirements") or []),
+                "finalization_class": body.get("finalization_class"),
+                "prompt": prompt, "prompt_present": pdata is not None,
+                "prompt_marks": {m: bool(pdata) and m.encode("utf-8") in pdata
+                                 for m in self.marks["prompt"]},
+                "review_of": [e.get("target") for e in
+                              body.get("predecessors") or []
+                              if e.get("edge_id") == "review-of"],
+                "predecessors": sorted(e.get("target") for e in
+                                       body.get("predecessors") or []),
+                "objective_sha256": digest(
+                    (body.get("objective") or "").encode("utf-8")),
+                "source": self.aref("records", rec)}
+        proposal = self.intel.one(
+            "SELECT * FROM proposals WHERE sequence_id = ? AND class IN"
+            " ('CREATE_TASK', 'INVESTIGATE', 'REQUEST_REVIEW') AND status ="
+            " 'ADMITTED' ORDER BY created_utc LIMIT 1", (seq["sequence_id"],))
+        attempts = self.auth.rows("SELECT * FROM attempts WHERE sequence_id"
+                                  " = ? ORDER BY created_utc, rowid",
+                                  (seq["sequence_id"],))
+        return {
+            "sequence_id": seq["sequence_id"], "state": seq["state"],
+            "record_hash": seq["record_hash"],
+            "current_attempt_id": seq.get("current_attempt_id"),
+            "source": self.aref("sequences", seq),
+            "objective_ids": sorted(self.objective_of.get(
+                seq["sequence_id"], ())),
+            "unit": unit.get(seq["sequence_id"]), "record": record,
+            "proposal": {"proposal_id": proposal["proposal_id"],
+                         "class": proposal["class"],
+                         "objective_id": proposal["objective_id"],
+                         "source": self.pref("proposals", proposal)}
+            if proposal else None,
+            "acceptance": self.accepted.get(seq["sequence_id"]),
+            "attempts": [a["attempt_id"] for a in attempts]}, attempts
+
+    def session(self, att):
+        aid = att["attempt_id"]
+        call = self.auth.one("SELECT * FROM attempt_calls WHERE attempt_id"
+                             " = ?", (aid,))
+        wits = self.auth.rows("SELECT * FROM attempt_witnesses WHERE"
+                              " attempt_id = ? ORDER BY admitted_utc,"
+                              " admission_id", (aid,))
+        trans = [w for w in wits if w["witness_kind"] == "obj-13"]
+        arts = self.auth.rows("SELECT * FROM attempt_artifacts WHERE"
+                              " attempt_id = ? ORDER BY admitted_utc,"
+                              " admission_id", (aid,))
+        verifs = self.auth.rows("SELECT * FROM attempt_verifications WHERE"
+                                " attempt_id = ? ORDER BY assertion_id",
+                                (aid,))
+        receipts = self.auth.rows("SELECT * FROM attempt_receipts WHERE"
+                                  " attempt_id = ? ORDER BY admitted_utc,"
+                                  " admission_id", (aid,))
+        assignment = self.intel.one("SELECT * FROM project_assignments WHERE"
+                                    " attempt_id = ?", (aid,))
+        ex = parse((assignment or {}).get("execution"), {}) or {}
+        art = arts[-1] if arts else None
+        result = self.store.get(art["content_sha256"]) if art else None
+        data, why = None, "no transcript admitted"
+        if trans:
+            data = self.store.get(trans[-1]["content_sha256"])
+            why = None
+            if data is None:
+                why = "not in the store"
+            elif data[:4] == ZSTD_MAGIC:
+                data, why = None, \
+                    "zstd-compressed: no standard-library reader"
+        meta, calls, results, events = read_transcript(data) if data \
+            else (None, [], {}, [])
+        decisions = []
+        for w in wits:
+            if w["witness_kind"] != "obj-12":
+                continue
+            raw = self.store.get(w["content_sha256"])
+            d = parse(raw.decode("utf-8-sig", "replace"), {}) if raw else {}
+            decisions.append([d.get("tool_use_id"), d.get("verdict"),
+                              w["content_sha256"]])
+        native = (call or {}).get("native_session_id")
+        cwd = (meta or {}).get("cwd") or ""
+        lent = ex.get("terminal")
+        lent_t = [lent.get("port"), lent.get("terminal_id")] if lent else None
+        rep = (ex.get("terminal_report") or {}).get("reported")
+        rep_t = [rep.get("port"), rep.get("terminal_id")] if rep else None
+        probes, lent_calls = [], 0
+        for pos, call_id, name, text in calls:
+            f = flat(text)
+            if "terminal.md" in f.lower():
+                paths = terminal_paths(f)
+                probes.append([pos[0], pos[1], paths,
+                               sorted(p for p in paths if under(p, cwd))])
+            if lent_t and ("/term/" + lent_t[1] + "/") in f:
+                lent_calls += 1
+        shells = [(pos, call_id, name) for pos, call_id, name, _ in calls
+                  if name in SHELL_TOOLS]
+        execs = [e for e in events if e[0] == "exec" and e[4]]
+        governed = [[p[0], p[1], c, n] for p, c, n in shells] + [
+            [e[1][0], e[1][1], e[4], "CommandExecution"] for e in execs]
+        refusals = [[c, any(w in (results.get(c) or (None, ""))[1]
+                            for w in REFUSAL_WORDS)] for _, c, _ in shells] + [
+            [e[4], any(w in e[2] for w in REFUSAL_WORDS)] for e in execs]
+        if not lent_t:
+            claim = "NOT_LENT"
+        elif not rep_t:
+            claim = "OPEN"
+        else:
+            claim = "MATCH" if lent_t == rep_t else "MISMATCH"
+        rtext = result.decode("utf-8", "replace") if result is not None \
+            else None
+        session = {
+            "attempt_id": aid, "sequence_id": att["sequence_id"],
+            "state": att["state"], "created_utc": att["created_utc"],
+            "source": self.aref("attempts", att),
+            "call": {"call_id": call["call_id"], "role": call.get("role"),
+                     "provider": call.get("provider"),
+                     "native_session_id": native,
+                     "source": self.aref("attempt_calls", call)}
+            if call else None,
+            "witnesses": {
+                "obj-11": [w["content_sha256"] for w in wits
+                           if w["witness_kind"] == "obj-11"],
+                "obj-12": len(decisions),
+                "obj-13": trans[-1]["content_sha256"] if trans else None,
+                "transcript_session": trans[-1]["native_session_id"]
+                if trans else None},
+            "artifact": {"content_sha256": art["content_sha256"],
+                         "present": result is not None,
+                         "source": self.aref("attempt_artifacts", art)}
+            if art else None,
+            "verifications": [[v["assertion_id"], v["outcome"],
+                               self.store.get(v["receipt_sha256"])
+                               is not None] for v in verifs],
+            "receipt": {"completeness": receipts[-1]["completeness"],
+                        "content_sha256": receipts[-1]["content_sha256"],
+                        "source": self.aref("attempt_receipts",
+                                            receipts[-1])}
+            if receipts else None,
+            "assignment": {"assignment_id": assignment["assignment_id"],
+                           "status": assignment["status"],
+                           "source": self.pref("project_assignments",
+                                               assignment)}
+            if assignment else None,
+            "transcript": {"readable": data is not None, "reason": why,
+                           "format": (meta or {}).get("format"),
+                           "session_id": (meta or {}).get("session_id"),
+                           "cwd": (meta or {}).get("cwd"),
+                           "tool_calls": len(calls),
+                           "governed_calls": governed},
+            "gate": {"admitted": decisions,
+                     "folder": gate_files(self.gate_root, native),
+                     "refusals_shown": refusals},
+            "terminal": {"lent": lent_t, "reported": rep_t,
+                         "stated": terminal_of(rtext) if rtext is not None
+                         else None,
+                         "result": claim, "probes": probes,
+                         "lent_calls": lent_calls,
+                         "created": terminals_created(events)},
+            "result": {
+                "judgment": judgment_of(rtext) if rtext is not None
+                else None,
+                "examined": examined_of(rtext) if rtext is not None
+                else None,
+                "judgment_first_line": judgment_on_first_line(rtext)
+                if rtext is not None else None,
+                "review_mentions": [[n, digest(raw)] for n, _, raw in
+                                    byte_lines(result) if names_a_review(
+                                        raw.decode("utf-8", "replace"))]
+                if result is not None else None},
+            "execution": {
+                "recorded_review": (ex.get("review") or {}).get("judgment"),
+                "recorded_verdict": (ex.get("review") or {}).get("verdict"),
+                "recorded_rule": (ex.get("review") or {}).get(
+                    "judgment_rule"),
+                "revision_inputs": [
+                    [i.get("name"), i.get("kind"), i.get("sequence_id"),
+                     i.get("attempt_id"), i.get("content_sha256"),
+                     i.get("judgment")]
+                    for i in ex.get("revision_inputs") or []]
+                if ex.get("revision_inputs") is not None else None}}
+        staging = None
+        if ex.get("inputs_note") or staged_names(ex):
+            staging = self.staging(ex, calls, results, events, decisions,
+                                   aid)
+        return session, staging
+
+    def staging(self, ex, calls, results, events, decisions, aid):
+        note_address = ex.get("inputs_note")
+        note = self.store.get(note_address) if note_address else None
+        lines = list(byte_lines(note)) if note else []
+        recorded = ex.get("staged_parts") or {}
+        tree = self.disk.get(addr(note_address)) if note_address else None
+        execs = [e for e in events if e[0] == "exec"]
+        seen = fold_text("\n".join([t for _, t in results.values()] +
+                                   [e[2] for e in execs]))
+        files = []
+        for kind, name, e in staged_names(ex):
+            data = self.store.get(e.get("content_sha256")) or b""
+            fname = "%s.md" % name
+            parts = [p.get("name", "") + ".md"
+                     for p in recorded.get(name) or []]
+            entry = next(({"byte_offset": o, "line_sha256": digest(raw)}
+                          for _, o, raw in lines
+                          if raw.decode("utf-8", "replace").startswith(
+                              "- " + fname)), None)
+            marker = ("together they are exactly %s." % fname).encode(
+                "utf-8")
+            pline = next(({"byte_offset": o, "line_sha256": digest(raw)}
+                          for _, o, raw in lines if marker in raw), None)
+            want = lines_for(data)
+            reads, texts = [], []
+            for pos, call_id, _, text in calls:
+                f = flat(text)
+                named = [p for p in parts if p in f]
+                if fname not in f and not named:
+                    continue
+                res = results.get(call_id)
+                texts.append(res[1] if res else "")
+                reads.append([pos[0], pos[1], res[0][0] if res else None,
+                              res[0][1] if res else None,
+                              sorted(v for t, v, _ in decisions
+                                     if t == call_id and v), named])
+            for x in execs:
+                f = flat(x[3])
+                named = [p for p in parts if p in f]
+                if fname not in f and not named:
+                    continue
+                texts.append(x[2])
+                reads.append([x[1][0], x[1][1], x[1][0], x[1][1],
+                              sorted(v for t, v, _ in decisions
+                                     if t == x[4] and v), named])
+            named_text = fold_text("\n".join(texts))
+            noted = recorded.get(name)
+            files.append({
+                "name": fname, "kind": kind,
+                "content_sha256": e.get("content_sha256"),
+                "sequence_id": e.get("sequence_id"),
+                "attempt_id": e.get("attempt_id"),
+                "judgment": e.get("judgment"),
+                "byte_count": len(data), "line_count": count_lines(data),
+                "needs_parts": len(data) > PART_BYTES,
+                "parts_by_rule": cut_parts(name, data),
+                "parts_recorded": [{"name": p.get("name"),
+                                    "part_sha256": p.get("content_sha256"),
+                                    "byte_count": p.get("byte_count")}
+                                   for p in noted]
+                if noted is not None else None,
+                "parts_on_disk": sorted(
+                    ([f, a, n] for f, (a, n) in tree[1].items()
+                     if f.startswith(name + ".part")),
+                    key=lambda x: part_number(x[0])) if tree else None,
+                "note_line": entry, "note_parts_line": pline,
+                "reads": reads,
+                "parts_read": sorted({p for r in reads for p in r[5]},
+                                     key=part_number),
+                "lines_total": len(want),
+                "lines_seen_in_its_reads": sum(1 for l in want
+                                               if l in named_text),
+                "lines_seen_in_any_output": sum(1 for l in want
+                                                if l in seen)})
+        return {"attempt_id": aid, "inputs_note": note_address,
+                "note_present": note is not None,
+                "note_marks": {m: bool(note) and m.encode("utf-8") in note
+                               for m in self.marks["note"]},
+                "files": files, "recorded_part_names": sorted(recorded),
+                "worktree": tree[0] if tree else None}
+
+    def findings(self, sequence_id):
+        out = []
+        for f in self.intel.rows("SELECT * FROM findings WHERE sequence_id ="
+                                 " ? ORDER BY admitted_utc, finding_id",
+                                 (sequence_id,)):
+            words = "\n".join(str(f.get(k) or "") for k in (
+                "statement", "suggested_follow_up", "affected_component"))
+            out.append({"finding_id": f["finding_id"],
+                        "finding_class": f["finding_class"],
+                        "significance": f["significance"],
+                        "admitted_utc": f["admitted_utc"],
+                        "tokens": tokens_of(words),
+                        "phrases": {ph: ph in words
+                                    for ph in self.marks["phrases"]},
+                        "source": self.pref("findings", f)})
+        return out
+
+    def orchestration(self):
+        runs = []
+        for run in self.intel.rows("SELECT * FROM orchestration_runs ORDER BY"
+                                   " created_utc, orchestration_id"):
+            rid = run["orchestration_id"]
+            nodes = self.intel.rows("SELECT * FROM orchestration_nodes WHERE"
+                                    " orchestration_id = ? ORDER BY"
+                                    " created_utc, rowid", (rid,))
+            edges = self.intel.rows("SELECT * FROM orchestration_edges WHERE"
+                                    " orchestration_id = ? ORDER BY rowid",
+                                    (rid,))
+            out = []
+            for n in nodes:
+                inbound = [e for e in edges
+                           if e["target_node_id"] == n["node_id"]]
+                rev = [e for e in inbound if e["dependency_kind"] ==
+                       "REVIEW_OF"] or inbound[:1]
+                bindings = self.intel.rows(
+                    "SELECT * FROM orchestration_authority_bindings WHERE"
+                    " node_id = ? ORDER BY binding_ordinal, rowid",
+                    (n["node_id"],))
+                out.append({
+                    "node_id": n["node_id"], "node_key": n["node_key"],
+                    "organizational_role": n.get("organizational_role"),
+                    "status": n["status"],
+                    "source": self.pref("orchestration_nodes", n),
+                    "reviews": [e["source_node_id"] for e in rev]
+                    if (n.get("organizational_role") or "").lower() ==
+                    "reviewer" else [],
+                    "bindings": [{
+                        "binding_id": b["binding_id"],
+                        "binding_ordinal": b["binding_ordinal"],
+                        "sequence_id": b["sequence_id"],
+                        "status": b["status"], "bound_utc": b["bound_utc"],
+                        "superseded_utc": b.get("superseded_utc"),
+                        "source": self.pref(
+                            "orchestration_authority_bindings", b)}
+                        for b in bindings]})
+            node_ids = {n["node_id"] for n in nodes}
+            decisions = []
+            for p in self.intel.rows("SELECT * FROM proposals WHERE class ="
+                                     " 'REVISE_UNIT' ORDER BY created_utc,"
+                                     " proposal_id"):
+                if p.get("origin_id") not in node_ids:
+                    continue
+                body = parse(p["body"], {})
+                words = (body.get("decision") or {}).get("description") or ""
+                decisions.append({
+                    "proposal_id": p["proposal_id"],
+                    "origin_id": p["origin_id"], "status": p["status"],
+                    "created_utc": p["created_utc"],
+                    "replaced_sequence": (body.get("effect") or {}).get(
+                        "replaced_sequence"),
+                    "description_sha256": digest(words.encode("utf-8")),
+                    "description_tokens": tokens_of(words),
+                    "description_phrases": {ph: ph in words
+                                            for ph in self.marks["phrases"]},
+                    "source": self.pref("proposals", p)})
+            runs.append({"orchestration_id": rid,
+                         "objective_id": run["objective_id"],
+                         "status": run["status"],
+                         "source": self.pref("orchestration_runs", run),
+                         "nodes": out,
+                         "edges": [[e["edge_id"], e["source_node_id"],
+                                    e["target_node_id"],
+                                    e["dependency_kind"]] for e in edges],
+                         "decisions": decisions})
+        return runs
+
+    def reasoning(self):
+        known = {p["proposal_id"] for p in self.intel.rows(
+            "SELECT proposal_id FROM proposals")}
+        cycles = []
+        for r in self.intel.rows("SELECT * FROM cycle_reasoning ORDER BY"
+                                 " cycle_id"):
+            listed = parse(r["proposals"], [])
+            ids = []
+            if isinstance(listed, list):
+                for p in listed:
+                    pid = p if isinstance(p, str) else (
+                        p.get("proposal_id") if isinstance(p, dict) else None)
+                    if pid and pid not in ids:
+                        ids.append(pid)
+            ids.sort()
+            cycles.append({
+                "cycle_id": r["cycle_id"], "policy_id": r["policy_id"],
+                "input_digest": r["input_digest"],
+                "recorded_utc": r["recorded_utc"],
+                "proposals_listed": len(listed)
+                if isinstance(listed, list) else None,
+                "proposal_ids": ids,
+                "proposal_ids_known": [i for i in ids if i in known],
+                "source": self.pref("cycle_reasoning", r)})
+        orch = []
+        for r in self.intel.rows("SELECT * FROM orchestration_reasoning ORDER"
+                                 " BY orchestration_cycle_id"):
+            dec = parse(r["decisions"], [])
+            app = parse(r["application_results"], None)
+            is_dec, is_app = isinstance(dec, list), isinstance(app, list)
+            applied = sorted(a["proposal_id"] for a in app
+                             if isinstance(a, dict) and a.get("proposal_id")) \
+                if is_app else None
+            orch.append({
+                "orchestration_cycle_id": r["orchestration_cycle_id"],
+                "policy_id": r["policy_id"],
+                "input_digest": r["input_digest"],
+                "recorded_utc": r["recorded_utc"],
+                "decisions": len(dec) if is_dec else None,
+                "decision_classes": sorted(str(d.get("class")) for d in dec
+                                           if isinstance(d, dict))
+                if is_dec else None,
+                "applied": len(app) if is_app else None,
+                "applied_classes": sorted(str(a.get("class")) for a in app
+                                          if isinstance(a, dict) and
+                                          a.get("class")) if is_app else None,
+                "applied_proposals": applied,
+                "applied_proposals_known": [p for p in applied or []
+                                            if p in known],
+                "source": self.pref("orchestration_reasoning", r)})
+        coord = [{"decision_id": r["decision_id"],
+                  "objective_id": r["objective_id"],
+                  "elevation_mode": r["elevation_mode"],
+                  "created_utc": r["created_utc"],
+                  "source": self.pref("coordinator_decisions", r)}
+                 for r in self.intel.rows("SELECT * FROM coordinator_decisions"
+                                          " ORDER BY created_utc,"
+                                          " decision_id")]
+        steward = [{"key": {k: r.get(k) for k in self.intel.pk(
+                        "stewardship_reasoning")},
+                    "source": self.pref("stewardship_reasoning", r)}
+                   for r in self.intel.rows("SELECT * FROM"
+                                            " stewardship_reasoning")]
+        return {"cycle_reasoning": cycles, "orchestration_reasoning": orch,
+                "coordinator_decisions": coord,
+                "stewardship_reasoning": steward}
+
+    def continuity(self):
+        out = {}
+        snaps = {"intelligence.db": self.intel, "autobot.db": self.auth}
+        tables = [(db, t, ()) for db, names in STRICT_TABLES.items()
+                  for t in names] + [(db, t, c) for (db, t), c in
+                                     SET_ONCE.items()]
+        for db, table, set_once in tables:
+            snap = snaps[db]
+            try:
+                found = snap.conn.execute(
+                    "SELECT rowid AS _rowid, * FROM %s" % table).fetchall()
+            except sqlite3.OperationalError:
+                continue
+            cols = snap.pk(table)
+            rows = []
+            for r in found:
+                row = {}
+                for k in r.keys():
+                    if k == "_rowid":
+                        continue
+                    v = r[k]
+                    if isinstance(v, (bytes, bytearray, memoryview)):
+                        v = {"$bytes_hex": bytes(v).hex()}
+                    row[k] = v
+                key = {c: row[c] for c in cols} if cols else {
+                    "rowid": r["_rowid"]}
+                fixed = {k: v for k, v in row.items() if k not in set_once}
+                rows.append([canon(key), row_hash(fixed),
+                             {c: row.get(c) for c in set_once}])
+            rows.sort(key=lambda x: x[0])
+            out["%s:%s" % (db, table)] = {"key": cols or ["rowid"],
+                                          "set_once": list(set_once),
+                                          "rows": rows}
+        return out
+
+
+def derive_all(snaps, store, repo, gate_root, marks):
+    d = Derivation(snaps, store, repo, gate_root, marks)
+    truth = {"journal.json": d.journal(), "objectives.json": d.objectives()}
+    unit = d.unit_map()
+    seqs, sessions, stagings, reviews = [], [], [], []
+    for seq in d.auth.rows("SELECT * FROM sequences ORDER BY sequence_id"):
+        s, attempts = d.sequence(seq, unit)
+        seqs.append(s)
+        for att in attempts:
+            sess, st = d.session(att)
+            sessions.append(sess)
+            if st:
+                stagings.append(st)
+        if (s["record"] or {}).get("review_of"):
+            reviews.append({"sequence_id": seq["sequence_id"],
+                            "review_of": s["record"]["review_of"],
+                            "findings": d.findings(seq["sequence_id"])})
+    truth["sequences.json"] = {"sequences": seqs}
+    truth["sessions.json"] = {"sessions": sessions}
+    truth["staging.json"] = {"part_bytes": PART_BYTES, "stagings": stagings}
+    truth["reviews.json"] = {"reviews": reviews}
+    truth["orchestration.json"] = {"runs": d.orchestration()}
+    truth["reasoning.json"] = d.reasoning()
+    truth["continuity.json"] = {"tables": d.continuity()}
+    return truth
+
+
+# -------------------------------------------------- requirements and eras
+
+def read_requirements(repo, scan_doc):
+    reqs = {}
+    for r in scan_doc.get("requirements", []):
+        path = os.path.join(repo, r["file"].replace("/", os.sep))
+        if not os.path.isfile(path):
+            reqs[r["id"]] = {"missing": True, "file": r["file"]}
+            continue
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        doc = json.loads(raw.decode("utf-8"))
+        doc["_sha256"] = digest(raw)
+        doc["_file"] = r["file"]
+        reqs[doc["id"]] = doc
+    return reqs
+
+
+def derive_eras(repo, reqs, stated):
+    out = {}
+    for rid, doc in reqs.items():
+        if doc.get("missing"):
+            continue
+        commit = (git_out(repo, "rev-parse", doc["commit"]) or "").strip()
+        when = (git_out(repo, "log", "-1", "--format=%cI", commit) or ""
+                ).strip() if commit else ""
+        committed = to_utc(when) if when else None
+        s = stated.get(rid) or {}
+        if (s.get("basis") or "").startswith("set by hand"):
+            start, basis = s.get("start_utc"), s.get("basis")
+        elif doc.get("era_start_utc"):
+            start, basis = doc["era_start_utc"], doc.get("era_basis") or \
+                "stated in the requirement file"
+        else:
+            start, basis = committed, "the commit's own time"
+        out[rid] = {"commit": commit,
+                    "parent": (git_out(repo, "rev-parse", commit + "^") or ""
+                               ).strip() if commit else "",
+                    "committed_utc": committed, "start_utc": start,
+                    "basis": basis}
+    return out
+
+
+def requirement_marks(reqs):
+    marks = {"prompt": set(), "note": set(), "phrases": set()}
+    for doc in reqs.values():
+        for p in doc.get("production", []) if not doc.get("missing") else []:
+            if p.get("check") == "CONTRACT_MARK" and p.get("mark"):
+                marks["prompt"].add(p["mark"])
+            if p.get("check") == "NOTE_MARK":
+                for k in ("mark", "with_inputs_mark"):
+                    if p.get(k):
+                        marks["note"].add(p[k])
+            for ph in p.get("phrases") or []:
+                marks["phrases"].add(ph)
+    return {k: sorted(v) for k, v in marks.items()}
+
+
+# ---------------------------------------------------------- the checks
+
+def walk_refs(value, out):
+    if isinstance(value, dict):
+        if {"database", "table", "primary_key", "row_sha256"} <= set(value):
+            out.append(value)
+        for v in value.values():
+            walk_refs(v, out)
+    elif isinstance(value, list):
+        for v in value:
+            walk_refs(v, out)
+
+
+def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
+                sections):
+    """Every stated fact against its re-derivation, the rows and objects
+    the facts cite, the snapshot identity and the eras."""
+    docs = {}
+    for name in FACT_DOCS:
+        path = os.path.join(facts_dir, name)
+        if not os.path.isfile(path):
+            fails.add("FILE_MISSING", name)
+            continue
+        try:
+            docs[name] = read_json(path)
+        except ValueError as exc:
+            fails.add("FILE_UNREADABLE", name, exc)
+    if len(docs) != len(FACT_DOCS):
+        return docs
+    sdoc = docs["scan.json"]
+    stamp = {}
+    for name in DATABASES:
+        s = sdoc["sources"][name]
+        actual = snaps[name].file_hash
+        if s.get("sha256") != actual:
+            fails.add("SNAPSHOT_MISMATCH", name, "stated %s, file %s" % (
+                s.get("sha256"), actual))
+        stamp[name] = s.get("sha256")
+        for k, sql in (("page_count", "PRAGMA page_count"),
+                       ("page_size", "PRAGMA page_size")):
+            v = snaps[name].conn.execute(sql).fetchone()[0]
+            if s.get(k) != v:
+                fails.add("SNAPSHOT_MISMATCH", "%s.%s" % (name, k), v)
+    for name, doc in docs.items():
+        if doc.get("snapshot") != stamp:
+            fails.add("SNAPSHOT_STAMP", name)
+    lease = snaps["intelligence.db"].one(
+        "SELECT * FROM driver_lease WHERE lease_key = 'driver'")
+    for k, v in (("lease", lease),
+                 ("instance_lease", snaps["autobot.db"].one(
+                     "SELECT * FROM instance_lease")),
+                 ("journal_head", truth["journal.json"]["head"])):
+        if canon(sdoc.get(k)) != canon(v):
+            fails.add("SCAN_MISMATCH", "scan.json:" + k)
+    freeze = "lease-absent" if lease is None else (
+        sdoc.get("freeze") or {}).get("class")
+    if lease is None and (sdoc.get("freeze") or {}).get("class") != \
+            "lease-absent":
+        fails.add("SCAN_MISMATCH", "scan.json:freeze")
+    if lease is not None and freeze == "lease-absent":
+        fails.add("SCAN_MISMATCH", "scan.json:freeze", "a lease row exists")
+    for r in sdoc.get("requirements", []):
+        doc = reqs.get(r["id"]) or {}
+        if doc.get("missing") or doc.get("_sha256") != r["sha256"]:
+            fails.add("REQUIREMENT_MISMATCH", r["file"],
+                      "the file changed since the extraction")
+    eras = derive_eras(repo, reqs, sdoc.get("eras") or {})
+    for rid in sorted(set(eras) | set(sdoc.get("eras") or {})):
+        s, t = (sdoc.get("eras") or {}).get(rid) or {}, eras.get(rid) or {}
+        for k in ("commit", "parent", "committed_utc"):
+            if s.get(k) != t.get(k):
+                fails.add("GIT_MISMATCH", "eras.%s.%s" % (rid, k),
+                          "stated %s, git %s" % (s.get(k), t.get(k)))
+        if s.get("start_utc") != t.get("start_utc"):
+            fails.add("ERA_MISMATCH", "eras.%s" % rid, "stated %s, the file"
+                      " and git give %s" % (s.get("start_utc"),
+                                            t.get("start_utc")))
+    if canon(sdoc.get("marks")) != canon(requirement_marks(reqs)):
+        fails.add("SCAN_MISMATCH", "scan.json:marks")
+
+    for name in FACT_DOCS:
+        if name in ("scan.json", "objects.json"):
+            continue
+        stated = {k: v for k, v in docs[name].items()
+                  if k not in ("extractor", "snapshot")}
+        out = []
+        diff(stated, truth[name], name, out)
+        for o in out:
+            fails.add("FACT_MISMATCH", name, o)
+
+    refs = []
+    for name, doc in docs.items():
+        if name != "continuity.json":
+            walk_refs(doc, refs)
+    for r in refs:
+        snap = snaps.get(r["database"])
+        row = snap.by_key(r["table"], r["primary_key"]) if snap else None
+        if row is None:
+            fails.add("REF_UNRESOLVED", "%s:%s" % (r["database"], r["table"]),
+                      canon(r["primary_key"]))
+        elif row_hash(row) != r["row_sha256"]:
+            fails.add("ROW_MISMATCH", "%s:%s" % (r["database"], r["table"]),
+                      canon(r["primary_key"]))
+    listing = docs["objects.json"]
+    listed = {o["address"]: o for o in listing["objects"]}
+    if listing.get("object_set_digest") != digest(
+            "\n".join(sorted(listed)).encode("ascii")):
+        fails.add("OBJECT_MISMATCH", "object_set_digest")
+    for address, o in listed.items():
+        data = store.get(address)
+        if bool(o.get("present")) != (data is not None):
+            fails.add("OBJECT_MISMATCH", address, "present stated %s" %
+                      o.get("present"))
+        elif data is not None and o.get("byte_count") != len(data):
+            fails.add("OBJECT_MISMATCH", address, "byte count")
+    unlisted = sorted(store.read_set - set(listed))
+    for a in unlisted[:20]:
+        fails.add("OBJECT_UNLISTED", a)
+    sections.update({"rows": len(refs), "objects": len(listed),
+                     "freeze": freeze})
+    return docs
+
+
+def accepted_attempts(truth):
+    """For each sequence: its accepted attempt and that attempt's result."""
+    out = {}
+    by_id = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    for seq in truth["sequences.json"]["sequences"]:
+        verified = [by_id[a] for a in seq["attempts"]
+                    if by_id.get(a, {}).get("state") == "VERIFIED"]
+        if verified:
+            s = verified[-1]
+            out[seq["sequence_id"]] = [s["attempt_id"],
+                                       (s["artifact"] or {}).get(
+                                           "content_sha256")]
+    return out
+
+
+def parts_hold(f, text_of_line):
+    rule = f["parts_by_rule"]
+    if not f["needs_parts"]:
+        return f["parts_recorded"] is None and f["note_parts_line"] is None
+    if f["parts_recorded"] != rule or not text_of_line:
+        return False
+    m = PARTS_SENTENCE.search(text_of_line)
+    if not m or [int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                 m.group(4), m.group(5)] != [
+                     f["byte_count"], f["line_count"], len(rule),
+                     rule[0]["name"], rule[-1]["name"]]:
+        return False
+    return f["parts_on_disk"] is None or f["parts_on_disk"] == [
+        [p["name"] + ".md", p["part_sha256"], p["byte_count"]] for p in rule]
+
+
+def run_checks(truth, store):
+    """The catalog over every session, unit, decision, reasoning record and
+    the ledger as a whole. Each verdict is PASS, FAIL, OPEN or
+    NOT_APPLICABLE, with the evidence it rests on."""
+    seqs = {s["sequence_id"]: s for s in truth["sequences.json"]["sequences"]}
+    stagings = {s["attempt_id"]: s for s in
+                truth["staging.json"]["stagings"]}
+    accepted = accepted_attempts(truth)
+    sess_out = []
+    for s in truth["sessions.json"]["sessions"]:
+        seq = seqs.get(s["sequence_id"]) or {}
+        record = seq.get("record") or {}
+        checks, notes = {}, {}
+        t = s["transcript"]
+        # SESSION_IDENTITY
+        if not s["witnesses"]["obj-13"]:
+            checks["SESSION_IDENTITY"] = "NOT_APPLICABLE"
+        elif not t["readable"]:
+            checks["SESSION_IDENTITY"] = "OPEN"
+            notes["SESSION_IDENTITY"] = t["reason"]
+        else:
+            native = (s["call"] or {}).get("native_session_id")
+            checks["SESSION_IDENTITY"] = "PASS" if t["session_id"] == \
+                native == s["witnesses"]["transcript_session"] else "FAIL"
+        # GATE_COVERAGE
+        if "COMMAND_GOVERNANCE" not in record.get("evidence_requirements",
+                                                  []):
+            checks["GATE_COVERAGE"] = "NOT_APPLICABLE"
+        elif not t["readable"]:
+            checks["GATE_COVERAGE"] = "OPEN"
+        else:
+            ids = [g[2] for g in t["governed_calls"]]
+            admitted = {d[0]: d[1] for d in s["gate"]["admitted"]}
+            folder = s["gate"]["folder"]
+            ungated = [i for i in ids if i not in admitted]
+            unmatched = sorted(i for i in admitted if i not in ids)
+            not_admitted = sorted(d[0] for d in folder or []
+                                  if d[0] not in admitted)
+            shown = dict((r[0], r[1]) for r in s["gate"]["refusals_shown"])
+            deny_hidden = [i for i in ids if admitted.get(i) == "DENY" and
+                           not shown.get(i)]
+            if not ids and not admitted:
+                checks["GATE_COVERAGE"] = "NOT_APPLICABLE"
+            else:
+                checks["GATE_COVERAGE"] = "FAIL" if ungated or \
+                    not_admitted else "PASS"
+            # A denied command never runs, so it leaves no command in the
+            # transcript; an allowed one naming none is listed for reading.
+            notes["GATE_COVERAGE"] = {
+                "governed_commands": len(ids), "admitted": len(admitted),
+                "ungated": ungated[:12], "ungated_count": len(ungated),
+                "denied_naming_no_command": sum(
+                    1 for i in unmatched if admitted[i] == "DENY"),
+                "allowed_naming_no_command": sum(
+                    1 for i in unmatched if admitted[i] != "DENY"),
+                "gate_files_not_admitted": not_admitted[:12],
+                "gate_files_not_admitted_count": len(not_admitted),
+                "gate_folder": folder is not None,
+                "denials_not_shown": len(deny_hidden)}
+        # INPUTS_AS_ACCEPTED, INPUTS_READ, STAGED_PARTS
+        st = stagings.get(s["attempt_id"])
+        if not st or not st["files"]:
+            for c in ("INPUTS_AS_ACCEPTED", "INPUTS_READ", "STAGED_PARTS"):
+                checks[c] = "NOT_APPLICABLE"
+        else:
+            note = store.get(st["inputs_note"]) if st["inputs_note"] else None
+            ok, read, parts, files = [], [], [], []
+            for f in st["files"]:
+                acc = accepted.get(f["sequence_id"])
+                good = bool(acc) and acc[1] == f["content_sha256"] and (
+                    f["attempt_id"] is None or acc[0] == f["attempt_id"]) \
+                    and f["note_line"] is not None
+                ok.append(good)
+                ratio = f["lines_seen_in_any_output"] / float(
+                    f["lines_total"]) if f["lines_total"] else 1.0
+                read.append(ratio >= 0.95)
+                text = None
+                if note is not None and f["note_parts_line"]:
+                    at = f["note_parts_line"]["byte_offset"]
+                    text = note[at:note.find(b"\n", at) if note.find(
+                        b"\n", at) >= 0 else len(note)].decode(
+                        "utf-8", "replace")
+                parts.append(parts_hold(f, text))
+                files.append({"name": f["name"], "kind": f["kind"],
+                              "as_accepted": good,
+                              "lines": [f["lines_seen_in_any_output"],
+                                        f["lines_total"]],
+                              "read": ratio >= 0.95,
+                              "parts_hold": parts[-1],
+                              "parts_read": len(f["parts_read"])})
+            checks["INPUTS_AS_ACCEPTED"] = status_of(ok)
+            checks["INPUTS_READ"] = status_of(read) if t["readable"] \
+                else "OPEN"
+            # The catalog judges the parts an assignment recorded; the full
+            # rule (a long file must have them) is D-TF-72's, from B24's era.
+            recorded = [h for f, h in zip(st["files"], parts)
+                        if f["parts_recorded"] is not None]
+            checks["STAGED_PARTS"] = status_of(recorded) if recorded \
+                else "NOT_APPLICABLE"
+            notes["parts_full"] = status_of(parts)
+            notes["inputs"] = files
+        # TERMINAL_CLAIM and TERMINAL_EXACT_PATH
+        tc = s["terminal"]["result"]
+        checks["TERMINAL_CLAIM"] = {"MATCH": "PASS", "MISMATCH": "FAIL",
+                                    "OPEN": "OPEN"}.get(tc, "NOT_APPLICABLE")
+        if not s["terminal"]["lent"]:
+            checks["TERMINAL_EXACT_PATH"] = "NOT_APPLICABLE"
+        elif not t["readable"]:
+            checks["TERMINAL_EXACT_PATH"] = "OPEN"
+        else:
+            probed = sorted({p for pr in s["terminal"]["probes"]
+                             for p in pr[2]})
+            exact = any(p.replace("/", "\\").lower().endswith(
+                ".autobot\\inputs\\terminal.md") and under(p, t["cwd"] or "")
+                for p in probed)
+            checks["TERMINAL_EXACT_PATH"] = "PASS" if exact else "FAIL"
+            notes["terminal"] = {"lent": s["terminal"]["lent"],
+                                 "reported": s["terminal"]["reported"],
+                                 "probed": probed}
+        # REVIEW_JUDGMENT: what the review stated, by Autobot's own rules
+        # (the judgment line, else the first line), against what its
+        # assignment recorded; the examined word likewise.
+        if record.get("review_of"):
+            ex_ = s["execution"]
+            stated = s["result"]["judgment"] or \
+                s["result"]["judgment_first_line"]
+            if s["artifact"] is None:
+                checks["REVIEW_JUDGMENT"] = "NOT_APPLICABLE"
+            elif ex_["recorded_review"] is None and \
+                    ex_["recorded_verdict"] is None:
+                checks["REVIEW_JUDGMENT"] = "OPEN"
+            else:
+                checks["REVIEW_JUDGMENT"] = "PASS" if stated == \
+                    ex_["recorded_review"] and s["result"]["examined"] == \
+                    ex_["recorded_verdict"] else "FAIL"
+            notes["review"] = {"stated": stated,
+                               "recorded": ex_["recorded_review"],
+                               "rule": ex_["recorded_rule"],
+                               "examined": s["result"]["examined"],
+                               "recorded_verdict": ex_["recorded_verdict"]}
+        else:
+            checks["REVIEW_JUDGMENT"] = "NOT_APPLICABLE"
+        # ARTIFACT_IN_STORE
+        checks["ARTIFACT_IN_STORE"] = "NOT_APPLICABLE" \
+            if s["artifact"] is None else (
+                "PASS" if s["artifact"]["present"] else "FAIL")
+        sess_out.append({"attempt_id": s["attempt_id"],
+                         "sequence_id": s["sequence_id"],
+                         "unit": seq.get("unit"),
+                         "objective_ids": seq.get("objective_ids"),
+                         "state": s["state"], "checks": checks,
+                         "notes": notes})
+
+    # Per sequence: AUTHORITY_PATH.
+    by_id = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    seq_out = []
+    for seq in truth["sequences.json"]["sequences"]:
+        if not seq["acceptance"]:
+            verdict = "NOT_APPLICABLE"
+        else:
+            verified = [by_id[a] for a in seq["attempts"]
+                        if by_id.get(a, {}).get("state") == "VERIFIED"]
+            a = verified[-1] if verified else None
+            verdict = "PASS" if a and a["verifications"] and all(
+                v[1] in ("PASS", "ATTESTED") for v in a["verifications"]) \
+                and (a["receipt"] or {}).get("completeness") == "COMPLETE" \
+                and seq["acceptance"][2] in ACCEPTING_RULES else "FAIL"
+        seq_out.append({"sequence_id": seq["sequence_id"],
+                        "unit": seq["unit"],
+                        "checks": {"AUTHORITY_PATH": verdict}})
+
+    # Per orchestration unit and decision.
+    unit_out, revisions = [], []
+    reviews = {r["sequence_id"]: r for r in truth["reviews.json"]["reviews"]}
+    by_record = {s["record_hash"]: s["sequence_id"]
+                 for s in truth["sequences.json"]["sequences"]}
+    sess_of_seq = {}
+    for s in truth["sessions.json"]["sessions"]:
+        sess_of_seq.setdefault(s["sequence_id"], []).append(s)
+    for run in truth["orchestration.json"]["runs"]:
+        nodes = {n["node_id"]: n for n in run["nodes"]}
+        reviewers = [n for n in run["nodes"] if n["reviews"]]
+
+        def history(node_id, before):
+            """Judged, examined reviews of the node accepted before
+            ``before``, oldest binding first."""
+            out = []
+            for rv in reviewers:
+                if node_id not in rv["reviews"]:
+                    continue
+                for b in rv["bindings"]:
+                    acc = accepted.get(b["sequence_id"])
+                    seq = seqs.get(b["sequence_id"]) or {}
+                    if not acc or not seq.get("acceptance") or \
+                            seq["acceptance"][3] >= before:
+                        continue
+                    sess = by_id.get(acc[0]) or {}
+                    if sess.get("result", {}).get("examined") != "EXAMINED":
+                        continue
+                    j = sess.get("result", {}).get("judgment")
+                    if not j:
+                        continue
+                    out.append([b["bound_utc"], b["binding_ordinal"],
+                                rv["node_key"], b["sequence_id"], acc[0],
+                                acc[1], j])
+            out.sort(key=lambda x: (x[0], x[1]))
+            return out
+        for n in run["nodes"]:
+            if n["reviews"]:
+                continue
+            for b in n["bindings"]:
+                for sess in sess_of_seq.get(b["sequence_id"], []):
+                    hist = history(n["node_id"], sess["created_utc"])
+                    expected = []
+                    if any(h[6] == "REJECT" for h in hist):
+                        newest = hist[-1]
+                        examined = by_record.get(next(iter((
+                            (seqs.get(newest[3]) or {}).get("record") or {}
+                        ).get("review_of") or []), None))
+                        acc = accepted.get(examined)
+                        if acc and acc[1]:
+                            expected.append(["%s.previous" % n["node_key"],
+                                             "previous", examined, acc[0],
+                                             acc[1], newest[6]])
+                        expected += [["%s.%s" % (h[2], h[1]), "review", h[3],
+                                      h[4], h[5], h[6]] for h in hist]
+                    got = sess["execution"]["revision_inputs"]
+                    if not expected and not got:
+                        continue
+                    revisions.append({
+                        "node_key": n["node_key"],
+                        "binding_ordinal": b["binding_ordinal"],
+                        "sequence_id": b["sequence_id"],
+                        "attempt_id": sess["attempt_id"],
+                        "created_utc": sess["created_utc"],
+                        "verdict": "PASS" if (got or []) == expected
+                        else "FAIL",
+                        "expected": expected, "recorded": got})
+        for d in run["decisions"]:
+            node = nodes.get(d["origin_id"]) or {}
+            checks = {}
+            if d["status"] == "APPLIED":
+                seqs_of = [b["sequence_id"] for b in node.get("bindings", [])]
+                later = [b for b in node.get("bindings", [])
+                         if (b["bound_utc"] or "") >= d["created_utc"]]
+                checks["UNIT_CHAIN"] = "PASS" if d["replaced_sequence"] in \
+                    seqs_of and later else "FAIL"
+            else:
+                checks["UNIT_CHAIN"] = "NOT_APPLICABLE"
+            hist = [h for h in history(d["origin_id"], d["created_utc"])]
+            raised = []
+            for h in hist:
+                for f in (reviews.get(h[3]) or {}).get("findings", []):
+                    if f["tokens"]:
+                        raised.append(f)
+            missing = [f["finding_id"] for f in raised
+                       if not set(f["tokens"]) & set(d["description_tokens"])]
+            checks["CORRECTIONS_CARRIED"] = "NOT_APPLICABLE" if not raised \
+                or d["status"] != "APPLIED" else (
+                    "PASS" if not missing else "FAIL")
+            unit_out.append({"proposal_id": d["proposal_id"],
+                             "node_key": node.get("node_key"),
+                             "created_utc": d["created_utc"],
+                             "status": d["status"], "checks": checks,
+                             "findings_raised": len(raised),
+                             "findings_not_carried": missing})
+
+    # Reasoning.
+    rs = truth["reasoning.json"]
+    reasoning_out = {
+        "cycle_reasoning": [{"cycle_id": c["cycle_id"],
+                             "REASONING_APPLIED": "PASS"
+                             if c["proposal_ids"] == c["proposal_ids_known"]
+                             else "FAIL"} for c in rs["cycle_reasoning"]],
+        "orchestration_reasoning": [{
+            "orchestration_cycle_id": o["orchestration_cycle_id"],
+            "REASONING_APPLIED": ("NOT_APPLICABLE" if not o["decisions"]
+                                  else "OPEN") if o["applied"] is None else (
+                "PASS" if o["applied_proposals"] ==
+                o["applied_proposals_known"] else "FAIL")}
+            for o in rs["orchestration_reasoning"]]}
+    j = truth["journal.json"]
+    globals_ = {"JOURNAL_CHAIN": "PASS" if j["chain_ok"] else "FAIL",
+                "ORPHAN_SEQUENCE": "PASS" if not truth["objectives.json"][
+                    "orphan_sequences"] else "FAIL"}
+    return {"sessions": sess_out, "sequences": seq_out, "decisions": unit_out,
+            "revisions": revisions, "reasoning": reasoning_out,
+            "global": globals_}
+
+
+# ------------------------------------------------------ requirement rows
+
+def test_outcomes(log, ids):
+    text = log.decode("utf-8", "replace")
+    out = {}
+    for t in ids:
+        short = t.split("/")[-1]
+        if re.search(r"(?m)^PASSED .*%s\b" % re.escape(short), text) or \
+                re.search(r"(?m)%s PASSED" % re.escape(short), text):
+            out[t] = "PASSED"
+        elif re.search(r"(?m)^(FAILED|ERROR) .*%s\b" % re.escape(short),
+                       text) or re.search(r"(?m)%s (FAILED|ERROR)" %
+                                          re.escape(short), text):
+            out[t] = "FAILED"
+        elif re.search(r"(?m)^ERROR (?:\S*/)?%s(?: - |\s*$)" % re.escape(
+                short.split("::")[0]), text):
+            out[t] = "FAILED"     # its module could not be collected
+        else:
+            out[t] = "NOT_RUN"
+    return out
+
+
+def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
+    """A commit's tests on its tree and its parent's (the commit's test
+    files copied in), each file in its own pytest call; cached by commit,
+    parent and test ids."""
+    key = digest(canon([commit, parent, sorted(ids)]).encode("utf-8"))[7:23]
+    path = os.path.join(cache, "%s-%s.json" % (commit[:7], key))
+    if os.path.isfile(path):
+        return read_json(path)
+    os.makedirs(cache, exist_ok=True)
+    roots, out = {}, {"commit": commit, "parent": parent, "ids": ids}
+    try:
+        for side, ref in (("commit", commit), ("parent", parent)):
+            roots[side] = tempfile.mkdtemp(prefix="scan-tree-%s-%s-" % (
+                side, ref[:7]), dir=tree_parent)
+            data = git_out(repo, "archive", "--format=tar", ref, binary=True)
+            with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+                tar.extractall(roots[side])
+        files = []
+        for t in ids:
+            if t.split("::")[0] not in files:
+                files.append(t.split("::")[0])
+        for rel in files:
+            shutil.copyfile(os.path.join(roots["commit"], rel),
+                            os.path.join(roots["parent"], rel))
+        for side in ("commit", "parent"):
+            log = b""
+            for rel in files:
+                cmd = [python, "-m", "pytest"] + [
+                    t.replace("tests/autobot/", "", 1) for t in ids
+                    if t.split("::")[0] == rel] + [
+                    "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
+                    "--continue-on-collection-errors"]
+                done = subprocess.run(
+                    cmd, cwd=os.path.join(roots[side], "tests", "autobot"),
+                    env=dict(os.environ, PYTHONPATH=os.path.join(
+                        roots[side], "src"), PYTHONDONTWRITEBYTECODE="1"),
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                log += ("=== %s ===\n" % rel).encode("utf-8") + done.stdout
+            out[side] = {"log_sha256": digest(log),
+                         "outcomes": test_outcomes(log, ids)}
+            with open(path[:-5] + "-%s.log" % side, "wb") as fh:
+                fh.write(log)
+    finally:
+        for root in roots.values():
+            shutil.rmtree(root, ignore_errors=True)
+    os.makedirs(cache, exist_ok=True)
+    write_json(path, out)
+    return out
+
+
+def mechanism(repo, doc, eras, runs):
+    era = eras.get(doc["id"]) or {}
+    commit, parent = era.get("commit"), era.get("parent")
+    phrases = []
+    for m in doc.get("mechanism", []):
+        now = git_out(repo, "show", "%s:%s" % (commit, m["path"])) or ""
+        before = git_out(repo, "show", "%s:%s" % (parent, m["path"])) or ""
+        phrases.append({"path": m["path"], "phrase": m["commit_contains"],
+                        "in_commit": m["commit_contains"] in now,
+                        "in_parent": m["commit_contains"] in before})
+    changed = [p for p in (git_out(repo, "diff", "--name-only", parent,
+                                   commit) or "").splitlines() if p]
+    frozen = sorted(p for p in changed if any(
+        p.startswith(f) for f in doc.get("frozen_paths", FROZEN_PATHS)))
+    ok = bool(phrases) and all(p["in_commit"] and not p["in_parent"]
+                               for p in phrases) and not frozen
+    run = runs.get(doc["id"])
+    tests = []
+    guards = set(doc.get("guard_tests", []))
+    for t in doc.get("tests", []):
+        c = (run or {}).get("commit", {}).get("outcomes", {}).get(t)
+        p = (run or {}).get("parent", {}).get("outcomes", {}).get(t)
+        want = "PASSED" if t in guards else "FAILED"
+        tests.append({"test": t, "commit": c, "parent": p,
+                      "detects": c == "PASSED" and p == want
+                      if run else None})
+    if run is None:
+        status = "OPEN" if ok else "FAIL"
+    else:
+        status = "PASS" if ok and all(t["detects"] for t in tests) \
+            else "FAIL"
+    return status, {"phrases": phrases, "frozen_paths_touched": frozen,
+                    "tests": tests, "tests_run": run is not None}
+
+
+def production(doc, era, truth, checks, store):
+    """Each production check of a requirement, over the units its era
+    covers and those before it."""
+    start = era.get("start_utc") or "9999"
+    seqs = {s["sequence_id"]: s for s in truth["sequences.json"]["sequences"]}
+    sess = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    stagings = {s["attempt_id"]: s for s in
+                truth["staging.json"]["stagings"]}
+    verdicts = {c["attempt_id"]: c for c in checks["sessions"]}
+    out = []
+    for p in doc.get("production", []):
+        kind, basis = p["check"], p.get("era_basis", "attempt_created")
+        items = []      # (when, id, verdict, detail)
+        if kind in ("CORRECTIONS_CARRIED",):
+            phrases = p.get("phrases") or []
+            reviews = {r["sequence_id"]: r
+                       for r in truth["reviews.json"]["reviews"]}
+            accepted_at = {s["sequence_id"]: (s["acceptance"] or [None] * 4)[3]
+                           for s in truth["sequences.json"]["sequences"]}
+            for run in truth["orchestration.json"]["runs"]:
+                for d in run["decisions"]:
+                    if d["status"] != "APPLIED":
+                        continue
+                    node = next((n for n in run["nodes"]
+                                 if n["node_id"] == d["origin_id"]), {})
+                    raised = set()
+                    for rv in run["nodes"]:
+                        if node.get("node_id") not in rv["reviews"]:
+                            continue
+                        for b in rv["bindings"]:
+                            at = accepted_at.get(b["sequence_id"])
+                            if not at or at >= d["created_utc"]:
+                                continue
+                            for f in (reviews.get(b["sequence_id"]) or {}
+                                      ).get("findings", []):
+                                for ph in phrases:
+                                    if f["phrases"].get(ph):
+                                        raised.add(ph)
+                    missing = sorted(ph for ph in raised
+                                     if not d["description_phrases"].get(ph))
+                    items.append((d["created_utc"], d["proposal_id"],
+                                  "PASS" if not missing else "FAIL",
+                                  missing))
+        else:
+            for c in checks["sessions"]:
+                s = sess[c["attempt_id"]]
+                seq = seqs.get(s["sequence_id"]) or {}
+                record = seq.get("record") or {}
+                when = record.get("frozen_utc") if basis == "record_frozen" \
+                    else s["created_utc"]
+                is_rev = bool(s["execution"]["revision_inputs"]) or any(
+                    r["attempt_id"] == s["attempt_id"]
+                    for r in checks["revisions"])
+                applies = {
+                    "governed": "COMMAND_GOVERNANCE" in record.get(
+                        "evidence_requirements", []),
+                    "lent": bool(s["terminal"]["lent"]),
+                    "revision": is_rev,
+                    "staged": s["attempt_id"] in stagings,
+                    "any": True}.get(p.get("applies_to", "any"), True)
+                if not applies:
+                    continue
+                if kind == "CONTRACT_MARK":
+                    if not record.get("prompt_present"):
+                        continue
+                    has = record["prompt_marks"].get(p["mark"])
+                    items.append((when, c["attempt_id"],
+                                  "PASS" if has == (when >= start)
+                                  else "FAIL", {"mark": has}))
+                elif kind == "NOTE_MARK":
+                    st = stagings.get(s["attempt_id"])
+                    if not st or not st["note_present"]:
+                        continue
+                    has = st["note_marks"].get(p["mark"])
+                    variant = st["note_marks"].get(p.get("with_inputs_mark"))
+                    with_inputs = any(f["kind"] == "predecessor"
+                                      for f in st["files"])
+                    good = has == (when >= start) and (
+                        not has or not p.get("with_inputs_mark") or
+                        variant == with_inputs)
+                    items.append((when, c["attempt_id"],
+                                  "PASS" if good else "FAIL",
+                                  {"mark": has, "variant": variant}))
+                elif kind == "RESULT_NAMES_NO_REVIEW":
+                    if s["artifact"] is None or s["state"] != "VERIFIED":
+                        items.append((when, c["attempt_id"], "OPEN",
+                                      "not collected"))
+                        continue
+                    lines = s["result"]["review_mentions"] or []
+                    items.append((when, c["attempt_id"],
+                                  "PASS" if not lines else "FAIL",
+                                  [l[0] for l in lines]))
+                elif kind == "STAGED_PARTS":
+                    if c["notes"].get("parts_full") is None:
+                        continue
+                    items.append((when, c["attempt_id"],
+                                  c["notes"]["parts_full"], None))
+                elif kind == "REVISION_SELECTION":
+                    for r in checks["revisions"]:
+                        if r["attempt_id"] == c["attempt_id"]:
+                            items.append((when, c["attempt_id"],
+                                          r["verdict"], None))
+                elif kind == "INPUTS_READ" and p.get("inputs") == "revision":
+                    st = stagings.get(s["attempt_id"])
+                    files = [f for f in (st or {}).get("files", [])
+                             if f["kind"] in ("previous", "review")]
+                    if not files:
+                        continue
+                    if s["state"] != "VERIFIED":
+                        items.append((when, c["attempt_id"], "OPEN",
+                                      "not collected"))
+                        continue
+                    seen = [f["lines_seen_in_any_output"] / float(
+                        f["lines_total"]) >= 0.95 if f["lines_total"]
+                        else True for f in files]
+                    items.append((when, c["attempt_id"], status_of(seen),
+                                  [[f["name"], f["lines_seen_in_any_output"],
+                                    f["lines_total"]] for f in files]))
+                elif kind == "INPUTS_AS_ACCEPTED" and \
+                        p.get("inputs") == "revision":
+                    st = stagings.get(s["attempt_id"])
+                    files = [f for f in (st or {}).get("files", [])
+                             if f["kind"] in ("previous", "review")]
+                    if not files:
+                        continue
+                    acc = accepted_attempts(truth)
+                    items.append((when, c["attempt_id"], status_of([
+                        bool(acc.get(f["sequence_id"])) and
+                        acc[f["sequence_id"]][1] == f["content_sha256"] and
+                        f["note_line"] is not None for f in files]), None))
+                else:
+                    v = c["checks"].get(kind)
+                    if v in (None, "NOT_APPLICABLE"):
+                        continue
+                    items.append((when, c["attempt_id"], v,
+                                  c["notes"].get(kind.split("_")[0].lower())))
+        if kind in ("CONTRACT_MARK", "NOTE_MARK"):
+            entry = {"check": kind, "era_consistent": status_of(
+                [i[2] == "PASS" for i in items if i[2] != "OPEN"]),
+                "items": len(items),
+                "inconsistent": [i[1] for i in items if i[2] == "FAIL"]}
+        else:
+            before = [i for i in items if (i[0] or "") < start]
+            after = [i for i in items if (i[0] or "") >= start]
+            entry = {"check": kind,
+                     "before": status_of([i[2] == "PASS" for i in before
+                                          if i[2] != "OPEN"])
+                     if before else "OPEN",
+                     "after": status_of([i[2] == "PASS" for i in after
+                                         if i[2] != "OPEN"])
+                     if after else "OPEN",
+                     "items_before": len(before), "items_after": len(after),
+                     "open_after": [i[1] for i in after if i[2] == "OPEN"],
+                     "failing_after": [[i[1], i[3]] for i in after
+                                       if i[2] == "FAIL"]}
+            if p.get("expect_before"):
+                entry["defect_shown"] = (entry["before"] == p[
+                    "expect_before"]) if before else None
+        out.append(entry)
+    return out
+
+
+# --------------------------------------------------------- continuity
+
+def continuity(current, previous):
+    """This scan against the one before it: the journal extends, and no
+    append-only row changed."""
+    if previous is None:
+        return {"verdict": "OPEN", "reason": "no previous scan given"}
+    problems = []
+    pj, cj = previous["journal.json"]["chain"], current["journal.json"][
+        "chain"]
+    if cj[:len(pj)] != pj:
+        problems.append("the previous journal is not a prefix of this one")
+    pt = previous["continuity.json"]["tables"]
+    ct = current["continuity.json"]["tables"]
+    for name, table in pt.items():
+        now = {r[0]: r for r in (ct.get(name) or {}).get("rows", [])}
+        for key, fixed, once in table["rows"]:
+            r = now.get(key)
+            if r is None:
+                problems.append("%s %s: removed" % (name, key))
+            elif r[1] != fixed:
+                problems.append("%s %s: changed" % (name, key))
+            else:
+                for col, v in once.items():
+                    if v is not None and r[2].get(col) != v:
+                        problems.append("%s %s: %s changed after it was set"
+                                        % (name, key, col))
+    return {"verdict": "PASS" if not problems else "FAIL",
+            "previous_head": pj[-1] if pj else None,
+            "head": cj[-1] if cj else None, "problems": problems[:40],
+            "problem_count": len(problems)}
+
+
+# ------------------------------------------------------- planted faults
+
+def _edit(path, change):
+    doc = read_json(path)
+    change(doc)
+    write_json(path, doc)
+
+
+def _first(seq, pred):
+    return next(x for x in seq if pred(x))
+
+
+FAULTS = [
+    ("a governed command's id changed", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["transcript"][
+         "governed_calls"])["transcript"]["governed_calls"][0].__setitem__(
+         2, "zz")),
+    ("a terminal claim turned to MATCH", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["terminal"]["result"] ==
+                      "MISMATCH")["terminal"].update(result="MATCH")),
+    ("a stated judgment changed", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["result"]["judgment"])[
+         "result"].update(judgment="ACCEPT")),
+    ("an admitted gate decision dropped", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["gate"]["admitted"])[
+         "gate"]["admitted"].pop()),
+    ("a part the rule gives changed", "FACT_MISMATCH", "staging.json",
+     lambda d: _first([f for s in d["stagings"] for f in s["files"]],
+                      lambda f: f["parts_by_rule"])["parts_by_rule"][
+         0].update(part_sha256="sha256:" + "4" * 64)),
+    ("lines seen raised", "FACT_MISMATCH", "staging.json",
+     lambda d: _first([f for s in d["stagings"] for f in s["files"]],
+                      lambda f: f["lines_total"]).update(
+         lines_seen_in_any_output=10 ** 6)),
+    ("a note mark flipped", "FACT_MISMATCH", "staging.json",
+     lambda d: [s["note_marks"].update({k: not v}) for s in d["stagings"][:1]
+                for k, v in list(s["note_marks"].items())[:1]]),
+    ("an acceptance removed", "FACT_MISMATCH", "sequences.json",
+     lambda d: _first(d["sequences"], lambda s: s["acceptance"]).update(
+         acceptance=None)),
+    ("a prompt mark flipped", "FACT_MISMATCH", "sequences.json",
+     lambda d: [s["record"]["prompt_marks"].update({k: not v})
+                for s in d["sequences"][:1] if s["record"]
+                for k, v in list(s["record"]["prompt_marks"].items())[:1]]),
+    ("a sequence dropped from an objective", "FACT_MISMATCH",
+     "objectives.json",
+     lambda d: _first(d["objectives"], lambda o: o["sequences"])[
+         "sequences"].pop()),
+    ("a decision's status changed", "FACT_MISMATCH", "orchestration.json",
+     lambda d: _first([x for r in d["runs"] for x in r["decisions"]],
+                      lambda x: True).update(status="REJECTED")),
+    ("a finding's tokens changed", "FACT_MISMATCH", "reviews.json",
+     lambda d: _first([f for r in d["reviews"] for f in r["findings"]],
+                      lambda f: True)["tokens"].append("C999")),
+    ("a reasoning count changed", "FACT_MISMATCH", "reasoning.json",
+     lambda d: _first(d["orchestration_reasoning"], lambda o: True).update(
+         decisions=-1)),
+    ("a journal hash changed", "FACT_MISMATCH", "journal.json",
+     lambda d: d["chain"][len(d["chain"]) // 2].__setitem__(
+         1, "sha256:" + "6" * 64)),
+    ("an append-only row's hash changed", "FACT_MISMATCH",
+     "continuity.json",
+     lambda d: _first(list(d["tables"].values()), lambda t: t["rows"])[
+         "rows"][0].__setitem__(1, "sha256:" + "7" * 64)),
+    ("an object said absent", "OBJECT_MISMATCH", "objects.json",
+     lambda d: _first(d["objects"], lambda o: o["present"]).update(
+         present=False)),
+    ("a snapshot hash changed", "SNAPSHOT_MISMATCH", "scan.json",
+     lambda d: d["sources"]["autobot.db"].update(
+         sha256="sha256:" + "2" * 64)),
+    ("an era moved", "ERA_MISMATCH", "scan.json",
+     lambda d: _first(list(d["eras"].values()), lambda e: not (
+         e["basis"] or "").startswith("set by hand")).update(
+         start_utc="2026-01-01T00:00:00Z")),
+    ("a cited row's hash changed", "ROW_MISMATCH", "sequences.json",
+     lambda d: d["sequences"][0]["source"].update(
+         row_sha256="sha256:" + "8" * 64)),
+    ("a cited row's key changed", "REF_UNRESOLVED", "sequences.json",
+     lambda d: d["sequences"][0]["source"]["primary_key"].update(
+         sequence_id="sq_absent")),
+    ("a transcript's session id changed", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["transcript"][
+         "session_id"])["transcript"].update(session_id="other-session")),
+    ("a staged input's address changed", "FACT_MISMATCH", "staging.json",
+     lambda d: _first([f for s in d["stagings"] for f in s["files"]],
+                      lambda f: True).update(
+         content_sha256="sha256:" + "9" * 64)),
+    ("a recorded revision input dropped", "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["execution"][
+         "revision_inputs"])["execution"]["revision_inputs"].pop()),
+    ("a result's line naming a review removed", "FACT_MISMATCH",
+     "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["result"][
+         "review_mentions"])["result"]["review_mentions"].pop()),
+    ("a terminal probe said to read the exact path", "FACT_MISMATCH",
+     "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["terminal"]["probes"])[
+         "terminal"]["probes"][0].__setitem__(
+         2, [".autobot/inputs/TERMINAL.md"])),
+]
+# The check each fault's facts feed (every check kind has one).
+FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
+               "GATE_COVERAGE", "STAGED_PARTS", "INPUTS_READ", "NOTE_MARK",
+               "AUTHORITY_PATH", "CONTRACT_MARK", "ORPHAN_SEQUENCE",
+               "UNIT_CHAIN", "CORRECTIONS_CARRIED", "REASONING_APPLIED",
+               "JOURNAL_CHAIN", "CONTINUITY", "ARTIFACT_IN_STORE",
+               "SNAPSHOT_FREEZE", "ERAS", "ROWS", "ROWS",
+               "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
+               "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH")
+
+
+def run_matrix(scan, truth, snaps, store, repo, reqs, work):
+    results = []
+    for (title, expected, doc, plant), feeds in zip(FAULTS, FAULT_FEEDS):
+        tmp = tempfile.mkdtemp(prefix="scan-fault-", dir=work)
+        facts = os.path.join(tmp, "facts")
+        shutil.copytree(os.path.join(scan, "facts"), facts)
+        try:
+            _edit(os.path.join(facts, doc), plant)
+            fails = Failures()
+            check_facts(scan, facts, truth, snaps, store, repo, reqs, fails,
+                        {})
+            results.append({"fault": title, "expected": expected,
+                            "feeds": feeds,
+                            "caught": expected in fails.codes(),
+                            "codes": fails.codes()})
+        except StopIteration:
+            results.append({"fault": title, "expected": expected,
+                            "feeds": feeds, "caught": None, "codes": [],
+                            "note": "nothing in this scan to plant it in"})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return results
+
+
+# --------------------------------------------------------------- outputs
+
+def write_manifest(scan, tools):
+    files = {}
+    for sub in ("facts", "verdicts"):
+        for name in sorted(os.listdir(os.path.join(scan, sub))):
+            path = os.path.join(scan, sub, name)
+            files["%s/%s" % (sub, name)] = {"sha256": hash_path(path),
+                                            "bytes": os.path.getsize(path)}
+    files["summary.txt"] = {"sha256": hash_path(os.path.join(
+        scan, "summary.txt")), "bytes": os.path.getsize(os.path.join(
+            scan, "summary.txt"))}
+    raw = (json.dumps({"verifier": VERIFIER_ID, "tools": tools,
+                       "files": files}, sort_keys=True, indent=1) +
+           "\n").encode("utf-8")
+    with open(os.path.join(scan, "manifest.json"), "wb") as fh:
+        fh.write(raw)
+    with open(os.path.join(scan, "manifest.sha256"), "w", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write("%s  manifest.json\n" % hashlib.sha256(raw).hexdigest())
+    return hashlib.sha256(raw).hexdigest()
+
+
+def tally(values):
+    out = {}
+    for v in values:
+        out[v] = out.get(v, 0) + 1
+    return out
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--scan", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--previous", default=None,
+                   help="the scan before this one, for continuity")
+    p.add_argument("--matrix", action="store_true")
+    p.add_argument("--run-tests", action="store_true",
+                   help="run each requirement's tests on its commit and"
+                        " parent (cached under the scans folder)")
+    p.add_argument("--tree-parent", default=None)
+    args = p.parse_args(argv)
+    scan, repo = os.path.abspath(args.scan), os.path.abspath(args.repo)
+    facts_dir = os.path.join(scan, "facts")
+    import time
+    started = time.time()
+    sdoc = read_json(os.path.join(facts_dir, "scan.json"))
+    snaps = {}
+    for name in DATABASES:
+        path = sdoc["sources"][name]["path"]
+        if not os.path.isfile(path):
+            print("snapshot unavailable: %s" % path)
+            return 2
+        snaps[name] = Snapshot(path)
+        snaps[name].file_hash = hash_path(path)
+    store = Store(sdoc["store_root"])
+    reqs = read_requirements(repo, sdoc)
+    marks = requirement_marks(reqs)
+    truth = derive_all(snaps, store, repo, sdoc.get("gate_root"), marks)
+    derived = time.time()
+    fails, sections = Failures(), {}
+    check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
+                sections)
+    checks = run_checks(truth, store)
+    checked = time.time()
+
+    eras = derive_eras(repo, reqs, sdoc.get("eras") or {})
+    root = os.path.dirname(scan)
+    runs = {}
+    cache = os.path.join(root, "tests-cache")
+    for rid, doc in sorted(reqs.items()):
+        if doc.get("missing") or not doc.get("tests"):
+            continue
+        era = eras.get(rid) or {}
+        key = digest(canon([era.get("commit"), era.get("parent"),
+                            sorted(doc["tests"])]).encode("utf-8"))[7:23]
+        cached = os.path.join(cache, "%s-%s.json" % (
+            (era.get("commit") or "")[:7], key))
+        if os.path.isfile(cached):
+            runs[rid] = read_json(cached)
+        elif args.run_tests:
+            runs[rid] = run_commit_tests(
+                repo, era["commit"], era["parent"], doc["tests"],
+                os.path.abspath(args.tree_parent or os.path.dirname(repo)),
+                sys.executable, cache)
+
+    previous = None
+    if args.previous:
+        pf = os.path.join(os.path.abspath(args.previous), "facts")
+        previous = {n: read_json(os.path.join(pf, n))
+                    for n in ("journal.json", "continuity.json")}
+    cont = continuity(truth, previous)
+
+    work = os.path.join(root, "verify-work")
+    os.makedirs(work, exist_ok=True)
+    matrix = run_matrix(scan, truth, snaps, store, repo, reqs, work) \
+        if args.matrix else []
+    integrity = not fails.items
+    caught = [m["caught"] for m in matrix if m["caught"] is not None]
+    proof = ("PASS" if integrity and all(caught) else "FAIL") if matrix \
+        else ("OPEN" if integrity else "FAIL")
+    rows = []
+    for rid, doc in sorted(reqs.items()):
+        if doc.get("missing"):
+            rows.append({"requirement": rid, "missing": True})
+            continue
+        mstatus, mdetail = mechanism(repo, doc, eras, runs)
+        prod = production(doc, eras.get(rid) or {}, truth, checks, store)
+        afters = [e.get("after") or e.get("era_consistent") for e in prod]
+        rows.append({"requirement": rid, "build": doc.get("build"),
+                     "commit": (eras.get(rid) or {}).get("commit"),
+                     "era": eras.get(rid), "mechanism": mstatus,
+                     "mechanism_detail": mdetail,
+                     "production_evidence": prod,
+                     "fix_shown": "FAIL" if "FAIL" in afters else (
+                         "OPEN" if "OPEN" in afters else "PASS"),
+                     "independent_proof": proof})
+    freeze = sections.get("freeze")
+    globals_ = dict(checks["global"], CONTINUITY=cont["verdict"],
+                    SNAPSHOT_FREEZE="PASS" if freeze in (
+                        "lease-absent", "holder-boundary") else "OPEN")
+
+    vdir = os.path.join(scan, "verdicts")
+    os.makedirs(vdir, exist_ok=True)
+    stamp = {"verifier": VERIFIER_ID, "verified_utc": utc_now(),
+             "snapshot": {n: snaps[n].file_hash for n in DATABASES}}
+    write_json(os.path.join(vdir, "validation.json"), dict(
+        stamp, failures=fails.items, sections=sections))
+    write_json(os.path.join(vdir, "sessions.json"), dict(
+        stamp, sessions=checks["sessions"], sequences=checks["sequences"]))
+    write_json(os.path.join(vdir, "objectives.json"), dict(
+        stamp, decisions=checks["decisions"], revisions=checks["revisions"],
+        reasoning=checks["reasoning"], global_checks=globals_))
+    write_json(os.path.join(vdir, "reconciliation.json"), dict(
+        stamp, rows=rows))
+    write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
+    write_json(os.path.join(vdir, "matrix.json"), dict(stamp, faults=matrix))
+    write_json(os.path.join(vdir, "tests.json"), dict(stamp, runs={
+        rid: {k: v for k, v in r.items() if k != "ids"}
+        for rid, r in runs.items()}))
+
+    by_check = {}
+    for s in checks["sessions"]:
+        for c, v in s["checks"].items():
+            by_check.setdefault(c, []).append(v)
+    for s in checks["sequences"]:
+        for c, v in s["checks"].items():
+            by_check.setdefault(c, []).append(v)
+    for d in checks["decisions"]:
+        for c, v in d["checks"].items():
+            by_check.setdefault(c, []).append(v)
+    by_check["REVISION_SELECTION"] = [r["verdict"]
+                                      for r in checks["revisions"]]
+    by_check["REASONING_APPLIED"] = [
+        r["REASONING_APPLIED"] for k in ("cycle_reasoning",
+                                         "orchestration_reasoning")
+        for r in checks["reasoning"][k]]
+    lines = ["scan %s  verified %s by %s" % (os.path.basename(scan),
+                                             stamp["verified_utc"],
+                                             VERIFIER_ID),
+             "snapshot freeze: %s; journal head %s" % (
+                 freeze, truth["journal.json"]["head"][0]
+                 if truth["journal.json"]["head"] else None),
+             "integrity failures: %d %s" % (len(fails.items), fails.codes()),
+             "faults caught: %s" % ("%d of %d, covering %d check kinds" % (
+                 sum(caught), len(caught), len({m["feeds"] for m in matrix
+                                                if m["caught"]}))
+                                    if matrix else "not run"),
+             "time: derivation %.1f s, comparison and checks %.1f s, the"
+             " rest (tests, matrix, writing) %.1f s" % (
+                 derived - started, checked - derived,
+                 time.time() - checked),
+             "ledger: %d objectives, %d sequences, %d sessions" % (
+                 len(truth["objectives.json"]["objectives"]),
+                 len(truth["sequences.json"]["sequences"]),
+                 len(truth["sessions.json"]["sessions"])),
+             "", "checks (PASS / FAIL / OPEN / NOT_APPLICABLE):"]
+    for c in sorted(by_check):
+        t = tally(by_check[c])
+        lines.append("  %-22s %s" % (c, " / ".join(
+            str(t.get(v, 0)) for v in VERDICTS)))
+    for c, v in sorted(globals_.items()):
+        lines.append("  %-22s %s" % (c, v))
+    lines += ["", "requirements (mechanism, fix shown, proof):"]
+    for r in rows:
+        if r.get("missing"):
+            lines.append("  %-9s requirement file missing" % r["requirement"])
+            continue
+        lines.append("  %-9s %-4s mechanism %-4s fix %-4s proof %s  (era"
+                     " from %s)" % (r["requirement"], r["build"],
+                                    r["mechanism"], r["fix_shown"],
+                                    r["independent_proof"],
+                                    (r["era"] or {}).get("start_utc")))
+        for e in r["production_evidence"]:
+            if "era_consistent" in e:
+                lines.append("      %-24s era consistent %s (%d units)" % (
+                    e["check"], e["era_consistent"], e["items"]))
+            else:
+                lines.append("      %-24s before %-4s after %-4s (%d/%d)%s"
+                             % (e["check"], e["before"], e["after"],
+                                e["items_before"], e["items_after"],
+                                "  defect shown" if e.get("defect_shown")
+                                else ""))
+    fail_items = [(s["attempt_id"], c) for s in checks["sessions"]
+                  for c, v in s["checks"].items() if v == "FAIL"]
+    if fail_items:
+        lines += ["", "first failing session checks:"]
+        for aid, c in fail_items[:8]:
+            lines.append("  %s %s" % (c, aid))
+    with open(os.path.join(scan, "summary.txt"), "w", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
+    tools = {rel: hash_path(os.path.join(repo, rel.replace("/", os.sep)))
+             for rel in ("verification/scan/extract.py",
+                         "verification/scan/verify.py")}
+    sealed = write_manifest(scan, tools)
+    with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write(canon({
+            "scan_id": os.path.basename(scan),
+            "verified_utc": stamp["verified_utc"],
+            "snapshot": stamp["snapshot"], "freeze": freeze,
+            "journal_head": truth["journal.json"]["head"],
+            "integrity_failures": len(fails.items),
+            "faults": [sum(caught), len(caught)] if matrix else None,
+            "checks": {c: tally(v) for c, v in sorted(by_check.items())},
+            "rows": {r["requirement"]: [r.get("mechanism"),
+                                        r.get("fix_shown")] for r in rows},
+            "manifest_sha256": sealed}) + "\n")
+    print("\n".join(lines))
+    for f in fails.items[:20]:
+        print("  %s %s %s" % (f["code"], f["where"], f["detail"][:200]))
+    return 1 if fails.items or (matrix and not all(caught)) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

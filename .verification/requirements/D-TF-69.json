@@ -1,0 +1,28 @@
+{
+ "id": "D-TF-69",
+ "build": "B23",
+ "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+ "era_start_utc": "2026-11-29T04:13:00Z",
+ "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+ "requirement": "A governed session finds the terminal lent to it: TERMINAL.md is named relative to the directory the session starts in.",
+ "mechanism": [
+  {"path": "src/intelligence/prompts.py",
+   "commit_contains": "the directory your session starts in"},
+  {"path": "src/intelligence/policy.py",
+   "commit_contains": ".autobot/inputs/TERMINAL.md"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": ".autobot/inputs/TERMINAL.md"}
+ ],
+ "tests": [
+  "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts",
+  "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "CONTRACT_MARK", "era_basis": "record_frozen",
+   "applies_to": "governed",
+   "mark": "the directory your session starts in"},
+  {"check": "TERMINAL_CLAIM", "era_basis": "record_frozen",
+   "applies_to": "lent", "expect_before": "FAIL"}
+ ]
+}

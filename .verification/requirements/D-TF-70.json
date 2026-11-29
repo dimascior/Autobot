@@ -1,0 +1,39 @@
+{
+ "id": "D-TF-70",
+ "build": "B23",
+ "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+ "era_start_utc": "2026-11-29T04:13:00Z",
+ "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+ "requirement": "A unit run again after a rejection is given its previous result and every judged review, and the revision carries every review's corrections.",
+ "mechanism": [
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def revision_inputs"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def review_history"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "review_history(plan, nodes, node)"},
+  {"path": "src/intelligence/orchestrator_policy.py",
+   "commit_contains": "the earlier reviews' included"}
+ ],
+ "tests": [
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings",
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result",
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results",
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+ ],
+ "production": [
+  {"check": "REVISION_SELECTION", "era_basis": "attempt_created",
+   "applies_to": "revision", "expect_before": "FAIL"},
+  {"check": "INPUTS_AS_ACCEPTED", "era_basis": "attempt_created",
+   "applies_to": "revision", "inputs": "revision"},
+  {"check": "INPUTS_READ", "era_basis": "attempt_created",
+   "applies_to": "revision", "inputs": "revision"},
+  {"check": "CORRECTIONS_CARRIED", "era_basis": "decision_created",
+   "phrases": ["query text", "metavariable", "2026-11-01", "C8", "303583",
+               "identity basis"],
+   "phrases_basis": "The phrases gate roimpl-177 located each of reviews 1 to 4's corrections by, as the B23 package used them."}
+ ]
+}
