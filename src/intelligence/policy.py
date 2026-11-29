@@ -382,7 +382,10 @@ The session that does a unit:
   given that result as .autobot/inputs/<unit key>.previous.md and every
   judged review of the unit as .autobot/inputs/<review key>.<n>.md: your
   guidance has it build on the previous result, keep what the reviews
-  accepted, and correct everything any of them asked for;
+  accepted, and correct everything any of them asked for, citing each fact
+  from the accepted results it rests on or a file or command they name.
+  Its reviewer is given its result and those accepted results; the
+  previous result and the reviews guide the revision;
 - reports structured findings and, for research, claims that cite what it
   read.
 
