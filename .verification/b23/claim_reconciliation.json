@@ -1,0 +1,517 @@
+{
+ "columns": [
+  "mechanism",
+  "production_evidence",
+  "independent_proof"
+ ],
+ "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+ "freeze_boundary": "2026-11-29T04:13:00Z",
+ "rows": [
+  {
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_artifacts": [
+    "requirement.json",
+    "test_runs.json"
+   ],
+   "note": "defect_before_b23 is the four investigator chains, link by link. A unit's guidance is its frozen prompt, so the fix is shown only by a unit whose record was frozen after the boundary, lent a terminal and collected; a unit dispatched after B23 on a record frozen before it ran on the old text.",
+   "production_artifacts": [
+    "terminal_lease_chain.json",
+    "open: B23-T16 (not collected at capture)"
+   ],
+   "production_evidence": {
+    "defect_before_b23": "PASS",
+    "fix_after_b23": "FAIL",
+    "guidance_era_consistent": "PASS",
+    "other_mismatches_before_b23": [
+     {
+      "attempt_created_utc": "2026-11-29T03:47:58.854Z",
+      "binding_ordinal": 4,
+      "claim_id": "B23-T08",
+      "created": [
+       "tmx1bdnjrj"
+      ],
+      "lent": [
+       47338,
+       "tmx18ulvgi"
+      ],
+      "probed": [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      "record_frozen_utc": "2026-11-29T03:47:36.075Z",
+      "reported": [
+       47338,
+       "tmx1bdnjrj"
+      ],
+      "unit": "command_synthesis"
+     },
+     {
+      "attempt_created_utc": "2026-11-29T01:13:10.679Z",
+      "binding_ordinal": 2,
+      "claim_id": "B23-T12",
+      "created": [
+       "tmx15gi0hh"
+      ],
+      "lent": [
+       47338,
+       "tmx0z7ry2g"
+      ],
+      "probed": [
+       ".autobot\\TERMINAL.md",
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+      ],
+      "record_frozen_utc": "2026-11-29T00:31:11.478Z",
+      "reported": [
+       47338,
+       "tmx15gi0hh"
+      ],
+      "unit": "review_command_synthesis"
+     },
+     {
+      "attempt_created_utc": "2026-11-29T02:42:45.904Z",
+      "binding_ordinal": 3,
+      "claim_id": "B23-T13",
+      "created": [
+       "tmx18ulvgi"
+      ],
+      "lent": [
+       47338,
+       "tmx15gi0hh"
+      ],
+      "probed": [],
+      "record_frozen_utc": "2026-11-29T02:24:12.359Z",
+      "reported": [
+       47338,
+       "tmx18ulvgi"
+      ],
+      "unit": "review_command_synthesis"
+     },
+     {
+      "attempt_created_utc": "2026-11-29T04:44:43.933Z",
+      "binding_ordinal": 4,
+      "claim_id": "B23-T14",
+      "created": [
+       "tmx1d3s7hk"
+      ],
+      "lent": [
+       47338,
+       "tmx1bdnjrj"
+      ],
+      "probed": [
+       ".autobot/TERMINAL.md"
+      ],
+      "record_frozen_utc": "2026-11-29T03:47:36.108Z",
+      "reported": [
+       47338,
+       "tmx1d3s7hk"
+      ],
+      "unit": "review_command_synthesis"
+     }
+    ]
+   },
+   "proof_artifacts": [
+    "independent_validation.json",
+    "adversarial_matrix.json"
+   ],
+   "requirement": "D-TF-69"
+  },
+  {
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_artifacts": [
+    "requirement.json",
+    "test_runs.json"
+   ],
+   "note": "Inputs: each unit run again after B23 was given, by address, the result its newest review examined and every judged review in order. Instruction: each REVISE_UNIT applied after B23 is checked for every correction phrase any review up to it raised; the phrases it lacks are listed.",
+   "production_artifacts": [
+    "revision_chain.json"
+   ],
+   "production_evidence": {
+    "defect_before_b23": "PASS",
+    "fix_after_b23_inputs": "PASS",
+    "fix_after_b23_inputs_given": [
+     {
+      "binding_ordinal": 5,
+      "previous": [
+       "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6"
+      ],
+      "reviews": [
+       [
+        "review_command_synthesis.1",
+        "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.2",
+        "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.3",
+        "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.4",
+        "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+        "REJECT"
+       ]
+      ],
+      "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df"
+     },
+     {
+      "binding_ordinal": 6,
+      "previous": [
+       "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e"
+      ],
+      "reviews": [
+       [
+        "review_command_synthesis.1",
+        "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.2",
+        "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.3",
+        "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.4",
+        "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.5",
+        "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+        "REJECT"
+       ]
+      ],
+      "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e"
+     }
+    ],
+    "fix_after_b23_instruction": "FAIL",
+    "fix_after_b23_instruction_missing": {
+     "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680": [
+      "C8"
+     ],
+     "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302": [
+      "C8"
+     ]
+    },
+    "q1_selection_after_b23": "PASS",
+    "q2_staging_after_b23": "PASS",
+    "q3_consumption_after_b23": "FAIL",
+    "revisions_after_b23": [
+     {
+      "binding_ordinal": 5,
+      "expected": [
+       [
+        "command_synthesis.previous",
+        "previous",
+        "sq_40e93cd77ea16f41cdda497e0fc76775",
+        "at_ae0362f07662772e7df72eacbbafbe84",
+        "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.1",
+        "review",
+        "sq_47ad487da930672a5c98cf81d908f343",
+        "at_0f31ccde7485638ade1b9530f53508b5",
+        "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.2",
+        "review",
+        "sq_4d806db9ecd2acb95b8326034997a452",
+        "at_6e8ac82f3a35e1d428007c82398baf3b",
+        "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.3",
+        "review",
+        "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+        "at_e73141b67685e188e4ef4e0867ec38e0",
+        "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.4",
+        "review",
+        "sq_40489d0862235f6f0553874d860382bc",
+        "at_455a21fd6e0de2e84f92690d10e9a5a6",
+        "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+        "REJECT"
+       ]
+      ],
+      "files": [
+       {
+        "consumed": false,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 13,
+        "lines_seen_in_its_reads": 9,
+        "lines_total": 178,
+        "name": "command_synthesis.previous.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 137,
+        "lines_seen_in_its_reads": 137,
+        "lines_total": 137,
+        "name": "review_command_synthesis.1.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 95,
+        "lines_seen_in_its_reads": 95,
+        "lines_total": 95,
+        "name": "review_command_synthesis.2.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 175,
+        "lines_seen_in_its_reads": 175,
+        "lines_total": 175,
+        "name": "review_command_synthesis.3.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 163,
+        "lines_seen_in_its_reads": 163,
+        "lines_total": 163,
+        "name": "review_command_synthesis.4.md",
+        "reads": 3
+       }
+      ],
+      "selection_as_review_history_gives": true,
+      "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+      "staged_as_accepted": true
+     },
+     {
+      "binding_ordinal": 6,
+      "expected": [
+       [
+        "command_synthesis.previous",
+        "previous",
+        "sq_1998c6d919dc67625e84e3c6eebac6df",
+        "at_74d0f23443e5f291abded53623f8c9f2",
+        "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.1",
+        "review",
+        "sq_47ad487da930672a5c98cf81d908f343",
+        "at_0f31ccde7485638ade1b9530f53508b5",
+        "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.2",
+        "review",
+        "sq_4d806db9ecd2acb95b8326034997a452",
+        "at_6e8ac82f3a35e1d428007c82398baf3b",
+        "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.3",
+        "review",
+        "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+        "at_e73141b67685e188e4ef4e0867ec38e0",
+        "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.4",
+        "review",
+        "sq_40489d0862235f6f0553874d860382bc",
+        "at_455a21fd6e0de2e84f92690d10e9a5a6",
+        "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+        "REJECT"
+       ],
+       [
+        "review_command_synthesis.5",
+        "review",
+        "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+        "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+        "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+        "REJECT"
+       ]
+      ],
+      "files": [
+       {
+        "consumed": false,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 21,
+        "lines_seen_in_its_reads": 9,
+        "lines_total": 396,
+        "name": "command_synthesis.previous.md",
+        "reads": 6
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 137,
+        "lines_seen_in_its_reads": 137,
+        "lines_total": 137,
+        "name": "review_command_synthesis.1.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 95,
+        "lines_seen_in_its_reads": 95,
+        "lines_total": 95,
+        "name": "review_command_synthesis.2.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 175,
+        "lines_seen_in_its_reads": 175,
+        "lines_total": 175,
+        "name": "review_command_synthesis.3.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 163,
+        "lines_seen_in_its_reads": 163,
+        "lines_total": 163,
+        "name": "review_command_synthesis.4.md",
+        "reads": 3
+       },
+       {
+        "consumed": true,
+        "gate_verdicts": [
+         "ALLOW",
+         "DENY"
+        ],
+        "lines_seen_in_any_output": 150,
+        "lines_seen_in_its_reads": 150,
+        "lines_total": 150,
+        "name": "review_command_synthesis.5.md",
+        "reads": 3
+       }
+      ],
+      "selection_as_review_history_gives": true,
+      "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+      "staged_as_accepted": true
+     }
+    ]
+   },
+   "proof_artifacts": [
+    "independent_validation.json",
+    "adversarial_matrix.json"
+   ],
+   "requirement": "D-TF-70"
+  },
+  {
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_artifacts": [
+    "source_snapshot.json:git.changed_files"
+   ],
+   "note": "B23 touches no file under the frozen paths; each accepted sequence used is VERIFIED, all assertions PASS, receipt COMPLETE, accepted by t-s14/t-s20 in a journal re-hashed from genesis.",
+   "production_artifacts": [
+    "authority_path.json",
+    "units.json",
+    "transition_journal.jsonl"
+   ],
+   "production_evidence": "PASS",
+   "proof_artifacts": [
+    "independent_validation.json"
+   ],
+   "requirement": "NO_AUTHORITY_BYPASS"
+  },
+  {
+   "independent_proof": "PASS",
+   "mechanism": "NOT_APPLICABLE",
+   "mechanism_artifacts": [],
+   "note": "The recorded run is the working tree's at roimpl-184; the independent run, when present, is the commit's own tree extracted from git.",
+   "production_artifacts": [
+    "regression-roimpl-184.log"
+   ],
+   "production_evidence": "PASS",
+   "proof_artifacts": [
+    "regression-bae8067-tree.log"
+   ],
+   "requirement": "NO_REGRESSION"
+  },
+  {
+   "independent_proof": "PASS",
+   "mechanism": "NOT_APPLICABLE",
+   "mechanism_artifacts": [],
+   "note": "OPEN while the snapshot is an online copy taken with the driver lease held; re-run the extractor with --require-freeze once the driver stops.",
+   "production_artifacts": [
+    "source_snapshot.json:freeze"
+   ],
+   "production_evidence": "PASS",
+   "proof_artifacts": [
+    "independent_validation.json"
+   ],
+   "requirement": "SNAPSHOT_FREEZE"
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ },
+ "values": [
+  "PASS",
+  "FAIL",
+  "OPEN",
+  "NOT_APPLICABLE"
+ ],
+ "verifier": "b23-evidence-verifier/v1"
+}

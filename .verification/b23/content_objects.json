@@ -1,0 +1,2297 @@
+{
+ "extractor": "b23-evidence-extractor/v1",
+ "object_set_digest": "sha256:e99524ad8426cbb9825aca6eb64e92a86d784efff2ae059d990237e715bbc603",
+ "objects": [
+  {
+   "address": "sha256:006e215b76316f12a646320456470e722bc166a201e53cc6dbf33ad9b39b5ea0",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:023c77bf4d5e38b23daf4565e97ce941e248e065ea6bd99a8762eb943ebe8172",
+   "byte_count": 64588,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:031e9c90bfcf06e3ee2a31d033dd70d9d2a5a4e31bd47076941c0fa3cf13d603",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:06e3019c65311986fdd0145f89eb0ce9530ba436c9085e1df9ab690ca937bd0f",
+   "byte_count": 5780426,
+   "included": false,
+   "roles": [
+    "review_command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:06fb92196ed1ec1750b8c2a0b4a78a00586d0c0551771b4da39461ac746b6eb0",
+   "byte_count": 46080,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:072f6cf7606dd0e73a920109586ab4ab3f1ca6198a9ecf33fe2edd8ec6b66cbd",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:07b34e451a7c008412248dd2ff9a3b037f96090817e382aa093eec737fa60688",
+   "byte_count": 4836,
+   "included": true,
+   "roles": [
+    "digest_traversal record"
+   ]
+  },
+  {
+   "address": "sha256:07d16e2daf638fe6306c0420a0d83585ff2ed10a47a4cb73314a614273d228d8",
+   "byte_count": 2005,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:088f46d2c10bbe5aa1aad6434bd0813c6343fe2b95e0904669fb162c5c5008eb",
+   "byte_count": 44760,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:08ed14ec83a11f4e394df2925ef6233606e0fb95a833b3b5f568c62d6f977cae",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:09760f21e506e830c3aa30d406313fa16ded55ced6b9c8d484d716072c22a667",
+   "byte_count": 170308,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:0b42140c4d7457bdc3379f7705190d558c3ed5ee6f4917f41f5da4d44db6d590",
+   "byte_count": 2028,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:0b7017683e43c8bfee2e7c00f5370a557ed15e5d8f83a7950fe9015b8383e6df",
+   "byte_count": 6898557,
+   "included": false,
+   "roles": [
+    "review_command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:0c3c6f33f9980a5c1160fcd3109c2469a5ce0d06b5d475a45a14850cf5a6655f",
+   "byte_count": 657,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:0cba35b340f9c16cac10ead164308a52bf39ddfd5d65f4a772d2115b81945ff5",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:0d91c93e7728f773c4c8952c25dc3f69d63f41be7cff373d6f6a9a72571e91b2",
+   "byte_count": 2969,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+   "byte_count": 24180,
+   "included": true,
+   "roles": [
+    "review_command_synthesis result",
+    "revision input (review)"
+   ]
+  },
+  {
+   "address": "sha256:0e3dddb8d78702552d0e5ce16cb8c1ca969b37efae689ddd18088adb0ce17c72",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:0fca5ca2c18c7cb1a1dce9e023f1bc8e043584eea5d39bb62292eaeec27b3f34",
+   "byte_count": 47331,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+   "byte_count": 46261,
+   "included": true,
+   "roles": [
+    "command_synthesis result",
+    "revision input (previous)"
+   ]
+  },
+  {
+   "address": "sha256:12923186c07941f24b77d6370723dfe7531d812f8a29c817f46730a1091b3f40",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:12fc2c1da2935759338bdafc790daa0a577db4594104089f8f887df1122e7a65",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:131a537e64231dbdec358742ad5904708e9aa24f743f4ddc86bed5ecd92b9752",
+   "byte_count": 2026,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:14bd820c3419807a67dac53d67c8aaf05b27e68668682f5f7352a92c7e731ba4",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:153b4964638e7ea9555d1150d57f9b6305dd58e77fda2376bbb4c6f20d43592c",
+   "byte_count": 2028,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+   "byte_count": 20824,
+   "included": true,
+   "roles": [
+    "search_surfaces result",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:16ef2ecf3576ad905c641d7f3c39c63d8e67b425b83b0f4e656a88733db1d733",
+   "byte_count": 4357,
+   "included": true,
+   "roles": [
+    "currency_and_runtime record"
+   ]
+  },
+  {
+   "address": "sha256:18998812dce623bcde96f53af9c4f8797a7051d1608a0176fad553d7584dee44",
+   "byte_count": 2032,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:18caa76c29966fc6e1dad4d0922c8042722be463f355cdd1b4f9c2e4b7ff4bc0",
+   "byte_count": 2034,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:19c28b6d9968e35e2cbb08ca97233975e10d25b910cfa0639054273e94b63ac8",
+   "byte_count": 2969,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:1b23452196a702afaa66f82935df901deae9189c95001dabec0dc11d181425c3",
+   "byte_count": 40138,
+   "included": true,
+   "roles": [
+    "currency_and_runtime frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:1b2b824ca86ad1a30d87b3eb5923c6a4b7727baf453404b9814494d39c45a234",
+   "byte_count": 1597,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:1c074cae6a223846cecc351bfcae3978e346b2826bc855a3b3bbe5bfb31757be",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:1cfda2699b596277cc506d1840ad38680cc409b612e06b58e376febe35e1dd57",
+   "byte_count": 25678,
+   "included": true,
+   "roles": [
+    "record_and_trace execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:1df1277dd9cc01dd5b8de74e5876d4bc4e37c5eef2a3af84892f16c325f47c64",
+   "byte_count": 5391,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:1df8e986d90058b4e16a7729ea05fefda38f1a10b10be1142a82e64b8e060bc4",
+   "byte_count": 1639,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:1e2febf2cbdd2d3933b72e2d40d5a8d872d1f09dd5f238c02df55b7372f0a5e1",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:1e6285288c55093a757123d062abbbaad7284c6ac3a48ba8231b48a36f8f001b",
+   "byte_count": 25684,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:1eb41fb56b5cf9b28f382c916986f61750c0f1cc5ba130474ff6bc1739548e00",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:1fa65ed051fc010973c668936ea28af862db829726bad026b4258d8fd0f59a51",
+   "byte_count": 2969,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:20681983fb0fe081d8cfc5df0e2973c4de19726fdc24eec731c09785c3b5c02d",
+   "byte_count": 1639,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:221f43b67833a49c26b9a50b03dc58c4b05ce8a75404cad79a2ed7916c72873b",
+   "byte_count": 1944110,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:22a634aa2a5b108fc017954f11411ec2bbfe54433d89421b09e232fc9688a96b",
+   "byte_count": 53651,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:23767aca8a665ff0d481d236f5bc0d63a5e76468dacb13f9c2c528aee9db0c60",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:240c27aea646fe9b09bd2170f0ebaa942a94b0a53319c454ed292b672000032c",
+   "byte_count": 42507,
+   "included": true,
+   "roles": [
+    "digest_traversal frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:24403170ac6ed930acd24519602398cd7caa2829792a67aa6e683d019244f2fd",
+   "byte_count": 1601,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:24a48d65308bcc62f529f1c5970619414056f1762844dd655c64d8cceb08d1a4",
+   "byte_count": 4585,
+   "included": true,
+   "roles": [
+    "search_surfaces record"
+   ]
+  },
+  {
+   "address": "sha256:254a99d9ea3ff054712f6e459cb8ca6f4404f4802ca4fa93543002f2a243825f",
+   "byte_count": 1560430,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:270e86a3b2c40204b94d5b795c0ba1019a2f87e3659792c9c5b920eb29ec4d5d",
+   "byte_count": 2969,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:271dbe5c89ca44cc0abcf1ee17a6b84a12294b211eac70e9226e971238175390",
+   "byte_count": 19417,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:28969e5dbd3f75d40063170ff3adf0348e3c2bf6a216928f6027ed598876c06b",
+   "byte_count": 428,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:28b8795aff9cf1bcca4f39de2625ee28dc796017e196351b68ffcff8d7e9b8c3",
+   "byte_count": 657,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:2968ad5f612476ab05a1b0fc63dc9eea57fc7db6c7cfc0669ba5e8babe68a063",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:2a211f1f639ac5f8e1e5dd01ea596a547af77176bd6c0976d465f97694a8f7ea",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:2a825615452d9e58941b2b35f614de6841d733c70849280c385656bc3ff71083",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:2b08ddd3c04994e2def0c4c72c12cb9b24707e659be0df5dff81c3fd48ef037b",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:2e71624f80680718f88d7259a72c62232d358916111c309a2f4f118c77257366",
+   "byte_count": 2037,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:2fe7d8d1fa716b41ebd5c1273c6b3bdaf6d541ad45cc857e64dfe9889d56b45a",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:31b980b821399a23228812f8e7bc35ce81da75b64502608461bbd24e0ab032d4",
+   "byte_count": 2265647,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:32b64ea252924e3d58b208ea5c1c26939f0322a7b43bd3509bf83bfe9b777c78",
+   "byte_count": 2034,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:3319c33d2cdb47c72ba07be11e95a45a591fd9cb33f7e26ebe28775f1d4a7e5f",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:34f560ee3cd729fc6d4255c83b31c6a766c5aeb95ee6c17103e6aa8331c319a0",
+   "byte_count": 41194,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:350ae7ecee26562d5e3cd0b8ae1d90996ad5c222687097ca509348c3f6fc0962",
+   "byte_count": 29588,
+   "included": true,
+   "roles": [
+    "digest_traversal execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:3546f716b0e69c2ce9f2cadb4b82bf6ec6458730d394b74687c4d87107b522c7",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:3601be924d289cbe1fc1d7c7db60777eff3bf8125cc7150c6d0e01ed6dc2e027",
+   "byte_count": 1961265,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:38493e08887eccc5a8644318d6d3b84ff54bc9dbbfefc7a912cae1712f50c19b",
+   "byte_count": 40141,
+   "included": true,
+   "roles": [
+    "review_command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:385e25b261561d17067fa5af03259ddadbfff4addb95a2701306b7f0810c81ef",
+   "byte_count": 424,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:389ff2c460e019c19f09f967572f4dc6b96f2ea28dbd2aa2e46b159deb7b3365",
+   "byte_count": 51691,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:390828801c0c1de5e6879ad875096c70fcba2937a13d65a6ea235d6e184ec801",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:39b6649b22b3c58951eb357018b38ddea08ce28f70e9b171cfba32f5b4b8e911",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:3b6e21a0fd3132c7c50c5107737a7140f45ed15f2ac41ce62c7a2707578cda2c",
+   "byte_count": 45847,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:3bea4cea6670dbffc3b5b4674fa96d5a0918dd136102fce762bd942d0607efa3",
+   "byte_count": 17459,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:3c4c003b429b95f9ab215cd8cce38742cfbd8dbebfded0ed6dec6c048b1513a2",
+   "byte_count": 8928,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:3e210fb21f6fd9fdadd5fec8796ccbaec3f5adf7b8d87a223d2f33087353f99a",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:3e2d85fbc1a1744c14e5908fe7069cc3c18a99378916c87bf37f0da975c7bf7b",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:3f26590d712d1ab932689af9251ec23bad2e2cbc79184dab8a2fb10f0a8d4270",
+   "byte_count": 60519,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:3f42aafbf1b62367a32e9cdfb699b1a63fa8fef9430b75364d889d0b79f1041a",
+   "byte_count": 9563483,
+   "included": false,
+   "roles": [
+    "currency_and_runtime session transcript"
+   ]
+  },
+  {
+   "address": "sha256:3fe92a2ddea05af6c4bf6f4f60f4e9d40179a0d04d4cf199e9bfbe53380d5d22",
+   "byte_count": 2038,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:40891299c4aef4769a9e9c64efe014db241fe7b320030d56b07b23b548a9d111",
+   "byte_count": 4928,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:410a46e0108604f971f301e373b100efc89f57b9efa107c0f552d5abfe3b9bfe",
+   "byte_count": 58814,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:4180a6113fd3f1b83b0fb887e5d51bfd9a4eccaa8f86524529e2af4129b31205",
+   "byte_count": 2393,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4258b1a32410499575b890e3a84c6bbbcd003f92f7bfc21f7b0fbf09542623de",
+   "byte_count": 5945,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:42f0d963e0878b3fcaece9cb3535f5f49adb296dfbaf12860e30dd67c746d394",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:43051660a10f0d1c783dfcd17e31343e1f7d4e0a6be4ccd027d0faef762680cc",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:461f0050cb5b27b07ce8a2fa5e1ab3c4cab4b5707186c5f71339fefb6c1d4f0e",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:472d688a6e3c00a417759d8b87b44bfb8e20cf1d3b4777f9945f8f630c5a2716",
+   "byte_count": 2036,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4a9b2d9f780aef6b9217abc5382c2b091e0f95cf2546a8c209c26acbfab6ad3f",
+   "byte_count": 2030,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4b59353449c1b0120f114406825cf3846c79c8f564d42f5cd95c35e8d9e95226",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:4bf030941b4b60c76d8127ae04766200cb6acf1746d0aa2e04114b529ca6ae26",
+   "byte_count": 424,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4c312df0b14921a38056088bec9de66549dab24d6df0b35675bcc743612d594f",
+   "byte_count": 2037,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4cfaba5c05059e8d31f4bcd8473105bdd0d4cfe525f4bd1514d056a5673ee03e",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:4d0ef4a6016245d7f5088261aa3bd5b22309e04a7a3a1daaa108b6014c8fc74c",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:4de179147334c14e4c8be3e3346aa9d136848be7ec199f03c7eba6b7def54ad4",
+   "byte_count": 8335,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:4f7a008a09bed321e98d4dfdffc9dc32d9e86fa628d10efe15ed251610547140",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5",
+   "byte_count": 50851,
+   "included": true,
+   "roles": [
+    "command_synthesis result"
+   ]
+  },
+  {
+   "address": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+   "byte_count": 28234,
+   "included": true,
+   "roles": [
+    "digest_traversal result",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:5323b7e765e76b29d8d8db823ce3218aa0732bcc3b2deb7c08b2b73005c64fbc",
+   "byte_count": 44760,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:5329a82eefcca7d1527b64788621d0f1fe17113a53b813b4c6e23ccc70da83c9",
+   "byte_count": 44853,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:53445627961c8dec2f4de3acc57d75bbb1447bafd899db52f7cd138fbee5e55f",
+   "byte_count": 4912,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:54105e8225b4aad5946cd4e5850788337775603bc4beadd52d6c091d7736383b",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:5539befd8df5a4e8c75fe27897f3591a32d127a1c8e79d1c4a3724a8cfdefdbe",
+   "byte_count": 2026,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:55c43176de9f714423e870990be66a6a60d7feba16c77c908f26c63486ad90f1",
+   "byte_count": 1626,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:598641c5103af47c3055e5d0eedaefc3980a3d75e4ae2c1410aecfa4d9c2d51b",
+   "byte_count": 48954,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:5a0491d8730198e119a028434f82ec706b602abd0c516e5098a0e48cd079f188",
+   "byte_count": 1918,
+   "included": true,
+   "roles": [
+    "command_synthesis inputs note",
+    "inputs note"
+   ]
+  },
+  {
+   "address": "sha256:5a9133041ef7408095048a40945fb28d83a7440a5c8c7ac43cc8e8a6ed2a48e4",
+   "byte_count": 1601,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:5b47a2c43a5014fc64fe978f8ed1b39b0a558309e6cee8b7d5b2631b36f32fdd",
+   "byte_count": 2970,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:5bb3309e6f1a4400c7481b281c4ee74af659916d55bc81b62a6c91477d088c45",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:5bffdb937dc8e26eef79d0f7dab40ee9c6df8b54db14eec46fafbb03762e4fc5",
+   "byte_count": 1728,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:5ca920ca4fbb9df4463b5fbf3e22c8a8f5e3c76afd332d948751de3e06ff3201",
+   "byte_count": 1597,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:5cd8fdc74a4b11c70c9c9e2e513ced9169ae278c666ea3dc5c470a2c703d454a",
+   "byte_count": 2026,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:5f3a058054b5dfb2d4e5ab4076382f0d30bc77f70cb26f74ba3cd01563260951",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:5f5be26459575daf6d2b0569c5079e4ff8a901f224d7263c29601306529907b2",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:606ab2f9e035c504ad84808eb09f50a10b68c737f55513706d45a02a8d591855",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:6133d484404f3ee4b0066611f8cb954dee02063e1519b33201a96dd66207162f",
+   "byte_count": 44760,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:61a1cb9b9da07129fd79353d69fc97fa80a628605b2262bfef73bd07a4d44da3",
+   "byte_count": 91060,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:62c774f2173e48acb94180613e744188616475dc17e69171fe93e464ec454f2a",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:6363580001e8c36184c1fd7d1a973f11f5615e9b215cb21c77e73189820a9cfa",
+   "byte_count": 11808773,
+   "included": false,
+   "roles": [
+    "digest_traversal session transcript"
+   ]
+  },
+  {
+   "address": "sha256:636795aa99fe12ed02f87c8e1f16cbc93acba5017656e789a0c73b6445155792",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:63c04c7b55b424d10deb32bcce9b088ab4602aaac03f9d681396dc53867cb716",
+   "byte_count": 2599108,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:66442f4f7d6d6680b1850a271ad4df984fded46db1cda71ea942448bae814425",
+   "byte_count": 70888,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:6686c8b875cbe8be7dea0b74db1ddd66c0d122e96436c647d81a8ff0f56a884c",
+   "byte_count": 1634,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:6744b845eec3f24f7a19e0c58089fbb935996dd434c3df471ade604fbcaa610a",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:67612613435920791b9dab2d8614d10029fd21cda6eae5ff9dfddd24b2b9a6d7",
+   "byte_count": 23047,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:6814c422ced545535b0fa8750fc3afc7efeea42c2506dda8d01fe040f30ae9dd",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:6865d8a0efbcd19cdd4d4887229279d8ab524ff46ef2ab0bc741ad2f6f463ff8",
+   "byte_count": 5375,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:68a6e15ad3bc40d82faa3845f14ea6bacf91bc35a8a10eca79d67e2a6d7ab661",
+   "byte_count": 44048,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:68b78b98a4bf9694198b68c559b5c1f458d5a7981941ddbf0dbf1d341481c9c0",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:6a40cd4a32659bb2a75c1ec4ca9adee9db185e4da097fde950f59c0663df47e3",
+   "byte_count": 2051,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:6bf37ee2b66e0d73c91b63e1ca81451322947354cd6fa4815f460f625b2ba5c3",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:6e9f4a154c3d53872dfe157aa590122b54b8acbc54ecdc7bbeef69d0aee5dc56",
+   "byte_count": 1158,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:6f064265915593f2935018dd9200caa197fe1ec5092355d88351ae7fc5380d40",
+   "byte_count": 2037,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:70ee68baa66a48dae454f97d1c3da445382c12cdaa839c70748738646e19081c",
+   "byte_count": 657,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:73031a7db2e6c4e71cdf1e55b9d0838682bb6baa2024f7ee8ff52934ed947af7",
+   "byte_count": 7414863,
+   "included": false,
+   "roles": [
+    "review_command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:732eb56f826737c5ca5eaa4615c20103dd154bcadb32dba326880f1a970b0096",
+   "byte_count": 419,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:73e58a551214e35625ee6ee8cafad8bb5f50bdf0eca6f2a4d677f2ce20f481bf",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:73f7c5dec0ed74d66290016f7dd0e62cebf5db6ca8fc6201deaa0f267760e972",
+   "byte_count": 50822,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:761f612428f446aeaf9fcfe5b99cb59cdcf94e38073bc6d1cb81207ade31319c",
+   "byte_count": 149057,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:762a9d2c55369650d4ef1d582b37feae1dc641727f0e16e47650e4beae3957b1",
+   "byte_count": 419,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:78913630da275053c20f0f9a26cc84559aa39533ba71f6246058f7d365b7edaf",
+   "byte_count": 42426,
+   "included": true,
+   "roles": [
+    "search_surfaces frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:7aee1d77a3fd2f3d7b1ceca92d86aa6f661bf767a9b362d957ee48a3d39bf470",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:7b4be4c52ab211fb67c0a59600f2ed1c5cd29f015fe1cb0ba1e9fe03c1b38f9b",
+   "byte_count": 22036,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:7b71c42f48653dd457a3b5332a02ff5380edc2a2b6c4a6f0393231dc5000b737",
+   "byte_count": 1154,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:7bd85fee82700b296ee41a6d3e324f8d60cda80735c856eeed455cb89b1c5033",
+   "byte_count": 13436,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:7c7e3d74675438cbac706eab5c2d7e543b2b365d8dc5a0c5f35df9e54304fbbf",
+   "byte_count": 44894,
+   "included": true,
+   "roles": [
+    "currency_and_runtime execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:7cee77dd5a49e1d2757b50cb0bb5a62b1b72b363e68c9a854df2f34a96f8c5ab",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:7d692da27b3cc9a7ca2170c76357abd76a1269bb0993ee5d8b26ba6e6adcf5b2",
+   "byte_count": 47290,
+   "included": true,
+   "roles": [
+    "digest_traversal execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:7ea3b87e9fd27ab3afa1807dfd13f6fbb7a0167fb678f3d401513dc675351005",
+   "byte_count": 1601,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:7eb863e29845deca063b877e5b76215c8a7d86608b1e1ae25c6833dd243dd6f6",
+   "byte_count": 79362,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:7efc8f32dc8c7a01cf11e21fcfe849d8b9f6a4f0b3ab6cd92499e3d71f846b7d",
+   "byte_count": 1597,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:7efd383220eac985a709eaa9116cd388ea180d03beb5bb15279cfc5af246592e",
+   "byte_count": 79777,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:7fc771b7d46b2f37ea34aa65b019f6f4163e80550f90730e826a671c1a57873a",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:81ed9f947cd705a00c2e4e535d521a798f7bfd74fc6b4a7359adc40b2e92681a",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:829b7bd529fb2433dd35eba99c6c75183770a669c7890df251102bb99470769f",
+   "byte_count": 2035,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:832985ec19fb1272dc25429d527c65acdd5ee55a7ffb0027a6f58a8d2bfa5f5f",
+   "byte_count": 1158,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:83c866c4fbf59f2409a5a28cd32aed58c852db656de11b14f6520aecf198f0da",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:83e6545e6a35a667c2f393de74102c1e4547f54c265be4ae88264e93bcb4ae4e",
+   "byte_count": 1782,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:857eb5cc0a69e6af934cce0147c95e1d6118df13cefef139de8fab099252f8f4",
+   "byte_count": 57674,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:85eb933b15b7c5c88deb018d15c450a37774a07e1d4d4f7ab2d5b18da1501f11",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:85eed27ef9281537a5278d4d8a9a8a1d471f198637f2bb33fe50c0e69da7bd7c",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:85f19a72e18aa5eecbd1e51ec3738740fc86a3c8a463f560d5aab059e32e4fcc",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:86408185a9e5e8f5a5bc6d6d9ce6884ff1d690ecd5b50ed00971807720b6aae9",
+   "byte_count": 1158,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:86514e5f0a999d4ce2df32645acbb90e726b39cbdb425a166eaf4e533be81ad1",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:8963d5bded2a5dac789bd6b79b8d26437220ac08d613f872cd16104475f67f99",
+   "byte_count": 2034,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:8be26f0b9875312f871ae8ab32f1c94b219a39df215b5be1ae85a4afbf5b7bd3",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:8d905d82641a934452413f4cda69d42996c49f863089155cc241a856f58b7ec8",
+   "byte_count": 2031,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:8db09257a790776b828c25881577084ea1542037b612f26025642c888683ed1c",
+   "byte_count": 4794,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:8e24247e665cc5f58bc88b1a7e3d2711dea37b6e933d1d7ee844f4ff6756c9c7",
+   "byte_count": 19897,
+   "included": true,
+   "roles": [
+    "currency_and_runtime execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:8e7aae72af007f5db2c516492f772bd197f8fe717b7e48d4ceb5ad106c54d781",
+   "byte_count": 14169170,
+   "included": false,
+   "roles": [
+    "search_surfaces session transcript"
+   ]
+  },
+  {
+   "address": "sha256:9052595ad9a2bf1531958ca63b83c6d72ea71cc0aed258523bf853d61807565a",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:9103815a207f5c7eb8975c5108a3b0cdd2a53c768c126fe17d6def1c5be701fb",
+   "byte_count": 21842,
+   "included": true,
+   "roles": [
+    "search_surfaces execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:918f9bb8edead4b8193c2e29f3809d85f72bb5d1756cdeb2fd405eb48942ce90",
+   "byte_count": 2049,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:919e0293679406f68c021d4c250f6de48c78ce0df7cafd4fe627ece7ebc80cb4",
+   "byte_count": 6328,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:92d34027891e8b1f93f19e0e874e98847080cef8f3a0b52b29679a642fb5c406",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:93b4af0e5157b55c0821ccc91a76d48ef15e45bc68fc0fa860be991efcbe6e56",
+   "byte_count": 2034,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:93e060aa6cf8609f104a2071e185ebfe123c1061c306c7ae40cdcb308d1963ff",
+   "byte_count": 22915,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:9600aa58df17aa13bfb92d59ac62206dfda4e4a70427240e44c7e42b9da5c14f",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:96778fd4be96ce1faeeeefe6df0e00032ca20458db0998d6d6b48a21b0c24564",
+   "byte_count": 1781,
+   "included": true,
+   "roles": [
+    "command_synthesis inputs note",
+    "inputs note"
+   ]
+  },
+  {
+   "address": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+   "byte_count": 21588,
+   "included": true,
+   "roles": [
+    "review_command_synthesis result",
+    "revision input (review)"
+   ]
+  },
+  {
+   "address": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+   "byte_count": 18949,
+   "included": true,
+   "roles": [
+    "currency_and_runtime result",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+   "byte_count": 18388,
+   "included": true,
+   "roles": [
+    "review_command_synthesis result",
+    "revision input (review)"
+   ]
+  },
+  {
+   "address": "sha256:9abad040103515fa15a3b13c95c29252ca716ad6eae8de9972be82e2b1fa1616",
+   "byte_count": 1154,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:9baea9bcb1e3263876ec51eb9d11c652fcbb079154c10ed29334a7572e1b6892",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:9d61d6ddc5f0b071438179b1e957b2e437a3e6ea6a95a287562013f379473e84",
+   "byte_count": 47196,
+   "included": true,
+   "roles": [
+    "search_surfaces execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:9e663b6be99825b5ca0df010ee9a39b605bf951e39af9b1bee339c2b23afbd29",
+   "byte_count": 2034,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:9ea7f9d53ed795abe9b91eb50ce7db8217b2712e64383cf8da326940c25a2c85",
+   "byte_count": 1601,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1",
+   "byte_count": 48591,
+   "included": true,
+   "roles": [
+    "command_synthesis result"
+   ]
+  },
+  {
+   "address": "sha256:a0041690a60f51b272681742007f35b07419bce7655da4c51edabe7216494f50",
+   "byte_count": 5593,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:a1ed28b4ca185e3ed4b20d19c8d87d6c33ba778ef68b3d969f7fafdd83edabde",
+   "byte_count": 2035,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:a208f5bf5da5fd5f5854e03393f266ffea17af7d56083fe3b0bcdeee72238221",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:a3b95bd60d83e7978d5b5eb48e2c7ad620e04edaad7a17be58f4a1713461595b",
+   "byte_count": 22100,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:a47a0440fb2b68a97faf3faa8702c3520fb02acb18e9ec8d793899248eb01074",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:a681d17510d65e6e33dc410c64980ab1ffa8dda0a6d70da885acc274ffd85fff",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:aa36fc6d6c5da426af35f12b44f04e2682a37b415c6a833a8008b2973be57d72",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+   "byte_count": 24800,
+   "included": true,
+   "roles": [
+    "record_and_trace result",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:ae1568122411f5182bb0d10e0052b1eda5580db2d0aa32304d18b03ea0dd24f5",
+   "byte_count": 2009,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:ae5e279a19d1a2c07ecb5e0732740f600cad5016cb41f47b7b22a5033ee30fbb",
+   "byte_count": 2026,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:afcf037e570f7620ba221bb5b5761c3b423a4cb18805fbf3ecfc39f324d2391c",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+   "byte_count": 21016,
+   "included": true,
+   "roles": [
+    "review_command_synthesis result",
+    "revision input (review)"
+   ]
+  },
+  {
+   "address": "sha256:b24e5e543b50eca3babaa80d356bbb06a9a598726def1ec35318869692dd12ec",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:b471b449ca4844cd0902c4c0d49e3d965bb555239474fe3da3ab2686053809c0",
+   "byte_count": 2034,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:b480c9c15b4b907bc132901171265975825e44df6e0533acbd46bedb429cd9a8",
+   "byte_count": 42998,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:b54b762fb2ce657501a70ce5f1954ee6139afb34cdc867599099234261ae67d7",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:b5758be817882a27eda0f68837d0e92cc295cfbbf60d02b43ff8b0df7a315e71",
+   "byte_count": 657,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:b5b0c6a70c12265b6f248987e4ed8d06d3e189f75557f55c7f99d9421e4db8e4",
+   "byte_count": 28213,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:b6c11bebe2bf18c45ca655ea01e54ecebc2ea1bbdd965eb92745514b296100f9",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:b83279670d1b7d62e5368673ba086d54f15da6396408a1910577b47916884506",
+   "byte_count": 419,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:b857ad81b9ac0c7731ced609a405c84ce334eb2a3df441c91217bb72354324c3",
+   "byte_count": 120916,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:b9203ddbc7320f7bfcb7e39e0c3e56811239f166cb1135fc27905fbfd7fb9cdd",
+   "byte_count": 1597,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:b9315d95dc87a78344a9de831f298cea4d5c5fde09e0839d40963251ae9d6f7e",
+   "byte_count": 25680,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:b95743e50d3ad8eff06b8f8d3c10ac26ecc16bda26f6cd373015ef0a3205dbe6",
+   "byte_count": 29228,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:ba2a438e5dd686510b825e9516f7da9e8264cc3e238b090957f40ec2ebc71c78",
+   "byte_count": 44280,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:bab737840cbf8fd265e2d5d85c8129537450c6081516f8f562fe598615c634bb",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:bc04cd177844edbe556a8b5bbabdd0f4920c86e92516f78f2372d0969ce874ca",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:bc11b65c6f54fb6a2cc2a5161d8fe900b0f1ee2dbe78c502dbef548f2f365e60",
+   "byte_count": 657,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:bc4db664ad80661be9a658a93dd3b67b198f09a697162d43fc7ead678d930173",
+   "byte_count": 44760,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:be0e62dc98fc0cb34650cc9c8624e1b278cd6484c4e5660936925fe927a4473c",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:be785efbfd3045a5f40d69cccba408ab060a66bd4c052dd820a69a8a9dbf8565",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:c1410cc081013fe8a47185df49ebbe6e5447634db6b60f43a318ebdc87a91253",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289",
+   "byte_count": 59369,
+   "included": true,
+   "roles": [
+    "command_synthesis result"
+   ]
+  },
+  {
+   "address": "sha256:c2e2dc0d72ba32349445322320fbc0cd23e073901c3abb3cf578729516a4e9e3",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:c2f13158f87af2e53d5da4d3dbdae3f2f00f22336d5fc93563df4c3d5ef60a6f",
+   "byte_count": 1154,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:c353db5ba95d8029b138012cdb79d6f844fd33c8c4849a87371e7ffa3118d5a0",
+   "byte_count": 427,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:c37577e0f3460ac550df727c7c85e32982168108595543aab6b5229623b3eedf",
+   "byte_count": 2035,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:c38ae1e7c012d1cde0bfbfcc40d38263b2c8ff524774ff0e77242d01af449054",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:c422373c899c96730d9e6c7bcabdfc856cf639b0b289a6ea69260eb62327c65c",
+   "byte_count": 46575,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:c48d0d345d2ec83461d64769da4a8eb7702d2ed5663d59e771a957c7f31157e4",
+   "byte_count": 58925,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:c4ac6e759687817ec41577ffadc041839300aabf5a98efc395352f5ebbbf3a4c",
+   "byte_count": 1154,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:c5627bc28346ac844872d50e7d042cb1be02f04a954f6355d8c9f408affa3444",
+   "byte_count": 425,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:c877e75e63a03c2195164af38dee3488f4d776c95ceb645f3e6d6bc7d51ce822",
+   "byte_count": 2049,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:c94f06a10ee85f0bbdf2abf50652dc8c995a252dd26d4a802b10c283ca350e79",
+   "byte_count": 25552,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:c9867289ac6846fbcf96d6112087fd35c04aa6df32d2a653bb97f43a99e5b0e0",
+   "byte_count": 4616,
+   "included": true,
+   "roles": [
+    "record_and_trace record"
+   ]
+  },
+  {
+   "address": "sha256:c9ac5c7682624f992333223f8cb2d30c7c25ddf8e5405da0e45d1c198f3321b9",
+   "byte_count": 2030,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:c9d9bf83cd9b398431f9e0a813f5f62fc61e0afc95e8db8298f4b86b274141ea",
+   "byte_count": 426,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:cd00ab49e172b49855793ac0bc71d4ac5387d0414f2434b684a556fa94a8fb49",
+   "byte_count": 2969,
+   "included": true,
+   "roles": [
+    "review_command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:ce10013497551daf359b6d3e8822f84a62cc33eabf750fc4e8b8c606e89a412f",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:ce401d28d05568da04e190e153b49bae5f49887b15a6cab53db51f87c9623e1b",
+   "byte_count": 163084,
+   "included": true,
+   "roles": [
+    "execution receipt"
+   ]
+  },
+  {
+   "address": "sha256:ce443bece65cba54ea54ea2bd46df1308888c4f2507359710b7374c778838f4f",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:ce90cd0149bee75531a777975a7729094bcd58e2a05b0bf012ec97168ff64cc5",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:cf99696567193d1ea0d8e2896fe96f64907ad2839a8acebb9ca8b4069d5bee67",
+   "byte_count": 928,
+   "included": true,
+   "roles": [
+    "command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:cfb94933e0941835ff880246707a37f2e588b67c75b2cf7d467eac4d2f31cf82",
+   "byte_count": 424,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:d174931763b6d5844e9ba4c6ea7929ceed12ed97ba5f6062f401a7b1d7183b7f",
+   "byte_count": 1766709,
+   "included": false,
+   "roles": [
+    "command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:d2023cf1eaa8339d8fa7ee9f16f7b1207b69602a2c5eeefb4f8a6a3b1cd93418",
+   "byte_count": 44715,
+   "included": true,
+   "roles": [
+    "command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:d2f86105e799500467847f39d5531a05b41662a275d1657dc4b35b32b4d431d9",
+   "byte_count": 2032,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:d326ca47d3126319ae73bdf5b6ae8a60c66a2c295ef96033e9b24dc4a0fc5353",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:d383f9964fdea48dbfcf404bcb7399171e10a06cdad6fefec151de791eec4cb7",
+   "byte_count": 5352900,
+   "included": false,
+   "roles": [
+    "review_command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:d4038260fdc6e661379543919f81eadb1c68407b8ef84b3b3fa778f3d015c3f8",
+   "byte_count": 2034,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:d5701228d0fbf30fafc0069c9c5ca949e9ab333569e775352719ab40d42cf339",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:d60485f1ca4a5dc23a10e658a68803c711cbe0d45be2dce61aa851bd3afeb128",
+   "byte_count": 79065,
+   "included": true,
+   "roles": [
+    "command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:d778fca5adba9eed611aaec019616a37f4308cba0224f0320d6734a5daf3d9d5",
+   "byte_count": 42308,
+   "included": true,
+   "roles": [
+    "record_and_trace frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:d84645f8c8cd08efb658d4482e4bb0e858d9c99977ee006611cb74856bc5eab8",
+   "byte_count": 1153,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:d969c224be5dc207e40df7d89723b469e4dae4891238f54f3a458f3a589ca883",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:da492e234b0fe7ce5fd9e2b75a6065bfb58d3c70f23e26e88ede5297cb40ec92",
+   "byte_count": 419,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:da9d0f0fe7cd3e9efd8d60721b7841bb4cb813a02bda2de920ee9c4d50a54a1b",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:db68720a4e1195d88701ae7ecc75ea19b67f5900812210a0ee365ffa20f79997",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:dca4c90c95ea465d50fe439b3c280109a118193b1cded2d00a5c27091227e3c1",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:dca7024dc7725c97f6cd93cd4f78ef7bf0d459765979cf566f8967c1109b2628",
+   "byte_count": 419,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:dd6be674951a525c764ba1b96655db5e339c88cd848a477bf2a312aee9b5930c",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+   "byte_count": 68651,
+   "included": true,
+   "roles": [
+    "command_synthesis result",
+    "staged input"
+   ]
+  },
+  {
+   "address": "sha256:e0b84a070c4fc2921053e5aa8aab96204ae483e5e12e05ff115c7d69704a5f3b",
+   "byte_count": 44853,
+   "included": true,
+   "roles": [
+    "review_command_synthesis execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:e18c49dfbcc533a7c8ad2b6070cbdee6df893eb6ed707d58a10985033ef63449",
+   "byte_count": 47056,
+   "included": true,
+   "roles": [
+    "record_and_trace execution lifecycle record"
+   ]
+  },
+  {
+   "address": "sha256:e6ab6249479980cfad493207f57ba66bd01afd2eecb28283d318fb164e43a557",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+   "byte_count": 26925,
+   "included": true,
+   "roles": [
+    "review_command_synthesis result",
+    "revision input (review)"
+   ]
+  },
+  {
+   "address": "sha256:e79fc7042489ab1e8a40d920fdbda9e0a04784f3c457be903179e8084799d800",
+   "byte_count": 1596,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:e9badfbccb2a5800650bb3654c7c171845016d5083319c38e162ef89b30fcbcb",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:ebdec599930696cc4acb00e7481a031eb4e5d4d820491042b01022b30b404781",
+   "byte_count": 40048,
+   "included": true,
+   "roles": [
+    "review_command_synthesis frozen prompt"
+   ]
+  },
+  {
+   "address": "sha256:ec81117f3702a0f6d04d97b601a673c17bd728571afbcf0017c5644fc5734577",
+   "byte_count": 1111,
+   "included": true,
+   "roles": [
+    "review_command_synthesis inputs note"
+   ]
+  },
+  {
+   "address": "sha256:ee8bc22906ea736eadc0aa818dc179bfd0f12b19d90bedbb18794ba0da59a8d8",
+   "byte_count": 5298,
+   "included": true,
+   "roles": [
+    "command_synthesis record"
+   ]
+  },
+  {
+   "address": "sha256:eff2cbe441f02e8ddde27d62c5df5501bc83c3f5ebef7e8bcd3a93733f6b9b94",
+   "byte_count": 1158,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:f0c7b9480e06650cf3c191285f4b09cd714e0284a6713379308e32bac7ecd265",
+   "byte_count": 2051,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:f144fa735ee110e5e0f4ebf9aa100b52ec82227aa3c114bdcec2bb9b6db935de",
+   "byte_count": 2032,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:f2cfd49f2142ac354a23b123d411c0d734271532714301d71a81c51394150b32",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:f4af96bf0825e226b5efb73fa555dcaa17040631e21487de34422600f93b2710",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:f5c19de9484b2ea0e98c1f83eb977524218580ea964a9a70a66169d6443d9dc9",
+   "byte_count": 426,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:f6b910e7eb9ea80a554e8e26b327c5ea38c62d000099e38e2cf6b0dcdc4f0015",
+   "byte_count": 12050674,
+   "included": false,
+   "roles": [
+    "record_and_trace session transcript"
+   ]
+  },
+  {
+   "address": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+   "byte_count": 69592,
+   "included": true,
+   "roles": [
+    "command_synthesis result",
+    "revision input (previous)"
+   ]
+  },
+  {
+   "address": "sha256:f8667e6188e7582ce5cb1b05738fb12584caede0f7ca4687481026673bb07bb4",
+   "byte_count": 1254,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:f9087395398f7809a7e7cc778c39582c78a5618b3047cb6545a72ec05628e95c",
+   "byte_count": 419,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:fc7a995d3f8b76d04e1ec125abcb790d08b1ad658ed55dfb4581144927e48281",
+   "byte_count": 2035,
+   "included": false,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:fc89d01cb9178847b77d37f70a40f70677024712874ef28192f050708cc07b97",
+   "byte_count": 2026,
+   "included": true,
+   "roles": [
+    "gate decision"
+   ]
+  },
+  {
+   "address": "sha256:fc96fd22d547217dd689be87e5cc06e467158955517d2af3c3754b4fa96eb8c8",
+   "byte_count": 1154,
+   "included": true,
+   "roles": [
+    "released edge acceptance_sha256"
+   ]
+  },
+  {
+   "address": "sha256:fe59120a997e101c4ccff8e0b765b23d54addcd1be7c195124691f84d2ceb305",
+   "byte_count": 1597,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  },
+  {
+   "address": "sha256:fe8e5c117d4005497947412ff6e0b2dfbd400ad7b1e5389d623f23729f5d1beb",
+   "byte_count": 8378709,
+   "included": false,
+   "roles": [
+    "review_command_synthesis session transcript"
+   ]
+  },
+  {
+   "address": "sha256:feb046bab2cd08705453407ceaea8faba8a175c53eca8151a665c887f0415fe9",
+   "byte_count": 694,
+   "included": true,
+   "roles": [
+    "released edge release_sha256"
+   ]
+  },
+  {
+   "address": "sha256:fff13258ef7efa4742fd8e8bc9d90eba2916fec382e44cb1acd5c344d9ab78e2",
+   "byte_count": 1252,
+   "included": true,
+   "roles": [
+    "verification receipt"
+   ]
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ }
+}

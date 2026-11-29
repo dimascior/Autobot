@@ -1,0 +1,175 @@
+{
+ "faults": [
+  {
+   "caught": true,
+   "codes": [
+    "CLAIM_MISMATCH"
+   ],
+   "expected": "CLAIM_MISMATCH",
+   "fault": "lent terminal changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CLAIM_MISMATCH"
+   ],
+   "expected": "CLAIM_MISMATCH",
+   "fault": "reported terminal changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CLAIM_MISMATCH"
+   ],
+   "expected": "CLAIM_MISMATCH",
+   "fault": "claim result turned to MATCH"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CLAIM_MISMATCH"
+   ],
+   "expected": "CLAIM_MISMATCH",
+   "fault": "transcript cwd changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH",
+    "OBJECT_UNLISTED_REF"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "review result address changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "review-of target changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "judgment changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "fake previous result given"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "revision instruction said to carry a dropped correction"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "regression removed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECT_MISMATCH"
+   ],
+   "expected": "OBJECT_MISMATCH",
+   "fault": "record object altered"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "SNAPSHOT_MISMATCH",
+    "SNAPSHOT_STAMP"
+   ],
+   "expected": "SNAPSHOT_MISMATCH",
+   "fault": "snapshot hash changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "JOURNAL_BROKEN",
+    "JOURNAL_GAP"
+   ],
+   "expected": "JOURNAL_GAP",
+   "fault": "journal entry removed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "JOURNAL_BROKEN",
+    "JOURNAL_MISMATCH"
+   ],
+   "expected": "JOURNAL_BROKEN",
+   "fault": "journal payload altered"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GIT_MISMATCH"
+   ],
+   "expected": "GIT_MISMATCH",
+   "fault": "git tree changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ROW_HASH",
+    "ROW_MISMATCH"
+   ],
+   "expected": "ROW_HASH",
+   "fault": "durable row altered"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "REF_UNRESOLVED",
+    "ROW_MISMATCH"
+   ],
+   "expected": "ROW_MISMATCH",
+   "fault": "durable row and its hash altered together"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "a revision input's consumption count changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CHAIN_MISMATCH"
+   ],
+   "expected": "CHAIN_MISMATCH",
+   "fault": "a review dropped from a recorded selection"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "MANIFEST_MISMATCH"
+   ],
+   "expected": "MANIFEST_MISMATCH",
+   "fault": "file changed after the manifest"
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ },
+ "verifier": "b23-evidence-verifier/v1"
+}

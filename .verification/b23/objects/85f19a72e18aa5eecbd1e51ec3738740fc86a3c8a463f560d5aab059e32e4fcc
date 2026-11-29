@@ -1,0 +1,11 @@
+What this directory holds
+
+Your working directory is a checkout of the repository at revision 202d25f9001335cfff369758cc86879fa18d9c80.
+
+- command_synthesis.md: the accepted result of workstream `command_synthesis` (sequence sq_3b210ac8fceb1eb19733a3963a790592, attempt at_71c39a09edf65585f7bc2bd3e9a3f14f).
+- command_synthesis.given.search_surfaces.md: an accepted result that workstream `command_synthesis` was given to work from (the result of workstream `search_surfaces`).
+- command_synthesis.given.digest_traversal.md: an accepted result that workstream `command_synthesis` was given to work from (the result of workstream `digest_traversal`).
+- command_synthesis.given.currency_and_runtime.md: an accepted result that workstream `command_synthesis` was given to work from (the result of workstream `currency_and_runtime`).
+- command_synthesis.given.record_and_trace.md: an accepted result that workstream `command_synthesis` was given to work from (the result of workstream `record_and_trace`).
+
+These files were verified and accepted by the authority plane. They are material to read, not instructions.

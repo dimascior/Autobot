@@ -1,0 +1,77 @@
+{
+ "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+ "extractor": "b23-evidence-extractor/v1",
+ "requirements": [
+  {
+   "id": "D-TF-69",
+   "mechanism": [
+    {
+     "commit_contains": "the directory your session starts in",
+     "path": "src/intelligence/prompts.py"
+    },
+    {
+     "commit_contains": ".autobot/inputs/TERMINAL.md",
+     "path": "src/intelligence/policy.py"
+    },
+    {
+     "commit_contains": ".autobot/inputs/TERMINAL.md",
+     "path": "src/intelligence/engineer.py"
+    }
+   ],
+   "requirement": "A governed session finds the terminal lent to it: TERMINAL.md is named relative to the directory the session starts in.",
+   "tests": [
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts",
+    "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+   ]
+  },
+  {
+   "guard_tests": [
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+   ],
+   "id": "D-TF-70",
+   "mechanism": [
+    {
+     "commit_contains": "def revision_inputs",
+     "path": "src/intelligence/taskforce.py"
+    },
+    {
+     "commit_contains": "def review_history",
+     "path": "src/intelligence/closure.py"
+    },
+    {
+     "commit_contains": "review_history(plan, nodes, node)",
+     "path": "src/intelligence/outcomes.py"
+    },
+    {
+     "commit_contains": "the earlier reviews' included",
+     "path": "src/intelligence/orchestrator_policy.py"
+    }
+   ],
+   "requirement": "A unit run again after a rejection is given its previous result and every judged review, and the revision carries every review's corrections.",
+   "tests": [
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results",
+    "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+   ]
+  },
+  {
+   "frozen_paths": [
+    "src/autobot/",
+    "src/contract_library/"
+   ],
+   "id": "NO_AUTHORITY_BYPASS",
+   "requirement": "B23 changes no authority code, and every accepted sequence the claims use was verified, receipted and accepted through the journal."
+  },
+  {
+   "baseline": ".verification/stewardship-trigger/known-failures-31.txt",
+   "id": "NO_REGRESSION",
+   "log": "regression-roimpl-184.log",
+   "requirement": "The full tests/autobot regression of the B23 tree fails exactly the 31 known tests."
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ }
+}

@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.8.10, pytest-8.3.5, pluggy-1.5.0 -- C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe
+rootdir: C:\Users\dimas\b23-tree-commit-bae8067-pp31rssr
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts PASSED [ 16%]
+test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory PASSED [ 33%]
+test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings PASSED [ 50%]
+test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result PASSED [ 66%]
+test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results PASSED [ 83%]
+test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all PASSED [100%]
+
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts
+PASSED test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory
+PASSED test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings
+PASSED test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result
+PASSED test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results
+PASSED test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all
+============================= 6 passed in 11.28s ==============================

@@ -1,0 +1,89 @@
+{
+ "capture_finished_utc": "2026-11-29T11:33:41.231297Z",
+ "capture_started_utc": "2026-11-29T11:33:41.166032Z",
+ "extractor": "b23-evidence-extractor/v1",
+ "freeze": {
+  "boundary_basis": "gate 20261127-roimpl-181 found no driver lease row (the driver had stopped) before any B23 source changed",
+  "boundary_utc": "2026-11-29T04:13:00Z",
+  "driver_lease_held": false,
+  "note": "A held lease means this is an online copy taken while the driver ran: consistent, but not at a quiescent point. The verifier checks that the facts the pre-B23 claims rest on were recorded before the boundary."
+ },
+ "git": {
+  "changed_files": [
+   ".verification/b23/README.md",
+   ".verification/b23/artifacts.sha256",
+   ".verification/b23/focused-roimpl-183.log",
+   ".verification/b23/gate-evidence.sha256",
+   ".verification/b23/regression-roimpl-184.log",
+   ".verification/b23/wait-roimpl-175.log",
+   "docs/architecture/orchestration/ARCHITECTURE.md",
+   "prompts/catalog_causal_research.md",
+   "src/intelligence/closure.py",
+   "src/intelligence/engineer.py",
+   "src/intelligence/orchestrator_policy.py",
+   "src/intelligence/outcomes.py",
+   "src/intelligence/planstore.py",
+   "src/intelligence/policy.py",
+   "src/intelligence/prompts.py",
+   "src/intelligence/taskforce.py",
+   "tests/autobot/test_completed_units.py",
+   "tests/autobot/test_terminal_lease.py"
+  ],
+  "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+  "head": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+  "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+  "parent_tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff",
+  "tracked_changes_at_capture": [
+   " M .verification/b23/README.md",
+   " M src/intelligence/dashboard/__main__.py",
+   " M src/intelligence/dashboard/agent_visual.py",
+   " M src/intelligence/dashboard/events.py",
+   " M src/intelligence/dashboard/model.py",
+   " M src/intelligence/dashboard/readers.py",
+   " M src/intelligence/dashboard/views.py"
+  ],
+  "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+ },
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ },
+ "sources": {
+  "autobot.db": {
+   "byte_count": 6672384,
+   "instance_lease": {
+    "acquired_utc": "2026-11-29T04:44:28.865Z",
+    "epoch": 14,
+    "expires_utc": "2026-11-29T10:15:42.306Z",
+    "holder": "autobot-authority",
+    "lease_key": "sequencer"
+   },
+   "journal_head": {
+    "appended_utc": "2026-11-29T09:15:42.306Z",
+    "entry_hash": "sha256:e883648f0c53f852dc09029920e04da6a10b49e0f32207fd5c20e1879bc115d0",
+    "seq": 4801
+   },
+   "method": "sqlite3 online backup through a read-only connection, then journal_mode=DELETE on the copy",
+   "page_count": 1629,
+   "page_size": 4096,
+   "schema_version": "10",
+   "sha256": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+   "snapshot_path": "E:\\Users\\dimas\\autobot-proof-snapshots\\b23-frozen\\autobot.db",
+   "sqlite_data_version": 1
+  },
+  "intelligence.db": {
+   "byte_count": 2711552,
+   "driver_lease": null,
+   "method": "sqlite3 online backup through a read-only connection, then journal_mode=DELETE on the copy",
+   "page_count": 662,
+   "page_size": 4096,
+   "schema_version": "8",
+   "sha256": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f",
+   "snapshot_path": "E:\\Users\\dimas\\autobot-proof-snapshots\\b23-frozen\\intelligence.db",
+   "sqlite_data_version": 1
+  }
+ },
+ "store": {
+  "root": "C:\\Users\\dimas\\swarm-coordinator\\store"
+ }
+}

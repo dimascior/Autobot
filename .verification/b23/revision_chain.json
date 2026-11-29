@@ -1,0 +1,2856 @@
+{
+ "carry_probes": [
+  "query text",
+  "metavariable",
+  "2026-11-01",
+  "C8",
+  "303583",
+  "identity basis"
+ ],
+ "decisions": [
+  {
+   "created_utc": "2026-11-29T00:28:49.590Z",
+   "cycles": [
+    {
+     "decisions_probes": {
+      "2026-11-01": true,
+      "303583": false,
+      "C8": true,
+      "identity basis": false,
+      "metavariable": true,
+      "query text": true
+     },
+     "input_digest": "fb2c350dfa1af9c59390d8e607dec4232e9614abb2458fdda949aa474c0ea428",
+     "orchestration_cycle_id": 45,
+     "policy_id": "opus-orchestrator/v1",
+     "recorded_utc": "2026-11-29T00:29:33.490Z",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "orchestration_cycle_id": 45
+      },
+      "row_sha256": "sha256:b7027b405cba44f0e9a01c497ec157362b6a9984a9fc6fe3c23256bab490bb65",
+      "table": "orchestration_reasoning"
+     }
+    }
+   ],
+   "description_probes": {
+    "2026-11-01": true,
+    "303583": false,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": true,
+    "query text": true
+   },
+   "description_sha256": "sha256:cff2ae86a97d1d6dad1efade023a82591bec1f38bf91ebbf0ab85500897d8829",
+   "outcome": "O15",
+   "outcome_sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "proposal_id": "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+   "replaced_sequence": "sq_de7d29283e4800726651be044d2e44fc",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df"
+    },
+    "row_sha256": "sha256:6894b6016735e2d4ca5d4c4837b811c423902897fa2c528246c0cec39ce44db7",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "created_utc": "2026-11-29T02:22:06.469Z",
+   "cycles": [
+    {
+     "decisions_probes": {
+      "2026-11-01": false,
+      "303583": true,
+      "C8": false,
+      "identity basis": true,
+      "metavariable": false,
+      "query text": false
+     },
+     "input_digest": "3394c3897f85f66eea83ed8737dd5d046d6b87d8728910e52c7c36fd1e0041b3",
+     "orchestration_cycle_id": 48,
+     "policy_id": "opus-orchestrator/v1",
+     "recorded_utc": "2026-11-29T02:22:42.800Z",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "orchestration_cycle_id": 48
+      },
+      "row_sha256": "sha256:c1db9730bd3e5a0b0c6bc7c5e8c714da1e115abbee9bb41b3fa16bee38297373",
+      "table": "orchestration_reasoning"
+     }
+    }
+   ],
+   "description_probes": {
+    "2026-11-01": false,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": false
+   },
+   "description_sha256": "sha256:5209c6822cd25981e5274f717551983ca3c10df66c5010eae91ac4d1f44b006c",
+   "outcome": "O15",
+   "outcome_sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "proposal_id": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+   "replaced_sequence": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd"
+    },
+    "row_sha256": "sha256:8830d2d39331c5eb20fd1859e9254f593a353079010479187382f2d4d6882e0f",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "created_utc": "2026-11-29T03:45:27.803Z",
+   "cycles": [
+    {
+     "decisions_probes": {
+      "2026-11-01": true,
+      "303583": true,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": true
+     },
+     "input_digest": "e67dab1683a714a9f535169f68b37c802fad45dbd9e9c37cb77e97e306af54ed",
+     "orchestration_cycle_id": 51,
+     "policy_id": "opus-orchestrator/v1",
+     "recorded_utc": "2026-11-29T03:46:07.432Z",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "orchestration_cycle_id": 51
+      },
+      "row_sha256": "sha256:a6013b123b839c5b81e87522f42b2bcf3e0237eb51d835c6415f74aeaa85f804",
+      "table": "orchestration_reasoning"
+     }
+    }
+   ],
+   "description_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": false,
+    "query text": true
+   },
+   "description_sha256": "sha256:a0b8492f40da43f7ae3af6e6a024e11bc4fa71308c3f27bb0110869290ba112d",
+   "outcome": "O15",
+   "outcome_sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "proposal_id": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+   "replaced_sequence": "sq_fb832135fea0c253136015b7b62fc28b",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93"
+    },
+    "row_sha256": "sha256:dcf7b1a245f913d3916fd5bf7b8f15e899b693b2fc3fe61dea8ad6524ce4a2e5",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "created_utc": "2026-11-29T06:20:09.355Z",
+   "cycles": [
+    {
+     "decisions_probes": {
+      "2026-11-01": true,
+      "303583": true,
+      "C8": false,
+      "identity basis": true,
+      "metavariable": true,
+      "query text": true
+     },
+     "input_digest": "3f9e105b98b8c1388c73d381215e63635a27291f46d842e6197261891a2087bb",
+     "orchestration_cycle_id": 54,
+     "policy_id": "opus-orchestrator/v1",
+     "recorded_utc": "2026-11-29T06:21:11.310Z",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "orchestration_cycle_id": 54
+      },
+      "row_sha256": "sha256:eade14669c858df138e245f45f9504f969b5a25c89b257cb8d20d96e4e93a742",
+      "table": "orchestration_reasoning"
+     }
+    }
+   ],
+   "description_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "description_sha256": "sha256:bf0172afe34ff5d77a923c3393e7c790bb7aee74a5c97b9aac0503125873dbb6",
+   "outcome": "O15",
+   "outcome_sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "proposal_id": "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+   "replaced_sequence": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680"
+    },
+    "row_sha256": "sha256:5d07775d5a3f44bf0c86fe03c3e56ff1131a08ed354005ecf5fbf58c4f9de1b8",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "created_utc": "2026-11-29T07:48:42.087Z",
+   "cycles": [
+    {
+     "decisions_probes": {
+      "2026-11-01": true,
+      "303583": true,
+      "C8": false,
+      "identity basis": true,
+      "metavariable": true,
+      "query text": true
+     },
+     "input_digest": "40e22a7654b4369fa5ae6d8aa99c44edef6291f1bc93dd999efa8e88505c0ac6",
+     "orchestration_cycle_id": 57,
+     "policy_id": "opus-orchestrator/v1",
+     "recorded_utc": "2026-11-29T07:49:48.936Z",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "orchestration_cycle_id": 57
+      },
+      "row_sha256": "sha256:59c87711aa1e35eca26423a17ef9ff1c3a3d264d954c0b4c197f7190704b41c9",
+      "table": "orchestration_reasoning"
+     }
+    }
+   ],
+   "description_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "description_sha256": "sha256:70e6d0ea86e21d57c5df5ed6df68a131c22f27bfe00c93507b8ef0c4d09a5432",
+   "outcome": "O15",
+   "outcome_sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "proposal_id": "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+   "replaced_sequence": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302"
+    },
+    "row_sha256": "sha256:ef628093754378eddcbdb6b5905df6388ed4d0b645cd76334a831eeb4f577e42",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  }
+ ],
+ "extractor": "b23-evidence-extractor/v1",
+ "investigation_results": {
+  "currency_and_runtime": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+  "digest_traversal": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+  "record_and_trace": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+  "search_surfaces": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850"
+ },
+ "regressions": [
+  {
+   "dropped_by_decision": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+   "first_raised_by_review": 1,
+   "not_raised_by_review": 2,
+   "probe": "query text",
+   "raised_again_by_review": 3
+  },
+  {
+   "dropped_by_decision": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+   "first_raised_by_review": 1,
+   "not_raised_by_review": 3,
+   "probe": "identity basis",
+   "raised_again_by_review": 4
+  }
+ ],
+ "reviews": [
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T00:28:41.753Z",
+    "entry_hash": "sha256:3db969ffc08c57b3a26bc80838b541782fbde14f1d976c19778f85dec24bf1e5",
+    "journal_seq": 3879,
+    "payload_sha256": "sha256:79e3363afe620cfc5de210024848dadc5cc08d062165bcac901026cf800c1050",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+   "binding_id": "ab_b4e59879d6120e6abe80330f83f47977",
+   "binding_ordinal": 1,
+   "binding_status": "SUPERSEDED",
+   "findings": [
+    {
+     "admitted_utc": "2026-11-29T00:28:37.983Z",
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": true,
+      "query text": false
+     },
+     "significance": "low",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5"
+      },
+      "row_sha256": "sha256:ca176976d52b1dfa117de7d5787b337594eacb246096c8627120f475d60eaec9",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T00:28:37.983Z",
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "probes": {
+      "2026-11-01": true,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28"
+      },
+      "row_sha256": "sha256:b9a27bb51c4b1efbe437b3e930ea3f781d07ab7626342af02ab785ad4c4979e1",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T00:28:37.983Z",
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": true
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442"
+      },
+      "row_sha256": "sha256:e911c86f90be55fad862a5d4e28948818809a221928c33085565d6bfe0b4e6c7",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T00:28:37.983Z",
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": true,
+      "identity basis": true,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653"
+      },
+      "row_sha256": "sha256:ac21dbf4f1444cde478cd3b2196a231082b138dccf92b5778fdad4bea42367ad",
+      "table": "findings"
+     }
+    }
+   ],
+   "given": [
+    {
+     "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a",
+     "content_sha256": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1",
+     "sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_lines": [
+    {
+     "byte_length": 31,
+     "byte_offset": 27,
+     "line_sha256": "sha256:d5dfc1456f43531e0bf597d8382f969a601e99443124d7fd128702daae876252",
+     "text": "AUTOBOT_REVIEW_JUDGMENT: REJECT"
+    }
+   ],
+   "judgment_recorded": "REJECT",
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_fb70f695c017111dafa403a3b172ac1e"
+    },
+    "row_sha256": "sha256:df6db60572d01bac8946e185202abe539141e11c434457c64e7d013ad51e3a22",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:97c9c2ccdf35ae908caae93ae1f328ac8d92a64a88fbd4cfce2eb970601cb971",
+   "result": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+   "result_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": true,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "review_of": [
+    "sha256:39e69fc5d9588414f5c0b5fde911c359375ebb9c4b5de7d18c4f14827d1c86d1"
+   ],
+   "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T02:22:04.865Z",
+    "entry_hash": "sha256:b46095556fb5c74209ae826083741f2f0f5d042bf5eea1866800cb02401a3f61",
+    "journal_seq": 4093,
+    "payload_sha256": "sha256:f88624fc5d8e51ef0e7e7805c6964841e1f860a4380466a07e939497f5873a99",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+   "binding_id": "ab_75a47d316f2fcd66d72beaa6aba6eed0",
+   "binding_ordinal": 2,
+   "binding_status": "SUPERSEDED",
+   "findings": [
+    {
+     "admitted_utc": "2026-11-29T02:22:01.320Z",
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "probes": {
+      "2026-11-01": false,
+      "303583": true,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085"
+      },
+      "row_sha256": "sha256:b88f9b3a63600ddf14f196c94f4afb37d72269952b9a1ecf049858a82e8a4225",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T02:22:01.320Z",
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8"
+      },
+      "row_sha256": "sha256:3b8020c758ece1c02ecb630c126323127242f00ee0e0e28665c1c1a5aa1e3b80",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T02:22:01.320Z",
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": true,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338"
+      },
+      "row_sha256": "sha256:806923d806c0f40554b2350e2ee6b49a4413725f4167fed60099c800278e34d0",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T02:22:01.320Z",
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce"
+      },
+      "row_sha256": "sha256:9d8b017b0fb60b74ed49809dddc7469043f50d1925ea4d71981a84dc4e3c02f8",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T02:22:01.320Z",
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": true,
+      "query text": false
+     },
+     "significance": "low",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257"
+      },
+      "row_sha256": "sha256:64ec39c006d50651c064bf91ac4343cf510a52e0fdcbc970f0077bba79084e08",
+      "table": "findings"
+     }
+    }
+   ],
+   "given": [
+    {
+     "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+     "content_sha256": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289",
+     "sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_lines": [
+    {
+     "byte_length": 31,
+     "byte_offset": 9770,
+     "line_sha256": "sha256:d5dfc1456f43531e0bf597d8382f969a601e99443124d7fd128702daae876252",
+     "text": "AUTOBOT_REVIEW_JUDGMENT: REJECT"
+    }
+   ],
+   "judgment_recorded": "REJECT",
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_1e6119cbb01ac350af4f048fd979ba0f"
+    },
+    "row_sha256": "sha256:6976d1736e7f6dd8005bfd03dfdb3dfed3d3f7a207ab32e34e8d2ce1d374cfd5",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:3232ad52b4f4f7a99d4d44f262dafccb4e4634dac50d276cdbbcbc4f0a4f1870",
+   "result": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+   "result_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "review_of": [
+    "sha256:4489425961fb5ec13653578664973100cb8ea6eaac7e50720d5da2da6c7df13c"
+   ],
+   "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T03:45:26.066Z",
+    "entry_hash": "sha256:5eb84487c38f82d12462eb404b9463e86f6090235c1679b497c10bcb9edaac0f",
+    "journal_seq": 4285,
+    "payload_sha256": "sha256:c34c993018eddbe5c532ff70b7e64b9104562dc87eb8e93a906de2d4710ec6df",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+   "binding_id": "ab_94e9cf4fecb91c3928c5b3f32ca80bdc",
+   "binding_ordinal": 3,
+   "binding_status": "SUPERSEDED",
+   "findings": [
+    {
+     "admitted_utc": "2026-11-29T03:45:22.874Z",
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822"
+      },
+      "row_sha256": "sha256:7726146ebdc4d1e5048f83010753730008f105231caca333179429ea15bb11a9",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T03:45:22.874Z",
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": true
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91"
+      },
+      "row_sha256": "sha256:68ce5f4c9a0980b6bbced593cb1bf86dbcc49aa85abfbbe14200ab9822d38d67",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T03:45:22.874Z",
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "probes": {
+      "2026-11-01": false,
+      "303583": true,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb"
+      },
+      "row_sha256": "sha256:c6d51feca417f1ca8a0a8321a6460063a04702cf8a5976dfd26da16f72b2173f",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T03:45:22.874Z",
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682"
+      },
+      "row_sha256": "sha256:4674642a33bf8a991b4e0b681a0072e0e5cac10bee7f9ef175e3c79584bc555a",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T03:45:22.874Z",
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2"
+      },
+      "row_sha256": "sha256:c9346eff65841f143fe0b3afc328b77c2f688d86268dc5ecbbcf2f1bf881f8c1",
+      "table": "findings"
+     }
+    }
+   ],
+   "given": [
+    {
+     "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0",
+     "content_sha256": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5",
+     "sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_lines": [
+    {
+     "byte_length": 31,
+     "byte_offset": 13186,
+     "line_sha256": "sha256:d5dfc1456f43531e0bf597d8382f969a601e99443124d7fd128702daae876252",
+     "text": "AUTOBOT_REVIEW_JUDGMENT: REJECT"
+    }
+   ],
+   "judgment_recorded": "REJECT",
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_b8a6a524a975280308d77fe817502b4d"
+    },
+    "row_sha256": "sha256:9d14a19201113646d9384cee28e74b5e6c745835917e95ffcf6b10123763eef4",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:f869f40b43065911c9cd85dcbe1ebcf734237d2836248370ff998f0e460a9848",
+   "result": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+   "result_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": true,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "review_of": [
+    "sha256:9f0286e8effb65fb91fb99ee67469403e51070e9138ddec22c7a4df252d5f583"
+   ],
+   "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T06:19:54.436Z",
+    "entry_hash": "sha256:e3c51906f81a4485a3d02a19b04bf3a2fe62f3ad09fb9ea06cf064f13a78ed94",
+    "journal_seq": 4537,
+    "payload_sha256": "sha256:903bdd4441b7d7f6ea429fc4cb32862b2ff2a2a95e97e4f93305494e9dca9f9d",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+   "binding_id": "ab_012c7b215ea7eec3d49784771d70f983",
+   "binding_ordinal": 4,
+   "binding_status": "SUPERSEDED",
+   "findings": [
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6"
+      },
+      "row_sha256": "sha256:502b1b4946a8dd3ed03b27aab69a746ab3165cdf59e3a7055fc7d82778f36486",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "probes": {
+      "2026-11-01": false,
+      "303583": true,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9"
+      },
+      "row_sha256": "sha256:ef76aaa413f7e0f858ffdebe85fa5d9cb7a889018ca8e7452dec22b8e7b595c1",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850"
+      },
+      "row_sha256": "sha256:603eb20f2cde0692ef50aaa266f539ae3e44317c60aaee1656baf92e4cf5a621",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a"
+      },
+      "row_sha256": "sha256:ada2cd99bbe211cc1293171acbcab21f48851df4b62339757d32831ca23e81e7",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "low",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61"
+      },
+      "row_sha256": "sha256:ef0031e9f01a4bcb9722d31c2af206590c08221b9020285fe0f93cb052531af2",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": true,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a"
+      },
+      "row_sha256": "sha256:b3f16b7193a209b43008c4f4b0542417a81b28addb35bc39889d1aacc742bd01",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T06:19:49.568Z",
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1"
+      },
+      "row_sha256": "sha256:6d4ea93342aae2e5389c7684f9954033608220256cda77e8c7b85eba10e45691",
+      "table": "findings"
+     }
+    }
+   ],
+   "given": [
+    {
+     "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84",
+     "content_sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+     "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_lines": [
+    {
+     "byte_length": 33,
+     "byte_offset": 15563,
+     "line_sha256": "sha256:739251bf3aee9ca2365357e4442fa21cba31be74b981de16395cf5b0abb1e91e",
+     "text": "`AUTOBOT_REVIEW_JUDGMENT: REJECT`"
+    }
+   ],
+   "judgment_recorded": "REJECT",
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_c771bdc39b2d07e72c0c6b47f83339e1"
+    },
+    "row_sha256": "sha256:73c73235e30a0608dae32c44fa4008a634fe11d3937f525e8ee096fcaaa29ea2",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:39ef0e4bf9cd89c2b972350ce18ad952ef223471e43176f09a7ae9ab366b3ac6",
+   "result": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+   "result_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": true
+   },
+   "review_of": [
+    "sha256:4850bde4157f0fabd19947e44431d4fcd5ed590b1cc3582f0944780081b2f73c"
+   ],
+   "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T07:48:40.087Z",
+    "entry_hash": "sha256:45c8cbf243fbe0a69658e84e676493735822d89fa5042f4f1abb5691b514466c",
+    "journal_seq": 4715,
+    "payload_sha256": "sha256:a91f430e3817f22fb091a44727c2b43a4f2a69ebfe0f8ef660eed8cb2446d552",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+   "binding_id": "ab_f12d2165babf0acaa940985c3873fdee",
+   "binding_ordinal": 5,
+   "binding_status": "SUPERSEDED",
+   "findings": [
+    {
+     "admitted_utc": "2026-11-29T07:48:36.997Z",
+     "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f",
+     "probes": {
+      "2026-11-01": false,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "medium",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f"
+      },
+      "row_sha256": "sha256:3f6935ace200c4caaf15c966a54f2f0be34a39c2ed63ad46b0228d2e532f06b5",
+      "table": "findings"
+     }
+    },
+    {
+     "admitted_utc": "2026-11-29T07:48:36.997Z",
+     "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db",
+     "probes": {
+      "2026-11-01": true,
+      "303583": false,
+      "C8": false,
+      "identity basis": false,
+      "metavariable": false,
+      "query text": false
+     },
+     "significance": "high",
+     "source": {
+      "database": "intelligence.db",
+      "primary_key": {
+       "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db"
+      },
+      "row_sha256": "sha256:ea506f112ba3ed274d82a19c5a940de2a8468a76eab22b9131dd5c1253ccbcf3",
+      "table": "findings"
+     }
+    }
+   ],
+   "given": [
+    {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+     "content_sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+     "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_lines": [
+    {
+     "byte_length": 31,
+     "byte_offset": 12686,
+     "line_sha256": "sha256:d5dfc1456f43531e0bf597d8382f969a601e99443124d7fd128702daae876252",
+     "text": "AUTOBOT_REVIEW_JUDGMENT: REJECT"
+    }
+   ],
+   "judgment_recorded": "REJECT",
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_10e03fdbc41dc9908d569ebd9dcb0001"
+    },
+    "row_sha256": "sha256:e80d3ede2ec0751fb6fa1a75bae744d81a75a37e2ab32d1ecc0706f9ce32dba1",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:e11ae06f43458ff29f02cd61cb9f2bf38dd0ee16814a956ce9460f89d72d1106",
+   "result": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+   "result_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": true,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": true
+   },
+   "review_of": [
+    "sha256:8fff66c7caa5395994c936d05821d9b07e94e1801f82bacb6cead5e4e3a2d7ff"
+   ],
+   "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135"
+  },
+  {
+   "acceptance": null,
+   "accepted": false,
+   "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b",
+   "binding_id": "ab_103d18b17af1d766359ed99b3dbf4372",
+   "binding_ordinal": 6,
+   "binding_status": "BOUND",
+   "findings": [],
+   "given": [
+    {
+     "attempt_id": "at_a9c59772e2aa53dd572da893b9019660",
+     "content_sha256": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+     "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+     "workstream": "command_synthesis"
+    },
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "given_to": "command_synthesis",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "judgment": null,
+   "judgment_lines": [],
+   "judgment_recorded": null,
+   "judgment_recorded_source": {
+    "database": "intelligence.db",
+    "field": "execution.review",
+    "primary_key": {
+     "assignment_id": "asg_be945f835de7c24ce16a4a15bdc259ea"
+    },
+    "row_sha256": "sha256:fdd1cf45dce421818100e448051b1811024bd3c0d07492457c1c1f3984bcda74",
+    "table": "project_assignments"
+   },
+   "record_hash": "sha256:26c30cbaf6d4d851e74dbb3ac9150f01f9e49d209607dc61dc9aa5da696aa988",
+   "result": null,
+   "result_probes": null,
+   "review_of": [
+    "sha256:8cf334e9fc616e07a29d4a294677d0d3cee4f265a6e3475393c5a4b0cfa6846c"
+   ],
+   "sequence_id": "sq_45ebcf7c8e5a87775211485eb790b26d"
+  }
+ ],
+ "snapshot": {
+  "autobot.db": "sha256:fdb2aff1d6b0f9722e88afc4075cf88d43f7aafe69dfe225d9501f0fbb0ee37a",
+  "intelligence.db": "sha256:dc1d185b6bba03a85cfe441160e3a57aca185ab0234795260d0cfb94e03b0a6f"
+ },
+ "syntheses": [
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-28T23:03:15.707Z",
+    "entry_hash": "sha256:d8eda98103be11252858d4302484028177d0ae5f7074707588652c2cc7adabf9",
+    "journal_seq": 3684,
+    "payload_sha256": "sha256:698aa62ac9ca417c9777d156a656f9ca00426de1d2e65ed22f07aacbc78f7b30",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a",
+   "binding_id": "ab_ac8153762ab604038423cd1d63e3ec72",
+   "binding_ordinal": 1,
+   "binding_status": "SUPERSEDED",
+   "bound_utc": "2026-11-28T19:51:57.024Z",
+   "consumption": null,
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_fe636b40f519e7663f51e4a35264e12e"
+    },
+    "row_sha256": "sha256:ab8cac3476b33530d243ff6e8794173fad32211c8465017ba9ded02edd14038a",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": true,
+    "303583": false,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": false,
+    "query text": false
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": false,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": true
+   },
+   "record_hash": "sha256:39e69fc5d9588414f5c0b5fde911c359375ebb9c4b5de7d18c4f14827d1c86d1",
+   "result": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1",
+   "revision_inputs": null,
+   "sequence_id": "sq_de7d29283e4800726651be044d2e44fc"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T01:13:01.134Z",
+    "entry_hash": "sha256:19be208eb24626294ba8252744c17d8001ff03e5760284d30f98eb7033a6c301",
+    "journal_seq": 3955,
+    "payload_sha256": "sha256:e807989d4bc30c0d6cbb25f6ebd6c5c9bf2cd72f1408585f3ee438fe4a5446a0",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+   "binding_id": "ab_7dc4def55667fb25b6793cefa874dac0",
+   "binding_ordinal": 2,
+   "binding_status": "SUPERSEDED",
+   "bound_utc": "2026-11-29T00:28:49.590Z",
+   "consumption": null,
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_4b9a5cbd5434b1345c48840cbfe8c593"
+    },
+    "row_sha256": "sha256:8828c6c1a52a05e083681f1b8e36b5adc97e5144a297557bfcf4da4a4269b8a1",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": true,
+    "303583": false,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": true,
+    "query text": true
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": false,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": true,
+    "query text": true
+   },
+   "record_hash": "sha256:4489425961fb5ec13653578664973100cb8ea6eaac7e50720d5da2da6c7df13c",
+   "result": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289",
+   "revision_inputs": null,
+   "sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T02:42:31.548Z",
+    "entry_hash": "sha256:1fc983899a313b059011665ef0e5a84eb3875551c32e1b42f2d102e68c4ca9a0",
+    "journal_seq": 4152,
+    "payload_sha256": "sha256:36ac465d24b32f9aab0b68b36965947f6376801e97a6b2ee6d43eaa7171215ea",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0",
+   "binding_id": "ab_78bc9ce17abef2562aed4d804307471a",
+   "binding_ordinal": 3,
+   "binding_status": "SUPERSEDED",
+   "bound_utc": "2026-11-29T02:22:06.469Z",
+   "consumption": null,
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_1d4dc82ebd2f20c1e13d4f75caa59e90"
+    },
+    "row_sha256": "sha256:cbfb5328b3b5d9cde96c212d9fe6cb860bec22a12718c884dab5c2522b1d7792",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": false,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": false
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": false,
+    "query text": true
+   },
+   "record_hash": "sha256:9f0286e8effb65fb91fb99ee67469403e51070e9138ddec22c7a4df252d5f583",
+   "result": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5",
+   "revision_inputs": null,
+   "sequence_id": "sq_fb832135fea0c253136015b7b62fc28b"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T04:44:32.923Z",
+    "entry_hash": "sha256:fc873d2bb31e198262fbc8f1c09b585c7d8312b76563bd933997cbfa12a8ef0e",
+    "journal_seq": 4368,
+    "payload_sha256": "sha256:e7cc73641d3eb9bb6771ac2b5fa19ce8fd20419750ebebed4814335eec880b27",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84",
+   "binding_id": "ab_39f5af5ed9a402fd0dfbf5243d08497d",
+   "binding_ordinal": 4,
+   "binding_status": "SUPERSEDED",
+   "bound_utc": "2026-11-29T03:45:27.803Z",
+   "consumption": null,
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_61608dec745618dd2f10c879b3882ee2"
+    },
+    "row_sha256": "sha256:7f855d507eda2022dbbd8afe5067146f1c5477f1b2ede2241dfea208182558e4",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": false,
+    "query text": true
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": false,
+    "metavariable": false,
+    "query text": true
+   },
+   "record_hash": "sha256:4850bde4157f0fabd19947e44431d4fcd5ed590b1cc3582f0944780081b2f73c",
+   "result": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+   "revision_inputs": null,
+   "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T06:51:03.770Z",
+    "entry_hash": "sha256:15481174ebaffa6e11e5de1e3f09d4f217f4fae5c2908e8994611c124eb7fa0e",
+    "journal_seq": 4606,
+    "payload_sha256": "sha256:0dfbe3895531ed9d85b27e8b072e66db18f2e10cf05a6260d8a4c1ace05f6be4",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+   "binding_id": "ab_518b1f5a8e0b1c4d8dff31b9a36ce020",
+   "binding_ordinal": 5,
+   "binding_status": "SUPERSEDED",
+   "bound_utc": "2026-11-29T06:20:09.355Z",
+   "consumption": {
+    "inputs": [
+     {
+      "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84",
+      "content_sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+      "judgment": "REJECT",
+      "kind": "previous",
+      "lines_seen_in_any_output": 13,
+      "lines_seen_in_its_reads": 9,
+      "lines_total": 178,
+      "name": "command_synthesis.previous.md",
+      "note_line": {
+       "byte_length": 304,
+       "byte_offset": 819,
+       "line_sha256": "sha256:6af1fe4272d0d0961caafb05dd504ba657ba0614855ce3d18923a5eb04d3140d",
+       "text": "- command_synthesis.previous.md: this unit's previous result (sequence sq_40e93cd77ea16f41cdda497e0fc76775, attempt at_ae0362f07662772e7df72eacbbafbe84), which review_command_synthesis judged REJECT. Build your result from it: keep what its reviews accepted, and correct everything any of them asked for."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01X6v71AHsTgRFpfyUF11ijM",
+         "line": 160,
+         "line_sha256": "sha256:7cc43719bd3cc895b06213694d5d646a7994fe92017bcc6172f440515ef032dc",
+         "timestamp": "2026-11-29T06:28:47.162Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 163,
+         "line_sha256": "sha256:23c689edb7d8fb7287b3bcedf69348e78bcf9046646a4e4db04f8356f922a57c"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_018jHcZq26uX4HcgBn7RhXSQ",
+         "line": 176,
+         "line_sha256": "sha256:3c870e994e0c8e3accb48dc3b75358e18188a76743871a24318b469c4686106f",
+         "timestamp": "2026-11-29T06:29:01.626Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "1b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_9fa320dce9a16bc5f87a108aa5aba831"
+           },
+           "row_sha256": "sha256:1bac847822cb6da83bd6a7c87b6104b4b2bf2ffad73edea31e00c8946469fd7f",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:29:12.8235432Z",
+          "verdict": "DENY",
+          "witness": "sha256:5cd8fdc74a4b11c70c9c9e2e513ced9169ae278c666ea3dc5c470a2c703d454a"
+         }
+        ],
+        "output": {
+         "line": 179,
+         "line_sha256": "sha256:80f79344485d8bb7f804685e742ad9718ef1eba6078b13fc5763638262774a94"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01Q91jeJcEDmACZbPEexAwCo",
+         "line": 211,
+         "line_sha256": "sha256:6c278e3e7f729f65cf27a807369ee9fcff33eacb1ee1d8041bf263da9a122e3a",
+         "timestamp": "2026-11-29T06:29:45.997Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "1b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75",
+          "correlation_id": "20261129-synth-r4-003",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_5336f6939047063f691ec2363d239c5a"
+           },
+           "row_sha256": "sha256:fa95a6dd9e0194b40fb4efc0ac7440fc454b126714a2abe509624e1e86d3163e",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:29:55.3197428Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:762a9d2c55369650d4ef1d582b37feae1dc641727f0e16e47650e4beae3957b1"
+         }
+        ],
+        "output": {
+         "line": 217,
+         "line_sha256": "sha256:6dfbce6c3d44806a43f5cedbc6953bdd55fa7f1dd2fa8dd3a3f4b98703b83495"
+        }
+       }
+      ],
+      "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775"
+     },
+     {
+      "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+      "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 137,
+      "lines_seen_in_its_reads": 137,
+      "lines_total": 137,
+      "name": "review_command_synthesis.1.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1124,
+       "line_sha256": "sha256:277711e3cd61e4978a00bbc8b402e1f049ee6a5f4660ec3bb3fa3f783e45d3a9",
+       "text": "- review_command_synthesis.1.md: a review of this unit's earlier result (sequence sq_47ad487da930672a5c98cf81d908f343), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01G3siv67aeZxqCvTrFVRu25",
+         "line": 232,
+         "line_sha256": "sha256:5c9e092bcc3b799edd7733d4b25cf023618554d625f2351c1288fe44a4a7a54a",
+         "timestamp": "2026-11-29T06:30:29.331Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 235,
+         "line_sha256": "sha256:e1d3e55749443ddfb570a59a944c58f4918ed3b423df02d13bacf9b289db7b5b"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01EwNtJ45WggxawifgXStD1d",
+         "line": 266,
+         "line_sha256": "sha256:25de5dd62efea66ca12cd8f41a3172200e6c5b85c45fab70ba55bf63a6007f39",
+         "timestamp": "2026-11-29T06:30:57.020Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "72b9fee1ef6fc1d7a8a41b885cfad4889efee0acc89e4cb24f4d7d46089c9b79",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_1c217d1ebf02b70bd434aa4a91971525"
+           },
+           "row_sha256": "sha256:f8562f1425b41214fae1f8c9375c05ba3b441fe76fb87317e90a4f483516f65e",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:31:07.3516653Z",
+          "verdict": "DENY",
+          "witness": "sha256:fc89d01cb9178847b77d37f70a40f70677024712874ef28192f050708cc07b97"
+         }
+        ],
+        "output": {
+         "line": 269,
+         "line_sha256": "sha256:bb9d7d1feeae5f513b22436cefc8e1f657ecb77db66b0eed3dabe33ba79b83b3"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01RyRfTJUKbbbseVBt8aTNUa",
+         "line": 356,
+         "line_sha256": "sha256:e8bdd2e4ec3dd116f443e0d76d79a7dafa0a59e657241668efcbb2836fbde9d3",
+         "timestamp": "2026-11-29T06:32:27.750Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "72b9fee1ef6fc1d7a8a41b885cfad4889efee0acc89e4cb24f4d7d46089c9b79",
+          "correlation_id": "20261129-synth-r4-005",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_194155017eb6e571b9900d62df966881"
+           },
+           "row_sha256": "sha256:7338524cecbeabec2f063ea1a51a4e21a96cf18305cda566f56bd644d62f27ab",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:32:38.2745810Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:da492e234b0fe7ce5fd9e2b75a6065bfb58d3c70f23e26e88ede5297cb40ec92"
+         }
+        ],
+        "output": {
+         "line": 363,
+         "line_sha256": "sha256:47ace63a09e7ac15dfc6480c52aa785179b5892a308261a39239f60ad610cbc1"
+        }
+       }
+      ],
+      "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+     },
+     {
+      "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+      "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 95,
+      "lines_seen_in_its_reads": 95,
+      "lines_total": 95,
+      "name": "review_command_synthesis.2.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1261,
+       "line_sha256": "sha256:1ae0279911f570bd5765bb1a7d9740e44023fc4f0d6eb131c3bf10c0f0ade8e6",
+       "text": "- review_command_synthesis.2.md: a review of this unit's earlier result (sequence sq_4d806db9ecd2acb95b8326034997a452), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_018boUr5TbZGPjyWXBBnDv3d",
+         "line": 238,
+         "line_sha256": "sha256:b61eae728d287f8ea167f3dbf60886b08bbbe796c9b5a4b0413282d58a01a2cf",
+         "timestamp": "2026-11-29T06:30:33.618Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 241,
+         "line_sha256": "sha256:531f4eee0891ff4ac1a3aaf026c44576de413c6ea0a0bc209359c73392c7ec70"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01PTsck6is9NX5jozoKRXrqi",
+         "line": 275,
+         "line_sha256": "sha256:5ca76eafdc395d3e0c835b32cd2d6950dd78a8f260619ebee9323241066745e9",
+         "timestamp": "2026-11-29T06:31:08.866Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "36ff2d3d657f208a568fdcc9fa76e45647a0066075b9fc4cb8f85129b1103115",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_79d8916a4a2aac93073a35ebfa03e122"
+           },
+           "row_sha256": "sha256:71847368858b3a0d8b5105f5998128281fe7d6bfa1a489eaf3da94898aee2096",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:31:19.3861293Z",
+          "verdict": "DENY",
+          "witness": "sha256:131a537e64231dbdec358742ad5904708e9aa24f743f4ddc86bed5ecd92b9752"
+         }
+        ],
+        "output": {
+         "line": 278,
+         "line_sha256": "sha256:6d72edbeb84f1f31812fe18580634669958a00b5cd403f17b532e80bac8e7660"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01AKnns8uyR8vLsME3PAGBBi",
+         "line": 371,
+         "line_sha256": "sha256:2ab4d4b0dd5900cc4c7ad6ec223c327711b887f3e55bc93ee4cc19394428b36f",
+         "timestamp": "2026-11-29T06:32:56.880Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "36ff2d3d657f208a568fdcc9fa76e45647a0066075b9fc4cb8f85129b1103115",
+          "correlation_id": "20261129-synth-r4-006",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_d85fefa0547d3ff7cb56ec16abc1db46"
+           },
+           "row_sha256": "sha256:85465d06aaa1f238752c40e41680054a0e9c3e5675d68ae4223a3fef4224081a",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:33:07.3397001Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:b83279670d1b7d62e5368673ba086d54f15da6396408a1910577b47916884506"
+         }
+        ],
+        "output": {
+         "line": 377,
+         "line_sha256": "sha256:837294a93ed19198324811dc4f2be5cfa84211972c85fa895549ca8426a5af77"
+        }
+       }
+      ],
+      "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+     },
+     {
+      "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+      "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 175,
+      "lines_seen_in_its_reads": 175,
+      "lines_total": 175,
+      "name": "review_command_synthesis.3.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1398,
+       "line_sha256": "sha256:d0be13c0e0a9ed18d405e9b1e5b1115e480537783a54fc78e3b79345726f4ab3",
+       "text": "- review_command_synthesis.3.md: a review of this unit's earlier result (sequence sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01PnjUeA8q9Bvwfu4ZQzaQ4g",
+         "line": 247,
+         "line_sha256": "sha256:cc8dd2a40a4b24b03bb7c1ee6c4a9b6049184c680e2864ab7e9395d964a2d01e",
+         "timestamp": "2026-11-29T06:30:38.048Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 250,
+         "line_sha256": "sha256:07bcf3732d807bd6747cc0cac8e9cab56a5b13da1e752ea6d97488787d3a8f3c"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01BZsVSwWMEqCjqAJrs8HiPC",
+         "line": 281,
+         "line_sha256": "sha256:152885239644c64e145d07f1a68f70191117f9a4396950f2d873251c381b35d8",
+         "timestamp": "2026-11-29T06:31:20.959Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "e4e899dbca84eb534fe422b01966bdc0106c365973c51f023ae2ddd17ba8eec9",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_536509e1ff561ea642c52ad8e29db8e2"
+           },
+           "row_sha256": "sha256:27edfcda12479b21ef692fdaa5b36ca39dc8a96c5b3c457377225bb8794f51e7",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:31:31.3659966Z",
+          "verdict": "DENY",
+          "witness": "sha256:ae5e279a19d1a2c07ecb5e0732740f600cad5016cb41f47b7b22a5033ee30fbb"
+         }
+        ],
+        "output": {
+         "line": 284,
+         "line_sha256": "sha256:f0989546ff5299114d75954a6695f1125a8ba25bc4f562e0bf4de9a7b2ac5c70"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_017zY5bdJ7LTjyefurXoqc1Q",
+         "line": 383,
+         "line_sha256": "sha256:3bef5d3973ff5cab83c05a0778fba8324b633ddc8fb0af00f13b37bcbacb6d97",
+         "timestamp": "2026-11-29T06:33:23.847Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "e4e899dbca84eb534fe422b01966bdc0106c365973c51f023ae2ddd17ba8eec9",
+          "correlation_id": "20261129-synth-r4-007",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_03c6688580dd8c0628f109d9c70b6c5e"
+           },
+           "row_sha256": "sha256:cbb6ec041851b313381c1e571efbd69988056006f9ed01b75964149d35e2d839",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:33:34.2257590Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:732eb56f826737c5ca5eaa4615c20103dd154bcadb32dba326880f1a970b0096"
+         }
+        ],
+        "output": {
+         "line": 389,
+         "line_sha256": "sha256:c30fa46f52c21a91a53753eaeec1482c321157c2fa946caab970040b08bde240"
+        }
+       }
+      ],
+      "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+     },
+     {
+      "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+      "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 163,
+      "lines_seen_in_its_reads": 163,
+      "lines_total": 163,
+      "name": "review_command_synthesis.4.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1535,
+       "line_sha256": "sha256:13cf411893f32182e92e96dc77e0928d438e2f7c282e8cfe763c3fea373a5d92",
+       "text": "- review_command_synthesis.4.md: a review of this unit's earlier result (sequence sq_40489d0862235f6f0553874d860382bc), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01S7UAg51tfhCzAhsQJbDrM4",
+         "line": 253,
+         "line_sha256": "sha256:6d92ee30eb007aaac2e378bf90b928e3e69887b26a31e11488df0b76c2583bb4",
+         "timestamp": "2026-11-29T06:30:42.094Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 256,
+         "line_sha256": "sha256:29c54867a8b8dc2225a89270de49caa6a8a535715611814d8878116146411230"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01AZE1KMRF8spPe5sc9qEWRh",
+         "line": 287,
+         "line_sha256": "sha256:c2559419504d9bbc5ea6850ec12d1c560d1b65247370f6c4d8603fe915787048",
+         "timestamp": "2026-11-29T06:31:32.914Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "fb82587cc8febc5b63ce06f9c28188e1e85f13b5f13a2386de5543486431dca5",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_92b849413f7a0d391351b4eaabf2dd00"
+           },
+           "row_sha256": "sha256:a3faed9626c4c38aac9d7230a289feff23bc6b5cb1ec44fd7bf2b9be81a3a531",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:31:43.0223629Z",
+          "verdict": "DENY",
+          "witness": "sha256:5539befd8df5a4e8c75fe27897f3591a32d127a1c8e79d1c4a3724a8cfdefdbe"
+         }
+        ],
+        "output": {
+         "line": 291,
+         "line_sha256": "sha256:3d9897717db5564d9739f9f56e508af4d4cdf15ba7377ca3f09c222b8585f021"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_015CN8bKtm78n1md8UNzxBha",
+         "line": 395,
+         "line_sha256": "sha256:98b893033c637fbd57585260c6abd1e057380a52812930ecf385b00062e26e53",
+         "timestamp": "2026-11-29T06:33:50.221Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "fb82587cc8febc5b63ce06f9c28188e1e85f13b5f13a2386de5543486431dca5",
+          "correlation_id": "20261129-synth-r4-008",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_0866bc605bb2b474d209318f9deb37fe"
+           },
+           "row_sha256": "sha256:bf15460d7e05896476b23c4977c8be0cdd10fdb44760d9d0122a0f0c673e7439",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T06:34:00.4145783Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:f9087395398f7809a7e7cc778c39582c78a5618b3047cb6545a72ec05628e95c"
+         }
+        ],
+        "output": {
+         "line": 401,
+         "line_sha256": "sha256:8a6111f3e057b4594a2eb6ce2ea2e51fe4e38d290226a7dcf314dd3bc9355cc5"
+        }
+       }
+      ],
+      "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+     }
+    ],
+    "inputs_note": "sha256:96778fd4be96ce1faeeeefe6df0e00032ca20458db0998d6d6b48a21b0c24564"
+   },
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_ff7c4cd364ebf5cb90a256482e746062"
+    },
+    "row_sha256": "sha256:481b0dfd4eb0b9089ac5632e74094276f47f2ee650da11bf248e2015c872ec2e",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "record_hash": "sha256:8fff66c7caa5395994c936d05821d9b07e94e1801f82bacb6cead5e4e3a2d7ff",
+   "result": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+   "revision_inputs": [
+    {
+     "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84",
+     "content_sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+     "judgment": "REJECT",
+     "kind": "previous",
+     "name": "command_synthesis.previous",
+     "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775"
+    },
+    {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+     "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.1",
+     "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+    },
+    {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+     "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.2",
+     "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+    },
+    {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+     "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.3",
+     "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+    },
+    {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+     "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.4",
+     "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+    }
+   ],
+   "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df"
+  },
+  {
+   "acceptance": {
+    "appended_utc": "2026-11-29T08:23:01.586Z",
+    "entry_hash": "sha256:72196c8c5976417d4fe9a42e43cd094d210f6d33cf3888799f06cebb29cf6047",
+    "journal_seq": 4791,
+    "payload_sha256": "sha256:8914bfd7ff0986f04426c1019629fadba6864c8a3f22434de50217a2f5e7a52d",
+    "rule": "t-s14",
+    "to_state": "ACCEPTED"
+   },
+   "accepted": true,
+   "attempt_id": "at_a9c59772e2aa53dd572da893b9019660",
+   "binding_id": "ab_6da2efc5c750f64811d5d70153536452",
+   "binding_ordinal": 6,
+   "binding_status": "COMPLETED",
+   "bound_utc": "2026-11-29T07:48:42.087Z",
+   "consumption": {
+    "inputs": [
+     {
+      "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+      "content_sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+      "judgment": "REJECT",
+      "kind": "previous",
+      "lines_seen_in_any_output": 21,
+      "lines_seen_in_its_reads": 9,
+      "lines_total": 396,
+      "name": "command_synthesis.previous.md",
+      "note_line": {
+       "byte_length": 304,
+       "byte_offset": 819,
+       "line_sha256": "sha256:87cf3a1375f12574bf0d5847bcbf7a34ed873723bdf073d720c54599209eae65",
+       "text": "- command_synthesis.previous.md: this unit's previous result (sequence sq_1998c6d919dc67625e84e3c6eebac6df, attempt at_74d0f23443e5f291abded53623f8c9f2), which review_command_synthesis judged REJECT. Build your result from it: keep what its reviews accepted, and correct everything any of them asked for."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01Byf7qSADFMpBakv7WBMuSG",
+         "line": 262,
+         "line_sha256": "sha256:cf6556fc1624d2ba51ebf5fa0e9e990693183aeea9bed9d6f042633a3e7a4818",
+         "timestamp": "2026-11-29T07:59:16.824Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 268,
+         "line_sha256": "sha256:ef83ede1640bb549656a09a02c69c98166cbc0ce0c31949f7a744caa1597c091"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01DF7pGoJnG66dF3BUm8C6tR",
+         "line": 271,
+         "line_sha256": "sha256:2594c54c74a9c848f1d36ba8f525b15466cf2015e1264ae680cbf93727c778a4",
+         "timestamp": "2026-11-29T07:59:18.575Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "37f2d445ff8a91a05b07af8b4b0ee4f4021cf57e15a762a004d63e31ba18a477",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_f2360335ad556ced9b909aa027889e61"
+           },
+           "row_sha256": "sha256:85d28c99a9d7b103eb214482b59d9436407c1ae8ca043d4f824f1ce74bc8adda",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T07:59:27.3017889Z",
+          "verdict": "DENY",
+          "witness": "sha256:c37577e0f3460ac550df727c7c85e32982168108595543aab6b5229623b3eedf"
+         }
+        ],
+        "output": {
+         "line": 274,
+         "line_sha256": "sha256:eebe4e0642f57a1ecb72add47a3d09105b313b6d1b073f00fc34a71c73f05d9e"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_013r5qSSdPBCtKBfjB2imY7G",
+         "line": 285,
+         "line_sha256": "sha256:ac18d85d715faf45b8a960b1c7e170dd5a9cb60370343fd70aab5546ea586ddd",
+         "timestamp": "2026-11-29T07:59:31.496Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "37f2d445ff8a91a05b07af8b4b0ee4f4021cf57e15a762a004d63e31ba18a477",
+          "correlation_id": "20261129-synth5-prevsyn-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_4ab61713326c4573329e39f457bf4cd0"
+           },
+           "row_sha256": "sha256:2c2404b4d7b40e4de946212bf50ad4cc7346244ea26a4b9cb1fd1df333ec8d4e",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T07:59:38.9983144Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:a681d17510d65e6e33dc410c64980ab1ffa8dda0a6d70da885acc274ffd85fff"
+         }
+        ],
+        "output": {
+         "line": 291,
+         "line_sha256": "sha256:0542f3324650bbb83f64b83973b968fb7d73bbe7b22272a9637c0bedeea4beb2"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_012it91v1ReMKjm83kKq8Job",
+         "line": 299,
+         "line_sha256": "sha256:2cd39a40df69ed2d86749afdde42b03c27f84856aa2cf52d2b415fb318f03fad",
+         "timestamp": "2026-11-29T08:00:06.881Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 303,
+         "line_sha256": "sha256:b342b0cb89e8534b3198d1f2e53998e4f6cb9ca4ebcaed1b5069653abf2d8e5b"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01AoTyua6Q8zF3JhCFGXyXaG",
+         "line": 306,
+         "line_sha256": "sha256:c01f4b0c36c1a827cb079a3814fcd43ff08ee1c3226720a05c7eb1393c29fac1",
+         "timestamp": "2026-11-29T08:00:08.597Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "8b0bb75fc6a1ffb08ff0e1733c3c8a373f14a805cfe87e278afd66de28b848b4",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_cf8078bb85bcc429f3039d033d3dd602"
+           },
+           "row_sha256": "sha256:5614c7e5072e0b6b68fc8596f6d24ee4377b3328aeed84c304e944aae6fb1421",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:00:17.5941930Z",
+          "verdict": "DENY",
+          "witness": "sha256:472d688a6e3c00a417759d8b87b44bfb8e20cf1d3b4777f9945f8f630c5a2716"
+         }
+        ],
+        "output": {
+         "line": 309,
+         "line_sha256": "sha256:69789714047a8669343793535942d5ba519bf41fba4019b53e7da0125ad586d1"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01S6B37SfreyM5effuWFn3AF",
+         "line": 320,
+         "line_sha256": "sha256:21d94c474b9f64002d225124295e9b9506b397b45ebd2ecf082f65aab8c8f82d",
+         "timestamp": "2026-11-29T08:00:21.469Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "8b0bb75fc6a1ffb08ff0e1733c3c8a373f14a805cfe87e278afd66de28b848b4",
+          "correlation_id": "20261129-synth5-readprev-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_1f4c3d8dccf9e3744e1254d102ccfcb3"
+           },
+           "row_sha256": "sha256:71459bccbbaf421cd981ee6c6c04dad717b614c5d40c489d3534e8e7d4243941",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:00:29.1208540Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:c9d9bf83cd9b398431f9e0a813f5f62fc61e0afc95e8db8298f4b86b274141ea"
+         }
+        ],
+        "output": {
+         "line": 329,
+         "line_sha256": "sha256:58946df98a2570bf8b1d4fd25b0fa96bb3790717df62b39d7cd1282509848bcd"
+        }
+       }
+      ],
+      "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df"
+     },
+     {
+      "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+      "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 137,
+      "lines_seen_in_its_reads": 137,
+      "lines_total": 137,
+      "name": "review_command_synthesis.1.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1124,
+       "line_sha256": "sha256:277711e3cd61e4978a00bbc8b402e1f049ee6a5f4660ec3bb3fa3f783e45d3a9",
+       "text": "- review_command_synthesis.1.md: a review of this unit's earlier result (sequence sq_47ad487da930672a5c98cf81d908f343), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01SXYqaNNxKDUd1wHeGLEfpD",
+         "line": 334,
+         "line_sha256": "sha256:6bdb558ee5ca3c63717dbddbb73ab5dd8fb3eb2e1caa88a9813faf445e3d81b4",
+         "timestamp": "2026-11-29T08:01:00.038Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 337,
+         "line_sha256": "sha256:323dee7d06a903bd98f757ffc3a9e71218bf1f775afeb10ccf15aa674d509ca1"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01Ck7S5tvt3xrqMDeHEx25Kt",
+         "line": 340,
+         "line_sha256": "sha256:35edbb9d3e2f1575a2984c08e95c29d7d03d097405140d750f7f67372f073493",
+         "timestamp": "2026-11-29T08:01:01.756Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "0de7e4aa4227732f8f3925aaace65040c2f5a7b080971b2aacc658cf4f82a411",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_1c861ea34c3ad4f90abdb5c1d7541640"
+           },
+           "row_sha256": "sha256:cb27784eb430cd4d538270c2ec0c9229f4ea4ee144184ab6d38537f0f1fc48d2",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:01:11.0768299Z",
+          "verdict": "DENY",
+          "witness": "sha256:a1ed28b4ca185e3ed4b20d19c8d87d6c33ba778ef68b3d969f7fafdd83edabde"
+         }
+        ],
+        "output": {
+         "line": 343,
+         "line_sha256": "sha256:20223e144ae9fef30066ce175711e4265a98a0423b8767a9e3e6dc78487b8348"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_012CCty49wxe4dvJxenHCD2V",
+         "line": 357,
+         "line_sha256": "sha256:50b120260db157125893911425066b6d0e31b16c0e0b86f3ab32931e1f0015a3",
+         "timestamp": "2026-11-29T08:01:15.495Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "0de7e4aa4227732f8f3925aaace65040c2f5a7b080971b2aacc658cf4f82a411",
+          "correlation_id": "20261129-synth5-review1-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_e19f550a8895875230ffdbb1be811db1"
+           },
+           "row_sha256": "sha256:b413267b9b84b98ce1b1e7ab29dbb5e512ad8d60400a3fb0e52b5f7380e8849a",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:01:23.5634662Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:c5627bc28346ac844872d50e7d042cb1be02f04a954f6355d8c9f408affa3444"
+         }
+        ],
+        "output": {
+         "line": 363,
+         "line_sha256": "sha256:2101fa1f59ac9f283445d83c377fc42022f98441433b4c073da151f013255480"
+        }
+       }
+      ],
+      "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+     },
+     {
+      "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+      "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 95,
+      "lines_seen_in_its_reads": 95,
+      "lines_total": 95,
+      "name": "review_command_synthesis.2.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1261,
+       "line_sha256": "sha256:1ae0279911f570bd5765bb1a7d9740e44023fc4f0d6eb131c3bf10c0f0ade8e6",
+       "text": "- review_command_synthesis.2.md: a review of this unit's earlier result (sequence sq_4d806db9ecd2acb95b8326034997a452), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_011LHdDXY5Eef7KwN69FiqMQ",
+         "line": 371,
+         "line_sha256": "sha256:37385584ea8f61f2be481b9b42753ec8928952962242a63fa3a3afc80490702e",
+         "timestamp": "2026-11-29T08:01:48.994Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 375,
+         "line_sha256": "sha256:d979f3f8ee32af3586c2ff56c4c0808d55153331cf5bedcbdd32c45c6f080c31"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_013vy2BgbXm4FiQLzAdCWV4Z",
+         "line": 378,
+         "line_sha256": "sha256:682350cf31ddb1ac4e3cf0ecc0981ca2924b8211cb7fbe83dbef5eda6cc9a1aa",
+         "timestamp": "2026-11-29T08:01:52.782Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "b6a1ba7f89b64ccb063273003761717c3789263a0ab71055b77124abdba2f99b",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_07a6328d91cc5e80c1fb60c82beef034"
+           },
+           "row_sha256": "sha256:cfab6e71ada9f16cefd45ca4de681ec130320cc53581dffdac1b6f2804425244",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:02:02.6765829Z",
+          "verdict": "DENY",
+          "witness": "sha256:93b4af0e5157b55c0821ccc91a76d48ef15e45bc68fc0fa860be991efcbe6e56"
+         }
+        ],
+        "output": {
+         "line": 381,
+         "line_sha256": "sha256:2b9fc0e006db99ae49bb900216c1113dcb4df48e76fd5616bf8294bab868c1e1"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01XxhPhhwHcjMFMVLo4odjUL",
+         "line": 392,
+         "line_sha256": "sha256:3779b9c156f73828f4a6ebb1e75d272c28003566aca41294a7b467bd248c6f50",
+         "timestamp": "2026-11-29T08:02:07.379Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "b6a1ba7f89b64ccb063273003761717c3789263a0ab71055b77124abdba2f99b",
+          "correlation_id": "20261129-synth5-review2-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_3c0f1c227dd68a16f555ce7f1ec94f76"
+           },
+           "row_sha256": "sha256:076ad83bb1418a6b19ab1729ac8b27695967ad35ca6b0b8a8600d6c6fc37596d",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:02:15.2411609Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:5bb3309e6f1a4400c7481b281c4ee74af659916d55bc81b62a6c91477d088c45"
+         }
+        ],
+        "output": {
+         "line": 401,
+         "line_sha256": "sha256:faf0332ab60b635f6fe1f55d008941044ad37c49d58a1bf437b48fedd562dff7"
+        }
+       }
+      ],
+      "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+     },
+     {
+      "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+      "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 175,
+      "lines_seen_in_its_reads": 175,
+      "lines_total": 175,
+      "name": "review_command_synthesis.3.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1398,
+       "line_sha256": "sha256:d0be13c0e0a9ed18d405e9b1e5b1115e480537783a54fc78e3b79345726f4ab3",
+       "text": "- review_command_synthesis.3.md: a review of this unit's earlier result (sequence sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01DRaaM2uZt81SS7yqzV127P",
+         "line": 409,
+         "line_sha256": "sha256:959863b292829af6ae4b1f5310dc2e1ba93c101dd0649089ae34fc64ac143928",
+         "timestamp": "2026-11-29T08:02:40.958Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 412,
+         "line_sha256": "sha256:7c828dae75e6b084124021f3d81d400419b7f37ac4078eb35d5d8266d91e44c6"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01QFLWJ4KrxyqJHtx9jidiKA",
+         "line": 415,
+         "line_sha256": "sha256:0e779ca8ef3d03ff9bd49ccd35cda3ce99fee514631a9bc4ff496485843428df",
+         "timestamp": "2026-11-29T08:02:42.942Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "fb51c2338fc8c1414988bdf9630e3d43a4ed6be5ac190fab2d3315e75597c431",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_7c73b3cd6bcbd1fc060369a558a6cbc7"
+           },
+           "row_sha256": "sha256:50eac91a0e0376268fb116572d5e7d3ab9a626ee93411abd1182ee8499a8de41",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:02:51.7605555Z",
+          "verdict": "DENY",
+          "witness": "sha256:d4038260fdc6e661379543919f81eadb1c68407b8ef84b3b3fa778f3d015c3f8"
+         }
+        ],
+        "output": {
+         "line": 418,
+         "line_sha256": "sha256:e0df37822667f97c2c6f43905fbe576369d6a8468de56638f11ecf49a6490181"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01MWNxGDJ4YRbwbxX8t1iQYT",
+         "line": 429,
+         "line_sha256": "sha256:4a9fcc9f985785f0e8042d93dbe8f99dd0f285ddc4e9785f44eeeb0ed872b161",
+         "timestamp": "2026-11-29T08:02:56.274Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "fb51c2338fc8c1414988bdf9630e3d43a4ed6be5ac190fab2d3315e75597c431",
+          "correlation_id": "20261129-synth5-review3-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_c8aad7f4dfd5abd80e734aacff31fda6"
+           },
+           "row_sha256": "sha256:00ba459a7015163d976552dd19c94d6613435d6d1b43a6933afd642a3d8bfd74",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:03:04.2811765Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:42f0d963e0878b3fcaece9cb3535f5f49adb296dfbaf12860e30dd67c746d394"
+         }
+        ],
+        "output": {
+         "line": 435,
+         "line_sha256": "sha256:399283fdc1785c372118871b30b64379adb1150876de6c8ffbbab056d787941b"
+        }
+       }
+      ],
+      "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+     },
+     {
+      "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+      "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 163,
+      "lines_seen_in_its_reads": 163,
+      "lines_total": 163,
+      "name": "review_command_synthesis.4.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1535,
+       "line_sha256": "sha256:13cf411893f32182e92e96dc77e0928d438e2f7c282e8cfe763c3fea373a5d92",
+       "text": "- review_command_synthesis.4.md: a review of this unit's earlier result (sequence sq_40489d0862235f6f0553874d860382bc), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_016jVjqhVLHaMdgHgcXvQ1yb",
+         "line": 443,
+         "line_sha256": "sha256:d198ec80c9f40630e27ace16280b647169e7bfa6336ab80fd793af226c928e35",
+         "timestamp": "2026-11-29T08:03:29.475Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 447,
+         "line_sha256": "sha256:d6ee66f5b73c348cf46ec5cea76660745f3f7c22f8ae6175b1c25d7a267eef76"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01NsdZrwioTHJBBTjLLrzZHM",
+         "line": 450,
+         "line_sha256": "sha256:740723d18c2f638ac94e45c3d5d6bdac277f5c93e64426e6ad4babe99685d348",
+         "timestamp": "2026-11-29T08:03:31.463Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "2e95ce99278e7455f76daf673584a4e66218fd273cec809a58ef3b3be8031eb5",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_62b7ced593f5b4f33a8b0e295eb38638"
+           },
+           "row_sha256": "sha256:3aab608df4f7df0793cfea27c4331f9f3ca3875f6e5dfac62f1c1bc2a1329367",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:03:41.2989180Z",
+          "verdict": "DENY",
+          "witness": "sha256:18caa76c29966fc6e1dad4d0922c8042722be463f355cdd1b4f9c2e4b7ff4bc0"
+         }
+        ],
+        "output": {
+         "line": 453,
+         "line_sha256": "sha256:5504fa1d001e15fa9721c5ccf5f06ff112ee0509d9375747a082ac54391a2b1a"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_018hCcmHAtsSEBXZ8cPE9JD5",
+         "line": 464,
+         "line_sha256": "sha256:0482860746ca1d890c5721e70ca179c6e444b2e089f98bca1047076f235f33e7",
+         "timestamp": "2026-11-29T08:03:45.926Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "2e95ce99278e7455f76daf673584a4e66218fd273cec809a58ef3b3be8031eb5",
+          "correlation_id": "20261129-synth5-review4-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_b8ff216cff3e25c73ada70d5fc1da532"
+           },
+           "row_sha256": "sha256:03e0407801d7d3b8a71f8d7cff83be885e372deab0a83998df97a485016516bb",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:03:54.3462115Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:1c074cae6a223846cecc351bfcae3978e346b2826bc855a3b3bbe5bfb31757be"
+         }
+        ],
+        "output": {
+         "line": 473,
+         "line_sha256": "sha256:f20e3440bef0dcbba06c69c20d444e53014d98d9c6dcff733cbe833d179b6575"
+        }
+       }
+      ],
+      "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+     },
+     {
+      "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+      "content_sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+      "judgment": "REJECT",
+      "kind": "review",
+      "lines_seen_in_any_output": 150,
+      "lines_seen_in_its_reads": 150,
+      "lines_total": 150,
+      "name": "review_command_synthesis.5.md",
+      "note_line": {
+       "byte_length": 136,
+       "byte_offset": 1672,
+       "line_sha256": "sha256:9150b8f6436fc40cedcbdc65590a62df7eed251e54e7b9bc46a9bab0c5d6a55f",
+       "text": "- review_command_synthesis.5.md: a review of this unit's earlier result (sequence sq_8cd9f78c89d8511d0c5f22a4be2ba135), judgment REJECT."
+      },
+      "reads": [
+       {
+        "call": {
+         "call_id": "toolu_01QhZ5o5DDdm46vgjUh4ca48",
+         "line": 481,
+         "line_sha256": "sha256:d7558d757cdb7bb89c31322b2c922f70f217a0bde453600ea4e84ba7315822fa",
+         "timestamp": "2026-11-29T08:04:20.527Z"
+        },
+        "gate": [],
+        "output": {
+         "line": 484,
+         "line_sha256": "sha256:7d39875ca2df2db3422e83df8f457fec2ec8177997ab9ac3ffbd19c49b769334"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01VHwMWe9UV7rBtcou8QpyZK",
+         "line": 487,
+         "line_sha256": "sha256:42a268a0a8ee3840afdc4680ef21fd7f589c0ccf736d1d7d9913706514adb0ea",
+         "timestamp": "2026-11-29T08:04:22.589Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "9fc0733fe5a786bc7fd525ca7a6eb91577a485af99588fe9b74ea3490567400a",
+          "correlation_id": null,
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_2f13eff5a408a1f7724a2281825aa2fe"
+           },
+           "row_sha256": "sha256:2dd54db66afddfe5c5323104ee620daccfd35969a6304ce7f3e71acf37937c99",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:04:31.1397538Z",
+          "verdict": "DENY",
+          "witness": "sha256:8963d5bded2a5dac789bd6b79b8d26437220ac08d613f872cd16104475f67f99"
+         }
+        ],
+        "output": {
+         "line": 490,
+         "line_sha256": "sha256:ff755983c26c30a0ef8cc2d47d9a0040c133fd135ea15babe991c3cffabb94be"
+        }
+       },
+       {
+        "call": {
+         "call_id": "toolu_01K65Y2T57G4t2BZyoqxuhAY",
+         "line": 501,
+         "line_sha256": "sha256:5ac3c2494b8659ce4bc3d85f3eb23bbccd7555d2eb23c50eb7530e9c86fd72a8",
+         "timestamp": "2026-11-29T08:04:35.613Z"
+        },
+        "gate": [
+         {
+          "command_sha256": "9fc0733fe5a786bc7fd525ca7a6eb91577a485af99588fe9b74ea3490567400a",
+          "correlation_id": "20261129-synth5-review5-001",
+          "source": {
+           "database": "autobot.db",
+           "primary_key": {
+            "admission_id": "wit_58bd3a0d5161a69297f64dfb076323c8"
+           },
+           "row_sha256": "sha256:324c7acc8c16dd97b3e645a174929180902fc1ac085be6b434cffd8188bf7430",
+           "table": "attempt_witnesses"
+          },
+          "timestamp_utc": "2026-11-29T08:04:43.5088371Z",
+          "verdict": "ALLOW",
+          "witness": "sha256:2968ad5f612476ab05a1b0fc63dc9eea57fc7db6c7cfc0669ba5e8babe68a063"
+         }
+        ],
+        "output": {
+         "line": 507,
+         "line_sha256": "sha256:274db64629ab160677592386273be91d5a5b29f79648536a25b08bdbf119ab30"
+        }
+       }
+      ],
+      "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135"
+     }
+    ],
+    "inputs_note": "sha256:5a0491d8730198e119a028434f82ec706b602abd0c516e5098a0e48cd079f188"
+   },
+   "given": [
+    {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+     "workstream": "search_surfaces"
+    },
+    {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+     "workstream": "digest_traversal"
+    },
+    {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+     "workstream": "currency_and_runtime"
+    },
+    {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+     "workstream": "record_and_trace"
+    }
+   ],
+   "given_source": {
+    "database": "intelligence.db",
+    "field": "execution.predecessor_inputs",
+    "primary_key": {
+     "assignment_id": "asg_a37ec1bb3b30dc85481f3f17c1e8397a"
+    },
+    "row_sha256": "sha256:b456106e92074e3af0417a3b4527ff7ffa8d802ef2ed0960a64da82fc67af00f",
+    "table": "project_assignments"
+   },
+   "instruction_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "prompt_probes": {
+    "2026-11-01": true,
+    "303583": true,
+    "C8": false,
+    "identity basis": true,
+    "metavariable": true,
+    "query text": true
+   },
+   "record_hash": "sha256:8cf334e9fc616e07a29d4a294677d0d3cee4f265a6e3475393c5a4b0cfa6846c",
+   "result": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+   "revision_inputs": [
+    {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+     "content_sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+     "judgment": "REJECT",
+     "kind": "previous",
+     "name": "command_synthesis.previous",
+     "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df"
+    },
+    {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+     "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.1",
+     "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+    },
+    {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+     "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.2",
+     "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+    },
+    {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+     "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.3",
+     "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+    },
+    {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+     "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.4",
+     "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+    },
+    {
+     "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+     "content_sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+     "judgment": "REJECT",
+     "kind": "review",
+     "name": "review_command_synthesis.5",
+     "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135"
+    }
+   ],
+   "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e"
+  }
+ ]
+}

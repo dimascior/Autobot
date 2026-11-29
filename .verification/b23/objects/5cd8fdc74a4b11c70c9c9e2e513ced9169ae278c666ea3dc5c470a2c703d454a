@@ -1,0 +1,11 @@
+﻿{
+    "correlation_id":  null,
+    "integrity_status":  "CLEAN",
+    "verdict":  "DENY",
+    "session_id":  "51216764-1b95-4e18-9071-9d9f28a78a0e",
+    "command_sha256":  "1b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75",
+    "timestamp_utc":  "2026-11-29T06:29:12.8235432Z",
+    "tier":  1,
+    "reason":  "HELIOS/1 DENY GATE_REJECTED\n{\"code\":\"GATE_REJECTED\",\"message\":\"GATE REJECTED: closest gate synth-r4-prevsyn-001.gate.json matched command but failed validation:\\n- command_sha256 mismatch: gate=\\u0027\\u0027 expected=\\u00271b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75\\u0027\\n- missing base fields: command_sha256\",\"command_sha256\":\"1b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75\",\"detected_tier\":1,\"shell\":\"powershell\",\"working_directory\":\"C:\\\\Users\\\\dimas\\\\swarm-coordinator\\\\autobot-wt-r_krc4ra\",\"gate_schema_version\":\"command-gate.v1\",\"schema_doc_version\":\"helios-gate-schema.v1\",\"schema_sha256\":\"b5640d107a31d2d186bc0d8b6fac94c2b6d1ff9cee73e45ba2e6299dfb79c2a6\",\"last_correlation_id\":\"20261129-synth-r4-001\",\"schema_command\":\"helios gate schema --tier 1 --shell powershell\",\"blocked_id\":\"20261129-012912-1b22b1a082e4\",\"scaffold_available\":true,\"scaffold_command\":\"helios gate scaffold --blocked-id 20261129-012912-1b22b1a082e4\",\"gate_root\":\"C:\\\\Users\\\\dimas\\\\Desktop\\\\MythosJustAFable\\\\.command-gate\",\"pending_directory\":\"C:\\\\Users\\\\dimas\\\\Desktop\\\\MythosJustAFable\\\\.command-gate\\\\pending\",\"suggested_gate_path\":\"C:\\\\Users\\\\dimas\\\\Desktop\\\\MythosJustAFable\\\\.command-gate\\\\pending\\\\\\u003ccorrelation-id\\u003e.gate.json\",\"closest_gate\":\"synth-r4-prevsyn-001.gate.json\",\"reject_reasons\":[\"command_sha256 mismatch: gate=\\u0027\\u0027 expected=\\u00271b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75\\u0027\",\"missing base fields: command_sha256\"]}",
+    "tool_use_id":  "toolu_018jHcZq26uX4HcgBn7RhXSQ"
+}

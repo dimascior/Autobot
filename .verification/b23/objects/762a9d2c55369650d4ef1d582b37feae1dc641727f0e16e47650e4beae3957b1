@@ -1,0 +1,11 @@
+﻿{
+    "correlation_id":  "20261129-synth-r4-003",
+    "integrity_status":  "CLEAN",
+    "verdict":  "ALLOW",
+    "session_id":  "51216764-1b95-4e18-9071-9d9f28a78a0e",
+    "command_sha256":  "1b22b1a082e4b801059edf36bc6d394588869f9ec66248af1594ad0ab6c7ed75",
+    "timestamp_utc":  "2026-11-29T06:29:55.3197428Z",
+    "tier":  1,
+    "reason":  null,
+    "tool_use_id":  "toolu_01Q91jeJcEDmACZbPEexAwCo"
+}
