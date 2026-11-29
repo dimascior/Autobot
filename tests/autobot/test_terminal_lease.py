@@ -74,6 +74,30 @@ class ContractTests(unittest.TestCase):
         # Work with no predecessors is never pointed at the inputs folder.
         self.assertNotIn(".autobot/inputs", flat)
 
+    def test_the_lent_terminal_is_read_where_the_session_starts(self):
+        # Pilot 4: an investigator looked for TERMINAL.md in the
+        # repository's own checkout, not the one it was started in.
+        flat = _compose(governed=True).replace("\n", " ")
+        self.assertIn("in your working directory (the directory your session"
+                      " starts in; read the file by its path relative to"
+                      " that directory)", flat)
+
+    def test_the_engineer_names_the_lent_terminal_in_the_sessions_directory(
+            self):
+        from intelligence.engineer import GOVERNED_READ_ONLY_CONSTRAINTS
+        from intelligence.policy import ASSESSMENT_INSTRUCTIONS
+        flat = ASSESSMENT_INSTRUCTIONS.replace("\n  ", " ")
+        self.assertIn("The organization lends it a terminal, named in"
+                      " .autobot/inputs/TERMINAL.md", flat)
+        self.assertIn("Name those files by their path relative to the"
+                      " session's working directory", flat)
+        self.assertNotIn("open a visible terminal of its own", flat)
+        (bridge,) = [c for c in GOVERNED_READ_ONLY_CONSTRAINTS
+                     if "CODEAPI terminal bridge" in c]
+        self.assertIn("the one lent to the session (named in"
+                      " .autobot/inputs/TERMINAL.md in its working"
+                      " directory)", bridge)
+
 
 class LedgerTests(unittest.TestCase):
     """DEC-43: lending, one holder at a time; reports refresh or retire."""

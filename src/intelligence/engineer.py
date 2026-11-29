@@ -379,9 +379,14 @@ GOVERNED_READ_ONLY_CONSTRAINTS = (
     "this machine's files and the session's shell only",
     "where the unit names it, this machine's CODEAPI terminal bridge:"
     " gated Invoke-RestMethod requests from the session's shell to"
-    " 127.0.0.1 open one visible terminal of its own, where it runs the"
+    " 127.0.0.1 reach a visible terminal, the one lent to the session"
+    " (named in .autobot/inputs/TERMINAL.md in its working directory) when"
+    " that one is at its prompt, else one of its own; there it runs the"
     " unit's read-only commands one per write and leaves the terminal"
     " open at its prompt when done",
+    "the session starts in a working directory of its own, made at launch;"
+    " the files it is given are under .autobot/inputs there and are named"
+    " by that relative path",
     "cite what is relied on as path:line and say what could not be"
     " determined",
     "report findings, and claims that cite the sources they rest on",

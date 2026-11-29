@@ -23,8 +23,10 @@ from intelligence.findings import (
     extract_review_judgment,
     legacy_review_judgment,
 )
-from intelligence.prompts import REVIEW_CONTRACT
+from intelligence.orchestrator_policy import _render_orchestrator_view
+from intelligence.prompts import INPUTS_README, REVIEW_CONTRACT
 
+from test_terminal_lease import _StagingTransport
 from test_stuck_units import (
     _CATALOG,
     _Case,
@@ -58,14 +60,17 @@ def _refused_result():
     return result
 
 
-def _rejecting_review():
+def _rejecting_review(
+        statement="The count conflates occurrences with resolutions.",
+        follow_up=""):
     review = _review(judgment="REJECT")
     review["findings"] = [{
         "finding_class": "verification_gap",
         "affected_component": "catalog.md:3",
-        "statement": "The count conflates occurrences with resolutions.",
+        "statement": statement,
         "significance": "high", "confidence": "high",
-        "relation_to_requirement": "within", "suggested_follow_up": "",
+        "relation_to_requirement": "within",
+        "suggested_follow_up": follow_up,
         "evidence_refs": ["catalog.md:3"]}]
     return review
 
@@ -226,6 +231,105 @@ class RejectedReviewTests(_Case):
         shown = candidate["demonstrations"][0]
         self.assertEqual((shown["judgment"], shown["counts"]),
                          ("REJECT", False))
+
+
+class CumulativeRevisionTests(_Case):
+    """B23 (after pilot 4): each revision of pilot 4's synthesis was told
+    only its newest review's corrections and started from nothing, so the
+    next review found earlier corrections undone. A revision now sees every
+    judged review of its unit, and the unit run again is given its previous
+    result and those reviews."""
+
+    def setUp(self):
+        _Case.setUp(self)
+        self.transport = _StagingTransport()
+
+    def _drive_two_rejections(self):
+        revisions = []
+
+        def revise(outcome):
+            revisions.append(outcome)
+            return {"class": "REVISE_UNIT", "node_key": outcome["node_key"],
+                    "description": "Read the catalog (revision %d)."
+                                   % len(revisions),
+                    "rationale": "its review found gaps"}
+        delegator = _Delegator(_CATALOG, _on("O15", revise))
+        self._drive(delegator, {
+            "investigator": [_result(b"first result\n"),
+                             _result(b"second result\n"),
+                             _result(b"third result\n")],
+            "reviewer": [
+                _rejecting_review(follow_up="Separate the two counts."),
+                _rejecting_review("The capture times lack their dates."),
+                _review()]}, halt=False)
+        return delegator, revisions
+
+    def _call_of(self, binding):
+        return self.plan.conn.execute(
+            "SELECT call_id FROM project_assignments WHERE sequence_id = ?",
+            (binding["sequence_id"],)).fetchone()["call_id"]
+
+    def test_a_second_rejection_shows_the_earlier_reviews_findings(self):
+        delegator, revisions = self._drive_two_rejections()
+        self.assertEqual(self._run()["status"], "COMPLETED", self._snapshot())
+        self.assertEqual(len(revisions), 2)
+        self.assertEqual(revisions[0]["review"]["history"], [])
+        review = revisions[1]["review"]
+        self.assertIn("capture times", review["findings"][0]["statement"])
+        (earlier,) = review["history"]
+        self.assertEqual((earlier["node_key"], earlier["binding_ordinal"],
+                          earlier["judgment"]), ("catalog-review", 1, "REJECT"))
+        self.assertIn("conflates", earlier["findings"][0]["statement"])
+        self.assertEqual(earlier["findings"][0]["follow_up"],
+                         "Separate the two counts.")
+        text = _render_orchestrator_view(delegator.asked_about("O15")[-1])
+        self.assertIn("earlier, catalog-review (binding 1) judged REJECT and"
+                      " found: The count conflates", text)
+        self.assertIn("→ Separate the two counts.", text)
+
+    def test_the_unit_run_again_builds_on_its_previous_result(self):
+        self._drive_two_rejections()
+        first, second, third = self._bindings("catalog")
+        self.assertNotIn(self._call_of(first), self.transport.staged)
+        staged = dict(self.transport.staged[self._call_of(second)])
+        self.assertEqual(staged["catalog.previous"], b"first result\n")
+        self.assertEqual(sorted(n for n in staged if "review" in n),
+                         ["catalog-review.1"])
+        staged = dict(self.transport.staged[self._call_of(third)])
+        self.assertEqual(staged["catalog.previous"], b"second result\n")
+        for name in ("catalog-review.1", "catalog-review.2"):
+            self.assertIn(b"AUTOBOT_REVIEW_JUDGMENT: REJECT", staged[name])
+        note = staged[INPUTS_README].decode("utf-8")
+        self.assertIn("- catalog.previous.md: this unit's previous result",
+                      note)
+        self.assertIn("which catalog-review judged REJECT", note)
+        self.assertIn("correct everything any of them asked for", note)
+        execution = json.loads(self.plan.conn.execute(
+            "SELECT execution FROM project_assignments WHERE sequence_id = ?",
+            (third["sequence_id"],)).fetchone()["execution"])
+        self.assertEqual([(i["name"], i["kind"])
+                          for i in execution["revision_inputs"]],
+                         [("catalog.previous", "previous"),
+                          ("catalog-review.1", "review"),
+                          ("catalog-review.2", "review")])
+
+    def test_a_review_run_again_is_given_no_earlier_results(self):
+        self._drive_two_rejections()
+        for binding in self._bindings("catalog-review"):
+            staged = dict(self.transport.staged.get(self._call_of(binding),
+                                                    []))
+            self.assertFalse([n for n in staged if n.endswith(".previous")],
+                             staged)
+
+    def test_the_delegator_and_the_engineer_are_told_to_carry_them_all(self):
+        from intelligence.orchestrator_policy import ORCHESTRATOR_SYSTEM_PROMPT
+        from intelligence.policy import ASSESSMENT_INSTRUCTIONS
+        flat = ORCHESTRATOR_SYSTEM_PROMPT.replace("\n", " ")
+        self.assertIn("states every correction the unit's reviews have asked"
+                      " for, the earlier reviews' included", flat)
+        flat = ASSESSMENT_INSTRUCTIONS.replace("\n  ", " ")
+        self.assertIn(".autobot/inputs/<unit key>.previous.md", flat)
+        self.assertIn("correct everything any of them asked for", flat)
 
 
 class GateDecisionTests(unittest.TestCase):

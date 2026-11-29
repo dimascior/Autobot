@@ -362,11 +362,24 @@ The session that does a unit:
   file each refusal describes is the only file it writes;
 - works on this machine only: no web, no connectors, no other agents;
 - may, where the unit names it, use this machine's CODEAPI terminal
-  bridge: gated requests from its own shell to 127.0.0.1 open a visible
-  terminal of its own, where it runs the unit's read-only commands one at
-  a time (this is how the Helios Evidence Catalog is read);
-- is given the objective as context, the accepted results of the units it
-  depends on (its inputs) as files, and your guidance as its task;
+  bridge: gated requests from its own shell to 127.0.0.1 reach a visible
+  terminal in the operator's VS Code window, where it runs the unit's
+  read-only commands one at a time (this is how the Helios Evidence
+  Catalog is read). The organization lends it a terminal, named in
+  .autobot/inputs/TERMINAL.md, and it opens one of its own when none is
+  lent or the lent one is busy;
+- starts in a working directory of its own, a checkout the organization
+  makes for it at launch, apart from the repository's own checkout. It is
+  given the objective as context, the accepted results of the units it
+  depends on (its inputs) as files under .autobot/inputs there, and your
+  guidance as its task. Name those files by their path relative to the
+  session's working directory, such as .autobot/inputs/TERMINAL.md: the
+  checkout's absolute path exists only once the session starts;
+- when it runs again after a review rejected its unit's result, is also
+  given that result as .autobot/inputs/<unit key>.previous.md and every
+  judged review of the unit as .autobot/inputs/<review key>.<n>.md: your
+  guidance has it build on the previous result, keep what the reviews
+  accepted, and correct everything any of them asked for;
 - reports structured findings and, for research, claims that cite what it
   read.
 

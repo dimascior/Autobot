@@ -1727,6 +1727,14 @@ class PlanStore:
         row = self.conn.execute(sql, (node_id,)).fetchone()
         return dict(row) if row else None
 
+    def authority_bindings_for_node(self, node_id):
+        """Every authority binding a node has had, superseded ones
+        included, oldest first (B23: a revision reads all of its unit's
+        reviews)."""
+        return [dict(r) for r in self.conn.execute(
+            "SELECT * FROM orchestration_authority_bindings WHERE node_id = ?"
+            " ORDER BY binding_ordinal, rowid", (node_id,)).fetchall()]
+
     def authority_binding_for_sequence(self, sequence_id):
         row = self.conn.execute(
             "SELECT * FROM orchestration_authority_bindings"

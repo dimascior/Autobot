@@ -126,7 +126,12 @@ A completed unit can still need a decision:
   engineering problem, below.
 A retry or revision of a completed unit runs it again as a new sequence,
 and everything that used its result (its reviews, the units that consumed
-it) runs again with the new one.
+it) runs again with the new one. The unit run again is a new session: it
+reads its description and its inputs, and its inputs then include the
+result its newest review examined and every judged review of the unit. A
+REVISE_UNIT after a rejection therefore states every correction the
+unit's reviews have asked for, the earlier reviews' included (the view
+lists them after "earlier"), and says to keep what the reviews accepted.
 
 Some stuck units have an engineering problem: their cause needs
 engineering, not planning (every attempt failed, the result could not be
@@ -177,6 +182,20 @@ describe. If nothing needs to change, answer [].
 The organizational state, unchanged:
 
 %s"""
+
+
+def _findings_words(findings):
+    """A review's findings as one line: each statement with its component
+    and significance, and the follow-up the review asked for."""
+    words = []
+    for f in findings:
+        text = "%s (%s, %s)" % (f.get("statement", "?"),
+                                f.get("component") or "-",
+                                f.get("significance") or "-")
+        if f.get("follow_up"):
+            text += " → %s" % f["follow_up"]
+        words.append(text)
+    return " | ".join(words)
 
 
 def _render_orchestrator_view(view):
@@ -269,11 +288,17 @@ def _render_orchestrator_view(view):
             if review.get("findings"):
                 # DEC-25: the Delegator sees the review's own findings.
                 line += "; %s's findings: %s" % (
-                    review.get("node_key", "the review"), " | ".join(
-                        "%s (%s, %s)" % (f.get("statement", "?"),
-                                         f.get("component") or "-",
-                                         f.get("significance") or "-")
-                        for f in review["findings"]))
+                    review.get("node_key", "the review"),
+                    _findings_words(review["findings"]))
+            for earlier in review.get("history") or []:
+                # B23: every earlier judged review of the unit, so that a
+                # revision carries all of their corrections.
+                line += "; earlier, %s (binding %s) judged %s%s" % (
+                    earlier.get("node_key", "a review"),
+                    earlier.get("binding_ordinal", "?"),
+                    earlier.get("judgment", "?"),
+                    (" and found: %s" % _findings_words(earlier["findings"]))
+                    if earlier.get("findings") else "")
             line += "; you may decide: %s" % (
                 ", ".join(oc.get("permits") or []) or
                 "nothing (it follows the unit it waits on)")

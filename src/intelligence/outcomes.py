@@ -463,18 +463,22 @@ def _uncovered_reviews(plan, nodes):
     return out
 
 
-def _review_findings(plan, sequence_id, limit=4):
+def _review_findings(plan, sequence_id, limit=8):
     """What a review found, as its admitted findings say it, for the
-    Delegator (DEC-25: it sees the review's own findings)."""
+    Delegator (DEC-25: it sees the review's own findings), each with the
+    follow-up the review asked for. B23: up to eight, where four hid the
+    rest of pilot 4's third review."""
     if not sequence_id:
         return []
     rows = plan.conn.execute(
-        "SELECT affected_component, statement, significance FROM findings"
-        " WHERE sequence_id = ? ORDER BY admitted_utc, finding_id",
-        (sequence_id,)).fetchall()
+        "SELECT affected_component, statement, significance,"
+        " suggested_follow_up FROM findings WHERE sequence_id = ? ORDER BY"
+        " admitted_utc, finding_id", (sequence_id,)).fetchall()
     return [{"component": r["affected_component"],
              "statement": (r["statement"] or "")[:300],
-             "significance": r["significance"]} for r in rows[:limit]]
+             "significance": r["significance"],
+             "follow_up": (r["suggested_follow_up"] or "")[:200]}
+            for r in rows[:limit]]
 
 
 def _pending_review(plan, node):
@@ -490,8 +494,10 @@ def _pending_review(plan, node):
 def _rejected_outcomes(plan, nodes):
     """O15 (DEC-25, I-26): a research unit its newest examined review
     rejected, with no review of it still to finish. Nothing repairs it by
-    itself: the Delegator sees the review's findings and decides."""
-    from .closure import rejected_research_units
+    itself: the Delegator sees the review's findings and decides. B23: it
+    also sees every earlier judged review of the unit with its findings,
+    so a revision can carry all of their corrections."""
+    from .closure import rejected_research_units, review_history
     out = []
     for item in rejected_research_units(plan, nodes):
         node = item["node"]
@@ -508,7 +514,12 @@ def _rejected_outcomes(plan, nodes):
                            sequence_id=binding.get("sequence_id"))
         outcome["review"] = {"node_key": item["review_key"],
                              "sequence_id": item["review_sequence_id"],
-                             "judgment": "REJECT", "findings": findings}
+                             "judgment": "REJECT", "findings": findings,
+                             "history": [
+            dict(entry, findings=_review_findings(plan,
+                                                  entry["sequence_id"]))
+            for entry in review_history(plan, nodes, node)
+            if entry["sequence_id"] != item["review_sequence_id"]]}
         out.append(outcome)
     return out
 

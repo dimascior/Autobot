@@ -235,6 +235,45 @@ def _newest_judgments(judged):
     return newest
 
 
+def _reviewed_sources(plan, review):
+    """The units a review unit reviews directly: its REVIEW_OF edges, else
+    its first inbound edge (as ``_judged_reviews`` reads them)."""
+    inbound = plan.edges_for_node(review["node_id"], "inbound")
+    reviewed = [e for e in inbound
+                if e.get("dependency_kind") == "REVIEW_OF"] or inbound[:1]
+    return [e["source_node_id"] for e in reviewed]
+
+
+def review_history(plan, nodes, node):
+    """Every finished review of ``node`` that examined it and stated a
+    judgment, across every binding its review units have had, oldest
+    first (B23, after pilot 4: each revision was told only its newest
+    review's corrections, so the next one undid earlier fixes). Each entry
+    names the review unit, its binding ordinal, its sequence and its
+    judgment."""
+    out = []
+    for review in nodes:
+        if not _is_review_unit(review) or \
+                node["node_id"] not in _reviewed_sources(plan, review):
+            continue
+        for binding in plan.authority_bindings_for_node(review["node_id"]):
+            sequence_id = binding.get("sequence_id")
+            if not sequence_id or review_verdict_of_sequence(
+                    plan, sequence_id) != "EXAMINED":
+                continue
+            judgment = review_judgment_of_sequence(plan, sequence_id)
+            if judgment is None:
+                continue
+            out.append({"node_key": review.get("node_key"),
+                        "binding_ordinal": binding.get("binding_ordinal"),
+                        "sequence_id": sequence_id, "judgment": judgment,
+                        "order": _binding_order(plan, binding)})
+    out.sort(key=lambda entry: entry["order"])
+    for entry in out:
+        del entry["order"]
+    return out
+
+
 def unreviewed_research_units(plan, nodes):
     """I-14, sharpened by I-25 (DEC-25): the research units of an
     orchestrated run whose accepted result no examined review covers. A

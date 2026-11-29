@@ -96,7 +96,7 @@ Read the route's documentation before your first catalog command:
   - Part III, "Execution cycle: write, read, parse" (lines 1313–1427).
 
 **Your terminal.**
-- **If you were lent one.** When the organization placed `TERMINAL.md` for you under `.autobot` in your working directory, it names a terminal lent to you and the port of its window (47338). Read the end of its output first, with `(Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/<id>/read?tail=2000').buffer`. It is yours when its last command's finish marker (`ESC]633;D`) is followed by a prompt. Its PSReadLine module is already removed.
+- **If you were lent one.** Your working directory is the folder your session starts in, an `autobot-wt-…` checkout made for you, apart from `C:\Users\dimas\swarm-coordinator`. When the organization placed `TERMINAL.md` for you, it is `.autobot\inputs\TERMINAL.md` there: read it by that relative path. It names a terminal lent to you and the port of its window (47338). Read the end of its output first, with `(Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/<id>/read?tail=2000').buffer`. It is yours when its last command's finish marker (`ESC]633;D`) is followed by a prompt. Its PSReadLine module is already removed.
 - **Otherwise, create one.**
   1. Confirm the window: `Invoke-RestMethod -Uri 'http://127.0.0.1:47338/session'` names a `workspaceUri` ending in `swarm-coordinator`. When it names another folder or stays silent, find the window on ports 47337 to 47400 with `/health` and `/session`.
   2. Create the terminal: `Invoke-RestMethod -Uri 'http://127.0.0.1:<port>/term/create' -Method Post -ContentType 'application/json' -Body '{"shell":"powershell.exe","show":true,"cols":220,"rows":50,"maxBytes":5242880}'`.
