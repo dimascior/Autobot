@@ -697,14 +697,20 @@ class AuthorityRuntime:
         return driver.run_until_stable(**kwargs)
 
     def run(self, policy, coordinator_policy=None,
-            orchestrator_policy=None, tracer=None, **kwargs):
+            orchestrator_policy=None, tracer=None, verify=None, **kwargs):
         """Run the loop to a stable quiet state, waiting for specialists
-        that are still executing (``ContinuousDriver.run``)."""
+        that are still executing (``ContinuousDriver.run``). ``verify`` is
+        the ``--verify`` scan supervisor (``scan_supervisor``): it
+        observes the run from its lifecycle edge and changes nothing in
+        it."""
         driver = self._ensure_driver(
             policy, coordinator_policy=coordinator_policy,
             orchestrator_policy=orchestrator_policy,
             tracer=tracer)
-        return driver.run(**kwargs)
+        if verify is None:
+            return driver.run(**kwargs)
+        from .scan_supervisor import run_observed
+        return run_observed(driver, verify, **kwargs)
 
     def production_coordinator_policy(self, reasoner=None):
         """The production Coordinator admission policy.

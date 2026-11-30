@@ -697,7 +697,17 @@ def _grant_permits(rt, sequence_ids):
 
 
 def cmd_run(args):
-    """Add an objective and run ONE operator-directed task to stability."""
+    """Add an objective and run ONE operator-directed task to stability.
+    With ``--verify`` its end scan follows the run, once the driver has
+    released its lease."""
+    box = {}
+    try:
+        return _run_task(args, box)
+    finally:
+        _finish_verification(box)
+
+
+def _run_task(args, box):
     from .engineer import EngineerPolicy
 
     class OperatorPolicy(EngineerPolicy):
@@ -806,9 +816,16 @@ def cmd_run(args):
             print(json.dumps(st, indent=2, default=str))
             return 0
 
+        try:
+            verify = _verification(args, rt)
+        except ConfigError as exc:
+            print("cannot start --verify: %s" % exc, file=sys.stderr)
+            return 1
+        box["verify"] = verify
         print("running to a stable quiet state...")
         result = rt.run(policy, max_wall_seconds=args.max_wall_seconds,
-                        poll_seconds=args.poll_seconds, on_step=_progress)
+                        poll_seconds=args.poll_seconds, on_step=_progress,
+                        verify=verify)
         print("%s after %d steps"
               % ("stable" if result["stable"] else "TIMED OUT",
                  result["steps"]))
@@ -823,7 +840,7 @@ def cmd_run(args):
                 result = rt.run(policy,
                                 max_wall_seconds=args.max_wall_seconds,
                                 poll_seconds=args.poll_seconds,
-                                on_step=_progress)
+                                on_step=_progress, verify=verify)
                 print("%s after %d steps"
                       % ("stable" if result["stable"] else "TIMED OUT",
                          result["steps"]))
@@ -860,7 +877,12 @@ def cmd_engineer(args):
     this command restarts itself into it, as a resume of the same run
     controls, and returns the restarted run's exit code."""
     box = {}
-    code = _engineer_run(args, box)
+    try:
+        code = _engineer_run(args, box)
+    finally:
+        # --verify: the end scan comes after the driver released its
+        # lease, and before a DEC-38 restart takes its own start scan.
+        _finish_verification(box)
     restart = box.get("restart")
     if restart:
         import subprocess
@@ -959,13 +981,19 @@ def _engineer_run(args, box):
         if getattr(args, "trace", False):
             from .trace import StepTracer
             tracer = StepTracer()
+        try:
+            verify = _verification(args, rt, tracer)
+        except ConfigError as exc:
+            print("cannot start --verify: %s" % exc, file=sys.stderr)
+            return 1
+        box["verify"] = verify
         print("running to a stable quiet state...")
         rounds = 0
         while True:
             result = rt.run(policy,
                             coordinator_policy=coordinator_policy,
                             orchestrator_policy=orchestrator_policy,
-                            tracer=tracer,
+                            tracer=tracer, verify=verify,
                             max_wall_seconds=args.max_wall_seconds,
                             poll_seconds=args.poll_seconds,
                             on_step=_progress)
@@ -1034,6 +1062,9 @@ def _engineer_run(args, box):
                             "waits": result["waits"],
                             "active_objectives": remaining,
                             "in_flight": result["in_flight"]},
+                    # --verify's status during the run, beside it; the end
+                    # scan follows once the driver has released its lease.
+                    "verification": result.get("verification"),
                 }
             finally:
                 ro.close()
@@ -2137,6 +2168,64 @@ def _add_run_controls(parser):
                         help="your publication word (cap-36): grant one"
                              " use for each verified SOURCE_MODIFYING"
                              " sequence of this run")
+    parser.add_argument("--verify", action="store_true", default=False,
+                        help="verification scans, report only: a guarded"
+                             " copy and a scan at the driver's start,"
+                             " between steps when facts changed (at most"
+                             " one per 10 minutes) and after it releases"
+                             " its lease; the run's result is unchanged")
+    parser.add_argument("--verify-dir", type=Path, default=None,
+                        help="the scans folder, outside the repository"
+                             " (default: [verification] scans_dir)")
+
+
+def _verification(args, rt, tracer=None):
+    """``--verify`` (scan design 2026-11-29, §8): the report-only scan
+    supervisor, or None without the flag. Its folder is ``--verify-dir``,
+    else ``[verification] scans_dir``; scans stay outside the repository,
+    and promoting one into ``.verification`` is a later, explicit act."""
+    if not getattr(args, "verify", False):
+        return None
+    from .scan_supervisor import ScanSupervisor
+    project_root = Path(args.root or _project_root())
+    config = _load_seed_config(project_root)
+    scans_dir = getattr(args, "verify_dir", None) or \
+        (config.get("verification") or {}).get("scans_dir")
+    if not scans_dir:
+        raise ConfigError(
+            "--verify needs a scans folder outside the repository: give"
+            " --verify-dir PATH or set [verification] scans_dir in"
+            " config.local.toml")
+    scans_dir = Path(scans_dir)
+    try:
+        scans_dir.resolve().relative_to(project_root.resolve())
+    except ValueError:
+        pass
+    else:
+        raise ConfigError("the scans folder %s is inside the repository;"
+                          " scans stay outside it" % scans_dir)
+    authority_db, intelligence_db = _data_paths(args)
+    return ScanSupervisor(
+        repo=project_root, scans_dir=scans_dir,
+        databases={"intelligence.db": intelligence_db,
+                   "autobot.db": authority_db},
+        tracer=tracer, clock=rt.clock,
+        gate_root=(config.get("paths") or {}).get("gate_root"))
+
+
+def _finish_verification(box):
+    """The end scan of ``--verify``, once the runtime is closed and the
+    driver has released its lease; printed as its own status. The exit
+    code stays the run's."""
+    supervisor = box.get("verify")
+    if supervisor is None:
+        return
+    try:
+        supervisor.finish()
+        for line in supervisor.summary_lines():
+            print(line)
+    finally:
+        supervisor.close()
 
 
 def main():

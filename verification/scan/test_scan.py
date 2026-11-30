@@ -34,6 +34,7 @@ def _load(name):
 
 extract = _load("extract")
 verify = _load("verify")
+runner = _load("run")
 
 
 def _autobot_parts(name, data):
@@ -142,6 +143,83 @@ class AgreementTests(unittest.TestCase):
             with self.subTest(text):
                 self.assertEqual(extract.tokens_in(text),
                                  verify.tokens_of(text))
+
+
+class FreezeTests(unittest.TestCase):
+    """Phase 2: a copy the driver took between its steps is a
+    holder-boundary freeze only when its request's guard holds, and the
+    two tools say so independently."""
+
+    LEASE = {"lease_key": "driver", "holder": "chief-engineer",
+             "acquired_utc": "2026-11-29T20:00:00Z",
+             "expires_utc": "2026-11-29T21:00:00Z"}
+    HEAD = [5194, "sha256:" + "a" * 64, "2026-11-29T21:35:49Z"]
+
+    def _request(self, **guard):
+        base = {"holder": "chief-engineer",
+                "journal_head_seen": [5194, "sha256:" + "a" * 64],
+                "data_version": {"intelligence.db": [3, 3],
+                                 "autobot.db": [7, 7]}}
+        base.update(guard)
+        return {"reason": "boundary", "guard": base}
+
+    def test_both_tools_classify_a_copy_alike(self):
+        cases = {
+            "no lease": (None, None, "lease-absent"),
+            "no lease, a request": (None, self._request(), "lease-absent"),
+            "a lease, no request": (self.LEASE, None, "online"),
+            "the holder's guarded copy": (self.LEASE, self._request(),
+                                          "holder-boundary"),
+            "another holder": (self.LEASE, self._request(holder="other"),
+                               "online"),
+            "no holder": (self.LEASE, self._request(holder=None), "online"),
+            "another journal head": (self.LEASE, self._request(
+                journal_head_seen=[5193, "sha256:" + "a" * 64]), "online"),
+            "a database moved": (self.LEASE, self._request(data_version={
+                "intelligence.db": [3, 4], "autobot.db": [7, 7]}), "online"),
+            "a database missing": (self.LEASE, self._request(data_version={
+                "intelligence.db": [3, 3]}), "online"),
+        }
+        for label, (lease, request, want) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(extract.freeze_of(lease, request,
+                                                   self.HEAD)[0], want)
+                self.assertEqual(verify.freeze_class(lease, request,
+                                                     self.HEAD), want)
+
+
+class RunnerLockTests(unittest.TestCase):
+    """The driver's probe and the runner's lock are one lock."""
+
+    def test_the_supervisor_sees_the_runners_lock(self):
+        import tempfile
+        from intelligence import scan_supervisor
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, runner.LOCK)
+            self.assertEqual(runner.LOCK, scan_supervisor.LOCK)
+            self.assertFalse(scan_supervisor.lock_held(path))
+            held = runner.Lock(path)
+            self.assertTrue(held.take(0))
+            try:
+                self.assertTrue(scan_supervisor.lock_held(path))
+                self.assertFalse(runner.Lock(path).take(0))
+            finally:
+                held.release()
+            self.assertFalse(scan_supervisor.lock_held(path))
+
+    def test_the_previous_scan_is_the_newest_still_there(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for sid in ("s1", "s2"):
+                os.makedirs(os.path.join(tmp, sid, "facts"))
+            with open(os.path.join(tmp, "index.jsonl"), "w",
+                      encoding="utf-8") as fh:
+                for sid in ("s1", "s2", "gone", "s3"):
+                    fh.write(json.dumps({"scan_id": sid}) + "\n")
+            self.assertEqual(runner.previous_scan(tmp, "s3"),
+                             os.path.join(tmp, "s2"))
+            self.assertEqual(runner.previous_scan(tmp, "s2"),
+                             os.path.join(tmp, "s1"))
 
 
 class RequirementFileTests(unittest.TestCase):

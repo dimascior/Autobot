@@ -25,8 +25,8 @@ from .views import (
 )
 from .events import (
     events_from_transitions, events_from_workforce, events_from_cycles,
-    events_from_admissions, events_from_approvals, planning_note,
-    collapse_repeats,
+    events_from_admissions, events_from_approvals, events_from_orchestration,
+    planning_note, collapse_repeats,
 )
 
 try:
@@ -82,15 +82,15 @@ def _is_halted(state):
     return bool(state) and state.startswith("HALTED")
 
 
-def _read_live_thinking(intelligence):
-    """Read the engineer_thinking.txt file if it exists. The reasoner
-    writes it while the engineer model is streaming its thinking."""
+def _read_live_thinking(intelligence, filename="engineer_thinking.txt"):
+    """Read a live thinking file if it exists. The reasoner writes it
+    while the model is streaming its thinking."""
     if intelligence is None:
         return None
     db_path = getattr(intelligence, "db_path", None)
     if not db_path:
         return None
-    thinking_path = Path(db_path).parent / "engineer_thinking.txt"
+    thinking_path = Path(db_path).parent / filename
     try:
         if thinking_path.is_file():
             text = thinking_path.read_text(encoding="utf-8", errors="replace")
@@ -345,7 +345,7 @@ def _decision_breakdown(raw, into):
             into[status] = into.get(status, 0) + 1
 
 
-DEFAULT_HISTORY = 200
+DEFAULT_HISTORY = 0
 
 
 def build_snapshot(intelligence, authority, step_reader=None,
@@ -366,7 +366,10 @@ def build_snapshot(intelligence, authority, step_reader=None,
     the live view scrolls through them. Defaults to DEFAULT_HISTORY.
     """
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    history = max(30, int(history or DEFAULT_HISTORY))
+    history = int(history) if history else DEFAULT_HISTORY
+    uncapped = history <= 0
+    if uncapped:
+        history = 100000
 
     # --- indices shared by the derived fields ---
     sequence_states = _call(authority, "sequence_states", {})
@@ -394,6 +397,9 @@ def build_snapshot(intelligence, authority, step_reader=None,
     bindings_by_node = {}
     for ab in intelligence.authority_bindings():
         bindings_by_node[ab["node_id"]] = ab
+    all_bindings_by_node = {}
+    for ab in _call(intelligence, "all_node_bindings", []):
+        all_bindings_by_node.setdefault(ab["node_id"], []).append(ab)
     outputs_by_node = {}
     for out in intelligence.node_outputs():
         outputs_by_node.setdefault(out["node_id"], []).append(out)
@@ -852,7 +858,8 @@ def build_snapshot(intelligence, authority, step_reader=None,
     # --- activity: one stream over every layer, journal rows named by the
     # work they belong to and annotated by their planning events; a run of
     # identical rows (a session's witness admissions) is one row ---
-    transitions = authority.recent_transitions(limit=history)
+    transitions = authority.recent_transitions(
+        limit=None if uncapped else history)
     attempt_sequences = _call(authority, "attempt_sequences", {})
     events = events_from_transitions(
         transitions,
@@ -888,6 +895,7 @@ def build_snapshot(intelligence, authority, step_reader=None,
               max(10, history // 4)),
         assignment_names, handles))
     events.extend(events_from_cycles(cycle_rows))
+    events.extend(events_from_orchestration(reasoning[-max(5, history // 10):]))
     events.extend(events_from_admissions(
         coord_decisions[-max(5, history // 10):]))
     events.extend(events_from_approvals(
@@ -1014,7 +1022,9 @@ def build_snapshot(intelligence, authority, step_reader=None,
                     summary="%s %s wrote %s" % (handle, wk, fpath)))
 
     events.sort(key=lambda e: e.timestamp or "", reverse=True)
-    events = collapse_repeats(events)[:history]
+    events = collapse_repeats(events)
+    if not uncapped:
+        events = events[:history]
 
     # --- active AutoSwarm sessions (call directories) ---
     active_sessions = []
@@ -1285,4 +1295,24 @@ def build_snapshot(intelligence, authority, step_reader=None,
         latest_reasoning=reasoning,
         all_engineer_reasoning=all_eng_r,
         all_orchestrator_reasoning=all_orch_r,
-        live_engineer_thinking=_read_live_thinking(intelligence))
+        live_engineer_thinking=_read_live_thinking(intelligence),
+        live_orchestrator_thinking=_read_live_thinking(
+            intelligence, "orchestrator_thinking.txt"),
+        node_binding_history={
+            nid: [{
+                "sequence_id": b.get("sequence_id"),
+                "state": sequence_states.get(
+                    b.get("sequence_id"), {}).get("state"),
+                "bound_utc": b.get("bound_utc"),
+                "holder": assignments_idx.get(
+                    b.get("sequence_id"), {}).get("specialist_handle"),
+                "outcome": assignments_idx.get(
+                    b.get("sequence_id"), {}).get("outcome"),
+                "output_sha256": next(
+                    (o.get("content_sha256")
+                     for o in outputs_by_node.get(nid, [])
+                     if o.get("sequence_id") == b.get("sequence_id")),
+                    None),
+            } for b in bindings]
+            for nid, bindings in all_bindings_by_node.items()
+            if len(bindings) > 1})

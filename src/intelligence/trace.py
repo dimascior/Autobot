@@ -85,6 +85,13 @@ class StepTracer:
         self._has_activity = True
         self._buf("\x1b[36m│   \x1b[33m⚠ %s\x1b[0m" % msg)
 
+    def verification(self, text):
+        """A line from the verification scan supervisor (``--verify``),
+        written at once and outside any step's block: the verification
+        status is separate from the run's (scan design 2026-11-29, §8)."""
+        self._write_now("\x1b[35m%s verification: %s\x1b[0m" % (
+            datetime.utcnow().strftime("%H:%M:%S"), text))
+
     def _buf_detail(self, detail):
         if isinstance(detail, dict):
             for k, v in detail.items():

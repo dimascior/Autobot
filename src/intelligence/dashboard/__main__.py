@@ -6,7 +6,7 @@ Usage:
     python -m intelligence.dashboard --once          # single snapshot
     python -m intelligence.dashboard --ground        # + ground-truth state dump
     python -m intelligence.dashboard --interval 5    # poll every 5 seconds
-    python -m intelligence.dashboard --history 500   # activity events kept
+    python -m intelligence.dashboard --history 2000  # activity events kept
     python -m intelligence.dashboard --json          # snapshot as JSON
     python -m intelligence.dashboard --step-log driver_steps.jsonl
 
@@ -14,7 +14,10 @@ Keys in the live agent view (ACTIVITY keeps the newest --history events):
     Down/j  Up/k      scroll ACTIVITY one event older / newer
     PgDn/Space PgUp   a page older / newer
     Home/g  End/G     the newest (follow again) / the oldest
-    a                 ACTIVITY fills the screen, or back
+    1-8               focus section (Taskforce/Eng/Orch/Coord/Auth/Exec/DAG/Activity)
+    Enter             drill into collapsed lifecycle block (expand its events)
+    d                 toggle all blocks flat / collapsed
+    a                 expand focused section fullscreen, or back
     q                 quit (Ctrl+C works too)
 The mouse wheel scrolls too in a terminal with alternate scroll mode.
 """
@@ -61,7 +64,7 @@ def main():
                         help="append ground-truth state dump each tick")
     parser.add_argument("--history", type=int, default=None,
                         help="activity events to keep and scroll through"
-                             " (default: 200)")
+                             " (default: uncapped)")
     args = parser.parse_args()
 
     root = args.root or _find_root()
