@@ -1875,7 +1875,8 @@ class AutoSwarmReader:
         return []
 
     def _claude_code_blocks(self, native_session_id, workspace):
-        """Parse Claude Code JSONL transcript into activity blocks."""
+        """Parse Claude Code JSONL transcript into activity blocks.
+        Reads only the last 128KB for performance on growing transcripts."""
         slug = self._workspace_to_slug(workspace)
         if not slug:
             return []
@@ -1884,7 +1885,11 @@ class AutoSwarmReader:
         if not transcript.is_file():
             return []
         try:
-            data = transcript.read_text(encoding="utf-8", errors="replace")
+            size = transcript.stat().st_size
+            with open(str(transcript), "rb") as fh:
+                if size > 131072:
+                    fh.seek(size - 131072)
+                data = fh.read().decode("utf-8", errors="replace")
         except OSError:
             return []
         blocks = []

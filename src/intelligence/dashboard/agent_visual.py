@@ -3220,6 +3220,34 @@ def _session_box_lines(blocks, width):
     return rows
 
 
+def _extract_cycle_text(entry):
+    """Pull readable text from a reasoning cycle dict."""
+    if not isinstance(entry, dict):
+        return str(entry) if entry else ""
+    parts = []
+    cid = entry.get("cycle_id")
+    ts = (entry.get("recorded_utc") or "")[:19]
+    if cid is not None:
+        parts.append("cycle %s  %s" % (cid, ts))
+    decisions = entry.get("decisions") or []
+    for d in decisions[:5]:
+        cls = d.get("class", "")
+        title = d.get("title") or d.get("node_key") or ""
+        desc = d.get("description") or d.get("rationale") or ""
+        parts.append("  %s %s" % (cls, title))
+        if desc:
+            parts.append("  %s" % desc[:300])
+    exchange = entry.get("exchange") or {}
+    for att in (exchange.get("attempts") or [])[-1:]:
+        thinking = (att.get("thinking") or att.get("reasoning")
+                    or att.get("response") or "")
+        if thinking:
+            parts.append(thinking[:400])
+    if not parts:
+        return entry.get("summary") or entry.get("text") or ""
+    return "\n".join(parts)
+
+
 def _principal_box_lines(snapshot, now, principal, width=120):
     """Render reasoning history for orchestrator or engineer."""
     if principal == "orchestrator":
@@ -3236,25 +3264,87 @@ def _principal_box_lines(snapshot, now, principal, width=120):
             rows.append(wr)
         rows.append([("---", C["dim"], False)])
     for entry in (history or [])[:20]:
-        text = ""
-        if isinstance(entry, dict):
-            text = entry.get("summary") or entry.get("text") or str(entry)
-        elif isinstance(entry, str):
-            text = entry
+        text = _extract_cycle_text(entry) if isinstance(entry, dict) \
+            else (entry if isinstance(entry, str) else "")
         if text:
-            for wr in _wrap_text(text, width, color=C["text"]):
-                rows.append(wr)
+            for tl in text.split("\n"):
+                tl = tl.strip()
+                if tl:
+                    for wr in _wrap_text(tl, width, color=C["text"]):
+                        rows.append(wr)
             rows.append([])
     if not rows:
         rows = [[(principal + ": no reasoning recorded", C["dim"], False)]]
     return rows
 
 
+def _render_session_box(scr, x, y, bw, bh, label, icon, color, rows,
+                        bidx, view, focused):
+    """Draw one session box at (x, y) with size bw x bh."""
+    inner = bw - 4
+    # top border with label
+    scr.put(x, y, "╔", color)
+    scr.put(x + 1, y, " ", color)
+    scr.put(x + 2, y, icon, color)
+    lmax = min(len(label), bw - 8)
+    for ci in range(lmax):
+        scr.put(x + 4 + ci, y, label[ci], color, bold=True)
+    idx_text = " [%d]" % bidx
+    ix = x + 4 + lmax
+    for ci, ch in enumerate(idx_text):
+        if ix + ci < x + bw - 1:
+            scr.put(ix + ci, y, ch,
+                    C["accent"] if focused else C["dim"])
+    for cx in range(ix + len(idx_text), x + bw - 1):
+        scr.put(cx, y, "═", color)
+    scr.put(x + bw - 1, y, "╗", color)
+    # side borders
+    for ry in range(y + 1, y + bh - 1):
+        scr.put(x, ry, "║", C["accent"] if focused else C["frame"])
+        scr.put(x + bw - 1, ry, "║",
+                C["accent"] if focused else C["frame"])
+    # bottom border
+    scr.put(x, y + bh - 1, "╚", color)
+    for cx in range(x + 1, x + bw - 1):
+        scr.put(cx, y + bh - 1, "═", color)
+    scr.put(x + bw - 1, y + bh - 1, "╝", color)
+    # content
+    visible = bh - 2
+    total = len(rows)
+    if focused:
+        offset = view.session_offsets.get(bidx, 0)
+        if total > visible:
+            offset = min(offset, max(0, total - visible))
+        else:
+            offset = 0
+        view.session_offsets[bidx] = offset
+        window = rows[offset:]
+    else:
+        if total > visible:
+            offset = max(0, total - visible)
+            window = rows[offset:]
+        else:
+            offset = 0
+            window = rows
+    for i, segs in enumerate(window[:visible]):
+        if y + 1 + i >= scr.h:
+            break
+        _paint(scr, x + 2, y + 1 + i, segs, inner)
+    if focused and total > visible:
+        indicator = " %d/%d " % (offset + 1, total)
+        ipos = x + bw - 2 - len(indicator)
+        if ipos > x + 4:
+            for ci, ch in enumerate(indicator):
+                scr.put(ipos + ci, y, ch, C["accent"], bold=True)
+
+
 def _compose_session_view(scr, snapshot, now, view, autoswarm):
-    """Fill the screen with per-session transcript boxes."""
+    """Fill the screen with per-session transcript boxes.
+    Orchestrator and engineer get full-width boxes at the top.
+    Taskforce sessions get smaller boxes in a grid below."""
     w, h = scr.w, scr.h
     fw = w - 4
-    inner_w = fw - 4  # text region inside box borders
+    inner_w = fw - 4
 
     left, right = _header_parts(snapshot, now, wide=w >= 100)
     room = w - 4
@@ -3281,105 +3371,99 @@ def _compose_session_view(scr, snapshot, now, view, autoswarm):
         scr.put(cx, y, "━", C["frame"])
     y += 1
 
-    boxes = []
     box_idx = 1
 
+    # ── full-width principal boxes ────────────────────────────────
     orch_rows = _principal_box_lines(snapshot, now, "orchestrator",
                                      inner_w)
-    boxes.append(("orch", "ORCHESTRATOR", orch_rows, box_idx))
+    avail = h - y
+    running = [s for s in snapshot.sessions if s.session_state == "running"]
+    n_tf = len(running)
+    # budget: principals get up to 1/3 of remaining space each,
+    # rest goes to the taskforce grid
+    principal_cap = max(5, avail // 4) if n_tf else max(5, avail // 2)
+    orch_h = min(principal_cap, 2 + len(orch_rows))
+    orch_h = max(orch_h, 4)
+    orch_h = min(orch_h, h - y - 2)
+    focused = (view.session_focus == box_idx)
+    _render_session_box(scr, 2, y, fw, orch_h, "ORCHESTRATOR",
+                        "◈", C["orch"], orch_rows, box_idx, view, focused)
+    y += orch_h
     box_idx += 1
 
     eng_rows = _principal_box_lines(snapshot, now, "engineer", inner_w)
-    boxes.append(("eng", "ENGINEER", eng_rows, box_idx))
+    eng_h = min(principal_cap, 2 + len(eng_rows))
+    eng_h = max(eng_h, 4)
+    eng_h = min(eng_h, h - y - 2)
+    focused = (view.session_focus == box_idx)
+    _render_session_box(scr, 2, y, fw, eng_h, "ENGINEER",
+                        "⚙", C["eng"], eng_rows, box_idx, view, focused)
+    y += eng_h
     box_idx += 1
 
-    running = [s for s in snapshot.sessions if s.session_state == "running"]
+    # ── taskforce grid ────────────────────────────────────────────
+    if not running:
+        if y < h:
+            _paint(scr, 3, y, [("no taskforce sessions", C["dim"], False)],
+                   room)
+        return
+
+    # decide grid columns: fit 2-3 across depending on terminal width
+    if fw >= 160 and n_tf >= 3:
+        cols = 3
+    elif fw >= 100 and n_tf >= 2:
+        cols = 2
+    else:
+        cols = 1
+    col_w = (fw - (cols - 1) * 2) // cols  # box width per column
+    tf_inner = col_w - 4
+
+    tf_boxes = []
     for s in running:
         handle = s.specialist_handle or "task-%s" % (s.sequence_id or "?")
         blocks = []
         if autoswarm and s.call_id:
             blocks = autoswarm.session_transcript_blocks(s.call_id)
-        tf_rows = _session_box_lines(blocks, inner_w)
+        tf_rows = _session_box_lines(blocks, tf_inner)
         if not blocks and s.activity_doing:
             tf_rows = []
-            for wr in _wrap_text(_strip_emoji(s.activity_doing), inner_w,
+            for wr in _wrap_text(_strip_emoji(s.activity_doing), tf_inner,
                                  color=C["text"]):
                 tf_rows.append(wr)
             if s.recent_tools:
                 tf_rows.append([("tools: %s" % _short(
-                    ", ".join(s.recent_tools[-5:]), inner_w - 7),
+                    ", ".join(s.recent_tools[-5:]), tf_inner - 7),
                                  C["dim"], False)])
             if s.recent_files:
                 for fp in s.recent_files[-3:]:
                     parts = fp.replace("\\", "/").split("/")
                     tf_rows.append([("  W %s" % _short(
-                        "/".join(parts[-2:]), inner_w - 4),
+                        "/".join(parts[-2:]), tf_inner - 4),
                                      C["success"], False)])
-        boxes.append(("tf", handle, tf_rows, box_idx))
+        tf_boxes.append((handle, tf_rows, box_idx))
         box_idx += 1
 
-    if not boxes:
-        _paint(scr, 3, y, [("no sessions", C["dim"], False)], room)
-        return
+    # lay out in rows of `cols` boxes
+    tf_avail = h - y - 1
+    rows_of_grid = (n_tf + cols - 1) // cols
+    row_h = max(8, tf_avail // max(rows_of_grid, 1))
+    row_h = min(row_h, tf_avail)
 
-    avail = h - y - 1
-    n = len(boxes)
-    per_box = max(4, avail // max(n, 1))
-
-    fw = w - 4
-    for key, label, rows, bidx in boxes:
+    for ri in range(rows_of_grid):
         if y >= h - 1:
             break
-        box_h = min(per_box, 2 + len(rows) + 1)
-        box_h = max(box_h, 4)
-        box_h = min(box_h, h - y)
-
-        icon, _, color = AGENT.get(key, (".", "", C["dim"]))
-        focused = (view.session_focus == bidx)
-
-        scr.put(2, y, icon, color)
-        for ci, ch in enumerate(label):
-            scr.put(4 + ci, y, ch, color, bold=True)
-        idx_text = " [%d]" % bidx
-        for ci, ch in enumerate(idx_text):
-            scr.put(4 + len(label) + ci, y, ch,
-                    C["accent"] if focused else C["dim"])
-        for cx in range(4 + len(label) + len(idx_text), 2 + fw):
-            scr.put(cx, y, "─", C["frame"])
-        y += 1
-
-        visible = box_h - 2
-        offset = view.session_offsets.get(bidx, 0)
-        total = len(rows)
-        if offset > 0 and total > visible:
-            offset = min(offset, max(0, total - visible))
-            view.session_offsets[bidx] = offset
-            window = rows[offset:]
-        else:
-            offset = 0
-            window = rows
-
-        if focused:
-            for ry in range(y, y + visible):
-                if ry < h:
-                    scr.put(2, ry, "|", C["accent"])
-
-        for i, segs in enumerate(window[:visible]):
-            if y + i >= h:
-                break
-            _paint(scr, 4, y + i, segs, fw - 4)
-        y += visible
-
-        if focused and total > visible:
-            indicator = " %d/%d " % (offset + 1, total)
-            ix = 2 + fw - len(indicator) - 1
-            for ci, ch in enumerate(indicator):
-                scr.put(ix + ci, y - 1, ch, C["accent"], bold=True)
-
-        for cx in range(2, 2 + fw):
-            if y < h:
-                scr.put(cx, y, "─", C["frame"])
-        y += 1
+        start = ri * cols
+        end = min(start + cols, n_tf)
+        actual_h = min(row_h, h - y - 1)
+        actual_h = max(actual_h, 4)
+        for ci, (handle, tf_rows, bidx) in enumerate(
+                tf_boxes[start:end]):
+            bx = 2 + ci * (col_w + 2)
+            focused = (view.session_focus == bidx)
+            _render_session_box(scr, bx, y, col_w, actual_h, handle,
+                                "⛊", C["tf"], tf_rows, bidx, view,
+                                focused)
+        y += actual_h
 
 
 def compose(scr, snapshot, tick=0, routing=None, view=None):
