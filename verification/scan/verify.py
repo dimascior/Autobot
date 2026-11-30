@@ -39,8 +39,21 @@ import tempfile
 from datetime import datetime, timezone
 from urllib.request import pathname2url
 
-VERIFIER_ID = "scan-verifier/v1"
+VERIFIER_ID = "scan-verifier/v2"
 DATABASES = ("intelligence.db", "autobot.db")
+# A generation's bounds, read independently of the extractor (B26): the
+# same tables, MAX(rowid) and COUNT(*), and the authority journal head.
+GENERATION_TABLES = {
+    "autobot.db": ("transition_journal", "records", "sequences", "attempts",
+                   "attempt_receipts", "attempt_verifications",
+                   "attempt_artifacts", "instance_lease"),
+    "intelligence.db": ("objectives", "proposals", "findings",
+                        "workforce_events", "planning_events", "cycles",
+                        "orchestration_runs", "orchestration_nodes",
+                        "orchestration_authority_bindings",
+                        "orchestration_reasoning", "project_assignments",
+                        "driver_lease"),
+}
 ACCEPTING_RULES = ("t-s14", "t-s20")
 CONTRACT_KINDS = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
 SHELL_TOOLS = ("Bash", "PowerShell", "shell", "exec_command",
@@ -1267,6 +1280,128 @@ def requirement_marks(reqs):
 
 # ---------------------------------------------------------- the checks
 
+def copy_bounds(snap, name):
+    """One copy's bounds, by this verifier's own reading."""
+    out = {}
+    for table in GENERATION_TABLES[name]:
+        try:
+            row = snap.conn.execute("SELECT MAX(rowid), COUNT(*) FROM %s"
+                                    % table).fetchone()
+            out[table] = [row[0], row[1]]
+        except sqlite3.Error:
+            out[table] = None
+    if name == "autobot.db":
+        row = snap.one("SELECT seq, entry_hash FROM transition_journal"
+                       " ORDER BY seq DESC LIMIT 1")
+        out["journal_head"] = [row["seq"], row["entry_hash"]] if row else None
+    return out
+
+
+def read_index(path):
+    """The scans index's entries; a line that is no JSON object (blank, or
+    left half-written by a verifier that stopped) is passed over."""
+    out = []
+    if not os.path.isfile(path):
+        return out
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(entry, dict):
+                out.append(entry)
+    return out
+
+
+def index_previous(scan):
+    """The scan before this one in the index: the entry before this
+    scan's own line, or the last line when this scan has none yet."""
+    path = os.path.join(os.path.dirname(scan), "index.jsonl")
+    if not os.path.isfile(path):
+        return None
+    entries = read_index(path)
+    sid = os.path.basename(scan)
+    mine = [i for i, e in enumerate(entries) if e.get("scan_id") == sid]
+    earlier = entries[:mine[0]] if mine else entries
+    earlier = [e for e in earlier if e.get("scan_id") != sid]
+    return earlier[-1] if earlier else None
+
+
+def check_generation(scan, facts_dir, docs, truth, snaps, repo, fails,
+                     sections):
+    """B26: the scan's generation. Its identity is the address of its
+    record; every fact document names it; its snapshot, bounds and
+    journal head are the copies'; a STABLE guard's readings agree with
+    the copies; its source commit has the stated tree; its previous
+    generation is the index's."""
+    path = os.path.join(facts_dir, "generation.json")
+    v2 = (docs.get("scan.json") or {}).get("extractor", "").endswith("/v2")
+    if not os.path.isfile(path):
+        if v2:
+            fails.add("FILE_MISSING", "generation.json")
+        sections["generation"] = None
+        return None
+    gen = read_json(path)
+    # The record as addressed: without its identity and without the two
+    # stamp keys every fact document carries (its own "snapshot" stays).
+    body = {k: v for k, v in gen.items() if k not in (
+        "generation_id", "extractor", "generation")}
+    gid = "gen:" + digest(canon(body).encode("utf-8"))
+    if gen.get("generation_id") != gid:
+        fails.add("GENERATION_MISMATCH", "generation.json:generation_id",
+                  "stated %s, the record's address is %s" % (
+                      gen.get("generation_id"), gid))
+    for name, doc in docs.items():
+        if doc.get("generation") != gen.get("generation_id"):
+            fails.add("GENERATION_MISMATCH", name + ":generation",
+                      "names %s" % doc.get("generation"))
+    for name in DATABASES:
+        stated = (gen.get("snapshot") or {}).get(name) or {}
+        if stated.get("sha256") != snaps[name].file_hash or \
+                stated.get("byte_count") != os.path.getsize(snaps[name].path):
+            fails.add("GENERATION_MISMATCH", "generation.json:snapshot." +
+                      name)
+        own = copy_bounds(snaps[name], name)
+        if canon((gen.get("bounds") or {}).get(name)) != canon(own):
+            fails.add("GENERATION_MISMATCH", "generation.json:bounds." + name,
+                      "the copy's own bounds differ")
+    if canon(gen.get("authority_journal_head")) != canon(
+            truth["journal.json"]["head"]):
+        fails.add("GENERATION_MISMATCH",
+                  "generation.json:authority_journal_head")
+    guard = gen.get("guard") or {}
+    if guard.get("result") == "STABLE":
+        pre, post = guard.get("pre") or {}, guard.get("post") or {}
+        bare = {n: {k: v for k, v in (post.get(n) or {}).items()
+                    if k != "data_version"} for n in DATABASES}
+        if canon(pre) != canon(post) or any(
+                canon(bare[n]) != canon(copy_bounds(snaps[n], n))
+                for n in DATABASES):
+            fails.add("GENERATION_MISMATCH", "generation.json:guard",
+                      "STABLE, but its readings or the copies disagree")
+    elif guard.get("result") == "MOVED":
+        if canon(guard.get("pre")) == canon(guard.get("post")):
+            fails.add("GENERATION_MISMATCH", "generation.json:guard",
+                      "MOVED, but its readings agree")
+    source = gen.get("source") or {}
+    if source.get("commit"):
+        tree = (git_out(repo, "rev-parse", source["commit"] + "^{tree}")
+                or "").strip()
+        if tree != source.get("tree"):
+            fails.add("GIT_MISMATCH", "generation.json:source.tree",
+                      "stated %s, git gives %s" % (source.get("tree"), tree))
+    prev = index_previous(scan)
+    if (prev or {}).get("generation_id") != gen.get("previous_generation") or \
+            (prev or {}).get("scan_id") != gen.get("previous_scan"):
+        fails.add("GENERATION_MISMATCH", "generation.json:previous",
+                  "stated %s, the index gives %s" % (
+                      gen.get("previous_scan"), (prev or {}).get("scan_id")))
+    sections["generation"] = gen.get("generation_id")
+    sections["pair_guard"] = guard.get("result")
+    return gen
+
+
 def driver_request(scan):
     """``request.json`` as the driver wrote it, with its hash; (None, None)
     for a manual scan."""
@@ -1363,6 +1498,10 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
         fails.add("SCAN_MISMATCH", "scan.json:freeze",
                   "stated %s, the copy and its request give %s" % (
                       stated_freeze, freeze))
+    gen = check_generation(scan, facts_dir, docs, truth, snaps, repo, fails,
+                           sections)
+    if gen is not None and (gen.get("freeze") or {}).get("class") != freeze:
+        fails.add("GENERATION_MISMATCH", "generation.json:freeze")
     for r in sdoc.get("requirements", []):
         doc = reqs.get(r["id"]) or {}
         if doc.get("missing") or doc.get("_sha256") != r["sha256"]:
@@ -1386,7 +1525,7 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
         if name in ("scan.json", "objects.json"):
             continue
         stated = {k: v for k, v in docs[name].items()
-                  if k not in ("extractor", "snapshot")}
+                  if k not in ("extractor", "snapshot", "generation")}
         out = []
         diff(stated, truth[name], name, out)
         for o in out:
@@ -1454,6 +1593,33 @@ def parts_hold(f, text_of_line):
         return False
     return f["parts_on_disk"] is None or f["parts_on_disk"] == [
         [p["name"] + ".md", p["part_sha256"], p["byte_count"]] for p in rule]
+
+
+def review_history_before(run, node_id, before, accepted, seqs, by_id):
+    """The judged, examined reviews of a node accepted before ``before``,
+    oldest binding first: [bound_utc, binding_ordinal, review node_key,
+    sequence_id, attempt_id, content_sha256, judgment]."""
+    out = []
+    for rv in run["nodes"]:
+        if not rv["reviews"] or node_id not in rv["reviews"]:
+            continue
+        for b in rv["bindings"]:
+            acc = accepted.get(b["sequence_id"])
+            seq = seqs.get(b["sequence_id"]) or {}
+            if not acc or not seq.get("acceptance") or \
+                    seq["acceptance"][3] >= before:
+                continue
+            sess = by_id.get(acc[0]) or {}
+            if sess.get("result", {}).get("examined") != "EXAMINED":
+                continue
+            j = sess.get("result", {}).get("judgment")
+            if not j:
+                continue
+            out.append([b["bound_utc"], b["binding_ordinal"],
+                        rv["node_key"], b["sequence_id"], acc[0],
+                        acc[1], j])
+    out.sort(key=lambda x: (x[0], x[1]))
+    return out
 
 
 def run_checks(truth, store):
@@ -1637,32 +1803,10 @@ def run_checks(truth, store):
         sess_of_seq.setdefault(s["sequence_id"], []).append(s)
     for run in truth["orchestration.json"]["runs"]:
         nodes = {n["node_id"]: n for n in run["nodes"]}
-        reviewers = [n for n in run["nodes"] if n["reviews"]]
 
-        def history(node_id, before):
-            """Judged, examined reviews of the node accepted before
-            ``before``, oldest binding first."""
-            out = []
-            for rv in reviewers:
-                if node_id not in rv["reviews"]:
-                    continue
-                for b in rv["bindings"]:
-                    acc = accepted.get(b["sequence_id"])
-                    seq = seqs.get(b["sequence_id"]) or {}
-                    if not acc or not seq.get("acceptance") or \
-                            seq["acceptance"][3] >= before:
-                        continue
-                    sess = by_id.get(acc[0]) or {}
-                    if sess.get("result", {}).get("examined") != "EXAMINED":
-                        continue
-                    j = sess.get("result", {}).get("judgment")
-                    if not j:
-                        continue
-                    out.append([b["bound_utc"], b["binding_ordinal"],
-                                rv["node_key"], b["sequence_id"], acc[0],
-                                acc[1], j])
-            out.sort(key=lambda x: (x[0], x[1]))
-            return out
+        def history(node_id, before, run=run):
+            return review_history_before(run, node_id, before, accepted,
+                                         seqs, by_id)
         for n in run["nodes"]:
             if n["reviews"]:
                 continue
@@ -1853,7 +1997,252 @@ def mechanism(repo, doc, eras, runs):
                     "tests": tests, "tests_run": run is not None}
 
 
-def production(doc, era, truth, checks, store):
+# D-TF-74's, D-TF-75's and D-TF-76's production readings (B26): each reads
+# the frozen copy, the scans folder and the verifier's own derivation, never
+# Autobot. Each returns (when, id, verdict, detail) items.
+
+def _sha_text(text):
+    return digest((text or "").encode("utf-8"))
+
+
+def corrections_ledger_items(truth, intel):
+    """D-TF-74 (C8): each applied revision's recorded correction ledger
+    against the verifier's own: every finding of every examined review of
+    the unit that judged REJECT and was accepted before the decision,
+    oldest binding first and each review's findings in admission order,
+    once each, with its statement's hash; the ledger's digest; the
+    Delegator's words; and, for a unit's newest revision, the instruction
+    the unit holds, which must name every correction."""
+    accepted = accepted_attempts(truth)
+    seqs = {s["sequence_id"]: s for s in truth["sequences.json"]["sequences"]}
+    by_id = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    reviews = {r["sequence_id"]: r for r in truth["reviews.json"]["reviews"]}
+    items = []
+    for run in truth["orchestration.json"]["runs"]:
+        applied = [d for d in run["decisions"] if d["status"] == "APPLIED"]
+        newest = {}
+        for d in applied:
+            newest[d["origin_id"]] = d["proposal_id"]
+        for d in applied:
+            row = intel.one("SELECT body FROM proposals WHERE proposal_id"
+                            " = ?", (d["proposal_id"],)) or {}
+            body = parse(row.get("body"), {}) or {}
+            recorded = (body.get("effect") or {}).get("corrections")
+            expected, seen = [], set()
+            for h in review_history_before(run, d["origin_id"],
+                                           d["created_utc"], accepted, seqs,
+                                           by_id):
+                if h[6] != "REJECT":
+                    continue
+                for f in (reviews.get(h[3]) or {}).get("findings", []):
+                    if f["finding_id"] in seen:
+                        continue
+                    seen.add(f["finding_id"])
+                    fr = intel.one("SELECT statement FROM findings WHERE"
+                                   " finding_id = ?", (f["finding_id"],)) or {}
+                    expected.append({
+                        "finding_id": f["finding_id"],
+                        "review_binding": h[1], "review_sequence_id": h[3],
+                        "statement_sha256": _sha_text(
+                            (fr.get("statement") or "").strip())})
+            problems = []
+            if not isinstance(recorded, dict):
+                problems.append("no ledger recorded")
+            else:
+                entries = recorded.get("corrections")
+                if entries != expected:
+                    problems.append("the ledger is not the verifier's")
+                if recorded.get("corrections_sha256") != digest(canon(
+                        entries if entries is not None else []).encode(
+                        "utf-8")):
+                    problems.append("the ledger's digest")
+                words = ((body.get("decision") or {}).get("description")
+                         or "").strip()
+                if recorded.get("delegator_description_sha256") != \
+                        _sha_text(words):
+                    problems.append("the Delegator's words")
+                if newest.get(d["origin_id"]) == d["proposal_id"]:
+                    node = intel.one("SELECT description FROM"
+                                     " orchestration_nodes WHERE node_id = ?",
+                                     (d["origin_id"],)) or {}
+                    text = node.get("description") or ""
+                    if recorded.get("instruction_sha256") != _sha_text(text):
+                        problems.append("the instruction the unit holds")
+                    omitted = [e["finding_id"] for e in expected
+                               if e["finding_id"] not in text]
+                    if omitted:
+                        problems.append("the instruction omits %d"
+                                        " correction(s)" % len(omitted))
+            items.append((d["created_utc"], d["proposal_id"],
+                          "PASS" if not problems else "FAIL",
+                          {"expected": len(expected),
+                           "recorded": len(recorded.get("corrections") or [])
+                           if isinstance(recorded, dict) else None,
+                           "problems": problems}))
+    return items
+
+
+# What D-TF-75 counts as a budget's refusal: the notes the runtime writes
+# (compared as SQLite's LIKE compares ASCII: without case).
+BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+
+
+def fulfillment_rule(retired, rejected, unreviewed, blocked, refused):
+    """D-TF-75's rule as the verifier reads it: FULFILLED when nothing was
+    retired, rejected, left unreviewed or left without an admitted
+    command; LIMIT_EXHAUSTED when work was retired or rejected and a
+    budget refused what it needed; else retired, rejected or unreviewed
+    work, in that order."""
+    if not (retired or rejected or unreviewed or blocked):
+        return "FULFILLED"
+    if refused and (retired or rejected):
+        return "LIMIT_EXHAUSTED"
+    if retired:
+        return "COMPLETED_WITH_RETIRED_UNITS"
+    if rejected:
+        return "COMPLETED_WITH_REJECTED_WORK"
+    return "COMPLETED_WITH_UNREVIEWED_WORK"
+
+
+def fulfillment_items(truth, intel):
+    """D-TF-75: each completed run's recorded fulfillment (meta
+    ``outcome:<run>``) against the verifier's. Derived here: the units the
+    run retired (its applied RETIRE_UNIT decisions, with the reviews
+    retired with them), the proposals a budget refused since it began, and
+    its research units whose newest examined review judged REJECT. Taken as
+    the record names them: the unreviewed and command-less units. A
+    completed run without a record fails: its lifecycle is all it says."""
+    accepted = accepted_attempts(truth)
+    seqs = {s["sequence_id"]: s for s in truth["sequences.json"]["sequences"]}
+    by_id = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    items = []
+    for run in truth["orchestration.json"]["runs"]:
+        if run["status"] != "COMPLETED":
+            continue
+        rid = run["orchestration_id"]
+        row = intel.one("SELECT * FROM orchestration_runs WHERE"
+                        " orchestration_id = ?", (rid,)) or {}
+        when = row.get("completed_utc") or ""
+        retired = []
+        for p in intel.rows("SELECT body FROM proposals WHERE class ="
+                            " 'RETIRE_UNIT' AND status = 'APPLIED' ORDER BY"
+                            " created_utc, rowid"):
+            body = parse(p["body"], {}) or {}
+            if body.get("orchestration_id") != rid:
+                continue
+            retired.append(body.get("node_key"))
+            retired += list((body.get("effect") or {}).get("retired_with")
+                            or [])
+        refused = [p["proposal_id"] for p in intel.rows(
+            "SELECT proposal_id, note FROM proposals WHERE objective_id = ?"
+            " AND status = 'REJECTED' AND created_utc >= ? ORDER BY"
+            " created_utc, proposal_id",
+            (run["objective_id"], row.get("created_utc") or ""))
+            if (p.get("note") or "").lower().startswith(BUDGET_NOTES)]
+        rejected = []
+        for n in run["nodes"]:
+            nrow = intel.one("SELECT realization_kind, work_profile, status"
+                             " FROM orchestration_nodes WHERE node_id = ?",
+                             (n["node_id"],)) or {}
+            if nrow.get("realization_kind") != "TASK_CONTRACT" or \
+                    nrow.get("work_profile") != "RESEARCH" or \
+                    nrow.get("status") == "CANCELLED" or \
+                    (n.get("organizational_role") or "").lower() == \
+                    "reviewer":
+                continue
+            hist = review_history_before(run, n["node_id"], when or "9999",
+                                         accepted, seqs, by_id)
+            if hist and hist[-1][6] == "REJECT":
+                rejected.append(n["node_key"])
+        meta = intel.one("SELECT value FROM meta WHERE key = ?",
+                         ("outcome:" + rid,))
+        value = parse(meta.get("value"), None) if meta else None
+        problems = []
+        basis = (value.get("basis") or {}) if isinstance(value, dict) else {}
+        if not isinstance(value, dict):
+            problems.append("no fulfillment record")
+        else:
+            if value.get("lifecycle") != "COMPLETED":
+                problems.append("lifecycle %r" % (value.get("lifecycle"),))
+            if list(basis.get("retired") or []) != retired:
+                problems.append("the retired units")
+            if [r.get("proposal_id") for r in basis.get(
+                    "refused_for_budget") or []] != refused:
+                problems.append("the budget's refusals")
+            # A rejected unit the end state then retired is retired.
+            if sorted(set(basis.get("rejected") or []) - set(retired)) != \
+                    sorted(rejected):
+                problems.append("the rejected units")
+        unreviewed = list(basis.get("unreviewed") or [])
+        blocked = list(basis.get("no_command_units") or [])
+        derived = fulfillment_rule(retired, rejected, unreviewed, blocked,
+                                   refused)
+        if isinstance(value, dict) and value.get("fulfillment") != derived:
+            problems.append("stated %s, derived %s" % (
+                value.get("fulfillment"), derived))
+        items.append((when, rid, "PASS" if not problems else "FAIL", {
+            "lifecycle": run["status"],
+            "recorded": value.get("fulfillment")
+            if isinstance(value, dict) else None,
+            "derived": derived, "retired": retired, "rejected": rejected,
+            "refused_for_budget": refused,
+            "taken_as_recorded": {"unreviewed": unreviewed,
+                                  "no_command_units": blocked},
+            "problems": problems}))
+    return items
+
+
+SCAN_REASONS = ("start", "boundary", "end")
+
+
+def scan_lifecycle_items(scans_root):
+    """D-TF-76: each scan the driver's --verify supervisor requested, read
+    from its request.json: a known reason; an ending on the end scan and on
+    no other; the code it names (commit and tree, DEC-38); and the
+    generation it follows, an index entry listed before its own."""
+    items = []
+    if not scans_root or not os.path.isdir(scans_root):
+        return items
+    index = read_index(os.path.join(scans_root, "index.jsonl"))
+    for name in sorted(os.listdir(scans_root)):
+        rpath = os.path.join(scans_root, name, "request.json")
+        if not os.path.isfile(rpath):
+            continue
+        try:
+            req = read_json(rpath)
+        except ValueError:
+            continue
+        if req.get("requested_by") != "intelligence.scan_supervisor":
+            continue
+        problems = []
+        reason = req.get("reason")
+        if reason not in SCAN_REASONS:
+            problems.append("reason %r" % (reason,))
+        if (reason == "end") != bool(req.get("ending")):
+            problems.append("an ending belongs to the end scan alone")
+        code = req.get("code") or {}
+        if not code.get("revision") or not code.get("tree"):
+            problems.append("no commit or tree")
+        prev = req.get("previous")
+        own = next((i for i, e in enumerate(index)
+                    if e.get("scan_id") == name), len(index))
+        if not isinstance(prev, dict):
+            problems.append("no previous generation")
+        elif prev.get("scan_id") is not None:
+            listed = [e for e in index[:own]
+                      if e.get("scan_id") == prev["scan_id"]]
+            if not listed or listed[-1].get("generation_id") != \
+                    prev.get("generation_id"):
+                problems.append("the previous generation is no index entry"
+                                " before this scan")
+        items.append((req.get("requested_utc") or "", name,
+                      "PASS" if not problems else "FAIL",
+                      {"reason": reason, "ending": req.get("ending"),
+                       "problems": problems}))
+    return items
+
+
+def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
     """Each production check of a requirement, over the units its era
     covers and those before it."""
     start = era.get("start_utc") or "9999"
@@ -1896,6 +2285,12 @@ def production(doc, era, truth, checks, store):
                     items.append((d["created_utc"], d["proposal_id"],
                                   "PASS" if not missing else "FAIL",
                                   missing))
+        elif kind == "CORRECTIONS_LEDGER":
+            items = corrections_ledger_items(truth, snaps["intelligence.db"])
+        elif kind == "FULFILLMENT_RECORDED":
+            items = fulfillment_items(truth, snaps["intelligence.db"])
+        elif kind == "SCAN_LIFECYCLE":
+            items = scan_lifecycle_items(scans_root)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -2007,7 +2402,12 @@ def production(doc, era, truth, checks, store):
                      "items_before": len(before), "items_after": len(after),
                      "open_after": [i[1] for i in after if i[2] == "OPEN"],
                      "failing_after": [[i[1], i[3]] for i in after
-                                       if i[2] == "FAIL"]}
+                                       if i[2] == "FAIL"],
+                     # The defect before the era, by unit (B26).
+                     "failing_before_count": sum(1 for i in before
+                                                 if i[2] == "FAIL"),
+                     "failing_before": [[i[1], i[3]] for i in before
+                                        if i[2] == "FAIL"][:40]}
             if p.get("expect_before"):
                 entry["defect_shown"] = (entry["before"] == p[
                     "expect_before"]) if before else None
@@ -2155,6 +2555,13 @@ FAULTS = [
     ("a copy's freeze class changed", "SCAN_MISMATCH", "scan.json",
      lambda d: d["freeze"].update({"class": "holder-boundary" if d[
          "freeze"]["class"] != "holder-boundary" else "online"})),
+    ("a generation's journal bound moved", "GENERATION_MISMATCH",
+     "generation.json",
+     lambda d: d["bounds"]["autobot.db"]["transition_journal"].__setitem__(
+         1, d["bounds"]["autobot.db"]["transition_journal"][1] + 1)),
+    ("a fact document names another generation", "GENERATION_MISMATCH",
+     "sessions.json",
+     lambda d: d.update(generation="gen:sha256:" + "5" * 64)),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2165,7 +2572,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SNAPSHOT_FREEZE", "ERAS", "ROWS", "ROWS",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
-               "SNAPSHOT_FREEZE")
+               "SNAPSHOT_FREEZE", "GENERATION", "GENERATION")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -2177,7 +2584,7 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
         try:
             try:
                 _edit(os.path.join(facts, doc), plant)
-            except (StopIteration, IndexError, KeyError, TypeError):
+            except (StopIteration, IndexError, KeyError, TypeError, OSError):
                 # Only the planting: a small ledger may have no row of the
                 # kind (no sequence, no session) to plant the fault in.
                 results.append({"fault": title, "expected": expected,
@@ -2308,7 +2715,8 @@ def main(argv=None):
             rows.append({"requirement": rid, "missing": True})
             continue
         mstatus, mdetail = mechanism(repo, doc, eras, runs)
-        prod = production(doc, eras.get(rid) or {}, truth, checks, store)
+        prod = production(doc, eras.get(rid) or {}, truth, checks, store,
+                          snaps, root)
         afters = [e.get("after") or e.get("era_consistent") for e in prod]
         rows.append({"requirement": rid, "build": doc.get("build"),
                      "commit": (eras.get(rid) or {}).get("commit"),
@@ -2319,9 +2727,12 @@ def main(argv=None):
                          "OPEN" if "OPEN" in afters else "PASS"),
                      "independent_proof": proof})
     freeze = sections.get("freeze")
+    # A pair whose bounds moved while it was copied is no freeze point,
+    # whatever its lease says (B26).
     globals_ = dict(checks["global"], CONTINUITY=cont["verdict"],
-                    SNAPSHOT_FREEZE="PASS" if freeze in (
-                        "lease-absent", "holder-boundary") else "OPEN")
+                    SNAPSHOT_FREEZE="FAIL" if sections.get("pair_guard") ==
+                    "MOVED" else ("PASS" if freeze in (
+                        "lease-absent", "holder-boundary") else "OPEN"))
 
     vdir = os.path.join(scan, "verdicts")
     os.makedirs(vdir, exist_ok=True)
@@ -2364,6 +2775,9 @@ def main(argv=None):
              "snapshot freeze: %s; journal head %s" % (
                  freeze, truth["journal.json"]["head"][0]
                  if truth["journal.json"]["head"] else None),
+             "generation: %s; pair guard %s" % (
+                 sections.get("generation") or "none (a v1 scan)",
+                 sections.get("pair_guard") or "-"),
              "integrity failures: %d %s" % (len(fails.items), fails.codes()),
              "faults caught: %s" % ("%d of %d, covering %d check kinds" % (
                  sum(caught), len(caught), len({m["feeds"] for m in matrix
@@ -2426,6 +2840,8 @@ def main(argv=None):
             "scan_id": os.path.basename(scan),
             "verified_utc": stamp["verified_utc"],
             "snapshot": stamp["snapshot"], "freeze": freeze,
+            "generation_id": sections.get("generation"),
+            "pair_guard": sections.get("pair_guard"),
             "journal_head": truth["journal.json"]["head"],
             "integrity_failures": len(fails.items),
             "faults": [sum(caught), len(caught)] if matrix else None,

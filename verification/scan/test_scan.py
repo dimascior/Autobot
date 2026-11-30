@@ -14,11 +14,14 @@ names only checks the verifier knows.
 
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
+import sqlite3
+import tempfile
 import unittest
 
-from intelligence import findings, problems, taskforce
+from intelligence import closure, findings, outcomes, problems, taskforce
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -111,6 +114,13 @@ class ListTests(unittest.TestCase):
     def test_both_tools_hold_the_same_continuity_rules(self):
         self.assertEqual(extract.STRICT_TABLES, verify.STRICT_TABLES)
         self.assertEqual(extract.SET_ONCE, verify.SET_ONCE)
+
+    def test_the_three_bound_lists_are_one(self):
+        # A generation's bounds (B26): the extractor, the verifier and the
+        # driver's supervisor read the same tables.
+        from intelligence import scan_supervisor
+        self.assertEqual(extract.BOUND_TABLES, verify.GENERATION_TABLES)
+        self.assertEqual(extract.BOUND_TABLES, scan_supervisor.BOUND_TABLES)
 
     def test_the_contract_classes_are_autobots(self):
         from intelligence.proposals import CONTRACT_CLASSES
@@ -221,6 +231,322 @@ class RunnerLockTests(unittest.TestCase):
             self.assertEqual(runner.previous_scan(tmp, "s2"),
                              os.path.join(tmp, "s1"))
 
+    def test_a_half_written_index_line_is_passed_over(self):
+        # A verifier that stopped mid-line leaves no reason to scan nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            for sid in ("s1", "s2"):
+                os.makedirs(os.path.join(tmp, sid, "facts"))
+            with open(os.path.join(tmp, "index.jsonl"), "w",
+                      encoding="utf-8") as fh:
+                fh.write(json.dumps({"scan_id": "s1",
+                                     "generation_id": "gen:1"}) + "\n")
+                fh.write("7\n\n")
+                fh.write('{"scan_id": "s9", "gene')
+            self.assertEqual(runner.previous_scan(tmp, "s2"),
+                             os.path.join(tmp, "s1"))
+            self.assertEqual(extract.previous_generation(tmp, "s2"),
+                             ("s1", "gen:1"))
+            self.assertEqual(verify.index_previous(
+                os.path.join(tmp, "s2"))["scan_id"], "s1")
+
+
+def _review_truth(reviews):
+    """The verifier's truth for one unit ``u`` (node n_u) and its review
+    unit ``r`` (n_r): ``reviews`` is [(binding ordinal, judgment, accepted
+    utc, finding ids)], one binding of the review unit each."""
+    sequences, sessions, docs, bindings = [], [], [], []
+    for ordinal, judgment, at, found in reviews:
+        sid, aid = "sq_r%d" % ordinal, "at_r%d" % ordinal
+        sequences.append({"sequence_id": sid, "attempts": [aid],
+                          "acceptance": [ordinal, "h", "t-s14", at]})
+        sessions.append({"attempt_id": aid, "sequence_id": sid,
+                         "state": "VERIFIED",
+                         "artifact": {"content_sha256": "sha256:%d" % ordinal},
+                         "result": {"examined": "EXAMINED",
+                                    "judgment": judgment}})
+        docs.append({"sequence_id": sid,
+                     "findings": [{"finding_id": f} for f in found]})
+        bindings.append({"binding_ordinal": ordinal, "sequence_id": sid,
+                         "bound_utc": "2026-11-30T0%d:00:00Z" % ordinal})
+    run = {"orchestration_id": "orch_1", "objective_id": "obj_1",
+           "status": "COMPLETED", "decisions": [],
+           "nodes": [{"node_id": "n_u", "node_key": "u",
+                      "organizational_role": "investigator",
+                      "status": "COMPLETED", "reviews": [], "bindings": []},
+                     {"node_id": "n_r", "node_key": "r",
+                      "organizational_role": "reviewer",
+                      "status": "COMPLETED", "reviews": ["n_u"],
+                      "bindings": bindings}]}
+    return {"sequences.json": {"sequences": sequences},
+            "sessions.json": {"sessions": sessions},
+            "reviews.json": {"reviews": docs},
+            "orchestration.json": {"runs": [run]}}
+
+
+_PLAN_TABLES = """
+CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY, class TEXT,
+    status TEXT, objective_id TEXT, origin_id TEXT, note TEXT, body TEXT,
+    created_utc TEXT);
+CREATE TABLE findings (finding_id TEXT PRIMARY KEY, sequence_id TEXT,
+    statement TEXT);
+CREATE TABLE orchestration_nodes (node_id TEXT PRIMARY KEY,
+    description TEXT, realization_kind TEXT, work_profile TEXT,
+    status TEXT);
+CREATE TABLE orchestration_runs (orchestration_id TEXT PRIMARY KEY,
+    created_utc TEXT, completed_utc TEXT);
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
+"""
+
+
+class _FrozenPlan:
+    """A frozen plan store holding only the columns the B26 readings use,
+    opened as the verifier opens a copy."""
+
+    def __init__(self, tmp, rows):
+        path = os.path.join(tmp, "intelligence.db")
+        conn = sqlite3.connect(path)
+        conn.executescript(_PLAN_TABLES)
+        for table, values in rows:
+            conn.execute("INSERT INTO %s VALUES (%s)" % (
+                table, ",".join("?" * len(values))), values)
+        conn.commit()
+        conn.close()
+        self.snap = verify.Snapshot(path)
+
+    def close(self):
+        self.snap.conn.close()
+
+
+_STATEMENTS = {"f1": "The count conflates two things.",
+               "f2": "The capture times lack dates.",
+               "f3": "Record 303583 is cited without its query.",
+               "f9": "A note on wording."}
+
+
+def _ledger(found):
+    """The runtime's ledger entries for findings of review unit ``r``."""
+    return [{"finding_id": f, "review_key": "r", "review_binding": b,
+             "review_sequence_id": "sq_r%d" % b, "finding_class": "gap",
+             "significance": "high", "statement": _STATEMENTS[f],
+             "follow_up": ""} for b, f in found]
+
+
+class CorrectionsLedgerTests(unittest.TestCase):
+    """D-TF-74 (C8, B26): the verifier's reading of a revision's recorded
+    correction ledger, against what the runtime records."""
+
+    REVIEWS = [(1, "REJECT", "2026-11-30T01:30:00Z", ["f1", "f2"]),
+               (2, "REJECT", "2026-11-30T02:30:00Z", ["f3"])]
+    WORDS = "Read the catalog again."
+
+    def _items(self, reviews, body, description):
+        truth = _review_truth(reviews)
+        truth["orchestration.json"]["runs"][0]["decisions"] = [{
+            "proposal_id": "p_rev", "origin_id": "n_u", "status": "APPLIED",
+            "created_utc": "2026-11-30T03:00:00Z"}]
+        rows = [("proposals", ("p_rev", "REVISE_UNIT", "APPLIED", "obj_1",
+                               "n_u", None, json.dumps(body),
+                               "2026-11-30T03:00:00Z")),
+                ("orchestration_nodes", ("n_u", description, "TASK_CONTRACT",
+                                         "RESEARCH", "PENDING"))]
+        rows += [("findings", (f, "sq_r%d" % r[0], _STATEMENTS[f]))
+                 for r in reviews for f in r[3]]
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                return verify.corrections_ledger_items(truth, plan.snap)
+            finally:
+                plan.close()
+
+    def _revision(self, found):
+        ledger = _ledger(found)
+        instruction = self.WORDS + "\n\n" + outcomes.render_ledger(ledger)
+        body = {"decision": {"description": self.WORDS},
+                "effect": {"corrections": outcomes.ledger_provenance(
+                    ledger, self.WORDS, instruction)}}
+        return body, instruction
+
+    def test_the_runtimes_ledger_is_the_verifiers(self):
+        body, instruction = self._revision([(1, "f1"), (1, "f2"), (2, "f3")])
+        (item,) = self._items(self.REVIEWS, body, instruction)
+        self.assertEqual(item[2], "PASS", item)
+        self.assertEqual(item[3]["expected"], 3)
+
+    def test_a_revision_without_a_ledger_fails(self):
+        (item,) = self._items(self.REVIEWS, {"decision": {
+            "description": self.WORDS}, "effect": {}}, self.WORDS)
+        self.assertEqual(item[2], "FAIL")
+        self.assertEqual(item[3]["problems"], ["no ledger recorded"])
+
+    def test_a_ledger_missing_a_review_fails(self):
+        body, instruction = self._revision([(1, "f1"), (1, "f2")])
+        (item,) = self._items(self.REVIEWS, body, instruction)
+        self.assertEqual(item[2], "FAIL")
+        self.assertIn("the ledger is not the verifier's", item[3]["problems"])
+
+    def test_an_instruction_without_its_ledger_fails(self):
+        body, _ = self._revision([(1, "f1"), (1, "f2"), (2, "f3")])
+        (item,) = self._items(self.REVIEWS, body, self.WORDS)
+        self.assertEqual(item[2], "FAIL")
+        self.assertIn("the instruction the unit holds", item[3]["problems"])
+        self.assertIn("the instruction omits 3 correction(s)",
+                      item[3]["problems"])
+
+    def test_an_accepting_reviews_notes_are_no_corrections(self):
+        reviews = [(1, "REJECT", "2026-11-30T01:30:00Z", ["f1"]),
+                   (2, "ACCEPT_WITH_NOTES", "2026-11-30T02:30:00Z", ["f9"])]
+        body, instruction = self._revision([(1, "f1")])
+        (item,) = self._items(reviews, body, instruction)
+        self.assertEqual(item[2], "PASS", item)
+
+    def test_both_digest_a_ledger_alike(self):
+        ledger = _ledger([(1, "f1"), (2, "f3")])
+        recorded = outcomes.ledger_provenance(ledger, "w", "i")
+        self.assertEqual(recorded["corrections_sha256"], verify.digest(
+            verify.canon(recorded["corrections"]).encode("utf-8")))
+
+
+class _Refusals:
+    """A plan store whose refusal query answers ``rows``."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.conn = self
+
+    def execute(self, sql, args=()):
+        return self
+
+    def fetchall(self):
+        return self.rows
+
+
+class FulfillmentTests(unittest.TestCase):
+    """D-TF-75 (B26): the verifier's reading of a completed run's
+    fulfillment, against the runtime's rule and record."""
+
+    def test_the_verifier_reads_the_rule_as_the_runtime_does(self):
+        for flags in itertools.product((False, True), repeat=5):
+            retired, rejected, unreviewed, blocked, refused = flags
+            with self.subTest(flags):
+                runtime = closure.fulfillment_of(
+                    _Refusals([{"proposal_id": "p", "class": "REVISE_UNIT",
+                                "note": "budget: max_contracts",
+                                "created_utc": "t"}] if refused else []),
+                    {"objective_id": "obj_1", "created_utc": ""},
+                    [{"node_key": "u"}] if retired else [],
+                    [{"node_key": "v"}] if rejected else [],
+                    ["w"] if unreviewed else [], ["x"] if blocked else [])
+                self.assertEqual(verify.fulfillment_rule(
+                    ["u"] if retired else [], ["v"] if rejected else [],
+                    ["w"] if unreviewed else [], ["x"] if blocked else [],
+                    ["p"] if refused else []), runtime["fulfillment"])
+
+    def _items(self, record):
+        truth = _review_truth([(1, "REJECT", "2026-11-30T01:30:00Z",
+                                ["f1"])])
+        retire = {"orchestration_id": "orch_1", "node_key": "u",
+                  "effect": {"retired_with": ["r"]}}
+        rows = [("orchestration_runs", ("orch_1", "2026-11-30T00:00:00Z",
+                                        "2026-11-30T05:00:00Z")),
+                ("orchestration_nodes", ("n_u", "", "TASK_CONTRACT",
+                                         "RESEARCH", "CANCELLED")),
+                ("proposals", ("p_ret", "RETIRE_UNIT", "APPLIED", "obj_1",
+                               "n_u", None, json.dumps(retire),
+                               "2026-11-30T04:00:00Z")),
+                ("proposals", ("p_ref", "REVISE_UNIT", "REJECTED", "obj_1",
+                               "n_u", "budget: max_contracts 18 reached",
+                               "{}", "2026-11-30T03:00:00Z")),
+                ("proposals", ("p_old", "REVISE_UNIT", "REJECTED", "obj_1",
+                               "n_u", "budget: an earlier run's", "{}",
+                               "2026-11-29T23:00:00Z"))]
+        if record is not None:
+            rows.append(("meta", ("outcome:orch_1", json.dumps(record))))
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                return verify.fulfillment_items(truth, plan.snap)
+            finally:
+                plan.close()
+
+    RECORD = {"lifecycle": "COMPLETED", "fulfillment": "LIMIT_EXHAUSTED",
+              "basis": {"retired": ["u", "r"], "rejected": ["u"],
+                        "unreviewed": [], "no_command_units": [],
+                        "refused_for_budget": [{"proposal_id": "p_ref"}]}}
+
+    def test_a_record_the_verifier_derives_passes(self):
+        (item,) = self._items(self.RECORD)
+        self.assertEqual(item[2], "PASS", item)
+        self.assertEqual(item[3]["refused_for_budget"], ["p_ref"])
+
+    def test_a_completed_run_without_a_record_fails(self):
+        (item,) = self._items(None)
+        self.assertEqual(item[2], "FAIL")
+        self.assertEqual(item[3]["problems"], ["no fulfillment record"])
+        self.assertEqual(item[3]["derived"], "LIMIT_EXHAUSTED")
+
+    def test_a_record_claiming_fulfillment_fails(self):
+        (item,) = self._items(dict(self.RECORD, fulfillment="FULFILLED"))
+        self.assertEqual(item[2], "FAIL")
+        self.assertIn("stated FULFILLED, derived LIMIT_EXHAUSTED",
+                      item[3]["problems"])
+
+
+class ScanLifecycleTests(unittest.TestCase):
+    """D-TF-76 (B26): the verifier's reading of the scans the driver's
+    --verify supervisor requested."""
+
+    CODE = {"revision": "a" * 40, "tree": "b" * 40}
+
+    def _items(self, requests, index):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, request in requests.items():
+                os.makedirs(os.path.join(tmp, name))
+                with open(os.path.join(tmp, name, "request.json"), "w",
+                          encoding="utf-8") as fh:
+                    json.dump(request, fh)
+            with open(os.path.join(tmp, "index.jsonl"), "w",
+                      encoding="utf-8") as fh:
+                for entry in index:
+                    fh.write(json.dumps(entry) + "\n")
+            return {i[1]: i for i in verify.scan_lifecycle_items(tmp)}
+
+    def _request(self, reason, ending=None, previous=None, **extra):
+        request = {"requested_by": "intelligence.scan_supervisor",
+                   "reason": reason, "ending": ending, "code": self.CODE,
+                   "previous": previous or {"scan_id": None,
+                                            "generation_id": None},
+                   "requested_utc": "2026-11-30T00:00:00Z"}
+        request.update(extra)
+        return request
+
+    def test_a_run_from_start_to_end_passes(self):
+        items = self._items({
+            "s1": self._request("start"),
+            "s2": self._request("end", ending="stable", previous={
+                "scan_id": "s1", "generation_id": "gen:1"})},
+            [{"scan_id": "s1", "generation_id": "gen:1"},
+             {"scan_id": "s2", "generation_id": "gen:2"}])
+        self.assertEqual([items["s1"][2], items["s2"][2]], ["PASS", "PASS"])
+
+    def test_an_end_scan_without_its_ending_fails(self):
+        items = self._items({"s1": self._request("end")}, [])
+        self.assertIn("an ending belongs to the end scan alone",
+                      items["s1"][3]["problems"])
+
+    def test_a_previous_generation_the_index_does_not_hold_fails(self):
+        items = self._items({"s2": self._request("boundary", previous={
+            "scan_id": "s1", "generation_id": "gen:other"})},
+            [{"scan_id": "s1", "generation_id": "gen:1"},
+             {"scan_id": "s2", "generation_id": "gen:2"}])
+        self.assertEqual(items["s2"][2], "FAIL")
+
+    def test_code_without_its_tree_fails_and_hand_scans_are_not_read(self):
+        items = self._items({
+            "s1": self._request("start", code={"revision": "a" * 40}),
+            "hand": dict(self._request("start"), requested_by="run.py")}, [])
+        self.assertEqual(items["s1"][3]["problems"], ["no commit or tree"])
+        self.assertNotIn("hand", items)
+
 
 class RequirementFileTests(unittest.TestCase):
 
@@ -228,7 +554,8 @@ class RequirementFileTests(unittest.TestCase):
              "REVISION_SELECTION", "INPUTS_AS_ACCEPTED", "INPUTS_READ",
              "CORRECTIONS_CARRIED", "STAGED_PARTS", "NOTE_MARK",
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
-             "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE"}
+             "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
+             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -245,7 +572,8 @@ class RequirementFileTests(unittest.TestCase):
                     self.assertIn(p["check"], self.KNOWN)
                     self.assertIn(p.get("era_basis", "attempt_created"), (
                         "attempt_created", "record_frozen",
-                        "decision_created"))
+                        "decision_created", "run_completed",
+                        "scan_requested"))
 
 
 if __name__ == "__main__":

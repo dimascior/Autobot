@@ -87,8 +87,15 @@ def previous_scan(root, scan_id):
     index = os.path.join(root, "index.jsonl")
     if not os.path.isfile(index):
         return None
-    with open(index, encoding="utf-8") as fh:
-        entries = [json.loads(line) for line in fh if line.strip()]
+    entries = []
+    with open(index, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue    # blank, or left half-written by a verifier
+            if isinstance(entry, dict):
+                entries.append(entry)
     for entry in reversed(entries):
         sid = entry.get("scan_id")
         if sid and sid != scan_id and os.path.isdir(
