@@ -38,6 +38,66 @@ from .query import (
 # A node that needs nothing more: done, or retired with a reason.
 DONE_NODE_STATES = ("COMPLETED", "CANCELLED")
 
+# D-TF-75 (B26): a completed run's fulfillment, kept apart from its
+# lifecycle. Pilot 4's objective read COMPLETE when the driver's end state
+# retired its rejected synthesis after the contracts budget refused the
+# revision: the lifecycle ended, the work was not done.
+FULFILLED = "FULFILLED"
+LIMIT_EXHAUSTED = "LIMIT_EXHAUSTED"
+COMPLETED_WITH_RETIRED_UNITS = "COMPLETED_WITH_RETIRED_UNITS"
+COMPLETED_WITH_REJECTED_WORK = "COMPLETED_WITH_REJECTED_WORK"
+COMPLETED_WITH_UNREVIEWED_WORK = "COMPLETED_WITH_UNREVIEWED_WORK"
+FULFILLMENT_STATES = (FULFILLED, LIMIT_EXHAUSTED, COMPLETED_WITH_RETIRED_UNITS,
+                      COMPLETED_WITH_REJECTED_WORK,
+                      COMPLETED_WITH_UNREVIEWED_WORK)
+OUTCOME_KEY = "outcome:"
+REPAIRS_SPENT = "the objective's repairs budget is spent"
+
+
+def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
+    """D-TF-75: whether a run that has completed fulfilled its engineering
+    obligations. FULFILLED when nothing was retired, rejected, left
+    unreviewed or left without an admitted command;
+    LIMIT_EXHAUSTED when work was retired or left rejected and a budget
+    refused what it needed since the run began (a contract, or a repair);
+    else COMPLETED_WITH_RETIRED_UNITS, COMPLETED_WITH_REJECTED_WORK or
+    COMPLETED_WITH_UNREVIEWED_WORK, in that order. Returns the record the
+    completion keeps: {lifecycle, fulfillment, basis}."""
+    refused = [dict(r) for r in plan.conn.execute(
+        "SELECT proposal_id, class, note, created_utc FROM proposals"
+        " WHERE objective_id = ? AND status = 'REJECTED'"
+        " AND created_utc >= ? AND (note LIKE 'budget:%' OR note LIKE ?)"
+        " ORDER BY created_utc, proposal_id",
+        (run["objective_id"], run.get("created_utc") or "",
+         REPAIRS_SPENT + "%")).fetchall()]
+    if not (retired or rejected or unreviewed or blocked):
+        status = FULFILLED
+    elif refused and (retired or rejected):
+        status = LIMIT_EXHAUSTED
+    elif retired:
+        status = COMPLETED_WITH_RETIRED_UNITS
+    elif rejected:
+        status = COMPLETED_WITH_REJECTED_WORK
+    else:
+        status = COMPLETED_WITH_UNREVIEWED_WORK
+    return {"lifecycle": "COMPLETED", "fulfillment": status,
+            "basis": {"retired": [r.get("node_key") for r in retired],
+                      "rejected": [r.get("node_key") for r in rejected],
+                      "unreviewed": list(unreviewed),
+                      "no_command_units": list(blocked),
+                      "refused_for_budget": [
+                          {"proposal_id": r["proposal_id"],
+                           "class": r["class"], "note": r["note"]}
+                          for r in refused]}}
+
+
+def run_outcome(plan, orchestration_id):
+    """The outcome a completed run recorded (D-TF-75), or None (a run that
+    is open, or that completed before B26)."""
+    row = plan.conn.execute("SELECT value FROM meta WHERE key = ?",
+                            (OUTCOME_KEY + orchestration_id,)).fetchone()
+    return json.loads(row["value"]) if row else None
+
 
 _NODE_COMPLETION_RULES = {
     "TASK_CONTRACT": "authority_sequence_completed",
