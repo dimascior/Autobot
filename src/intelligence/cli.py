@@ -703,6 +703,10 @@ def cmd_run(args):
     box = {}
     try:
         return _run_task(args, box)
+    except BaseException as exc:
+        # An exception ends the run, whatever an earlier round said.
+        box["ending"] = "error: %s: %s" % (type(exc).__name__, exc)
+        raise
     finally:
         _finish_verification(box)
 
@@ -826,6 +830,7 @@ def _run_task(args, box):
         result = rt.run(policy, max_wall_seconds=args.max_wall_seconds,
                         poll_seconds=args.poll_seconds, on_step=_progress,
                         verify=verify)
+        box["ending"] = "stable" if result["stable"] else "timeout"
         print("%s after %d steps"
               % ("stable" if result["stable"] else "TIMED OUT",
                  result["steps"]))
@@ -879,6 +884,11 @@ def cmd_engineer(args):
     box = {}
     try:
         code = _engineer_run(args, box)
+    except BaseException as exc:
+        # An exception ends the run, whatever an earlier round said: with
+        # --authorize-publication a stable round is followed by another.
+        box["ending"] = "error: %s: %s" % (type(exc).__name__, exc)
+        raise
     finally:
         # --verify: the end scan comes after the driver released its
         # lease, and before a DEC-38 restart takes its own start scan.
@@ -1001,6 +1011,9 @@ def _engineer_run(args, box):
                   % ("stable" if result["stable"] else "TIMED OUT",
                      result["steps"], result["waits"]))
             rounds += 1
+            # How the run ended, for --verify's end scan.
+            box["ending"] = "restart" if result.get("restart") else (
+                "stable" if result["stable"] else "timeout")
             if result.get("restart"):
                 box["restart"] = result["restart"]
                 break
@@ -2221,7 +2234,7 @@ def _finish_verification(box):
     if supervisor is None:
         return
     try:
-        supervisor.finish()
+        supervisor.finish(ending=box.get("ending"))
         for line in supervisor.summary_lines():
             print(line)
     finally:

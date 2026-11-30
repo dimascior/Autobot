@@ -61,6 +61,22 @@ REQUEST_SCHEMA = "scan-request/v1"
 WATCHED_TABLES = ("proposals", "findings", "workforce_events",
                   "orchestration_reasoning", "project_assignments")
 
+# A copied pair's bounds (B26), the same the scan tools read: MAX(rowid)
+# and COUNT(*) of these tables, the authority journal head, and each
+# reading connection's data_version, before the first copy and after the
+# second. verification/scan/test_scan.py holds the three lists equal.
+BOUND_TABLES = {
+    "autobot.db": ("transition_journal", "records", "sequences", "attempts",
+                   "attempt_receipts", "attempt_verifications",
+                   "attempt_artifacts", "instance_lease"),
+    "intelligence.db": ("objectives", "proposals", "findings",
+                        "workforce_events", "planning_events", "cycles",
+                        "orchestration_runs", "orchestration_nodes",
+                        "orchestration_authority_bindings",
+                        "orchestration_reasoning", "project_assignments",
+                        "driver_lease"),
+}
+
 
 def _uri(path, *flags):
     return "file:" + pathname2url(os.path.abspath(str(path))) + (
@@ -125,12 +141,60 @@ def spawn_detached(argv, log_path, cwd):
         log.close()
 
 
-def copy_database(live, dest, journal_head=False):
+def pair_bounds(conn, name):
+    """One database's bounds through ``conn``."""
+    out = {}
+    for table in BOUND_TABLES[name]:
+        try:
+            row = conn.execute("SELECT MAX(rowid), COUNT(*) FROM %s"
+                               % table).fetchone()
+            out[table] = [row[0], row[1]]
+        except sqlite3.Error:
+            out[table] = None
+    if name == "autobot.db":
+        try:
+            row = conn.execute("SELECT seq, entry_hash FROM transition_journal"
+                               " ORDER BY seq DESC LIMIT 1").fetchone()
+            out["journal_head"] = [row[0], row[1]] if row else None
+        except sqlite3.Error:
+            out["journal_head"] = None
+    out["data_version"] = conn.execute("PRAGMA data_version").fetchone()[0]
+    return out
+
+
+def copy_pair(databases, snapshots):
+    """Both databases copied through read-only connections and bounded
+    before the first copy and after the second on the same connections:
+    the guard's facts, STABLE when no bound moved."""
+    srcs = {name: sqlite3.connect(_uri(databases[name], "mode=ro"),
+                                  uri=True) for name in DATABASES}
+    try:
+        pre = {n: pair_bounds(c, n) for n, c in srcs.items()}
+        started = _utc()
+        for name in DATABASES:
+            copy_database(None, snapshots / name, conn=srcs[name])
+        ended = _utc()
+        post = {n: pair_bounds(c, n) for n, c in srcs.items()}
+    finally:
+        for c in srcs.values():
+            c.close()
+    moved = sorted(n for n in DATABASES if pre[n] != post[n])
+    return {"data_version": {n: [pre[n]["data_version"],
+                                 post[n]["data_version"]] for n in DATABASES},
+            "journal_head_seen": pre["autobot.db"].get("journal_head"),
+            "pair": {"result": "MOVED" if moved else "STABLE",
+                     "moved": moved, "pre": pre, "post": post,
+                     "copied_utc": [started, ended]}}
+
+
+def copy_database(live, dest, journal_head=False, conn=None):
     """A consistent copy of ``live`` through a read-only connection, made
     a standalone file (journal_mode=DELETE), with the guard's facts: the
     connection's ``data_version`` before and after, and (for the
-    authority database) the journal head read just before the copy."""
-    src = sqlite3.connect(_uri(live, "mode=ro"), uri=True)
+    authority database) the journal head read just before the copy. With
+    ``conn`` (``copy_pair``), the copy is read through that connection,
+    which stays open for the pair's last bounds."""
+    src = conn or sqlite3.connect(_uri(live, "mode=ro"), uri=True)
     try:
         before = src.execute("PRAGMA data_version").fetchone()[0]
         head = None
@@ -148,7 +212,8 @@ def copy_database(live, dest, journal_head=False):
             dst.close()
         after = src.execute("PRAGMA data_version").fetchone()[0]
     finally:
-        src.close()
+        if conn is None:
+            src.close()
     return {"data_version": [before, after], "journal_head": head}
 
 
@@ -163,16 +228,41 @@ def _git(root, args):
 
 
 def code_identity(root):
-    """The code the driver runs: HEAD, the tracked files changed against
-    it, and a hash of that diff."""
+    """The code the driver runs: HEAD and its tree, the tracked files
+    changed against it, and a hash of that diff."""
     status = _git(root, ["status", "--porcelain", "--untracked-files=no"])
     diff = _git(root, ["diff", "HEAD"])
+    tree = _git(root, ["rev-parse", "HEAD^{tree}"])
     return {"root": str(root), "revision": deployment.revision(root),
+            "tree": tree.decode("utf-8", "replace").strip() if tree else None,
             "dirty": sorted(line for line in (
                 status or b"").decode("utf-8", "replace").splitlines()
                 if line),
             "diff_sha256": "sha256:" + hashlib.sha256(
                 diff).hexdigest() if diff is not None else None}
+
+
+def previous_in_index(scans_dir):
+    """The newest scan in the scans folder's index and its generation id:
+    the generation a new scan follows (DEC-38 shows the code change from
+    it)."""
+    index = Path(scans_dir) / "index.jsonl"
+    if not index.is_file():
+        return {"scan_id": None, "generation_id": None}
+    entries = []
+    for line in index.read_text(encoding="utf-8",
+                                errors="replace").splitlines():
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            # A blank line, or one a verifier that stopped mid-write left:
+            # never a reason to take no scan.
+            continue
+        if isinstance(entry, dict):
+            entries.append(entry)
+    last = entries[-1] if entries else {}
+    return {"scan_id": last.get("scan_id"),
+            "generation_id": last.get("generation_id")}
 
 
 class ScanSupervisor:
@@ -208,6 +298,7 @@ class ScanSupervisor:
         self._process = None
         self._watch = {}
         self._code = None
+        self._ending = None
 
     # ------------------------------------------------------ lifecycle edge
 
@@ -252,14 +343,17 @@ class ScanSupervisor:
             return None
         return self._guarded("boundary", driver)
 
-    def finish(self, wait=True):
+    def finish(self, wait=True, ending=None):
         """The end scan, after ``Driver.close()`` released the driver
         lease: the final guarded copy, the scan with the fault matrix and
-        any mechanism tests not yet cached. The CLI waits for it here,
-        after the run, and nowhere else. Returns the end scan's entry, or
-        None when it could not be taken (the reason is in ``errors``)."""
+        any mechanism tests not yet cached. ``ending`` is how the run
+        ended (stable, timeout, restart, or the error that ended it); the
+        request records it. The CLI waits for the scan here, after the
+        run, and nowhere else. Returns the end scan's entry, or None when
+        it could not be taken (the reason is in ``errors``)."""
         if not self._started:
             return None
+        self._ending = ending
         try:
             lease = self._lease_row()
             if lease is not None and lease[0] == self.holder:
@@ -374,13 +468,7 @@ class ScanSupervisor:
         snapshots = folder / "snapshots"
         snapshots.mkdir(parents=True)
         copied_from = _utc()
-        guard = {"data_version": {}}
-        for name in DATABASES:
-            copied = copy_database(self.databases[name], snapshots / name,
-                                   journal_head=(name == "autobot.db"))
-            guard["data_version"][name] = copied["data_version"]
-            if copied["journal_head"] is not None:
-                guard["journal_head_seen"] = copied["journal_head"]
+        guard = copy_pair(self.databases, snapshots)
         copied_to = _utc()
         lease = self._lease_row_of(snapshots / "intelligence.db")
         expect_held = reason != "end"
@@ -389,6 +477,9 @@ class ScanSupervisor:
         for name, pair in sorted(guard["data_version"].items()):
             if pair[0] != pair[1]:
                 notes.append("%s changed during its copy" % name)
+        if guard["pair"]["result"] != "STABLE":
+            notes.append("the pair's bounds moved: %s" % ", ".join(
+                guard["pair"]["moved"]))
         if expect_held and (lease is None or lease[0] != self.holder):
             notes.append("the copy's driver lease is %r, not this"
                          " driver's" % (lease[0] if lease else None,))
@@ -405,6 +496,12 @@ class ScanSupervisor:
             "step": getattr(driver, "_step_count", None),
             "guard": guard,
             "code": self._code,
+            # DEC-38: the generation this one follows, so a restart into
+            # new code shows the step from the old code's last scan.
+            "previous": previous_in_index(self.scans_dir),
+            # The end scan's: how the run ended (stable, timeout, restart,
+            # error); None for start and boundary scans.
+            "ending": self._ending if reason == "end" else None,
             "settings": {"every_seconds": self.every_seconds,
                          "matrix": matrix, "run_tests": run_tests,
                          "wait_lock_seconds": wait_lock},
