@@ -1,0 +1,45 @@
+{
+ "basis": {
+  "contracts_refused_for_budget": [
+   "prop:eea5a63bf4bfa3b5c721621cd4734b67d4aaa2eadf4d7da8978335f623ce73fd"
+  ],
+  "limits": {
+   "max_attempts": 24,
+   "max_contracts": 18,
+   "max_outside_specialists": 16,
+   "max_repairs": 8,
+   "max_retention_decisions": 4
+  },
+  "newest_review_of_the_revised_unit": {
+   "judgment": "REJECT",
+   "review_binding": 7,
+   "sequence_id": "sq_b1740aa0e513651adbc6359f77d85027"
+  },
+  "retired_units": [
+   "prop:c6a2ceb4e3fee49cd9244dbcbe3a4b40fbbc8511f71caaa41af9083508a95af4"
+  ],
+  "unresolved_reviewed_work": true,
+  "usage": {
+   "contracts": 18,
+   "repairs": 7
+  }
+ },
+ "complete_is_not_fulfilled": true,
+ "document": "fulfillment_status.json",
+ "fulfillment": "LIMIT_EXHAUSTED",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": null,
+ "requirement": "D-TF-75"
+}

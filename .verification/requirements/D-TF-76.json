@@ -1,0 +1,33 @@
+{
+ "id": "D-TF-76",
+ "build": "B26",
+ "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+ "requirement": "A --verify run's scans are guarded pairs, bounded before and after their copies; the end scan records how the run ended; each scan names the code it ran (commit and tree) and the generation it follows (DEC-38).",
+ "mechanism": [
+  {"path": "src/intelligence/scan_supervisor.py",
+   "commit_contains": "def copy_pair(databases, snapshots)"},
+  {"path": "src/intelligence/scan_supervisor.py",
+   "commit_contains": "def previous_in_index(scans_dir)"},
+  {"path": "src/intelligence/scan_supervisor.py",
+   "commit_contains": "\"ending\": self._ending if reason == \"end\" else None,"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "supervisor.finish(ending=box.get(\"ending\"))"}
+ ],
+ "tests": [
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_end_scan_records_how_the_run_ended",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_in_the_run_still_takes_the_end_scan",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_after_a_stable_round_is_the_ending",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_half_written_index_line_is_passed_over",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_restart_names_the_generation_it_follows",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_pair_is_bounded_before_and_after_its_copies",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on",
+  "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+ ],
+ "production": [
+  {"check": "SCAN_LIFECYCLE", "era_basis": "scan_requested"}
+ ]
+}

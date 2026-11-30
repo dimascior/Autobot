@@ -1,0 +1,99 @@
+{
+ "counts": {
+  "INSTRUCTION_CARRY": 0,
+  "NEW": 1,
+  "RECURRENCE": 1,
+  "REFINEMENT": 2
+ },
+ "document": "review_delta.json",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "latest_review_binding": 7,
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "reviewed_binding": 7,
+ "reviewed_instruction": "prop:9dae4bbd8366cdc36ee5ee680d9918ee20d500dab55e3a7e52cf92d1b6186f12",
+ "rows": [
+  {
+   "classification": "RECURRENCE",
+   "earlier": [
+    {
+     "carried_into_the_reviewed_instruction": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "review_binding": 2,
+     "same_class": false,
+     "shared_tokens": [
+      "C15"
+     ],
+     "similarity": 0.111
+    },
+    {
+     "carried_into_the_reviewed_instruction": true,
+     "finding_id": "fnd:8fa1fb6debec7e0775337403bbc5ef1a040dbec440bfd288e6d713a2e0cd6096",
+     "review_binding": 6,
+     "same_class": true,
+     "shared_tokens": [
+      "C15"
+     ],
+     "similarity": 0.227
+    }
+   ],
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:040006f70cb7978434e48c1e5be7dcf2f0f21edfcfc6515a1af237fbf123eb72",
+   "statement": "My limited query text attempt did not yield a separately attributable result, so I could not independently verify its current hit set or currency; the synthesis transparently reports the same limitation for its own capture.",
+   "tokens": [
+    "C15"
+   ]
+  },
+  {
+   "classification": "REFINEMENT",
+   "earlier": [
+    {
+     "carried_into_the_reviewed_instruction": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "review_binding": 1,
+     "same_class": false,
+     "shared_tokens": [
+      "C8"
+     ],
+     "similarity": 0.136
+    }
+   ],
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:4191cd444a7b454ff5ddafaf89a66c37d037079fe1ee4cbd2605728ec3c52530",
+   "statement": "C8 gives its SQL retrieval as \"<adjacency query>\", which does not let a reader reproduce the historical adjacency results; the fresh check only establishes current linkage at its own capture.",
+   "tokens": [
+    "C8"
+   ]
+  },
+  {
+   "classification": "NEW",
+   "earlier": [],
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:48ccbc19f5ac7a329761c45a8c7bbc3a6c7ba6daa9ebe9e4558ef8a88fb7ff1f",
+   "statement": "The row lists only three filters although installed help and the parser expose nine additional options; the table’s stated shorthand policy does not account for those omissions.",
+   "tokens": []
+  },
+  {
+   "classification": "REFINEMENT",
+   "earlier": [
+    {
+     "carried_into_the_reviewed_instruction": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "review_binding": 2,
+     "same_class": false,
+     "shared_tokens": [
+      "C1"
+     ],
+     "similarity": 0.056
+    }
+   ],
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:c3622b50c528ec893d9e6923ba1790f5c9573ab2b8cb28f2056c58d9ad6c58b3",
+   "statement": "C1’s 41-operation wording conflates family-level help captures with distinct operations because digest profiles and digest status are counted in both digest traversal and runtime; the table contains 39 distinct rows.",
+   "tokens": [
+    "C1"
+   ]
+  }
+ ],
+ "rule": "an earlier finding matches when both name a claim id or record (in statement, follow-up or component), or their statement and follow-up content words overlap by at least 50% of the smaller set. NEW: no match. INSTRUCTION_CARRY: a match the instruction for the reviewed revision did not carry. RECURRENCE: a carried match of the same class with a shared token or at least 60% overlap. REFINEMENT: any other match."
+}
