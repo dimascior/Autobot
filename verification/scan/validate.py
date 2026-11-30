@@ -92,6 +92,16 @@ class Sources:
         self.store = V.Store(os.path.join(repo, "store"))
         self.intel, self.auth = (self.snaps["intelligence.db"],
                                  self.snaps["autobot.db"])
+        self.package = None     # the folder being validated
+
+    def package_bytes(self, name):
+        """A file the package carries beside its documents (a log, a
+        list), or None."""
+        path = os.path.join(self.package or "", os.path.basename(name))
+        if not os.path.isfile(path):
+            return None
+        with open(path, "rb") as fh:
+            return fh.read()
 
     def execution(self, attempt_id):
         row = self.intel.one("SELECT execution FROM project_assignments"
@@ -480,13 +490,65 @@ def check_closure(docs, src, fails):
             "objective": obj.get("status"), "fulfillment": own}
 
 
+def check_regression(docs, src, fails):
+    """Each regression run the package carries, against its own log and
+    known list in the package: their bytes, the failures and counts the
+    log prints, and the failures the known list does not name."""
+    out = []
+    runs = (docs.get("regression_summary.json") or {}).get("runs") or []
+    for n, r in enumerate(runs):
+        log = (r.get("log") or {}).get("file")
+        if not log:
+            continue
+        where = "regression_summary/runs/%d" % n
+        raw = src.package_bytes(log)
+        if raw is None:
+            fails.add("CAS_MISMATCH", where, "the package lacks %s" % log)
+            continue
+        if "sha256:" + hashlib.sha256(raw).hexdigest() != r["log"].get(
+                "sha256"):
+            fails.add("CAS_MISMATCH", where, "the log's bytes")
+        text = raw.decode("utf-8", "replace")
+        failed = sorted({m.group(1) for m in re.finditer(
+            r"(?m)^FAILED (\S+)", text)})
+        if failed != r.get("failed"):
+            fails.add("DERIVATION_MISMATCH", where + "/failed",
+                      "stated %d, the log names %d" % (
+                          len(r.get("failed") or []), len(failed)))
+        m = re.search(r"(?m)^=*\s*(?:(\d+) failed, )?(\d+) passed", text)
+        counts = {"failed": int(m.group(1) or 0), "passed": int(m.group(2))} \
+            if m else None
+        if counts != r.get("counts"):
+            fails.add("DERIVATION_MISMATCH", where + "/counts",
+                      "stated %s, the log %s" % (r.get("counts"), counts))
+        new = None
+        kf = (r.get("known_failures") or {}).get("file")
+        if kf:
+            kraw = src.package_bytes(kf)
+            if kraw is None or "sha256:" + hashlib.sha256(kraw).hexdigest() \
+                    != r["known_failures"].get("sha256"):
+                fails.add("CAS_MISMATCH", where + "/known_failures", kf)
+            known = {line.strip() for line in (kraw or b"").decode(
+                "utf-8", "replace").splitlines() if line.strip()}
+            new = sorted(set(failed) - known)
+            if new != r.get("new_failures"):
+                fails.add("DERIVATION_MISMATCH", where + "/new_failures",
+                          "stated %s, derived %s" % (
+                              r.get("new_failures"), new))
+        out.append({"log": log, "failed": len(failed),
+                    "new_failures": None if new is None else len(new)})
+    return {"runs": out}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
-          ("C8", check_carry_and_delta), ("CLOSURE", check_closure))
+          ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
+          ("REGRESSION", check_regression))
 
 
 def validate(folder, src):
+    src.package = folder
     docs, fails, out = read_docs(folder), Fails(), {}
     for name, check in CHECKS:
         before = len(fails.items)
@@ -544,6 +606,8 @@ FAULTS = [
          "classification"] != "NEW" else "RECURRENCE")),
     ("a document names another generation", "ENVELOPE_MISMATCH",
      "sessions.json", lambda d: d.update(generation="gen:sha256:" + "0" * 64)),
+    ("a regression failure dropped", "DERIVATION_MISMATCH",
+     "regression_summary.json", lambda d: d["runs"][-1]["failed"].pop()),
 ]
 
 

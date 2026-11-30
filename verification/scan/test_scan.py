@@ -38,6 +38,8 @@ def _load(name):
 extract = _load("extract")
 verify = _load("verify")
 runner = _load("run")
+producer = _load("package")
+validator = _load("validate")
 
 
 def _autobot_parts(name, data):
@@ -546,6 +548,56 @@ class ScanLifecycleTests(unittest.TestCase):
             "hand": dict(self._request("start"), requested_by="run.py")}, [])
         self.assertEqual(items["s1"][3]["problems"], ["no commit or tree"])
         self.assertNotIn("hand", items)
+
+
+class _PackageFiles:
+    """The validator's reading of the files a package carries."""
+
+    package_bytes = validator.Sources.package_bytes
+
+    def __init__(self, folder):
+        self.package = folder
+
+
+class RegressionRecordTests(unittest.TestCase):
+    """The package reads a regression run from its own log; the validator
+    reads the log again."""
+
+    LOG = ("2026-11-30T00:05:00Z\n" + "a" * 40 + "\n" + "b" * 40 + "\n"
+           "Python 3.8.10 (tags/v3.8.10:3d8993a, May  3 2021) [MSC v.1928]\n"
+           "...F.F\n"
+           "FAILED test_x.py::T::test_known\n"
+           "FAILED test_x.py::T::test_new\n"
+           "2 failed, 3 passed, 1 warning in 12.50s (0:00:12)\n")
+
+    def test_a_new_failure_is_named_and_the_log_read_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log, known, out = (os.path.join(tmp, n) for n in (
+                "b0123.output", "known.txt", "package"))
+            os.makedirs(out)
+            with open(log, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(self.LOG)
+            with open(known, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("test_x.py::T::test_known\n")
+            record = producer.regression_record(
+                "regression-x.log=" + log, None, known, out)
+            self.assertEqual(record["log"]["file"], "regression-x.log")
+            self.assertEqual((record["commit"], record["tree"]),
+                             ("a" * 40, "b" * 40))
+            self.assertEqual(record["counts"], {"failed": 2, "passed": 3})
+            self.assertEqual(record["elapsed_seconds"], 12.5)
+            self.assertEqual(record["new_failures"],
+                             ["test_x.py::T::test_new"])
+            self.assertEqual(record["verdict"], "FAIL")
+            files = _PackageFiles(out)
+            fails = validator.Fails()
+            validator.check_regression(
+                {"regression_summary.json": {"runs": [record]}}, files, fails)
+            self.assertEqual(fails.items, [])
+            record["failed"].pop()
+            validator.check_regression(
+                {"regression_summary.json": {"runs": [record]}}, files, fails)
+            self.assertIn("DERIVATION_MISMATCH", fails.codes())
 
 
 class RequirementFileTests(unittest.TestCase):

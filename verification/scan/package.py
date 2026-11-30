@@ -25,14 +25,22 @@ Stdlib only; it imports nothing of Autobot.
 
     python verification/scan/package.py --scan <scans>/<generation scan>
         --objective <objective id> --repo <repository> --out <package>
-        [--regression <regression record .json> ...]
+        [--regression-log [<name>=]<pytest log> --regression-gate <its gate>
+         --known-failures <known list>] [--regression <record .json> ...]
+
+A regression run is read from its own log, which is copied into the
+package with the known list: the start, commit, tree and interpreter the
+log's first lines print, its failures and counts, the gate that ran it,
+and its failures against the known list.
 """
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
 from urllib.request import pathname2url
@@ -1324,6 +1332,65 @@ def citations_in(line):
     return unique
 
 
+# -- regression runs (the work order's phase 8) -----------------------------
+
+FAILED_LINE = re.compile(r"(?m)^FAILED (\S+)")
+COUNTS_LINE = re.compile(r"(?m)^=*\s*(?:(\d+) failed, )?(\d+) passed\b.*?"
+                         r" in ([\d.]+)s")
+
+
+def _file_ref(path, name=None):
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw, {"file": name or os.path.basename(path),
+                 "sha256": "sha256:" + hashlib.sha256(raw).hexdigest(),
+                 "byte_count": len(raw)}
+
+
+def regression_record(log_arg, gate_path, known_path, out):
+    """One regression run read from its own log (``[name=]path``), copied
+    into the package: the start time, commit, tree and interpreter its
+    first lines print, its failures and counts, the gate that ran it, and
+    its failures against the known list (copied in too)."""
+    name, _, path = log_arg.partition("=") if "=" in log_arg else (
+        None, None, log_arg)
+    raw, log = _file_ref(path, name or None)
+    shutil.copyfile(path, os.path.join(out, log["file"]))
+    text = raw.decode("utf-8", "replace")
+    started = re.search(r"(?m)^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\s*$", text)
+    shas = re.findall(r"(?m)^([0-9a-f]{40})\s*$", text)
+    python = re.search(r"(?m)^(Python \d+\.\d+\.\d+[^\r\n]*)", text)
+    failed = sorted(set(FAILED_LINE.findall(text)))
+    counts = COUNTS_LINE.search(text)
+    stated_failed = int(counts.group(1) or 0) if counts else None
+    record = {
+        "log": log, "started_utc": started.group(1) if started else None,
+        "commit": shas[0] if shas else None,
+        "tree": shas[1] if len(shas) > 1 else None,
+        "python": python.group(1).strip() if python else None,
+        "counts": {"failed": stated_failed,
+                   "passed": int(counts.group(2)) if counts else None},
+        "elapsed_seconds": float(counts.group(3)) if counts else None,
+        "failed": failed}
+    if gate_path:
+        gate_raw, ref = _file_ref(gate_path)
+        gate = json.loads(gate_raw.decode("utf-8"))
+        record["gate"] = dict(ref, correlation_id=gate.get("correlation_id"),
+                              command=gate.get("command"),
+                              command_sha256=gate.get("command_sha256"))
+    if known_path:
+        known_raw, ref = _file_ref(known_path)
+        shutil.copyfile(known_path, os.path.join(out, ref["file"]))
+        known = sorted(line.strip() for line in known_raw.decode(
+            "utf-8").splitlines() if line.strip())
+        record["known_failures"] = dict(ref, count=len(known))
+        record["new_failures"] = sorted(set(failed) - set(known))
+        record["known_not_failing"] = sorted(set(known) - set(failed))
+        record["verdict"] = "PASS" if counts and not record[
+            "new_failures"] and stated_failed == len(failed) else "FAIL"
+    return record
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--scan", required=True)
@@ -1332,6 +1399,13 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--regression", action="append", default=[],
                    help="a regression record (JSON) to carry")
+    p.add_argument("--regression-log", action="append", default=[],
+                   help="[name=]a pytest log to read into the package")
+    p.add_argument("--regression-gate", action="append", default=[],
+                   help="the consumed gate that ran each --regression-log,"
+                        " in the same order")
+    p.add_argument("--known-failures", default=None,
+                   help="the known failures, one test id per line")
     args = p.parse_args(argv)
     g = Generation(args.scan, args.repo)
     try:
@@ -1350,6 +1424,11 @@ def main(argv=None):
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:
                 regression.append(json.load(fh))
+        for n, log in enumerate(args.regression_log):
+            regression.append(regression_record(
+                log, args.regression_gate[n]
+                if n < len(args.regression_gate) else None,
+                args.known_failures, pkg.out))
         pkg.verdicts(regression)
         pkg.claims()
     finally:
