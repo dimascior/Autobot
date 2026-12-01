@@ -653,7 +653,10 @@ class ConfiguredTextTests(unittest.TestCase):
             self.skipTest("no node on PATH (or AUTOBOT_TEST_NODE) to run"
                           " the route's scripts")
         scripts = SCRIPT.findall(self.text)
-        self.assertEqual(len(scripts), 4)
+        # The first script, every command, the terminal's write and read,
+        # and YOUR MAIL's inbox read and outbox write (role mail, work
+        # order 2026-12-01, the second; MailScriptTests runs those two).
+        self.assertEqual(len(scripts), 6)
         samples = ["", "abc", "Get-Content -Raw .autobot\\inputs\\README.md",
                    "it's \"quoted\" and back\\slashed",
                    "caf\u00e9 \u2192 \u65e5\u672c \U0001F600",
@@ -778,6 +781,124 @@ class ConfiguredTextTests(unittest.TestCase):
                          ["Get-Content a.md", "Select-Object -First 5"])
         self.assertEqual(piped["stop_conditions"], ["The file is missing."])
         self.assertEqual(out["first"], "OUT %d" % len(command))
+
+
+MAIL_HARNESS = r"""
+const stored = Object.create(null);
+globalThis.store = (key, value) => { stored[key] = String(value); };
+globalThis.load = (key) => stored[key];
+const calls = [];
+globalThis.tools = {
+  apply_patch: async (patch) => { calls.push({ patch: patch }); return {}; },
+  exec_command: async (asked) => {
+    calls.push({ exec: asked });
+    return { output: "OUT " + asked.cmd.length };
+  },
+};
+const shown = [];
+globalThis.text = (value) => { shown.push(String(value)); };
+__FIRST__
+globalThis.sha256 = eval("(" + load("sha256_src") + ")");
+globalThis.gateRun = eval("(" + load("gate_run_src") + ")");
+globalThis.PENDING = "C:\\gate\\pending";
+globalThis.HERE = "C:\\ws\\autobot-wt-x";
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+for (const body of __MAIL__) {
+  await new AsyncFunction(body)();
+}
+console.log(JSON.stringify({ calls, shown }));
+"""
+
+
+class MailScriptTests(unittest.TestCase):
+    """YOUR MAIL in the Luna route's text (role mail, work order 2026-12-01,
+    the second, phases 5 and 6): the inbox is read with the gate helper
+    like any command, and a message is sent by writing one new file in the
+    outbox with apply_patch, which takes no gate. Its two scripts, run as
+    a session runs them, read the inbox's INDEX.json through a gate the
+    hook would admit, and write an envelope the Taskforce's collector
+    takes."""
+
+    @classmethod
+    def setUpClass(cls):
+        config = _load_config(ROOT)
+        policy = RoutingPolicy.from_config(config["routing"])
+        cls.text = policy.route("luna-6-max").get(INSTRUCTIONS_SETTING)
+        cls.section = cls.text.split("\nYOUR MAIL\n", 1)[1].split(
+            "\nIF A COMMAND IS REFUSED\n", 1)[0]
+
+    def test_it_says_where_mail_is_and_how_it_moves(self):
+        for phrase in ("your inbox is .autobot\\inbox and your outbox"
+                       " .autobot\\outbox",
+                       "read INDEX.json",
+                       "each with gateRun",
+                       "Writing a file is not a shell command, so it takes"
+                       " no gate",
+                       "Write each message file once, under a new name",
+                       "Never change a file in your inbox"):
+            self.assertIn(phrase, self.section)
+        mail_scripts = SCRIPT.findall(self.section)
+        self.assertEqual(len(mail_scripts), 2)
+        self.assertEqual(SCRIPT.findall(self.text)[-2:], mail_scripts)
+
+    def test_its_scripts_read_the_inbox_and_send_what_the_collector_takes(
+            self):
+        node = _node()
+        if not node:
+            self.skipTest("no node on PATH (or AUTOBOT_TEST_NODE) to run"
+                          " the route's scripts")
+        from intelligence import mail as mail_lib
+
+        first = SCRIPT.findall(self.text)[0]
+        inbox, outbox = SCRIPT.findall(self.section)
+        inbox = inbox.replace(
+            '"<your last admitted correlation_id>"', '"20261201-mail-000"'
+        ).replace('"<correlation_id>"', '"20261201-mail-001"')
+        outbox = outbox.replace("<a new name>", "q1")
+        program = MAIL_HARNESS.replace("__FIRST__", first).replace(
+            "__MAIL__", json.dumps([inbox, outbox]))
+        done = subprocess.run(
+            [node, "--input-type=module", "-"], input=program,
+            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        out = json.loads(done.stdout)
+        calls = out["calls"]
+        self.assertEqual([sorted(c)[0] for c in calls],
+                         ["patch", "exec", "patch"])
+
+        def added(patch_text, path):
+            lines = patch_text.split("\n")
+            self.assertEqual(lines[0], "*** Begin Patch")
+            self.assertEqual(lines[1], "*** Add File: " + path)
+            self.assertEqual(lines[-1], "*** End Patch")
+            self.assertTrue(all(l.startswith("+") for l in lines[2:-1]))
+            return "\n".join(l[1:] for l in lines[2:-1])
+
+        command = "Get-Content -Raw .autobot\\inbox\\INDEX.json"
+        gate = json.loads(added(
+            calls[0]["patch"],
+            "C:\\gate\\pending\\20261201-mail-001.gate.json"))
+        self.assertEqual(calls[1]["exec"]["cmd"], command)
+        self.assertEqual(gate["command"], command)
+        self.assertEqual(gate["command_sha256"], hashlib.sha256(
+            command.encode("utf-8")).hexdigest())
+        self.assertEqual(gate["previous_correlation_id"], "20261201-mail-000")
+        self.assertEqual(gate["working_directory"], "C:\\ws\\autobot-wt-x")
+        self.assertEqual((gate["risk_tier"], gate["multi_command"],
+                          gate["segments"]), (1, False, [command]))
+
+        # The file the outbox script writes, under the session's own
+        # working directory, is an envelope the collector accepts as is.
+        data = added(calls[2]["patch"],
+                     "C:\\ws\\autobot-wt-x\\.autobot\\outbox\\q1.json")
+        env, why = mail_lib.parse_envelope(data.encode("utf-8"))
+        self.assertIsNone(why)
+        self.assertEqual((env["type"], env["to"], env["subject"],
+                          env["body"]),
+                         ("QUESTION", "ENGINEER", "<a few words>",
+                          "<your message>"))
+        self.assertEqual(env["claimed"], {})
+        self.assertEqual(out["shown"][-1], "written")
 
 
 if __name__ == "__main__":
