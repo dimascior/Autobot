@@ -120,6 +120,15 @@ DISCHARGING_STATES = ("COMPLETED", "SUPERSEDED", "ABANDONED",
 # Attempt states whose outcome is still coming.
 IN_FLIGHT_ATTEMPTS = ("DISPATCHED", "RUNNING", "FINISHED",
                       "CANDIDATE_FROZEN", "EVIDENCE_COMPLETE")
+# Of those, the ones a session stands behind: launched or running, whatever
+# authority says of the sequence. The others are a finished attempt on its
+# way through evidence and verification.
+SESSION_ATTEMPTS = ("DISPATCHED", "RUNNING")
+# Sequence states in which authority has stopped: it moves nothing of the
+# sequence again by itself, so a finished attempt of it has no outcome left
+# to wait for. A halt in verification (t-s12) leaves its attempt
+# EVIDENCE_COMPLETE for good.
+HALTED_SEQUENCES = ("HALTED", "HALTED_AFTER_VERIFICATION")
 # The bindings a plan replaced or retired.
 REPLACED_BINDINGS = ("FAILED", "SUPERSEDED")
 _VERIFICATION_HALTS = ("unknown", "env_mismatch",

@@ -493,6 +493,63 @@ class FulfillmentTests(unittest.TestCase):
                       item[3]["problems"])
 
 
+class _EndStateSnap:
+    """What end_state_items reads of a snapshot: the driver lease and the
+    run rows."""
+
+    def __init__(self, lease=None, runs=None):
+        self.lease, self.runs = lease, runs or {}
+
+    def one(self, sql, args=()):
+        return self.lease
+
+    def by_key(self, table, key):
+        return self.runs.get(key.get("orchestration_id"))
+
+
+class EndStateTests(unittest.TestCase):
+    """D-TF-79: a run whose units are all done or retired, with nothing in
+    flight and no driver, has been completed by an end state."""
+
+    def _truth(self, status, node_states, session_state="EVIDENCE_COMPLETE"):
+        nodes = [{"status": s, "bindings": [{
+            "sequence_id": "sq_%d" % i, "superseded_utc": None,
+            "bound_utc": "2026-12-01T01:0%dZ" % i}]}
+            for i, s in enumerate(node_states)]
+        return {"orchestration.json": {"runs": [{
+            "orchestration_id": "run_1", "status": status, "nodes": nodes,
+            "source": {"primary_key": {"orchestration_id": "run_1"}}}]},
+            "sessions.json": {"sessions": [{"sequence_id": "sq_0",
+                                            "state": session_state}]}}
+
+    def _items(self, truth, snap=None):
+        return verify.end_state_items(
+            truth, {"intelligence.db": snap or _EndStateSnap()})
+
+    def test_a_done_run_left_active_with_nothing_in_flight_fails(self):
+        items = self._items(self._truth("ACTIVE", ["COMPLETED", "CANCELLED"]))
+        self.assertEqual([i[2] for i in items], ["FAIL"])
+        self.assertEqual(items[0][0], "2026-12-01T01:01Z")
+
+    def test_a_completed_run_passes_dated_by_its_completion(self):
+        snap = _EndStateSnap(runs={"run_1": {
+            "completed_utc": "2026-12-01T09:00:00Z"}})
+        items = self._items(self._truth("COMPLETED", ["COMPLETED"]), snap)
+        self.assertEqual(items[0][:3],
+                         ("2026-12-01T09:00:00Z", "run_1", "PASS"))
+
+    def test_a_session_in_flight_or_a_held_lease_leaves_it_open(self):
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED"], "RUNNING"))[0][2], "OPEN")
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED"]), _EndStateSnap(lease={"holder": "x"}))[
+                0][2], "OPEN")
+
+    def test_a_run_with_a_unit_still_to_do_is_not_read(self):
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED", "PENDING"])), [])
+
+
 class ScanLifecycleTests(unittest.TestCase):
     """D-TF-76 (B26): the verifier's reading of the scans the driver's
     --verify supervisor requested."""
@@ -607,7 +664,7 @@ class RequirementFileTests(unittest.TestCase):
              "CORRECTIONS_CARRIED", "STAGED_PARTS", "NOTE_MARK",
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
-             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE"}
+             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "END_STATE_CONVERGED"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")

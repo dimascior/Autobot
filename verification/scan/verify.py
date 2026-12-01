@@ -2195,6 +2195,48 @@ def fulfillment_items(truth, intel):
 SCAN_REASONS = ("start", "boundary", "end")
 
 
+END_STATE_IN_FLIGHT = ("DISPATCHED", "RUNNING")
+
+
+def end_state_items(truth, snaps):
+    """D-TF-79's production reading, read from the run's own facts and not
+    from the closure code: a run every unit of which is done or retired,
+    with no session in flight and no driver holding the lease, has been
+    ended by an end state. It is PASS when the run is COMPLETED, FAIL when
+    it is still ACTIVE (the B26 production run's defect, 2026-12-01), and
+    OPEN while a session is in flight or a driver holds the lease. Each
+    item is dated by the run's completion, or by its units' last binding
+    change."""
+    lease = snaps["intelligence.db"].one(
+        "SELECT * FROM driver_lease WHERE lease_key = 'driver'")
+    flying = {s["sequence_id"] for s in truth["sessions.json"]["sessions"]
+              if s.get("state") in END_STATE_IN_FLIGHT}
+    items = []
+    for run in truth["orchestration.json"]["runs"]:
+        nodes = run["nodes"]
+        if not nodes or any(n["status"] not in ("COMPLETED", "CANCELLED")
+                            for n in nodes):
+            continue
+        row = snaps["intelligence.db"].by_key(
+            "orchestration_runs", run["source"]["primary_key"]) or {}
+        changes = [b.get("superseded_utc") or b.get("bound_utc")
+                   for n in nodes for b in n["bindings"]]
+        when = row.get("completed_utc") or max(
+            [c for c in changes if c] or [""])
+        in_flight = any(b["sequence_id"] in flying
+                        for n in nodes for b in n["bindings"])
+        if run["status"] == "COMPLETED":
+            verdict = "PASS"
+        elif run["status"] == "ACTIVE" and not in_flight and lease is None:
+            verdict = "FAIL"
+        else:
+            verdict = "OPEN"
+        items.append((when, run["orchestration_id"], verdict,
+                      {"status": run["status"], "in_flight": in_flight,
+                       "driver_lease": lease is not None}))
+    return items
+
+
 def scan_lifecycle_items(scans_root):
     """D-TF-76: each scan the driver's --verify supervisor requested, read
     from its request.json: a known reason; an ending on the end scan and on
@@ -2291,6 +2333,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = fulfillment_items(truth, snaps["intelligence.db"])
         elif kind == "SCAN_LIFECYCLE":
             items = scan_lifecycle_items(scans_root)
+        elif kind == "END_STATE_CONVERGED":
+            items = end_state_items(truth, snaps)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]

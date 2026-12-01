@@ -18,7 +18,8 @@ is COMPLETED, or CANCELLED by the Delegator's RETIRE_UNIT with a reason.
 An admitted contract is discharged when its sequence is COMPLETED or
 authority-terminal (SUPERSEDED, ABANDONED, DELEGATION_REVOKED), or when the
 plan replaced or retired it (its binding is FAILED or SUPERSEDED) and no
-attempt of it is in flight. Orchestrated research is covered by the run's
+attempt of it is in flight (a finished attempt of a halted sequence is not:
+``attempts_in_flight``). Orchestrated research is covered by the run's
 rule (I-14: an examined review of it, or of a unit that consumes it), not
 by a review of its own record, so one finished review that examined
 nothing does not hold the objective open when another covers the unit.
@@ -470,19 +471,36 @@ def _binding_of_sequence(plan, sequence_id):
     return plan.authority_binding_for_sequence(sequence_id)
 
 
+def attempts_in_flight(item):
+    """The attempts of one admitted contract (a ``query.task`` row) whose
+    outcome is still coming: a session launched or running, or a finished
+    attempt on its way through evidence and verification.
+
+    Authority moves nothing of a halted sequence again by itself, so a
+    finished attempt of one is not in flight. A halt in verification (t-s12:
+    an environment mismatch, an inconclusive assertion) leaves its attempt
+    EVIDENCE_COMPLETE for good; counted as in flight, the sequence the plan
+    replaced would never be discharged and its run could never complete
+    (the B26 production run, 2026-12-01: "3 unfinished")."""
+    from .outcomes import (
+        HALTED_SEQUENCES, IN_FLIGHT_ATTEMPTS, SESSION_ATTEMPTS)
+    coming = SESSION_ATTEMPTS if item.get("state") in HALTED_SEQUENCES \
+        else IN_FLIGHT_ATTEMPTS
+    return [a for a in item.get("attempts") or []
+            if a.get("state") in coming]
+
+
 def discharged(plan, item):
     """DEC-20: whether one admitted contract (a ``query.task`` row) needs
     nothing more — COMPLETED or authority-terminal, or replaced or retired
     by the plan with no attempt of it in flight."""
-    from .outcomes import (
-        DISCHARGING_STATES, IN_FLIGHT_ATTEMPTS, REPLACED_BINDINGS)
+    from .outcomes import DISCHARGING_STATES, REPLACED_BINDINGS
     if item.get("state") in DISCHARGING_STATES:
         return True
     binding = _binding_of_sequence(plan, item.get("sequence_id"))
     if binding is None or binding.get("status") not in REPLACED_BINDINGS:
         return False
-    return not any(a.get("state") in IN_FLIGHT_ATTEMPTS
-                   for a in item.get("attempts") or [])
+    return not attempts_in_flight(item)
 
 
 def _full_obligations(plan, ro, objective_id, end_state=False, store=None):

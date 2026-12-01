@@ -34,6 +34,7 @@ class StepTracer:
         self._buffer = []
         self._has_activity = False
         self._was_quiet = False
+        self._quiet_label = None
         self._mode_start = _now()
         self._quiet_start = None
 
@@ -42,13 +43,21 @@ class StepTracer:
         self._buffer = []
         self._has_activity = False
 
-    def step_end(self, quiet):
+    def step_end(self, quiet, waiting=True):
+        """End a step. A quiet step prints one line when the quiet stretch
+        begins, and again if what it waits for changes: ``waiting`` says
+        whether a specialist is in flight. With none, the line says so, and
+        never "waiting for specialists" (the B26 production run printed that
+        for 73 minutes with nothing in flight)."""
         if quiet:
+            label = "waiting for specialists…" if waiting \
+                else "quiet: nothing in flight"
             if not self._was_quiet:
                 self._quiet_start = _now()
-                self._write_now(
-                    "\x1b[2m%s waiting for specialists…\x1b[0m"
-                    % datetime.utcnow().strftime("%H:%M:%S"))
+            if not self._was_quiet or label != self._quiet_label:
+                self._write_now("\x1b[2m%s %s\x1b[0m" % (
+                    datetime.utcnow().strftime("%H:%M:%S"), label))
+            self._quiet_label = label
             self._was_quiet = True
             self._buffer = []
             return
@@ -84,6 +93,13 @@ class StepTracer:
     def warn(self, msg):
         self._has_activity = True
         self._buf("\x1b[36m│   \x1b[33m⚠ %s\x1b[0m" % msg)
+
+    def note(self, text):
+        """A line written at once, outside any step's block: what happened
+        between two steps (the driver's end state), which a step's buffer
+        would drop with the next quiet step."""
+        self._write_now("\x1b[33m%s %s\x1b[0m" % (
+            datetime.utcnow().strftime("%H:%M:%S"), text))
 
     def verification(self, text):
         """A line from the verification scan supervisor (``--verify``),
