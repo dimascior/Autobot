@@ -6,8 +6,9 @@ The producer path is the extractor's lineage. It reads one generation:
 - the sources those facts name: the generation's own database copies, the
   content store, the worktrees still on disk, the transcripts (store
   objects) and git.
-It writes one JSON document per question. Each document names its
-generation, and every value it carries names where it came from:
+It writes one JSON document per question, mail.json (D-TF-82) among them.
+Each document names its generation, and every value it carries names where
+it came from:
 
   row      {database, table, primary_key, fields, row_sha256}
   cas      {cas, sha256, byte_count, present, produced_by}
@@ -385,6 +386,19 @@ CLAIMS = (
      " verification and replaced by the plan no longer holds it open, and"
      " a launch does not repeat an end state that changed nothing",
      "D-TF-79", "requirement_results.json", "/rows[requirement=D-TF-79]"),
+    ("D-TF-77: each session of a route that has its own text was given"
+     " that text, and the text it was configured with, assigned and"
+     " delivered is one",
+     "D-TF-77", "requirement_results.json", "/rows[requirement=D-TF-77]"),
+    ("D-TF-80: the launch's code, configuration and requirement set were"
+     " recorded before its first step",
+     "D-TF-80", "requirement_results.json", "/rows[requirement=D-TF-80]"),
+    ("D-TF-82: role mail: every message of the objective's mailboxes"
+     " holds its chain, binding, policy and lifecycle; a notice reaches the"
+     " sessions launched while it is in effect; a read is shown by a"
+     " transcript or a reasoning record; a reply goes back to its sender"
+     " and a forward keeps its original's provenance",
+     "D-TF-82", "mail.json", "/verdict"),
 )
 
 
@@ -500,6 +514,242 @@ def coverage(data, text):
     return {"numerator": seen, "denominator": len(lines),
             "percent": round(100.0 * seen / len(lines), 2) if lines else None,
             "unit": "distinct folded lines of at least 12 characters"}
+
+
+# ---------------------------------------------------------- mail (D-TF-82)
+
+MAIL_READ = "OBSERVED_READ"
+# The two directions of role mail a production proof exercises (work order
+# 2026-12-01, the second, phase 16).
+ASKED, NOTICED = "session_to_engineer_to_delegator", \
+    "delegator_to_later_session"
+
+
+def _statuses(m):
+    return [e[0] for e in m.get("events") or []]
+
+
+def _in_order(messages):
+    return sorted(messages, key=lambda m: (m.get("created_utc") or "",
+                                           m["mailbox"], m["ordinal"]))
+
+
+def mail_directions(messages, notices, doc):
+    """The two directions, each traced from one objective's mail records
+    (its ``messages`` and ``notices`` from facts/mail.json ``doc``):
+    - ASKED: a session's QUESTION collected from its outbox into the
+      Engineer's mailbox, read by the Engineer, forwarded to a Delegator
+      (a forward row naming it), read there, and answered by the Delegator
+      in reply to the forward, into the asking session's mailbox, where
+      the answer was delivered;
+    - NOTICED: a run-scope NOTICE from a Delegator whose copy was given to
+      a session at its launch, read by that session, and answered from
+      its outbox back to the Delegator, which acknowledged the answer.
+    Each is {"shown", "missing", and the ids of its steps}; of several
+    candidates, the first one shown, else the one missing least."""
+    by_id = {m["message_id"]: m for m in messages}
+    collected = {c["message_id"] for c in doc.get("collections") or []
+                 if c.get("message_id") and c.get("verdict") == "ADMITTED"}
+    deliveries = {}
+    for d in doc.get("deliveries") or []:
+        deliveries.setdefault(d["message_id"], []).append(d)
+    forwards = {}
+    for f in doc.get("forwards") or []:
+        forwards.setdefault(f["original_message_id"], []).append(f)
+
+    def better(best, trace):
+        return best is None or len(trace["missing"]) < len(best["missing"])
+
+    asked = None
+    for q in _in_order(messages):
+        if not (q["kind"] == "QUESTION" and q["mailbox"].startswith(
+                "ENGINEER@") and q["sender"].startswith("SESSION@")):
+            continue
+        t = {"question": q["message_id"], "asked_by": q["sender"],
+             "collected": q["message_id"] in collected,
+             "engineer_read": MAIL_READ in _statuses(q),
+             "forward": None, "forward_message": None,
+             "delegator_read": False, "reply": None,
+             "reply_delivered": False, "reply_read": False}
+        for f in sorted(forwards.get(q["message_id"]) or [],
+                        key=lambda x: (x["created_utc"], x["forward_id"])):
+            fm = by_id.get(f["forward_message_id"])
+            if fm is None or f["forwarded_by"] != q["mailbox"] or \
+                    not fm["mailbox"].startswith("ORCHESTRATOR@"):
+                continue
+            t.update(forward=f["forward_id"], forward_message=fm["message_id"],
+                     delegator_read=MAIL_READ in _statuses(fm))
+            for r in _in_order(messages):
+                if r.get("in_reply_to") == fm["message_id"] and \
+                        r["sender"] == fm["mailbox"] and \
+                        r["mailbox"] == q["sender"]:
+                    t.update(reply=r["message_id"],
+                             reply_delivered=bool(deliveries.get(
+                                 r["message_id"])),
+                             reply_read=MAIL_READ in _statuses(r))
+                    break
+            break
+        t["missing"] = [step for step, held in (
+            ("collected from the session's outbox", t["collected"]),
+            ("read by the Engineer", t["engineer_read"]),
+            ("forwarded to a Delegator", t["forward"] is not None),
+            ("read by the Delegator", t["delegator_read"]),
+            ("answered into the asking session's mailbox",
+             t["reply"] is not None),
+            ("the answer delivered to the session", t["reply_delivered"]))
+            if not held]
+        t["shown"] = not t["missing"]
+        if better(asked, t):
+            asked = t
+        if t["shown"]:
+            break
+    noticed = None
+    for n in sorted(notices, key=lambda x: (x["created_utc"],
+                                            x["notice_id"])):
+        if n.get("scope") != "run" or not str(n.get("sender") or "") \
+                .startswith("ORCHESTRATOR@"):
+            continue
+        for c in _in_order(m for m in messages
+                           if m.get("notice_id") == n["notice_id"] and
+                           m["mailbox"].startswith("SESSION@")):
+            launch = sorted(d["delivery_id"] for d in deliveries.get(
+                c["message_id"]) or [] if d.get("mode") == "LAUNCH")
+            t = {"notice": n["notice_id"], "copy": c["message_id"],
+                 "session": c["mailbox"],
+                 "launch_delivery": launch[0] if launch else None,
+                 "session_read": MAIL_READ in _statuses(c),
+                 "answer": None, "answer_collected": False,
+                 "acknowledged": False}
+            for a in _in_order(messages):
+                if a.get("in_reply_to") == c["message_id"] and \
+                        a["sender"] == c["mailbox"] and \
+                        a["mailbox"] == c["sender"]:
+                    t.update(answer=a["message_id"],
+                             answer_collected=a["message_id"] in collected,
+                             acknowledged="ACKNOWLEDGED" in _statuses(a))
+                    break
+            t["missing"] = [step for step, held in (
+                ("given at its session's launch",
+                 t["launch_delivery"] is not None),
+                ("read by the session", t["session_read"]),
+                ("answered from the session's outbox",
+                 t["answer"] is not None and t["answer_collected"]),
+                ("the answer acknowledged by the Delegator",
+                 t["acknowledged"])) if not held]
+            t["shown"] = not t["missing"]
+            if better(noticed, t):
+                noticed = t
+            if t["shown"]:
+                break
+        if noticed is not None and noticed["shown"]:
+            break
+    return {
+        ASKED: asked or {"shown": False, "missing": [
+            "a session's QUESTION in the Engineer's mailbox"]},
+        NOTICED: noticed or {"shown": False, "missing": [
+            "a Delegator's run-scope NOTICE copied to a session"]}}
+
+
+def mail_document(doc, items, objective_id):
+    """D-TF-82 in a package: one objective's role mail from the
+    generation's facts (``doc``, facts/mail.json) and the verifier's MAIL_*
+    verdicts (``items``, verdicts/objectives.json's mail). Every message of
+    the objective with its lifecycle, deliveries, collection and the
+    actions on it; its notices with their intervals and copies; the two
+    directions (mail_directions); and the verdict: NOT_APPLICABLE when the
+    objective has no mail, FAIL when any of its messages or notices fails a
+    check, OPEN when one has no verdict or a direction is not shown, and
+    PASS otherwise."""
+    messages = [m for m in doc.get("messages") or []
+                if m.get("objective_id") == objective_id]
+    notices = [n for n in doc.get("notices") or []
+               if n.get("objective_id") == objective_id]
+    checked = {i["subject"]: i for i in items or [] if i.get("subject")}
+    grouped = {"deliveries": {}, "collections": {}, "actions": {}}
+    for name in grouped:
+        for r in doc.get(name) or []:
+            if r.get("message_id"):
+                grouped[name].setdefault(r["message_id"], []).append(r)
+
+    def located(kind, key, ident):
+        return {"fact": fact("mail.json", "/%s[%s=%s]" % (kind, key, ident)),
+                "verdict": verdict("objectives.json", "/mail[subject=%s]"
+                                   % ident) if ident in checked else None}
+
+    rows = []
+    for m in _in_order(messages):
+        mid = m["message_id"]
+        item = checked.get(mid) or {}
+        rows.append({
+            "message_id": mid, "mailbox": m["mailbox"],
+            "ordinal": m["ordinal"], "sender": m["sender"],
+            "kind": m["kind"], "scope": m.get("scope"),
+            "notice_id": m.get("notice_id"),
+            "in_reply_to": m.get("in_reply_to"),
+            "forward_of": m.get("forward_of"),
+            "body_sha256": m["body_sha256"], "status": m["status"],
+            "lifecycle": _statuses(m), "read": m.get("read"),
+            "deliveries": [[d["delivery_id"], d["mode"], d["delivery_sha256"],
+                            d["delivered_utc"]]
+                           for d in grouped["deliveries"].get(mid) or []],
+            "collected": [[c["collection_id"], c["file_name"],
+                           c["file_sha256"]]
+                          for c in grouped["collections"].get(mid) or []],
+            "actions": [[a["action"], a["actor"], a["reasoning_id"],
+                         a["outgoing_message_id"]]
+                        for a in grouped["actions"].get(mid) or []],
+            "checks": item.get("checks"), "problems": item.get("problems"),
+            "located": located("messages", "message_id", mid),
+            "source": m.get("source")})
+    copies = {}
+    for m in messages:
+        if m.get("notice_id"):
+            copies.setdefault(m["notice_id"], []).append(m["mailbox"])
+    notice_rows = []
+    for n in sorted(notices, key=lambda x: (x["created_utc"],
+                                            x["notice_id"])):
+        item = checked.get(n["notice_id"]) or {}
+        notice_rows.append({
+            "notice_id": n["notice_id"], "sender": n["sender"],
+            "scope": n["scope"], "target": n.get("target"),
+            "body_sha256": n["body_sha256"],
+            "created_utc": n["created_utc"],
+            "expires_utc": n.get("expires_utc"),
+            "closed_utc": n.get("closed_utc"),
+            "closed_status": n.get("closed_status"),
+            "intervals": n.get("intervals"),
+            "copies": sorted(copies.get(n["notice_id"]) or []),
+            "checks": item.get("checks"), "problems": item.get("problems"),
+            "located": located("notices", "notice_id", n["notice_id"]),
+            "source": n.get("source")})
+    directions = mail_directions(messages, notices, doc)
+    ids = [r["message_id"] for r in rows] + [n["notice_id"]
+                                             for n in notice_rows]
+    failing = [[i, checked[i]["problems"]] for i in ids if i in checked
+               and "FAIL" in (checked[i].get("checks") or {}).values()]
+    unchecked = [i for i in ids if i not in checked]
+    if not ids:
+        status = "NOT_APPLICABLE"
+    elif failing:
+        status = "FAIL"
+    elif unchecked or not all(d["shown"] for d in directions.values()):
+        status = "OPEN"
+    else:
+        status = "PASS"
+    kinds, boxes = {}, {}
+    for m in messages:
+        kinds[m["kind"]] = kinds.get(m["kind"], 0) + 1
+        box = m["mailbox"].partition("@")[0]
+        boxes[box] = boxes.get(box, 0) + 1
+    return {"messages": rows, "notices": notice_rows,
+            "directions": directions,
+            "counts": {"messages": len(rows), "by_kind": kinds,
+                       "by_mailbox": boxes, "notices": len(notice_rows),
+                       "deliveries": sum(len(r["deliveries"]) for r in rows),
+                       "collected": sum(len(r["collected"]) for r in rows),
+                       "observed_reads": sum(MAIL_READ in r["lifecycle"]
+                                             for r in rows)},
+            "failing": failing, "unchecked": unchecked, "verdict": status}
 
 
 # ------------------------------------------------------------ the documents
@@ -1432,6 +1682,23 @@ class Package:
             "located": {"closure": "budget_and_closure.json"}})
         self.fulfilled = status
 
+    # -- mail (D-TF-82) --------------------------------------------------------
+    def mail(self):
+        g = self.g
+        doc = g.facts.get("mail.json")
+        if doc is None:
+            self.emit("mail.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no mail (its extractor is"
+                          " older than scan-extractor/v6)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get("mail") or []
+        body = mail_document(doc, items, self.o.oid)
+        body["located"] = {"facts": fact("mail.json", ""),
+                           "verdicts": verdict("objectives.json", "/mail")}
+        self.emit("mail.json", body)
+
     # -- verdicts, claims ------------------------------------------------------
     def verdicts(self, regression):
         g = self.g
@@ -1605,6 +1872,7 @@ def main(argv=None):
         pkg.citation_visibility()
         pkg.budget_and_closure()
         pkg.fulfillment()
+        pkg.mail()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

@@ -1516,7 +1516,8 @@ class PackageClaimTests(unittest.TestCase):
         self.assertEqual(
             [rid for _text, rid, _document, _pointer in producer.CLAIMS],
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
-             "D-TF-75", "D-TF-76", "D-TF-79"])
+             "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
+             "D-TF-82"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2544,8 +2545,9 @@ class _MailWorld:
     session's question collected from its outbox; the Engineer's reading
     and its forward; the Delegator's reading and its answer, which reaches
     the asker; a notice to the run; a session launched later and given it
-    at launch, answering it from its outbox; a read its transcript shows;
-    and the Delegator acknowledging the answer."""
+    at launch, reading it (its transcript shows the read) and answering it
+    from its outbox; the asker's read of the answer, shown the same way;
+    and the Delegator acknowledging the later session's answer."""
 
     SESSIONS = (("at_inv", "sq_inv", "nd_inv", "research", "investigator",
                  "EXECUTING", "2026-12-01T09:00:00Z"),
@@ -2658,6 +2660,7 @@ class _MailWorld:
         router.session_delivered(_mail_at(31), "at_late",
                                  staged["message_ids"])
         self.copy_late = staged["message_ids"][0]
+        self.files_late = dict(staged["files"])
         answer_file = next(data for name, data in self.files_inv.items()
                            if name.endswith("-answer.json"))
         transcript = "\n".join(json.dumps(r) for r in (
@@ -2672,6 +2675,23 @@ class _MailWorld:
         auth.close()
         router.observe_session_reads(_mail_at(40), "at_inv", transcript,
                                      self.transcript)
+        # The later session reads the notice it was given at launch before
+        # it answers it.
+        copy_file = next(data for name, data in self.files_late.items()
+                         if name != mail_lib.INDEX_FILE)
+        transcript_late = "\n".join(json.dumps(r) for r in (
+            {"type": "session_meta", "id": "s-late"},
+            {"type": "function_call_output",
+             "output": copy_file.decode("utf-8")})).encode("utf-8")
+        self.transcript_late = self.store.put(transcript_late)
+        auth = sqlite3.connect(self.auth_path)
+        auth.execute("INSERT INTO attempt_witnesses VALUES ('at_late',"
+                     " 'obj-13', ?, ?, 2)", (self.transcript_late,
+                                             _mail_at(44)))
+        auth.commit()
+        auth.close()
+        router.observe_session_reads(_mail_at(44), "at_late",
+                                     transcript_late, self.transcript_late)
         self.reply_late = router.collect_outbox(
             _mail_at(45), "at_late", "call_late", [(
                 "r.json", json.dumps({
@@ -2932,6 +2952,121 @@ class MailVerificationTests(unittest.TestCase):
                 self.assertNotEqual(json.dumps(doc, sort_keys=True),
                                     json.dumps(derived, sort_keys=True))
                 self.assertEqual(code, "FACT_MISMATCH")
+
+
+class _MailSource:
+    """What the package validator's mail check reads: the generation's copy
+    of the plan store and the scan's MAIL_* verdicts."""
+
+    def __init__(self, intel, items):
+        self.intel, self._items = intel, items
+
+    def mail_items(self):
+        return self._items
+
+
+class PackageMailTests(unittest.TestCase):
+    """D-TF-82 in a package: the producer states the objective's mail and
+    traces both directions from the records; the validator derives the
+    same from the generation's copy with its own code; each planted mail
+    fault is caught."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.world = _MailWorld(cls.tmp.name)
+        cls.doc = cls.world.derived()
+        cls.items = cls.world.checks(cls.doc)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def stated(self, objective="obj_1", doc=None, items=None):
+        return dict(producer.mail_document(
+            doc or self.doc, self.items if items is None else items,
+            objective), objective_id=objective)
+
+    def validated(self, stated, folder=None, items=None):
+        snap = verify.Snapshot(os.path.join(folder or self.world.tmp,
+                                            "intelligence.db"))
+        try:
+            fails = validator.Fails()
+            out = validator.check_mail({"mail.json": stated}, _MailSource(
+                snap, self.items if items is None else items), fails)
+        finally:
+            snap.conn.close()
+        return out, fails
+
+    def test_both_directions_are_traced_from_the_records(self):
+        w, doc = self.world, self.stated()
+        self.assertEqual(doc["verdict"], "PASS")
+        asked = doc["directions"][producer.ASKED]
+        self.assertTrue(asked["shown"], asked["missing"])
+        self.assertEqual((asked["question"], asked["forward_message"],
+                          asked["reply"]), (w.q1, w.fwd, w.ans))
+        noticed = doc["directions"][producer.NOTICED]
+        self.assertTrue(noticed["shown"], noticed["missing"])
+        self.assertEqual((noticed["notice"], noticed["copy"],
+                          noticed["answer"]),
+                         (w.notice, w.copy_late, w.reply_late))
+        self.assertEqual(doc["counts"]["messages"], 7)
+        self.assertEqual((doc["failing"], doc["unchecked"]), ([], []))
+        self.assertTrue(all(r["checks"] for r in doc["messages"]))
+
+    def test_the_validator_derives_the_same_mail(self):
+        out, fails = self.validated(self.stated())
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["mail"], "PASS")
+        self.assertEqual(out["directions"], {producer.ASKED: True,
+                                             producer.NOTICED: True})
+
+    def test_an_objective_without_mail_is_not_applicable(self):
+        doc = self.stated("obj_none")
+        self.assertEqual(doc["verdict"], "NOT_APPLICABLE")
+        self.assertFalse(doc["directions"][producer.ASKED]["shown"])
+        _out, fails = self.validated(doc)
+        self.assertEqual(fails.items, [])
+
+    def test_an_unacknowledged_answer_leaves_its_direction_unshown(self):
+        w = self.world
+        folder = w.copy("unacknowledged")
+        conn = sqlite3.connect(os.path.join(folder, "intelligence.db"))
+        try:
+            conn.execute("DELETE FROM mail_events WHERE message_id = ? AND"
+                         " status = 'ACKNOWLEDGED'", (w.reply_late,))
+            conn.execute("DELETE FROM mail_actions WHERE message_id = ?",
+                         (w.reply_late,))
+            conn.execute("UPDATE mail_messages SET status = 'OBSERVED_READ'"
+                         " WHERE message_id = ?", (w.reply_late,))
+            conn.commit()
+        finally:
+            conn.close()
+        doc = w.derived(folder)
+        items = w.checks(doc)
+        stated = self.stated(doc=doc, items=items)
+        noticed = stated["directions"][producer.NOTICED]
+        self.assertFalse(noticed["shown"])
+        self.assertEqual(noticed["missing"],
+                         ["the answer acknowledged by the Delegator"])
+        self.assertTrue(stated["directions"][producer.ASKED]["shown"])
+        self.assertIn(stated["verdict"], ("OPEN", "FAIL"))
+        out, fails = self.validated(stated, folder=folder, items=items)
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["mail"], stated["verdict"])
+
+    def test_each_planted_mail_fault_is_caught(self):
+        planted = [f for f in validator.FAULTS if f[2] == "mail.json"]
+        self.assertEqual(len(planted), 4)
+        for title, expected, _doc, plant in planted:
+            with self.subTest(title):
+                stated = json.loads(json.dumps(self.stated()))
+                plant(stated)
+                self.assertNotEqual(json.dumps(stated, sort_keys=True),
+                                    json.dumps(self.stated(),
+                                               sort_keys=True))
+                _out, fails = self.validated(stated)
+                self.assertIn(expected, fails.codes())
 
 
 if __name__ == "__main__":

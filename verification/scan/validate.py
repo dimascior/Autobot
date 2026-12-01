@@ -17,7 +17,9 @@ extractor or the producer. It then does five things:
      object, and line coverage;
    - D-TF-73: the citations its reviewer could not see;
    - C8: instruction carry and the review delta;
-   - budget, closure and fulfillment.
+   - budget, closure and fulfillment;
+   - D-TF-82: the objective's mail, each message's lifecycle, the two
+     directions of a mail proof, and the verifier's mail verdicts.
 5. FAULTS: it plants one fault of each kind in a copy of the package and
    checks that it catches each.
 It writes independent_validation.json and adversarial_matrix.json, then
@@ -85,6 +87,7 @@ class Sources:
     """The generation's copies and the store, read by the verifier."""
 
     def __init__(self, scan, repo):
+        self.scan = scan
         sdoc = V.read_json(os.path.join(scan, "facts", "scan.json"))
         self.gen = V.read_json(os.path.join(scan, "facts", "generation.json"))
         self.snaps = {n: V.Snapshot(sdoc["sources"][n]["path"])
@@ -123,6 +126,14 @@ class Sources:
             "SELECT content_sha256 FROM attempt_artifacts WHERE attempt_id"
             " = ? ORDER BY admitted_utc, admission_id", (attempt_id,))
         return self.store.get(rows[-1]["content_sha256"]) if rows else None
+
+    def mail_items(self):
+        """The verifier's MAIL_* verdicts of this scan, one per message and
+        per notice (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("mail") or []
 
 
 def walk(value, path, out):
@@ -680,11 +691,192 @@ def check_regression(docs, src, fails):
     return {"runs": out}
 
 
+MAIL_TABLES = ("mail_messages", "mail_events", "mail_collections",
+               "mail_deliveries", "mail_forwards", "mail_notices")
+
+
+def mail_traced(messages, lives, collected, deliveries, forwards, notices):
+    """The two directions of role mail, derived again with this program's
+    own code: ``messages`` (rows), ``lives`` {id: [status, ...]},
+    ``collected`` (ids admitted from an outbox), ``deliveries`` {id:
+    [(delivery_id, mode)]}, ``forwards`` (rows), ``notices`` (rows).
+    Returns {direction: (shown, the ids of its steps)}."""
+    ordered = sorted(messages, key=lambda m: (m["created_utc"] or "",
+                                              m["mailbox"], m["ordinal"]))
+    by_id = {m["message_id"]: m for m in messages}
+    read = "OBSERVED_READ"
+    found_q, best_q = None, None
+    for q in ordered:
+        if q["kind"] != "QUESTION" or not q["mailbox"].startswith(
+                "ENGINEER@") or not q["sender"].startswith("SESSION@"):
+            continue
+        steps = [q["message_id"], None, None, None]
+        held = [q["message_id"] in collected, read in lives.get(
+            q["message_id"], []), False, False, False, False]
+        for f in sorted((f for f in forwards
+                         if f["original_message_id"] == q["message_id"]),
+                        key=lambda x: (x["created_utc"], x["forward_id"])):
+            fm = by_id.get(f["forward_message_id"])
+            if fm is None or f["forwarded_by"] != q["mailbox"] or \
+                    not fm["mailbox"].startswith("ORCHESTRATOR@"):
+                continue
+            steps[1], steps[2] = f["forward_id"], fm["message_id"]
+            held[2] = True
+            held[3] = read in lives.get(fm["message_id"], [])
+            reply = next((r for r in ordered
+                          if r["in_reply_to"] == fm["message_id"] and
+                          r["sender"] == fm["mailbox"] and
+                          r["mailbox"] == q["sender"]), None)
+            if reply is not None:
+                steps[3] = reply["message_id"]
+                held[4] = True
+                held[5] = bool(deliveries.get(reply["message_id"]))
+            break
+        if best_q is None or held.count(False) < best_q[1].count(False):
+            best_q = (steps, held)
+        if all(held):
+            found_q = (True, steps)
+            break
+    found_n, best_n = None, None
+    for n in sorted(notices, key=lambda x: (x["created_utc"],
+                                            x["notice_id"])):
+        if n["scope"] != "run" or not (n["sender"] or "").startswith(
+                "ORCHESTRATOR@"):
+            continue
+        for c in ordered:
+            if c["notice_id"] != n["notice_id"] or \
+                    not c["mailbox"].startswith("SESSION@"):
+                continue
+            launch = sorted(d for d, mode in deliveries.get(
+                c["message_id"], []) if mode == "LAUNCH")
+            answer = next((a for a in ordered
+                           if a["in_reply_to"] == c["message_id"] and
+                           a["sender"] == c["mailbox"] and
+                           a["mailbox"] == c["sender"]), None)
+            steps = [n["notice_id"], c["message_id"],
+                     answer["message_id"] if answer else None]
+            held = [bool(launch), read in lives.get(c["message_id"], []),
+                    answer is not None and answer["message_id"] in collected,
+                    answer is not None and "ACKNOWLEDGED" in lives.get(
+                        answer["message_id"], [])]
+            if best_n is None or held.count(False) < \
+                    best_n[1].count(False):
+                best_n = (steps, held)
+            if all(held):
+                found_n = (True, steps)
+                break
+        if found_n:
+            break
+    return {"session_to_engineer_to_delegator": found_q or (
+                False, best_q[0] if best_q else None),
+            "delegator_to_later_session": found_n or (
+                False, best_n[0] if best_n else None)}
+
+
+def check_mail(docs, src, fails):
+    """D-TF-82: the package's mail, derived again from the generation's
+    copy of the plan store: which messages the objective has and each
+    one's lifecycle, the two directions, the verifier's verdict for each
+    message and notice as the scan holds it, and the document's verdict."""
+    stated = docs.get("mail.json")
+    if stated is None:
+        return {"messages": None}
+    oid = stated.get("objective_id")
+    have = {r["name"] for r in src.intel.rows(
+        "SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if not set(MAIL_TABLES) <= have:
+        if stated.get("verdict") != "NOT_APPLICABLE":
+            fails.add("DERIVATION_MISMATCH", "mail/verdict",
+                      "the copy has no mail tables; stated %s"
+                      % stated.get("verdict"))
+        return {"messages": 0}
+    messages = src.intel.rows(
+        "SELECT message_id, mailbox, ordinal, sender, kind, in_reply_to,"
+        " notice_id, status, created_utc FROM mail_messages WHERE"
+        " objective_id = ?", (oid,))
+    lives = {}
+    for e in src.intel.rows("SELECT message_id, status FROM mail_events"
+                            " ORDER BY event_id"):
+        lives.setdefault(e["message_id"], []).append(e["status"])
+    collected = {r["message_id"] for r in src.intel.rows(
+        "SELECT message_id FROM mail_collections WHERE verdict ="
+        " 'ADMITTED' AND message_id IS NOT NULL")}
+    deliveries = {}
+    for d in src.intel.rows("SELECT message_id, delivery_id, mode FROM"
+                            " mail_deliveries"):
+        deliveries.setdefault(d["message_id"], []).append(
+            (d["delivery_id"], d["mode"]))
+    forwards = src.intel.rows("SELECT * FROM mail_forwards")
+    notices = src.intel.rows("SELECT * FROM mail_notices WHERE"
+                             " objective_id = ?", (oid,))
+    rows = {r.get("message_id"): r for r in stated.get("messages") or []}
+    ids = {m["message_id"] for m in messages}
+    if set(rows) != ids:
+        fails.add("DERIVATION_MISMATCH", "mail/messages",
+                  "stated %d, the copy holds %d; differing: %s" % (
+                      len(rows), len(ids), sorted(set(rows) ^ ids)[:5]))
+    for m in messages:
+        r = rows.get(m["message_id"])
+        if r is None:
+            continue
+        own = [m["status"], lives.get(m["message_id"], [])]
+        if [r.get("status"), r.get("lifecycle")] != own:
+            fails.add("DERIVATION_MISMATCH",
+                      "mail/messages[%s]" % m["message_id"],
+                      "stated %s, derived %s" % (
+                          [r.get("status"), r.get("lifecycle")], own))
+    traced = mail_traced(messages, lives, collected, deliveries, forwards,
+                         notices)
+    keys = {"session_to_engineer_to_delegator": (
+                "question", "forward", "forward_message", "reply"),
+            "delegator_to_later_session": ("notice", "copy", "answer")}
+    for name, (shown, steps) in traced.items():
+        said = (stated.get("directions") or {}).get(name) or {}
+        said_steps = [said.get(k) for k in keys[name]] \
+            if steps is not None else None
+        if said.get("shown") != shown or (steps is not None and
+                                          said_steps != steps):
+            fails.add("DERIVATION_MISMATCH", "mail/directions/" + name,
+                      "stated %s %s, derived %s %s" % (
+                          said.get("shown"), said_steps, shown, steps))
+    # The verifier's verdict for each message and notice, as the scan
+    # holds it, and the document's verdict from them and the directions.
+    subjects = ids | {n["notice_id"] for n in notices}
+    items = {i["subject"]: i for i in src.mail_items()
+             if i.get("subject") in subjects}
+    for r in list(stated.get("messages") or []) + list(
+            stated.get("notices") or []):
+        subject = r.get("message_id") or r.get("notice_id")
+        if subject in subjects and (items.get(subject) or {}).get(
+                "checks") != r.get("checks"):
+            fails.add("DERIVATION_MISMATCH", "mail/checks[%s]" % subject,
+                      "stated %s, the scan's verdict %s" % (
+                          r.get("checks"),
+                          (items.get(subject) or {}).get("checks")))
+    failing = sorted(s for s, i in items.items()
+                     if "FAIL" in (i.get("checks") or {}).values())
+    if not subjects:
+        own = "NOT_APPLICABLE"
+    elif failing:
+        own = "FAIL"
+    elif subjects - set(items) or not all(
+            shown for shown, _s in traced.values()):
+        own = "OPEN"
+    else:
+        own = "PASS"
+    if stated.get("verdict") != own:
+        fails.add("DERIVATION_MISMATCH", "mail/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), own))
+    return {"messages": len(ids), "notices": len(notices),
+            "directions": {k: v[0] for k, v in traced.items()},
+            "failing": failing, "mail": own}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
           ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
-          ("REGRESSION", check_regression))
+          ("REGRESSION", check_regression), ("D-TF-82", check_mail))
 
 
 def validate(folder, src):
@@ -764,6 +956,23 @@ FAULTS = [
      "sessions.json", lambda d: d.update(generation="gen:sha256:" + "0" * 64)),
     ("a regression failure dropped", "DERIVATION_MISMATCH",
      "regression_summary.json", lambda d: d["runs"][-1]["failed"].pop()),
+    # D-TF-82: a package that overstates or loses any part of its mail.
+    ("a mail direction's shown flag flipped", "DERIVATION_MISMATCH",
+     "mail.json",
+     lambda d: d["directions"]["delegator_to_later_session"].update(
+         shown=not d["directions"]["delegator_to_later_session"]["shown"])),
+    ("a mail message's lifecycle shortened", "DERIVATION_MISMATCH",
+     "mail.json", lambda d: _first(d["messages"], lambda m: len(
+         m["lifecycle"]) > 2)["lifecycle"].pop()),
+    ("a mail message's verifier verdict flipped", "DERIVATION_MISMATCH",
+     "mail.json",
+     lambda d: _first(d["messages"], lambda m: m["checks"])["checks"].update(
+         MAIL_CHAIN="FAIL" if _first(d["messages"], lambda m: m["checks"])[
+             "checks"].get("MAIL_CHAIN") != "FAIL" else "PASS")),
+    ("the mail document's verdict changed", "DERIVATION_MISMATCH",
+     "mail.json",
+     lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
+                        else "PASS")),
 ]
 
 
@@ -775,6 +984,13 @@ def run_faults(folder, src):
             copy_dir = os.path.join(work, "p")
             shutil.copytree(folder, copy_dir)
             path = os.path.join(copy_dir, doc)
+            if not os.path.isfile(path):
+                # A package made before the document existed (mail.json
+                # came with D-TF-82).
+                results.append({"fault": title, "expected": expected,
+                                "caught": None,
+                                "note": "the package has no %s" % doc})
+                continue
             data = V.read_json(path)
             before = V.canon(data)
             try:
