@@ -2435,7 +2435,7 @@ class RequirementFileTests(unittest.TestCase):
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
-             "ENVIRONMENT_DIAGNOSIS"}
+             "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -2453,7 +2453,8 @@ class RequirementFileTests(unittest.TestCase):
                     self.assertIn(p.get("era_basis", "attempt_created"), (
                         "attempt_created", "record_frozen",
                         "decision_created", "run_completed",
-                        "scan_requested", "launch_started", "halted"))
+                        "scan_requested", "launch_started", "halted",
+                        "message_created"))
 
 
 class LiveFolderTests(unittest.TestCase):
@@ -2529,6 +2530,408 @@ class LiveFolderTests(unittest.TestCase):
                              key("2026-12-01T03:44:50.3000000Z"))
             self.assertLess(key("2026-12-01T03:44:50.300187Z"),
                             key("2026-12-01T03:44:50.3001871Z"))
+
+
+# ------------------------------------------------------------ mail (D-TF-82)
+
+def _mail_at(minutes):
+    return "2026-12-01T%02d:%02d:00.000Z" % (10 + minutes // 60,
+                                             minutes % 60)
+
+
+class _MailWorld:
+    """One run's mail made by the runtime's own router (D-TF-82): a
+    session's question collected from its outbox; the Engineer's reading
+    and its forward; the Delegator's reading and its answer, which reaches
+    the asker; a notice to the run; a session launched later and given it
+    at launch, answering it from its outbox; a read its transcript shows;
+    and the Delegator acknowledging the answer."""
+
+    SESSIONS = (("at_inv", "sq_inv", "nd_inv", "research", "investigator",
+                 "EXECUTING", "2026-12-01T09:00:00Z"),
+                ("at_rev", "sq_rev", "nd_rev", "verification", "reviewer",
+                 "EXECUTING", "2026-12-01T09:01:00Z"),
+                ("at_late", "sq_late", "nd_late", "research", "investigator",
+                 "SETTLED", "2026-12-01T10:30:00Z"))
+
+    def __init__(self, tmp):
+        from autobot import Store
+        from intelligence import mail as mail_lib
+        from intelligence.planstore import PlanStore
+        self.mail = mail_lib
+        self.tmp = tmp
+        self.plan_path = os.path.join(tmp, "intelligence.db")
+        self.auth_path = os.path.join(tmp, "autobot.db")
+        self.store_root = os.path.join(tmp, "store")
+        PlanStore(self.plan_path).close()
+        raw = sqlite3.connect(self.plan_path)
+        t0 = _mail_at(0)
+        raw.execute("INSERT INTO objectives (objective_id, text, authored_by,"
+                    " status, created_utc) VALUES ('obj_1', 'Survey.',"
+                    " 'operator', 'ACTIVE', ?)", (t0,))
+        raw.execute("INSERT INTO orchestration_runs (orchestration_id,"
+                    " objective_id, mode, status, created_utc, created_by)"
+                    " VALUES ('run_1', 'obj_1', 'ORCHESTRATOR_ELEVATED',"
+                    " 'ACTIVE', ?, 'test')", (t0,))
+        for n, (att, seq, node, cap, role, status, sel) in enumerate(
+                self.SESSIONS):
+            raw.execute("INSERT INTO orchestration_nodes (node_id,"
+                        " orchestration_id, node_key, status, created_utc)"
+                        " VALUES (?, 'run_1', ?, 'EXECUTING', ?)",
+                        (node, node[3:], t0))
+            raw.execute("INSERT INTO orchestration_authority_bindings"
+                        " (binding_id, node_id, sequence_id, status,"
+                        " bound_utc) VALUES (?, ?, ?, 'ACTIVE', ?)",
+                        ("ob_%d" % n, node, seq, t0))
+            raw.execute(
+                "INSERT INTO project_assignments (assignment_id,"
+                " specialist_id, sequence_id, attempt_ordinal, attempt_id,"
+                " objective_id, capability, role, provider, selection_path,"
+                " decided_by, selected_reason, standing_at_assignment,"
+                " status, selected_utc) VALUES (?, 'sp_1', ?, 1, ?, 'obj_1',"
+                " ?, ?, 'codex', 'RETAINED_SEAT', 'TASKFORCE', 'r',"
+                " 'ESTABLISHED', ?, ?)",
+                ("pa_%d" % n, seq, att, cap, role, status, sel))
+        raw.commit()
+        raw.close()
+        auth = sqlite3.connect(self.auth_path)
+        auth.execute("CREATE TABLE attempt_witnesses (attempt_id TEXT,"
+                     " witness_kind TEXT, content_sha256 TEXT, admitted_utc"
+                     " TEXT, admission_id INTEGER)")
+        auth.commit()
+        auth.close()
+        self.store = Store(self.store_root)
+        self.plan = PlanStore(self.plan_path)
+        try:
+            self._converse(mail_lib)
+        finally:
+            self.plan.close()
+
+    def _row(self, mid):
+        return self.plan.conn.execute("SELECT * FROM mail_messages WHERE"
+                                      " message_id = ?", (mid,)).fetchone()
+
+    def _read_by(self, router, role, box, ids, at, digest):
+        rid, address = router.record_reasoning(at, role, box, digest, {
+            "messages": [{"message_id": m,
+                          "body_sha256": self._row(m)["body_sha256"]}
+                         for m in ids]})
+        router.observed_by_role(at, box, ids, rid, address)
+        return rid
+
+    def _converse(self, mail_lib):
+        router = mail_lib.Router(self.plan, store=self.store)
+        self.q1 = router.collect_outbox(_mail_at(0), "at_inv", "call_inv", [(
+            "q.json", json.dumps({"type": "QUESTION", "to": "ENGINEER",
+                                  "subject": "Scope",
+                                  "body": "Should part 3 be its own"
+                                          " unit?"}).encode("utf-8"))])[0][
+            "message_id"]
+        rid_e = self._read_by(router, "ENGINEER", "ENGINEER@obj_1", [self.q1],
+                              _mail_at(1), "sha256:e1")
+        self.fwd = router.forward(_mail_at(2), "ENGINEER@obj_1", self.q1,
+                                  "ORCHESTRATOR@run_1",
+                                  "a planning question",
+                                  reasoning_id=rid_e)["message_id"]
+        rid_o = self._read_by(router, "ORCHESTRATOR", "ORCHESTRATOR@run_1",
+                              [self.fwd], _mail_at(3), "sha256:o1")
+        self.ans = router.send(
+            _mail_at(4), "ORCHESTRATOR@run_1", "ANSWER",
+            "Keep part 3 in this unit.\nIt shares the catalog's \"seeds\".",
+            in_reply_to=self.fwd, action="ANSWER",
+            reasoning_id=rid_o)["messages"][0]
+        sent = router.send(_mail_at(20), "ORCHESTRATOR@run_1", "NOTICE",
+                           "The catalog is back.", scope="run",
+                           target="run_1")
+        self.notice = sent["notice_id"]
+        self.copy_inv = sent["messages"][0]
+        staged = router.project_inbox(_mail_at(21), "at_inv", "call_inv",
+                                      mode="LIVE")
+        router.session_delivered(_mail_at(21), "at_inv",
+                                 staged["message_ids"])
+        self.files_inv = dict(staged["files"])
+        self.plan.conn.execute("UPDATE project_assignments SET status ="
+                               " 'DISPATCHED' WHERE attempt_id = 'at_late'")
+        router.deliver_at_launch(_mail_at(31), "at_late")
+        staged = router.project_inbox(_mail_at(31), "at_late", "call_late",
+                                      mode="LAUNCH")
+        router.session_delivered(_mail_at(31), "at_late",
+                                 staged["message_ids"])
+        self.copy_late = staged["message_ids"][0]
+        answer_file = next(data for name, data in self.files_inv.items()
+                           if name.endswith("-answer.json"))
+        transcript = "\n".join(json.dumps(r) for r in (
+            {"type": "session_meta", "id": "s-inv"},
+            {"type": "function_call_output",
+             "output": answer_file.decode("utf-8")})).encode("utf-8")
+        self.transcript = self.store.put(transcript)
+        auth = sqlite3.connect(self.auth_path)
+        auth.execute("INSERT INTO attempt_witnesses VALUES ('at_inv',"
+                     " 'obj-13', ?, ?, 1)", (self.transcript, _mail_at(40)))
+        auth.commit()
+        auth.close()
+        router.observe_session_reads(_mail_at(40), "at_inv", transcript,
+                                     self.transcript)
+        self.reply_late = router.collect_outbox(
+            _mail_at(45), "at_late", "call_late", [(
+                "r.json", json.dumps({
+                    "type": "ANSWER", "in_reply_to": self.copy_late,
+                    "body": "Seen; I start with the catalog."}).encode(
+                        "utf-8"))])[0]["message_id"]
+        rid_o2 = self._read_by(router, "ORCHESTRATOR", "ORCHESTRATOR@run_1",
+                               [self.reply_late], _mail_at(50), "sha256:o2")
+        router.close(_mail_at(50), self.reply_late, mail_lib.ACKNOWLEDGED,
+                     "noted", actor="ORCHESTRATOR@run_1",
+                     reasoning_id=rid_o2)
+
+    SESSION_TIMES = {"sessions": [
+        {"attempt_id": "at_inv", "created_utc": "2026-12-01T09:00:00Z"},
+        {"attempt_id": "at_rev", "created_utc": "2026-12-01T09:01:00Z"},
+        {"attempt_id": "at_late", "created_utc": "2026-12-01T10:31:00Z"}]}
+
+    def copy(self, name):
+        import shutil
+        folder = os.path.join(self.tmp, name)
+        os.makedirs(folder)
+        for f in ("intelligence.db", "autobot.db"):
+            shutil.copyfile(os.path.join(self.tmp, f),
+                            os.path.join(folder, f))
+        return folder
+
+    def derived(self, folder=None):
+        folder = folder or self.tmp
+        snaps = {n: verify.Snapshot(os.path.join(folder, n))
+                 for n in ("intelligence.db", "autobot.db")}
+        try:
+            d = object.__new__(verify.Derivation)
+            d.intel, d.auth = snaps["intelligence.db"], snaps["autobot.db"]
+            d.store = verify.Store(self.store_root)
+            return d.mail()
+        finally:
+            for s in snaps.values():
+                s.conn.close()
+
+    def extracted(self):
+        conns = {}
+        for n in ("intelligence.db", "autobot.db"):
+            conns[n] = sqlite3.connect(os.path.join(self.tmp, n))
+            conns[n].row_factory = sqlite3.Row
+        try:
+            ledger = object.__new__(extract.Ledger)
+            ledger.intel, ledger.auth = conns["intelligence.db"], \
+                conns["autobot.db"]
+            ledger.rows = extract.Rows(conns)
+            ledger.store = extract.Store(self.store_root)
+            return ledger.mail()
+        finally:
+            for c in conns.values():
+                c.close()
+
+    def checks(self, doc):
+        return verify.mail_checks({"mail.json": doc,
+                                   "sessions.json": self.SESSION_TIMES})
+
+    def insert(self, conn, mailbox, sender, kind, body, objective="obj_1",
+               run="run_1", in_reply_to=None, forward_of=None, binding=None):
+        """A message written straight into a copy, chained as the router
+        chains one (a fault the router itself would not make)."""
+        last = conn.execute("SELECT message_id, ordinal FROM mail_messages"
+                            " WHERE mailbox = ? ORDER BY ordinal DESC LIMIT"
+                            " 1", (mailbox,)).fetchone()
+        ordinal = (last[1] + 1) if last else 1
+        body_sha = "sha256:" + hashlib.sha256(body.encode()).hexdigest()
+        mid = self.mail.message_id(mailbox, ordinal, sender, kind,
+                                   in_reply_to, body_sha)
+        at = _mail_at(55)
+        conn.execute(
+            "INSERT INTO mail_messages (message_id, mailbox, ordinal,"
+            " previous_message_id, sender, recipient, kind, in_reply_to,"
+            " body, body_sha256, objective_id, orchestration_id,"
+            " created_utc, status, status_utc, forward_of, sender_binding,"
+            " requires_response) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            " ?, 'ADMITTED', ?, ?, ?, 0)",
+            (mid, mailbox, ordinal, last[0] if last else None, sender,
+             mailbox, kind, in_reply_to, body, body_sha, objective, run, at,
+             at, forward_of, json.dumps(binding) if binding else None))
+        for status in ("CREATED", "ADMITTED"):
+            conn.execute("INSERT INTO mail_events (message_id, status,"
+                         " recorded_utc, actor) VALUES (?, ?, ?, ?)",
+                         (mid, status, at, sender))
+        return mid
+
+
+class MailVerificationTests(unittest.TestCase):
+    """D-TF-82: both tools state the same mail; a chain as the runtime made
+    it passes every mail check; each planted fault is caught by the check
+    it breaks."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.world = _MailWorld(cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_both_tools_state_the_same_mail(self):
+        stated, derived = self.world.extracted(), self.world.derived()
+        self.assertEqual(json.dumps(stated, sort_keys=True),
+                         json.dumps(derived, sort_keys=True))
+        self.assertEqual(len(derived["messages"]), 7)
+        self.assertEqual(len(derived["forwards"]), 1)
+        self.assertEqual(len(derived["deliveries"]), 3)
+        self.assertEqual(len(derived["collections"]), 2)
+
+    def test_the_chain_as_the_runtime_made_it_passes_every_check(self):
+        items = self.world.checks(self.world.derived())
+        failing = [(i["subject"], i["problems"]) for i in items
+                   if "FAIL" in i["checks"].values()]
+        self.assertEqual(failing, [])
+        seen = {k for i in items for k, v in i["checks"].items()
+                if v == "PASS"}
+        self.assertEqual(seen, set(verify.MAIL_KINDS))
+
+    def _caught(self, kind, sql=None, doc=None, store_put=None):
+        w = self.world
+        folder = w.copy("fault-%d" % len(os.listdir(w.tmp)))
+        if sql is not None:
+            conn = sqlite3.connect(os.path.join(folder, "intelligence.db"))
+            try:
+                sql(conn)
+                conn.commit()
+            finally:
+                conn.close()
+        derived = w.derived(folder)
+        if doc is not None:
+            doc(derived)
+        items = w.checks(derived)
+        return [i["problems"] for i in items
+                if i["checks"].get(kind) == "FAIL"]
+
+    def test_each_planted_mail_fault_is_caught(self):
+        w = self.world
+        late = _mail_at(30)
+
+        def delivery_of(conn, mid):
+            return conn.execute("SELECT * FROM mail_deliveries WHERE"
+                                " message_id = ?", (mid,)).fetchone()
+
+        def other_bytes(conn):
+            data = json.dumps({"message_id": w.ans,
+                               "body": "Something else."}).encode("utf-8")
+            address = w.store.put(data)
+            conn.execute("UPDATE mail_deliveries SET address = ?,"
+                         " delivery_sha256 = ? WHERE message_id = ?",
+                         (address, address, w.ans))
+
+        def duplicate_delivery(conn):
+            row = delivery_of(conn, w.ans)
+            conn.execute("INSERT INTO mail_deliveries (delivery_id,"
+                         " message_id, attempt_id, call_id, mode, file_name,"
+                         " delivery_sha256, address, index_sha256,"
+                         " index_address, staged_utc, delivered_utc) SELECT"
+                         " 'md_dup', message_id, 'at_rev', call_id, mode,"
+                         " file_name, delivery_sha256, address, index_sha256,"
+                         " index_address, staged_utc, delivered_utc FROM"
+                         " mail_deliveries WHERE delivery_id = ?", (row[0],))
+
+        def false_read(conn):
+            conn.execute("INSERT INTO mail_events (message_id, status,"
+                         " recorded_utc, actor, evidence) VALUES (?,"
+                         " 'OBSERVED_READ', ?, 'SESSION@at_inv', ?)",
+                         (w.copy_inv, _mail_at(41), json.dumps(
+                             {"transcript": w.transcript})))
+            conn.execute("UPDATE mail_messages SET status = 'OBSERVED_READ'"
+                         " WHERE message_id = ?", (w.copy_inv,))
+
+        faults = [
+            ("altered content after routing", "MAIL_CHAIN",
+             lambda c: c.execute("UPDATE mail_messages SET body = body ||"
+                                 " ' (altered)' WHERE message_id = ?",
+                                 (w.q1,)), None),
+            ("sender spoofing", "MAIL_BINDING",
+             lambda c: c.execute("UPDATE mail_messages SET sender ="
+                                 " 'SESSION@at_rev' WHERE message_id = ?",
+                                 (w.q1,)), None),
+            ("wrong mailbox recipient", "MAIL_BINDING",
+             lambda c: c.execute("UPDATE mail_messages SET mailbox ="
+                                 " 'SESSION@at_ghost', recipient ="
+                                 " 'SESSION@at_ghost' WHERE message_id = ?",
+                                 (w.ans,)), None),
+            ("duplicate message id", "MAIL_CHAIN", None,
+             lambda d: d["messages"].append(dict(d["messages"][0]))),
+            ("duplicate delivery", "MAIL_LIFECYCLE", duplicate_delivery,
+             None),
+            ("missing staging record", "MAIL_LIFECYCLE",
+             lambda c: c.execute("DELETE FROM mail_deliveries WHERE"
+                                 " message_id = ?", (w.ans,)), None),
+            ("missing delivery", "MAIL_LIFECYCLE",
+             lambda c: c.execute("DELETE FROM mail_events WHERE message_id ="
+                                 " ? AND status = 'DELIVERED'", (w.ans,)),
+             None),
+            ("staged bytes different from admitted bytes", "MAIL_LIFECYCLE",
+             other_bytes, None),
+            ("false OBSERVED_READ", "MAIL_READ", false_read, None),
+            ("reply linked to the wrong message", "MAIL_REPLY",
+             lambda c: c.execute("UPDATE mail_messages SET in_reply_to = ?"
+                                 " WHERE message_id = ?", (w.q1, w.ans)),
+             None),
+            ("lost forward provenance", "MAIL_FORWARD",
+             lambda c: c.execute("DELETE FROM mail_forwards"), None),
+            ("expired notice delivered as active", "MAIL_NOTICE",
+             lambda c: (c.execute("UPDATE mail_notices SET expires_utc = ?",
+                                  (late,)),
+                        c.execute("UPDATE mail_notice_intervals SET end_utc"
+                                  " = ?", (late,))), None),
+            ("withdrawn notice delivered", "MAIL_NOTICE",
+             lambda c: c.execute("UPDATE mail_notices SET closed_utc = ?,"
+                                 " closed_status = 'WITHDRAWN'", (late,)),
+             None),
+            ("Engineer message routed to the Orchestrator without a forward"
+             " record", "MAIL_FORWARD",
+             lambda c: w.insert(c, "ORCHESTRATOR@run_1", "ENGINEER@obj_1",
+                                "FORWARD", "Should part 3 be its own unit?",
+                                forward_of=w.q1), None),
+            ("Orchestrator message routed to the Engineer without"
+             " provenance", "MAIL_FORWARD",
+             lambda c: w.insert(c, "ENGINEER@obj_1", "ORCHESTRATOR@run_1",
+                                "FORWARD", "Seen; I start with the catalog.",
+                                run=None, forward_of=w.reply_late), None),
+            ("session-to-session route admitted", "MAIL_POLICY",
+             lambda c: w.insert(c, "SESSION@at_rev", "SESSION@at_inv",
+                                "QUESTION", "Which seed?",
+                                binding={"attempt_id": "at_inv"}), None),
+            ("run mailbox surviving the wrong run", "MAIL_BINDING",
+             lambda c: c.execute("UPDATE mail_messages SET orchestration_id"
+                                 " = 'run_2' WHERE message_id = ?",
+                                 (w.fwd,)), None),
+            ("Engineer mailbox bound to the wrong objective", "MAIL_BINDING",
+             lambda c: c.execute("UPDATE mail_messages SET objective_id ="
+                                 " 'obj_2' WHERE message_id = ?", (w.q1,)),
+             None),
+            ("a message disposed of by another role", "MAIL_REPLY",
+             lambda c: c.execute("UPDATE mail_events SET actor ="
+                                 " 'ENGINEER@obj_1' WHERE message_id = ? AND"
+                                 " status = 'ACKNOWLEDGED'",
+                                 (w.reply_late,)), None),
+        ]
+        self.assertGreaterEqual(len(faults), 18)
+        for title, kind, sql, doc in faults:
+            with self.subTest(title):
+                self.assertTrue(self._caught(kind, sql, doc), title)
+
+    def test_the_matrix_plants_its_mail_faults_in_these_facts(self):
+        derived = self.world.derived()
+        planted = [f for f in verify.FAULTS if f[2] == "mail.json"]
+        self.assertEqual(len(planted), 10)
+        for title, code, _doc, plant in planted:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(derived))
+                plant(doc)
+                self.assertNotEqual(json.dumps(doc, sort_keys=True),
+                                    json.dumps(derived, sort_keys=True))
+                self.assertEqual(code, "FACT_MISMATCH")
 
 
 if __name__ == "__main__":

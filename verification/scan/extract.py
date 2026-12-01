@@ -46,7 +46,7 @@ from urllib.request import pathname2url
 # read from the scan tools' own checkout.
 # v5 (D-TF-81): environment.json (each env_mismatch halt from the
 # authority's records, its recorded evidence and its diagnoses).
-EXTRACTOR_ID = "scan-extractor/v5"
+EXTRACTOR_ID = "scan-extractor/v6"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -519,6 +519,59 @@ class Store:
             entry["roles"].sort()
         return {"object_set_digest": address_of("\n".join(
             e["address"] for e in listed).encode("ascii")), "objects": listed}
+
+
+# ------------------------------------------------------------- mail (D-TF-82)
+
+def mail_message_id(row):
+    """A message's id as the router mints it: the sha256 of its mailbox,
+    ordinal, sender, kind, what it replies to and its body's sha256."""
+    return "mm_" + hashlib.sha256(canonical(
+        [row["mailbox"], row["ordinal"], row["sender"], row["kind"],
+         row["in_reply_to"], row["body_sha256"]]).encode(
+            "utf-8")).hexdigest()[:32]
+
+
+def _strings(value, out):
+    if isinstance(value, str):
+        out.append(value)
+    elif isinstance(value, dict):
+        for v in value.values():
+            _strings(v, out)
+    elif isinstance(value, list):
+        for v in value:
+            _strings(v, out)
+
+
+def mail_corpus(data):
+    """Every string a transcript holds, whitespace folded, one per line;
+    None for none or a compressed one."""
+    if not data or data[:4] == b"\x28\xb5\x2f\xfd":
+        return None
+    text = data.decode("utf-8", "replace")
+    strings = []
+    try:
+        _strings(json.loads(text), strings)
+    except ValueError:
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            try:
+                _strings(json.loads(line), strings)
+            except ValueError:
+                strings.append(line)
+    return "\n".join(" ".join(s.split()) for s in strings)
+
+
+def mail_lines_seen(body, corpus):
+    """(seen, total): the body's non-empty lines, folded, that the corpus
+    holds as written or JSON-escaped."""
+    lines = [" ".join(line.split()) for line in str(body).splitlines()]
+    lines = [line for line in lines if line]
+    if corpus is None:
+        return 0, len(lines)
+    return sum(1 for line in lines if line in corpus or json.dumps(
+        line, ensure_ascii=False)[1:-1] in corpus), len(lines)
 
 
 # ------------------------------------------------------------ line reading
@@ -1794,6 +1847,202 @@ class Ledger:
         return {"halts": halts, "launches": launches,
                 "closure_pins": sorted(p for p in pins if p)}
 
+    def mail(self):
+        """D-TF-82: the organization's mail as the plan store records it.
+        Each message with its events, whether its body hashes to its
+        content sha256 and its id to its own digest; the sessions the
+        mailboxes belong to; each delivery into a session's inbox with the
+        staged bytes read again from the store; each outbox file collected,
+        read again; the forwards, the actions, the notices with their
+        intervals, and the roles' reasoning records, read again. A message a
+        session's record says it read carries what its transcript shows."""
+        sessions = {}
+        for r in fetch(self.intel,
+                       "SELECT pa.attempt_id, pa.assignment_id,"
+                       " pa.sequence_id, pa.objective_id, pa.capability,"
+                       " pa.role, pa.selected_utc, b.node_id,"
+                       " n.orchestration_id FROM project_assignments pa LEFT"
+                       " JOIN orchestration_authority_bindings b ON"
+                       " b.sequence_id = pa.sequence_id LEFT JOIN"
+                       " orchestration_nodes n ON n.node_id = b.node_id"
+                       " WHERE pa.attempt_id IS NOT NULL ORDER BY"
+                       " pa.selected_utc, pa.assignment_id"):
+            sessions.setdefault(r["attempt_id"], r)
+        runs = {r["orchestration_id"]: r["objective_id"] for r in fetch(
+            self.intel, "SELECT orchestration_id, objective_id FROM"
+                        " orchestration_runs")}
+        transcripts = {}
+
+        def corpus_of(attempt_id):
+            if attempt_id not in transcripts:
+                rows = fetch(self.auth, "SELECT content_sha256 FROM"
+                                        " attempt_witnesses WHERE attempt_id"
+                                        " = ? AND witness_kind = 'obj-13'"
+                                        " ORDER BY admitted_utc,"
+                                        " admission_id", (attempt_id,))
+                address = rows[-1]["content_sha256"] if rows else None
+                data = self.store.read(address, "transcript") \
+                    if address else None
+                transcripts[attempt_id] = (normal_address(address)
+                                           if address else None,
+                                           mail_corpus(data))
+            return transcripts[attempt_id]
+
+        messages = []
+        for r in fetch(self.intel, "SELECT * FROM mail_messages ORDER BY"
+                                   " mailbox, ordinal"):
+            events = [[e["status"], e["recorded_utc"], e["actor"],
+                       loads(e["evidence"], None)]
+                      for e in fetch(self.intel, "SELECT * FROM mail_events"
+                                                 " WHERE message_id = ? ORDER"
+                                                 " BY event_id",
+                                     (r["message_id"],))]
+            body = r["body"] or ""
+            read = None
+            kind, _sep, ident = str(r["mailbox"]).partition("@")
+            if kind == "SESSION" and any(e[0] == "OBSERVED_READ"
+                                         for e in events):
+                address, corpus = corpus_of(ident)
+                seen, total = mail_lines_seen(body, corpus)
+                read = {"transcript": address,
+                        "id_seen": corpus is not None and
+                        r["message_id"] in corpus,
+                        "lines_seen": seen, "lines_total": total}
+            messages.append({
+                "message_id": r["message_id"], "mailbox": r["mailbox"],
+                "ordinal": r["ordinal"],
+                "previous_message_id": r["previous_message_id"],
+                "sender": r["sender"], "recipient": r["recipient"],
+                "kind": r["kind"], "scope": r["scope"],
+                "notice_id": r["notice_id"], "in_reply_to": r["in_reply_to"],
+                "forward_of": r.get("forward_of"),
+                "body_sha256": r["body_sha256"],
+                "body_holds": address_of(body.encode("utf-8")) ==
+                r["body_sha256"],
+                "id_holds": mail_message_id(r) == r["message_id"],
+                "objective_id": r["objective_id"],
+                "orchestration_id": r["orchestration_id"],
+                "requires_response": bool(r.get("requires_response")),
+                "created_utc": r["created_utc"], "status": r["status"],
+                "sender_binding": loads(r.get("sender_binding"), None),
+                "origin": loads(r.get("origin"), None),
+                "events": events, "read": read,
+                "source": self.plan_ref("mail_messages", r)})
+        deliveries = []
+        for r in fetch(self.intel, "SELECT * FROM mail_deliveries ORDER BY"
+                                   " staged_utc, delivery_id"):
+            data = self.store.read(r["address"], "mail delivery") \
+                if r["address"] else None
+            index = self.store.read(r["index_address"], "mail inbox index") \
+                if r["index_address"] else None
+            shown = loads(data.decode("utf-8", "replace"), {}) \
+                if data is not None else {}
+            listed = loads(index.decode("utf-8", "replace"), {}) \
+                if index is not None else {}
+            shown = shown if isinstance(shown, dict) else {}
+            listed = listed if isinstance(listed, dict) else {}
+            deliveries.append({
+                "delivery_id": r["delivery_id"],
+                "message_id": r["message_id"], "attempt_id": r["attempt_id"],
+                "call_id": r["call_id"], "mode": r["mode"],
+                "file_name": r["file_name"],
+                "delivery_sha256": r["delivery_sha256"],
+                "bytes_hold": data is not None and address_of(data) ==
+                r["delivery_sha256"],
+                "file_message_id": shown.get("message_id"),
+                "file_body_sha256": address_of(shown["body"].encode(
+                    "utf-8")) if isinstance(shown.get("body"), str) else None,
+                "index_sha256": r["index_sha256"],
+                "index_holds": index is not None and address_of(index) ==
+                r["index_sha256"],
+                "index_lists": [r["message_id"], r["delivery_sha256"]] in [
+                    [m.get("message_id"), m.get("sha256")]
+                    for m in listed.get("messages") or []
+                    if isinstance(m, dict)],
+                "staged_utc": r["staged_utc"],
+                "delivered_utc": r["delivered_utc"],
+                "source": self.plan_ref("mail_deliveries", r)})
+        collections = []
+        for r in fetch(self.intel, "SELECT * FROM mail_collections ORDER BY"
+                                   " collected_utc, collection_id"):
+            data = self.store.read(r["address"], "mail outbox file") \
+                if r["address"] else None
+            sent = loads(data.decode("utf-8-sig", "replace"), {}) \
+                if data is not None else {}
+            sent = sent if isinstance(sent, dict) else {}
+            collections.append({
+                "collection_id": r["collection_id"],
+                "attempt_id": r["attempt_id"], "call_id": r["call_id"],
+                "file_name": r["file_name"], "file_sha256": r["file_sha256"],
+                "bytes_hold": data is not None and address_of(data) ==
+                r["file_sha256"],
+                "file_body_sha256": address_of(sent["body"].encode("utf-8"))
+                if isinstance(sent.get("body"), str) else None,
+                "verdict": r["verdict"], "reason": r["reason"],
+                "message_id": r["message_id"],
+                "collected_utc": r["collected_utc"],
+                "source": self.plan_ref("mail_collections", r)})
+        forwards = [dict({k: r[k] for k in (
+            "forward_id", "original_message_id", "original_sender",
+            "original_recipient", "original_body_sha256", "forwarded_by",
+            "destination", "reason", "forward_message_id", "reasoning_id",
+            "created_utc")}, source=self.plan_ref("mail_forwards", r))
+            for r in fetch(self.intel, "SELECT * FROM mail_forwards ORDER BY"
+                                       " created_utc, forward_id")]
+        actions = [dict({k: r[k] for k in (
+            "action_id", "message_id", "mailbox", "actor", "reasoning_id",
+            "action", "outgoing_message_id", "content_sha256", "recipient",
+            "reason", "created_utc")}, effect=loads(r["effect"], None),
+            source=self.plan_ref("mail_actions", r))
+            for r in fetch(self.intel, "SELECT * FROM mail_actions ORDER BY"
+                                       " created_utc, action_id")]
+        notices = []
+        for r in fetch(self.intel, "SELECT * FROM mail_notices ORDER BY"
+                                   " created_utc, notice_id"):
+            notices.append(dict({k: r[k] for k in (
+                "notice_id", "sender", "scope", "target", "objective_id",
+                "orchestration_id", "body_sha256", "created_utc",
+                "expires_utc", "closed_utc", "closed_status")},
+                intervals=[[i["start_utc"], i["end_utc"], i["kind"]]
+                           for i in fetch(self.intel,
+                                          "SELECT * FROM mail_notice_intervals"
+                                          " WHERE notice_id = ? ORDER BY"
+                                          " start_utc", (r["notice_id"],))],
+                source=self.plan_ref("mail_notices", r)))
+        reasoning = []
+        for r in fetch(self.intel, "SELECT * FROM mail_reasoning ORDER BY"
+                                   " recorded_utc, reasoning_id"):
+            data = self.store.read(r["address"], "mail reasoning")
+            record = loads(data.decode("utf-8", "replace"), {}) \
+                if data is not None else {}
+            record = record if isinstance(record, dict) else {}
+            reasoning.append({
+                "reasoning_id": r["reasoning_id"],
+                "input_digest": r["input_digest"], "role": r["role"],
+                "mailbox": r["mailbox"], "address": r["address"],
+                "message_ids": loads(r["message_ids"], []),
+                "record_present": data is not None,
+                "record_names": [[m.get("message_id"), m.get("body_sha256")]
+                                 for m in record.get("messages") or []
+                                 if isinstance(m, dict)],
+                "recorded_utc": r["recorded_utc"],
+                "source": self.plan_ref("mail_reasoning", r)})
+        return {"messages": messages, "deliveries": deliveries,
+                "collections": collections, "forwards": forwards,
+                "actions": actions, "notices": notices,
+                "reasoning": reasoning,
+                "sessions": [{"attempt_id": a, "assignment_id":
+                              s["assignment_id"], "sequence_id":
+                              s["sequence_id"], "objective_id":
+                              s["objective_id"], "orchestration_id":
+                              s["orchestration_id"], "node_id": s["node_id"],
+                              "capability": s["capability"], "role":
+                              s["role"], "selected_utc": s["selected_utc"]}
+                             for a, s in sorted(sessions.items())
+                             if messages],
+                "runs": [[k, runs[k]] for k in sorted(runs)] if messages
+                else []}
+
     def findings(self, sequence_id):
         out = []
         for f in fetch(self.intel, "SELECT * FROM findings WHERE sequence_id"
@@ -2045,6 +2294,7 @@ def build(args):
     launches = ledger.launches()
     environment = ledger.environment()
     reasoning = ledger.reasoning()
+    mail = ledger.mail()
     continuity = ledger.continuity()
 
     head = (git(repo, "rev-parse", "HEAD") or "").strip()
@@ -2141,6 +2391,7 @@ def build(args):
     write("parts.json", declared_parts)
     write("launches.json", launches)
     write("environment.json", environment)
+    write("mail.json", mail)
     write("reasoning.json", reasoning)
     write("journal.json", journal)
     write("continuity.json", {"tables": continuity})

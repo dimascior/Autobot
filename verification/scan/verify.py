@@ -46,7 +46,7 @@ from urllib.request import pathname2url
 # requirement files read in the checkout the scan names for them.
 # v5 (D-TF-81): environment.json re-derived; ENVIRONMENT_EVIDENCE and
 # ENVIRONMENT_DIAGNOSIS.
-VERIFIER_ID = "scan-verifier/v5"
+VERIFIER_ID = "scan-verifier/v6"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -106,7 +106,8 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
              "continuity.json", "objects.json")
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
-OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json")
+OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
+                 "mail.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -1511,6 +1512,205 @@ class Derivation:
                 "source": self.pref("decomposition_projections", r)})
         return {"parts": out, "projections": projections}
 
+    def mail(self):
+        """D-TF-82, re-derived on the verifier's own reading: every message
+        with its events, its body hashed again and its id digested again;
+        the sessions and runs the mailboxes belong to; every delivery with
+        the staged bytes and the inbox index read again from the store;
+        every collected outbox file read again; the forwards, actions,
+        notices with their intervals, and the roles' reasoning records read
+        again; and, for a message its session is said to have read, what
+        the session's own admitted transcript shows."""
+        sessions = {}
+        for r in self.intel.rows(
+                "SELECT pa.attempt_id, pa.assignment_id, pa.sequence_id,"
+                " pa.objective_id, pa.capability, pa.role, pa.selected_utc,"
+                " b.node_id, n.orchestration_id FROM project_assignments pa"
+                " LEFT JOIN orchestration_authority_bindings b ON"
+                " b.sequence_id = pa.sequence_id LEFT JOIN orchestration_nodes"
+                " n ON n.node_id = b.node_id WHERE pa.attempt_id IS NOT NULL"
+                " ORDER BY pa.selected_utc, pa.assignment_id"):
+            if r["attempt_id"] not in sessions:
+                sessions[r["attempt_id"]] = r
+        runs = {r["orchestration_id"]: r["objective_id"]
+                for r in self.intel.rows("SELECT orchestration_id,"
+                                         " objective_id FROM"
+                                         " orchestration_runs")}
+        corpora = {}
+
+        def corpus(attempt_id):
+            if attempt_id not in corpora:
+                found = self.auth.rows(
+                    "SELECT content_sha256 FROM attempt_witnesses WHERE"
+                    " attempt_id = ? AND witness_kind = 'obj-13' ORDER BY"
+                    " admitted_utc, admission_id", (attempt_id,))
+                address = addr(found[-1]["content_sha256"]) if found else None
+                corpora[attempt_id] = (address, mail_text(
+                    self.store.get(address) if address else None))
+            return corpora[attempt_id]
+
+        messages = []
+        for r in self.intel.rows("SELECT * FROM mail_messages ORDER BY"
+                                 " mailbox, ordinal"):
+            events = [[e["status"], e["recorded_utc"], e["actor"],
+                       parse(e["evidence"], None)]
+                      for e in self.intel.rows(
+                          "SELECT * FROM mail_events WHERE message_id = ?"
+                          " ORDER BY event_id", (r["message_id"],))]
+            body = r["body"] or ""
+            read = None
+            box_kind, _sep, box_id = str(r["mailbox"]).partition("@")
+            if box_kind == "SESSION" and "OBSERVED_READ" in [
+                    e[0] for e in events]:
+                address, text = corpus(box_id)
+                seen, total = mail_seen(body, text)
+                read = {"transcript": address,
+                        "id_seen": text is not None and
+                        r["message_id"] in text,
+                        "lines_seen": seen, "lines_total": total}
+            messages.append({
+                "message_id": r["message_id"], "mailbox": r["mailbox"],
+                "ordinal": r["ordinal"],
+                "previous_message_id": r["previous_message_id"],
+                "sender": r["sender"], "recipient": r["recipient"],
+                "kind": r["kind"], "scope": r["scope"],
+                "notice_id": r["notice_id"],
+                "in_reply_to": r["in_reply_to"],
+                "forward_of": r.get("forward_of"),
+                "body_sha256": r["body_sha256"],
+                "body_holds": digest(body.encode("utf-8")) ==
+                r["body_sha256"],
+                "id_holds": mail_id(r) == r["message_id"],
+                "objective_id": r["objective_id"],
+                "orchestration_id": r["orchestration_id"],
+                "requires_response": bool(r.get("requires_response")),
+                "created_utc": r["created_utc"], "status": r["status"],
+                "sender_binding": parse(r.get("sender_binding"), None),
+                "origin": parse(r.get("origin"), None),
+                "events": events, "read": read,
+                "source": self.pref("mail_messages", r)})
+        deliveries = []
+        for r in self.intel.rows("SELECT * FROM mail_deliveries ORDER BY"
+                                 " staged_utc, delivery_id"):
+            data = self.store.get(r["address"]) if r["address"] else None
+            index = self.store.get(r["index_address"]) \
+                if r["index_address"] else None
+            shown = parse(data.decode("utf-8", "replace"), {}) \
+                if data is not None else {}
+            listed = parse(index.decode("utf-8", "replace"), {}) \
+                if index is not None else {}
+            if not isinstance(shown, dict):
+                shown = {}
+            if not isinstance(listed, dict):
+                listed = {}
+            pairs = [[m.get("message_id"), m.get("sha256")]
+                     for m in listed.get("messages") or []
+                     if isinstance(m, dict)]
+            deliveries.append({
+                "delivery_id": r["delivery_id"],
+                "message_id": r["message_id"], "attempt_id": r["attempt_id"],
+                "call_id": r["call_id"], "mode": r["mode"],
+                "file_name": r["file_name"],
+                "delivery_sha256": r["delivery_sha256"],
+                "bytes_hold": data is not None and digest(data) ==
+                r["delivery_sha256"],
+                "file_message_id": shown.get("message_id"),
+                "file_body_sha256": digest(shown["body"].encode("utf-8"))
+                if isinstance(shown.get("body"), str) else None,
+                "index_sha256": r["index_sha256"],
+                "index_holds": index is not None and digest(index) ==
+                r["index_sha256"],
+                "index_lists": [r["message_id"], r["delivery_sha256"]]
+                in pairs,
+                "staged_utc": r["staged_utc"],
+                "delivered_utc": r["delivered_utc"],
+                "source": self.pref("mail_deliveries", r)})
+        collections = []
+        for r in self.intel.rows("SELECT * FROM mail_collections ORDER BY"
+                                 " collected_utc, collection_id"):
+            data = self.store.get(r["address"]) if r["address"] else None
+            sent = parse(data.decode("utf-8-sig", "replace"), {}) \
+                if data is not None else {}
+            if not isinstance(sent, dict):
+                sent = {}
+            collections.append({
+                "collection_id": r["collection_id"],
+                "attempt_id": r["attempt_id"], "call_id": r["call_id"],
+                "file_name": r["file_name"], "file_sha256": r["file_sha256"],
+                "bytes_hold": data is not None and digest(data) ==
+                r["file_sha256"],
+                "file_body_sha256": digest(sent["body"].encode("utf-8"))
+                if isinstance(sent.get("body"), str) else None,
+                "verdict": r["verdict"], "reason": r["reason"],
+                "message_id": r["message_id"],
+                "collected_utc": r["collected_utc"],
+                "source": self.pref("mail_collections", r)})
+        forwards = []
+        for r in self.intel.rows("SELECT * FROM mail_forwards ORDER BY"
+                                 " created_utc, forward_id"):
+            entry = {k: r[k] for k in (
+                "forward_id", "original_message_id", "original_sender",
+                "original_recipient", "original_body_sha256", "forwarded_by",
+                "destination", "reason", "forward_message_id",
+                "reasoning_id", "created_utc")}
+            entry["source"] = self.pref("mail_forwards", r)
+            forwards.append(entry)
+        actions = []
+        for r in self.intel.rows("SELECT * FROM mail_actions ORDER BY"
+                                 " created_utc, action_id"):
+            entry = {k: r[k] for k in (
+                "action_id", "message_id", "mailbox", "actor",
+                "reasoning_id", "action", "outgoing_message_id",
+                "content_sha256", "recipient", "reason", "created_utc")}
+            entry["effect"] = parse(r["effect"], None)
+            entry["source"] = self.pref("mail_actions", r)
+            actions.append(entry)
+        notices = []
+        for r in self.intel.rows("SELECT * FROM mail_notices ORDER BY"
+                                 " created_utc, notice_id"):
+            entry = {k: r[k] for k in (
+                "notice_id", "sender", "scope", "target", "objective_id",
+                "orchestration_id", "body_sha256", "created_utc",
+                "expires_utc", "closed_utc", "closed_status")}
+            entry["intervals"] = [
+                [i["start_utc"], i["end_utc"], i["kind"]]
+                for i in self.intel.rows(
+                    "SELECT * FROM mail_notice_intervals WHERE notice_id = ?"
+                    " ORDER BY start_utc", (r["notice_id"],))]
+            entry["source"] = self.pref("mail_notices", r)
+            notices.append(entry)
+        reasoning = []
+        for r in self.intel.rows("SELECT * FROM mail_reasoning ORDER BY"
+                                 " recorded_utc, reasoning_id"):
+            data = self.store.get(r["address"])
+            record = parse(data.decode("utf-8", "replace"), {}) \
+                if data is not None else {}
+            if not isinstance(record, dict):
+                record = {}
+            reasoning.append({
+                "reasoning_id": r["reasoning_id"],
+                "input_digest": r["input_digest"], "role": r["role"],
+                "mailbox": r["mailbox"], "address": r["address"],
+                "message_ids": parse(r["message_ids"], []),
+                "record_present": data is not None,
+                "record_names": [[m.get("message_id"), m.get("body_sha256")]
+                                 for m in record.get("messages") or []
+                                 if isinstance(m, dict)],
+                "recorded_utc": r["recorded_utc"],
+                "source": self.pref("mail_reasoning", r)})
+        return {"messages": messages, "deliveries": deliveries,
+                "collections": collections, "forwards": forwards,
+                "actions": actions, "notices": notices,
+                "reasoning": reasoning,
+                "sessions": [{k: s[k] for k in (
+                    "attempt_id", "assignment_id", "sequence_id",
+                    "objective_id", "orchestration_id", "node_id",
+                    "capability", "role", "selected_utc")}
+                    for _a, s in sorted(sessions.items())] if messages
+                else [],
+                "runs": [[k, runs[k]] for k in sorted(runs)] if messages
+                else []}
+
     def launches(self):
         """D-TF-80, re-derived on the verifier's own reading: each launch's
         recorded identities, its configuration's bytes from the store
@@ -1695,6 +1895,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["parts.json"] = d.parts()
     truth["launches.json"] = d.launches()
     truth["environment.json"] = d.environment()
+    truth["mail.json"] = d.mail()
     truth["reasoning.json"] = d.reasoning()
     truth["continuity.json"] = {"tables": d.continuity()}
     return truth
@@ -2270,6 +2471,527 @@ def environment_checks(truth):
     return out
 
 
+# -------------------------------------------------------- mail (D-TF-82)
+
+MAIL_KINDS = ("MAIL_CHAIN", "MAIL_BINDING", "MAIL_POLICY", "MAIL_LIFECYCLE",
+              "MAIL_NOTICE", "MAIL_READ", "MAIL_REPLY", "MAIL_FORWARD")
+# The lifecycle, as this verifier reads the design: each status and those
+# that may follow it.
+MAIL_NEXT = {
+    None: ("CREATED",),
+    "CREATED": ("ADMITTED", "REFUSED", "EXPIRED"),
+    "ADMITTED": ("STAGED", "DELIVERED", "EXPIRED", "WITHDRAWN"),
+    "STAGED": ("DELIVERED", "EXPIRED", "WITHDRAWN"),
+    "DELIVERED": ("OBSERVED_READ", "RESPONDED", "ACKNOWLEDGED", "FORWARDED",
+                  "EXPIRED", "WITHDRAWN", "CLOSED"),
+    "OBSERVED_READ": ("RESPONDED", "ACKNOWLEDGED", "FORWARDED", "EXPIRED",
+                      "WITHDRAWN", "CLOSED"),
+    "RESPONDED": ("CLOSED",), "ACKNOWLEDGED": ("CLOSED",),
+    "FORWARDED": ("CLOSED",)}
+MAIL_DISPOSALS = ("RESPONDED", "ACKNOWLEDGED", "FORWARDED")
+# Who may say what to whom in a first build (PROP-38, OPEN-32).
+MAIL_SYSTEM_ROUTES = {
+    "SYSTEM:DRIVER": {"PACE": ("ORCHESTRATOR",), "DEADLINE": ("ORCHESTRATOR",),
+                      "NOTICE": ("ORCHESTRATOR", "SESSION")},
+    "SYSTEM:TASKFORCE": {"NOTICE": ("ORCHESTRATOR", "SESSION")},
+    "SYSTEM:VERIFIER": {"NOTICE": ("ENGINEER", "ORCHESTRATOR")},
+    "SYSTEM:ROUTER": {"NOTICE": ("SESSION",)}}
+MAIL_SESSION_KINDS = {"QUESTION": "ENGINEER", "SCOPE_REPORT": "ORCHESTRATOR",
+                      "SUPPORT_REQUEST": "ORCHESTRATOR",
+                      "PROGRESS": "ORCHESTRATOR"}
+MAIL_ROLE_KINDS = {"ENGINEER": ("ANSWER", "DECLINE", "NOTICE", "QUESTION"),
+                   "ORCHESTRATOR": ("ANSWER", "NOTICE", "QUESTION",
+                                    "HAND_OFF")}
+MAIL_READ_SHARE = 0.95
+
+
+def mail_id(row):
+    """A message's id on this verifier's reading of the router's rule."""
+    return "mm_" + hashlib.sha256(json.dumps(
+        [row["mailbox"], row["ordinal"], row["sender"], row["kind"],
+         row["in_reply_to"], row["body_sha256"]], sort_keys=True,
+        separators=(",", ":"), ensure_ascii=False).encode(
+            "utf-8")).hexdigest()[:32]
+
+
+def _mail_strings(value, out):
+    if isinstance(value, str):
+        out.append(value)
+    elif isinstance(value, dict):
+        for v in value.values():
+            _mail_strings(v, out)
+    elif isinstance(value, list):
+        for v in value:
+            _mail_strings(v, out)
+
+
+def mail_text(data):
+    """A transcript's strings, folded, one per line (JSON or JSON lines);
+    None for none or a compressed one."""
+    if not data or data[:4] == b"\x28\xb5\x2f\xfd":
+        return None
+    raw = data.decode("utf-8", "replace")
+    strings = []
+    try:
+        _mail_strings(json.loads(raw), strings)
+    except ValueError:
+        for line in raw.splitlines():
+            if line.strip():
+                try:
+                    _mail_strings(json.loads(line), strings)
+                except ValueError:
+                    strings.append(line)
+    return "\n".join(" ".join(s.split()) for s in strings)
+
+
+def mail_seen(body, text):
+    lines = [x for x in (" ".join(l.split()) for l in str(body).splitlines())
+             if x]
+    if text is None:
+        return 0, len(lines)
+    return sum(1 for x in lines if x in text or json.dumps(
+        x, ensure_ascii=False)[1:-1] in text), len(lines)
+
+
+def mail_route_refusal(m, sessions, runs):
+    """Why the first build's policy forbids an admitted message, or
+    None."""
+    s_kind, _a, s_id = m["sender"].partition("@")
+    r_kind, _b, r_id = m["mailbox"].partition("@")
+    kind = m["kind"]
+    if r_kind not in ("ENGINEER", "ORCHESTRATOR", "SESSION"):
+        return "the mailbox is no principal's"
+    if kind == "FORWARD":
+        if (s_kind == "ENGINEER" and r_kind == "ORCHESTRATOR" and
+                runs.get(r_id) == s_id) or (
+                s_kind == "ORCHESTRATOR" and r_kind == "ENGINEER" and
+                runs.get(s_id) == r_id):
+            return None
+        return "a forward goes only between an objective's Engineer and" \
+               " its Delegator"
+    if s_kind == "SESSION":
+        s = sessions.get(s_id)
+        if s is None:
+            return "the sending session is not one the Taskforce staffed"
+        if r_kind == "SESSION":
+            return "a session wrote to a session (OPEN-32)"
+        want = r_kind if kind == "ANSWER" and m["in_reply_to"] \
+            else MAIL_SESSION_KINDS.get(kind)
+        if want != r_kind:
+            return "a session does not send %s to %s" % (kind, r_kind)
+        if r_kind == "ENGINEER" and r_id != s["objective_id"]:
+            return "a session wrote across objectives"
+        if r_kind == "ORCHESTRATOR" and r_id != s["orchestration_id"]:
+            return "a session wrote outside its run"
+        return None
+    if s_kind in MAIL_ROLE_KINDS:
+        if kind not in MAIL_ROLE_KINDS[s_kind]:
+            return "%s does not send %s" % (s_kind, kind)
+        if r_kind == s_kind:
+            return "a role wrote to its own kind of mailbox"
+        if r_kind == "SESSION":
+            t = sessions.get(r_id) or {}
+            if s_kind == "ENGINEER" and t.get("objective_id") != s_id:
+                return "the Engineer wrote across objectives"
+            if s_kind == "ORCHESTRATOR" and \
+                    t.get("orchestration_id") != s_id:
+                return "a Delegator wrote outside its run"
+        elif s_kind == "ENGINEER" and runs.get(r_id) != s_id:
+            return "the Engineer wrote across objectives"
+        elif s_kind == "ORCHESTRATOR" and runs.get(s_id) != r_id:
+            return "a Delegator wrote across objectives"
+        return None
+    allowed = (MAIL_SYSTEM_ROUTES.get(m["sender"]) or {}).get(kind)
+    if allowed is None:
+        return "%s does not send %s" % (m["sender"], kind)
+    if r_kind not in allowed:
+        return "%s sends %s only to %s" % (m["sender"], kind,
+                                           " or ".join(allowed))
+    return None
+
+
+def _in_effect(notice, when):
+    """Whether a notice was in effect at ``when``: inside one of its
+    intervals, and not closed before it."""
+    if not when:
+        return False
+    if notice.get("closed_utc") and instant_key(notice["closed_utc"]) <= \
+            instant_key(when):
+        return False
+    return any(instant_key(i[0]) <= instant_key(when) < instant_key(i[1])
+               for i in notice.get("intervals") or [])
+
+
+def mail_checks(truth):
+    """D-TF-82 over the facts, one item per message and one per notice:
+    MAIL_CHAIN (its id is its digest, its body its content sha256, its
+    mailbox's chain gapless, its id once); MAIL_BINDING (its mailbox's owner
+    is its objective and run; a session's message is bound to its sender's
+    assignment and, from an outbox, is the bytes that session wrote);
+    MAIL_POLICY (the first build's routes); MAIL_LIFECYCLE (its events
+    follow the lifecycle; a session's message staged once, into that
+    session, as the bytes admitted, listed in the index, then delivered);
+    MAIL_NOTICE (a notice's copy given only while the notice was in effect;
+    every session launched in effect given one); MAIL_READ (what a
+    session read its transcript shows; what a role read its reasoning
+    record names); MAIL_REPLY (a reply answers what its sender received
+    and goes back to who sent it; only the mailbox's owner disposes of a
+    message, by an action bound to its reasoning); MAIL_FORWARD (a forward
+    carries its original's provenance, and only between an objective's
+    Engineer and Delegator)."""
+    doc = truth.get("mail.json") or {}
+    messages = doc.get("messages") or []
+    if not messages:
+        return []
+    by_id, dup = {}, set()
+    for m in messages:
+        if m["message_id"] in by_id:
+            dup.add(m["message_id"])
+        by_id[m["message_id"]] = m
+    sessions = {s["attempt_id"]: s for s in doc.get("sessions") or []}
+    runs = dict((r[0], r[1]) for r in doc.get("runs") or [])
+    deliveries, collections, forwards, forwarded, actions = {}, {}, {}, {}, {}
+    for d in doc.get("deliveries") or []:
+        deliveries.setdefault(d["message_id"], []).append(d)
+    for c in doc.get("collections") or []:
+        if c.get("message_id"):
+            collections.setdefault(c["message_id"], []).append(c)
+    for f in doc.get("forwards") or []:
+        forwards.setdefault(f["forward_message_id"], []).append(f)
+        forwarded.setdefault(f["original_message_id"], []).append(f)
+    for a in doc.get("actions") or []:
+        actions.setdefault(a["message_id"], []).append(a)
+    reasoning = {r["reasoning_id"]: r for r in doc.get("reasoning") or []}
+    notices = {n["notice_id"]: n for n in doc.get("notices") or []}
+    created = {s["attempt_id"]: s.get("created_utc") for s in (
+        truth.get("sessions.json") or {}).get("sessions") or []}
+    chain_ok, boxes = {}, {}
+    for m in messages:
+        boxes.setdefault(m["mailbox"], []).append(m)
+    for box in boxes.values():
+        previous = None
+        for n, m in enumerate(sorted(box, key=lambda x: x["ordinal"]), 1):
+            chain_ok[m["message_id"]] = m["ordinal"] == n and \
+                m["previous_message_id"] == previous
+            previous = m["message_id"]
+
+    def owner(box):
+        kind, _s, ident = box.partition("@")
+        if kind == "SESSION":
+            s = sessions.get(ident)
+            return (s["objective_id"], s["orchestration_id"]) if s else None
+        if kind == "ENGINEER" and ident:
+            return ident, None
+        if kind == "ORCHESTRATOR" and ident in runs:
+            return runs[ident], ident
+        return None
+
+    items = []
+    for m in messages:
+        checks = {k: "PASS" for k in ("MAIL_CHAIN", "MAIL_BINDING",
+                                      "MAIL_LIFECYCLE")}
+        problems = []
+
+        def fail(kind, why):
+            checks[kind] = "FAIL"
+            problems.append("%s: %s" % (kind, why))
+
+        statuses = [e[0] for e in m["events"]]
+        admitted = "ADMITTED" in statuses
+        box_kind, _s, box_id = m["mailbox"].partition("@")
+        s_kind, _t, s_id = m["sender"].partition("@")
+        # MAIL_CHAIN
+        if not m["id_holds"]:
+            fail("MAIL_CHAIN", "its id is not its own digest")
+        if not m["body_holds"]:
+            fail("MAIL_CHAIN", "its body does not hash to its content sha256")
+        if not chain_ok.get(m["message_id"]):
+            fail("MAIL_CHAIN", "its mailbox's chain breaks at it")
+        if m["message_id"] in dup:
+            fail("MAIL_CHAIN", "its id is listed twice")
+        # MAIL_BINDING
+        if m["recipient"] != m["mailbox"]:
+            fail("MAIL_BINDING", "its recipient is not its mailbox")
+        own = owner(m["mailbox"])
+        if admitted:
+            if own is None:
+                fail("MAIL_BINDING", "its mailbox names no principal")
+            else:
+                if m["objective_id"] != own[0]:
+                    fail("MAIL_BINDING", "its mailbox belongs to objective"
+                                         " %s; it names %s" % (
+                                             own[0], m["objective_id"]))
+                if box_kind != "ENGINEER" and m["orchestration_id"] != own[1]:
+                    fail("MAIL_BINDING", "its mailbox belongs to run %s; it"
+                                         " names %s" % (
+                                             own[1], m["orchestration_id"]))
+        binding = m.get("sender_binding") or {}
+        origin = m.get("origin") or {}
+        if s_kind == "SESSION":
+            if s_id not in sessions:
+                fail("MAIL_BINDING", "its sender is no session the"
+                                     " Taskforce staffed")
+            if admitted and binding.get("attempt_id") != s_id:
+                fail("MAIL_BINDING", "its sender is not the session it is"
+                                     " bound to")
+            if origin.get("kind") == "outbox":
+                found = collections.get(m["message_id"]) or []
+                if len(found) != 1:
+                    fail("MAIL_BINDING", "%d outbox files were collected as"
+                                         " it" % len(found))
+                else:
+                    c = found[0]
+                    if c["attempt_id"] != s_id:
+                        fail("MAIL_BINDING", "its outbox file was collected"
+                                             " from another session")
+                    if not c["bytes_hold"] or c["file_sha256"] != \
+                            origin.get("file_sha256"):
+                        fail("MAIL_BINDING", "its outbox file's bytes are"
+                                             " not the ones recorded")
+                    if c["file_body_sha256"] != m["body_sha256"]:
+                        fail("MAIL_BINDING", "it is not what its session"
+                                             " wrote")
+        elif s_kind not in MAIL_ROLE_KINDS and \
+                m["sender"] not in MAIL_SYSTEM_ROUTES:
+            fail("MAIL_BINDING", "its sender is no principal")
+        elif binding:
+            fail("MAIL_BINDING", "only a session's message is bound to an"
+                                 " assignment")
+        # MAIL_POLICY
+        if admitted:
+            why = mail_route_refusal(m, sessions, runs)
+            checks["MAIL_POLICY"] = "PASS" if why is None else "FAIL"
+            if why:
+                problems.append("MAIL_POLICY: " + why)
+        else:
+            checks["MAIL_POLICY"] = "NOT_APPLICABLE"
+        # MAIL_LIFECYCLE
+        previous = None
+        for status in statuses:
+            if status not in MAIL_NEXT.get(previous, ()):
+                fail("MAIL_LIFECYCLE", "%s after %s" % (status, previous))
+                break
+            previous = status
+        if statuses and m["status"] != statuses[-1]:
+            fail("MAIL_LIFECYCLE", "its row says %s, its last event %s" % (
+                m["status"], statuses[-1]))
+        found = deliveries.get(m["message_id"]) or []
+        if box_kind == "SESSION" and "STAGED" in statuses:
+            staged = next(e for e in m["events"] if e[0] == "STAGED")
+            if len(found) != 1:
+                fail("MAIL_LIFECYCLE", "%d deliveries are recorded for it"
+                     % len(found))
+            for d in found:
+                if d["attempt_id"] != box_id:
+                    fail("MAIL_LIFECYCLE", "it was written into another"
+                                           " session's inbox")
+                if not d["bytes_hold"]:
+                    fail("MAIL_LIFECYCLE", "its staged bytes do not hash to"
+                                           " their delivery sha256")
+                if d["file_message_id"] != m["message_id"] or \
+                        d["file_body_sha256"] != m["body_sha256"]:
+                    fail("MAIL_LIFECYCLE", "its staged file is not the"
+                                           " message admitted")
+                if not d["index_holds"] or not d["index_lists"]:
+                    fail("MAIL_LIFECYCLE", "its inbox index does not list it")
+                if (staged[3] or {}).get("delivery_sha256") != \
+                        d["delivery_sha256"]:
+                    fail("MAIL_LIFECYCLE", "its staging names other bytes")
+                if ("DELIVERED" in statuses) != bool(d["delivered_utc"]):
+                    fail("MAIL_LIFECYCLE", "its delivery and its record of"
+                                           " it disagree")
+        elif box_kind == "SESSION" and ("DELIVERED" in statuses or found):
+            fail("MAIL_LIFECYCLE", "it reached its session without being"
+                                   " staged")
+        elif box_kind != "SESSION" and found:
+            fail("MAIL_LIFECYCLE", "a role's mail written into an inbox")
+        # MAIL_READ
+        if "OBSERVED_READ" not in statuses:
+            checks["MAIL_READ"] = "NOT_APPLICABLE"
+        else:
+            ev = next(e for e in m["events"]
+                      if e[0] == "OBSERVED_READ")[3] or {}
+            if box_kind == "SESSION":
+                r = m.get("read") or {}
+                ok = bool(r.get("transcript")) and r.get("transcript") == \
+                    addr(ev.get("transcript") or "") and r.get("id_seen") \
+                    and r.get("lines_total") and r["lines_seen"] >= \
+                    MAIL_READ_SHARE * r["lines_total"]
+            else:
+                rs = reasoning.get(ev.get("reasoning_id"))
+                named = dict((x[0], x[1]) for x in (rs or {}).get(
+                    "record_names") or [])
+                ok = rs is not None and rs["mailbox"] == m["mailbox"] and \
+                    rs["record_present"] and m["message_id"] in named and \
+                    m["message_id"] in (rs.get("message_ids") or []) and \
+                    named[m["message_id"]] in (None, m["body_sha256"])
+            checks["MAIL_READ"] = "PASS" if ok else "FAIL"
+            if not ok:
+                problems.append("MAIL_READ: what it is said to be read by"
+                                " does not show it")
+        # MAIL_REPLY
+        disposals = [e for e in m["events"] if e[0] in MAIL_DISPOSALS]
+        if not (m["in_reply_to"] and admitted) and not disposals:
+            checks["MAIL_REPLY"] = "NOT_APPLICABLE"
+        else:
+            checks["MAIL_REPLY"] = "PASS"
+            if m["in_reply_to"] and admitted:
+                parent = by_id.get(m["in_reply_to"])
+                if parent is None:
+                    fail("MAIL_REPLY", "it answers no message")
+                else:
+                    if parent["mailbox"] != m["sender"]:
+                        fail("MAIL_REPLY", "it answers a message its sender"
+                                           " never received")
+                    first = parent["sender"]
+                    if parent["kind"] == "FORWARD" and \
+                            parent.get("forward_of") in by_id:
+                        first = by_id[parent["forward_of"]]["sender"]
+                    if m["mailbox"] != first:
+                        fail("MAIL_REPLY", "it went to %s, not to %s who sent"
+                                           " what it answers" % (
+                                               m["mailbox"], first))
+            for status, _when, actor, ev in disposals:
+                own_acts = [a for a in actions.get(m["message_id"]) or []
+                            if a["actor"] == m["mailbox"]]
+                if actor != m["mailbox"]:
+                    fail("MAIL_REPLY", "%s by %s, not by its mailbox's owner"
+                         % (status, actor))
+                if not own_acts:
+                    fail("MAIL_REPLY", "no action of its mailbox's owner"
+                                       " disposed of it")
+                if status == "RESPONDED":
+                    reply = by_id.get((ev or {}).get("reply"))
+                    if reply is None or reply["in_reply_to"] != \
+                            m["message_id"] or reply["sender"] != \
+                            m["mailbox"]:
+                        fail("MAIL_REPLY", "its response is no reply to it")
+                for a in own_acts:
+                    if box_kind in MAIL_ROLE_KINDS:
+                        rs = reasoning.get(a.get("reasoning_id"))
+                        if rs is None or rs["mailbox"] != m["mailbox"] or \
+                                m["message_id"] not in (
+                                    rs.get("message_ids") or []):
+                            fail("MAIL_REPLY", "its owner's action is bound"
+                                               " to no reasoning that names"
+                                               " it")
+                    out = a.get("outgoing_message_id")
+                    if out:
+                        sent = by_id.get(out)
+                        link = "forward_of" if a["action"] == "FORWARD" \
+                            else "in_reply_to"
+                        if sent is None or sent.get(link) != \
+                                m["message_id"] or a["content_sha256"] != \
+                                sent["body_sha256"]:
+                            fail("MAIL_REPLY", "the action's message is not"
+                                               " the one it sent")
+        # MAIL_FORWARD
+        if m["kind"] != "FORWARD" and "FORWARDED" not in statuses:
+            checks["MAIL_FORWARD"] = "NOT_APPLICABLE"
+        else:
+            checks["MAIL_FORWARD"] = "PASS"
+            if m["kind"] == "FORWARD":
+                found_f = forwards.get(m["message_id"]) or []
+                if len(found_f) != 1:
+                    fail("MAIL_FORWARD", "no forward record carries its"
+                                         " provenance")
+                else:
+                    f = found_f[0]
+                    orig = by_id.get(f["original_message_id"])
+                    if orig is None or m.get("forward_of") != \
+                            orig["message_id"]:
+                        fail("MAIL_FORWARD", "it forwards no message it"
+                                             " names")
+                    else:
+                        if not (orig["mailbox"] == f["forwarded_by"] ==
+                                m["sender"]):
+                            fail("MAIL_FORWARD", "its forwarder did not hold"
+                                                 " the original")
+                        if (f["original_sender"], f["original_recipient"]) \
+                                != (orig["sender"], orig["recipient"]):
+                            fail("MAIL_FORWARD", "its record misstates the"
+                                                 " original's sender or"
+                                                 " recipient")
+                        if not (f["original_body_sha256"] ==
+                                orig["body_sha256"] == m["body_sha256"]):
+                            fail("MAIL_FORWARD", "its body is not the"
+                                                 " original's")
+                        if f["destination"] != m["mailbox"]:
+                            fail("MAIL_FORWARD", "its record names another"
+                                                 " destination")
+                        if not any(e[0] == "FORWARDED" and (
+                                e[3] or {}).get("forward_message_id") ==
+                                m["message_id"] for e in orig["events"]):
+                            fail("MAIL_FORWARD", "the original does not say"
+                                                 " it was forwarded here")
+                    s_role, _u, s_ident = m["sender"].partition("@")
+                    d_role, _v, d_ident = m["mailbox"].partition("@")
+                    if not ((s_role == "ENGINEER" and d_role ==
+                             "ORCHESTRATOR" and runs.get(d_ident) ==
+                             s_ident) or (s_role == "ORCHESTRATOR" and
+                                          d_role == "ENGINEER" and
+                                          runs.get(s_ident) == d_ident)):
+                        fail("MAIL_FORWARD", "a forward goes only between an"
+                                             " objective's Engineer and its"
+                                             " Delegator")
+            if "FORWARDED" in statuses and not any(
+                    f["forward_message_id"] in by_id
+                    for f in forwarded.get(m["message_id"]) or []):
+                fail("MAIL_FORWARD", "it is said forwarded and no forward"
+                                     " carries it")
+        # MAIL_NOTICE (a copy of a notice)
+        if m.get("notice_id"):
+            n = notices.get(m["notice_id"])
+            given = [e[1] for e in m["events"] if e[0] == "STAGED"] or (
+                [e[1] for e in m["events"] if e[0] == "CREATED"]
+                if (m.get("origin") or {}).get("at_launch") else [])
+            if n is None:
+                checks["MAIL_NOTICE"] = "FAIL"
+                problems.append("MAIL_NOTICE: its notice is not recorded")
+            elif given and not _in_effect(n, given[0]):
+                checks["MAIL_NOTICE"] = "FAIL"
+                problems.append("MAIL_NOTICE: it was given at %s, when its"
+                                " notice was not in effect" % given[0])
+            else:
+                checks["MAIL_NOTICE"] = "PASS"
+        items.append({"subject": m["message_id"], "mailbox": m["mailbox"],
+                      "when": m["created_utc"], "checks": checks,
+                      "problems": problems})
+    copies = {}
+    for m in messages:
+        if m.get("notice_id"):
+            copies.setdefault(m["notice_id"], set()).add(m["mailbox"])
+    for n in notices.values():
+        missing = []
+        run = n.get("orchestration_id")
+        for aid, s in sorted(sessions.items()):
+            if s["orchestration_id"] != run:
+                continue
+            reach = (n["scope"] == "run" and n["target"] == run) or (
+                n["scope"] == "unit" and n["target"] == s["node_id"]) or (
+                n["scope"] == "line" and n["target"] == "%s:%s:%s" % (
+                    run, s["capability"], s["role"]))
+            if reach and _in_effect(n, created.get(aid)) and \
+                    "SESSION@" + aid not in copies.get(n["notice_id"], ()):
+                missing.append(aid)
+        items.append({"subject": n["notice_id"], "mailbox": None,
+                      "when": n["created_utc"],
+                      "checks": {"MAIL_NOTICE": "FAIL" if missing
+                                 else "PASS"},
+                      "problems": ["MAIL_NOTICE: sessions launched while it"
+                                   " was in effect were not given it: %s"
+                                   % ", ".join(missing)] if missing else []})
+    return items
+
+
+def mail_items(checks, kind):
+    """D-TF-82's production readings: one item per message (and, for
+    MAIL_NOTICE, per notice), dated by its creation."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("mail") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
 def environment_items(checks, kind):
     """D-TF-81's production readings: one item per halt (and, for the
     evidence, per launch), dated by the halt or the launch."""
@@ -2811,7 +3533,8 @@ def run_checks(truth, store):
     return {"sessions": sess_out, "sequences": seq_out, "decisions": unit_out,
             "revisions": revisions, "reasoning": reasoning_out,
             "parts": part_checks(truth), "launches": launch_checks(truth),
-            "environment": environment_checks(truth), "global": globals_}
+            "environment": environment_checks(truth),
+            "mail": mail_checks(truth), "global": globals_}
 
 
 # ------------------------------------------------------ requirement rows
@@ -3378,6 +4101,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = launch_identity_items(checks)
         elif kind in ("ENVIRONMENT_EVIDENCE", "ENVIRONMENT_DIAGNOSIS"):
             items = environment_items(checks, kind)
+        elif kind in MAIL_KINDS:
+            items = mail_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -3722,6 +4447,37 @@ FAULTS = [
          "names_interpreter"]))(_first(
              [x for h in d["halts"] for x in h["diagnoses"]],
              lambda x: x["adopted"]))),
+    # D-TF-82: role mail, each fact the mail checks rest on.
+    ("a message's content sha256 changed", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: True).update(
+         body_sha256="sha256:" + "a" * 64)),
+    ("a message's sender changed", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: True).update(
+         sender="SESSION@at_" + "b" * 32)),
+    ("a message moved to another mailbox", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: True).update(
+         mailbox="ENGINEER@obj-elsewhere")),
+    ("a message listed twice", "FACT_MISMATCH", "mail.json",
+     lambda d: d["messages"].append(dict(d["messages"][0]))),
+    ("a delivery's sha256 changed", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["deliveries"], lambda x: True).update(
+         delivery_sha256="sha256:" + "c" * 64)),
+    ("a message's lifecycle event dropped", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: len(m["events"]) > 2)[
+         "events"].pop(1)),
+    ("a forward's provenance dropped", "FACT_MISMATCH", "mail.json",
+     lambda d: d["forwards"].pop()),
+    ("a message said read that its transcript does not show",
+     "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: m["read"])["read"].update(
+         id_seen=not _first(d["messages"], lambda m: m["read"])["read"][
+             "id_seen"])),
+    ("a reply's parent changed", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["messages"], lambda m: m["in_reply_to"]).update(
+         in_reply_to="mm_" + "0" * 32)),
+    ("a notice's expiry moved", "FACT_MISMATCH", "mail.json",
+     lambda d: _first(d["notices"], lambda n: True).update(
+         expires_utc="2000-01-01T00:00:00.000Z")),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -3741,6 +4497,9 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "END_STATE_CONVERGED", "TERMINAL_CLAIM",
                "LAUNCH_IDENTITY", "LAUNCH_IDENTITY", "ROUTE_IDENTITY",
                "ENVIRONMENT_EVIDENCE", "ENVIRONMENT_DIAGNOSIS",
+               "MAIL_CHAIN", "MAIL_BINDING", "MAIL_BINDING", "MAIL_CHAIN",
+               "MAIL_LIFECYCLE", "MAIL_LIFECYCLE", "MAIL_FORWARD",
+               "MAIL_READ", "MAIL_REPLY", "MAIL_NOTICE",
                "GENERATION")
 
 
@@ -3917,7 +4676,8 @@ def main(argv=None):
         stamp, decisions=checks["decisions"], revisions=checks["revisions"],
         reasoning=checks["reasoning"], parts=checks.get("parts") or [],
         launches=checks.get("launches") or [],
-        environment=checks.get("environment") or [], global_checks=globals_))
+        environment=checks.get("environment") or [],
+        mail=checks.get("mail") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
         stamp, rows=rows))
     write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
@@ -3937,7 +4697,7 @@ def main(argv=None):
         for c, v in d["checks"].items():
             by_check.setdefault(c, []).append(v)
     for p in (checks.get("parts") or []) + (checks.get("launches") or []) \
-            + (checks.get("environment") or []):
+            + (checks.get("environment") or []) + (checks.get("mail") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]
