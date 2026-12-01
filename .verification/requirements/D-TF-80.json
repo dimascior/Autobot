@@ -21,7 +21,6 @@
    "commit_contains": "def check_generation_identities(gen, docs, truth, repo, fails):"}
  ],
  "tests": [
-  "tests/autobot/test_launch_identity.py::RecordTests::test_a_launch_records_its_four_identities_before_its_first_step",
   "tests/autobot/test_launch_identity.py::RecordTests::test_an_effective_launch_names_its_file_and_runs_on_it",
   "tests/autobot/test_launch_identity.py::ConfigurationTests::test_an_effective_file_replaces_the_roots_files",
   "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_runtime_runs_on_the_effective_file",
@@ -39,6 +38,10 @@
   "verification/scan/test_scan.py::LaunchIdentityTests::test_a_configuration_missing_from_the_store_fails",
   "verification/scan/test_scan.py::LaunchIdentityTests::test_each_planted_launch_fault_differs_from_the_derivation",
   "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_list_fault_is_caught"
+ ],
+ "checkout_tests": [
+  {"test": "tests/autobot/test_launch_identity.py::RecordTests::test_a_launch_records_its_four_identities_before_its_first_step",
+   "why": "Its CODE assertions read the commit and tree of the git checkout the code was loaded from. The verifier's commit and parent proof runs each test in a git archive export of the commit, which has no repository, so the revision and tree it records are empty at the commit and at the parent alike. The B27 end scan drv-20261201T163028Z-end (gen:sha256:9793c26e...) read D-TF-80's mechanism FAIL on this alone: tests-cache 865268a-1d5ff72b47ca626e-commit.log, \"Regex didn't match: '^[0-9a-f]{40}$' not found in ''\". The commit, the paths, the source fragments, the era and the requirement set were not stale: 865268a holds all seven phrases and its parent 0d46139 none, no frozen path is touched, the era is the commit's own time, and the scan read its requirement set from the tools' checkout. The test passes in every regression run on a checkout; the launch's code identity is shown in production by LAUNCH_IDENTITY (the B27 launch ln_b1e975ca... names 3489e0a and its tree)."}
  ],
  "production": [
   {"check": "LAUNCH_IDENTITY", "era_basis": "launch_started"}
