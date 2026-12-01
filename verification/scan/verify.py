@@ -455,6 +455,36 @@ def read_transcript(data):
     return meta, calls, results, events
 
 
+def terminal_claim(terminal):
+    """TERMINAL_CLAIM for one session's terminal facts, as (verdict, the
+    replacement or None). The session reported the terminal it was lent
+    (PASS), another one (FAIL), or none yet (OPEN).
+
+    A session that addressed the terminal lent to it and then reports one it
+    created itself took the contract's fallback ("the lent one is busy or
+    gone"): it made one and said so, and the runtime retires the lent one on
+    that report (terminals.report). The claim does not apply to it. The scan
+    cannot tell whether the replacement was needed (one of the B26
+    production run's three was of a terminal that still worked), so such a
+    session is neither passed nor failed: it is counted and named beside the
+    row.
+
+    A session that never addressed its lent terminal replaced nothing: it
+    could not know that terminal busy or gone, it did not find it. That is
+    the defect D-TF-69 and D-TF-71 were written against (ten sessions made
+    a terminal of their own and reported it), and it fails as before."""
+    result = terminal.get("result")
+    reported = terminal.get("reported") or []
+    own = {c[0] for c in terminal.get("created") or []}
+    used = terminal.get("lent_calls") or 0
+    if result == "MISMATCH" and used and len(reported) > 1 \
+            and reported[1] in own:
+        return "NOT_APPLICABLE", {"lent": terminal.get("lent"),
+                                  "reported": reported, "lent_calls": used}
+    return {"MATCH": "PASS", "MISMATCH": "FAIL",
+            "OPEN": "OPEN"}.get(result, "NOT_APPLICABLE"), None
+
+
 def terminals_created(events):
     created, pending = [], False
     for event in events:
@@ -1724,9 +1754,9 @@ def run_checks(truth, store):
             notes["parts_full"] = status_of(parts)
             notes["inputs"] = files
         # TERMINAL_CLAIM and TERMINAL_EXACT_PATH
-        tc = s["terminal"]["result"]
-        checks["TERMINAL_CLAIM"] = {"MATCH": "PASS", "MISMATCH": "FAIL",
-                                    "OPEN": "OPEN"}.get(tc, "NOT_APPLICABLE")
+        checks["TERMINAL_CLAIM"], replaced = terminal_claim(s["terminal"])
+        if replaced:
+            notes["terminal_replaced"] = replaced
         if not s["terminal"]["lent"]:
             checks["TERMINAL_EXACT_PATH"] = "NOT_APPLICABLE"
         elif not t["readable"]:
@@ -2433,6 +2463,12 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                         f["note_line"] is not None for f in files]), None))
                 else:
                     v = c["checks"].get(kind)
+                    if kind == "TERMINAL_CLAIM" and v == "NOT_APPLICABLE" \
+                            and c["notes"].get("terminal_replaced"):
+                        # A reported replacement: named beside the row.
+                        items.append((when, c["attempt_id"], v,
+                                      c["notes"]["terminal_replaced"]))
+                        continue
                     if v in (None, "NOT_APPLICABLE"):
                         continue
                     items.append((when, c["attempt_id"], v,
@@ -2631,6 +2667,11 @@ FAULTS = [
                          else "COMPLETED")
                 for r in [_first(d["runs"], lambda r: r.get("status") in (
                     "ACTIVE", "COMPLETED"))]]),
+    ("a session said to have used its lent terminal, or not to have",
+     "FACT_MISMATCH", "sessions.json",
+     lambda d: [s["terminal"].update(
+         lent_calls=0 if s["terminal"]["lent_calls"] else 9)
+         for s in [_first(d["sessions"], lambda s: s["terminal"]["lent"])]]),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2642,7 +2683,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
                "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
-               "END_STATE_CONVERGED")
+               "END_STATE_CONVERGED", "TERMINAL_CLAIM")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):

@@ -498,6 +498,135 @@ class FaultMatrixTests(unittest.TestCase):
         with self.assertRaises(StopIteration):
             self._plant()({"runs": [{"status": "PLANNED"}]})
 
+    USED = "a session said to have used its lent terminal, or not to have"
+
+    def _used(self):
+        """The fault in the fact TERMINAL_CLAIM reads to tell a replaced
+        terminal from one never found: the calls to the lent terminal."""
+        (at,) = [n for n, f in enumerate(verify.FAULTS) if f[0] == self.USED]
+        title, code, doc, plant = verify.FAULTS[at]
+        self.assertEqual((code, doc, verify.FAULT_FEEDS[at]),
+                         ("FACT_MISMATCH", "sessions.json", "TERMINAL_CLAIM"))
+        return plant
+
+    def test_a_lent_terminals_use_is_planted_either_way(self):
+        plant = self._used()
+        for before, after in ((0, 9), (26, 0)):
+            facts = {"sessions": [
+                {"terminal": {"lent": None, "lent_calls": 0}},
+                {"terminal": {"lent": [47338, "tlent00001"],
+                              "lent_calls": before}}]}
+            plant(facts)
+            self.assertEqual([s["terminal"]["lent_calls"]
+                              for s in facts["sessions"]], [0, after])
+
+    def test_a_ledger_that_lent_no_terminal_has_no_session_to_plant_it_in(
+            self):
+        with self.assertRaises(StopIteration):
+            self._used()({"sessions": [
+                {"terminal": {"lent": None, "lent_calls": 0}}]})
+
+
+class TerminalClaimTests(unittest.TestCase):
+    """TERMINAL_CLAIM (D-TF-69, D-TF-71): the terminal a session reports
+    against the one it was lent. A session that used its lent terminal and
+    then reports one it made itself took the contract's fallback, which the
+    runtime accepts: the claim does not apply to it, and it is named beside
+    the row (the B26 production run's three replacements read as failures
+    of the fix). A session that never addressed its lent terminal did not
+    find it: the defect the two requirements were written against."""
+
+    LENT = [47338, "tlent00001"]
+
+    def _terminal(self, result, reported=None, created=(), lent_calls=0):
+        return {"lent": self.LENT, "result": result, "reported": reported,
+                "lent_calls": lent_calls,
+                "created": [[t, 10, "sha256:x"] for t in created]}
+
+    def test_the_lent_terminal_reported_passes(self):
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MATCH", self.LENT, lent_calls=4)), ("PASS", None))
+
+    def test_a_terminal_the_session_did_not_make_fails(self):
+        # Another session's terminal, or one read from the wrong file.
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tother0001"], lent_calls=4)),
+            ("FAIL", None))
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tother0001"], created=["tmine00001"],
+            lent_calls=4)), ("FAIL", None))
+
+    def test_a_reported_replacement_of_its_own_making_is_not_judged(self):
+        verdict, replaced = verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tmine00001"], created=["tmine00001"],
+            lent_calls=26))
+        self.assertEqual(verdict, "NOT_APPLICABLE")
+        self.assertEqual(replaced, {"lent": self.LENT,
+                                    "reported": [47338, "tmine00001"],
+                                    "lent_calls": 26})
+
+    def test_a_lent_terminal_never_addressed_was_not_replaced(self):
+        # The defect of D-TF-69 and D-TF-71: the session did not find the
+        # terminal lent to it, made one of its own and reported that.
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tmine00001"], created=["tmine00001"],
+            lent_calls=0)), ("FAIL", None))
+        facts = self._terminal("MISMATCH", [47338, "tmine00001"],
+                               created=["tmine00001"])
+        del facts["lent_calls"]
+        self.assertEqual(verify.terminal_claim(facts), ("FAIL", None))
+
+    def test_nothing_reported_stays_open_and_nothing_lent_does_not_apply(
+            self):
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "OPEN", None, created=["tmine00001"], lent_calls=4)),
+            ("OPEN", None))
+        self.assertEqual(verify.terminal_claim(
+            {"lent": None, "result": "NOT_LENT", "reported": None,
+             "lent_calls": 0, "created": []}), ("NOT_APPLICABLE", None))
+
+    def _row(self, claims):
+        """The requirement row's entry for TERMINAL_CLAIM over sessions
+        that were lent a terminal after the era began."""
+        sessions, sequences, verdicts = [], [], []
+        for n, (verdict, replaced) in enumerate(claims, 1):
+            sessions.append({
+                "attempt_id": "at_%d" % n, "sequence_id": "sq_%d" % n,
+                "created_utc": "2026-11-30T0%d:00:00Z" % n,
+                "execution": {"revision_inputs": []},
+                "terminal": {"lent": self.LENT}})
+            sequences.append({"sequence_id": "sq_%d" % n, "record": {}})
+            verdicts.append({
+                "attempt_id": "at_%d" % n,
+                "checks": {"TERMINAL_CLAIM": verdict},
+                "notes": {"terminal_replaced": replaced} if replaced
+                else {}})
+        (entry,) = verify.production(
+            {"production": [{"check": "TERMINAL_CLAIM",
+                             "applies_to": "lent"}]},
+            {"start_utc": "2026-11-29T00:00:00Z"},
+            {"sequences.json": {"sequences": sequences},
+             "sessions.json": {"sessions": sessions},
+             "staging.json": {"stagings": []}},
+            {"sessions": verdicts, "revisions": []}, None)
+        return entry
+
+    def test_a_replacement_is_named_beside_the_row_not_in_its_verdict(self):
+        replaced = {"lent": self.LENT, "reported": [47338, "tmine00001"],
+                    "lent_calls": 26}
+        entry = self._row([("PASS", None), ("NOT_APPLICABLE", replaced),
+                           ("NOT_APPLICABLE", None)])
+        self.assertEqual((entry["after"], entry["items_after"]), ("PASS", 1))
+        self.assertEqual(entry["not_applicable_after"], 1)
+        self.assertEqual(entry["not_applicable"], [["at_2", replaced]])
+
+    def test_a_real_mismatch_still_fails_the_row(self):
+        replaced = {"lent": self.LENT, "reported": [47338, "tmine00001"],
+                    "lent_calls": 26}
+        entry = self._row([("FAIL", None), ("NOT_APPLICABLE", replaced)])
+        self.assertEqual((entry["after"], entry["items_after"]), ("FAIL", 1))
+        self.assertEqual(entry["not_applicable_after"], 1)
+
 
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
