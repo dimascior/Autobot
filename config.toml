@@ -124,6 +124,22 @@ provider_args = [
 # carried a wrong hash. Never give a session a table to copy: give it code
 # that derives the values, and a check that fails before any command.
 #
+# The terminal rules and `settled` come from the B26 production run
+# (2026-11-30). Three of its sessions used the terminal lent to them 26 to
+# 46 times and then made terminals of their own, four in all. What their
+# transcripts show: one terminal had stopped taking writes (at_e0dea266...:
+# four reads at the prompt that hold older commands and not the one
+# written); one session reported other sessions' commands "interleaved" in
+# a terminal no other session was lent, which fits the earlier holder's
+# history in the buffer (at_11aef9eb...); one gave no reason, and made a
+# second later (at_9bc47491...). All three judged the terminal by eye, with
+# tails of 2,000 to 60,000 characters: of the first one's 62 reads, 28
+# hold a finish and not the command's own line. `settled` reads the
+# shell's own OSC 633 markers in one read (E: the command line, then a
+# nonce; C: output starts; D: finished, with 0 or 1) and says where the
+# typed command stands. The shape was measured on that run's reads, and
+# the function was run over those 62 before it was configured.
+#
 # It is Codex's own `developer_instructions` setting, for this session only
 # (routing.py). Codex re-sends its developer setup after every compaction,
 # so the text holds for the whole session; text in the task prompt is
@@ -254,16 +270,59 @@ async function gateRun(tools, sha256, g) {
   var reply = await tools.exec_command({ cmd: g.cmd, max_output_tokens: g.max || 8000 });
   return reply.output;
 }
+function settled(buffer, typed) {
+  var ESC = String.fromCharCode(27), BEL = String.fromCharCode(7);
+  var re = new RegExp(ESC + "\\]633;([A-Z])(?:;([^" + BEL + "]*))?" + BEL, "g");
+  var marks = [], m, i, line;
+  while ((m = re.exec(buffer)) !== null) marks.push({ kind: m[1], value: m[2] || "", at: m.index, end: re.lastIndex });
+  var last = marks.length ? marks[marks.length - 1].kind : "";
+  var busy = last === "C" || last === "E" || (!marks.length && buffer.length > 0);
+  function plain(s) {
+    return s.replace(/\\x([0-9a-fA-F][0-9a-fA-F])/g, function (all, hex) { return String.fromCharCode(parseInt(hex, 16)); }).replace(/\s+/g, " ").trim();
+  }
+  if (!typed) return { state: busy ? "busy" : "idle" };
+  var want = plain(typed), mine = -1;
+  for (i = marks.length - 1; i >= 0 && mine < 0; i--) {
+    if (marks[i].kind !== "E") continue;
+    line = marks[i].value;
+    if (line.lastIndexOf(";") >= 0) line = line.slice(0, line.lastIndexOf(";"));
+    if (plain(line) === want) mine = i;
+  }
+  function flag(d) { return d.value === "" ? null : Number(d.value); }
+  var from = 0, done = null, lines = 0;
+  if (mine < 0) {
+    if (busy) return { state: "busy" };
+    for (i = 0; i < marks.length; i++) {
+      if (marks[i].kind === "E") lines++;
+      if (marks[i].kind === "D") done = marks[i];
+    }
+    if (lines || !done) return { state: "absent" };
+    return { state: "long", exit: flag(done), output: buffer.slice(0, done.at) };
+  }
+  from = marks[mine].end;
+  for (i = mine + 1; i < marks.length && !done; i++) {
+    if (marks[i].kind === "C") from = marks[i].end;
+    if (marks[i].kind === "D") done = marks[i];
+  }
+  if (!done) return { state: "running" };
+  return { state: "finished", exit: flag(done), output: buffer.slice(from, done.at) };
+}
 var probe = "";
 for (var k = 0; k < 14; k++) probe += "abcdefghijklmnopq".substr(k, 4);
 if (sha256("abc").slice(0, 16) !== "ba7816bf8f01cfea" || sha256(probe).slice(0, 16) !== "248d6a61d20638b8") {
   throw new Error("sha256 self-check failed: the function is not as given. Type it again before any command.");
 }
+var E27 = String.fromCharCode(27), B7 = String.fromCharCode(7);
+var sample = E27 + "]633;E;a\\x3bb;n" + B7 + E27 + "]633;C" + B7 + "out" + E27 + "]633;D;0" + B7;
+if (settled(sample, "a;b").output !== "out" || settled(sample).state !== "idle" || settled(sample.slice(0, sample.lastIndexOf(E27)), "a;b").state !== "running") {
+  throw new Error("settled self-check failed: the function is not as given. Type it again before any terminal read.");
+}
 store("sha256_src", sha256.toString());
 store("gate_run_src", gateRun.toString());
-text("stored: sha256_src, gate_run_src");
+store("settled_src", settled.toString());
+text("stored: sha256_src, gate_run_src, settled_src");
 ---- end ----
-The script checks the hash function against two known values before it stores anything. If it reports a failed self-check twice, stop retyping: write each gate with command_sha256 empty and take the hash from the refusal.
+The script checks each function against known values before it stores anything. If it reports a failed sha256 self-check twice, stop retyping: write each gate with command_sha256 empty and take the hash from the refusal.
 
 EVERY COMMAND
 One script per command: it hashes, writes the gate file and runs the command once. Put the two directories above into PENDING and HERE, with each backslash written twice.
@@ -295,8 +354,40 @@ const out = await gateRun(tools, sha256, {
 });
 text(out);
 ---- end ----
-With data and terminal given, the helper adds the three fields a write's gate needs: terminal_id, enter true, and data_sha256, the SHA-256 of the data text before its quotes are doubled. Read the terminal with this command text; the same text has the same hash every time:
-  (Invoke-RestMethod -Uri 'http://127.0.0.1:<port>/term/<terminal id>/read?tail=20000').buffer
+With data and terminal given, the helper adds the three fields a write's gate needs: terminal_id, enter true, and data_sha256, the SHA-256 of the data text before its quotes are doubled.
+
+Read the terminal with this script. The read's command text is the same every time, so its hash is too. settled reads the shell's own markers in the buffer and says where your command stands.
+---- script ----
+const settled = eval("(" + load("settled_src") + ")");
+const out = await gateRun(tools, sha256, {
+  id: "<correlation_id>", prev: "<your last admitted correlation_id>",
+  pending: PENDING, here: HERE,
+  cmd: "(Invoke-RestMethod -Uri 'http://127.0.0.1:<port>/term/<terminal id>/read?tail=20000').buffer",
+  need: "...", expected: "...", means: "...", next: "..."
+});
+const got = settled(out, "<the command you typed; leave this argument out before your first write>");
+text(got.state + (got.output === undefined ? "" : " exit " + got.exit + "\n" + got.output));
+if (out.indexOf("]633;") < 0) text("NO SHELL MARKER IN THIS READ: " + out.slice(0, 600));
+---- end ----
+A read with no shell marker in it is a refusal, a failed request, or output still pouring out with no prompt in sight; it reads as busy. Read what it says before anything else.
+What each state means, and what to do:
+- idle (no command given): the terminal is at its prompt. You may write.
+- finished: your command ran. output is its output and nothing else. exit is 0 when PowerShell counted the command a success and 1 when it did not; it is not the program's own exit code.
+- running: the terminal took your command and it has not finished. Read again in a while. Do not write.
+- busy: a command that is not the one you gave is running. Read again in a while. Do not write.
+- long: a command finished, and its own line is above this read: its output is longer than the read holds, and output is only the end of it. If you typed one command since your last idle or finished read, it is that command. Do not raise the tail: run the command again with a tighter limit or a summary format.
+- absent: the terminal is at its prompt and it never took your command. Check the write's reply, then type it again.
+
+KEEPING YOUR TERMINAL
+The terminal lent to you is yours for the whole assignment. Sessions before you left working terminals for new ones; these rules are what they missed.
+- A write's reply (wrote, and a number) says the text reached the terminal. It does not say the command ran. Only a read that says finished or long does.
+- One command at a time. Write only after a read says idle, finished or long. Text written into a running command is typed into that command.
+- A catalog command can take a minute. A read that says running, or an unchanged screen, is a command still at work, not a dead terminal.
+- The buffer begins with what earlier sessions typed and got. Commands above your first write are history. Nobody else is typing.
+- The read returns the last 20000 characters, and a longer output loses its beginning. Give each command its own limit and summary options; never a longer tail.
+- Make a terminal of your own only in three cases. It is gone: the read fails as a request (an error, not a buffer) twice, a minute apart. It is held: before any write of yours, every read for three minutes says busy. It is deaf: a command still reads absent after you wrote it twice and read twice after each write. A terminal that is running your own command is none of these.
+- If you do make one: store its id (store("terminal_id", id)), say the id in your next message, remove PSReadLine in it as your task says, and name it in your final response. Never delete or close a terminal, yours or another's.
+- After a compaction nothing has changed. Your terminal is the one .autobot\inputs\TERMINAL.md names, or the one load("terminal_id") returns if you made one. Never make a terminal because you no longer remember an id.
 
 IF A COMMAND IS REFUSED
 - The refusal states the hash the gate computed and each field that failed. Correct your own gate, under a new correlation_id, and run the same text again.

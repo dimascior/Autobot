@@ -510,8 +510,48 @@ const piped = await run(tools, hash, {
   stop: ["The file is missing."],
   need: "n", expected: "e", means: "m", next: "x"
 });
+const judge = eval("(" + load("settled_src") + ")");
+const E = String.fromCharCode(27), B = String.fromCharCode(7);
+const mark = (kind, value) =>
+  E + "]633;" + kind + (value === undefined ? "" : ";" + value) + B;
+// A terminal buffer as the CODEAPI read returns it (measured on the B26
+// production run's reads): finish, prompt start, a property, prompt end,
+// the prompt and the echoed line, then the command line with its nonce,
+// output start, the output.
+const prompt = mark("D", "0") + mark("A") + mark("P", "Cwd=C:\\x5cws") +
+  mark("B") + "PS C:\\ws> ";
+const typed = "& 'C:\\cat\\Invoke-Catalog.ps1' query text 'it; that' --limit 2";
+const escaped = typed.split("\\").join("\\x5c").split(";").join("\\x3b");
+const nonce = "0a1b2c3d-0000-4000-8000-00000000abcd";
+const earlier = "PS C:\\ws> " + mark("E", "old\\x5ccommand;" + nonce) +
+  mark("C") + "old output\r\n";
+const taken = earlier + prompt + "echo of the line" +
+  mark("E", escaped + ";" + nonce) + mark("C");
+const settledOut = {
+  finished: judge(taken + "line one\r\nline two\r\n" + prompt, typed),
+  failed: judge(taken + "no such record\r\n" + mark("D", "1") + mark("A") +
+                mark("B") + "PS C:\\ws> ", typed),
+  bare: judge(taken + "x" + mark("D") + mark("A"), typed),
+  spaced: judge(taken + "x" + prompt,
+                "  " + typed.split(" ").join("   ") + " "),
+  noNonce: judge(earlier + prompt + mark("E", escaped) + mark("C") + "y" +
+                 prompt, typed),
+  again: judge(taken + "first" + prompt + mark("E", escaped + ";" + nonce) +
+               mark("C") + "second" + prompt, typed),
+  running: judge(taken + "half an out", typed),
+  busyOther: judge(taken + "half an out", "another command"),
+  absent: judge(earlier + prompt, typed),
+  idle: judge(earlier + prompt),
+  busy: judge(taken + "half"),
+  empty: judge(""),
+  refusal: judge("GATE REJECTED: no gate matches", typed),
+  pouring: judge("output and more output, no prompt in sight", typed),
+  long: judge("the end of a long output\r\n" + prompt, typed),
+  longFailed: judge("the end\r\n" + mark("D", "1") + mark("A") + mark("B") +
+                    "PS C:\\ws> ", typed),
+};
 console.log(JSON.stringify({ hashes, calls, shown, first, second, piped,
-                             cmd, data }));
+                             cmd, data, settledOut }));
 """
 
 
@@ -553,6 +593,32 @@ class ConfiguredTextTests(unittest.TestCase):
                        "Never use a file name a refusal builds"):
             self.assertIn(phrase, self.text)
 
+    def test_it_says_how_a_session_keeps_the_terminal_lent_to_it(self):
+        """Three sessions of the B26 production run used the terminal lent
+        to them and then made four of their own, each judging the terminal
+        by eye. The text reads a terminal by its markers, and names the
+        three cases a terminal of one's own is for: gone, held, deaf."""
+        for phrase in ("KEEPING YOUR TERMINAL",
+                       "It does not say the command ran",
+                       "One command at a time",
+                       "Commands above your first write are history",
+                       "It is gone:", "It is held:", "It is deaf:",
+                       "A terminal that is running your own command is"
+                       " none of these",
+                       "Never delete or close a terminal",
+                       "Never make a terminal because you no longer"
+                       " remember an id",
+                       "store(\"terminal_id\", id)",
+                       "NO SHELL MARKER IN THIS READ",
+                       "read?tail=20000", "never a longer tail"):
+            self.assertIn(phrase, self.text)
+        for state in ("idle", "finished", "running", "busy", "long",
+                      "absent"):
+            self.assertIn("\n- %s" % state, self.text)
+        # Nothing in it removes a terminal: a DELETE once took down the
+        # window's extension host and every terminal in it (2026-11-28).
+        self.assertNotIn("Method Delete", self.text)
+
     def test_it_gives_code_that_derives_and_checks_never_a_table(self):
         """The first probe session (2026-11-30) was given SHA-256's 64
         constants to copy and mistyped them three times; its first gate
@@ -587,7 +653,7 @@ class ConfiguredTextTests(unittest.TestCase):
             self.skipTest("no node on PATH (or AUTOBOT_TEST_NODE) to run"
                           " the route's scripts")
         scripts = SCRIPT.findall(self.text)
-        self.assertEqual(len(scripts), 3)
+        self.assertEqual(len(scripts), 4)
         samples = ["", "abc", "Get-Content -Raw .autobot\\inputs\\README.md",
                    "it's \"quoted\" and back\\slashed",
                    "caf\u00e9 \u2192 \u65e5\u672c \U0001F600",
@@ -606,7 +672,49 @@ class ConfiguredTextTests(unittest.TestCase):
 
         # gate_check.ps1 Get-Sha256: UTF-8 bytes, lowercase hex.
         self.assertEqual(out["hashes"], [sha(s) for s in samples])
-        self.assertEqual(out["shown"], ["stored: sha256_src, gate_run_src"])
+        self.assertEqual(
+            out["shown"], ["stored: sha256_src, gate_run_src, settled_src"])
+
+        # settled: where the typed command stands in one terminal read,
+        # from the shell's own markers. The B26 production run's sessions
+        # judged that by eye, and three of them made terminals of their
+        # own.
+        got = out["settledOut"]
+        self.assertEqual(got["finished"], {
+            "state": "finished", "exit": 0,
+            "output": "line one\r\nline two\r\n"})
+        self.assertEqual(got["failed"], {
+            "state": "finished", "exit": 1, "output": "no such record\r\n"})
+        # A finish marker with no flag (an empty line was entered).
+        self.assertEqual(got["bare"], {
+            "state": "finished", "exit": None, "output": "x"})
+        # Spacing is not the command; a marker without a nonce reads too;
+        # the same command typed twice is read at its newest.
+        self.assertEqual(got["spaced"]["state"], "finished")
+        self.assertEqual(got["noNonce"], {
+            "state": "finished", "exit": 0, "output": "y"})
+        self.assertEqual(got["again"]["output"], "second")
+        # Taken and not finished: the screen is unchanged, not dead.
+        self.assertEqual(got["running"], {"state": "running"})
+        self.assertEqual(got["busyOther"], {"state": "busy"})
+        self.assertEqual(got["busy"], {"state": "busy"})
+        # At its prompt: free to write, or it never took the command (the
+        # read holds an older command's line and not this one).
+        self.assertEqual(got["idle"], {"state": "idle"})
+        self.assertEqual(got["absent"], {"state": "absent"})
+        self.assertEqual(got["empty"], {"state": "idle"})
+        # No shell marker at all: a refusal, a failed request, or output
+        # with no prompt in sight. Never a reason to type.
+        self.assertEqual(got["refusal"], {"state": "busy"})
+        self.assertEqual(got["pouring"], {"state": "busy"})
+        # A finish with no command line in the read: the output outgrew
+        # it. Of one production session's 62 reads, 28 were of this kind
+        # (it had asked for tails of 2,000 to 12,000 characters).
+        self.assertEqual(got["long"], {
+            "state": "long", "exit": 0,
+            "output": "the end of a long output\r\n"})
+        self.assertEqual(got["longFailed"], {
+            "state": "long", "exit": 1, "output": "the end\r\n"})
 
         def gate_of(patch_text, name):
             lines = patch_text.split("\n")
