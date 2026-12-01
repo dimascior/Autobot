@@ -1942,6 +1942,55 @@ def test_outcomes(log, ids):
     return out
 
 
+def test_call(root, rel, ids, python):
+    """(argv, cwd) of the pytest call for one test file of a requirement in
+    an exported tree. tests/autobot runs where its regression runs, in
+    tests/autobot, its ids without that prefix; any other file (the scan
+    tools' own tests) runs from the tree's root, its ids as written."""
+    autobot = rel.startswith("tests/autobot/")
+    return ([python, "-m", "pytest"] + [
+        t.replace("tests/autobot/", "", 1) if autobot else t
+        for t in ids if t.split("::")[0] == rel] + [
+        "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
+        "--continue-on-collection-errors"],
+        os.path.join(root, "tests", "autobot") if autobot else root)
+
+
+# One pytest call runs one test file of a requirement. The longest such
+# call of the B23-B26 rows takes 21 s. A call that outlives this bound is
+# stopped: a requirement whose defect is a loop that never ends (D-TF-79)
+# has tests that never end on its parent.
+TEST_CALL_SECONDS = 180
+
+
+def bounded_call(cmd, cwd, env, seconds):
+    """(output, stopped) of one call: its output, and whether it was
+    stopped at the bound, with whatever it had written by then. On Windows
+    the processes it started are stopped with it."""
+    process = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+    try:
+        return process.communicate(timeout=seconds)[0] or b"", False
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+        process.kill()
+        return process.communicate()[0] or b"", True
+
+
+def stopped_lines(log, rel, ids, seconds):
+    """The lines that give each test of ``rel`` with no outcome in ``log``
+    a FAILED one: its call was stopped at the bound. A test that never ends
+    does not pass."""
+    pending = [t for t in ids if t.split("::")[0] == rel
+               and test_outcomes(log, [t])[t] == "NOT_RUN"]
+    return "".join("\n%s FAILED (no outcome in %d s: the call was stopped)"
+                   % (t.split("/")[-1], seconds) for t in pending) + (
+        "\n" if pending else "")
+
+
 def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
     """A commit's tests on its tree and its parent's (the commit's test
     files copied in), each file in its own pytest call; cached by commit,
@@ -1967,21 +2016,25 @@ def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
             shutil.copyfile(os.path.join(roots["commit"], rel),
                             os.path.join(roots["parent"], rel))
         for side in ("commit", "parent"):
-            log = b""
+            log, stopped = b"", []
             for rel in files:
-                cmd = [python, "-m", "pytest"] + [
-                    t.replace("tests/autobot/", "", 1) for t in ids
-                    if t.split("::")[0] == rel] + [
-                    "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
-                    "--continue-on-collection-errors"]
-                done = subprocess.run(
-                    cmd, cwd=os.path.join(roots[side], "tests", "autobot"),
-                    env=dict(os.environ, PYTHONPATH=os.path.join(
-                        roots[side], "src"), PYTHONDONTWRITEBYTECODE="1"),
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                log += ("=== %s ===\n" % rel).encode("utf-8") + done.stdout
+                cmd, cwd = test_call(roots[side], rel, ids, python)
+                # Unbuffered, so a call stopped at the bound has written
+                # the outcome of every test that did finish.
+                output, cut = bounded_call(cmd, cwd, dict(
+                    os.environ, PYTHONPATH=os.path.join(roots[side], "src"),
+                    PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1"),
+                    TEST_CALL_SECONDS)
+                if cut:
+                    stopped.append(rel)
+                    output += stopped_lines(output, rel, ids,
+                                            TEST_CALL_SECONDS).encode("utf-8")
+                log += ("=== %s ===\n" % rel).encode("utf-8") + output
             out[side] = {"log_sha256": digest(log),
                          "outcomes": test_outcomes(log, ids)}
+            if stopped:
+                out[side]["stopped"] = {"files": stopped,
+                                        "seconds": TEST_CALL_SECONDS}
             with open(path[:-5] + "-%s.log" % side, "wb") as fh:
                 fh.write(log)
     finally:
@@ -2023,8 +2076,14 @@ def mechanism(repo, doc, eras, runs):
     else:
         status = "PASS" if ok and all(t["detects"] for t in tests) \
             else "FAIL"
-    return status, {"phrases": phrases, "frozen_paths_touched": frozen,
-                    "tests": tests, "tests_run": run is not None}
+    detail = {"phrases": phrases, "frozen_paths_touched": frozen,
+              "tests": tests, "tests_run": run is not None}
+    stopped = {side: run[side]["stopped"] for side in ("commit", "parent")
+               if (run or {}).get(side, {}).get("stopped")}
+    if stopped:
+        # Test calls that did not end and were stopped at the bound.
+        detail["tests_stopped"] = stopped
+    return status, detail
 
 
 # D-TF-74's, D-TF-75's and D-TF-76's production readings (B26): each reads

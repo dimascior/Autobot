@@ -157,6 +157,86 @@ class AgreementTests(unittest.TestCase):
                                  verify.tokens_of(text))
 
 
+class CommitTestCallTests(unittest.TestCase):
+    """A requirement's tests run on its commit and its parent: those under
+    tests/autobot where their regression runs, the scan tools' own from the
+    tree's root (they were run from tests/autobot, could not be found, and
+    read NOT_RUN on both sides)."""
+
+    IDS = ["tests/autobot/test_launch_identity.py::RecordTests::test_x",
+           "verification/scan/test_scan.py::LaunchIdentityTests::test_y",
+           "tests/autobot/test_route_identity.py::AssignedIdentityTests::t"]
+
+    def test_autobot_tests_run_in_tests_autobot_without_the_prefix(self):
+        argv, cwd = verify.test_call("R", "tests/autobot/test_launch_identity"
+                                          ".py", self.IDS, "py")
+        self.assertEqual(cwd, os.path.join("R", "tests", "autobot"))
+        self.assertEqual(argv[:4], ["py", "-m", "pytest",
+                                    "test_launch_identity.py::RecordTests::"
+                                    "test_x"])
+        self.assertNotIn("test_route_identity.py::AssignedIdentityTests::t",
+                         argv)
+
+    def test_scan_tests_run_from_the_trees_root_as_written(self):
+        argv, cwd = verify.test_call("R", "verification/scan/test_scan.py",
+                                     self.IDS, "py")
+        self.assertEqual(cwd, "R")
+        self.assertEqual(argv[3], self.IDS[1])
+        self.assertEqual(len([a for a in argv if "::" in a]), 1)
+
+    def test_each_outcome_is_read_back_from_the_verbose_log(self):
+        log = ("verification/scan/test_scan.py::LaunchIdentityTests::test_y"
+               " PASSED\ntest_launch_identity.py::RecordTests::test_x"
+               " FAILED\n").encode("utf-8")
+        self.assertEqual(verify.test_outcomes(log, self.IDS[:2]), {
+            self.IDS[0]: "FAILED", self.IDS[1]: "PASSED"})
+
+
+class BoundedTestCallTests(unittest.TestCase):
+    """A requirement's test call is stopped when it does not end. D-TF-79's
+    defect is a driver loop that never ends, so two of its tests never end
+    on its parent: the verifier waited there without limit, and with it
+    every generation taken with --run-tests."""
+
+    PYTHON = verify.sys.executable
+    ENV = dict(os.environ, PYTHONUNBUFFERED="1")
+    IDS = ["tests/autobot/test_unended_runs.py::A::test_one",
+           "tests/autobot/test_unended_runs.py::B::test_two",
+           "tests/autobot/test_quiet_driver.py::C::test_three"]
+
+    def test_a_call_that_ends_is_returned_whole(self):
+        output, stopped = verify.bounded_call(
+            [self.PYTHON, "-c", "print('done')"], None, self.ENV, 60)
+        self.assertEqual((output.strip(), stopped), (b"done", False))
+
+    def test_a_call_that_does_not_end_is_stopped_with_what_it_wrote(self):
+        output, stopped = verify.bounded_call(
+            [self.PYTHON, "-c",
+             "import time; print('before'); time.sleep(600)"],
+            None, self.ENV, 2)
+        self.assertTrue(stopped)
+        self.assertEqual(output.strip(), b"before")
+
+    def test_each_test_left_without_an_outcome_reads_failed(self):
+        log = (b"test_unended_runs.py::A::test_one PASSED [ 50%]\n"
+               b"test_unended_runs.py::B::test_two ")
+        lines = verify.stopped_lines(
+            log, "tests/autobot/test_unended_runs.py", self.IDS, 180)
+        self.assertEqual(lines, "\ntest_unended_runs.py::B::test_two FAILED"
+                                " (no outcome in 180 s: the call was"
+                                " stopped)\n")
+        self.assertEqual(
+            verify.test_outcomes(log + lines.encode("utf-8"), self.IDS),
+            {self.IDS[0]: "PASSED", self.IDS[1]: "FAILED",
+             self.IDS[2]: "NOT_RUN"})
+
+    def test_a_file_whose_tests_all_ended_gets_no_line(self):
+        log = (b"test_unended_runs.py::A::test_one PASSED [ 50%]\n"
+               b"test_unended_runs.py::B::test_two FAILED [100%]\n")
+        self.assertEqual(verify.stopped_lines(
+            log, "tests/autobot/test_unended_runs.py", self.IDS, 180), "")
+
+
 class FreezeTests(unittest.TestCase):
     """Phase 2: a copy the driver took between its steps is a
     holder-boundary freeze only when its request's guard holds, and the
