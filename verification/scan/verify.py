@@ -2073,8 +2073,17 @@ def corrections_ledger_items(truth, intel):
                     if omitted:
                         problems.append("the instruction omits %d"
                                         " correction(s)" % len(omitted))
+            # A revision that follows no rejecting review has nothing to
+            # carry. Its empty ledger, rightly recorded, shows nothing of
+            # the requirement either way, so it is kept apart from the
+            # passes (the B26 production run's three revisions of
+            # 2026-11-30T13:51Z read as PASS with 0 expected).
+            vacuous = not problems and not expected and \
+                isinstance(recorded, dict) and \
+                not (recorded.get("corrections") or [])
             items.append((d["created_utc"], d["proposal_id"],
-                          "PASS" if not problems else "FAIL",
+                          "NOT_APPLICABLE" if vacuous
+                          else "PASS" if not problems else "FAIL",
                           {"expected": len(expected),
                            "recorded": len(recorded.get("corrections") or [])
                            if isinstance(recorded, dict) else None,
@@ -2428,6 +2437,10 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                         continue
                     items.append((when, c["attempt_id"], v,
                                   c["notes"].get(kind.split("_")[0].lower())))
+        # Items a check does not apply to are kept apart: they are neither
+        # evidence for the fix nor against it, and are named beside it.
+        apart = [i for i in items if i[2] == "NOT_APPLICABLE"]
+        items = [i for i in items if i[2] != "NOT_APPLICABLE"]
         if kind in ("CONTRACT_MARK", "NOTE_MARK"):
             entry = {"check": kind, "era_consistent": status_of(
                 [i[2] == "PASS" for i in items if i[2] != "OPEN"]),
@@ -2455,6 +2468,12 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             if p.get("expect_before"):
                 entry["defect_shown"] = (entry["before"] == p[
                     "expect_before"]) if before else None
+            if apart:
+                entry["not_applicable_before"] = sum(
+                    1 for i in apart if (i[0] or "") < start)
+                entry["not_applicable_after"] = sum(
+                    1 for i in apart if (i[0] or "") >= start)
+                entry["not_applicable"] = [[i[1], i[3]] for i in apart][:40]
         out.append(entry)
     return out
 
@@ -2606,6 +2625,12 @@ FAULTS = [
     ("a fact document names another generation", "GENERATION_MISMATCH",
      "sessions.json",
      lambda d: d.update(generation="gen:sha256:" + "5" * 64)),
+    ("a run said to have ended, or not to have", "FACT_MISMATCH",
+     "orchestration.json",
+     lambda d: [r.update(status="ACTIVE" if r["status"] == "COMPLETED"
+                         else "COMPLETED")
+                for r in [_first(d["runs"], lambda r: r.get("status") in (
+                    "ACTIVE", "COMPLETED"))]]),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2616,7 +2641,8 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SNAPSHOT_FREEZE", "ERAS", "ROWS", "ROWS",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
-               "SNAPSHOT_FREEZE", "GENERATION", "GENERATION")
+               "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
+               "END_STATE_CONVERGED")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -2857,11 +2883,15 @@ def main(argv=None):
                 lines.append("      %-24s era consistent %s (%d units)" % (
                     e["check"], e["era_consistent"], e["items"]))
             else:
-                lines.append("      %-24s before %-4s after %-4s (%d/%d)%s"
+                lines.append("      %-24s before %-4s after %-4s (%d/%d)%s%s"
                              % (e["check"], e["before"], e["after"],
                                 e["items_before"], e["items_after"],
                                 "  defect shown" if e.get("defect_shown")
-                                else ""))
+                                else "",
+                                "  not applicable: %d before, %d after" % (
+                                    e["not_applicable_before"],
+                                    e["not_applicable_after"])
+                                if e.get("not_applicable") else ""))
     fail_items = [(s["attempt_id"], c) for s in checks["sessions"]
                   for c, v in s["checks"].items() if v == "FAIL"]
     if fail_items:

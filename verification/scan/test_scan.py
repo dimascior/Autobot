@@ -407,6 +407,97 @@ class CorrectionsLedgerTests(unittest.TestCase):
         self.assertEqual(recorded["corrections_sha256"], verify.digest(
             verify.canon(recorded["corrections"]).encode("utf-8")))
 
+    def _nothing_to_carry(self):
+        """A revision's record as the runtime writes it when no rejecting
+        review came before: its words alone, and an empty ledger."""
+        return {"decision": {"description": self.WORDS},
+                "effect": {"corrections": outcomes.ledger_provenance(
+                    [], self.WORDS, self.WORDS)}}, self.WORDS
+
+    def test_a_revision_after_no_rejection_is_not_applicable(self):
+        # The B26 production run's three revisions of 2026-11-30T13:51Z:
+        # they followed halts, not reviews, and read as PASS with 0 expected.
+        body, instruction = self._nothing_to_carry()
+        for reviews in ([], [(1, "ACCEPT", "2026-11-30T01:30:00Z", ["f9"])]):
+            (item,) = self._items(reviews, body, instruction)
+            self.assertEqual(item[2], "NOT_APPLICABLE", item)
+            self.assertEqual(item[3]["expected"], 0)
+
+    def test_an_empty_ledger_with_a_wrong_record_still_fails(self):
+        body, _ = self._nothing_to_carry()
+        (item,) = self._items([], body, "Another instruction.")
+        self.assertEqual(item[2], "FAIL")
+        self.assertEqual(item[3]["problems"],
+                         ["the instruction the unit holds"])
+
+    def _evidence(self, reviews, body, description):
+        """The requirement row's entry for CORRECTIONS_LEDGER over one
+        revision made after the era began."""
+        truth = _review_truth(reviews)
+        truth["staging.json"] = {"stagings": []}
+        truth["orchestration.json"]["runs"][0]["decisions"] = [{
+            "proposal_id": "p_rev", "origin_id": "n_u", "status": "APPLIED",
+            "created_utc": "2026-11-30T03:00:00Z"}]
+        rows = [("proposals", ("p_rev", "REVISE_UNIT", "APPLIED", "obj_1",
+                               "n_u", None, json.dumps(body),
+                               "2026-11-30T03:00:00Z")),
+                ("orchestration_nodes", ("n_u", description, "TASK_CONTRACT",
+                                         "RESEARCH", "PENDING"))]
+        rows += [("findings", (f, "sq_r%d" % r[0], _STATEMENTS[f]))
+                 for r in reviews for f in r[3]]
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                (entry,) = verify.production(
+                    {"production": [{"check": "CORRECTIONS_LEDGER"}]},
+                    {"start_utc": "2026-11-30T00:00:00Z"}, truth,
+                    {"sessions": [], "revisions": []}, None,
+                    snaps={"intelligence.db": plan.snap})
+                return entry
+            finally:
+                plan.close()
+
+    def test_nothing_to_carry_is_kept_apart_from_the_passes(self):
+        body, instruction = self._nothing_to_carry()
+        entry = self._evidence([], body, instruction)
+        # No applicable revision after the era: the fix is not shown.
+        self.assertEqual((entry["after"], entry["items_after"]), ("OPEN", 0))
+        self.assertEqual(entry["not_applicable_after"], 1)
+        self.assertEqual(entry["failing_after"], [])
+
+    def test_a_carried_ledger_is_the_pass_the_row_counts(self):
+        body, instruction = self._revision([(1, "f1"), (1, "f2"), (2, "f3")])
+        entry = self._evidence(self.REVIEWS, body, instruction)
+        self.assertEqual((entry["after"], entry["items_after"]), ("PASS", 1))
+        self.assertNotIn("not_applicable", entry)
+
+
+class FaultMatrixTests(unittest.TestCase):
+    """The fault matrix plants one change in a fact a check reads; the
+    end-state check (D-TF-79) reads each run's status."""
+
+    def _plant(self):
+        title, code, doc, plant = verify.FAULTS[
+            verify.FAULT_FEEDS.index("END_STATE_CONVERGED")]
+        self.assertEqual((code, doc), ("FACT_MISMATCH", "orchestration.json"))
+        return plant
+
+    def test_every_fault_names_the_check_it_feeds(self):
+        self.assertEqual(len(verify.FAULTS), len(verify.FAULT_FEEDS))
+
+    def test_a_runs_status_is_planted_either_way(self):
+        plant = self._plant()
+        for before, after in (("ACTIVE", "COMPLETED"),
+                              ("COMPLETED", "ACTIVE")):
+            facts = {"runs": [{"status": "PLANNED"}, {"status": before}]}
+            plant(facts)
+            self.assertEqual([r["status"] for r in facts["runs"]],
+                             ["PLANNED", after])
+
+    def test_a_ledger_without_such_a_run_has_nothing_to_plant_it_in(self):
+        with self.assertRaises(StopIteration):
+            self._plant()({"runs": [{"status": "PLANNED"}]})
+
 
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
