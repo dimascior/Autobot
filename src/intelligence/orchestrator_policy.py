@@ -67,6 +67,15 @@ CREATE_NODE: one unit of work.
     OBSERVATION, ARTIFACT_PRODUCTION, EXTERNAL_EFFECT (read-only research
     only observes); identity is a path, a database file or an address;
     constraints is an object and may be {}.
+  parts (optional): the unit's independent items (operations, seeds,
+    files or questions), as a list of objects. Each has "name" (a short
+    lowercase key, unique in the unit) and, as they apply, "purpose" (what
+    the item establishes), "expected_result" (what the result must hold
+    for it), "acceptance" (how to tell it is done), "scope" (where it
+    applies), "depends_on" (names of this unit's parts it needs first) and
+    "order". "replaces": "<unit key>/<part name>" takes over a part of a
+    retired unit. Each part is recorded with its own identity, the session
+    is given exactly these parts, and it reports each one.
 
 ADD_EDGE: a dependency between two units.
   source_node, target_node (required): node keys. The target needs the
@@ -106,6 +115,8 @@ REVISE_UNIT: give the unit a new instruction. The Engineer assesses it
   description (required): the new instruction, as for CREATE_NODE.
   capability, organizational_role (optional): when the unit needs another
     pair.
+  parts (optional): the unit's parts restated, as for CREATE_NODE. A part
+    named again keeps its identity; a part left out is dropped.
   rationale (required): what was wrong with the old instruction.
 
 RETIRE_UNIT: give the unit up. Its reviews are retired with it, and the
@@ -170,6 +181,11 @@ Rules:
    and base each decision on the cause the view states, not on a guess.
 7. A decision the view lists as refused was not applied; its reason says
    why. Decide again only if something has changed.
+8. A unit whose parts are independent and many is better as several
+   units. Declare parts on every research unit that has them.
+9. A plan is admitted only when the run's whole work graph fits the
+   objective's budget; the view shows each budget projection. A refused
+   plan created none of its units: plan again within what remains.
 """
 
 # The answer an unusable reply is returned with, once (the Engineer's rule
@@ -222,6 +238,19 @@ def _render_orchestrator_view(view):
                 run.get("orchestration_id", "?"),
                 run.get("mode", "?"),
                 run.get("status", "?")))
+            # PROP-36: the budget projections the run's plans were
+            # admitted or refused on, newest last.
+            for p in run.get("projections") or []:
+                line = ("  budget projection %s: %s units %s; needs %s;"
+                        " remaining %s" % (
+                            p.get("projection_id", "?"),
+                            p.get("verdict", "?"),
+                            ", ".join(p.get("new_units") or []) or "-",
+                            json.dumps(p.get("need"), sort_keys=True),
+                            json.dumps(p.get("headroom"), sort_keys=True)))
+                if p.get("reason"):
+                    line += " (%s)" % p["reason"]
+                prompt_parts.append(line)
 
     verdicts = {}
     for binding in data.get("engineering_bindings", []) or []:
@@ -246,6 +275,11 @@ def _render_orchestrator_view(view):
                     nd.get("organizational_role") or "-",
                     nd.get("status", "?"),
                     verdicts.get(nd.get("node_id"), "-")))
+            # PROP-36: the unit's declared parts and their plan status.
+            if nd.get("parts"):
+                prompt_parts.append("  parts: %s" % ", ".join(
+                    "%s (%s)" % (p.get("name", "?"), p.get("status", "?"))
+                    for p in nd["parts"]))
 
     if edges:
         prompt_parts.append("\n## Edges\n")

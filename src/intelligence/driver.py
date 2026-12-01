@@ -57,6 +57,7 @@ from .outcomes import (
     unit_decisions,
 )
 from . import deployment
+from . import parts as part_lib
 from .problems import (
     DIAGNOSIS_SHAPE,
     FIX_PUBLISHED,
@@ -772,7 +773,12 @@ class ContinuousDriver:
             obj = self.plan.objective(run["objective_id"])
             if obj is None:
                 continue
-            run_nodes = self.plan.orchestration_nodes(run_id)
+            # PROP-36 (DEC-46): each unit's declared parts and the run's
+            # budget projections are in the Delegator's view, only where
+            # there are any, so a run with none is shown exactly as before.
+            run_nodes = [self._with_parts(nd) for nd in
+                         self.plan.orchestration_nodes(run_id)]
+            run = self._with_projections(run)
             run_edges = []
             run_bindings = []
             run_outputs = []
@@ -846,7 +852,8 @@ class ContinuousDriver:
                 applicator = OrchestrationApplicator(
                     self.plan, orchestration_id=run_id,
                     ro=self.ro, store=self.taskforce.store,
-                    context=self.problem_context)
+                    context=self.problem_context,
+                    reasoning_digest=orch.get("input_digest"))
                 applied = applicator.apply(orch["decisions"], now)
                 if t:
                     for item in applied:
@@ -866,6 +873,29 @@ class ContinuousDriver:
             combined["delegate_to_engineer"].extend(
                 orch.get("delegate_to_engineer", []))
         return combined
+
+    def _with_parts(self, node):
+        """The unit as the Delegator sees it: with its declared parts and
+        their plan status, when it declared any (PROP-36)."""
+        declared = part_lib.node_parts(self.plan, node["node_id"],
+                                       active_only=False)
+        if not declared:
+            return node
+        return dict(node, parts=[
+            {"name": p["name"], "part_id": p["part_id"],
+             "status": p["status"]} for p in declared])
+
+    def _with_projections(self, run):
+        """The run as the Delegator sees it: with its newest budget
+        projections, when it has any (PROP-36)."""
+        recorded = part_lib.projections(self.plan, run["orchestration_id"])
+        if not recorded:
+            return run
+        return dict(run, projections=[
+            {"projection_id": p["projection_id"], "verdict": p["verdict"],
+             "new_units": p["new_units"], "need": p["need"],
+             "headroom": p["headroom"], "reason": p["reason"]}
+            for p in recorded[-3:]])
 
     def _realize_engineer_nodes(self, now):
         """Realize ENGINEER_REASONING nodes through the Engineer.
@@ -1523,8 +1553,13 @@ class ContinuousDriver:
                         raise ValueError(
                             "the adopted READY assessment carries no"
                             " guidance")
+                    # PROP-36 (DEC-46): the unit's declared parts reach its
+                    # frozen contract.
+                    declared = part_lib.contract_parts(self.plan,
+                                                       node["node_id"])
                     proposal = node_to_proposal(
-                        node, objective["text"],
+                        dict(node, declared_parts=declared) if declared
+                        else node, objective["text"],
                         predecessors=pred_edges if pred_edges else None,
                         guidance=guidance, review_of=review_of)
                     proposal["objective_id"] = run["objective_id"]
@@ -1537,6 +1572,14 @@ class ContinuousDriver:
                         self._create_full_authority_binding(
                             node, result, now,
                             binding_ordinal=rerun_ordinal or 1)
+                        if declared:
+                            # The parts are bound to the binding's sequence.
+                            bound = self.plan.authority_binding_for_node(
+                                node["node_id"])
+                            if bound is not None:
+                                with self.plan.transaction() as cur:
+                                    part_lib.record_binding(
+                                        cur, node["node_id"], bound, now)
                         if t:
                             t.result("admitted %s -> seq %s (6 tiers bound%s)"
                                      % (node.get("node_key", "?"),

@@ -369,7 +369,7 @@ def compose_specialist_prompt(guidance, finalization_class,
                               task=None, predecessor_findings=None,
                               repository_context=None, governed=False,
                               predecessor_inputs=False, review=False,
-                              research=False):
+                              research=False, declared_parts=None):
     """The complete prompt for one contract, deterministically.
 
     ``guidance`` is the Engineer's engineering guidance (the task's
@@ -409,6 +409,9 @@ def compose_specialist_prompt(guidance, finalization_class,
         parts.append(SHELL_NOTE)
         parts.append(FINDINGS_CONTRACT
                      % " BEFORE the final JSON line")
+        if declared_parts:
+            parts.append(parts_contract(declared_parts,
+                                        " BEFORE the final JSON line"))
         parts.append(SOURCE_MODIFYING_CONTRACT
                      % sorted(allowed_paths or []))
     else:
@@ -419,7 +422,43 @@ def compose_specialist_prompt(guidance, finalization_class,
         parts.append(FINDINGS_CONTRACT % "")
         if research:
             parts.append(CLAIMS_CONTRACT)
+        if declared_parts:
+            parts.append(parts_contract(declared_parts))
     return "".join(parts).replace("\r\n", "\n").replace("\r", "\n")
+
+
+PARTS_HEADING = "--- DECLARED PARTS ---"
+
+
+def parts_contract(declared_parts, before=""):
+    """PROP-36 (DEC-46): the contract's statement of the unit's declared
+    parts, each with the identity the organization tracks, and the one
+    line per part the result must carry (``parts.part_marks`` reads it).
+    ``before`` places the lines ahead of a final line another contract
+    requires."""
+    from .parts import DONE, NOT_DONE, PART_MARK
+    lines = ["", "", PARTS_HEADING,
+             "This unit's work is these declared parts. The organization"
+             " tracks each one by its identity:"]
+    for n, part in enumerate(declared_parts, 1):
+        line = '%d. %s "%s"' % (n, part["part_id"], part["name"])
+        details = ["%s: %s" % (label, part[key]) for label, key in (
+            ("Purpose", "purpose"), ("Result", "expected_result"),
+            ("Done when", "acceptance"), ("Scope", "scope"))
+            if part.get(key)]
+        if part.get("depends_on"):
+            details.append("After: %s" % ", ".join(part["depends_on"]))
+        if details:
+            line += ". " + ". ".join(details)
+        lines.append(line)
+    lines += ["Work on these parts. In your final response%s, give one line"
+              " per part, exactly one of:" % before,
+              "%s <part id> %s" % (PART_MARK, DONE),
+              "%s <part id> %s: <why>" % (PART_MARK, NOT_DONE),
+              "A part is %s only when your result states what you found or"
+              " produced for it." % DONE,
+              "--- END PARTS ---"]
+    return "\n".join(lines)
 
 
 def frozen_specialist_prompt(record_payload, store):

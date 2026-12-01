@@ -157,6 +157,161 @@ class AgreementTests(unittest.TestCase):
                                  verify.tokens_of(text))
 
 
+class DeclaredPartsTests(unittest.TestCase):
+    """PROP-36 (D-TF-78): both tools read a part's mark as Autobot does,
+    state the same chain from the same records, and the verifier's
+    PART_CHAIN holds it."""
+
+    P1, P2 = "pt_" + "a1" * 16, "pt_" + "b2" * 16
+
+    def test_both_tools_read_part_marks_as_autobot_does(self):
+        from intelligence import parts
+        texts = ("AUTOBOT_PART %s DONE\nAUTOBOT_PART %s NOT_DONE: no source\n"
+                 % (self.P1, self.P2),
+                 "- `AUTOBOT_PART %s DONE`\n**AUTOBOT_PART %s NOT_DONE**"
+                 % (self.P1, self.P2),
+                 "AUTOBOT_PART %s DONEX\nAUTOBOT_PART %s NOT_DONE because"
+                 % (self.P1, self.P2),
+                 "AUTOBOT_PART %s NOT_DONE\nAUTOBOT_PART %s DONE: later"
+                 % (self.P1, self.P1), "")
+        for text in texts:
+            want = parts.part_marks(text)
+            for pid in (self.P1, self.P2):
+                with self.subTest(text=text[:40], part=pid):
+                    expected = (want.get(pid) or {}).get("mark")
+                    data = text.encode("utf-8")
+                    self.assertEqual(extract.part_mark(data, pid), expected)
+                    self.assertEqual(verify.mark_of_part(data, pid), expected)
+
+    def _fixture(self, shown_p2="missing"):
+        """One unit with two declared parts, bound, assigned, run,
+        accepted, and shown to one consumer."""
+        from intelligence import parts
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        result = ("result\nAUTOBOT_PART %s DONE\nAUTOBOT_PART %s NOT_DONE:"
+                  " not reached\n" % (self.P1, self.P2)).encode("utf-8")
+        address = "sha256:" + hashlib.sha256(result).hexdigest()
+        objects = os.path.join(tmp, "store", "objects", address[7:9])
+        os.makedirs(objects)
+        with open(os.path.join(objects, address[7:]), "wb") as fh:
+            fh.write(result)
+        intel = sqlite3.connect(os.path.join(tmp, "intelligence.db"))
+        for ddl in parts.DDL:
+            intel.execute(ddl)
+        intel.executescript(
+            "CREATE TABLE orchestration_reasoning (orchestration_cycle_id"
+            " INTEGER PRIMARY KEY, input_digest TEXT, application_results"
+            " TEXT);"
+            "CREATE TABLE project_assignments (assignment_id TEXT PRIMARY"
+            " KEY, sequence_id TEXT, attempt_id TEXT, execution TEXT);"
+            "CREATE TABLE orchestration_authority_bindings (binding_id TEXT"
+            " PRIMARY KEY, node_id TEXT, binding_ordinal INTEGER,"
+            " sequence_id TEXT, bound_utc TEXT);")
+        intel.execute("INSERT INTO orchestration_reasoning VALUES (1,"
+                      " 'dig_1', ?)", (json.dumps([{
+                          "decision_id": "orc_1", "class": "CREATE_NODE",
+                          "status": "CREATED",
+                          "parts": [self.P1, self.P2]}]),))
+        for n, pid in enumerate((self.P1, self.P2), 1):
+            body = {"depends_on": [], "purpose": "item %d" % n}
+            intel.execute(
+                "INSERT INTO work_parts (part_id, orchestration_id,"
+                " objective_id, node_id, node_key, name, ordinal,"
+                " definition, definition_sha256, status,"
+                " created_by_decision, created_by_reasoning, created_utc,"
+                " updated_utc) VALUES (?, 'run_1', 'obj_1', 'nd_1',"
+                " 'catalog', ?, ?, ?, ?, 'ACTIVE', 'orc_1', 'dig_1', 't0',"
+                " 't0')", (pid, "item-%d" % n, n,
+                           json.dumps(body, sort_keys=True),
+                           "sha256:" + hashlib.sha256(json.dumps(
+                               body, sort_keys=True, separators=(",", ":"))
+                               .encode("utf-8")).hexdigest()))
+            for event, binding, assignment in (
+                    ("DECLARED", None, None), ("BOUND", "ob_1", None),
+                    ("ASSIGNED", None, "asg_1")):
+                intel.execute(
+                    "INSERT INTO work_part_events (part_id, event,"
+                    " decision_id, binding_id, sequence_id, assignment_id,"
+                    " recorded_utc) VALUES (?, ?, ?, ?, ?, ?, 't1')",
+                    (pid, event, "orc_1" if event == "DECLARED" else None,
+                     binding, None if event == "DECLARED" else "sq_1",
+                     assignment))
+        intel.execute("INSERT INTO orchestration_authority_bindings VALUES"
+                      " ('ob_1', 'nd_1', 1, 'sq_1', 't1')")
+        intel.execute("INSERT INTO project_assignments VALUES ('asg_1',"
+                      " 'sq_1', 'at_1', ?)", (json.dumps(
+                          {"declared_parts": [self.P1, self.P2]}),))
+        intel.execute("INSERT INTO project_assignments VALUES ('asg_2',"
+                      " 'sq_2', 'at_2', ?)", (json.dumps({"parts_view": {
+                          "units": [{"unit": "catalog", "sequence_id": "sq_1",
+                                     "accepted": [self.P1] + (
+                                         [self.P2] if shown_p2 == "accepted"
+                                         else []),
+                                     "missing": [self.P2]
+                                     if shown_p2 == "missing" else [],
+                                     "retired": [], "replaced": []}]}}),))
+        intel.commit()
+        intel.close()
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.executescript(
+            "CREATE TABLE sequences (sequence_id TEXT PRIMARY KEY, state"
+            " TEXT); CREATE TABLE attempts (attempt_id TEXT PRIMARY KEY,"
+            " sequence_id TEXT, created_utc TEXT); CREATE TABLE"
+            " attempt_artifacts (admission_id TEXT PRIMARY KEY, attempt_id"
+            " TEXT, content_sha256 TEXT, admitted_utc TEXT);")
+        auth.execute("INSERT INTO sequences VALUES ('sq_1', 'COMPLETED')")
+        auth.execute("INSERT INTO attempts VALUES ('at_1', 'sq_1', 't2')")
+        auth.execute("INSERT INTO attempt_artifacts VALUES ('ad_1', 'at_1',"
+                     " ?, 't3')", (address,))
+        auth.commit()
+        auth.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).parts()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).parts()
+        return stated, derived
+
+    def test_both_tools_state_the_same_chain_and_it_holds(self):
+        stated, derived = self._fixture()
+        out = []
+        verify.diff(stated, derived, "parts.json", out)
+        self.assertEqual(out, [])
+        self.assertEqual(len(stated["parts"]), 2)
+        checks = verify.part_checks({"parts.json": derived})
+        self.assertEqual([c["checks"]["PART_CHAIN"] for c in checks],
+                         ["PASS", "PASS"], checks)
+
+    def test_a_consumer_shown_an_unproduced_part_accepted_fails(self):
+        stated, derived = self._fixture(shown_p2="accepted")
+        checks = {c["part_id"]: c for c in verify.part_checks(
+            {"parts.json": derived})}
+        self.assertEqual(checks[self.P1]["checks"]["PART_CHAIN"], "PASS")
+        self.assertEqual(checks[self.P2]["checks"]["PART_CHAIN"], "FAIL")
+        self.assertIn("does not mark it done", checks[self.P2]["problems"][0])
+
+    def test_each_planted_parts_fault_differs_from_the_derivation(self):
+        stated, derived = self._fixture()
+        plants = [f for f in verify.FAULTS if f[2] == "parts.json"]
+        self.assertEqual(len(plants), 4)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, derived, "parts.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+
 class FreezeTests(unittest.TestCase):
     """Phase 2: a copy the driver took between its steps is a
     holder-boundary freeze only when its request's guard holds, and the

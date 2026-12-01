@@ -920,7 +920,9 @@ class EngineerService:
             predecessor_inputs=bool(requirement.get("predecessors")
                                     or proposal.get("review_of")),
             # A review says whether it examined the work (D-TF-32).
-            review=proposal["class"] == "REQUEST_REVIEW")
+            review=proposal["class"] == "REQUEST_REVIEW",
+            # PROP-36: the unit's declared parts, each to be marked.
+            declared_parts=proposal.get("declared_parts"))
         address = self.store.put(prompt.encode("utf-8"))
         bound = dict(proposal)
         bound["requirement"] = dict(requirement)

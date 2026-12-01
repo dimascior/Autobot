@@ -950,6 +950,9 @@ def retire_unit(plan, ro, cur, node, now, seen=None):
     seen.add(node["node_id"])
     _replace_binding(plan, cur, node, "FAILED", now)
     plan.update_node_status(cur, node["node_id"], "CANCELLED")
+    # PROP-36: the unit's declared parts are retired with it.
+    from .parts import retire as retire_parts
+    retire_parts(cur, node["node_id"], now)
     retired_with = []
     reassessed = []
     for edge in plan.edges_for_node(node["node_id"], "outbound"):

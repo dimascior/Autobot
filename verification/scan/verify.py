@@ -82,7 +82,9 @@ STRICT_TABLES = {
                    "attempt_environments", "attempt_candidates",
                    "duplicate_admissions"),
     "intelligence.db": ("coordinator_decisions", "capability_demonstrations",
-                        "retention_decisions", "seat_history")}
+                        "retention_decisions", "seat_history",
+                        # PROP-36 (D-TF-78): append-only by construction.
+                        "work_part_events", "decomposition_projections")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -93,6 +95,9 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
              "sessions.json", "staging.json", "reviews.json",
              "orchestration.json", "reasoning.json", "journal.json",
              "continuity.json", "objects.json")
+# Fact documents a scan from before their mechanism does not have: missing
+# is a failure only when the snapshot holds what they would state.
+OPTIONAL_DOCS = ("parts.json",)
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -513,6 +518,29 @@ def cut_parts(name, data, limit=PART_BYTES):
         spans.append((start, len(data)))
     return [{"name": "%s.part%d" % (name, n), "part_sha256": digest(
         data[a:b]), "byte_count": b - a} for n, (a, b) in enumerate(spans, 1)]
+
+
+def mark_of_part(data, part_id):
+    """PROP-36: the mark a result's last AUTOBOT_PART line gives one part,
+    DONE, NOT_DONE or None, read line by line (the verifier's own
+    reading of the line the contract asks for)."""
+    if not data:
+        return None
+    found = None
+    for raw in data.decode("utf-8", "replace").splitlines():
+        line = raw.lstrip(" \t>*`-").rstrip(" \t`*")
+        pieces = line.split(None, 2)
+        if len(pieces) < 3 or pieces[0] != "AUTOBOT_PART" or \
+                pieces[1] != part_id:
+            continue
+        for word in ("NOT_DONE", "DONE"):
+            if not pieces[2].startswith(word):
+                continue
+            tail = pieces[2][len(word):]
+            if not tail.strip(" \t") or tail.lstrip(" \t").startswith(":"):
+                found = word
+            break
+    return found
 
 
 def names_a_review(text):
@@ -1192,6 +1220,114 @@ class Derivation:
                                           "rows": rows}
         return out
 
+    def parts(self):
+        """PROP-36 (D-TF-78), re-derived on the verifier's own reading: each
+        declared part, its declaration, events, bindings, sequence states,
+        assignments, result marks and what consumers were shown."""
+        rows = self.intel.rows("SELECT * FROM work_parts ORDER BY part_id")
+        if not rows:
+            return {"parts": [], "projections": []}
+        cycles = self.intel.rows(
+            "SELECT orchestration_cycle_id, input_digest, application_results"
+            " FROM orchestration_reasoning ORDER BY orchestration_cycle_id")
+        digests = {c["input_digest"] for c in cycles}
+        declared_in = {}
+        for c in cycles:
+            for res in parse(c["application_results"], []) or []:
+                if not isinstance(res, dict):
+                    continue
+                if res.get("parts"):
+                    declared_in.setdefault(res.get("decision_id"), [
+                        c["orchestration_cycle_id"], sorted(res["parts"]),
+                        "CREATE"])
+                restated = (res.get("effect") or {}).get("parts") \
+                    if isinstance(res.get("effect"), dict) else None
+                if restated:
+                    declared_in.setdefault(res.get("proposal_id"), [
+                        c["orchestration_cycle_id"], sorted(restated),
+                        "REVISE"])
+        log = {}
+        for e in self.intel.rows("SELECT * FROM work_part_events ORDER BY"
+                                 " event_id"):
+            log.setdefault(e["part_id"], []).append([
+                e["event"], e["decision_id"], e["binding_id"],
+                e["sequence_id"], e["assignment_id"]])
+        views = {}
+        for a in self.intel.rows("SELECT assignment_id, execution FROM"
+                                 " project_assignments ORDER BY"
+                                 " assignment_id"):
+            pv = (parse(a["execution"], {}) or {}).get("parts_view") or {}
+            for unit in pv.get("units") or []:
+                for state in ("accepted", "missing", "retired", "replaced"):
+                    for pid in unit.get(state) or []:
+                        views.setdefault(pid, []).append([
+                            a["assignment_id"], unit.get("sequence_id"),
+                            state])
+        out = []
+        for p in rows:
+            pid = p["part_id"]
+            bindings, states, assigned, results = [], [], [], []
+            for b in self.intel.rows(
+                    "SELECT * FROM orchestration_authority_bindings WHERE"
+                    " node_id = ? ORDER BY binding_ordinal, rowid",
+                    (p["node_id"],)):
+                seq = b["sequence_id"]
+                bindings.append([b["binding_ordinal"], b["binding_id"], seq,
+                                 b["bound_utc"]])
+                state = self.auth.one("SELECT state FROM sequences WHERE"
+                                      " sequence_id = ?", (seq,))
+                states.append([seq, (state or {}).get("state")])
+                for a in self.intel.rows(
+                        "SELECT assignment_id, attempt_id, execution FROM"
+                        " project_assignments WHERE sequence_id = ? ORDER BY"
+                        " assignment_id", (seq,)):
+                    listed = (parse(a["execution"], {}) or {}).get(
+                        "declared_parts") or []
+                    assigned.append([a["assignment_id"], seq, a["attempt_id"],
+                                     pid in listed])
+                for att in self.auth.rows(
+                        "SELECT attempt_id FROM attempts WHERE sequence_id = ?"
+                        " ORDER BY created_utc, attempt_id", (seq,)):
+                    last = self.auth.rows(
+                        "SELECT content_sha256 FROM attempt_artifacts WHERE"
+                        " attempt_id = ? ORDER BY admitted_utc, admission_id",
+                        (att["attempt_id"],))
+                    if last:
+                        address = last[-1]["content_sha256"]
+                        results.append([att["attempt_id"], seq, address,
+                                        mark_of_part(self.store.get(address),
+                                                     pid)])
+            definition = parse(p["definition"], {})
+            out.append({
+                "part_id": pid, "name": p["name"], "node_id": p["node_id"],
+                "node_key": p["node_key"],
+                "orchestration_id": p["orchestration_id"],
+                "status": p["status"], "ordinal": p["ordinal"],
+                "definition_sha256": p["definition_sha256"],
+                "definition_holds": digest(canon(definition).encode("utf-8"))
+                == p["definition_sha256"],
+                "declared_by": p["created_by_decision"],
+                "declaration": declared_in.get(p["created_by_decision"]),
+                "reasoning_recorded": p["created_by_reasoning"] in digests,
+                "supersedes": p["supersedes_part_id"],
+                "superseded_by": p["superseded_by_part_id"],
+                "events": log.get(pid, []), "bindings": bindings,
+                "sequences": states, "assignments": assigned,
+                "results": results, "shown": sorted(views.get(pid, [])),
+                "source": self.pref("work_parts", p)})
+        projections = []
+        for r in self.intel.rows("SELECT * FROM decomposition_projections"
+                                 " ORDER BY recorded_utc, projection_id"):
+            projections.append({
+                "projection_id": r["projection_id"],
+                "orchestration_id": r["orchestration_id"],
+                "verdict": r["verdict"],
+                "new_units": parse(r["new_units"], []),
+                "need": parse(r["need"], {}),
+                "headroom": parse(r["headroom"], {}),
+                "source": self.pref("decomposition_projections", r)})
+        return {"parts": out, "projections": projections}
+
 
 def derive_all(snaps, store, repo, gate_root, marks):
     d = Derivation(snaps, store, repo, gate_root, marks)
@@ -1215,6 +1351,7 @@ def derive_all(snaps, store, repo, gate_root, marks):
     truth["staging.json"] = {"part_bytes": PART_BYTES, "stagings": stagings}
     truth["reviews.json"] = {"reviews": reviews}
     truth["orchestration.json"] = {"runs": d.orchestration()}
+    truth["parts.json"] = d.parts()
     truth["reasoning.json"] = d.reasoning()
     truth["continuity.json"] = {"tables": d.continuity()}
     return truth
@@ -1458,6 +1595,15 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
             fails.add("FILE_UNREADABLE", name, exc)
     if len(docs) != len(FACT_DOCS):
         return docs
+    for name in OPTIONAL_DOCS:
+        path = os.path.join(facts_dir, name)
+        if os.path.isfile(path):
+            try:
+                docs[name] = read_json(path)
+            except ValueError as exc:
+                fails.add("FILE_UNREADABLE", name, exc)
+        elif any(truth.get(name, {}).values()):
+            fails.add("FILE_MISSING", name)
     sdoc = docs["scan.json"]
     stamp = {}
     for name in DATABASES:
@@ -1521,8 +1667,8 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
     if canon(sdoc.get("marks")) != canon(requirement_marks(reqs)):
         fails.add("SCAN_MISMATCH", "scan.json:marks")
 
-    for name in FACT_DOCS:
-        if name in ("scan.json", "objects.json"):
+    for name in FACT_DOCS + OPTIONAL_DOCS:
+        if name in ("scan.json", "objects.json") or name not in docs:
             continue
         stated = {k: v for k, v in docs[name].items()
                   if k not in ("extractor", "snapshot", "generation")}
@@ -1620,6 +1766,109 @@ def review_history_before(run, node_id, before, accepted, seqs, by_id):
                         acc[1], j])
     out.sort(key=lambda x: (x[0], x[1]))
     return out
+
+
+PART_STATES = {"accepted": "ACTIVE", "missing": "ACTIVE",
+               "retired": "RETIRED", "replaced": "SUPERSEDED"}
+
+
+def part_checks(truth):
+    """PROP-36 (D-TF-78): PART_CHAIN for every declared part, over the
+    facts: the planning decision that declared it, its unit's bindings and
+    the assignments that name it, each attempt's mark, the accepted result,
+    and what each consumer was shown. PASS when every link the part has
+    reached holds; OPEN while its unit has not yet produced an accepted
+    result; FAIL with the broken links named."""
+    doc = truth.get("parts.json") or {}
+    parts = doc.get("parts") or []
+    by_id = {p["part_id"]: p for p in parts}
+    out = []
+    for p in parts:
+        problems = []
+        events = p["events"]
+        if not p["definition_holds"]:
+            problems.append("its definition does not hash to its digest")
+        decl = p["declaration"]
+        if not decl or p["part_id"] not in decl[1]:
+            problems.append("no applied decision lists it")
+        if not events or events[0][0] != "DECLARED" or \
+                events[0][1] != p["declared_by"]:
+            problems.append("its first event is not its declaration")
+        if decl and decl[2] == "CREATE" and not p["reasoning_recorded"]:
+            problems.append("the reasoning it names is not recorded")
+        bindings = {b[1]: b[2] for b in p["bindings"]}
+        assignments = {a[0]: a for a in p["assignments"]}
+        bound = [e for e in events if e[0] == "BOUND"]
+        for e in bound:
+            if bindings.get(e[2]) != e[3]:
+                problems.append("BOUND names binding %s, not its unit's"
+                                % e[2])
+        for e in events:
+            if e[0] == "ASSIGNED" and (e[4] not in assignments or
+                                       not assignments[e[4]][3]):
+                problems.append("ASSIGNED names assignment %s, which does"
+                                " not name it" % e[4])
+        bound_seqs = {e[3] for e in bound}
+        for a in p["assignments"]:
+            if a[1] in bound_seqs and not a[3]:
+                problems.append("assignment %s of a bound sequence does not"
+                                " name it" % a[0])
+        marks = {}
+        for r in p["results"]:
+            marks[r[1]] = r[3]
+        states = dict((s[0], s[1]) for s in p["sequences"])
+        accepted = [s for s in bound_seqs if states.get(s) == "COMPLETED"]
+        for a_id, seq, state in p["shown"]:
+            expected = PART_STATES.get(state)
+            if state == "accepted" and marks.get(seq) != "DONE":
+                problems.append("%s showed it accepted; its result does not"
+                                " mark it done" % a_id)
+            elif state == "missing" and marks.get(seq) == "DONE":
+                problems.append("%s showed it missing; its result marks it"
+                                " done" % a_id)
+            elif expected != "ACTIVE" and p["status"] != expected:
+                problems.append("%s showed it %s; it is %s" % (
+                    a_id, state, p["status"]))
+        kinds = [e[0] for e in events]
+        if p["status"] == "RETIRED" and "RETIRED" not in kinds:
+            problems.append("retired with no RETIRED event")
+        if p["superseded_by"]:
+            successor = by_id.get(p["superseded_by"]) or {}
+            if successor.get("supersedes") != p["part_id"] or \
+                    "SUPERSEDED" not in kinds:
+                problems.append("its successor does not name it")
+        if p["supersedes"]:
+            predecessor = by_id.get(p["supersedes"]) or {}
+            if predecessor.get("superseded_by") != p["part_id"] or \
+                    "TAKES_OVER" not in kinds:
+                problems.append("its predecessor does not name it")
+        if problems:
+            verdict = "FAIL"
+        elif p["status"] == "ACTIVE" and not accepted:
+            verdict = "OPEN"
+        else:
+            verdict = "PASS"
+        out.append({"part_id": p["part_id"], "node_key": p["node_key"],
+                    "status": p["status"],
+                    "checks": {"PART_CHAIN": verdict},
+                    "problems": problems[:12]})
+    return out
+
+
+def part_chain_items(truth, checks):
+    """D-TF-78's production reading: one item per declared part, dated by
+    its unit's first binding (a part not yet bound counts as after any
+    era), with its PART_CHAIN verdict."""
+    verdicts = {c["part_id"]: c for c in checks.get("parts") or []}
+    items = []
+    for p in (truth.get("parts.json") or {}).get("parts") or []:
+        when = min([b[3] for b in p["bindings"] if b[3]] or ["9999"])
+        c = verdicts.get(p["part_id"]) or {}
+        items.append((when, p["part_id"],
+                      (c.get("checks") or {}).get("PART_CHAIN", "OPEN"),
+                      {"node_key": p["node_key"], "status": p["status"],
+                       "problems": c.get("problems") or []}))
+    return items
 
 
 def run_checks(truth, store):
@@ -1887,7 +2136,7 @@ def run_checks(truth, store):
                     "orphan_sequences"] else "FAIL"}
     return {"sessions": sess_out, "sequences": seq_out, "decisions": unit_out,
             "revisions": revisions, "reasoning": reasoning_out,
-            "global": globals_}
+            "parts": part_checks(truth), "global": globals_}
 
 
 # ------------------------------------------------------ requirement rows
@@ -2291,6 +2540,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = fulfillment_items(truth, snaps["intelligence.db"])
         elif kind == "SCAN_LIFECYCLE":
             items = scan_lifecycle_items(scans_root)
+        elif kind == "PART_CHAIN":
+            items = part_chain_items(truth, checks)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -2562,6 +2813,20 @@ FAULTS = [
     ("a fact document names another generation", "GENERATION_MISMATCH",
      "sessions.json",
      lambda d: d.update(generation="gen:sha256:" + "5" * 64)),
+    # PROP-36 (D-TF-78): the declared-parts chain.
+    ("a declared part's identity changed", "FACT_MISMATCH", "parts.json",
+     lambda d: _first(d["parts"], lambda p: True).update(
+         part_id="pt_" + "0" * 32)),
+    ("a declared part dropped", "FACT_MISMATCH", "parts.json",
+     lambda d: d["parts"].pop()),
+    ("a part's predecessor changed", "FACT_MISMATCH", "parts.json",
+     lambda d: _first(d["parts"], lambda p: True).update(
+         supersedes="pt_" + "1" * 32)),
+    ("a consumer shown the wrong part accepted", "FACT_MISMATCH",
+     "parts.json",
+     lambda d: (lambda s: s.__setitem__(
+         2, "missing" if s[2] == "accepted" else "accepted"))(
+         _first(d["parts"], lambda p: p["shown"])["shown"][0])),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2572,7 +2837,8 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SNAPSHOT_FREEZE", "ERAS", "ROWS", "ROWS",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
-               "SNAPSHOT_FREEZE", "GENERATION", "GENERATION")
+               "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
+               "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -2744,7 +3010,8 @@ def main(argv=None):
         stamp, sessions=checks["sessions"], sequences=checks["sequences"]))
     write_json(os.path.join(vdir, "objectives.json"), dict(
         stamp, decisions=checks["decisions"], revisions=checks["revisions"],
-        reasoning=checks["reasoning"], global_checks=globals_))
+        reasoning=checks["reasoning"], parts=checks.get("parts") or [],
+        global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
         stamp, rows=rows))
     write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
@@ -2762,6 +3029,9 @@ def main(argv=None):
             by_check.setdefault(c, []).append(v)
     for d in checks["decisions"]:
         for c, v in d["checks"].items():
+            by_check.setdefault(c, []).append(v)
+    for p in checks.get("parts") or []:
+        for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]
                                       for r in checks["revisions"]]

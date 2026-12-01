@@ -81,7 +81,9 @@ STRICT_TABLES = {
                    "attempt_environments", "attempt_candidates",
                    "duplicate_admissions"),
     "intelligence.db": ("coordinator_decisions", "capability_demonstrations",
-                        "retention_decisions", "seat_history")}
+                        "retention_decisions", "seat_history",
+                        # PROP-36 (D-TF-78): append-only by construction.
+                        "work_part_events", "decomposition_projections")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -453,6 +455,23 @@ def _marked(data, mark):
             if rest.startswith(":"):
                 found.append(rest[1:])
     return found
+
+
+PART_MARK_LINE = re.compile(
+    r"^[ \t>*`-]*AUTOBOT_PART[ \t]+(pt_[0-9a-f]{32})[ \t]+(NOT_DONE|DONE)"
+    r"(?:[ \t]*:[ \t]*(.*?))?[ \t`*]*$", re.MULTILINE)
+
+
+def part_mark(data, part_id):
+    """PROP-36: the mark a result gives one declared part (its last
+    AUTOBOT_PART line for it): DONE, NOT_DONE, or None."""
+    if not data:
+        return None
+    mark = None
+    for m in PART_MARK_LINE.finditer(data.decode("utf-8", "replace")):
+        if m.group(1) == part_id:
+            mark = m.group(2)
+    return mark
 
 
 def single_word(values, words):
@@ -1238,6 +1257,124 @@ class Ledger:
                          "decisions": decisions})
         return runs
 
+    def parts(self):
+        """PROP-36 (D-TF-78): every declared part with the chain it rests
+        on: the decision and reasoning that declared it, its recorded
+        events, its unit's bindings and their sequences, the assignments
+        that name it, the mark each attempt's result gives it, and what
+        each consumer was shown of it. Empty before the first declaration
+        (the tables are created on first use)."""
+        if first(self.intel, "SELECT name FROM sqlite_master WHERE type ="
+                             " 'table' AND name = 'work_parts'") is None:
+            return {"parts": [], "projections": []}
+        applied, reasoned = {}, set()
+        for r in fetch(self.intel, "SELECT orchestration_cycle_id,"
+                                   " input_digest, application_results FROM"
+                                   " orchestration_reasoning ORDER BY"
+                                   " orchestration_cycle_id"):
+            reasoned.add(r["input_digest"])
+            for res in loads(r["application_results"], []) or []:
+                if not isinstance(res, dict):
+                    continue
+                # A CREATE_NODE declares parts; a REVISE_UNIT restates them
+                # under its own decision identity (the unit decision's).
+                if res.get("parts") and res.get("decision_id") not in applied:
+                    applied[res["decision_id"]] = [
+                        r["orchestration_cycle_id"], sorted(res["parts"]),
+                        "CREATE"]
+                effect = res.get("effect")
+                if isinstance(effect, dict) and effect.get("parts") and \
+                        res.get("proposal_id") not in applied:
+                    applied[res["proposal_id"]] = [
+                        r["orchestration_cycle_id"], sorted(effect["parts"]),
+                        "REVISE"]
+        events = {}
+        for e in fetch(self.intel, "SELECT * FROM work_part_events ORDER BY"
+                                   " event_id"):
+            events.setdefault(e["part_id"], []).append(
+                [e["event"], e["decision_id"], e["binding_id"],
+                 e["sequence_id"], e["assignment_id"]])
+        shown = {}
+        for a in fetch(self.intel, "SELECT assignment_id, execution FROM"
+                                   " project_assignments ORDER BY"
+                                   " assignment_id"):
+            view = (loads(a["execution"], {}) or {}).get("parts_view") or {}
+            for unit in view.get("units") or []:
+                for state in ("accepted", "missing", "retired", "replaced"):
+                    for pid in unit.get(state) or []:
+                        shown.setdefault(pid, []).append(
+                            [a["assignment_id"], unit.get("sequence_id"),
+                             state])
+        out = []
+        for p in fetch(self.intel, "SELECT * FROM work_parts ORDER BY"
+                                   " part_id"):
+            pid = p["part_id"]
+            bindings, assigned, results, states = [], [], [], []
+            for b in fetch(self.intel, "SELECT * FROM"
+                                       " orchestration_authority_bindings"
+                                       " WHERE node_id = ? ORDER BY"
+                                       " binding_ordinal, rowid",
+                           (p["node_id"],)):
+                seq = b["sequence_id"]
+                bindings.append([b["binding_ordinal"], b["binding_id"], seq,
+                                 b["bound_utc"]])
+                row = first(self.auth, "SELECT state FROM sequences WHERE"
+                                       " sequence_id = ?", (seq,))
+                states.append([seq, row["state"] if row else None])
+                for a in fetch(self.intel, "SELECT assignment_id, attempt_id,"
+                                           " execution FROM"
+                                           " project_assignments WHERE"
+                                           " sequence_id = ? ORDER BY"
+                                           " assignment_id", (seq,)):
+                    named = pid in ((loads(a["execution"], {}) or {}).get(
+                        "declared_parts") or [])
+                    assigned.append([a["assignment_id"], seq,
+                                     a["attempt_id"], named])
+                for att in fetch(self.auth, "SELECT attempt_id FROM attempts"
+                                            " WHERE sequence_id = ? ORDER BY"
+                                            " created_utc, attempt_id",
+                                 (seq,)):
+                    arts = fetch(self.auth, "SELECT content_sha256 FROM"
+                                            " attempt_artifacts WHERE"
+                                            " attempt_id = ? ORDER BY"
+                                            " admitted_utc, admission_id",
+                                 (att["attempt_id"],))
+                    if not arts:
+                        continue
+                    data = self.store.read(arts[-1]["content_sha256"],
+                                           "result")
+                    results.append([att["attempt_id"], seq,
+                                    arts[-1]["content_sha256"],
+                                    part_mark(data, pid)])
+            body = loads(p["definition"], {})
+            out.append({
+                "part_id": pid, "name": p["name"], "node_id": p["node_id"],
+                "node_key": p["node_key"],
+                "orchestration_id": p["orchestration_id"],
+                "status": p["status"], "ordinal": p["ordinal"],
+                "definition_sha256": p["definition_sha256"],
+                "definition_holds": address_of(canonical(body).encode(
+                    "utf-8")) == p["definition_sha256"],
+                "declared_by": p["created_by_decision"],
+                "declaration": applied.get(p["created_by_decision"]),
+                "reasoning_recorded": p["created_by_reasoning"] in reasoned,
+                "supersedes": p["supersedes_part_id"],
+                "superseded_by": p["superseded_by_part_id"],
+                "events": events.get(pid, []), "bindings": bindings,
+                "sequences": states, "assignments": assigned,
+                "results": results, "shown": sorted(shown.get(pid, [])),
+                "source": self.plan_ref("work_parts", p)})
+        projections = [{
+            "projection_id": r["projection_id"],
+            "orchestration_id": r["orchestration_id"],
+            "verdict": r["verdict"], "new_units": loads(r["new_units"], []),
+            "need": loads(r["need"], {}), "headroom": loads(r["headroom"], {}),
+            "source": self.plan_ref("decomposition_projections", r)}
+            for r in fetch(self.intel, "SELECT * FROM"
+                                       " decomposition_projections ORDER BY"
+                                       " recorded_utc, projection_id")]
+        return {"parts": out, "projections": projections}
+
     def findings(self, sequence_id):
         out = []
         for f in fetch(self.intel, "SELECT * FROM findings WHERE sequence_id"
@@ -1474,6 +1611,7 @@ def build(args):
                             "review_of": record["review_of"],
                             "findings": ledger.findings(seq["sequence_id"])})
     runs = ledger.orchestration()
+    declared_parts = ledger.parts()
     reasoning = ledger.reasoning()
     continuity = ledger.continuity()
 
@@ -1548,6 +1686,7 @@ def build(args):
     write("staging.json", {"part_bytes": PART_BYTES, "stagings": stagings})
     write("reviews.json", {"reviews": reviews})
     write("orchestration.json", {"runs": runs})
+    write("parts.json", declared_parts)
     write("reasoning.json", reasoning)
     write("journal.json", journal)
     write("continuity.json", {"tables": continuity})

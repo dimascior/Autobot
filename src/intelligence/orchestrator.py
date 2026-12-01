@@ -115,6 +115,32 @@ def _decision_digest(decision):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _plans_refused_unit(decision, refused):
+    """Whether a decision creates a unit the batch's budget projection
+    refused, or adds an edge to or from one."""
+    cls = decision.get("class")
+    if cls in ("CREATE_NODE", "CREATE_WORKSTREAM", "REQUEST_REVIEW"):
+        return (decision.get("node_key")
+                or decision.get("workstream_key")) in refused
+    if cls in ("ADD_EDGE", "ADD_DEPENDENCY"):
+        return bool({decision.get("source_node"),
+                     decision.get("target_node"),
+                     decision.get("review_of")} & refused)
+    return False
+
+
+def _projection_refusal(decision, projection):
+    """PROP-36: the result of a decision the budget projection refused."""
+    return {"decision_id": "orc_" + _decision_digest(decision)[:32],
+            "class": decision.get("class"),
+            "node_key": decision.get("node_key")
+            or decision.get("workstream_key"),
+            "status": "REFUSED",
+            "projection_id": projection["projection_id"],
+            "reason": "the budget projection refused this plan: %s"
+                      % projection["reason"]}
+
+
 def _taskforce_digest_input(taskforce):
     """Extract digest-safe representation from taskforce state.
     Handles both the structured format (lists of dicts) and simple
@@ -611,6 +637,14 @@ class OrchestratorService:
             state["open_problems"] = problems
         if view.closing:
             state["closing"] = True
+        # PROP-36 (DEC-46): a budget projection asks the Delegator once. A
+        # refused plan created nothing, so without this the state would be
+        # unchanged and the Delegator never shown why. Only when present.
+        projections = sorted(
+            p.get("projection_id", "") for r in view.runs
+            if isinstance(r, dict) for p in (r.get("projections") or []))
+        if projections:
+            state["projections"] = projections
         return _decision_digest(state)
 
     def _digest_state(self, view):
@@ -818,10 +852,14 @@ class OrchestrationApplicator:
     """
 
     def __init__(self, plan, orchestration_id=None, ro=None, store=None,
-                 context=None):
+                 context=None, reasoning_digest=None):
         self.plan = plan
         self.orchestration_id = orchestration_id
         self._ro = ro
+        # The Delegator cycle these decisions came from (its recorded
+        # reasoning's input digest): what a declared part names as the
+        # reasoning that created it (PROP-36).
+        self._reasoning = reasoning_digest
         # The content store, read for a unit outcome's reason in words
         # (the receipt's missing evidence); outcomes derive without it.
         self._store = store
@@ -898,18 +936,47 @@ class OrchestrationApplicator:
         Builds a symbolic→database ID mapping as it goes so that
         BIND_NODE_TO_PROJECT and SET_NODE_* decisions can reference
         nodes and projects by the symbolic IDs the model assigned
-        in earlier CREATE_NODE / CREATE_PROJECT decisions."""
+        in earlier CREATE_NODE / CREATE_PROJECT decisions.
+
+        PROP-36 (DEC-46): a batch that plans contract units is admitted
+        only on a budget projection of the run's whole declared work graph.
+        Refused, none of the batch's new units is created, nor any edge to
+        or from one, and each says why."""
         self._batch_refs = {}
+        projection = self._project(
+            [normalize_decision(d) for d in decisions], now)
+        refused = set(projection["new_units"]) \
+            if projection and projection["verdict"] == "REFUSED" else set()
         results = []
         for decision in decisions:
             normalized = normalize_decision(decision)
             self._resolve_batch_refs(normalized)
-            result = self._apply_one(normalized, now)
+            if refused and _plans_refused_unit(normalized, refused):
+                result = _projection_refusal(normalized, projection)
+            else:
+                result = self._apply_one(normalized, now)
+                if projection and result.get("status") == "CREATED" and \
+                        result.get("node_key") in projection["new_units"]:
+                    result["projection_id"] = projection["projection_id"]
             self._capture_batch_refs(normalized, result)
             results.append(result)
         self._batch_refs = {}
         self._file_assessment_requests(results, now)
         return results
+
+    def _project(self, decisions, now):
+        """The batch's budget projection (PROP-36), recorded; None when it
+        plans no contract unit or there is no run to plan in."""
+        orch_id = self.orchestration_id
+        if not orch_id or not hasattr(self.plan, "orchestration_run"):
+            return None
+        run = self.plan.orchestration_run(orch_id)
+        if run is None or not run.get("objective_id"):
+            return None
+        from . import parts
+        return parts.project_decomposition(
+            self.plan, self._ro, run, decisions, now,
+            reasoning=self._reasoning)
 
     def _file_assessment_requests(self, results, now):
         """PROP-2: every contract unit this batch created gets exactly one
@@ -1094,6 +1161,16 @@ class OrchestrationApplicator:
             return result
         proposal_id = units.decision_identity(cls, node, outcome, decision,
                                               "APPLIED")
+        # PROP-36: a revision may restate the unit's parts. A malformed
+        # restatement leaves them as they are, and the effect says why.
+        restated, parts_note = None, None
+        if cls == units.REVISE_UNIT and decision.get("parts") is not None:
+            from . import parts
+            restated, why = parts.validate_parts(decision["parts"])
+            if why is None and restated:
+                why = parts.check_takeovers(self.plan, orch_id, restated)
+            if why is not None:
+                restated, parts_note = None, "parts refused: %s" % why
         with self.plan.transaction() as cur:
             if cls == units.RETRY_UNIT:
                 effect = units.retry_unit(self.plan, self._ro, cur, node,
@@ -1101,6 +1178,12 @@ class OrchestrationApplicator:
             elif cls == units.REVISE_UNIT:
                 effect = units.revise_unit(self.plan, self._ro, cur, node,
                                            outcome, decision, now)
+                if restated is not None:
+                    from . import parts
+                    effect["parts"] = parts.revise(cur, node, restated,
+                                                   proposal_id, now)
+                elif parts_note:
+                    effect["parts_note"] = parts_note
             else:
                 effect = units.retire_unit(self.plan, self._ro, cur, node,
                                            now)
@@ -1155,6 +1238,11 @@ class OrchestrationApplicator:
             node_id = "nd_" + canonical_json_digest({
                 "run": orch_id, "key": node_key,
             })[:32]
+            # PROP-36 (DEC-46): the unit's declared parts, recorded with
+            # it. A malformed declaration does not lose the unit: it is
+            # created without parts and the note says why.
+            declared, parts_note = self._declared_parts(
+                decision, orch_id, node_id)
             with self.plan.transaction() as cur:
                 node = self.plan.create_orchestration_node(
                     cur, node_id, orch_id, node_key, now,
@@ -1165,11 +1253,25 @@ class OrchestrationApplicator:
                     resource_scope=rs, execution_profile=ep,
                     completion_policy=cp,
                     created_by_decision=decision_id)
+                part_ids = []
+                if declared:
+                    from . import parts
+                    run = self.plan.orchestration_run(orch_id) \
+                        if hasattr(self.plan, "orchestration_run") else None
+                    part_ids = parts.declare(
+                        cur, {"node_id": node_id, "orchestration_id": orch_id,
+                              "node_key": node_key},
+                        declared, decision_id, now,
+                        reasoning=self._reasoning,
+                        objective_id=(run or {}).get("objective_id"))
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "CREATED", "node_id": node_id,
                       "node_key": node_key}
-            if scope_note:
-                result["note"] = scope_note
+            if part_ids:
+                result["parts"] = part_ids
+            notes = [n for n in (scope_note, parts_note) if n]
+            if notes:
+                result["note"] = "; ".join(notes)
         else:
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "SKIPPED",
@@ -1185,6 +1287,25 @@ class OrchestrationApplicator:
             result["workstream_id"] = ws["workstream_id"]
 
         return result
+
+    def _declared_parts(self, decision, orch_id, node_id):
+        """``(parts, note)``: the decision's declared parts in canonical
+        form (none when it declares none), or no parts and why they were
+        refused. A unit that exists already keeps its parts: only a
+        REVISE_UNIT changes them."""
+        raw = decision.get("parts")
+        if raw is None:
+            return [], None
+        from . import parts
+        if self.plan.orchestration_node(node_id) is not None:
+            return [], ("parts not changed: the unit exists, and only"
+                        " REVISE_UNIT restates its parts")
+        declared, why = parts.validate_parts(raw)
+        if why is None and declared:
+            why = parts.check_takeovers(self.plan, orch_id, declared)
+        if why is not None:
+            return [], "parts refused: %s" % why
+        return declared, None
 
     def _apply_add_edge(self, decision, decision_id, now):
         source = decision.get("source_node") \
