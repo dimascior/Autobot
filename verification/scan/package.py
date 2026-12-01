@@ -221,32 +221,43 @@ class Objective:
         self.reviews = {r["sequence_id"]: r
                         for r in g.facts["reviews.json"]["reviews"]}
         self.sequence_ids = [s for s, _ in self.obj["sequences"]]
-        # The revised unit: the node a REVISE_UNIT decision names; its
-        # reviewer: the node whose bindings review that node's records.
         decisions = [d for r in self.runs for d in r.get("decisions") or []]
-        revised = {d["origin_id"] for d in decisions if d.get("origin_id")}
         self.nodes = {n["node_id"]: n for r in self.runs for n in r["nodes"]}
-        self.unit = next((n for n in self.nodes.values()
-                          if n["node_id"] in revised), None)
         self.decisions = sorted(decisions, key=lambda d: d["created_utc"])
         record_of = {s["record_hash"]: sid for sid, s in self.seq.items()
                      if s.get("record_hash")}
-        self.binding_of_seq = {}
+        self.binding_of_seq, node_of_seq = {}, {}
         for n in self.nodes.values():
             for b in n.get("bindings") or []:
                 if b.get("sequence_id"):
                     self.binding_of_seq[b["sequence_id"]] = (
                         n["node_key"], b["binding_ordinal"])
-        unit_seqs = {b["sequence_id"] for b in (self.unit or {}).get(
-            "bindings") or [] if b.get("sequence_id")}
-        self.reviewer = None
+                    node_of_seq[b["sequence_id"]] = n
+        # The node that reviews each node: the one whose bindings' records
+        # review that node's records.
+        reviewer_of = {}
         for n in self.nodes.values():
             for b in n.get("bindings") or []:
                 rec = (self.seq.get(b.get("sequence_id")) or {}).get(
                     "record") or {}
-                if any(record_of.get(h) in unit_seqs
-                       for h in rec.get("review_of") or []):
-                    self.reviewer = n
+                for h in rec.get("review_of") or []:
+                    reviewed = node_of_seq.get(record_of.get(h))
+                    if reviewed is not None:
+                        reviewer_of[reviewed["node_id"]] = n
+        # The revised unit: a node a decision names that another node
+        # reviews. A run's decisions can name other nodes too (the B26
+        # production run retried three investigators after an interpreter
+        # halt before it revised its synthesis): they are not the unit.
+        # With several reviewed nodes named, it is the one the newest
+        # decision names; with none reviewed, the first node named.
+        newest = {d["origin_id"]: d["created_utc"] for d in self.decisions
+                  if d.get("origin_id")}
+        named = [n for n in self.nodes.values() if n["node_id"] in newest]
+        reviewed = [n for n in named if n["node_id"] in reviewer_of]
+        self.unit = max(reviewed, key=lambda n: newest[n["node_id"]]) \
+            if reviewed else (named[0] if named else None)
+        self.reviewer = reviewer_of.get((self.unit or {}).get("node_id"))
+        self.units_named = sorted(n["node_key"] for n in named)
         self.record_of = record_of
 
     def bindings(self, node):
@@ -503,7 +514,13 @@ class Package:
                     "located": g.row_ref("intelligence.db",
                                          "orchestration_authority_bindings",
                                          brow)})
-        self.emit("orchestration_nodes.json", {"nodes": nodes})
+        self.emit("orchestration_nodes.json", {
+            "nodes": nodes,
+            # The unit the revision documents are about, its reviewer, and
+            # every node a decision of the run names.
+            "revised_unit": (o.unit or {}).get("node_key"),
+            "reviewer": (o.reviewer or {}).get("node_key"),
+            "nodes_named_by_decisions": o.units_named})
         self.emit("authority_bindings.json", {"bindings": bindings})
         assignments = []
         for row in g.fetch("intelligence.db", "SELECT * FROM project_assignments"

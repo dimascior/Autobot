@@ -925,6 +925,82 @@ class ScanLifecycleTests(unittest.TestCase):
         self.assertNotIn("hand", items)
 
 
+class _Facts:
+    """A generation that holds only the facts the package's Objective
+    reads: one objective, one run."""
+
+    def __init__(self, nodes, decisions, sequences):
+        self.facts = {
+            "objectives.json": {"objectives": [
+                {"objective_id": "obj-1", "sequences": []}]},
+            "orchestration.json": {"runs": [
+                {"objective_id": "obj-1", "nodes": nodes,
+                 "decisions": decisions}]},
+            "sequences.json": {"sequences": sequences},
+            "sessions.json": {"sessions": []},
+            "staging.json": {"stagings": []},
+            "reviews.json": {"reviews": []}}
+
+
+class RevisedUnitTests(unittest.TestCase):
+    """The proof package's revision documents are about one unit: a node a
+    decision names that another node reviews. The B26 production run's
+    decisions named four nodes (three investigators retried after an
+    interpreter halt, then the synthesis revised after its review); the
+    package took the first node named, which nothing reviews, and its
+    revision, review and citation documents came out empty."""
+
+    @staticmethod
+    def _node(key, sequences):
+        return {"node_id": "nd_" + key, "node_key": key,
+                "bindings": [{"sequence_id": s, "binding_ordinal": n}
+                             for n, s in enumerate(sequences, 1)]}
+
+    @staticmethod
+    def _decision(key, when):
+        return {"origin_id": "nd_" + key, "created_utc": when}
+
+    def _objective(self, decisions, reviews=("sq_syn1",)):
+        nodes = [self._node("search", ["sq_s1", "sq_s2"]),
+                 self._node("synthesis", ["sq_syn1", "sq_syn2"]),
+                 self._node("review", ["sq_r1"])]
+        sequences = [{"sequence_id": s, "record_hash": "h_" + s, "record": {}}
+                     for s in ("sq_s1", "sq_s2", "sq_syn1", "sq_syn2")]
+        sequences.append({"sequence_id": "sq_r1", "record_hash": "h_sq_r1",
+                          "record": {"review_of": ["h_" + s
+                                                   for s in reviews]}})
+        return producer.Objective(_Facts(nodes, decisions, sequences),
+                                  "obj-1")
+
+    def test_the_unit_is_the_reviewed_node_a_decision_names(self):
+        o = self._objective([
+            self._decision("search", "2026-11-30T13:47:36Z"),
+            self._decision("synthesis", "2026-12-01T01:06:36Z")])
+        self.assertEqual(o.unit["node_key"], "synthesis")
+        self.assertEqual(o.reviewer["node_key"], "review")
+        self.assertEqual(o.units_named, ["search", "synthesis"])
+
+    def test_with_several_reviewed_nodes_it_is_the_newest_decisions(self):
+        o = self._objective([
+            self._decision("synthesis", "2026-11-30T13:47:36Z"),
+            self._decision("search", "2026-12-01T01:06:36Z")],
+            reviews=("sq_syn1", "sq_s2"))
+        self.assertEqual(o.unit["node_key"], "search")
+        self.assertEqual(o.reviewer["node_key"], "review")
+
+    def test_with_no_reviewed_node_named_it_is_the_first_named(self):
+        o = self._objective([
+            self._decision("search", "2026-11-30T13:47:36Z")])
+        self.assertEqual(o.unit["node_key"], "search")
+        self.assertIsNone(o.reviewer)
+
+    def test_with_no_decision_there_is_no_unit(self):
+        o = self._objective([])
+        self.assertIsNone(o.unit)
+        self.assertIsNone(o.reviewer)
+        self.assertEqual(o.units_named, [])
+
+
 class _PackageFiles:
     """The validator's reading of the files a package carries."""
 
