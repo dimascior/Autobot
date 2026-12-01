@@ -1,0 +1,42 @@
+{
+ "counts": {
+  "INSTRUCTION_CARRY": 0,
+  "NEW": 3,
+  "RECURRENCE": 0,
+  "REFINEMENT": 0
+ },
+ "document": "review_delta.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "latest_review_binding": 3,
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "reviewed_binding": 3,
+ "reviewed_instruction": "prop:30187e07b2cdd8caf1ebcba794bf04058afae4b06ebad3c0839fcde4cfd65a94",
+ "rows": [
+  {
+   "classification": "NEW",
+   "earlier": [],
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:1c5b66a5b95bd60d0b7ad37e57e6b43843a1c0dc9dd190b505ec2284c8b29587",
+   "statement": "The query search row gives different match choices and omits argument metavars printed by installed help; the status row also omits CONFIG. The family-wide claim that these help shapes match is therefore inaccurate.",
+   "tokens": []
+  },
+  {
+   "classification": "NEW",
+   "earlier": [],
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:5785ab9d60ff06586439f4252646bd8c019cbb26bfbf712486ce6d5bc7774621",
+   "statement": "The query members pagination counts have no capture times, and source/runtime generation captures are recorded only approximately. These moving or snapshot-bound values do not carry the exact freshness boundary required for the conclusion.",
+   "tokens": []
+  },
+  {
+   "classification": "NEW",
+   "earlier": [],
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:c803fbd7048d700a267db3f05a903655f28f49940dadabb6768921aa9efd1cb0",
+   "statement": "The synthesis labels two historical trace failures as explained from a different refused probe and from help shape, without re-testing the original identities or demonstrating the claimed query gate field. The stated design explanations are not established by the cited evidence.",
+   "tokens": []
+  }
+ ],
+ "rule": "an earlier finding matches when both name a claim id or record (in statement, follow-up or component), or their statement and follow-up content words overlap by at least 50% of the smaller set. NEW: no match. INSTRUCTION_CARRY: a match the instruction for the reviewed revision did not carry. RECURRENCE: a carried match of the same class with a shared token or at least 60% overlap. REFINEMENT: any other match."
+}

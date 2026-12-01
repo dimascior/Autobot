@@ -1433,40 +1433,219 @@ class TerminalUsageTests(unittest.TestCase):
                              whole)
 
 
-class _Refusals:
-    """A plan store whose refusal query answers ``rows``."""
+class PackageFulfillmentTests(unittest.TestCase):
+    """D-TF-75 in the proof package: the producer's and the validator's
+    reading of the rule, held to the runtime's (closure.fulfillment_of),
+    to the verifier's and to each other. Both counted only a refused
+    contract as a budget's refusal. The B26 production run retired its
+    synthesis after the repairs budget had refused its revision and its
+    retry: the package read COMPLETED_WITH_RETIRED_UNITS where the run had
+    recorded LIMIT_EXHAUSTED, and validated."""
 
-    def __init__(self, rows):
-        self.rows = rows
-        self.conn = self
+    BEGAN = "2026-11-30T08:02:20Z"
 
-    def execute(self, sql, args=()):
-        return self
+    @staticmethod
+    def _proposal(note, created="2026-11-30T09:00:00Z", status="REJECTED"):
+        return {"proposal_id": "prop:x", "class": "REVISE_UNIT",
+                "status": status, "note": note, "created_utc": created}
 
-    def fetchall(self):
-        return self.rows
+    def test_a_repair_the_budget_refused_is_a_budgets_refusal(self):
+        counted = [
+            self._proposal(closure.REPAIRS_SPENT + ": REVISE_UNIT is refused"
+                           " for the rest of the run"),
+            self._proposal("budget: max_contracts 16 reached"),
+            # SQLite's LIKE, which the runtime asks with, ignores case.
+            self._proposal("Budget: in another case")]
+        others = [
+            self._proposal("3 unfinished"),
+            self._proposal("budget: before the run began",
+                           created="2026-11-29T00:00:00Z"),
+            self._proposal("budget: but not refused", status="APPLIED"),
+            self._proposal(None)]
+        self.assertEqual(producer.budget_refusals(counted + others,
+                                                  self.BEGAN), counted)
+
+    def test_the_tools_read_the_notes_the_runtime_writes(self):
+        self.assertEqual(producer.BUDGET_NOTES, validator.BUDGET_NOTES)
+        self.assertEqual(producer.BUDGET_NOTES, verify.BUDGET_NOTES)
+        self.assertEqual(closure.REPAIRS_SPENT.lower(),
+                         producer.BUDGET_NOTES[1])
+
+    def test_the_three_readings_of_the_rule_agree(self):
+        for retired, rejected, refused in itertools.product(
+                (False, True), repeat=3):
+            ours = producer.fulfillment_status(True, retired, rejected,
+                                               refused)
+            with self.subTest(retired=retired, rejected=rejected,
+                              refused=refused):
+                self.assertEqual(ours, validator.fulfillment_derived(
+                    False, retired, rejected, refused))
+                self.assertEqual(ours, verify.fulfillment_rule(
+                    retired, rejected, [], [], refused))
+
+    def test_retired_work_a_budget_refused_is_limit_exhausted(self):
+        self.assertEqual(producer.fulfillment_status(True, True, True, True),
+                         "LIMIT_EXHAUSTED")
+        self.assertEqual(producer.fulfillment_status(True, False, True, True),
+                         "LIMIT_EXHAUSTED")
+        self.assertEqual(producer.fulfillment_status(True, True, False,
+                                                     False),
+                         "COMPLETED_WITH_RETIRED_UNITS")
+        self.assertEqual(producer.fulfillment_status(True, False, False,
+                                                     True), "FULFILLED")
+
+    def test_an_open_run_is_not_terminated_whatever_else(self):
+        self.assertEqual(producer.fulfillment_status(False, True, True, True),
+                         "NOT_TERMINATED")
+        self.assertEqual(validator.fulfillment_derived(True, True, True,
+                                                       True),
+                         "NOT_TERMINATED")
+
+
+class PackageClaimTests(unittest.TestCase):
+    """What a package claims is worded for any objective. The claims named
+    Pilot 4, whose package was the first; in the package of the B26
+    production run they read "pilot 4's revision instructions omitted
+    corrections" beside that run's own documents, and D-TF-79 had none."""
+
+    def test_no_claim_names_an_objective(self):
+        for text, _rid, _document, _pointer in producer.CLAIMS:
+            self.assertNotIn("pilot", text.lower(), text)
+
+    def test_each_claim_names_its_requirement_and_a_package_document(self):
+        self.assertEqual(
+            [rid for _text, rid, _document, _pointer in producer.CLAIMS],
+            ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
+             "D-TF-75", "D-TF-76", "D-TF-79"])
+        for text, rid, document, pointer in producer.CLAIMS:
+            # C8 is the defect D-TF-70's row carries.
+            self.assertTrue(text.startswith(
+                "C8:" if rid == "D-TF-70" else rid + ":"), text)
+            self.assertTrue(document.endswith(".json") and
+                            pointer.startswith("/"), text)
+
+
+class _PlanStore:
+    """The plan store closure.fulfillment_of reads. Its ``conn`` is an SQLite
+    connection with the plan store's row type (sqlite3.Row) over a proposals
+    table with the plan store's own column names (planstore.py), so each of
+    the rule's queries selects its own rows by its own filters: the refusal
+    query, REJECTED proposals carrying a budget's note; the retirement
+    query, APPLIED RETIRE_UNIT decisions, whose body is the one
+    outcomes.record_unit_decision writes."""
+
+    def __init__(self, rows=()):
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute(
+            "CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY,"
+            " class TEXT NOT NULL, objective_id TEXT, status TEXT NOT NULL,"
+            " body TEXT NOT NULL, created_utc TEXT NOT NULL, note TEXT)")
+        self.conn.executemany(
+            "INSERT INTO proposals (proposal_id, class, objective_id, status,"
+            " body, created_utc, note) VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+
+
+# The run the fulfillment tests read: rows before it began are not its own.
+_RUN = {"orchestration_id": "orch_1", "objective_id": "obj_1",
+        "created_utc": "2026-12-01T09:00:00Z"}
+
+
+def _refusal(pid="p", note="budget: max_contracts 16 reached",
+             cls="REVISE_UNIT", status="REJECTED",
+             at="2026-12-01T10:00:00Z", objective="obj_1"):
+    """A proposal row: by default an ordinary budget refusal, a revision the
+    contracts budget REJECTED with the note it writes."""
+    return (pid, cls, objective, status, "{}", at, note)
+
+
+def _retirement(pid="p_ret", outcome="O17", reason=None,
+                status="APPLIED", at="2026-12-01T11:00:00Z",
+                objective="obj_1"):
+    """A RETIRE_UNIT decision row: by default APPLIED to a unit that waited
+    to be staffed on a spent budget (O17), its body as
+    outcomes.record_unit_decision writes it."""
+    if reason is None:
+        reason = outcomes.O17_BUDGET_WORDS % "attempts"
+    body = {"class": "RETIRE_UNIT", "node_id": "n_u", "node_key": "u",
+            "orchestration_id": "orch_1", "objective_id": objective,
+            "outcome": outcome, "reason": reason, "sequence_id": None,
+            "rationale": "the run's end state: %s" % reason,
+            "decision": {}}
+    return (pid, "RETIRE_UNIT", objective, status,
+            json.dumps(body, sort_keys=True), at, None)
 
 
 class FulfillmentTests(unittest.TestCase):
     """D-TF-75 (B26): the verifier's reading of a completed run's
     fulfillment, against the runtime's rule and record."""
 
+    def _runtime(self, rows, retired=True, rejected=False, unreviewed=False,
+                 blocked=False):
+        return closure.fulfillment_of(
+            _PlanStore(rows), dict(_RUN),
+            [{"node_key": "u"}] if retired else [],
+            [{"node_key": "v"}] if rejected else [],
+            ["w"] if unreviewed else [], ["x"] if blocked else [])
+
     def test_the_verifier_reads_the_rule_as_the_runtime_does(self):
         for flags in itertools.product((False, True), repeat=5):
             retired, rejected, unreviewed, blocked, refused = flags
             with self.subTest(flags):
-                runtime = closure.fulfillment_of(
-                    _Refusals([{"proposal_id": "p", "class": "REVISE_UNIT",
-                                "note": "budget: max_contracts",
-                                "created_utc": "t"}] if refused else []),
-                    {"objective_id": "obj_1", "created_utc": ""},
-                    [{"node_key": "u"}] if retired else [],
-                    [{"node_key": "v"}] if rejected else [],
-                    ["w"] if unreviewed else [], ["x"] if blocked else [])
+                runtime = self._runtime(
+                    [_refusal()] if refused else [], retired, rejected,
+                    unreviewed, blocked)
                 self.assertEqual(verify.fulfillment_rule(
                     ["u"] if retired else [], ["v"] if rejected else [],
                     ["w"] if unreviewed else [], ["x"] if blocked else [],
                     ["p"] if refused else []), runtime["fulfillment"])
+
+    def test_the_refusal_query_reads_ordinary_budget_refusals(self):
+        rows = [_refusal("p_c"),
+                _refusal("p_r", cls="RETRY_UNIT",
+                         note="the objective's repairs budget is spent (4)",
+                         at="2026-12-01T10:30:00Z"),
+                # Not refusals of this run's budget: another reason, a
+                # proposal the budget admitted, one from before the run
+                # began, one of another objective.
+                _refusal("p_other", note="the unit is not stuck"),
+                _refusal("p_ok", status="APPLIED"),
+                _refusal("p_old", at="2026-12-01T08:00:00Z"),
+                _refusal("p_obj", objective="obj_2")]
+        out = self._runtime(rows)
+        self.assertEqual(out["fulfillment"], closure.LIMIT_EXHAUSTED)
+        self.assertEqual([r["proposal_id"] for r in
+                          out["basis"]["refused_for_budget"]],
+                         ["p_c", "p_r"])
+        self.assertEqual(self._runtime(rows[2:])["fulfillment"],
+                         closure.COMPLETED_WITH_RETIRED_UNITS)
+
+    def test_the_retirement_query_reads_o17_spent_budget_retirements(self):
+        rows = [_retirement("p_o17"),
+                # Not a spent budget: a unit retired while only busy, one
+                # retired for another outcome, a refused retirement, one
+                # from before the run began, one of another objective.
+                _retirement("p_busy", reason="every session that could"
+                                             " take it is busy"),
+                _retirement("p_o6", outcome="O6"),
+                _retirement("p_no", status="REJECTED"),
+                _retirement("p_old", at="2026-12-01T08:00:00Z"),
+                _retirement("p_obj", objective="obj_2")]
+        out = self._runtime(rows)
+        self.assertEqual(out["fulfillment"], closure.LIMIT_EXHAUSTED)
+        self.assertEqual(out["basis"]["refused_for_budget"], [{
+            "proposal_id": "p_o17", "class": "RETIRE_UNIT",
+            "note": "waiting for staffing: " +
+                    outcomes.O17_BUDGET_WORDS % "attempts"}])
+        self.assertEqual(self._runtime(rows[1:])["fulfillment"],
+                         closure.COMPLETED_WITH_RETIRED_UNITS)
+
+    def test_refusals_come_before_retirements_in_the_record(self):
+        out = self._runtime([_retirement("p_a", at="2026-12-01T09:30:00Z"),
+                             _refusal("p_z", at="2026-12-01T10:00:00Z")])
+        self.assertEqual([r["proposal_id"] for r in
+                          out["basis"]["refused_for_budget"]],
+                         ["p_z", "p_a"])
 
     def _items(self, record):
         truth = _review_truth([(1, "REJECT", "2026-11-30T01:30:00Z",

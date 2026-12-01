@@ -1,0 +1,398 @@
+{
+ "bindings": [
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_d695addee83daa0fae80b11338a163b3"
+    },
+    "row_sha256": "sha256:de481da9ddce5ae6050bb689e2b5bcdcd3a2fb8f8ed6c7f6aecf26af64404101",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "command_synthesis",
+   "sequence_id": "sq_8da8a01aebd42e65ff208cd46ceb16bc",
+   "status": "SUPERSEDED",
+   "superseded_utc": "2026-11-30T13:47:36.013Z"
+  },
+  {
+   "binding_ordinal": 2,
+   "bound_utc": "2026-11-30T13:47:36.013Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_810b5c5a42e505feaa256008e42f3d9f"
+    },
+    "row_sha256": "sha256:1540d0ca3a5556b4a6c786228bd041b69f95b9595155aa949834a382ea81e1b7",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "command_synthesis",
+   "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+   "status": "SUPERSEDED",
+   "superseded_utc": "2026-12-01T01:06:36.001Z"
+  },
+  {
+   "binding_ordinal": 3,
+   "bound_utc": "2026-12-01T01:06:36.001Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_b653e998402d73de2fe34e4d06afef2b"
+    },
+    "row_sha256": "sha256:b1faf8b8987badf05aa1db29e996b59c88e2e6be6b766a3236743154ee7b2872",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "command_synthesis",
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  },
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_b0a5fb36eaaa02b34acbb4c9619bf07c"
+    },
+    "row_sha256": "sha256:9edc45a1d3a0d2df5560655a93b7e66b4ceef626d585a007ddde318ed71e7531",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "currency_and_runtime",
+   "sequence_id": "sq_fd50b4625466281f3add362f377d05c6",
+   "status": "FAILED",
+   "superseded_utc": "2026-11-30T13:47:36.013Z"
+  },
+  {
+   "binding_ordinal": 2,
+   "bound_utc": "2026-11-30T13:47:36.013Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_7a63248d52ed8fc0076a9f8fb27b1346"
+    },
+    "row_sha256": "sha256:0c696a00352c889222ad17926d29363856e173dd5b78e9559ddc532ca870a0e1",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "currency_and_runtime",
+   "sequence_id": "sq_301828279a7f8143537996cd0fffef35",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  },
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_4a1fd60255eaf1bc8d40432421c4f422"
+    },
+    "row_sha256": "sha256:06bdef059c916e3a1cffb9f9202b2fb33f355a83ad15090666ce6e4d8ef9bb45",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "digest_traversal",
+   "sequence_id": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "status": "FAILED",
+   "superseded_utc": "2026-11-30T13:47:36.013Z"
+  },
+  {
+   "binding_ordinal": 2,
+   "bound_utc": "2026-11-30T13:47:36.013Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_a83c72c62a6d25e1eca4bc2cb6fadcdf"
+    },
+    "row_sha256": "sha256:b1074a2fe4004f050c590784142c5ed60c093911a899c9836b54337a53daf265",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "digest_traversal",
+   "sequence_id": "sq_c2fac5ae0c942dffd6452ed9a2811641",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  },
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_c0e91a2f069e218059f30910e348e6d7"
+    },
+    "row_sha256": "sha256:0f20b9ef915257707c6a7cf646fa811f7d3c26a90dacfcf7045453b84c8621f9",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "record_and_trace",
+   "sequence_id": "sq_5a2994fec7caa5d6550cfc7bb0ab9254",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  },
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_dd4f3ea267ac9e8aa9a7910b658bb11a"
+    },
+    "row_sha256": "sha256:689d5878a76a6d173f2e9907fc2626ebfa07ceb736a9826152267301969de37b",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "review_command_synthesis",
+   "sequence_id": "sq_742ec4d2ee1c824d268c96448198e928",
+   "status": "SUPERSEDED",
+   "superseded_utc": "2026-11-30T13:47:36.013Z"
+  },
+  {
+   "binding_ordinal": 2,
+   "bound_utc": "2026-11-30T13:47:36.013Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_2dc5b8fb863a0e49c7c4d8b50f00fd9d"
+    },
+    "row_sha256": "sha256:09681fb0766486ba5a821c3936b4916129dc2e222296677397bf9acd639dcc50",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "review_command_synthesis",
+   "sequence_id": "sq_20b8608b8d13009c00a83ade28d10c57",
+   "status": "SUPERSEDED",
+   "superseded_utc": "2026-12-01T01:06:36.001Z"
+  },
+  {
+   "binding_ordinal": 3,
+   "bound_utc": "2026-12-01T01:06:36.001Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_9f498a98f778ebea8f809ccb28b41e80"
+    },
+    "row_sha256": "sha256:91d8696e01bcb77ce6edfe3c5764604f8fc4bf8413d7cf3920629140e9daa827",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "review_command_synthesis",
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  },
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-11-30T08:02:21.301Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_47ef9c0d6db1af8bab247299079b0883"
+    },
+    "row_sha256": "sha256:0eccc0a9b3bbfeffb27767c48e5f9d8f0ef4c92c60df0160b63be6f63d83113f",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "search_surfaces",
+   "sequence_id": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "status": "FAILED",
+   "superseded_utc": "2026-11-30T13:47:36.013Z"
+  },
+  {
+   "binding_ordinal": 2,
+   "bound_utc": "2026-11-30T13:47:36.013Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_c54064947fd22080c9184ea9a8024f3e"
+    },
+    "row_sha256": "sha256:fd3de79e797cd71ac97da977f3cd09815f0c5f73e561c2dc5d6175057722c7d4",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "search_surfaces",
+   "sequence_id": "sq_c4e8b3410bb3742b369ef72336761d82",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  }
+ ],
+ "document": "authority_bindings.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1"
+}

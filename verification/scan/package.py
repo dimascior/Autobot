@@ -349,6 +349,78 @@ def terminal_document_verdict(verdicts):
     return "PASS" if "PASS" in verdicts else "OPEN"
 
 
+# ----------------------------------------------------------------- claims
+
+# What a package claims: the claim, the requirement whose row the verifier
+# gives for it, and the package document and pointer that carry it. The
+# words name no objective; the package says which one it is about. (They
+# named Pilot 4, whose package was the first, and read wrongly in the
+# package of the B26 production run.)
+CLAIMS = (
+    ("D-TF-71: the sessions that were lent a terminal read it from"
+     " .autobot/inputs/TERMINAL.md, reported it and created no other; a"
+     " reported replacement of a terminal the session had used is counted"
+     " apart",
+     "D-TF-71", "terminal_usage.json", "/verdict"),
+    ("D-TF-72: the previous result was selected, staged in parts that"
+     " rebuild it, and read",
+     "D-TF-72", "revision_inputs.json", "/verdict"),
+    ("D-TF-73: every citation of the revision is open to its reviewer",
+     "D-TF-73", "citation_visibility.json", "/verdict"),
+    ("C8: whether a revision's instruction omitted corrections that the"
+     " rejecting reviews before it had asked for (true: the defect is"
+     " shown in this objective)",
+     "D-TF-70", "instruction_carry.json", "/c8_demonstrated"),
+    ("D-TF-74: a revision's instruction is the Delegator's words and the"
+     " ledger of every correction, and its decision records the ledger's"
+     " provenance",
+     "D-TF-74", "requirement_results.json", "/rows[requirement=D-TF-74]"),
+    ("D-TF-75: the objective's lifecycle ended; its fulfillment is derived"
+     " and recorded apart",
+     "D-TF-75", "fulfillment_status.json", "/fulfillment"),
+    ("D-TF-76: a --verify run's scans record how the run ended, the code"
+     " it ran and the generation each follows",
+     "D-TF-76", "requirement_results.json", "/rows[requirement=D-TF-76]"),
+    ("D-TF-79: a run with nothing in flight ends: a sequence halted in"
+     " verification and replaced by the plan no longer holds it open, and"
+     " a launch does not repeat an end state that changed nothing",
+     "D-TF-79", "requirement_results.json", "/rows[requirement=D-TF-79]"),
+)
+
+
+# ---------------------------------------------------- fulfillment (D-TF-75)
+
+# A proposal a budget refused: its note begins with one of these, compared
+# without case as SQLite's LIKE compares ASCII (closure.fulfillment_of:
+# "a contract, or a repair").
+BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+
+
+def budget_refusals(proposals, began):
+    """The objective's proposals a budget refused since its run began: a
+    contract the contracts budget refused, or a revision or retry the
+    repairs budget refused."""
+    return [p for p in proposals if p["status"] == "REJECTED"
+            and (p.get("note") or "").lower().startswith(BUDGET_NOTES)
+            and (p.get("created_utc") or "") >= (began or "")]
+
+
+def fulfillment_status(terminated, retired, rejected, refused):
+    """D-TF-75's rule over what the package derives: NOT_TERMINATED while
+    a run is open; LIMIT_EXHAUSTED when work was retired or left rejected
+    and a budget refused what it needed; else retired work, rejected work,
+    or FULFILLED."""
+    if not terminated:
+        return "NOT_TERMINATED"
+    if refused and (retired or rejected):
+        return "LIMIT_EXHAUSTED"
+    if retired:
+        return "COMPLETED_WITH_RETIRED_UNITS"
+    if rejected:
+        return "COMPLETED_WITH_REJECTED_WORK"
+    return "FULFILLED"
+
+
 def reads_naming(calls, outputs, order, names):
     """The reads that name any of ``names`` and the folded text of their
     outputs: a tool call with its output, or a command run with its own."""
@@ -1173,6 +1245,9 @@ class Package:
         run_rows = [g.one(intel, "SELECT * FROM orchestration_runs WHERE"
                           " orchestration_id = ?", (r["orchestration_id"],))
                     for r in o.runs]
+        began = min([r.get("created_utc") or "" for r in run_rows if r]
+                    or [""])
+        refused_any = budget_refusals(props, began)
         obj = g.one(intel, "SELECT * FROM objectives WHERE objective_id = ?",
                     (o.oid,))
         self.closure = {
@@ -1203,6 +1278,10 @@ class Package:
                                      "orchestration_engineering_bindings",
                                      latest_assessment)},
             "contract_refused_for_budget": [pref(p) for p in refused],
+            # Every proposal a budget refused since the run began: the
+            # contracts above, and the revisions and retries the repairs
+            # budget refused.
+            "refused_for_budget": [pref(p) for p in refused_any],
             "bindings_of_the_revised_unit": [
                 {"binding_ordinal": b["binding_ordinal"],
                  "sequence_id": b.get("sequence_id")} for b in unit_bindings],
@@ -1238,9 +1317,12 @@ class Package:
         rows' status. Fulfillment is derived from the work itself:
         FULFILLED when every unit completed and the newest examined review
         of each reviewed unit accepted it; LIMIT_EXHAUSTED when a unit was
-        retired and a contract it needed was refused for budget;
+        retired, or its work left rejected, and a budget refused what it
+        needed (a contract, or a revision or retry: the B26 production run
+        retired its synthesis after the repairs budget refused both);
         COMPLETED_WITH_RETIRED_UNITS when units were retired otherwise;
-        NOT_TERMINATED while the run is open."""
+        NOT_TERMINATED while the run is open. Where the runtime recorded
+        its own reading, the document says whether the two agree."""
         g, o, c = self.g, self.o, self.closure
         # The runtime's own record (D-TF-75), when the run completed under
         # it: meta "outcome:<run>"; a run completed before B26 has none.
@@ -1259,16 +1341,8 @@ class Package:
         retired = c["end_state"]["retired"]
         reviewed_reject = bool(self.history) and \
             self.history[-1]["judgment"] == "REJECT"
-        if not runs_done:
-            status = "NOT_TERMINATED"
-        elif retired and c["contract_refused_for_budget"]:
-            status = "LIMIT_EXHAUSTED"
-        elif retired:
-            status = "COMPLETED_WITH_RETIRED_UNITS"
-        elif reviewed_reject:
-            status = "COMPLETED_WITH_REJECTED_WORK"
-        else:
-            status = "FULFILLED"
+        status = fulfillment_status(runs_done, retired, reviewed_reject,
+                                    c["refused_for_budget"])
         self.emit("fulfillment_status.json", {
             "requirement": "D-TF-75",
             "lifecycle": {"objective": c["final"]["objective"]["status"],
@@ -1281,8 +1355,12 @@ class Package:
                 "retired_units": [r["proposal_id"] for r in retired],
                 "contracts_refused_for_budget": [
                     p["proposal_id"] for p in c["contract_refused_for_budget"]],
+                "refused_for_budget": [
+                    p["proposal_id"] for p in c["refused_for_budget"]],
                 "limits": c["limits"], "usage": c["usage"]},
             "recorded_by_the_runtime": recorded,
+            "agrees_with_the_runtime": None if recorded is None
+            else recorded["fulfillment"] == status,
             "complete_is_not_fulfilled": c["final"]["objective"]["status"] ==
             "COMPLETE" and status != "FULFILLED",
             "located": {"closure": "budget_and_closure.json"}})
@@ -1319,45 +1397,11 @@ class Package:
                     "located": verdict("reconciliation.json",
                                        "/rows[requirement=%s]" % rid)}
 
-        claims = [
-            {"claim": "D-TF-71: the revision's and its reviewer's sessions"
-                      " used the lent terminal at .autobot/inputs/TERMINAL.md",
-             "verifier_row": row("D-TF-71"),
-             "package": {"document": "terminal_usage.json",
-                         "pointer": "/verdict"}},
-            {"claim": "D-TF-72: the previous result was selected, staged in"
-                      " parts that rebuild it, and read",
-             "verifier_row": row("D-TF-72"),
-             "package": {"document": "revision_inputs.json",
-                         "pointer": "/verdict"}},
-            {"claim": "D-TF-73: every citation of the revision is open to its"
-                      " reviewer",
-             "verifier_row": row("D-TF-73"),
-             "package": {"document": "citation_visibility.json",
-                         "pointer": "/verdict"}},
-            {"claim": "C8: pilot 4's revision instructions omitted"
-                      " corrections earlier rejecting reviews asked for",
-             "verifier_row": row("D-TF-70"),
-             "package": {"document": "instruction_carry.json",
-                         "pointer": "/c8_demonstrated"}},
-            {"claim": "D-TF-74: a revision's instruction is the Delegator's"
-                      " words and the ledger of every correction, and its"
-                      " decision records the ledger's provenance",
-             "verifier_row": row("D-TF-74"),
-             "package": {"document": "requirement_results.json",
-                         "pointer": "/rows[requirement=D-TF-74]"}},
-            {"claim": "D-TF-75: the objective's lifecycle ended; its"
-                      " fulfillment is derived and recorded apart",
-             "verifier_row": row("D-TF-75"),
-             "package": {"document": "fulfillment_status.json",
-                         "pointer": "/fulfillment"}},
-            {"claim": "D-TF-76: a --verify run's scans record how the run"
-                      " ended, the code it ran and the generation each"
-                      " follows",
-             "verifier_row": row("D-TF-76"),
-             "package": {"document": "requirement_results.json",
-                         "pointer": "/rows[requirement=D-TF-76]"}},
-        ]
+        # A requirement the generation does not read has no row to stand
+        # beside its claim, so the package does not make that claim.
+        claims = [{"claim": text, "verifier_row": row(rid),
+                   "package": {"document": document, "pointer": pointer}}
+                  for text, rid, document, pointer in CLAIMS if rid in rows]
         for c in claims:
             c["chain"] = ["claim", "verifier row (verdicts/reconciliation.json)",
                           "package document", "facts of generation " +

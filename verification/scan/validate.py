@@ -482,6 +482,26 @@ def check_carry_and_delta(docs, src, fails):
             "latest_findings": len(rows)}
 
 
+BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+
+
+def fulfillment_derived(open_run, retired, rejected, refused):
+    """The validator's own reading of D-TF-75's rule (closure.
+    fulfillment_of): NOT_TERMINATED while a run is open; LIMIT_EXHAUSTED
+    when work was retired or left rejected and a budget refused what it
+    needed, a contract or a repair; else retired work, rejected work, or
+    FULFILLED."""
+    if open_run:
+        return "NOT_TERMINATED"
+    if refused and (retired or rejected):
+        return "LIMIT_EXHAUSTED"
+    if retired:
+        return "COMPLETED_WITH_RETIRED_UNITS"
+    if rejected:
+        return "COMPLETED_WITH_REJECTED_WORK"
+    return "FULFILLED"
+
+
 def check_closure(docs, src, fails):
     oid = next(iter(docs.values())).get("objective_id")
     closure = docs.get("budget_and_closure.json") or {}
@@ -493,8 +513,14 @@ def check_closure(docs, src, fails):
     repairs = sum(1 for p in props if p["class"] in (
         "REPAIR_TASK", "RETRY_UNIT", "REVISE_UNIT") and
         p["status"] == "APPLIED")
+    run_rows = src.intel.rows("SELECT orchestration_id, status, created_utc"
+                              " FROM orchestration_runs WHERE objective_id"
+                              " = ?", (oid,))
+    began = min([r.get("created_utc") or "" for r in run_rows] or [""])
+    # What a budget refused since the run began: a contract, or a repair.
     refused = [p for p in props if p["status"] == "REJECTED" and (
-        p.get("note") or "").startswith("budget:")]
+        p.get("note") or "").lower().startswith(BUDGET_NOTES)
+        and (p.get("created_utc") or "") >= began]
     retired = [p for p in props if p["class"] == "RETIRE_UNIT"]
     budget = src.intel.one("SELECT * FROM objective_budgets WHERE"
                            " objective_id = ?", (oid,)) or {}
@@ -508,26 +534,40 @@ def check_closure(docs, src, fails):
         fails.add("DERIVATION_MISMATCH", "budget_and_closure/limits")
     obj = src.intel.one("SELECT status FROM objectives WHERE objective_id"
                         " = ?", (oid,)) or {}
-    runs = src.intel.rows("SELECT status FROM orchestration_runs WHERE"
-                          " objective_id = ?", (oid,))
     history = (docs.get("review_history.json") or {}).get("reviews") or []
     reject = bool(history) and history[-1]["judgment"] == "REJECT"
-    if any(r["status"] == "ACTIVE" for r in runs):
-        own = "NOT_TERMINATED"
-    elif retired and refused:
-        own = "LIMIT_EXHAUSTED"
-    elif retired:
-        own = "COMPLETED_WITH_RETIRED_UNITS"
-    elif reject:
-        own = "COMPLETED_WITH_REJECTED_WORK"
-    else:
-        own = "FULFILLED"
-    status = (docs.get("fulfillment_status.json") or {}).get("fulfillment")
+    own = fulfillment_derived(
+        any(r["status"] == "ACTIVE" for r in run_rows), retired, reject,
+        refused)
+    stated_doc = docs.get("fulfillment_status.json") or {}
+    status = stated_doc.get("fulfillment")
     if status != own:
         fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
                   "stated %s, derived %s" % (status, own))
+    # Where the runtime recorded its own reading (meta outcome:<run>), the
+    # package's must be the same one: a package that derives another
+    # fulfillment than the run recorded contradicts the record it cites.
+    recorded = None
+    for r in run_rows:
+        row = src.intel.one("SELECT value FROM meta WHERE key = ?",
+                            ("outcome:" + r["orchestration_id"],))
+        value = V.parse((row or {}).get("value"), None) if row else None
+        if isinstance(value, dict):
+            recorded = value.get("fulfillment")
+    if recorded is not None and recorded != own:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/recorded_by_the_runtime",
+                  "the run recorded %s, derived %s" % (recorded, own))
+    agrees = None if recorded is None else recorded == status
+    if "agrees_with_the_runtime" in stated_doc and \
+            stated_doc["agrees_with_the_runtime"] != agrees:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/agrees_with_the_runtime",
+                  "stated %s, derived %s" % (
+                      stated_doc["agrees_with_the_runtime"], agrees))
     return {"contracts": contracts, "repairs": repairs,
-            "objective": obj.get("status"), "fulfillment": own}
+            "objective": obj.get("status"), "fulfillment": own,
+            "recorded_by_the_runtime": recorded}
 
 
 def check_regression(docs, src, fails):
