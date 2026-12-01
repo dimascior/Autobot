@@ -762,7 +762,7 @@ class RequirementFileTests(unittest.TestCase):
              "CORRECTIONS_CARRIED", "STAGED_PARTS", "NOTE_MARK",
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
-             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE"}
+             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "PART_CHAIN"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")

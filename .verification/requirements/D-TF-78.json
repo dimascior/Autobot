@@ -1,0 +1,51 @@
+{
+ "id": "D-TF-78",
+ "build": "B27-series",
+ "decision": "DEC-46 (PROP-36)",
+ "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+ "requirement": "A unit's independent items are declared as parts when it is planned. Each part has a durable identity that holds through retries and revisions; its declaring decision and reasoning, its bindings, the assignments that name it, the mark each result gives it and what each consumer was shown are recorded; and a plan is admitted only on a recorded budget projection of the run's whole work graph.",
+ "mechanism": [
+  {"path": "src/intelligence/parts.py",
+   "commit_contains": "def project_decomposition(plan, ro, run, batch, now, reasoning=None):"},
+  {"path": "src/intelligence/parts.py",
+   "commit_contains": "def inputs_view(plan, inputs):"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "def _declared_parts(self, decision, orch_id, node_id):"},
+  {"path": "src/intelligence/prompts.py",
+   "commit_contains": "def parts_contract(declared_parts, before=\"\"):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "execution[\"declared_parts\"] = declared"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "part_lib.record_binding("},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def part_checks(truth):"}
+ ],
+ "tests": [
+  "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_each_part_is_recorded_with_its_decision_and_reasoning",
+  "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_parts_are_bound_and_assigned_with_their_unit",
+  "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_session_is_given_exactly_its_units_parts",
+  "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_consumer_is_given_what_became_of_its_inputs_parts",
+  "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_review_is_given_the_parts_of_the_work_it_covers",
+  "tests/autobot/test_declared_parts.py::ProjectionTests::test_a_plan_within_the_budget_is_admitted_on_its_projection",
+  "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_revision_keeps_named_parts_and_drops_the_others",
+  "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_retired_unit_retires_its_parts",
+  "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_replacement_names_the_part_it_takes_over",
+  "verification/scan/test_scan.py::DeclaredPartsTests::test_both_tools_state_the_same_chain_and_it_holds"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_declared_parts.py::ProjectionTests::test_a_plan_over_the_budget_creates_none_of_its_units",
+  "tests/autobot/test_declared_parts.py::ProjectionTests::test_the_delegator_sees_the_projection_once",
+  "tests/autobot/test_declared_parts.py::GuardTests::test_taking_over_a_live_units_part_is_refused",
+  "tests/autobot/test_declared_parts.py::GuardTests::test_a_malformed_declaration_keeps_the_unit_without_parts",
+  "tests/autobot/test_declared_parts.py::GuardTests::test_an_existing_unit_keeps_its_parts",
+  "verification/scan/test_scan.py::DeclaredPartsTests::test_a_consumer_shown_an_unproduced_part_accepted_fails",
+  "verification/scan/test_scan.py::DeclaredPartsTests::test_each_planted_parts_fault_differs_from_the_derivation"
+ ],
+ "production": [
+  {"check": "PART_CHAIN", "era_basis": "decision_created"}
+ ],
+ "expectations": {
+  "before": "No declared part exists before this commit: the tables are created by the mechanism, so PART_CHAIN has no item before the era.",
+  "after": "Every declared part's chain PASS (decision, part, binding, assignment, result mark, acceptance, consumer view), or OPEN while its unit has no accepted result; FAIL names the broken link."
+ }
+}
