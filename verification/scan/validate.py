@@ -483,23 +483,57 @@ def check_carry_and_delta(docs, src, fails):
 
 
 BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+# PROP-46 (DEC-56): a unit retired while it waited to be staffed on a spent
+# budget was refused by that budget too. The runtime reads it from the
+# APPLIED RETIRE_UNIT decision's body (closure.fulfillment_of): outcome O17,
+# and a reason naming a spent budget (outcomes.O17_BUDGET_WORDS).
+O17_OUTCOME, O17_SPENT = "O17", "budget is spent"
 
 
-def fulfillment_derived(open_run, retired, rejected, refused):
+def budget_exhausted(props, began):
+    """The validator's own reading of what a budget refused since the run
+    began, in the runtime's order. First come the proposals REJECTED with a
+    budget's note, then the APPLIED RETIRE_UNIT decisions of units that
+    waited to be staffed on a spent budget (O17). Each group is ordered by
+    time, then id. Returns [(proposal_id, form)]."""
+    since = sorted((p for p in props if p.get("created_utc") and
+                    p["created_utc"] >= (began or "")),
+                   key=lambda p: (p["created_utc"], p["proposal_id"]))
+    refused = [(p["proposal_id"], "REFUSED_PROPOSAL") for p in since
+               if p["status"] == "REJECTED" and (
+                   p.get("note") or "").lower().startswith(BUDGET_NOTES)]
+    for p in since:
+        if p["class"] != "RETIRE_UNIT" or p["status"] != "APPLIED":
+            continue
+        body = V.parse(p.get("body"), {})
+        if isinstance(body, dict) and body.get("outcome") == O17_OUTCOME \
+                and O17_SPENT in (body.get("reason") or ""):
+            refused.append((p["proposal_id"], "O17_RETIREMENT"))
+    return refused
+
+
+def fulfillment_derived(open_run, retired, rejected, refused, unreviewed=(),
+                        blocked=()):
     """The validator's own reading of D-TF-75's rule (closure.
-    fulfillment_of): NOT_TERMINATED while a run is open; LIMIT_EXHAUSTED
-    when work was retired or left rejected and a budget refused what it
-    needed, a contract or a repair; else retired work, rejected work, or
-    FULFILLED."""
+    fulfillment_of): NOT_TERMINATED while a run is open; FULFILLED when
+    nothing was retired, rejected, left unreviewed or left without an
+    admitted command; LIMIT_EXHAUSTED when work was retired or left
+    rejected and a budget refused what it needed (a contract, a repair, or
+    the staffing of a unit retired waiting on a spent budget, O17); else
+    retired work, rejected work, or unreviewed work. The unreviewed and
+    command-less units are taken as the runtime's record names them, as
+    the verifier takes them."""
     if open_run:
         return "NOT_TERMINATED"
+    if not (retired or rejected or unreviewed or blocked):
+        return "FULFILLED"
     if refused and (retired or rejected):
         return "LIMIT_EXHAUSTED"
     if retired:
         return "COMPLETED_WITH_RETIRED_UNITS"
     if rejected:
         return "COMPLETED_WITH_REJECTED_WORK"
-    return "FULFILLED"
+    return "COMPLETED_WITH_UNREVIEWED_WORK"
 
 
 def check_closure(docs, src, fails):
@@ -517,11 +551,13 @@ def check_closure(docs, src, fails):
                               " FROM orchestration_runs WHERE objective_id"
                               " = ?", (oid,))
     began = min([r.get("created_utc") or "" for r in run_rows] or [""])
-    # What a budget refused since the run began: a contract, or a repair.
-    refused = [p for p in props if p["status"] == "REJECTED" and (
-        p.get("note") or "").lower().startswith(BUDGET_NOTES)
-        and (p.get("created_utc") or "") >= began]
-    retired = [p for p in props if p["class"] == "RETIRE_UNIT"]
+    # What a budget refused since the run began: a contract, a repair, or
+    # the staffing of a unit retired waiting on a spent budget (O17).
+    refused = budget_exhausted(props, began)
+    # A retirement the Delegator was refused retired nothing: the runtime
+    # names only the APPLIED ones (outcomes.unit_decisions).
+    retired = [p for p in props if p["class"] == "RETIRE_UNIT" and
+               p["status"] == "APPLIED"]
     budget = src.intel.one("SELECT * FROM objective_budgets WHERE"
                            " objective_id = ?", (oid,)) or {}
     stated = closure.get("usage") or {}
@@ -536,24 +572,48 @@ def check_closure(docs, src, fails):
                         " = ?", (oid,)) or {}
     history = (docs.get("review_history.json") or {}).get("reviews") or []
     reject = bool(history) and history[-1]["judgment"] == "REJECT"
-    own = fulfillment_derived(
-        any(r["status"] == "ACTIVE" for r in run_rows), retired, reject,
-        refused)
-    stated_doc = docs.get("fulfillment_status.json") or {}
-    status = stated_doc.get("fulfillment")
-    if status != own:
-        fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
-                  "stated %s, derived %s" % (status, own))
-    # Where the runtime recorded its own reading (meta outcome:<run>), the
-    # package's must be the same one: a package that derives another
-    # fulfillment than the run recorded contradicts the record it cites.
-    recorded = None
+    # The runtime's own record (meta outcome:<run>), when the run completed
+    # under D-TF-75: the units it names unreviewed or without a command are
+    # taken from it.
+    record = None
     for r in run_rows:
         row = src.intel.one("SELECT value FROM meta WHERE key = ?",
                             ("outcome:" + r["orchestration_id"],))
         value = V.parse((row or {}).get("value"), None) if row else None
         if isinstance(value, dict):
-            recorded = value.get("fulfillment")
+            record = value
+    taken = (record or {}).get("basis") or {}
+    own = fulfillment_derived(
+        any(r["status"] == "ACTIVE" for r in run_rows), retired, reject,
+        refused, taken.get("unreviewed") or [],
+        taken.get("no_command_units") or [])
+    stated_doc = docs.get("fulfillment_status.json") or {}
+    status = stated_doc.get("fulfillment")
+    if status != own:
+        fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
+                  "stated %s, derived %s" % (status, own))
+    # The refusals the package names, and how each shows (a package made
+    # before PROP-46 states no forms).
+    basis = stated_doc.get("basis") or {}
+    if "refused_for_budget" in basis and \
+            basis["refused_for_budget"] != [pid for pid, _ in refused]:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/basis/refused_for_budget",
+                  "stated %s, derived %s" % (
+                      basis["refused_for_budget"],
+                      [pid for pid, _ in refused]))
+    if "budget_exhaustion" in basis and [
+            (e.get("proposal_id"), e.get("form"))
+            for e in basis["budget_exhaustion"] or []] != refused:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/basis/budget_exhaustion",
+                  "stated %s, derived %s" % (
+                      [(e.get("proposal_id"), e.get("form"))
+                       for e in basis["budget_exhaustion"] or []], refused))
+    # Where the runtime recorded its own reading (meta outcome:<run>), the
+    # package's must be the same one: a package that derives another
+    # fulfillment than the run recorded contradicts the record it cites.
+    recorded = record.get("fulfillment") if record else None
     if recorded is not None and recorded != own:
         fails.add("DERIVATION_MISMATCH",
                   "fulfillment_status/recorded_by_the_runtime",
@@ -677,6 +737,18 @@ FAULTS = [
      "fulfillment_status.json",
      lambda d: d.update(fulfillment="FULFILLED" if d["fulfillment"] !=
                         "FULFILLED" else "LIMIT_EXHAUSTED")),
+    # PROP-46: a unit retired waiting on a spent budget (O17) is a budget's
+    # refusal; a package that drops it, or reads it as another form, fails.
+    ("a budget's O17 retirement dropped from the refusals",
+     "DERIVATION_MISMATCH", "fulfillment_status.json",
+     lambda d: d["basis"]["refused_for_budget"].remove(_first(
+         d["basis"]["budget_exhaustion"],
+         lambda e: e["form"] == "O17_RETIREMENT")["proposal_id"])),
+    ("a budget's O17 retirement read as a refused proposal",
+     "DERIVATION_MISMATCH", "fulfillment_status.json",
+     lambda d: _first(d["basis"]["budget_exhaustion"],
+                      lambda e: e["form"] == "O17_RETIREMENT").update(
+         form="REFUSED_PROPOSAL")),
     ("contracts used lowered", "DERIVATION_MISMATCH",
      "budget_and_closure.json",
      lambda d: d["usage"].update(contracts=d["usage"]["contracts"] - 1)),

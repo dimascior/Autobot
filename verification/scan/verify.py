@@ -3077,6 +3077,49 @@ def corrections_ledger_items(truth, intel):
 # What D-TF-75 counts as a budget's refusal: the notes the runtime writes
 # (compared as SQLite's LIKE compares ASCII: without case).
 BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+# PROP-46 (DEC-56): a unit retired while it waited to be staffed on a spent
+# budget was refused by that budget too. The runtime reads it from the
+# APPLIED RETIRE_UNIT decision's body (closure.fulfillment_of): outcome O17,
+# and a reason naming a spent budget (outcomes.O17_BUDGET_WORDS).
+O17_OUTCOME = "O17"
+O17_SPENT = "budget is spent"
+
+
+def budget_exhaustion(proposals, began):
+    """D-TF-75 with PROP-46: what a budget refused since the run began, in
+    the order the runtime records it (closure.fulfillment_of). First come
+    the REJECTED proposals carrying a budget's note. Then come the APPLIED
+    RETIRE_UNIT decisions of units that waited to be staffed on a spent
+    budget (O17). Each group is ordered by time, then id. Both forms have
+    the causal condition BUDGET_EXHAUSTED. A retirement adds its lifecycle
+    cleanup, RETIRE_UNIT. ``proposals`` are the objective's proposal rows,
+    as dicts."""
+    began = began or ""
+    refusals, retirements = [], []
+    for p in sorted(proposals, key=lambda p: (p.get("created_utc") or "",
+                                              p.get("proposal_id") or "")):
+        if not p.get("created_utc") or p["created_utc"] < began:
+            continue
+        if p.get("status") == "REJECTED" and (
+                p.get("note") or "").lower().startswith(BUDGET_NOTES):
+            refusals.append({"proposal_id": p["proposal_id"],
+                             "class": p.get("class"),
+                             "form": "REFUSED_PROPOSAL",
+                             "causal_condition": "BUDGET_EXHAUSTED",
+                             "lifecycle_cleanup": None})
+        elif p.get("class") == "RETIRE_UNIT" and \
+                p.get("status") == "APPLIED":
+            body = parse(p.get("body"), {})
+            if isinstance(body, dict) and \
+                    body.get("outcome") == O17_OUTCOME and \
+                    O17_SPENT in (body.get("reason") or ""):
+                retirements.append({"proposal_id": p["proposal_id"],
+                                    "class": "RETIRE_UNIT",
+                                    "form": "O17_RETIREMENT",
+                                    "causal_condition": "BUDGET_EXHAUSTED",
+                                    "lifecycle_cleanup": "RETIRE_UNIT",
+                                    "reason": body.get("reason")})
+    return refusals + retirements
 
 
 def fulfillment_rule(retired, rejected, unreviewed, blocked, refused):
@@ -3100,8 +3143,10 @@ def fulfillment_items(truth, intel):
     """D-TF-75: each completed run's recorded fulfillment (meta
     ``outcome:<run>``) against the verifier's. Derived here: the units the
     run retired (its applied RETIRE_UNIT decisions, with the reviews
-    retired with them), the proposals a budget refused since it began, and
-    its research units whose newest examined review judged REJECT. Taken as
+    retired with them), what a budget refused since it began (proposals
+    refused with a budget's note, and units retired while they waited to
+    be staffed on a spent budget, O17: budget_exhaustion), and its
+    research units whose newest examined review judged REJECT. Taken as
     the record names them: the unreviewed and command-less units. A
     completed run without a record fails: its lifecycle is all it says."""
     accepted = accepted_attempts(truth)
@@ -3125,12 +3170,11 @@ def fulfillment_items(truth, intel):
             retired.append(body.get("node_key"))
             retired += list((body.get("effect") or {}).get("retired_with")
                             or [])
-        refused = [p["proposal_id"] for p in intel.rows(
-            "SELECT proposal_id, note FROM proposals WHERE objective_id = ?"
-            " AND status = 'REJECTED' AND created_utc >= ? ORDER BY"
-            " created_utc, proposal_id",
-            (run["objective_id"], row.get("created_utc") or ""))
-            if (p.get("note") or "").lower().startswith(BUDGET_NOTES)]
+        exhaustion = budget_exhaustion(intel.rows(
+            "SELECT proposal_id, class, status, note, body, created_utc"
+            " FROM proposals WHERE objective_id = ?",
+            (run["objective_id"],)), row.get("created_utc") or "")
+        refused = [e["proposal_id"] for e in exhaustion]
         rejected = []
         for n in run["nodes"]:
             nrow = intel.one("SELECT realization_kind, work_profile, status"
@@ -3178,6 +3222,7 @@ def fulfillment_items(truth, intel):
             if isinstance(value, dict) else None,
             "derived": derived, "retired": retired, "rejected": rejected,
             "refused_for_budget": refused,
+            "budget_exhaustion": exhaustion,
             "taken_as_recorded": {"unreviewed": unreviewed,
                                   "no_command_units": blocked},
             "problems": problems}))

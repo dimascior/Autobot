@@ -1697,6 +1697,231 @@ class FulfillmentTests(unittest.TestCase):
                       item[3]["problems"])
 
 
+def _as_dicts(rows):
+    """_PlanStore's proposal rows as the scan tools read them."""
+    keys = ("proposal_id", "class", "objective_id", "status", "body",
+            "created_utc", "note")
+    return [dict(zip(keys, r)) for r in rows]
+
+
+class _Source:
+    """What the package validator's closure check reads: the generation's
+    copy of the plan store."""
+
+    def __init__(self, intel):
+        self.intel = intel
+
+
+class O17BudgetRetirementTests(unittest.TestCase):
+    """PROP-46 (DEC-56) in D-TF-75: a unit retired while it waited to be
+    staffed on a spent budget (O17) was refused by that budget. The runtime
+    (closure.fulfillment_of) reads the run as LIMIT_EXHAUSTED: the causal
+    condition is a spent budget and the lifecycle cleanup a RETIRE_UNIT.
+    The verifier, the package and its validator each read the same rows
+    the same way."""
+
+    BEGAN = _RUN["created_utc"]
+
+    def _readings(self, rows, retired, rejected, unreviewed, blocked):
+        runtime = closure.fulfillment_of(
+            _PlanStore(rows), dict(_RUN),
+            [{"node_key": "u"}] if retired else [],
+            [{"node_key": "v"}] if rejected else [],
+            ["w"] if unreviewed else [], ["x"] if blocked else [])
+        props = _as_dicts(rows)
+        ver = [e["proposal_id"]
+               for e in verify.budget_exhaustion(props, self.BEGAN)]
+        pkg = [p["proposal_id"]
+               for p in producer.budget_refusals(props, self.BEGAN)]
+        val = [pid for pid, _form in validator.budget_exhausted(props,
+                                                                self.BEGAN)]
+        r, j = ["u"] if retired else [], ["v"] if rejected else []
+        w, x = ["w"] if unreviewed else [], ["x"] if blocked else []
+        return runtime, {
+            "verifier": (verify.fulfillment_rule(r, j, w, x, ver), ver),
+            "package": (producer.fulfillment_status(True, r, j, pkg, w, x),
+                        pkg),
+            "validator": (validator.fulfillment_derived(False, r, j, val, w,
+                                                        x), val)}
+
+    def test_the_four_readers_agree_with_an_o17_dimension(self):
+        for flags in itertools.product((False, True), repeat=6):
+            retired, rejected, unreviewed, blocked, refused, o17 = flags
+            rows = ([_refusal()] if refused else []) + \
+                ([_retirement()] if o17 else [])
+            runtime, readings = self._readings(rows, retired, rejected,
+                                               unreviewed, blocked)
+            ids = [r["proposal_id"]
+                   for r in runtime["basis"]["refused_for_budget"]]
+            for reader, (status, refused_ids) in sorted(readings.items()):
+                with self.subTest(flags=flags, reader=reader):
+                    self.assertEqual(status, runtime["fulfillment"])
+                    self.assertEqual(refused_ids, ids)
+
+    def test_a_unit_retired_on_a_spent_budget_alone_exhausts_the_limit(self):
+        runtime, readings = self._readings([_retirement()], True, False,
+                                           False, False)
+        self.assertEqual(runtime["fulfillment"], closure.LIMIT_EXHAUSTED)
+        for reader, (status, ids) in sorted(readings.items()):
+            self.assertEqual((reader, status, ids),
+                             (reader, "LIMIT_EXHAUSTED", ["p_ret"]))
+
+    def test_each_reader_names_the_condition_and_the_cleanup(self):
+        props = _as_dicts([_retirement("p_r", at="2026-12-01T09:30:00Z"),
+                           _refusal("p_c")])
+        want = [("p_c", "REFUSED_PROPOSAL", "BUDGET_EXHAUSTED", None),
+                ("p_r", "O17_RETIREMENT", "BUDGET_EXHAUSTED", "RETIRE_UNIT")]
+        self.assertEqual([(e["proposal_id"], e["form"],
+                           e["causal_condition"], e["lifecycle_cleanup"])
+                          for e in verify.budget_exhaustion(props,
+                                                            self.BEGAN)],
+                         want)
+        self.assertEqual([(p["proposal_id"],) + tuple(
+            producer.budget_form(p)[k] for k in (
+                "form", "causal_condition", "lifecycle_cleanup"))
+            for p in producer.budget_refusals(props, self.BEGAN)], want)
+        self.assertEqual(validator.budget_exhausted(props, self.BEGAN),
+                         [(w[0], w[1]) for w in want])
+
+    def test_the_tools_read_the_words_the_runtime_writes(self):
+        for budget in ("attempts", "outside_specialists"):
+            words = outcomes.O17_BUDGET_WORDS % budget
+            for module in (verify, producer, validator):
+                self.assertEqual(module.O17_OUTCOME, "O17")
+                self.assertIn(module.O17_SPENT, words)
+
+    # The verifier's reading of the frozen rows (FULFILLMENT_RECORDED), with
+    # faults planted in the O17 evidence and in the runtime's record of it.
+
+    def _verified(self, body=None, status="APPLIED", record=None,
+                  drop=False):
+        base = json.loads(_retirement()[4])
+        rows = [("orchestration_runs", ("orch_1", self.BEGAN,
+                                        "2026-12-01T12:00:00Z")),
+                ("orchestration_nodes", ("n_u", "", "TASK_CONTRACT",
+                                         "RESEARCH", "CANCELLED"))]
+        if not drop:
+            rows.append(("proposals", (
+                "p_ret", "RETIRE_UNIT", status, "obj_1", "n_u", None,
+                json.dumps(dict(base, **(body or {})), sort_keys=True),
+                "2026-12-01T11:00:00Z")))
+        if record is None:
+            # The runtime's own record of the evidence as it was written.
+            record = closure.fulfillment_of(
+                _PlanStore([_retirement()]), dict(_RUN), [{"node_key": "u"}],
+                [], [], [])
+        rows.append(("meta", ("outcome:orch_1", json.dumps(record))))
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                (item,) = verify.fulfillment_items(_review_truth([]),
+                                                   plan.snap)
+            finally:
+                plan.close()
+        return item
+
+    def test_the_evidence_as_written_passes(self):
+        item = self._verified()
+        self.assertEqual(item[2], "PASS", item)
+        self.assertEqual(item[3]["derived"], "LIMIT_EXHAUSTED")
+        self.assertEqual([(e["form"], e["lifecycle_cleanup"])
+                          for e in item[3]["budget_exhaustion"]],
+                         [("O17_RETIREMENT", "RETIRE_UNIT")])
+
+    def test_a_planted_fault_in_the_o17_evidence_is_caught(self):
+        record = closure.fulfillment_of(
+            _PlanStore([_retirement()]), dict(_RUN), [{"node_key": "u"}],
+            [], [], [])
+        faults = {
+            "the outcome altered": dict(body={"outcome": "O6"}),
+            "the spent budget removed from the reason": dict(body={
+                "reason": "every session that could take it is busy"}),
+            "the retirement said refused": dict(status="REJECTED"),
+            "the retirement removed": dict(drop=True),
+            "the record drops the refusal": dict(record=dict(
+                record, basis=dict(record["basis"],
+                                   refused_for_budget=[]))),
+            "the record reads it without O17": dict(record=dict(
+                record, fulfillment="COMPLETED_WITH_RETIRED_UNITS",
+                basis=dict(record["basis"], refused_for_budget=[])))}
+        for title, plant in sorted(faults.items()):
+            with self.subTest(title):
+                item = self._verified(**plant)
+                self.assertEqual(item[2], "FAIL", item)
+                self.assertTrue(item[3]["problems"], item)
+
+    # The package validator's closure check, with its own planted faults.
+
+    def _closure_fails(self, plant=None):
+        runtime = closure.fulfillment_of(
+            _PlanStore([_retirement()]), dict(_RUN), [{"node_key": "u"}],
+            [], [], [])
+        docs = {
+            "budget_and_closure.json": {
+                "objective_id": "obj_1",
+                "usage": {"contracts": 0, "repairs": 0},
+                "limits": {"max_contracts": 16}},
+            "fulfillment_status.json": {
+                "objective_id": "obj_1", "fulfillment": "LIMIT_EXHAUSTED",
+                "basis": {"refused_for_budget": ["p_ret"],
+                          "budget_exhaustion": [{
+                              "proposal_id": "p_ret",
+                              "form": "O17_RETIREMENT",
+                              "causal_condition": "BUDGET_EXHAUSTED",
+                              "lifecycle_cleanup": "RETIRE_UNIT"}]},
+                "agrees_with_the_runtime": True}}
+        if plant is not None:
+            plant(docs["fulfillment_status.json"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "intelligence.db")
+            conn = sqlite3.connect(path)
+            conn.executescript(
+                "CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY,"
+                " class TEXT, objective_id TEXT, status TEXT, body TEXT,"
+                " created_utc TEXT, note TEXT, sequence_id TEXT);"
+                "CREATE TABLE orchestration_runs (orchestration_id TEXT"
+                " PRIMARY KEY, objective_id TEXT, status TEXT,"
+                " created_utc TEXT);"
+                "CREATE TABLE objective_budgets (objective_id TEXT PRIMARY"
+                " KEY, max_contracts INTEGER);"
+                "CREATE TABLE objectives (objective_id TEXT PRIMARY KEY,"
+                " status TEXT);"
+                "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);")
+            conn.execute("INSERT INTO proposals VALUES (?, ?, ?, ?, ?, ?, ?,"
+                         " NULL)", _retirement())
+            conn.execute("INSERT INTO orchestration_runs VALUES ('orch_1',"
+                         " 'obj_1', 'COMPLETED', ?)", (self.BEGAN,))
+            conn.execute("INSERT INTO objective_budgets VALUES ('obj_1', 16)")
+            conn.execute("INSERT INTO objectives VALUES ('obj_1',"
+                         " 'COMPLETE')")
+            conn.execute("INSERT INTO meta VALUES ('outcome:orch_1', ?)",
+                         (json.dumps(runtime),))
+            conn.commit()
+            conn.close()
+            snap = verify.Snapshot(path)
+            try:
+                fails = validator.Fails()
+                out = validator.check_closure(docs, _Source(snap), fails)
+            finally:
+                snap.conn.close()
+        return out, fails
+
+    def test_the_validator_derives_the_runtimes_reading(self):
+        out, fails = self._closure_fails()
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["fulfillment"], "LIMIT_EXHAUSTED")
+        self.assertEqual(out["recorded_by_the_runtime"], "LIMIT_EXHAUSTED")
+
+    def test_the_validators_planted_o17_faults_are_caught(self):
+        planted = [f for f in validator.FAULTS if "O17" in f[0]]
+        self.assertEqual(len(planted), 2)
+        for title, expected, doc, plant in planted:
+            with self.subTest(title):
+                self.assertEqual(doc, "fulfillment_status.json")
+                _out, fails = self._closure_fails(plant)
+                self.assertIn(expected, fails.codes())
+
+
 class _EndStateSnap:
     """What end_state_items reads of a snapshot: the driver lease and the
     run rows."""

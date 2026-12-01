@@ -394,31 +394,76 @@ CLAIMS = (
 # without case as SQLite's LIKE compares ASCII (closure.fulfillment_of:
 # "a contract, or a repair").
 BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+# PROP-46 (DEC-56): a unit retired while it waited to be staffed on a spent
+# budget was refused by that budget too. The runtime reads it from the
+# APPLIED RETIRE_UNIT decision's body (closure.fulfillment_of): outcome O17,
+# and a reason naming a spent budget (outcomes.O17_BUDGET_WORDS).
+O17_OUTCOME, O17_SPENT = "O17", "budget is spent"
+
+
+def o17_retirement(p):
+    """The reason of an APPLIED RETIRE_UNIT decision whose unit waited to
+    be staffed on a spent budget (O17), or None for any other row."""
+    if p.get("class") != "RETIRE_UNIT" or p.get("status") != "APPLIED":
+        return None
+    body = X.loads(p.get("body"), {}) or {}
+    if not isinstance(body, dict):
+        return None
+    reason = body.get("reason") or ""
+    if body.get("outcome") == O17_OUTCOME and O17_SPENT in reason:
+        return reason
+    return None
 
 
 def budget_refusals(proposals, began):
-    """The objective's proposals a budget refused since its run began: a
-    contract the contracts budget refused, or a revision or retry the
-    repairs budget refused."""
-    return [p for p in proposals if p["status"] == "REJECTED"
-            and (p.get("note") or "").lower().startswith(BUDGET_NOTES)
-            and (p.get("created_utc") or "") >= (began or "")]
+    """What a budget refused since the objective's run began, as proposal
+    rows in the runtime's order (closure.fulfillment_of). First come the
+    proposals the budget REJECTED: a contract the contracts budget refused,
+    or a revision or retry the repairs budget refused. Then come the units
+    retired while they waited to be staffed on a spent budget (O17). Each
+    group is ordered by time, then id."""
+    since = [p for p in sorted(proposals, key=lambda p: (
+        p.get("created_utc") or "", p["proposal_id"]))
+        if p.get("created_utc") and p["created_utc"] >= (began or "")]
+    return ([p for p in since if p["status"] == "REJECTED" and (
+        p.get("note") or "").lower().startswith(BUDGET_NOTES)] +
+        [p for p in since if o17_retirement(p) is not None])
 
 
-def fulfillment_status(terminated, retired, rejected, refused):
+def budget_form(p):
+    """How a budget's refusal shows in the record. A refused proposal has
+    the causal condition BUDGET_EXHAUSTED. A retirement waiting on a spent
+    budget (O17) has the same condition, with the lifecycle cleanup
+    RETIRE_UNIT."""
+    reason = o17_retirement(p)
+    if reason is not None:
+        return {"form": "O17_RETIREMENT",
+                "causal_condition": "BUDGET_EXHAUSTED",
+                "lifecycle_cleanup": "RETIRE_UNIT", "reason": reason}
+    return {"form": "REFUSED_PROPOSAL", "causal_condition": "BUDGET_EXHAUSTED",
+            "lifecycle_cleanup": None}
+
+
+def fulfillment_status(terminated, retired, rejected, refused, unreviewed=(),
+                       blocked=()):
     """D-TF-75's rule over what the package derives: NOT_TERMINATED while
-    a run is open; LIMIT_EXHAUSTED when work was retired or left rejected
-    and a budget refused what it needed; else retired work, rejected work,
-    or FULFILLED."""
+    a run is open; FULFILLED when nothing was retired, rejected, left
+    unreviewed or left without an admitted command; LIMIT_EXHAUSTED when
+    work was retired or left rejected and a budget refused what it needed;
+    else retired work, rejected work, or unreviewed work. The unreviewed
+    and command-less units are taken as the runtime's record names them,
+    as the verifier takes them."""
     if not terminated:
         return "NOT_TERMINATED"
+    if not (retired or rejected or unreviewed or blocked):
+        return "FULFILLED"
     if refused and (retired or rejected):
         return "LIMIT_EXHAUSTED"
     if retired:
         return "COMPLETED_WITH_RETIRED_UNITS"
     if rejected:
         return "COMPLETED_WITH_REJECTED_WORK"
-    return "FULFILLED"
+    return "COMPLETED_WITH_UNREVIEWED_WORK"
 
 
 def reads_naming(calls, outputs, order, names):
@@ -1201,7 +1246,10 @@ class Package:
             and p["status"] == "APPLIED"]
         refused = [p for p in contract if p["status"] == "REJECTED"
                    and (p.get("note") or "").startswith("budget:")]
-        retired = [p for p in props if p["class"] == "RETIRE_UNIT"]
+        # A retirement the Delegator was refused retired nothing: the
+        # runtime names only the APPLIED ones (outcomes.unit_decisions).
+        retired = [p for p in props if p["class"] == "RETIRE_UNIT"
+                   and p["status"] == "APPLIED"]
         budget = g.one(intel, "SELECT * FROM objective_budgets WHERE"
                        " objective_id = ?", (o.oid,))
         last_revise = repairs[-1] if repairs else None
@@ -1278,10 +1326,15 @@ class Package:
                                      "orchestration_engineering_bindings",
                                      latest_assessment)},
             "contract_refused_for_budget": [pref(p) for p in refused],
-            # Every proposal a budget refused since the run began: the
-            # contracts above, and the revisions and retries the repairs
-            # budget refused.
-            "refused_for_budget": [pref(p) for p in refused_any],
+            # Everything a budget refused since the run began: the
+            # contracts above, the revisions and retries the repairs budget
+            # refused, and the units retired waiting on a spent budget (O17,
+            # located by the body that records it).
+            "refused_for_budget": [dict(pref(p) if o17_retirement(p) is None
+                                        else pref(p, ("class", "status",
+                                                      "body", "created_utc")),
+                                        **budget_form(p))
+                                   for p in refused_any],
             "bindings_of_the_revised_unit": [
                 {"binding_ordinal": b["binding_ordinal"],
                  "sequence_id": b.get("sequence_id")} for b in unit_bindings],
@@ -1319,7 +1372,9 @@ class Package:
         of each reviewed unit accepted it; LIMIT_EXHAUSTED when a unit was
         retired, or its work left rejected, and a budget refused what it
         needed (a contract, or a revision or retry: the B26 production run
-        retired its synthesis after the repairs budget refused both);
+        retired its synthesis after the repairs budget refused both; or the
+        unit's staffing, when it was retired waiting on a spent budget,
+        O17);
         COMPLETED_WITH_RETIRED_UNITS when units were retired otherwise;
         NOT_TERMINATED while the run is open. Where the runtime recorded
         its own reading, the document says whether the two agree."""
@@ -1341,8 +1396,12 @@ class Package:
         retired = c["end_state"]["retired"]
         reviewed_reject = bool(self.history) and \
             self.history[-1]["judgment"] == "REJECT"
+        taken = (recorded or {}).get("basis") or {}
+        unreviewed = list(taken.get("unreviewed") or [])
+        blocked = list(taken.get("no_command_units") or [])
         status = fulfillment_status(runs_done, retired, reviewed_reject,
-                                    c["refused_for_budget"])
+                                    c["refused_for_budget"], unreviewed,
+                                    blocked)
         self.emit("fulfillment_status.json", {
             "requirement": "D-TF-75",
             "lifecycle": {"objective": c["final"]["objective"]["status"],
@@ -1357,6 +1416,13 @@ class Package:
                     p["proposal_id"] for p in c["contract_refused_for_budget"]],
                 "refused_for_budget": [
                     p["proposal_id"] for p in c["refused_for_budget"]],
+                "budget_exhaustion": [
+                    {k: p.get(k) for k in ("proposal_id", "form",
+                                           "causal_condition",
+                                           "lifecycle_cleanup")}
+                    for p in c["refused_for_budget"]],
+                "taken_as_recorded": {"unreviewed": unreviewed,
+                                      "no_command_units": blocked},
                 "limits": c["limits"], "usage": c["usage"]},
             "recorded_by_the_runtime": recorded,
             "agrees_with_the_runtime": None if recorded is None
