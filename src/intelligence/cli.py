@@ -1556,6 +1556,21 @@ def cmd_taskforce(args):
         print("cannot read state: %s" % exc, file=sys.stderr)
         return 1
     try:
+        if getattr(args, "seat", None):
+            # PROP-47 (DEC-57): a seat's record, read only. Nothing is sent
+            # to a seat, and its record never reaches a session (I-45).
+            from .workforce import seat_record, seat_record_lines
+            record = seat_record(plan, args.seat)
+            if record is None:
+                print("no seat %s" % args.seat, file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(record, indent=1, sort_keys=True,
+                                 default=str))
+            else:
+                for line in seat_record_lines(record):
+                    print(line)
+            return 0
         report = query.taskforce_report(plan)
         if args.json:
             print(json.dumps(report, indent=1, sort_keys=True,
@@ -2490,6 +2505,10 @@ def main():
                            " orchestrated work (DEC-22), as a driver does"
                            " at its end state; run it with no driver"
                            " running")
+    tf_p.add_argument("--seat", default=None, metavar="SEAT_ID",
+                      help="a retained seat's record, read only: its"
+                           " transitions, demonstrations and the steward's"
+                           " answers (PROP-47)")
     tf_p.add_argument("--terminals", action="store_true",
                       help="list the CODEAPI terminals the Taskforce lends"
                            " to governed read-only sessions (DEC-43)")

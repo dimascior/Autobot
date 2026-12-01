@@ -97,7 +97,11 @@ LABELS = {
     "O14": "Engineer assessed NEEDS_OPERATOR",
     "O15": "review rejected",
     "O16": "no command admitted",
+    "O17": "waiting for staffing",
 }
+# PROP-46 (DEC-56): an O17 whose cause is a spent budget names it in these
+# words, so the run's closing names the dimension (closure.fulfillment_of).
+O17_BUDGET_WORDS = "the objective's %s budget is spent"
 # Outcomes of a COMPLETED unit: a retry or revision runs it again.
 RERUN_OUTCOMES = ("O15", "O16")
 
@@ -376,9 +380,11 @@ def _halted_outcome(plan, ro, node, seq, store):
                     sequence_id=sequence_id)
 
 
-def unit_outcome(plan, ro, node, store=None):
+def unit_outcome(plan, ro, node, store=None, waits=None):
     """One unit's own outcome, or None while it can move (or is done).
-    O11 and O12 depend on other units: ``derive_outcomes`` adds them."""
+    O11 and O12 depend on other units: ``derive_outcomes`` adds them.
+    ``waits`` is the Taskforce's read-only staffing answer for the READY
+    sequences it would not staff now (PROP-46): {sequence_id: wait}."""
     if node.get("realization_kind") != "TASK_CONTRACT" or \
             node.get("status") in ("COMPLETED", "CANCELLED"):
         return None
@@ -394,7 +400,19 @@ def unit_outcome(plan, ro, node, store=None):
     state = seq["state"]
     if state == "READY":
         attempts = _attempts(ro, sequence_id)
-        if not attempts or plan.open_authorization(sequence_id) is not None:
+        if not attempts:
+            # PROP-46 (DEC-56): O17, a unit waiting to be staffed. Every
+            # session that could take it is busy: no permits, so it asks
+            # nobody and moves when a session ends. No worker offers the
+            # work, or a budget it needs is spent: RETIRE_UNIT, once.
+            wait = (waits or {}).get(sequence_id)
+            if wait:
+                return _outcome(node, "O17", wait["words"],
+                                since=seq.get("updated_utc"),
+                                permits=(RETIRE_UNIT,) if wait["retire"]
+                                else (), sequence_id=sequence_id)
+            return None
+        if plan.open_authorization(sequence_id) is not None:
             return None
         last = attempts[-1]
         why = {"FAILED": "its last attempt failed at the provider",
@@ -566,13 +584,13 @@ def _no_command_outcomes(plan, ro, nodes, store):
     return out
 
 
-def derive_outcomes(plan, ro, nodes, store=None):
+def derive_outcomes(plan, ro, nodes, store=None, waits=None):
     """Every unit of one run that cannot move on its own, in node order
-    (DEC-15, I-15)."""
+    (DEC-15, I-15). ``waits``: the Taskforce's staffing answer (O17)."""
     nodes = list(nodes)
     found = {}
     for node in nodes:
-        outcome = unit_outcome(plan, ro, node, store)
+        outcome = unit_outcome(plan, ro, node, store, waits=waits)
         if outcome is not None:
             found[node["node_id"]] = outcome
     by_id = {n["node_id"]: n for n in nodes}

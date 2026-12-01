@@ -316,6 +316,63 @@ def _offered_role(specialist, capability, role):
     return None
 
 
+def seat_record(plan, seat_id):
+    """PROP-47 (DEC-57): a seat's record, a read-only view over what is
+    already recorded, with no new table and no new write: the seat; its
+    transitions with their causes and decisions (seat_history); its
+    demonstrations, each counted or held; and the steward's answers about
+    it. Nothing is sent to a seat, and the record never reaches a session
+    (I-45, OPEN-33). None for an unknown seat."""
+    def has(name):
+        return plan.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (name,)).fetchone() is not None
+
+    seat = plan.conn.execute("SELECT * FROM taskforce_seats WHERE seat_id ="
+                             " ?", (seat_id,)).fetchone()
+    if seat is None:
+        return None
+    seat = dict(seat)
+    key = (seat["specialist_id"], seat["capability"], seat["role"])
+    history = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM seat_history WHERE seat_id = ? ORDER BY history_id",
+        (seat_id,)).fetchall()] if has("seat_history") else []
+    demos = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM capability_demonstrations WHERE specialist_id = ?"
+        " AND capability = ? AND role = ? ORDER BY recorded_utc,"
+        " demonstration_id", key).fetchall()] \
+        if has("capability_demonstrations") else []
+    answers = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM retention_decisions WHERE specialist_id = ? AND"
+        " capability = ? AND role = ? ORDER BY decided_utc, decision_id",
+        key).fetchall()] if has("retention_decisions") else []
+    return {"seat": seat, "history": history, "demonstrations": demos,
+            "steward_answers": answers}
+
+
+def seat_record_lines(record):
+    """A seat's record in words, for you and the steward's view."""
+    seat = record["seat"]
+    lines = ["seat %s: %s:%s, %s, worker %s" % (
+        seat["seat_id"], seat["capability"], seat["role"], seat["status"],
+        seat["specialist_id"])]
+    for h in record["history"]:
+        lines.append("  %s %s -> %s: %s%s" % (
+            h.get("recorded_utc") or h.get("changed_utc") or "",
+            h.get("from_status") or "-", h.get("to_status") or "-",
+            h.get("cause") or "", " (%s)" % h["decision_id"]
+            if h.get("decision_id") else ""))
+    counted = sum(1 for d in record["demonstrations"]
+                  if d.get("outcome") == "QUALIFYING")
+    lines.append("  demonstrations: %d qualifying, %d not" % (
+        counted, len(record["demonstrations"]) - counted))
+    for a in record["steward_answers"]:
+        lines.append("  %s %s by %s: %s" % (
+            a.get("decided_utc"), a.get("kind"), a.get("decided_by"),
+            (a.get("rationale") or "")[:200]))
+    return lines
+
+
 # ------------------------------------------------------------- the roster
 
 class TaskforceRoster:
@@ -609,6 +666,44 @@ class TaskforceRoster:
     def seat_available(self, seat, specialist=None):
         specialist = specialist or self.specialist(seat["specialist_id"])
         return self.specialist_available(specialist)
+
+    def capacity_by_pool(self, needed=()):
+        """PROP-46 (DEC-56): the capacity the Delegator is shown, by pool
+        and never by name (I-37, I-46). A pool is one worker's sessions:
+        its free ones out of its total (``max_concurrent`` less its busy
+        executions), with the kinds of work the run needs that it offers,
+        each marked inside (the worker holds a retained seat for it) or
+        outside (the standing rule D-TF-20 would staff it). Counted per
+        worker, the same free sessions appear once however many kinds it
+        offers. ``needed`` is [(capability, role)]; the kinds no pool
+        offers are named apart. Computed from the live roster, read only."""
+        needed = [tuple(k) for k in needed]
+        pools, offered = [], set()
+        for sp in self.specialists():
+            if not self.provider_available(sp):
+                continue
+            kinds = []
+            for capability, role in _loads(sp["offers"], []):
+                if needed and (capability, role) not in needed:
+                    continue
+                kinds.append({"capability": capability, "role": role,
+                              "inside": self.standing(
+                                  sp["specialist_id"], capability, role)
+                              != OUTSIDE})
+                offered.add((capability, role))
+            if not kinds:
+                continue
+            total = int(_loads(sp["route"], {}).get("max_concurrent") or 1)
+            busy = self.specialist_busy_count(sp["specialist_id"])
+            pools.append({"pool": len(pools) + 1,
+                          "free": max(0, total - busy), "total": total,
+                          "kinds": kinds})
+        return {"pools": pools,
+                "none_offered": [{"capability": c, "role": r}
+                                 for c, r in needed if (c, r) not in offered]}
+
+    def seat_record(self, seat_id):
+        return seat_record(self.plan, seat_id)
 
     def experience(self, specialist_id, capability, role=None,
                    environment=None, subsystem=None):

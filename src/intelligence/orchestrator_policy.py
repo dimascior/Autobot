@@ -394,6 +394,27 @@ def _render_orchestrator_view(view):
                 if caps:
                     prompt_parts.append("Capabilities: %s" %
                                         ", ".join(sorted(caps)))
+        # PROP-46 (DEC-56): capacity by pool, never by name. A pool is one
+        # worker's sessions, shown once however many kinds it offers.
+        capacity = taskforce.get("capacity") or {}
+        if capacity.get("pools") or capacity.get("none_offered"):
+            prompt_parts.append("\n## Capacity\n")
+            for pool in capacity.get("pools") or []:
+                prompt_parts.append("Pool %d: %d of %d sessions free; offers %s"
+                                    % (pool["pool"], pool["free"],
+                                       pool["total"], ", ".join(
+                                           "%s:%s (%s)" % (
+                                               k["capability"], k["role"],
+                                               "inside" if k["inside"]
+                                               else "outside")
+                                           for k in pool["kinds"])))
+            for kind in capacity.get("none_offered") or []:
+                prompt_parts.append("No pool offers %s:%s." % (
+                    kind["capability"], kind["role"]))
+            if capacity.get("outside_specialists_headroom") is not None:
+                prompt_parts.append(
+                    "Outside specialists left in this objective's budget:"
+                    " %s" % capacity["outside_specialists_headroom"])
 
     prompt_parts.append(
         "\n## Decision Classes\n"

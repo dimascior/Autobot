@@ -574,6 +574,84 @@ class Taskforce:
                   "busy": c["busy"]}
                  for c in why.get("outside_candidates", [])]}, now)
 
+    def staffing_waits(self):
+        """PROP-46 (DEC-56, I-46): why each READY sequence that was never
+        staffed, and that the Taskforce would not staff now, waits. It is
+        asked of the staffing resolver read only, as ``_staff`` would ask
+        it, never of the workforce events (an event keeps its first cause,
+        and a wait on a named specialist records none). Returns
+        {sequence_id: {cause, words, retire}}: ``busy`` (every session
+        that could take it is busy) permits nothing; no worker offering
+        the work, or a spent ``attempts`` or ``outside_specialists``
+        budget, permits RETIRE_UNIT. Nothing is recorded and no worker is
+        named."""
+        out = {}
+        for seq_row in self._sequences_in(["READY"]):
+            sequence_id = seq_row["sequence_id"]
+            if seq_row["current_attempt_id"] is not None or \
+                    self._attempt_count(sequence_id):
+                continue
+            request = self._staffing_request(seq_row, 1)
+            if request is None or \
+                    self.roster.assignment_for(sequence_id, 1) is not None:
+                continue
+            wait = self._would_wait(seq_row, request)
+            if wait is not None:
+                out[sequence_id] = wait
+        return out
+
+    def _would_wait(self, seq_row, request):
+        """``_staff``'s answer for a first attempt, read only: None when it
+        would staff now, else the wait."""
+        from .outcomes import O17_BUDGET_WORDS
+        objective_id = request["objective_id"]
+        if objective_id and self.plan.budget_headroom(
+                objective_id, "attempts") <= 0:
+            return {"cause": "budget:attempts", "retire": True,
+                    "words": O17_BUDGET_WORDS % "attempts"}
+        record = self._record_payload(seq_row["record_hash"])
+        environment = "%s/%s" % (record["source_domain"]["repository_id"],
+                                 record["finalization_class"])
+        directive = None
+        if request["staffing_mode"] != "taskforce":
+            directive = {"mode": request["staffing_mode"],
+                         "specialist_id": request["staffing_specialist"],
+                         "previous_specialist_id": None}
+        selection = self.resolver.resolve(
+            request["capability"], role=request["role"],
+            environment=environment, subsystem=request["subsystem"],
+            directive=directive, independent_of=request["independent_of"])
+        outside, outside_busy = False, False
+        if selection is None and directive is None \
+                and request.get("orchestration_node_id"):
+            candidates = self.resolver.outside_candidates(
+                request["capability"], request["role"],
+                exclude=request["independent_of"] or [])
+            outside = any(c["eligible"] and c["available"]
+                          for c in candidates)
+            outside_busy = any(c["eligible"] and not c["available"]
+                               for c in candidates)
+        elif selection is not None:
+            outside = selection["reason"].get("path") == "OUTSIDE_SPECIALIST"
+        if selection is None and not outside:
+            why = self.resolver.explain_unavailable(
+                request["capability"], request["role"], directive,
+                request["independent_of"])
+            if outside_busy or why.get("cause") in (
+                    "retained_seat_busy", "specialist_busy"):
+                return {"cause": "busy", "retire": False,
+                        "words": "every session that could take it is"
+                                 " busy"}
+            return {"cause": "none_offered", "retire": True,
+                    "words": "no worker may take %s:%s in this run (%s)"
+                             % (request["capability"], request["role"],
+                                why.get("cause"))}
+        if outside and objective_id and self.plan.budget_headroom(
+                objective_id, "outside_specialists") <= 0:
+            return {"cause": "budget:outside_specialists", "retire": True,
+                    "words": O17_BUDGET_WORDS % "outside_specialists"}
+        return None
+
     def _staff(self, seq_row, ordinal, request, now):
         """Resolve WHO executes one attempt and persist the
         ProjectAssignment. The Project Manager's decision is applied when

@@ -71,6 +71,25 @@ def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
         " ORDER BY created_utc, proposal_id",
         (run["objective_id"], run.get("created_utc") or "",
          REPAIRS_SPENT + "%")).fetchall()]
+    # PROP-46 (DEC-56): a unit retired while it waited to be staffed on a
+    # spent budget (O17) was refused by that budget too, whether the
+    # Delegator retired it or the driver's end state did (DEC-36).
+    for r in plan.conn.execute(
+            "SELECT proposal_id, class, body, created_utc FROM proposals"
+            " WHERE objective_id = ? AND class = 'RETIRE_UNIT' AND status ="
+            " 'APPLIED' AND created_utc >= ? ORDER BY created_utc,"
+            " proposal_id", (run["objective_id"],
+                             run.get("created_utc") or "")).fetchall():
+        try:
+            body = json.loads(r["body"] or "{}")
+        except ValueError:
+            continue
+        reason = body.get("reason") or ""
+        if body.get("outcome") == "O17" and "budget is spent" in reason:
+            refused.append({"proposal_id": r["proposal_id"],
+                            "class": r["class"],
+                            "note": "waiting for staffing: %s" % reason,
+                            "created_utc": r["created_utc"]})
     if not (retired or rejected or unreviewed or blocked):
         status = FULFILLED
     elif refused and (retired or rejected):

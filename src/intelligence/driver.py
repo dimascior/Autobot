@@ -210,7 +210,9 @@ class ContinuousDriver:
         self.problem_context = ProblemContext(
             store=store, code_root=root,
             code_revision=deployment.revision(root),
-            repo_path=repo_path, self_update=self_update)
+            repo_path=repo_path, self_update=self_update,
+            # PROP-46: O17 asks the Taskforce, read only, why a unit waits.
+            staffing=self.taskforce.staffing_waits)
         # DEC-40: the standing objective's limits renew at each driver
         # start, and so does its publication allowance (DEC-35).
         renew_standing_limits(self.plan, instant(self.clock.now()))
@@ -859,10 +861,22 @@ class ContinuousDriver:
                 if closing:
                     t.sub("the run cannot move by itself: the Delegator is"
                           " asked once to retire or complete")
+            # PROP-46 (DEC-56): capacity by pool, with no names, and the
+            # objective's outside_specialists headroom. Not in the digest:
+            # the Delegator is asked by the outcomes, not by capacity.
+            taskforce_state = self.taskforce.roster.snapshot()
+            taskforce_state["capacity"] = dict(
+                self.taskforce.roster.capacity_by_pool(sorted({
+                    (n.get("capability"), n.get("organizational_role"))
+                    for n in run_nodes
+                    if n.get("capability") and n.get("status") not in (
+                        "COMPLETED", "CANCELLED", "SUPERSEDED")})),
+                outside_specialists_headroom=self.plan.budget_headroom(
+                    run["objective_id"], "outside_specialists"))
             orch = self.orchestrator.run_cycle(
                 objectives=[obj],
                 projects=self.plan.projects(run["objective_id"]),
-                taskforce_state=self.taskforce.roster.snapshot(),
+                taskforce_state=taskforce_state,
                 runs=[run], nodes=run_nodes, edges=run_edges,
                 authority_bindings=run_bindings,
                 node_outputs=run_outputs,

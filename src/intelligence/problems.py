@@ -151,13 +151,20 @@ class ProblemContext(object):
     published to another repository is in effect at once."""
 
     def __init__(self, store=None, code_root=None, code_revision=None,
-                 repo_path=None, self_update=False):
+                 repo_path=None, self_update=False, staffing=None):
         self.store = store
         self.code_root = code_root
         self.code_revision = code_revision
         self.repo_path = repo_path
         self.self_update = bool(self_update)
+        # PROP-46: the Taskforce's read-only staffing answer (O17), a
+        # callable returning {sequence_id: wait}; None in the suites that
+        # run no Taskforce.
+        self.staffing = staffing
         self._self_repo = None
+
+    def waits(self):
+        return self.staffing() if self.staffing is not None else None
 
     @property
     def repo_is_code(self):
@@ -871,7 +878,7 @@ def stuck_outcomes(plan, ro, nodes, context=None):
     """Every stuck unit of one run, with its problem (DEC-15, DEC-33)."""
     context = context or ProblemContext()
     return with_problems(plan, ro, derive_outcomes(
-        plan, ro, nodes, context.store), context)
+        plan, ro, nodes, context.store, waits=context.waits()), context)
 
 
 def run_problems(plan, ro, orchestration_id, context=None):
