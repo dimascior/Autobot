@@ -186,6 +186,21 @@ Rules:
 9. A plan is admitted only when the run's whole work graph fits the
    objective's budget; the view shows each budget projection. A refused
    plan created none of its units: plan again within what remains.
+10. Every message in your mailbox is closed by a decision: answered
+   (SEND_MESSAGE with in_reply_to and a body), acted on, or acknowledged
+   with a reason (ACKNOWLEDGE with message_ids and a reason). Nothing
+   waits for mail, and nobody outside the organization answers it.
+11. SEND_MESSAGE may also ask the Engineer ("to": "ENGINEER", kind
+   QUESTION), or tell a scope a NOTICE: "scope" "unit" with the unit's
+   key as "target", "line" with "capability:role", or "run". A notice
+   stays in effect for a bounded time; renew it ("renews": notice id) or
+   withdraw it ("withdraws": notice id, with a "reason") when the fact it
+   states changes. A message never names a provider, model, route or
+   specialist, never carries a credential, and never changes a unit's
+   task: revise the unit for that.
+12. A pace or deadline message from the driver says which units run long
+   and what they block. Decide from the view, not from guesses about
+   speed.
 """
 
 # The answer an unusable reply is returned with, once (the Engineer's rule
@@ -360,6 +375,26 @@ def _render_orchestrator_view(view):
             " decisions that move it. Units still stuck after this answer"
             " are retired and the run completes with its gaps named.")
 
+    # PROP-34, PROP-40: the run's mailbox, each open message with its
+    # sender by role and unit (never by specialist), and the notices in
+    # effect with the time each has left.
+    mail_view = data.get("mail") or {}
+    if mail_view.get("messages"):
+        prompt_parts.append("\n## Mail\n")
+        for m in mail_view["messages"]:
+            prompt_parts.append("- %s from %s: %s%s\n  %s" % (
+                m.get("message_id"), m.get("sender_words") or m.get(
+                    "sender"), m.get("kind"),
+                " (in reply to %s)" % m["in_reply_to"]
+                if m.get("in_reply_to") else "",
+                (m.get("body") or "")[:1500]))
+    if mail_view.get("notices"):
+        prompt_parts.append("\n## Your notices in effect\n")
+        for n in mail_view["notices"]:
+            prompt_parts.append("- %s to %s %s, %d minutes left: %s" % (
+                n.get("notice_id"), n.get("scope"), n.get("target"),
+                n.get("minutes_left", 0), (n.get("body") or "")[:300]))
+
     refusals = data.get("refusals", []) or []
     if refusals:
         prompt_parts.append("\n## Refused decisions\n")
@@ -424,7 +459,7 @@ def _render_orchestrator_view(view):
         "BIND_NODE_TO_PROJECT, COMPLETE_NODE, COMPLETE_RUN, "
         "RESTRUCTURE_RUN, REQUEST_ENGINEERING_DECISION, "
         "REQUEST_CAPABILITY, REQUEST_REVIEW, RETRY_UNIT, REVISE_UNIT, "
-        "RETIRE_UNIT\n")
+        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE\n")
 
     prompt_parts.append(
         "\nReturn a JSON array of decisions. "

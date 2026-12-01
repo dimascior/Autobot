@@ -1157,6 +1157,19 @@ def _engineer_run(args, box):
             print(line)
         for line in _stewardship_lines(result.get("stewardship") or []):
             print(line)
+        # PROP-44 (DEC-54): the open mail at the launch's end. Mailboxes
+        # are durable, so a resume carries it on.
+        from . import mail as mail_lib
+        for run in rt.plan.active_orchestration_runs():
+            pending = mail_lib.Router(rt.plan).open_mail(
+                run["orchestration_id"])
+            if pending:
+                kinds = {}
+                for m in pending:
+                    kinds[m["kind"]] = kinds.get(m["kind"], 0) + 1
+                print("open mail in run %s: %s" % (
+                    run["orchestration_id"], ", ".join(
+                        "%s x%d" % (k, n) for k, n in sorted(kinds.items()))))
         ro = readonly_view(rt._authority_db_path)
         try:
             projects = [query.project_state(rt.plan, ro, p["project_id"],

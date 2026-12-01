@@ -709,6 +709,86 @@ class Router(object):
             (orchestration_id,) + OPEN).fetchall()]
 
 
+# ------------------------------------------------- pace and deadline
+
+def _minutes(start, end):
+    return (_parse(_utc(end)) - _parse(_utc(start))).total_seconds() / 60.0
+
+
+def pace_signals(plan, orchestration_id, now, launch, settings):
+    """PROP-33 (DEC-44): the driver's signals for one run, derived each
+    step with no model. SLOW for a running unit whose session has run
+    longer than max(slow_factor x the median duration of its finished
+    peers, slow_floor_minutes); peers are the run's units with the same
+    capability and role (with none finished, only the floor applies).
+    DEADLINE for the launch at each mark of its wall bound, naming the
+    units still running and what each blocks. Returns [{kind, unit, mark,
+    key, body}]: the key (kind, unit and mark, never a clock reading) is
+    what is sent once (I-40)."""
+    settings = dict(DEFAULTS, **(settings or {}))
+    rows = [dict(r) for r in plan.conn.execute(
+        "SELECT pa.attempt_id, pa.capability, pa.role, pa.status,"
+        " pa.selected_utc, pa.settled_utc, n.node_id, n.node_key FROM"
+        " project_assignments pa JOIN orchestration_authority_bindings b ON"
+        " b.sequence_id = pa.sequence_id JOIN orchestration_nodes n ON"
+        " n.node_id = b.node_id WHERE n.orchestration_id = ?",
+        (orchestration_id,)).fetchall()]
+    blocks = {}
+    for e in plan.conn.execute(
+            "SELECT e.source_node_id, t.node_key, t.status FROM"
+            " orchestration_edges e JOIN orchestration_nodes t ON t.node_id"
+            " = e.target_node_id WHERE e.orchestration_id = ? AND e.status"
+            " = 'PENDING'", (orchestration_id,)).fetchall():
+        if e["status"] not in ("COMPLETED", "CANCELLED", "SUPERSEDED"):
+            blocks.setdefault(e["source_node_id"], []).append(e["node_key"])
+    finished = {}
+    for r in rows:
+        if r["status"] == "SETTLED" and r["settled_utc"]:
+            finished.setdefault((r["capability"], r["role"]), []).append(
+                _minutes(r["selected_utc"], r["settled_utc"]))
+    running = [r for r in rows if r["status"] in LIVE_ASSIGNMENTS]
+    out = []
+    floor = float(settings["slow_floor_minutes"])
+    for r in running:
+        peers = sorted(finished.get((r["capability"], r["role"]), []))
+        median = None
+        if peers:
+            mid = len(peers) // 2
+            median = peers[mid] if len(peers) % 2 else \
+                (peers[mid - 1] + peers[mid]) / 2.0
+        threshold = max(float(settings["slow_factor"]) * median, floor) \
+            if median is not None else floor
+        elapsed = _minutes(r["selected_utc"], now)
+        if elapsed <= threshold:
+            continue
+        blocked = sorted(set(blocks.get(r["node_id"], [])))
+        out.append({
+            "kind": "PACE", "unit": r["node_key"], "mark": "slow",
+            "key": "PACE:%s:slow" % r["node_key"],
+            "body": "Unit %s (%s:%s) has run %d minutes; %s, so its mark is"
+                    " %d minutes. It blocks %s." % (
+                        r["node_key"], r["capability"], r["role"], elapsed,
+                        "its finished peers' median is %d minutes" % median
+                        if median is not None else "no peer has finished",
+                        threshold, ", ".join(blocked) or "nothing")})
+    if launch and launch.get("wall_seconds"):
+        used = _minutes(launch["started"], now) * 60.0 / float(
+            launch["wall_seconds"])
+        for mark in sorted(float(m) for m in settings["deadline_marks"]):
+            if used < mark:
+                continue
+            listed = "; ".join("%s (%d minutes, blocks %s)" % (
+                r["node_key"], _minutes(r["selected_utc"], now),
+                ", ".join(sorted(set(blocks.get(r["node_id"], []))))
+                or "nothing") for r in running) or "none"
+            out.append({
+                "kind": "DEADLINE", "unit": None, "mark": "%g" % mark,
+                "key": "DEADLINE:%s:%g" % (launch["started"], mark),
+                "body": "This launch has used %d%% of its wall time. Units"
+                        " running: %s." % (int(mark * 100), listed)})
+    return out
+
+
 def chain_holds(plan, mailbox):
     """Whether a mailbox's chain is intact: gapless ordinals from 1, each
     naming the one before it, each id its own digest."""

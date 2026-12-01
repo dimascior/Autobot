@@ -157,7 +157,7 @@ class ContinuousDriver:
                  gate_root=None, isolate_read_only=False,
                  orchestrator_policy=None,
                  coordinator_policy=None,
-                 tracer=None, self_update=False):
+                 tracer=None, self_update=False, mail_settings=None):
         """``pool`` is the specialist catalog (``SpecialistPool``): the
         workers that exist, whether or not any is a Taskforce member.
         ``freeze_prompts`` makes every contract
@@ -168,10 +168,17 @@ class ContinuousDriver:
         that script provider witnesses leave them off. ``self_update`` is
         ``[deployment] self_update``: verified fixes to this repository's
         own code are published under the standing allowance and the
-        driver restarts into them (DEC-35, DEC-38)."""
+        driver restarts into them (DEC-35, DEC-38). ``mail_settings`` is
+        the configured [mail] and [support]; an objective keeps the values
+        recorded at its first contract (I-48)."""
         self.plan = plan
         self.clock = clock
         self.holder = holder
+        self.mail_settings = dict(mail_settings or {})
+        self._mail_forbidden = None
+        # PROP-33: the launch's start and wall bound, for DEADLINE marks
+        # (set by ``run``; the bounded form has none).
+        self._launch = None
         self.lease_seconds = lease_seconds
         self.ro = readonly_view(authority_db_path)
         self.taskforce = Taskforce(
@@ -562,6 +569,11 @@ class ContinuousDriver:
             ended = applicator.end_run(now, NO_MOVE_LEFT)
             ended["orchestration_id"] = run_id
             ended["objective_id"] = run["objective_id"]
+            if ended.get("status") == "APPLIED":
+                # I-43: the end state closes the run's open mail, EXPIRED
+                # with the reason, and its notices with it.
+                self.mail_router(run["objective_id"]).close_run(
+                    now, run_id)
             acted.append(ended)
             t = self._tracer
             if t:
@@ -788,6 +800,70 @@ class ContinuousDriver:
         except Exception:
             return []
 
+    def mail_router(self, objective_id):
+        """The mail router for one objective (PROP-37): the names no
+        message may carry (I-37: the catalog's workers, providers and
+        models, the routing policy's routes) and the objective's mail
+        settings as recorded at its first contract (I-48)."""
+        from . import mail
+        if self._mail_forbidden is None:
+            words = set()
+            for sp in self.taskforce.roster.specialists():
+                words.update((sp.get("handle"), sp.get("provider"),
+                              sp.get("model")))
+            routing = getattr(self.taskforce.roster.pool, "routing", None)
+            if routing is not None:
+                for r in routing.describe().get("routes") or []:
+                    words.update((r.get("name"), r.get("provider"),
+                                  r.get("model")))
+            self._mail_forbidden = sorted(w for w in words if w)
+        return mail.Router(self.plan, forbidden_words=self._mail_forbidden,
+                           settings=mail.settings_of(self.plan, objective_id)
+                           or self.mail_settings)
+
+    def _run_mail(self, run, bindings, now):
+        """(router, view) of one run's mail: its settings are fixed once
+        the run has admitted a contract (I-48); notices whose time ran out
+        are closed; each new pace or deadline signal is sent once, from the
+        driver to the run's Delegator (PROP-33); and the view holds each
+        open message, its sender in words, and the Delegator's notices in
+        effect with their time left (PROP-34, PROP-40)."""
+        from . import mail
+        objective_id, run_id = run["objective_id"], run["orchestration_id"]
+        if any(b.get("sequence_id") for b in bindings):
+            mail.fix_settings(self.plan, objective_id, self.mail_settings,
+                              now)
+        router = self.mail_router(objective_id)
+        router.sweep(now)
+        mailbox = mail.principal("ORCHESTRATOR", run_id)
+        for signal in mail.pace_signals(self.plan, run_id, now,
+                                        self._launch, router.settings):
+            key = "mail-signal:%s:%s" % (run_id, signal["key"])
+            if self.plan.conn.execute("SELECT 1 FROM meta WHERE key = ?",
+                                      (key,)).fetchone() is not None:
+                continue
+            out = router.send(now, mail.DRIVER, signal["kind"],
+                              signal["body"], recipient=mailbox)
+            with self.plan.transaction() as cur:
+                cur.execute("INSERT OR IGNORE INTO meta (key, value) VALUES"
+                            " (?, ?)", (key, ",".join(out["messages"])))
+        sessions = {s["attempt_id"]: s for s in mail.sessions(
+            self.plan, orchestration_id=run_id)}
+
+        def words(sender):
+            kind, ident = mail.parse_principal(sender)
+            if kind == "SESSION":
+                s = sessions.get(ident) or {}
+                return "the session of unit %s (%s:%s)" % (
+                    s.get("node_key"), s.get("capability"), s.get("role"))
+            return {"ENGINEER": "the Engineer", "DRIVER": "the driver",
+                    "ROUTER": "the router"}.get(kind, sender)
+
+        messages = [dict(m, sender_words=words(m["sender"]))
+                    for m in router.mailbox(mailbox)]
+        notices = router.notices_in_effect(now, sender=mailbox)
+        return router, {"messages": messages, "notices": notices}
+
     def _run_orchestration_cycles(self, now):
         """Run the Orchestrator per active ORCHESTRATOR_ELEVATED run.
 
@@ -845,6 +921,9 @@ class ContinuousDriver:
             run_open = open_problems(self.plan, self.ro, run_id,
                                      self.problem_context)
             closing = self._closing_asked(run_id, run_nodes)
+            # PROP-33, PROP-34, PROP-40: the run's mail, its pace and
+            # deadline signals, and the Delegator's notices in effect.
+            router, mail_view = self._run_mail(run, run_bindings, now)
             t = self._tracer
             if t:
                 t.sub("orchestrate %s (%d nodes)" % (
@@ -885,7 +964,12 @@ class ContinuousDriver:
                 unit_outcomes=run_outcomes,
                 refusals=run_refusals,
                 open_problems=run_open,
-                closing=closing)
+                closing=closing,
+                mail=mail_view)
+            # The messages the Delegator was shown are delivered.
+            router.delivered(now, [m["message_id"]
+                                   for m in mail_view["messages"]
+                                   if m["status"] == "QUEUED"])
             if orch.get("decisions") and \
                     not orch.get("already_applied"):
                 if t:
@@ -899,8 +983,13 @@ class ContinuousDriver:
                     self.plan, orchestration_id=run_id,
                     ro=self.ro, store=self.taskforce.store,
                     context=self.problem_context,
-                    reasoning_digest=orch.get("input_digest"))
+                    reasoning_digest=orch.get("input_digest"),
+                    router=router)
                 applied = applicator.apply(orch["decisions"], now)
+                # I-43: a run that completed closes its open mail.
+                if (self.plan.orchestration_run(run_id) or {}).get(
+                        "status") != "ACTIVE":
+                    router.close_run(now, run_id)
                 if t:
                     for item in applied:
                         if item.get("class") in UNIT_DECISION_CLASSES:
@@ -1967,6 +2056,8 @@ class ContinuousDriver:
         it)."""
         sleep = sleep or time.sleep
         started = self.clock.now()
+        self._launch = {"started": instant(started),
+                        "wall_seconds": float(max_wall_seconds)}
         steps = []
         quiet = 0
         active = 0

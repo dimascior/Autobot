@@ -328,8 +328,11 @@ class AuthorityRuntime:
                  lease_seconds=3600, established_threshold=3,
                  engineer_model=None, repository_context=None,
                  isolate_read_only=True, chief_engineer_model=None,
-                 self_update=False):
+                 self_update=False, mail_settings=None):
         self.isolate_read_only = isolate_read_only
+        # PROP-33, PROP-37 (I-48): the [mail] and [support] sections; an
+        # objective keeps the values recorded at its first contract.
+        self.mail_settings = dict(mail_settings or {})
         # DEC-35, DEC-38: [deployment] self_update, your one-time word that
         # verified fixes to this repository's own code are published under
         # the standing allowance and the driver restarts into them.
@@ -476,6 +479,8 @@ class AuthorityRuntime:
                 "isolate_read_only", True)),
             self_update=bool(file_config.get("deployment", {}).get(
                 "self_update", False)),
+            mail_settings=dict(file_config.get("mail") or {},
+                               **(file_config.get("support") or {})),
             repository_context=authority_section.get(
                 "repository_context",
                 "repository %s, canonical ref %s"
@@ -607,7 +612,8 @@ class AuthorityRuntime:
             gate_root=getattr(self.transport, "_gate_root", None),
             coordinator_policy=coordinator_policy,
             orchestrator_policy=orchestrator_policy,
-            tracer=tracer, self_update=self.self_update)
+            tracer=tracer, self_update=self.self_update,
+            mail_settings=self.mail_settings)
         return self._driver
 
     # -------------------------------------------------------------- public

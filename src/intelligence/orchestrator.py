@@ -71,6 +71,10 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     "RETRY_UNIT",
     "REVISE_UNIT",
     "RETIRE_UNIT",
+    # Its mail (PROP-40, DEC-50): send, answer, renew or withdraw a
+    # notice; acknowledge with a reason. Every message is closed by one.
+    "SEND_MESSAGE",
+    "ACKNOWLEDGE",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -390,6 +394,29 @@ def validate_orchestration_decision(decision):
                 and decision["description"].strip()):
             raise OrchestrationDecisionError(
                 "REVISE_UNIT requires the new description")
+    elif cls == "SEND_MESSAGE":
+        if decision.get("withdraws") or decision.get("renews"):
+            return decision
+        if decision.get("kind") not in ("NOTICE", "QUESTION", "ANSWER"):
+            raise OrchestrationDecisionError(
+                "SEND_MESSAGE requires kind NOTICE, QUESTION or ANSWER")
+        if not (isinstance(decision.get("body"), str)
+                and decision["body"].strip()):
+            raise OrchestrationDecisionError("SEND_MESSAGE requires a body")
+        if not (decision.get("in_reply_to") or decision.get("to") ==
+                "ENGINEER" or decision.get("scope") in ("unit", "line",
+                                                        "run")):
+            raise OrchestrationDecisionError(
+                "SEND_MESSAGE requires in_reply_to, to ENGINEER, or a scope"
+                " (unit, line or run)")
+    elif cls == "ACKNOWLEDGE":
+        ids = decision.get("message_ids")
+        if not (isinstance(ids, list) and ids):
+            raise OrchestrationDecisionError(
+                "ACKNOWLEDGE requires message_ids")
+        if not (isinstance(decision.get("reason"), str)
+                and decision["reason"].strip()):
+            raise OrchestrationDecisionError("ACKNOWLEDGE requires a reason")
     return decision
 
 
@@ -483,7 +510,10 @@ class OrchestratorPlanningView:
                  authority_bindings=None, engineering_bindings=None,
                  project_bindings=None, node_outputs=None,
                  unit_outcomes=None, refusals=None, open_problems=None,
-                 closing=False):
+                 closing=False, mail=None):
+        # PROP-34, PROP-40: the run's mailbox (each open message) and the
+        # notices the Delegator has in effect, with the time each has left.
+        self.mail = dict(mail or {})
         self.objectives = list(objectives)
         self.projects = list(projects)
         self.taskforce = dict(taskforce_state) if taskforce_state else {}
@@ -554,12 +584,14 @@ class OrchestratorPlanningView:
             refusals=self.refusals,
             open_problems=self.open_problems,
             closing=self.closing,
+            mail=self.mail,
         )
 
     def to_dict(self):
         """Plain-data representation for the reasoning seam."""
         return {
             "role": ORCHESTRATOR_ROLE,
+            "mail": self.mail,
             "objectives": self.objectives,
             "projects": self.projects,
             "taskforce": self.taskforce,
@@ -645,6 +677,15 @@ class OrchestratorService:
             if isinstance(r, dict) for p in (r.get("projections") or []))
         if projections:
             state["projections"] = projections
+        # PROP-40 (I-9, I-16): each open message by its id, so a new message
+        # asks the Delegator once (its delivery, QUEUED to DELIVERED, keeps
+        # it open and asks nobody again); a pace or deadline signal is one
+        # message, sent once (PROP-33). Only when present.
+        mail = sorted(m.get("message_id", "")
+                      for m in (view.mail or {}).get("messages") or []
+                      if isinstance(m, dict))
+        if mail:
+            state["mail"] = mail
         return _decision_digest(state)
 
     def _digest_state(self, view):
@@ -852,10 +893,13 @@ class OrchestrationApplicator:
     """
 
     def __init__(self, plan, orchestration_id=None, ro=None, store=None,
-                 context=None, reasoning_digest=None):
+                 context=None, reasoning_digest=None, router=None):
         self.plan = plan
         self.orchestration_id = orchestration_id
         self._ro = ro
+        # PROP-40: the mail router the Delegator's mail goes through (the
+        # driver's, which knows the names no message may carry, I-37).
+        self._router = router
         # The Delegator cycle these decisions came from (its recorded
         # reasoning's input digest): what a declared part names as the
         # reasoning that created it (PROP-36).
@@ -1115,8 +1159,111 @@ class OrchestrationApplicator:
                 decision, decision_id, now)
         elif cls in ("RETRY_UNIT", "REVISE_UNIT", "RETIRE_UNIT"):
             return self._apply_unit_decision(cls, decision, decision_id, now)
+        elif cls == "SEND_MESSAGE":
+            return self._apply_send_message(decision, decision_id, now)
+        elif cls == "ACKNOWLEDGE":
+            return self._apply_acknowledge(decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
+
+    # -- mail (PROP-40, DEC-50) ------------------------------------------
+    def _mail(self):
+        if self._router is None:
+            from . import mail
+            self._router = mail.Router(self.plan)
+        return self._router
+
+    def _apply_send_message(self, decision, decision_id, now):
+        """SEND_MESSAGE: the Delegator answers a message (``in_reply_to``,
+        to its sender), asks the Engineer (``to`` ENGINEER), tells a scope a
+        NOTICE or QUESTION (``scope`` unit by node key, line by
+        "capability:role", or run), or renews or withdraws its notice. An
+        answer closes the message it answers. The router refuses what the
+        policy forbids, with the reason."""
+        from . import mail
+        router = self._mail()
+        run_id = self.orchestration_id
+        sender = mail.principal("ORCHESTRATOR", run_id)
+        result = {"decision_id": decision_id, "class": "SEND_MESSAGE"}
+        try:
+            if decision.get("withdraws"):
+                router.withdraw(now, sender, decision["withdraws"],
+                                decision.get("reason") or decision.get(
+                                    "body"))
+                return dict(result, status="APPLIED",
+                            note="notice %s withdrawn"
+                                 % decision["withdraws"])
+            if decision.get("renews"):
+                until = router.renew(now, sender, decision["renews"])
+                return dict(result, status="APPLIED",
+                            note="notice %s renewed until %s"
+                                 % (decision["renews"], until))
+        except mail.MailError as exc:
+            return dict(result, status="REJECTED", note=str(exc))
+        kind, body = decision.get("kind") or "ANSWER", decision["body"]
+        replied = None
+        if decision.get("in_reply_to"):
+            replied = self.plan.conn.execute(
+                "SELECT * FROM mail_messages WHERE message_id = ? AND"
+                " mailbox = ?", (decision["in_reply_to"], sender)).fetchone() \
+                if mail._has_tables(self.plan) else None
+            if replied is None:
+                return dict(result, status="REJECTED",
+                            note="no message %s in this run's mailbox"
+                                 % decision["in_reply_to"])
+            out = router.send(now, sender, kind, body,
+                              recipient=replied["sender"],
+                              in_reply_to=replied["message_id"])
+        elif decision.get("to") == "ENGINEER":
+            run = self.plan.orchestration_run(run_id) or {}
+            out = router.send(now, sender, kind, body,
+                              recipient=mail.principal(
+                                  "ENGINEER", run.get("objective_id")))
+        else:
+            scope, target = decision.get("scope"), decision.get("target")
+            if scope == "unit":
+                node = next((n for n in self.plan.orchestration_nodes(run_id)
+                             if n.get("node_key") == target), None)
+                if node is None:
+                    return dict(result, status="REJECTED",
+                                note="no unit %r in this run" % (target,))
+                target = node["node_id"]
+            elif scope == "line":
+                target = "%s:%s" % (run_id, target)
+            elif scope == "run":
+                target = run_id
+            out = router.send(now, sender, kind, body, scope=scope,
+                              target=target)
+        if out["refused"] and not [m for m in out["messages"]]:
+            return dict(result, status="REJECTED", note=out["refused"])
+        if replied is not None and not out["refused"] and \
+                replied["status"] in mail.OPEN:
+            router.close(now, replied["message_id"], mail.ANSWERED,
+                         "answered by %s" % out["messages"][0])
+        return dict(result, status="REJECTED" if out["refused"] and len(
+            out["messages"]) == 1 else "APPLIED",
+            messages=out["messages"], notice_id=out["notice_id"],
+            note=out["refused"])
+
+    def _apply_acknowledge(self, decision, decision_id, now):
+        """ACKNOWLEDGE: close messages of this run's mailbox with a reason
+        and no action."""
+        from . import mail
+        router = self._mail()
+        mailbox = mail.principal("ORCHESTRATOR", self.orchestration_id)
+        open_ids = {m["message_id"] for m in router.mailbox(mailbox)}
+        closed, refused = [], []
+        for mid in decision["message_ids"]:
+            if mid in open_ids:
+                router.close(now, mid, mail.ACKNOWLEDGED, decision["reason"])
+                closed.append(mid)
+            else:
+                refused.append(mid)
+        return {"decision_id": decision_id, "class": "ACKNOWLEDGE",
+                "status": "APPLIED" if closed else "REJECTED",
+                "closed": closed,
+                "note": "not open in this run's mailbox: %s"
+                        % ", ".join(refused) if refused else None}
 
     def _apply_unit_decision(self, cls, decision, decision_id, now):
         """DEC-16 to DEC-19: one of the Delegator's repairs of a unit that
