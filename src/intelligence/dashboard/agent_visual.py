@@ -38,6 +38,7 @@ second.
 """
 
 import os
+import re
 import shutil
 import sys
 import time
@@ -127,6 +128,35 @@ def _short(text, width):
     if width <= 0 or len(text) <= width:
         return text
     return text[:max(width - 1, 0)] + "…"
+
+
+def _wrap_text(text, width, indent=0, color=None):
+    """Word-wrap *text* into segment lines that fit within *width*.
+    Returns a list of segment-lists (each is one rendered row)."""
+    if color is None:
+        color = C["text"]
+    if not text:
+        return []
+    words = text.split()
+    rows, cur, cur_len = [], [], 0
+    prefix = " " * indent
+    for word in words:
+        wlen = len(word)
+        if cur and cur_len + 1 + wlen > width:
+            rows.append(cur)
+            cur = [(prefix + word, color, False)] if indent else [
+                (word, color, False)]
+            cur_len = indent + wlen if indent else wlen
+        elif not cur:
+            cur = [(prefix + word, color, False)] if (indent and rows) else [
+                (word, color, False)]
+            cur_len = (indent + wlen if (indent and rows) else wlen)
+        else:
+            cur.append((" " + word, color, False))
+            cur_len += 1 + wlen
+    if cur:
+        rows.append(cur)
+    return rows
 
 
 # ── segments, parts and lines ─────────────────────────────────────────
@@ -353,7 +383,7 @@ def _active_objectives(snapshot):
     return active
 
 
-def _coord_lines(snapshot, now):
+def _coord_lines(snapshot, now, width=0):
     active = _active_objectives(snapshot)
     done = len(snapshot.objectives) - len(active)
     decisions = snapshot.coordinator_decisions
@@ -419,9 +449,11 @@ def _coord_lines(snapshot, now):
             reasoning = (cd.get("reasoning") or cd.get("rationale")
                         or cd.get("reason") or "")
             if reasoning:
+                rw = max(width - 4, 20) if width else 200
                 for tl in reasoning.strip().split("\n")[:8]:
-                    lines.append(L(P(S("  ", C["frame"]),
-                                     S(tl.strip(), C["dim"]))))
+                    for wr in _wrap_text(tl.strip(), rw, indent=2,
+                                         color=C["dim"]):
+                        lines.append(L(P(S("  ", C["frame"]), *wr)))
 
     # Active objectives with their current work state
     for o in active:
@@ -523,7 +555,7 @@ def _planner_lines(snapshot, o, now, narrow):
     return lines
 
 
-def _orch_lines(snapshot, now, narrow=False):
+def _orch_lines(snapshot, now, narrow=False, width=0):
     """The ORCHESTRATOR box. Who plans leads it, and its scroll buffer:
     the model the Orchestrator reasons on. Then every run's state and
     units, then the Orchestrator's decisions. The sessions that execute
@@ -532,6 +564,14 @@ def _orch_lines(snapshot, now, narrow=False):
     this box and the Opus Orchestrator sat far down its buffer)."""
     runs = list(snapshot.runs)
     lines = _planner_lines(snapshot, snapshot.orchestrator, now, narrow)
+    live = snapshot.live_orchestrator_thinking
+    tw = max(width - 4, 20) if width else 200
+    if live:
+        lines.append(L(P(S("thinking... ", C["accent"], True))))
+        for tl in live.strip().split("\n")[-8:]:
+            for wr in _wrap_text(tl.strip(), tw, indent=2,
+                                 color=C["bright"]):
+                lines.append(L(P(S("  ", C["frame"]), *wr)))
     if not runs:
         lines.append(L(P(S("no orchestration runs", C["dim"]))))
         return lines
@@ -548,14 +588,15 @@ def _orch_lines(snapshot, now, narrow=False):
                    P(S(" · %d nodes" % sum(len(r.nodes) for r in runs),
                        C["dim"]))))
     lines.extend(_orch_run_lines(runs, now, narrow))
-    lines.extend(_orch_history_lines(snapshot))
+    lines.extend(_orch_history_lines(snapshot, width=width))
     return lines
 
 
-def _orch_history_lines(snapshot):
+def _orch_history_lines(snapshot, width=0):
     """The Orchestrator's decisions: the newest cycle that decided
     something, then every other cycle, newest first (the box's scroll
     buffer)."""
+    tw = max(width - 6, 20) if width else 200
     lines = []
 
     # Latest cycle with substantive decisions (not just COMPLETE_RUN)
@@ -603,8 +644,9 @@ def _orch_history_lines(snapshot):
             thought = d.get("description") or d.get("rationale") or ""
             if thought:
                 for tl in thought.strip().split("\n")[:6]:
-                    lines.append(L(P(S("    ", C["frame"]),
-                                     S(tl.strip(), C["dim"]))))
+                    for wr in _wrap_text(tl.strip(), tw, indent=4,
+                                         color=C["dim"]):
+                        lines.append(L(P(S("    ", C["frame"]), *wr)))
 
     # The other reasoning cycles, newest first (scrollable when focused)
     others = [c for c in (all_orch or []) if c is not latest]
@@ -642,8 +684,10 @@ def _orch_history_lines(snapshot):
                            or "")
                 if thought:
                     for tl in thought.strip().split("\n")[:4]:
-                        lines.append(L(P(S("    ", C["frame"]),
-                                         S(tl.strip(), C["dim"]))))
+                        for wr in _wrap_text(tl.strip(), tw, indent=4,
+                                             color=C["dim"]):
+                            lines.append(L(P(S("    ", C["frame"]),
+                                             *wr)))
     return lines
 
 
@@ -799,7 +843,7 @@ def _reasoned_cycle(all_eng):
     return None
 
 
-def _eng_lines(snapshot, now, narrow=False):
+def _eng_lines(snapshot, now, narrow=False, width=0):
     """The ENGINEER box. Who reasons leads it, and its scroll buffer: the
     model the Engineer reasons on and its policy, then its newest cycle.
     Then what it is doing and its own work; its reasoning text and other
@@ -832,20 +876,23 @@ def _eng_lines(snapshot, now, narrow=False):
 
     # What the Engineer is doing now: live thinking, when it streams
     live = snapshot.live_engineer_thinking
+    tw = max(width - 4, 20) if width else 200
     if live:
         lines.append(L(P(S("thinking... ", C["accent"], True))))
         for tl in live.strip().split("\n")[-5:]:
-            lines.append(L(P(S("  ", C["frame"]),
-                             S(tl.strip(), C["bright"]))))
+            for wr in _wrap_text(tl.strip(), tw, indent=2,
+                                 color=C["bright"]):
+                lines.append(L(P(S("  ", C["frame"]), *wr)))
     lines.extend(_eng_project_lines(snapshot, narrow))
     lines.extend(_eng_work_lines(snapshot, now, narrow))
-    lines.extend(_eng_reasoning_lines(snapshot))
+    lines.extend(_eng_reasoning_lines(snapshot, width=width))
     return lines
 
 
-def _eng_reasoning_lines(snapshot):
+def _eng_reasoning_lines(snapshot, width=0):
     """The Engineer's newest reasoning text, then its other cycles (the
     box's scroll buffer)."""
+    tw = max(width - 4, 20) if width else 200
     lines = []
     reasoned_cycle = _reasoned_cycle(snapshot.all_engineer_reasoning)
     if reasoned_cycle:
@@ -863,8 +910,9 @@ def _eng_reasoning_lines(snapshot):
                         or att.get("response") or "")
             if thinking:
                 for tl in thinking.strip().split("\n")[:12]:
-                    lines.append(L(P(S("  ", C["frame"]),
-                                     S(tl.strip(), C["dim"]))))
+                    for wr in _wrap_text(tl.strip(), tw, indent=2,
+                                         color=C["dim"]):
+                        lines.append(L(P(S("  ", C["frame"]), *wr)))
         proposals = reasoned_cycle.get("proposals") or []
         if proposals:
             lines.append(L(P(S("  proposals:", C["accent"]))))
@@ -884,10 +932,14 @@ def _eng_reasoning_lines(snapshot):
             lines.append(L(P(S("    %s" % cls, C["accent"]),
                              S(detail, C["bright"]))))
             if rationale:
+                rtw = max(tw - 6, 10)
                 for tl in rationale.strip().split("\n")[:4]:
-                    lines.append(L(P(S("      ", C["frame"]),
-                                     S(tl.strip(), C["dim"]))))
-    lines.extend(_eng_other_cycles_lines(snapshot, reasoned_cycle))
+                    for wr in _wrap_text(tl.strip(), rtw, indent=6,
+                                         color=C["dim"]):
+                        lines.append(L(P(S("      ", C["frame"]),
+                                         *wr)))
+    lines.extend(_eng_other_cycles_lines(snapshot, reasoned_cycle,
+                                         width=width))
     return lines
 
 
@@ -1032,9 +1084,10 @@ def _eng_project_lines(snapshot, narrow):
     return lines
 
 
-def _eng_other_cycles_lines(snapshot, reasoned_cycle):
+def _eng_other_cycles_lines(snapshot, reasoned_cycle, width=0):
     """Every Engineer cycle but the one whose text is shown, newest first
     (scrollable when focused)."""
+    tw = max(width - 4, 20) if width else 200
     lines = []
     others = [c for c in (snapshot.all_engineer_reasoning or [])
               if c is not reasoned_cycle]
@@ -1057,8 +1110,9 @@ def _eng_other_cycles_lines(snapshot, reasoned_cycle):
                             or att.get("response") or "")
                 if thinking:
                     for tl in thinking.strip().split("\n")[:6]:
-                        lines.append(L(P(S("  ", C["frame"]),
-                                         S(tl.strip(), C["dim"]))))
+                        for wr in _wrap_text(tl.strip(), tw, indent=2,
+                                             color=C["dim"]):
+                            lines.append(L(P(S("  ", C["frame"]), *wr)))
             proposals = cycle.get("proposals") or []
             if proposals:
                 lines.append(L(P(S("  proposals:", C["accent"]))))
@@ -1078,9 +1132,12 @@ def _eng_other_cycles_lines(snapshot, reasoned_cycle):
                 lines.append(L(P(S("    %s" % cls, C["accent"]),
                                  S(detail, C["bright"]))))
                 if rationale:
+                    rtw = max(tw - 6, 10)
                     for tl in rationale.strip().split("\n")[:3]:
-                        lines.append(L(P(S("      ", C["frame"]),
-                                         S(tl.strip(), C["dim"]))))
+                        for wr in _wrap_text(tl.strip(), rtw, indent=6,
+                                             color=C["dim"]):
+                            lines.append(L(P(S("      ", C["frame"]),
+                                             *wr)))
 
     return lines
 
@@ -1191,10 +1248,10 @@ def _tf_lines(snapshot, now, narrow=False):
                         state_text = " ✓ result ready"
                     elif task_sess.activity_doing:
                         state_text = " · %s" % _short(
-                            task_sess.activity_doing.strip(), 50)
+                            _strip_emoji(task_sess.activity_doing), 50)
                     elif task_sess.last_line:
                         state_text = " · %s" % _short(
-                            task_sess.last_line.strip(), 50)
+                            _strip_emoji(task_sess.last_line), 50)
                 lines.append(L(
                     P(S("    → ", C["accent"]),
                       S(_short(work, 36), C["bright"]),
@@ -1204,7 +1261,8 @@ def _tf_lines(snapshot, now, narrow=False):
             thought = ""
             if sess_main:
                 if sess_main.session_state == "running":
-                    thought = sess_main.activity_doing or sess_main.last_line or ""
+                    thought = _strip_emoji(
+                        sess_main.activity_doing or sess_main.last_line or "")
                 elif sess_main.session_state == "finished":
                     thought = "result ready, awaiting collection"
             if thought and len(tasks) == 1:
@@ -1515,7 +1573,7 @@ def _activity_part(s, now):
         if s.activity_done:
             bits.append("task complete")
         elif s.activity_doing:
-            bits.append(_short(s.activity_doing, 40))
+            bits.append(_short(_strip_emoji(s.activity_doing), 40))
         if s.recent_tools:
             last_tools = s.recent_tools[-3:]
             bits.append("recent: %s" % ", ".join(last_tools))
@@ -1527,7 +1585,7 @@ def _activity_part(s, now):
             bits.append("last %s" % _ago(s.activity_utc, now))
         return P(S(" · " + " · ".join(bits)))
     if s.last_line:
-        return P(S(" · " + _short(s.last_line.strip(), 50), C["dim"]),
+        return P(S(" · " + _short(_strip_emoji(s.last_line), 50), C["dim"]),
                  S(" (%s)" % _ago(s.output_utc, now), C["dim"]))
     return P(S(" · no activity recorded yet", C["dim"]))
 
@@ -1550,11 +1608,488 @@ def _exec_tail(snapshot):
     return " · ".join(bits)
 
 
-def _exec_lines(snapshot, now):
-    """The reasoning that led to what is executing: what each principal
-    was thinking when it admitted, decomposed, and staffed the current
-    work. Session identity and runtime details are in the Taskforce box."""
-    return _reasoning_lines(snapshot, now)
+def _exec_lines(snapshot, now, tree=False, expand=False):
+    """EXECUTING band content. Default: step-grouped summary with
+    sub-second clustering and lifecycle grouping on authority.
+    s: expand sub-second clusters. t: full flat tree."""
+    if tree:
+        lines = _driver_step_tree(snapshot, now, expand_authority=True)
+        if lines:
+            return lines
+    lines = _exec_default(snapshot, now, expand=expand)
+    return lines if lines else _reasoning_lines(snapshot, now)
+
+
+def _cluster_events(events, threshold=1.0):
+    """Group consecutive events that are less than threshold seconds apart."""
+    if not events:
+        return []
+    clusters = []
+    current = [events[0]]
+    for ev in events[1:]:
+        gap = _seconds(ev.timestamp, current[-1].timestamp)
+        if gap is not None and abs(gap) <= threshold:
+            current.append(ev)
+        else:
+            clusters.append(current)
+            current = [ev]
+    clusters.append(current)
+    return clusters
+
+
+_LAYER_COLOR = {
+    "coordinator": C["coord"], "orchestrator": C["orch"],
+    "engineer": C["eng"], "taskforce": C["tf"],
+    "authority": C["auth"],
+}
+
+
+def _ev_color(summary, layer=""):
+    base = _LAYER_COLOR.get(layer, C["dim"])
+    if layer == "authority":
+        if "COMPLETED" in summary:
+            return C["success"]
+        if "HALTED" in summary:
+            return C["halted"]
+        if "VERIFIED" in summary:
+            return C["success"]
+        return base
+    return base
+
+
+def _step_summary(events):
+    """One-line summary of what happened in a driver step."""
+    parts = []
+    for ev in events:
+        s = ev.summary or ""
+        if "COMPLETED" in s:
+            name = s.split()[0] if s.split() else "?"
+            if name not in parts:
+                parts.append("✦ %s" % name)
+        elif "-> EXECUTING" in s:
+            name = s.split()[0] if s.split() else "?"
+            if "▶ %s" % name not in parts:
+                parts.append("▶ %s" % name)
+        elif "seat assigned" in s or "staffed" in s:
+            parts.append("staffed")
+        elif "orchestration cycle" in s:
+            parts.append("orchestrator")
+        elif "cycle" in s and ev.layer == "engineer":
+            parts.append("engineer")
+        elif "demonstration" in s:
+            parts.append("demo")
+        elif "admitted" in s and ev.layer == "coordinator":
+            parts.append("admitted")
+    seen = set()
+    unique = []
+    for p in parts:
+        if p not in seen:
+            seen.add(p)
+            unique.append(p)
+    return " · ".join(unique[:5]) if unique else "%d events" % len(events)
+
+
+def _layer_summary(events, layer):
+    """One-line summary for a layer header."""
+    if layer == "authority":
+        names = set()
+        completed = []
+        executing = []
+        for ev in events:
+            s = ev.summary or ""
+            name = s.split()[0] if s.split() else ""
+            if name and not name.startswith("at_") and "." not in name:
+                names.add(name)
+            if "COMPLETED" in s:
+                completed.append(name)
+            elif "-> EXECUTING" in s or "-> RUNNING" in s:
+                executing.append(name)
+        parts = []
+        if completed:
+            parts.append("✦ %s" % ", ".join(
+                sorted(set(completed))))
+        if executing:
+            parts.append("▶ %s" % ", ".join(
+                sorted(set(executing))))
+        remaining = sorted(names - set(completed) - set(executing))
+        if remaining and not parts:
+            parts.append(", ".join(remaining[:3]))
+        return " · ".join(parts) if parts else "%d transitions" % len(events)
+    if layer == "taskforce":
+        parts = []
+        for ev in events:
+            s = ev.summary or ""
+            if "seat assigned" in s:
+                target = s.split("->")[-1].strip() if "->" in s else ""
+                parts.append("staffed %s" % target if target else "staffed")
+            elif "demonstration" in s:
+                cap = s.split("QUALIFYING")[-1].strip() if "QUALIFYING" in s else ""
+                parts.append("demo %s" % cap if cap else "demo")
+            elif "tools:" in s:
+                parts.append("session active")
+        seen = set()
+        unique = []
+        for p in parts:
+            if p not in seen:
+                seen.add(p)
+                unique.append(p)
+        return " · ".join(unique[:3]) if unique else "%d events" % len(events)
+    if layer == "orchestrator":
+        for ev in events:
+            s = ev.summary or ""
+            if "orchestration cycle" in s:
+                return s
+        return "%d events" % len(events)
+    if layer == "engineer":
+        for ev in events:
+            return ev.summary or "%d events" % len(events)
+        return "%d events" % len(events)
+    return "%d events" % len(events)
+
+
+def _exec_default(snapshot, now, expand=False):
+    """Default EXECUTING view: step-grouped summary. Groups recent events
+    into driver steps by time gaps. Within each layer, events <1s apart
+    are clustered into one line (expand=True shows them individually)."""
+    events = snapshot.recent_events
+    if not events:
+        return _reasoning_lines(snapshot, now)
+
+    lv = snapshot.liveness
+    lines = []
+
+    # Current sessions at top
+    running = [s for s in snapshot.sessions if s.session_state == "running"]
+    if running:
+        for s in running:
+            handle = s.specialist_handle or "?"
+            work = s.workstream_key or (
+                s.sequence_id[:16] if s.sequence_id else "?")
+            route = s.route_name or ("%s/%s" % (
+                s.provider or "?", s.model or "?"))
+            started = s.started_utc or s.attempt_since_utc
+            dur_text = ""
+            if started:
+                d = _seconds(started,
+                             now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                dur_text = " %s" % _dur(d) if d else ""
+            lines.append(L(
+                P(S("▶ ", C["accent"]),
+                  S(handle, C["bright"], True),
+                  S(" → %s" % work, C["accent"]),
+                  S("  on %s" % route, C["luna"]),
+                  S(dur_text, C["dim"]))))
+            doing = _strip_emoji(
+                s.activity_doing or s.last_line or "")
+            if doing:
+                lines.append(L(P(S("  ", C["frame"]),
+                                 S(_short(doing, 100), C["dim"]))))
+            if s.activity_tools:
+                parts = [S("  %d tool calls" % s.activity_tools, C["dim"])]
+                if s.activity_utc:
+                    parts.append(S("  last %s" % _ago(s.activity_utc, now),
+                                   C["dim"]))
+                if s.recent_tools:
+                    parts.append(S("  recent: %s" % ", ".join(
+                        s.recent_tools[-5:]), C["dim"]))
+                lines.append(L(P(*parts)))
+
+    # Filter to 12-hour window
+    cutoff = (now - __import__("datetime").timedelta(hours=12)) \
+        .strftime("%Y-%m-%dT%H:%M:%SZ")
+    windowed = [ev for ev in events if (ev.timestamp or "") >= cutoff]
+    if not windowed:
+        windowed = events[:30]
+
+    # Group into steps by time gaps > 15s (all layers together)
+    steps = []
+    current_step = []
+    for ev in reversed(windowed):
+        if not ev.timestamp:
+            continue
+        if current_step:
+            prev_ts = current_step[-1].timestamp
+            gap = _seconds(prev_ts, ev.timestamp)
+            if gap is not None and gap > 15:
+                steps.append(current_step)
+                current_step = []
+        current_step.append(ev)
+    if current_step:
+        steps.append(current_step)
+
+    _PHASE_ORDER = {
+        "coordinator": 0, "orchestrator": 1, "engineer": 2,
+        "taskforce": 3, "authority": 4,
+    }
+
+    for si, step_events in enumerate(steps[-20:]):
+        if not step_events:
+            continue
+        oldest = min(ev.timestamp for ev in step_events)
+        newest = max(ev.timestamp for ev in step_events)
+        dur = _seconds(oldest, newest)
+        dur_str = " %s" % _dur(dur) if dur and dur > 0 else ""
+        is_last = si == len(steps[-8:]) - 1
+
+        active = False
+        if is_last and lv.driver_step_utc:
+            expires = _parse_utc(lv.driver_expires_utc)
+            active = expires is not None and expires >= now
+
+        step_sym = "▶" if active else "·"
+        step_color = C["accent"] if active else C["dim"]
+
+        by_layer = {}
+        for ev in step_events:
+            by_layer.setdefault(ev.layer, []).append(ev)
+
+        step_summary = _step_summary(step_events)
+        lines.append(L(P(
+            S("%s " % step_sym, step_color),
+            S("step ", C["bright"] if active else C["dim"], active),
+            S(_precise(oldest, now), C["dim"]),
+            S(dur_str, C["dim"]),
+            S("  %s" % step_summary, C["dim"]))))
+
+        layers = sorted(by_layer.keys(),
+                        key=lambda k: _PHASE_ORDER.get(k, 9))
+        for li, layer in enumerate(layers):
+            layer_events = by_layer[layer]
+            is_last_layer = li == len(layers) - 1
+            branch = "└─ " if is_last_layer else "├─ "
+            icon, color = LAYER.get(layer, ("·", C["dim"]))
+            label, lcolor = {
+                "coordinator": ("COORDINATOR", C["coord"]),
+                "orchestrator": ("ORCHESTRATOR", C["orch"]),
+                "engineer": ("ENGINEER", C["eng"]),
+                "taskforce": ("TASKFORCE", C["tf"]),
+                "authority": ("AUTHORITY", C["auth"]),
+            }.get(layer, (layer.upper(), C["dim"]))
+            indent = "│  " if not is_last_layer else "   "
+
+            # Authority: flat rendering, skip leases
+            if layer == "authority":
+                real = [ev for ev in layer_events
+                        if "instance_lease" not in (ev.summary or "")]
+                leases = len(layer_events) - len(real)
+                if not real:
+                    if leases:
+                        lines.append(L(P(
+                            S("  %s" % branch, C["frame"]),
+                            S("%s " % icon, lcolor),
+                            S(label, lcolor, True),
+                            S("  lease renewal", C["dim"]))))
+                    continue
+                auth_summary = _layer_summary(real, "authority")
+                lines.append(L(P(
+                    S("  %s" % branch, C["frame"]),
+                    S("%s " % icon, lcolor),
+                    S(label, lcolor, True),
+                    S("  %s" % auth_summary, C["dim"]))))
+                for ei, ev in enumerate(real):
+                    is_last_ev = ei == len(real) - 1
+                    ev_branch = "└─ " if is_last_ev else "├─ "
+                    summary = ev.summary or ""
+                    ts = _precise(ev.timestamp, now) \
+                        if ev.timestamp else ""
+                    lines.append(L(P(
+                        S("  %s%s" % (indent, ev_branch), C["frame"]),
+                        S(ts + " " if ts else "", C["dim"]),
+                        S(_short(summary, 100),
+                          _ev_color(summary, layer)))))
+                continue
+
+            layer_summary = _layer_summary(layer_events, layer)
+            lines.append(L(P(
+                S("  %s" % branch, C["frame"]),
+                S("%s " % icon, lcolor),
+                S(label, lcolor, True),
+                S("  %s" % layer_summary, C["dim"]))))
+            for ei, ev in enumerate(layer_events):
+                is_last_ev = ei == len(layer_events) - 1
+                ev_branch = "└─ " if is_last_ev else "├─ "
+                summary = ev.summary or ""
+                ts = _precise(ev.timestamp, now) \
+                    if ev.timestamp else ""
+                lines.append(L(P(
+                    S("  %s%s" % (indent, ev_branch), C["frame"]),
+                    S(ts + " " if ts else "", C["dim"]),
+                    S(_short(summary, 100),
+                      _ev_color(summary, layer)))))
+
+    # Wait indicator
+    if not running and events:
+        last_ev = events[0].timestamp
+        if last_ev:
+            idle = _seconds(last_ev,
+                            now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            if idle and idle > 30:
+                lines.append(L(P(
+                    S("◫ ", C["blocked"]),
+                    S("waiting for specialists", C["blocked"]),
+                    S("  %s" % _dur(idle), C["dim"]))))
+
+    return lines if lines else _reasoning_lines(snapshot, now)
+
+
+def _driver_step_tree(snapshot, now, expand_authority=False):
+    """Tree-structured view of recent activity organized by layer.
+
+    Shows all events grouped by principal layer, each event with its
+    full text. Authority events use lifecycle grouping by default
+    (completed sequences collapse to compact blocks). When
+    expand_authority is True, authority events render flat."""
+
+    events = snapshot.recent_events
+    if not events:
+        return []
+
+    lv = snapshot.liveness
+    lines = []
+
+    # Driver state header
+    if lv.driver_step_utc:
+        expires = _parse_utc(lv.driver_expires_utc)
+        active = expires is not None and expires >= now
+        if active:
+            left = (expires - now).total_seconds()
+            lines.append(L(P(
+                S("● ", C["success"]),
+                S("driver running", C["success"], True),
+                S("  step %s" % _ago(lv.driver_step_utc, now), C["dim"]),
+                S("  lease %s" % _dur(left), C["dim"]))))
+        else:
+            lines.append(L(P(
+                S("○ ", C["warn"]),
+                S("driver lease expired", C["warn"]),
+                S("  last step %s" % _ago(lv.driver_step_utc, now),
+                  C["dim"]))))
+    else:
+        lines.append(L(P(S("○ ", C["dim"]),
+                         S("driver not running", C["dim"]))))
+
+    # Current sessions — what is executing right now
+    running = [s for s in snapshot.sessions if s.session_state == "running"]
+    if running:
+        lines.append(L(P(S("▶ ", C["accent"]),
+                         S("%d session%s executing" % (
+                             len(running),
+                             "" if len(running) == 1 else "s"),
+                           C["accent"], True))))
+        for s in running:
+            handle = s.specialist_handle or "?"
+            work = s.workstream_key or s.sequence_id[:16] if s.sequence_id else "?"
+            route = s.route_name or ("%s/%s" % (s.provider or "?", s.model or "?"))
+            started = s.started_utc or s.attempt_since_utc
+            dur_text = ""
+            if started:
+                d = _seconds(started, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                dur_text = " %s" % _dur(d) if d else ""
+            lines.append(L(
+                P(S("  ├─ ", C["frame"]),
+                  S(handle, C["bright"], True),
+                  S(" → %s" % work, C["accent"]),
+                  S("  on %s" % route, C["luna"]),
+                  S(dur_text, C["dim"]))))
+            doing = _strip_emoji(
+                s.activity_doing or s.last_line or "")
+            if doing:
+                lines.append(L(P(S("  │  ", C["frame"]),
+                                 S(_short(doing, 90), C["dim"]))))
+            if s.activity_tools:
+                lines.append(L(P(S("  │  ", C["frame"]),
+                                 S("%d tool calls" % s.activity_tools, C["dim"]),
+                                 S("  last %s" % _ago(s.activity_utc, now),
+                                   C["dim"]) if s.activity_utc else None)))
+            if s.recent_tools:
+                lines.append(L(P(S("  │  ", C["frame"]),
+                                 S("recent: %s" % ", ".join(
+                                     s.recent_tools[-5:]), C["dim"]))))
+
+    # Recent events organized by layer — the principal tree
+    _LAYER_ORDER = [
+        ("coordinator", "COORDINATOR", C["coord"]),
+        ("orchestrator", "ORCHESTRATOR", C["orch"]),
+        ("engineer", "ENGINEER", C["eng"]),
+        ("taskforce", "TASKFORCE", C["tf"]),
+        ("authority", "AUTHORITY", C["auth"]),
+    ]
+
+    if expand_authority:
+        recent = events
+    else:
+        cutoff = (now - __import__("datetime").timedelta(hours=12)) \
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+        recent = [ev for ev in events if (ev.timestamp or "") >= cutoff]
+        if not recent:
+            recent = events[:30]
+    by_layer = {}
+    for ev in recent:
+        by_layer.setdefault(ev.layer, []).append(ev)
+
+    shown_layers = [(layer, label, color) for layer, label, color
+                    in _LAYER_ORDER if layer in by_layer]
+
+    for li, (layer, label, lcolor) in enumerate(shown_layers):
+        layer_events = by_layer[layer]
+        is_last = li == len(shown_layers) - 1
+        branch = "└─ " if is_last else "├─ "
+        icon, _ = LAYER.get(layer, ("·", C["dim"]))
+
+        # Skip lease-only authority layers
+        real_events = [ev for ev in layer_events
+                       if "instance_lease" not in (ev.summary or "")]
+        if not real_events and layer == "authority":
+            lease_n = len(layer_events)
+            lines.append(L(P(
+                S(branch, C["frame"]),
+                S("%s " % icon, lcolor),
+                S(label, lcolor, True),
+                S("  %d lease renewal%s" % (
+                    lease_n, "" if lease_n == 1 else "s"), C["dim"]))))
+            continue
+
+        lines.append(L(P(
+            S(branch, C["frame"]),
+            S("%s " % icon, lcolor),
+            S(label, lcolor, True),
+            S("  %d events" % len(layer_events), C["dim"]))))
+
+        indent = "│  " if not is_last else "   "
+
+        if layer == "authority" and not expand_authority:
+            grouped, _ = _event_lines(layer_events, now)
+            for row in grouped:
+                lines.append(L(P(S("  %s" % indent, C["frame"])),
+                               *row))
+        else:
+            for ei, ev in enumerate(layer_events):
+                is_last_ev = ei == len(layer_events) - 1
+                ev_branch = "└─ " if is_last_ev else "├─ "
+                summary = ev.summary or ""
+                ts = _precise(ev.timestamp, now) if ev.timestamp else ""
+
+                ev_color = _ev_color(summary, layer)
+
+                lines.append(L(P(
+                    S("  %s%s" % (indent, ev_branch), C["frame"]),
+                    S(ts + " " if ts else "", C["dim"]),
+                    S(_short(summary, 90), ev_color))))
+
+    # Wait indicator
+    if running:
+        pass  # sessions are executing, no wait
+    elif events:
+        last_ev = events[0].timestamp
+        if last_ev:
+            idle = _seconds(last_ev, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            if idle and idle > 30:
+                lines.append(L(P(
+                    S("◫ ", C["blocked"]),
+                    S("waiting for specialists", C["blocked"]),
+                    S("  %s" % _dur(idle), C["dim"]))))
+
+    return lines
 
 
 def _reasoning_lines(snapshot, now):
@@ -1848,7 +2383,7 @@ def _dag_lines(snapshot, now, wide=True):
         o = objectives.get(p.objective_id)
         if p.status == "ACTIVE" or (o and o.status not in _COMPLETE):
             live.append(p)
-        elif p.kind == "project":
+        else:
             closed.append(p)
 
     def created(p):
@@ -1866,6 +2401,7 @@ def _dag_lines(snapshot, now, wide=True):
     live = [p for p in live if not (p.kind == "project" and not p.items
                                     and p.objective_id in planned)]
     lines = []
+    binding_hist = snapshot.node_binding_history or {}
     # a project heading is one row: the title is free text and comes last,
     # so it is what a narrow row cuts
     for p in live:
@@ -1895,43 +2431,269 @@ def _dag_lines(snapshot, now, wide=True):
             L(P(S("   no workstreams yet", C["dim"])))])
         tasks = [it for it in p.items if it.kind == "node"]
         if len(tasks) > 1 and not any(it.predecessors for it in tasks):
-            # the plan says nothing about order: its tasks all run at once
             lines.append(L(P(S("   no dependencies recorded between these"
                                " %d tasks" % len(tasks), C["warn"]))))
+        for it in p.items:
+            bindings = binding_hist.get(_item_key(it), [])
+            if len(bindings) > 1:
+                for b in bindings:
+                    seq = b.get("sequence_id", "?")
+                    bstate = b.get("state", "?")
+                    holder = b.get("holder", "")
+                    lines.append(L(P(
+                        S("      ↻ ", C["flow_lit"]),
+                        S(seq[:12], C["dim"]),
+                        S(" %s" % bstate, C["dim"]),
+                        S(" %s" % holder if holder else "", C["tf"]))))
     closed.sort(key=lambda p: p.closed_utc or p.opened_utc or "",
                 reverse=True)
-    for p in closed[:2]:
+    if closed:
+        lines.append(L(P(S("── closed (%d) ──" % len(closed), C["frame"]))))
+    for p in closed:
         done = sum(1 for it in p.items if it.state == "COMPLETED")
         lines.append(L(P(
-            S("✦ ", C["success"]), S(p.objective_id),
+            S("✦ ", C["success"]), S(p.objective_id, C["bright"]),
             S("  %d/%d done · %s%s" % (
                 done, len(p.items), p.status.lower(),
                 " " + _when(p.closed_utc, now) if p.closed_utc else ""),
                 C["dim"]),
             S("  " + p.title, C["dim"]))))
-    if len(closed) > 2:
-        oldest = min(p.opened_utc or "" for p in closed[2:])
-        lines.append(L(P(S("  + %d more closed projects, since %s" % (
-            len(closed) - 2, _day(oldest, None)), C["dim"]))))
+        tree = _project_tree(p, now, wide)
+        if tree:
+            lines.extend(tree)
+        for it in p.items:
+            bindings = binding_hist.get(_item_key(it), [])
+            if len(bindings) > 1:
+                for b in bindings:
+                    seq = b.get("sequence_id", "?")
+                    bstate = b.get("state", "?")
+                    holder = b.get("holder", "")
+                    lines.append(L(P(
+                        S("      ↻ ", C["flow_lit"]),
+                        S(seq[:12], C["dim"]),
+                        S(" %s" % bstate, C["dim"]),
+                        S(" %s" % holder if holder else "",
+                          C["tf"]))))
     if not lines:
         lines.append(L(P(S("no projects", C["dim"]))))
     return lines
 
 
-def _event_lines(events, now):
+_SEQUENCE_STATES = frozenset({
+    "DECLARED", "READY", "BLOCKED", "EXECUTING", "CANDIDATE_FROZEN",
+    "VERIFYING", "VERIFIED", "ACCEPTED", "DEPENDENCIES_RELEASED",
+    "COMPLETED", "SUPERSEDED", "ABANDONED", "FAILED",
+    "DELEGATION_REVOKED", "PUBLISHED_UNVERIFIED",
+})
+_TERMINAL_STATES = frozenset({
+    "COMPLETED", "SUPERSEDED", "ABANDONED", "FAILED",
+    "DELEGATION_REVOKED", "PUBLISHED_UNVERIFIED",
+})
+_HALTED_PREFIX = "HALTED"
+_SUB_MACHINES = ("witness", "verification", "receipt", "environment",
+                 "artifact", "candidate")
+_SUB_ABBREV = {"witness": "w", "verification": "v", "receipt": "r",
+               "environment": "e", "artifact": "a", "candidate": "c"}
+_STATE_SHORT = {
+    "CANDIDATE_FROZEN": "FROZEN",
+    "DEPENDENCIES_RELEASED": "RELEASED",
+    "EVIDENCE_COMPLETE": "EVIDENCE",
+}
+
+
+def _event_group_key(ev):
+    if ev.layer != "authority":
+        return None
+    parts = (ev.summary or "").split()
+    if not parts:
+        return None
+    name = parts[0]
+    if name.startswith("at_") or "." in name:
+        return None
+    return name
+
+
+def _parse_lifecycle(name, events):
+    """Extract states, sub-event counts, and notes from a group."""
+    chronological = list(reversed(events))
+    states = []
+    sub_counts = {}
+    notes = []
+    for ev in chronological:
+        summary = ev.summary or ""
+        rest = summary[len(name):].strip() if summary.startswith(name) else summary
+        if " · " in rest:
+            note = rest.split(" · ", 1)[1].strip()
+            if note and note not in notes:
+                notes.append(note)
+            rest = rest.split(" · ", 1)[0].strip()
+        is_sub = False
+        for sub in _SUB_MACHINES:
+            if rest.startswith(sub):
+                count = 1
+                if "×" in summary:
+                    try:
+                        count = int(summary.rsplit("×", 1)[-1])
+                    except ValueError:
+                        pass
+                sub_counts[sub] = sub_counts.get(sub, 0) + count
+                is_sub = True
+                break
+        if is_sub:
+            continue
+        if rest.startswith("attempt"):
+            continue
+        if " -> " in rest:
+            parts = rest.split(" -> ")
+            from_s = parts[0].strip()
+            to_s = parts[1].split("[")[0].split("·")[0].strip()
+            for s in (from_s, to_s):
+                if (s in _SEQUENCE_STATES or s.startswith(_HALTED_PREFIX)) \
+                        and s not in states:
+                    states.append(s)
+    return states, sub_counts, notes
+
+
+def _sub_summary(sub_counts):
+    """Compact sub-event summary: 39w · 4v · r · e · a · c"""
+    parts = []
+    for sub in _SUB_MACHINES:
+        count = sub_counts.get(sub)
+        if not count:
+            continue
+        abbr = _SUB_ABBREV.get(sub, sub[0])
+        parts.append("%d%s" % (count, abbr) if count > 1 else abbr)
+    return " · ".join(parts)
+
+
+def _lifecycle_compact(name, events, now):
+    """One compact line for a completed lifecycle."""
+    states, sub_counts, notes = _parse_lifecycle(name, events)
+    final = states[-1] if states else "?"
+    final_color = (C["success"] if final in _TERMINAL_STATES
+                   else C["halted"] if final.startswith(_HALTED_PREFIX)
+                   else C["accent"])
+    timestamps = [ev.timestamp for ev in events if ev.timestamp]
+    dur_str = ""
+    if len(timestamps) >= 2:
+        dur = _seconds(min(timestamps), max(timestamps))
+        if dur is not None and dur > 0:
+            dur_str = " %s" % _dur(dur)
+    sym = "✦" if final == "COMPLETED" else "✗" if final.startswith("HALTED") else "·"
+    parts = [P(S(_precise(events[0].timestamp, now), C["dim"]),
+               S(" ⬡ ", C["auth"]),
+               S("%s " % sym, final_color),
+               S(name, C["bright"], True),
+               S(" %s" % final, final_color, True),
+               S(dur_str, C["dim"]))]
+    subs = _sub_summary(sub_counts)
+    if subs:
+        parts.append(P(S(" · %s" % subs, C["dim"])))
+    for note in notes[:1]:
+        parts.append(P(S(" · %s" % note, C["dim"])))
+    return [L(*parts)]
+
+
+def _lifecycle_expanded(name, events, now):
+    """Multi-line block for a completed lifecycle with many events."""
+    states, sub_counts, notes = _parse_lifecycle(name, events)
+    final = states[-1] if states else "?"
+    final_color = (C["success"] if final in _TERMINAL_STATES
+                   else C["halted"] if final.startswith(_HALTED_PREFIX)
+                   else C["accent"])
+    timestamps = [ev.timestamp for ev in events if ev.timestamp]
+    dur_str = ""
+    if len(timestamps) >= 2:
+        dur = _seconds(min(timestamps), max(timestamps))
+        if dur is not None and dur > 0:
+            dur_str = " %s" % _dur(dur)
+    sym = "✦" if final == "COMPLETED" else "✗" if final.startswith("HALTED") else "▶"
     lines = []
-    for ev in events:
-        icon, color = LAYER.get(ev.layer, ("·", C["dim"]))
-        subject, _, change = (ev.summary or "").partition(" ")
-        lines.append(L(P(S(_precise(ev.timestamp, now), C["dim"]),
-                         S(" "), S(icon, color), S(" " + subject)),
-                       P(S(" " + change)) if change else None))
+    lines.append(L(P(S(_precise(events[0].timestamp, now), C["dim"]),
+                     S(" ⬡ ", C["auth"]),
+                     S("%s " % sym, final_color),
+                     S(name, C["bright"], True),
+                     S(" %s" % final, final_color, True),
+                     S(dur_str, C["dim"]),
+                     S("  %d events" % len(events), C["dim"]))))
+    pad = "                     "
+    if len(states) > 2:
+        chain = " → ".join(_STATE_SHORT.get(s, s) for s in states)
+        lines.append(L(P(S(pad, C["frame"]),
+                         S(chain, C["dim"]))))
+    subs = _sub_summary(sub_counts)
+    if subs:
+        lines.append(L(P(S(pad, C["frame"]),
+                         S(subs, C["dim"]))))
+    for note in notes[:2]:
+        lines.append(L(P(S(pad, C["frame"]),
+                         S(note, C["dim"]))))
     return lines
 
 
+def _flat_event_line(ev, now):
+    icon, color = LAYER.get(ev.layer, ("·", C["dim"]))
+    subject, _, change = (ev.summary or "").partition(" ")
+    is_lease = "instance_lease" in subject or "driver_lease" in subject
+    if is_lease:
+        color = C["flow_dim"]
+    return [L(P(S(_precise(ev.timestamp, now), C["dim"]),
+                S(" "), S(icon, color if not is_lease else C["flow_dim"]),
+                S(" " + subject, C["dim"] if is_lease else None)),
+              P(S(" " + change, C["dim"] if is_lease else None))
+              if change else None)]
+
+
+def _event_lines(events, now, drilled=None):
+    if not events:
+        return [], {}
+    drilled = drilled or set()
+    lines = []
+    block_map = {}
+    i = 0
+    while i < len(events):
+        ev = events[i]
+        key = _event_group_key(ev)
+        if key is None:
+            lines.extend(_flat_event_line(ev, now))
+            i += 1
+            continue
+        group = [ev]
+        j = i + 1
+        while j < len(events) and _event_group_key(events[j]) == key:
+            group.append(events[j])
+            j += 1
+        if len(group) >= 4:
+            states, _, _ = _parse_lifecycle(key, group)
+            final = states[-1] if states else ""
+            is_terminal = final in _TERMINAL_STATES \
+                or final.startswith(_HALTED_PREFIX)
+            block_id = "%s@%s" % (key, events[i].timestamp or "")
+            if is_terminal and block_id not in drilled:
+                start_line = len(lines)
+                if len(group) >= 10:
+                    lines.extend(_lifecycle_expanded(key, group, now))
+                else:
+                    lines.extend(_lifecycle_compact(key, group, now))
+                for li in range(start_line, len(lines)):
+                    block_map[li] = block_id
+            else:
+                for g_ev in group:
+                    start_line = len(lines)
+                    lines.extend(_flat_event_line(g_ev, now))
+                    if is_terminal:
+                        for li in range(start_line, len(lines)):
+                            block_map[li] = block_id
+        else:
+            for g_ev in group:
+                lines.extend(_flat_event_line(g_ev, now))
+        i = j
+    return lines, block_map
+
+
 def _activity_lines(snapshot, now):
-    return _event_lines(snapshot.recent_events, now) or [
-        L(P(S("no activity recorded", C["dim"])))]
+    lines, _ = _event_lines(snapshot.recent_events, now)
+    return lines or [L(P(S("no activity recorded", C["dim"])))]
 
 
 # ── the ACTIVITY band: a window over the history, scrolled by keys ──────
@@ -1949,44 +2711,93 @@ class ActivityView:
     newest again."""
 
     def __init__(self):
-        self.top = 0          # index of the event at the band's top
-        self.anchor = None    # (timestamp, layer, summary) of that event
+        self.top = 0          # line offset in the rendered activity stream
         self.expanded = False
-        self.page = 10        # events the band showed in the last frame
+        self.expanded_section = None  # which section is expanded fullscreen
+        self.page = 10        # lines the band showed in the last frame
         self.focus = None     # focused section name or None
         self.section_offsets = {s: 0 for s in SECTION_NAMES}
+        self.drilled = set()  # lifecycle block names currently expanded inline
+        self._block_map = {}  # line index -> block_id for drill-down
+        self.exec_tree = False   # t: full flat tree by layer
+        self.exec_expand = False # s: expand sub-second clusters
+        self.session_view = False  # w: session transcript view
+        self.session_focus = 0     # which box is focused (0=none, 1-N)
+        self.session_offsets = {}  # per-box scroll offsets
+        self.autoswarm = None      # ref to AutoSwarmReader
 
-    def scroll(self, events):
+    def scroll(self, lines):
         if self.focus == "activity":
-            self.top = max(0, self.top + events)
-            self.anchor = None
+            self.top = max(0, self.top + lines)
         elif self.focus and self.focus in self.section_offsets:
             self.section_offsets[self.focus] = max(
-                0, self.section_offsets[self.focus] + events)
+                0, self.section_offsets[self.focus] + lines)
         else:
-            self.top = max(0, self.top + events)
-            self.anchor = None
+            self.top = max(0, self.top + lines)
 
     def newest(self):
         if self.focus == "activity":
-            self.top, self.anchor = 0, None
+            self.top = 0
         elif self.focus:
             self.section_offsets[self.focus] = 0
         else:
-            self.top, self.anchor = 0, None
+            self.top = 0
 
     def section_offset(self, name):
         return self.section_offsets.get(name, 0)
 
 
-KEY_HELP = ("1-8 focus section · ↑↓ scroll "
-            "· a expand · Esc back · q quit")
+KEY_HELP = ("1-8 focus · j/k · J/K ×5 · PgDn/Up page "
+            "· t tree · w sessions · Enter drill · d flat · a expand · Esc/q")
 
 
 def apply_key(view, key):
     """Change ``view`` for one key. Returns "quit" for q."""
     if key in ("q", "Q"):
         return "quit"
+    if key in ("w", "W"):
+        view.session_view = not view.session_view
+        view.session_focus = 0
+        return None
+    if view.session_view:
+        if key in ("escape",):
+            if view.session_focus:
+                view.session_focus = 0
+            else:
+                view.session_view = False
+            return None
+        if key in ("1", "2", "3", "4", "5", "6", "7", "8", "9"):
+            n = int(key)
+            if view.session_focus == n:
+                view.session_focus = 0
+            else:
+                view.session_focus = n
+            return None
+        if key in ("down", "j"):
+            if view.session_focus:
+                off = view.session_offsets.get(view.session_focus, 0)
+                view.session_offsets[view.session_focus] = off + 1
+            return None
+        if key == "J":
+            if view.session_focus:
+                off = view.session_offsets.get(view.session_focus, 0)
+                view.session_offsets[view.session_focus] = off + 5
+            return None
+        if key in ("up", "k"):
+            if view.session_focus:
+                off = view.session_offsets.get(view.session_focus, 0)
+                view.session_offsets[view.session_focus] = max(0, off - 1)
+            return None
+        if key == "K":
+            if view.session_focus:
+                off = view.session_offsets.get(view.session_focus, 0)
+                view.session_offsets[view.session_focus] = max(0, off - 5)
+            return None
+        if key in ("home", "g"):
+            if view.session_focus:
+                view.session_offsets[view.session_focus] = 0
+            return None
+        return None
     if key in SECTION_KEYS:
         name = SECTION_KEYS[key]
         if view.focus == name:
@@ -1995,12 +2806,22 @@ def apply_key(view, key):
             view.focus = name
         return None
     if key in ("escape",):
-        view.focus = None
+        if view.expanded_section:
+            view.expanded_section = None
+            view.expanded = False
+        elif view.expanded:
+            view.expanded = False
+        else:
+            view.focus = None
         return None
     if key in ("down", "j"):
         view.scroll(1)
+    elif key == "J":
+        view.scroll(5)
     elif key in ("up", "k"):
         view.scroll(-1)
+    elif key == "K":
+        view.scroll(-5)
     elif key in ("pgdn", " "):
         view.scroll(max(1, view.page - 1))
     elif key == "pgup":
@@ -2011,36 +2832,68 @@ def apply_key(view, key):
         if view.focus:
             view.section_offsets[view.focus] = 10 ** 6
         else:
-            view.top, view.anchor = 10 ** 9, None
+            view.top = 10 ** 9
+    elif key in ("\r", "\n", "enter"):
+        block_map = getattr(view, "_block_map", {})
+        block_id = block_map.get(view.top)
+        if block_id:
+            if block_id in view.drilled:
+                view.drilled.discard(block_id)
+            else:
+                view.drilled.add(block_id)
+    elif key in ("t", "T"):
+        if view.focus == "exec":
+            view.exec_tree = not view.exec_tree
+            view.exec_expand = False
+    elif key in ("s", "S"):
+        if view.focus == "exec":
+            view.exec_expand = not view.exec_expand
+    elif key in ("d", "D"):
+        if view.drilled:
+            view.drilled.clear()
+        else:
+            block_map = getattr(view, "_block_map", {})
+            view.drilled.update(block_map.values())
     elif key in ("a", "A"):
-        view.expanded = not view.expanded
+        if view.expanded_section or view.expanded:
+            view.expanded_section = None
+            view.expanded = False
+        elif view.focus:
+            view.expanded_section = view.focus
+            view.expanded = True
+        else:
+            view.expanded = not view.expanded
     return None
 
 
 def _activity_window(snapshot, now, view, width, rows):
-    """The band's rows from the view's top event; (rows, events shown,
-    events in the history). The last row counts the older events when
-    they do not all fit."""
+    """The band's rows from the view's scroll offset; (rows, lines shown,
+    total lines). Lifecycle grouping runs on ALL events first, then scroll
+    offset is applied to the rendered lines so collapsed blocks stay
+    intact regardless of scroll position."""
     events = snapshot.recent_events
-    total = len(events)
+    drilled = view.drilled if view is not None else set()
+    if events:
+        all_lines, block_map = _event_lines(events, now, drilled)
+    else:
+        all_lines, block_map = [], {}
+    if view is not None:
+        view._block_map = block_map
+    total = len(all_lines)
+    if not all_lines:
+        all_lines = [L(P(S("no activity recorded", C["dim"])))]
+        total = 0
+
     top = 0
     if view is not None and total:
-        top = view.top
-        if top and view.anchor is not None:
-            for i, ev in enumerate(events):
-                if (ev.timestamp, ev.layer, ev.summary) == view.anchor:
-                    top = i
-                    break
-        top = max(0, min(top, total - 1))
+        top = max(0, min(view.top, total - 1))
         view.top = top
-        ev = events[top]
-        view.anchor = (ev.timestamp, ev.layer, ev.summary) if top else None
-    lines = (_event_lines(events[top:], now) if total else
-             [L(P(S("no activity recorded", C["dim"])))])
+
+    visible = all_lines[top:]
 
     def lay(limit):
         out, shown = [], 0
-        for line in lines:
+        for line in visible:
             laid = _wrap(line, width, indent=16)
             if len(out) + len(laid) > limit:
                 break
@@ -2052,9 +2905,8 @@ def _activity_window(snapshot, now, view, width, rows):
     if total and top + shown < total and rows > 1:
         out, shown = lay(rows - 1)
         older = total - top - shown
-        out.append([S("  ↓ %d older event%s%s" % (
-            older, "" if older == 1 else "s",
-            " · PgDn" if view is not None else ""), C["dim"])])
+        out.append([S("  ↓ %d older lines%s" % (
+            older, " · PgDn" if view is not None else ""), C["dim"])])
     if view is not None:
         view.page = max(1, shown)
     return out, (shown if total else 0), total
@@ -2064,17 +2916,17 @@ def _activity_tail(snapshot, now, view, shown, total):
     events = snapshot.recent_events
     if not events:
         return None
-    if view is not None and view.top:
-        return "events %d–%d of %d · back to %s · PgUp newer · Home newest" \
-            " · a %s" % (view.top + 1, view.top + shown, total,
-                         _when(events[view.top].timestamp, now),
-                         "back" if view.expanded else "expand")
     newest = events[0].timestamp
+    if view is not None and view.top:
+        return "line %d–%d of %d · %d events · PgUp newer · Home newest" \
+            " · a %s" % (view.top + 1, view.top + shown, total,
+                         len(events),
+                         "back" if view.expanded else "expand")
     tail = "newest %s · %s" % (_when(newest, now), _ago(newest, now))
     if view is not None:
-        tail += " · %d events · %s" % (total, KEY_HELP if not view.expanded
-                                       else KEY_HELP.replace("a expand",
-                                                             "a back"))
+        tail += " · %d events · %s" % (len(events),
+            KEY_HELP if not view.expanded
+            else KEY_HELP.replace("a expand", "a back"))
     return tail
 
 
@@ -2151,14 +3003,23 @@ def _band_title(scr, y, w, title, color, tail=None):
 def _split_bands(rows, exec_n, dag_n, act_n):
     """Rows for the three band bodies (each band also takes a title row):
     EXECUTING first (every live session while it can), then the work
-    graph; activity takes what is left, and never less than half."""
+    graph, then activity. Each band gets proportional space with a minimum
+    of 4 rows when content exists."""
     body = rows - 3
     if body <= 0:
         return 0, 0, 0
     e = min(max(exec_n, 1), max(1, body * 2 // 5))
     rest = body - e
-    act_floor = min(max(act_n, 1), max(4, (rest + 1) // 2), rest)
-    d = min(max(dag_n, 1), max(rest - act_floor, 0))
+    if rest <= 0:
+        return e, 0, 0
+    dag_want = max(dag_n, 1)
+    act_want = max(act_n, 1)
+    total_want = dag_want + act_want
+    if total_want <= rest:
+        return e, dag_want, rest - dag_want
+    dag_share = max(4, rest * dag_want // total_want)
+    dag_share = min(dag_share, rest - 4)
+    d = min(dag_want, max(dag_share, 4))
     return e, d, rest - d
 
 
@@ -2264,6 +3125,347 @@ def _primary_objective_lines(snapshot, now):
     return [L(P(*row)) for row in lines]
 
 
+def _build_section(name, snapshot, now, w, view=None):
+    """Build the lines for a section, respecting view toggles."""
+    if name == "exec":
+        tree = view.exec_tree if view else False
+        expand = view.exec_expand if view else False
+        return _layout(_exec_lines(snapshot, now, tree=tree,
+                                    expand=expand), w)
+    if name == "dag":
+        return _layout(_dag_lines(snapshot, now, wide=True), w, indent=8)
+    _BUILDERS = {
+        "coord": lambda: _layout(_coord_lines(snapshot, now, width=w), w),
+        "orch": lambda: _layout(_orch_lines(snapshot, now, width=w), w),
+        "eng": lambda: _layout(_eng_lines(snapshot, now, width=w), w),
+        "tf": lambda: _layout(_tf_lines(snapshot, now), w),
+        "auth": lambda: _layout(_auth_lines(snapshot, now), w),
+    }
+    builder = _BUILDERS.get(name)
+    return builder() if builder else []
+
+
+def _expanded_section(scr, y, w, h, name, snapshot, now, view):
+    """Render a single section fullscreen under the header."""
+    band_w = w - 5
+    rows = _build_section(name, snapshot, now, band_w, view)
+    agent_key = name if name in AGENT else None
+    offset = view.section_offset(name) if view else 0
+    body_h = h - y
+    if agent_key:
+        _draw_box(scr, 2, y, w - 4, body_h, agent_key, rows,
+                  offset=offset, focused=True)
+    else:
+        title = name.upper()
+        _band_title(scr, y, w, title, C["accent"],
+                    "expanded · %d lines · a/Esc to close" % len(rows))
+        y += 1
+        if offset > 0:
+            rows = rows[offset:]
+        for i, segs in enumerate(_more(rows, body_h - 1)):
+            _paint(scr, 3, y + i, segs, band_w)
+
+
+# ── session transcript view (w hotkey) ────────────────────────────────
+
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F600-\U0001F64F"  # emoticons
+    "\U0001F300-\U0001F5FF"  # symbols & pictographs
+    "\U0001F680-\U0001F6FF"  # transport & map
+    "\U0001F1E0-\U0001F1FF"  # flags
+    "\U00002702-\U000027B0"  # dingbats
+    "\U0001F900-\U0001F9FF"  # supplemental
+    "\U0001FA00-\U0001FA6F"  # chess/extended-A
+    "\U0001FA70-\U0001FAFF"  # extended-B
+    "\U00002600-\U000026FF"  # misc
+    "\U0000FE0F"             # variation selector
+    "]+")
+
+
+def _strip_emoji(text):
+    return _EMOJI_RE.sub("", text).strip()
+
+
+_PHASE_ICON = {
+    "thinking":  ("...", C["dim"]),
+    "reading":   ("R",  C["eng"]),
+    "writing":   ("W",  C["success"]),
+    "executing": ("$",  C["warn"]),
+    "responding": (">", C["text"]),
+    "searching": ("?",  C["eng"]),
+}
+
+
+def _session_box_lines(blocks, width):
+    """Render transcript blocks into segment-rows for a box."""
+    if not blocks:
+        return [P(S("no transcript data", C["dim"]))]
+    rows = []
+    for b in blocks:
+        phase = b.get("phase", "")
+        text = _strip_emoji(b.get("text", ""))
+        icon, icon_color = _PHASE_ICON.get(phase, (".", C["dim"]))
+        prefix = "%s " % icon
+        inner_w = max(width - len(prefix), 10)
+        wrapped = _wrap_text(text, inner_w, indent=len(prefix),
+                             color=C["text"])
+        if wrapped:
+            first = [(prefix, icon_color, False)] + wrapped[0]
+            rows.append(first)
+            for wr in wrapped[1:]:
+                rows.append(wr)
+        else:
+            rows.append([(prefix + text[:inner_w], icon_color, False)])
+    return rows
+
+
+def _extract_cycle_text(entry):
+    """Pull readable text from a reasoning cycle dict."""
+    if not isinstance(entry, dict):
+        return str(entry) if entry else ""
+    parts = []
+    cid = entry.get("cycle_id")
+    ts = (entry.get("recorded_utc") or "")[:19]
+    if cid is not None:
+        parts.append("cycle %s  %s" % (cid, ts))
+    decisions = entry.get("decisions") or []
+    for d in decisions[:5]:
+        cls = d.get("class", "")
+        title = d.get("title") or d.get("node_key") or ""
+        desc = d.get("description") or d.get("rationale") or ""
+        parts.append("  %s %s" % (cls, title))
+        if desc:
+            parts.append("  %s" % desc[:300])
+    exchange = entry.get("exchange") or {}
+    for att in (exchange.get("attempts") or [])[-1:]:
+        thinking = (att.get("thinking") or att.get("reasoning")
+                    or att.get("response") or "")
+        if thinking:
+            parts.append(thinking[:400])
+    if not parts:
+        return entry.get("summary") or entry.get("text") or ""
+    return "\n".join(parts)
+
+
+def _principal_box_lines(snapshot, now, principal, width=120):
+    """Render reasoning history for orchestrator or engineer."""
+    if principal == "orchestrator":
+        live = snapshot.live_orchestrator_thinking
+        history = snapshot.all_orchestrator_reasoning
+        color = C["orch"]
+    else:
+        live = snapshot.live_engineer_thinking
+        history = snapshot.all_engineer_reasoning
+        color = C["eng"]
+    rows = []
+    if live:
+        for wr in _wrap_text(live, width, color=color):
+            rows.append(wr)
+        rows.append([("---", C["dim"], False)])
+    for entry in (history or [])[:20]:
+        text = _extract_cycle_text(entry) if isinstance(entry, dict) \
+            else (entry if isinstance(entry, str) else "")
+        if text:
+            for tl in text.split("\n"):
+                tl = tl.strip()
+                if tl:
+                    for wr in _wrap_text(tl, width, color=C["text"]):
+                        rows.append(wr)
+            rows.append([])
+    if not rows:
+        rows = [[(principal + ": no reasoning recorded", C["dim"], False)]]
+    return rows
+
+
+def _render_session_box(scr, x, y, bw, bh, label, icon, color, rows,
+                        bidx, view, focused):
+    """Draw one session box at (x, y) with size bw x bh."""
+    inner = bw - 4
+    # top border with label
+    scr.put(x, y, "╔", color)
+    scr.put(x + 1, y, " ", color)
+    scr.put(x + 2, y, icon, color)
+    lmax = min(len(label), bw - 8)
+    for ci in range(lmax):
+        scr.put(x + 4 + ci, y, label[ci], color, bold=True)
+    idx_text = " [%d]" % bidx
+    ix = x + 4 + lmax
+    for ci, ch in enumerate(idx_text):
+        if ix + ci < x + bw - 1:
+            scr.put(ix + ci, y, ch,
+                    C["accent"] if focused else C["dim"])
+    for cx in range(ix + len(idx_text), x + bw - 1):
+        scr.put(cx, y, "═", color)
+    scr.put(x + bw - 1, y, "╗", color)
+    # side borders
+    for ry in range(y + 1, y + bh - 1):
+        scr.put(x, ry, "║", C["accent"] if focused else C["frame"])
+        scr.put(x + bw - 1, ry, "║",
+                C["accent"] if focused else C["frame"])
+    # bottom border
+    scr.put(x, y + bh - 1, "╚", color)
+    for cx in range(x + 1, x + bw - 1):
+        scr.put(cx, y + bh - 1, "═", color)
+    scr.put(x + bw - 1, y + bh - 1, "╝", color)
+    # content
+    visible = bh - 2
+    total = len(rows)
+    if focused:
+        offset = view.session_offsets.get(bidx, 0)
+        if total > visible:
+            offset = min(offset, max(0, total - visible))
+        else:
+            offset = 0
+        view.session_offsets[bidx] = offset
+        window = rows[offset:]
+    else:
+        if total > visible:
+            offset = max(0, total - visible)
+            window = rows[offset:]
+        else:
+            offset = 0
+            window = rows
+    for i, segs in enumerate(window[:visible]):
+        if y + 1 + i >= scr.h:
+            break
+        _paint(scr, x + 2, y + 1 + i, segs, inner)
+    if focused and total > visible:
+        indicator = " %d/%d " % (offset + 1, total)
+        ipos = x + bw - 2 - len(indicator)
+        if ipos > x + 4:
+            for ci, ch in enumerate(indicator):
+                scr.put(ipos + ci, y, ch, C["accent"], bold=True)
+
+
+def _compose_session_view(scr, snapshot, now, view, autoswarm):
+    """Fill the screen with per-session transcript boxes.
+    Orchestrator and engineer get full-width boxes at the top.
+    Taskforce sessions get smaller boxes in a grid below."""
+    w, h = scr.w, scr.h
+    fw = w - 4
+    inner_w = fw - 4
+
+    left, right = _header_parts(snapshot, now, wide=w >= 100)
+    room = w - 4
+    head = _wrap(left, room, indent=2)
+    tail_w = sum(_width(p) for p in right)
+    y = 0
+    if len(head) == 1 and _width(head[0]) + 3 + tail_w <= room:
+        _paint(scr, 2, 0, head[0], room)
+        _paint(scr, 2 + room - tail_w, 0, [s for p in right for s in p],
+               tail_w)
+        y = 1
+    else:
+        for row in head + _wrap(right, room, indent=2):
+            _paint(scr, 2, y, row, room)
+            y += 1
+
+    title_segs = [("SESSIONS", C["accent"], True),
+                  ("  ", C["dim"], False),
+                  ("w to return · 1-9 focus box · j/k scroll",
+                   C["dim"], False)]
+    _paint(scr, 2, y, title_segs, room)
+    y += 1
+    for cx in range(2, w - 2):
+        scr.put(cx, y, "━", C["frame"])
+    y += 1
+
+    box_idx = 1
+
+    # ── full-width principal boxes ────────────────────────────────
+    orch_rows = _principal_box_lines(snapshot, now, "orchestrator",
+                                     inner_w)
+    avail = h - y
+    running = [s for s in snapshot.sessions if s.session_state == "running"]
+    n_tf = len(running)
+    # budget: principals get up to 1/3 of remaining space each,
+    # rest goes to the taskforce grid
+    principal_cap = max(5, avail // 4) if n_tf else max(5, avail // 2)
+    orch_h = min(principal_cap, 2 + len(orch_rows))
+    orch_h = max(orch_h, 4)
+    orch_h = min(orch_h, h - y - 2)
+    focused = (view.session_focus == box_idx)
+    _render_session_box(scr, 2, y, fw, orch_h, "ORCHESTRATOR",
+                        "◈", C["orch"], orch_rows, box_idx, view, focused)
+    y += orch_h
+    box_idx += 1
+
+    eng_rows = _principal_box_lines(snapshot, now, "engineer", inner_w)
+    eng_h = min(principal_cap, 2 + len(eng_rows))
+    eng_h = max(eng_h, 4)
+    eng_h = min(eng_h, h - y - 2)
+    focused = (view.session_focus == box_idx)
+    _render_session_box(scr, 2, y, fw, eng_h, "ENGINEER",
+                        "⚙", C["eng"], eng_rows, box_idx, view, focused)
+    y += eng_h
+    box_idx += 1
+
+    # ── taskforce grid ────────────────────────────────────────────
+    if not running:
+        if y < h:
+            _paint(scr, 3, y, [("no taskforce sessions", C["dim"], False)],
+                   room)
+        return
+
+    # decide grid columns: fit 2-3 across depending on terminal width
+    if fw >= 160 and n_tf >= 3:
+        cols = 3
+    elif fw >= 100 and n_tf >= 2:
+        cols = 2
+    else:
+        cols = 1
+    col_w = (fw - (cols - 1) * 2) // cols  # box width per column
+    tf_inner = col_w - 4
+
+    tf_boxes = []
+    for s in running:
+        handle = s.specialist_handle or "task-%s" % (s.sequence_id or "?")
+        blocks = []
+        if autoswarm and s.call_id:
+            blocks = autoswarm.session_transcript_blocks(s.call_id)
+        tf_rows = _session_box_lines(blocks, tf_inner)
+        if not blocks and s.activity_doing:
+            tf_rows = []
+            for wr in _wrap_text(_strip_emoji(s.activity_doing), tf_inner,
+                                 color=C["text"]):
+                tf_rows.append(wr)
+            if s.recent_tools:
+                tf_rows.append([("tools: %s" % _short(
+                    ", ".join(s.recent_tools[-5:]), tf_inner - 7),
+                                 C["dim"], False)])
+            if s.recent_files:
+                for fp in s.recent_files[-3:]:
+                    parts = fp.replace("\\", "/").split("/")
+                    tf_rows.append([("  W %s" % _short(
+                        "/".join(parts[-2:]), tf_inner - 4),
+                                     C["success"], False)])
+        tf_boxes.append((handle, tf_rows, box_idx))
+        box_idx += 1
+
+    # lay out in rows of `cols` boxes
+    tf_avail = h - y - 1
+    rows_of_grid = (n_tf + cols - 1) // cols
+    row_h = max(8, tf_avail // max(rows_of_grid, 1))
+    row_h = min(row_h, tf_avail)
+
+    for ri in range(rows_of_grid):
+        if y >= h - 1:
+            break
+        start = ri * cols
+        end = min(start + cols, n_tf)
+        actual_h = min(row_h, h - y - 1)
+        actual_h = max(actual_h, 4)
+        for ci, (handle, tf_rows, bidx) in enumerate(
+                tf_boxes[start:end]):
+            bx = 2 + ci * (col_w + 2)
+            focused = (view.session_focus == bidx)
+            _render_session_box(scr, bx, y, col_w, actual_h, handle,
+                                "⛊", C["tf"], tf_rows, bidx, view,
+                                focused)
+        y += actual_h
+
+
 def compose(scr, snapshot, tick=0, routing=None, view=None):
     """Write the whole frame into the screen's back buffer. ``view`` is the
     live loop's ActivityView (scroll position, expanded): None draws the
@@ -2294,17 +3496,28 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
         scr.put(cx, y, "━", C["frame"])
     y += 1
 
+    if view is not None and view.session_view:
+        autoswarm = getattr(view, "autoswarm", None)
+        _compose_session_view(scr, snapshot, now, view, autoswarm)
+        return
+
     if view is not None and view.expanded:
-        # ACTIVITY fills the screen under the header; a puts the boxes back
+        es = view.expanded_section
+        if es and es != "activity":
+            _expanded_section(scr, y, w, h, es, snapshot, now, view)
+            return
         _activity_band(scr, y, w, snapshot, now, view, h - y - 1)
         return
 
     band_w = w - 5
-    exec_rows = _layout(_exec_lines(snapshot, now), band_w)
+    tree = view.exec_tree if view else False
+    expand = view.exec_expand if view else False
+    exec_rows = _layout(_exec_lines(snapshot, now, tree=tree,
+                                     expand=expand), band_w)
     dag_rows = _layout(_dag_lines(snapshot, now, wide=w >= 100), band_w,
                        indent=8)
     act_rows = _layout(_activity_lines(snapshot, now), band_w, indent=16)
-    exec_visible = 3
+    exec_visible = 8
     k = max(3, (h - 30) // 4)
     band_floor = (1 + min(max(len(exec_rows), 1), exec_visible)) + \
         (1 + min(max(len(dag_rows), 1), k)) + \
@@ -2317,9 +3530,11 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
         pw = (w - 8) // 3
         iw = pw - 4
         trio = [_layout(_tf_lines(snapshot, now, narrow=True), iw),
-                _layout(_eng_lines(snapshot, now, narrow=True), iw),
-                _layout(_orch_lines(snapshot, now, narrow=True), iw)]
-        coord = _layout(_coord_lines(snapshot, now), aw)
+                _layout(_eng_lines(snapshot, now, narrow=True, width=iw),
+                        iw),
+                _layout(_orch_lines(snapshot, now, narrow=True, width=iw),
+                        iw)]
+        coord = _layout(_coord_lines(snapshot, now, width=aw), aw)
         auth = _layout(_auth_lines(snapshot, now), aw)
         for tcap, ccap, acap in ((16, 8, 6), (14, 7, 5), (12, 6, 5),
                                   (10, 5, 4), (8, 5, 4), (6, 4, 3),
@@ -2334,9 +3549,9 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
         pw = (w - 6) // 2
         iw = pw - 4
         pair = (_layout(_tf_lines(snapshot, now), iw),
-                _layout(_eng_lines(snapshot, now), iw))
-        orch_rows = _layout(_orch_lines(snapshot, now), aw)
-        coord = _layout(_coord_lines(snapshot, now), aw)
+                _layout(_eng_lines(snapshot, now, width=iw), iw))
+        orch_rows = _layout(_orch_lines(snapshot, now, width=aw), aw)
+        coord = _layout(_coord_lines(snapshot, now, width=aw), aw)
         auth = _layout(_auth_lines(snapshot, now), aw)
         for pcap, ocap, ccap, acap in (
                 (10, 10, 8, 6), (8, 8, 7, 5), (6, 6, 6, 5),
@@ -2398,8 +3613,12 @@ def compose(scr, snapshot, tick=0, routing=None, view=None):
         exec_cap = e_rows if exec_focused else min(e_rows, exec_visible)
         total_reasoning = len(exec_rows)
         tail = _exec_tail(snapshot)
+        if tree:
+            tail += " · TREE (t)"
+        elif expand:
+            tail += " · EXPANDED (s)"
         if total_reasoning > exec_cap and not exec_focused:
-            tail += " · %d thoughts (press 6 to scroll)" % total_reasoning
+            tail += " · %d lines (press 6 to scroll)" % total_reasoning
         _band_title(scr, y, w, "EXECUTING", C["trail1"], tail)
         y += 1
         exec_off = _soff("exec")
@@ -2658,6 +3877,8 @@ def stream(intelligence_path, authority_path, step_log_path=None,
     tick = 0
     # the viewer's scroll position and expansion of ACTIVITY (live only)
     view = ActivityView() if interactive else None
+    if view is not None:
+        view.autoswarm = autoswarm
     # frames still to draw whole: the first one; after a resize, that frame
     # and the next (a terminal can redraw its old content late); and one
     # every FULL_REPAINT_SECONDS of snapshots, so a cell the terminal kept
