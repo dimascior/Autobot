@@ -806,6 +806,75 @@ class TerminalUsageTests(unittest.TestCase):
                              whole)
 
 
+class PackageFulfillmentTests(unittest.TestCase):
+    """D-TF-75 in the proof package: the producer's and the validator's
+    reading of the rule, held to the runtime's (closure.fulfillment_of),
+    to the verifier's and to each other. Both counted only a refused
+    contract as a budget's refusal. The B26 production run retired its
+    synthesis after the repairs budget had refused its revision and its
+    retry: the package read COMPLETED_WITH_RETIRED_UNITS where the run had
+    recorded LIMIT_EXHAUSTED, and validated."""
+
+    BEGAN = "2026-11-30T08:02:20Z"
+
+    @staticmethod
+    def _proposal(note, created="2026-11-30T09:00:00Z", status="REJECTED"):
+        return {"proposal_id": "prop:x", "class": "REVISE_UNIT",
+                "status": status, "note": note, "created_utc": created}
+
+    def test_a_repair_the_budget_refused_is_a_budgets_refusal(self):
+        counted = [
+            self._proposal(closure.REPAIRS_SPENT + ": REVISE_UNIT is refused"
+                           " for the rest of the run"),
+            self._proposal("budget: max_contracts 16 reached"),
+            # SQLite's LIKE, which the runtime asks with, ignores case.
+            self._proposal("Budget: in another case")]
+        others = [
+            self._proposal("3 unfinished"),
+            self._proposal("budget: before the run began",
+                           created="2026-11-29T00:00:00Z"),
+            self._proposal("budget: but not refused", status="APPLIED"),
+            self._proposal(None)]
+        self.assertEqual(producer.budget_refusals(counted + others,
+                                                  self.BEGAN), counted)
+
+    def test_the_tools_read_the_notes_the_runtime_writes(self):
+        self.assertEqual(producer.BUDGET_NOTES, validator.BUDGET_NOTES)
+        self.assertEqual(producer.BUDGET_NOTES, verify.BUDGET_NOTES)
+        self.assertEqual(closure.REPAIRS_SPENT.lower(),
+                         producer.BUDGET_NOTES[1])
+
+    def test_the_three_readings_of_the_rule_agree(self):
+        for retired, rejected, refused in itertools.product(
+                (False, True), repeat=3):
+            ours = producer.fulfillment_status(True, retired, rejected,
+                                               refused)
+            with self.subTest(retired=retired, rejected=rejected,
+                              refused=refused):
+                self.assertEqual(ours, validator.fulfillment_derived(
+                    False, retired, rejected, refused))
+                self.assertEqual(ours, verify.fulfillment_rule(
+                    retired, rejected, [], [], refused))
+
+    def test_retired_work_a_budget_refused_is_limit_exhausted(self):
+        self.assertEqual(producer.fulfillment_status(True, True, True, True),
+                         "LIMIT_EXHAUSTED")
+        self.assertEqual(producer.fulfillment_status(True, False, True, True),
+                         "LIMIT_EXHAUSTED")
+        self.assertEqual(producer.fulfillment_status(True, True, False,
+                                                     False),
+                         "COMPLETED_WITH_RETIRED_UNITS")
+        self.assertEqual(producer.fulfillment_status(True, False, False,
+                                                     True), "FULFILLED")
+
+    def test_an_open_run_is_not_terminated_whatever_else(self):
+        self.assertEqual(producer.fulfillment_status(False, True, True, True),
+                         "NOT_TERMINATED")
+        self.assertEqual(validator.fulfillment_derived(True, True, True,
+                                                       True),
+                         "NOT_TERMINATED")
+
+
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
 
