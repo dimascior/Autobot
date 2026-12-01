@@ -39,7 +39,9 @@ from urllib.request import pathname2url
 
 # v2 (B26): every scan is a generation (generation.json), and every fact
 # document carries its generation's identity.
-EXTRACTOR_ID = "scan-extractor/v2"
+# v3 (B27): each session states the developer instructions its route staged
+# and the developer messages its own transcript holds ("route_instructions").
+EXTRACTOR_ID = "scan-extractor/v3"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -655,6 +657,146 @@ def created_terminals(order):
     return found
 
 
+# ------------------------------------------------- the route's instructions
+#
+# A Codex route may carry developer instructions (config.toml,
+# [routing.routes.<name>] developer_instructions). They are staged with the
+# route's native arguments, so the route recorded with an assignment holds
+# them as `-c developer_instructions="<text>"`, its placeholders unfilled; the
+# transport fills the placeholders for the session's own directories and
+# hands the text to Codex as a configuration layer. What Codex was given it
+# writes at the top of its own rollout, as a developer message. Delivery is
+# those two agreeing: a developer message that is the staged text, filled.
+
+INSTRUCTIONS_SETTING = "developer_instructions"
+PLACEHOLDER = re.compile(r"\{[A-Za-z0-9_\-]+\}")
+
+
+def developer_messages(data):
+    """Each developer message a Codex rollout holds, in order: its line,
+    that line's hash and the text of each of its content parts. Codex
+    writes its developer setup as one message of several parts (the
+    configured instructions, its skills, its permissions, its collaboration
+    mode); the route's instructions are one part of it, whole."""
+    found = []
+    for number, (_offset, raw) in enumerate(lines_of(data), 1):
+        if not raw.strip():
+            continue
+        try:
+            item = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(item, dict) or item.get("type") != "response_item":
+            continue
+        payload = item.get("payload")
+        if isinstance(payload, dict) and payload.get("type") == "message" \
+                and payload.get("role") == "developer":
+            content = payload.get("content")
+            found.append({"line": number, "line_sha256": address_of(raw),
+                          "parts": [_flatten(part) for part in (
+                              content if isinstance(content, list)
+                              else [content])]})
+    return found
+
+
+def staged_instructions(execution):
+    """The developer instructions of the route recorded with an assignment:
+    the route's name, the argument as recorded (None when the route stages
+    none) and its text (None when the argument is no string this program
+    reads)."""
+    route = execution.get("route")
+    route = route if isinstance(route, dict) else {}
+    args = route.get("provider_args")
+    args = args if isinstance(args, list) else []
+    recorded = None
+    for flag, setting in zip(args, args[1:]):
+        if flag in ("-c", "--config") and isinstance(setting, str) and \
+                setting.partition("=")[0].strip() == INSTRUCTIONS_SETTING:
+            recorded = setting.partition("=")[2].strip()
+    text = None
+    if recorded:
+        try:
+            value = json.loads(recorded)
+        except ValueError:
+            value = None
+        text = value if isinstance(value, str) else None
+    return route.get("name"), recorded, text
+
+
+def filled_from(template, text):
+    """What each placeholder of ``template`` stands for in ``text``, when
+    ``text`` is that template filled in: one line of text per placeholder,
+    the same wherever the placeholder stands. None when it is not; a
+    placeholder left standing is no filling."""
+    pattern, groups, at = [], {}, 0
+    for found in PLACEHOLDER.finditer(template):
+        pattern.append(re.escape(template[at:found.start()]))
+        token = found.group(0)
+        if token in groups:
+            pattern.append("(?P=%s)" % groups[token])
+        else:
+            groups[token] = "p%d" % len(groups)
+            pattern.append("(?P<%s>[^\\r\\n]+?)" % groups[token])
+        at = found.end()
+    pattern.append(re.escape(template[at:]))
+    match = re.match("(?:%s)\\Z" % "".join(pattern), text)
+    if match is None:
+        return None
+    fills = {token: match.group(name) for token, name in groups.items()}
+    if any(PLACEHOLDER.fullmatch(value) for value in fills.values()):
+        return None
+    return fills
+
+
+def _same_folder(one, other):
+    def fold_path(path):
+        return path.replace("/", "\\").rstrip("\\").lower()
+    return fold_path(one) == fold_path(other)
+
+
+def instruction_facts(execution, transcript, cwd):
+    """What the route staged for one session and what the session's own
+    transcript says it was given. ``transcript`` is the readable bytes, or
+    None."""
+    name, recorded, text = staged_instructions(execution)
+    messages = developer_messages(transcript) if transcript else []
+    facts = {"route": name, "staged": None, "placeholders": [],
+             "developer_messages": len(messages), "delivered": [],
+             "fills": None}
+    if recorded is None:
+        facts["result"] = "NOT_STAGED"
+        return facts
+    if text is None:
+        facts["result"] = "UNPARSED"
+        return facts
+    facts["staged"] = [address_of(text.encode("utf-8", "replace")), len(text)]
+    facts["placeholders"] = sorted(set(PLACEHOLDER.findall(text)))
+    if transcript is None:
+        facts["result"] = "UNREADABLE"
+        return facts
+    for message in messages:
+        for index, said in enumerate(message["parts"]):
+            # A part is read as the route reads its own text: one line-end
+            # convention, the ends trimmed.
+            fills = filled_from(text, said.replace("\r\n", "\n").replace(
+                "\r", "\n").strip())
+            if fills is None:
+                continue
+            facts["delivered"].append([
+                message["line"], message["line_sha256"], index,
+                address_of(said.encode("utf-8", "replace")), len(said)])
+            if facts["fills"] is None:
+                facts["fills"] = fills
+    if not facts["delivered"]:
+        facts["result"] = "MISSING"
+    elif cwd and "{workspace}" in facts["fills"] and not _same_folder(
+            facts["fills"]["{workspace}"], cwd):
+        facts["result"] = "MISFILLED"
+    else:
+        facts["result"] = "DELIVERED"
+    return facts
+
+
 def readable(data):
     """The transcript bytes when this program can read them, else why not."""
     if data is None:
@@ -1174,7 +1316,8 @@ class Ledger:
                               for i in execution.get("revision_inputs")
                               or []]
                           if execution.get("revision_inputs") is not None
-                          else None}}
+                          else None},
+            "route_instructions": instruction_facts(execution, data, cwd)}
         staging = None
         if execution.get("inputs_note") or staged_entries(execution):
             staging = dict(staging_facts(self.store, execution, calls,

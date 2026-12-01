@@ -340,6 +340,11 @@ class AutoSwarmTransport(Transport):
             # session is actually launched in.
             effort, session_args = self._session_config(
                 call_id, workspace, provider)
+            # What the command line cannot carry goes into the session's
+            # project configuration layer (the route's developer
+            # instructions).
+            session_args = self._place_project_settings(
+                provider, session_args, workspace)
             if self._is_codex(provider):
                 prompt = self._codex_handoff_prompt(
                     prompt, call_id=call_id, provider=provider,
@@ -442,8 +447,11 @@ class AutoSwarmTransport(Transport):
             args += ["--model", route["model"]]
         if route.get("effort"):
             args += ["--effort", route["effort"]]
-        for native in self._expand_session_args(
-                route.get("provider_args") or [], str(worktree)):
+        for native in self._place_project_settings(
+                route["provider"],
+                self._expand_session_args(
+                    route.get("provider_args") or [], str(worktree)),
+                str(worktree)):
             args.append("--provider-arg=" + native)
         args += ["--no-parent", "--background", "--cwd", str(worktree),
                  "--input", "-"]
@@ -478,7 +486,14 @@ class AutoSwarmTransport(Transport):
             if self._gate_root is not None else None,
         }
         out = []
+        previous = None
         for arg in staged:
+            # A setting whose value is a TOML basic string ("...") reads a
+            # backslash as an escape, and a Windows path is full of them:
+            # there a placeholder is filled with its value escaped for
+            # that string. Everywhere else (a literal string, a bare
+            # argument) the value goes in as it is.
+            basic = self._is_basic_string_setting(previous, arg)
             for placeholder in self.SESSION_PLACEHOLDERS:
                 if placeholder in arg:
                     value = values.get(placeholder)
@@ -486,15 +501,102 @@ class AutoSwarmTransport(Transport):
                         raise RuntimeError(
                             "route argument %r needs %s, which this"
                             " transport has no value for"
-                            % (arg, placeholder))
+                            % (arg[:200], placeholder))
+                    if basic:
+                        value = json.dumps(value, ensure_ascii=False)[1:-1]
                     arg = arg.replace(placeholder, value)
             out.append(arg)
+            previous = arg
         return out
+
+    @staticmethod
+    def _is_basic_string_setting(previous, arg):
+        """Whether ``arg`` is a provider configuration setting whose value
+        is one TOML basic string: it follows ``-c`` or ``--config`` and
+        reads ``key="..."``."""
+        if previous not in ("-c", "--config"):
+            return False
+        _key, sep, value = arg.partition("=")
+        return bool(sep) and len(value) >= 2 \
+            and value.startswith('"') and value.endswith('"')
 
     def _is_own_worktree(self, path):
         return path.name.startswith(self.WORKTREE_PREFIX) \
             and os.path.normcase(str(path.parent)) == os.path.normcase(
                 str(self._workspace)) and path.is_dir()
+
+    # Codex settings a command line cannot carry, and where they go
+    # instead. AutoSwarm starts Codex through its launcher script
+    # (codex.CMD on Windows), so every native argument passes cmd.exe: a
+    # line is capped at 8,191 characters, and outside its own quotes cmd
+    # reads <, >, | and & as its own. A route's developer instructions are
+    # pages of text with all of them. 2026-11-30, route probe
+    # call_a0651ac9...: handed over as `-c developer_instructions="..."`,
+    # the launch ended with "The command line is too long." before Codex
+    # started. Codex reads the same settings from a project configuration
+    # layer, `.codex/config.toml` in the session's working directory (its
+    # configuration precedence: command-line overrides, then project
+    # files, then the user's own file), so the setting is written there
+    # for the session and left off the command line. Codex loads that
+    # layer only in a project the operator's Codex configuration trusts.
+    PROJECT_LAYER_SETTINGS = ("developer_instructions",)
+    PROJECT_LAYER = (".codex", "config.toml")
+    PROJECT_LAYER_MARK = ("# Written by Autobot at launch: this session's"
+                          " route settings. Not part of the repository.")
+
+    def _place_project_settings(self, provider, args, workspace):
+        """Hand a Codex session the settings its command line cannot
+        carry: take each ``-c <setting>=<value>`` named in
+        ``PROJECT_LAYER_SETTINGS`` out of the native arguments and write it
+        as the session's project configuration layer. The value is already
+        a TOML assignment, placeholders filled. Returns the arguments that
+        stay on the command line.
+
+        Only an isolated worktree this transport made is written: a shared
+        workspace never is, and a checkout that carries a configuration
+        layer of its own is left as it is. Either stops the launch, since
+        a session started without its route's instructions would be
+        another session than the one configured."""
+        if not self._is_codex(provider):
+            return args
+        kept, layered, index = [], [], 0
+        while index < len(args):
+            setting = args[index + 1] if index + 1 < len(args) else ""
+            if args[index] in ("-c", "--config") and setting.partition(
+                    "=")[0].strip() in self.PROJECT_LAYER_SETTINGS:
+                layered.append(setting)
+                index += 2
+                continue
+            kept.append(args[index])
+            index += 1
+        if not layered:
+            return args
+        names = ", ".join(s.partition("=")[0].strip() for s in layered)
+        worktree = Path(workspace)
+        if not self._is_own_worktree(worktree):
+            raise RuntimeError(
+                "the route's %s travel(s) as the session's project"
+                " configuration layer, and this session has no isolated"
+                " worktree to hold one (its workspace is %s)"
+                % (names, workspace))
+        target = worktree.joinpath(*self.PROJECT_LAYER)
+        if target.is_file():
+            try:
+                first = target.read_text(encoding="utf-8",
+                                         errors="replace").split("\n")[0]
+            except OSError:
+                first = ""
+            if first.strip() != self.PROJECT_LAYER_MARK:
+                raise RuntimeError(
+                    "%s is the checkout's own configuration layer; the"
+                    " route's %s cannot be written over it"
+                    % (target, names))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(str(target), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(self.PROJECT_LAYER_MARK + "\n"
+                     + "".join(setting + "\n" for setting in layered))
+        self._exclude(self.PROJECT_LAYER[0] + "/")
+        return kept
 
     def _write_inputs(self, worktree, staged):
         target = worktree.joinpath(*self.INPUTS_DIR)
@@ -510,11 +612,14 @@ class AutoSwarmTransport(Transport):
         (the repository's own info/exclude, which is local and never
         committed): a SOURCE_MODIFYING specialist's worktree must still
         read as clean, and the files can never be staged by accident."""
+        self._exclude(self.INPUTS_DIR[0] + "/")
+
+    def _exclude(self, line):
+        """Add one line to the repository's own info/exclude, once."""
         git_dir = self._workspace / ".git"
         if not git_dir.is_dir():
             return
         exclude = git_dir / "info" / "exclude"
-        line = self.INPUTS_DIR[0] + "/"
         try:
             text = exclude.read_text(encoding="utf-8") \
                 if exclude.is_file() else ""

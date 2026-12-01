@@ -558,6 +558,12 @@ def cmd_preflight(args):
                       % (route["name"], route["provider"], route["model"],
                          route["effort"], route["enabled"],
                          ", ".join(route["classes"]) or "nothing"))
+                if route.get("developer_instructions"):
+                    from .routing import instruction_identity
+                    told = instruction_identity(
+                        route["developer_instructions"])
+                    print("    developer instructions %s (%d characters)"
+                          % (told["sha256"], told["characters"]))
         print("specialists:")
         for specialist in report["specialists"]:
             print("  %-16s %s  route=%s provider=%s model=%s effort=%s"
@@ -864,6 +870,13 @@ def _run_task(args, box):
     return 0
 
 
+def _route_instructions(rt):
+    """The developer instructions the routing policy's routes carry:
+    {route name: {provider, sha256, characters}}; empty without a policy."""
+    routing = getattr(getattr(rt, "pool", None), "routing", None)
+    return routing.instructions() if routing is not None else {}
+
+
 def cmd_engineer(args):
     """Give the Engineer an objective and run the organization until the
     loop is stably quiet: the Engineer solves the problem and, as Project
@@ -987,6 +1000,15 @@ def _engineer_run(args, box):
                 return 1
         print("engineer: %s over model %s"
               % (policy.policy_id, rt.engineer_model))
+        # What each route tells its own sessions before their task, named
+        # by the hash of its text and recorded before the first step, so a
+        # run's refusal counts can be read against the exact instructions
+        # its sessions started with.
+        route_instructions = _route_instructions(rt)
+        for name in sorted(route_instructions):
+            told = route_instructions[name]
+            print("route %s: developer instructions %s (%d characters)"
+                  % (name, told["sha256"], told["characters"]))
         tracer = None
         if getattr(args, "trace", False):
             from .trace import StepTracer
@@ -1078,6 +1100,8 @@ def _engineer_run(args, box):
                     # --verify's status during the run, beside it; the end
                     # scan follows once the driver has released its lease.
                     "verification": result.get("verification"),
+                    # The developer instructions each route carried.
+                    "route_instructions": route_instructions,
                 }
             finally:
                 ro.close()

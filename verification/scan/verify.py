@@ -39,7 +39,9 @@ import tempfile
 from datetime import datetime, timezone
 from urllib.request import pathname2url
 
-VERIFIER_ID = "scan-verifier/v2"
+# v3 (B27): the route's developer instructions are re-derived for each
+# session and checked against its transcript (ROUTE_INSTRUCTIONS).
+VERIFIER_ID = "scan-verifier/v3"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -481,6 +483,131 @@ def terminals_created(events):
         if m.group(1) not in [c[0] for c in created]:
             created.append([m.group(1), pos[0], pos[1]])
     return created
+
+
+# The route's developer instructions (B27), read the verifier's own way.
+# The route recorded with an assignment stages them as one configuration
+# argument, their braced names unfilled; a Codex session's rollout holds what
+# it was given as developer messages.
+ROUTE_TEXT_KEY = "developer_instructions"
+BRACED_NAME = re.compile(r"\{[A-Za-z0-9_\-]+\}")
+# The check's verdict for each result a session's fact can state; a route
+# that stages nothing (NOT_STAGED) is not judged.
+ROUTE_VERDICTS = {"DELIVERED": "PASS", "MISSING": "FAIL", "MISFILLED": "FAIL",
+                  "UNREADABLE": "OPEN", "UNPARSED": "OPEN"}
+
+
+def developer_texts(data):
+    """[line number, line hash, the text of each content part] of each
+    developer message in a Codex rollout, in order. One such message
+    carries several parts; the configured instructions are one of them."""
+    out = []
+    for number, _at, raw in byte_lines(data):
+        try:
+            item = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(item, dict) or item.get("type") != "response_item":
+            continue
+        body = item.get("payload")
+        if not isinstance(body, dict):
+            continue
+        if body.get("type") == "message" and body.get("role") == "developer":
+            said = body.get("content")
+            if not isinstance(said, list):
+                said = [said]
+            out.append([number, digest(raw), [text_of(p) for p in said]])
+    return out
+
+
+def route_text(ex):
+    """From the route an assignment recorded: its name, whether it stages
+    developer instructions, and their text (None when the argument is not
+    one string)."""
+    route = ex.get("route")
+    if not isinstance(route, dict):
+        route = {}
+    args = route.get("provider_args")
+    if not isinstance(args, list):
+        args = []
+    staged, value = False, None
+    for at in range(1, len(args)):
+        if args[at - 1] not in ("-c", "--config") or \
+                not isinstance(args[at], str):
+            continue
+        key, _eq, rest = args[at].partition("=")
+        if key.strip() == ROUTE_TEXT_KEY:
+            staged, value = True, parse(rest.strip())
+    return route.get("name"), staged, value if isinstance(value, str) \
+        else None
+
+
+def as_filled(template, text):
+    """Whether ``text`` is ``template`` with every braced name replaced by
+    one line of text, the same replacement wherever a name stands; and by
+    what. None when it is not, and when a braced name is still there."""
+    names, parts, at = {}, [], 0
+    for m in BRACED_NAME.finditer(template):
+        parts.append(re.escape(template[at:m.start()]))
+        if m.group(0) in names:
+            parts.append("(?P=" + names[m.group(0)] + ")")
+        else:
+            names[m.group(0)] = "g%d" % len(names)
+            parts.append("(?P<" + names[m.group(0)] + ">[^\\r\\n]+?)")
+        at = m.end()
+    parts.append(re.escape(template[at:]))
+    found = re.fullmatch("".join(parts), text)
+    if found is None:
+        return None
+    values = dict((name, found.group(group)) for name, group in names.items())
+    for value in values.values():
+        if BRACED_NAME.fullmatch(value):
+            return None
+    return values
+
+
+def one_folder(a, b):
+    return a.replace("/", "\\").rstrip("\\").lower() == \
+        b.replace("/", "\\").rstrip("\\").lower()
+
+
+def route_instructions(ex, data, cwd):
+    """One session's instructions fact, derived here: what its route staged
+    and which developer messages of its transcript are that text filled."""
+    name, staged, text = route_text(ex)
+    messages = developer_texts(data) if data else []
+    out = {"route": name, "staged": None, "placeholders": [],
+           "developer_messages": len(messages), "delivered": [],
+           "fills": None, "result": None}
+    if not staged:
+        out["result"] = "NOT_STAGED"
+    elif text is None:
+        out["result"] = "UNPARSED"
+    else:
+        out["staged"] = [digest(text.encode("utf-8", "replace")), len(text)]
+        out["placeholders"] = sorted(set(BRACED_NAME.findall(text)))
+        if data is None:
+            out["result"] = "UNREADABLE"
+            return out
+        for number, line_hash, parts in messages:
+            for index in range(len(parts)):
+                said = parts[index]
+                values = as_filled(text, said.replace("\r\n", "\n").replace(
+                    "\r", "\n").strip())
+                if values is None:
+                    continue
+                out["delivered"].append([number, line_hash, index, digest(
+                    said.encode("utf-8", "replace")), len(said)])
+                if out["fills"] is None:
+                    out["fills"] = values
+        if not out["delivered"]:
+            out["result"] = "MISSING"
+        elif cwd and "{workspace}" in out["fills"] and not one_folder(
+                out["fills"]["{workspace}"], cwd):
+            out["result"] = "MISFILLED"
+        else:
+            out["result"] = "DELIVERED"
+    return out
 
 
 def part_number(name):
@@ -944,7 +1071,8 @@ class Derivation:
                      i.get("attempt_id"), i.get("content_sha256"),
                      i.get("judgment")]
                     for i in ex.get("revision_inputs") or []]
-                if ex.get("revision_inputs") is not None else None}}
+                if ex.get("revision_inputs") is not None else None},
+            "route_instructions": route_instructions(ex, data, cwd)}
         staging = None
         if ex.get("inputs_note") or staged_names(ex):
             staging = self.staging(ex, calls, results, events, decisions,
@@ -2017,6 +2145,24 @@ def run_checks(truth, store):
         checks["ARTIFACT_IN_STORE"] = "NOT_APPLICABLE" \
             if s["artifact"] is None else (
                 "PASS" if s["artifact"]["present"] else "FAIL")
+        # ROUTE_INSTRUCTIONS (B27): the developer instructions the route
+        # recorded with this session's assignment stages, against the
+        # developer messages the session's own transcript holds. A session
+        # whose route stages none is not judged; one whose transcript cannot
+        # be read, or whose staged argument is no string, stays open.
+        ri = s["route_instructions"]
+        checks["ROUTE_INSTRUCTIONS"] = ROUTE_VERDICTS.get(
+            ri["result"], "NOT_APPLICABLE")
+        if ri["result"] != "NOT_STAGED":
+            notes["route"] = {
+                "route": ri["route"], "staged": ri["staged"],
+                "result": ri["result"],
+                "developer_messages": ri["developer_messages"],
+                "delivered_at_lines": [d[0] for d in ri["delivered"]],
+                "fills": ri["fills"],
+                "transcript_cwd": t["cwd"]}
+            if ri["result"] == "UNREADABLE":
+                notes["route"]["reason"] = t["reason"]
         sess_out.append({"attempt_id": s["attempt_id"],
                          "sequence_id": s["sequence_id"],
                          "unit": seq.get("unit"),
@@ -2813,6 +2959,11 @@ FAULTS = [
     ("a fact document names another generation", "GENERATION_MISMATCH",
      "sessions.json",
      lambda d: d.update(generation="gen:sha256:" + "5" * 64)),
+    ("a session said to have been given its route's instructions",
+     "FACT_MISMATCH", "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["route_instructions"][
+         "result"] != "DELIVERED")["route_instructions"].update(
+         result="DELIVERED")),
     # PROP-36 (D-TF-78): the declared-parts chain.
     ("a declared part's identity changed", "FACT_MISMATCH", "parts.json",
      lambda d: _first(d["parts"], lambda p: True).update(
@@ -2838,6 +2989,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SESSION_IDENTITY", "INPUTS_AS_ACCEPTED", "REVISION_SELECTION",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
                "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
+               "ROUTE_INSTRUCTIONS",
                "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN")
 
 

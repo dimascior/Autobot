@@ -21,7 +21,9 @@ import sqlite3
 import tempfile
 import unittest
 
-from intelligence import closure, findings, outcomes, problems, taskforce
+from autobot.autoswarm_transport import AutoSwarmTransport
+from intelligence import (closure, findings, outcomes, problems, routing,
+                          runtime, taskforce)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -755,6 +757,269 @@ class RegressionRecordTests(unittest.TestCase):
             self.assertIn("DERIVATION_MISMATCH", fails.codes())
 
 
+ROUTE_TEXT = ("You are on the Luna route.\n"
+              "Write gate files in {gate_pending} and say \"bash\".\n"
+              "Your directory is {workspace}; a path is C:\\a\\b.\n"
+              "const out = await run({ cmd: cmd, max: 8000 });\n"
+              "Again, the folder: {gate_pending}.")
+
+
+def _rollout(cwd, *messages):
+    """A Codex rollout: its session line, then one message line for each
+    (role, text), as Codex writes them. A list of texts is one message of
+    several content parts, which is how Codex writes its developer setup."""
+    lines = [{"type": "session_meta", "payload": {"id": "s-1", "cwd": cwd}}]
+    for role, text in messages:
+        lines.append({"type": "response_item", "payload": {
+            "type": "message", "role": role,
+            "content": [{"type": "input_text", "text": part} for part in (
+                text if isinstance(text, list) else [text])]}})
+    lines.append({"type": "event_msg", "payload": {"type": "task_started"}})
+    return "\n".join(json.dumps(line) for line in lines).encode(
+        "utf-8") + b"\n"
+
+
+@unittest.skipIf(runtime.tomllib is None, "no TOML reader to read the"
+                 " session's configuration layer back")
+class RouteInstructionsTests(unittest.TestCase):
+    """B27: a Codex route's developer instructions, from the route recorded
+    with an assignment to the developer message in the session's own
+    rollout. Both tools read them as Autobot stages them (routing), fills
+    them and hands them over (the transport's configuration layer)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = self.tmp.name
+        self.workspace = os.path.join(root, "repo")
+        self.worktree = os.path.join(
+            self.workspace, AutoSwarmTransport.WORKTREE_PREFIX + "one")
+        self.gate = os.path.join(root, "gate")
+        self.pending = os.path.join(self.gate, "pending")
+        os.makedirs(self.worktree)
+        os.makedirs(self.pending)
+        self.transport = AutoSwarmTransport(
+            None, os.path.join(root, "home"), self.workspace,
+            gate_root=self.gate)
+        self.execution = self._recorded(ROUTE_TEXT)
+
+    @staticmethod
+    def _recorded(text, name="luna-6-max"):
+        """An assignment's execution record with the route as the Taskforce
+        records it, staging ``text``."""
+        return {"route": {"name": name, "provider": "codex",
+                          "provider_args": ["--sandbox", "workspace-write"]
+                          + routing.instruction_arguments(text)}}
+
+    def _given(self, execution=None, worktree=None):
+        """The text Codex reads for a session launched in ``worktree``:
+        Autobot's own filling, written as its own configuration layer and
+        read back as Codex reads it, by a TOML reader."""
+        worktree = worktree or self.worktree
+        args = (execution or self.execution)["route"]["provider_args"]
+        kept = self.transport._place_project_settings(
+            "codex", self.transport._expand_session_args(args, worktree),
+            worktree)
+        self.assertEqual(kept, ["--sandbox", "workspace-write"])
+        layer = os.path.join(worktree, *AutoSwarmTransport.PROJECT_LAYER)
+        with open(layer, "rb") as fh:
+            return runtime.tomllib.loads(fh.read().decode("utf-8"))[
+                routing.INSTRUCTIONS_SETTING]
+
+    def _both(self, execution, data, cwd):
+        """The fact as each tool states it; the two must be one."""
+        stated = extract.instruction_facts(execution, data, cwd)
+        derived = verify.route_instructions(execution, data, cwd)
+        self.assertEqual(stated, derived)
+        self.assertEqual(json.loads(extract.canonical(stated)),
+                         json.loads(verify.canon(derived)))
+        return stated
+
+    def test_the_tools_names_and_placeholders_are_autobots(self):
+        self.assertEqual(extract.INSTRUCTIONS_SETTING,
+                         routing.INSTRUCTIONS_SETTING)
+        self.assertEqual(verify.ROUTE_TEXT_KEY, routing.INSTRUCTIONS_SETTING)
+        self.assertIn(routing.INSTRUCTIONS_SETTING,
+                      AutoSwarmTransport.PROJECT_LAYER_SETTINGS)
+        self.assertEqual(extract.PLACEHOLDER.pattern,
+                         routing._PLACEHOLDER.pattern)
+        self.assertEqual(verify.BRACED_NAME.pattern,
+                         routing._PLACEHOLDER.pattern)
+
+    def test_both_read_the_staged_text_and_name_it_as_the_driver_does(self):
+        name, recorded, text = extract.staged_instructions(self.execution)
+        self.assertEqual((name, text), ("luna-6-max", ROUTE_TEXT))
+        self.assertTrue(recorded)
+        self.assertEqual(verify.route_text(self.execution),
+                         ("luna-6-max", True, ROUTE_TEXT))
+        # The identity the driver prints at start-up and puts in its
+        # closing report is the one a scan states.
+        identity = routing.instruction_identity(ROUTE_TEXT)
+        facts = self._both(self.execution, None, "")
+        self.assertEqual(facts["staged"],
+                         [identity["sha256"], identity["characters"]])
+        self.assertEqual(facts["placeholders"],
+                         ["{gate_pending}", "{workspace}"])
+        # No transcript yet (a session still running): open, not failed.
+        self.assertEqual(facts["result"], "UNREADABLE")
+        self.assertEqual(verify.ROUTE_VERDICTS[facts["result"]], "OPEN")
+
+    def test_the_text_autobot_hands_over_is_delivered(self):
+        # As Codex wrote it on 2026-11-30 (probe session 01a22d6c...): its
+        # first developer message holds the configured instructions as one
+        # content part, then its skills, permissions and collaboration mode.
+        given = self._given()
+        data = _rollout(self.worktree, ("developer", [
+            given, "<skills_instructions>...</skills_instructions>",
+            "<permissions instructions>...", "<collaboration_mode>..."]),
+            ("developer", "<multi_agent_role>You are /root."),
+            ("user", "The task."))
+        facts = self._both(self.execution, data, self.worktree)
+        self.assertEqual(facts["result"], "DELIVERED")
+        self.assertEqual(facts["developer_messages"], 2)
+        self.assertEqual([d[0] for d in facts["delivered"]], [2])
+        self.assertEqual(facts["delivered"][0][2:], [
+            0, "sha256:" + hashlib.sha256(given.encode("utf-8")).hexdigest(),
+            len(given)])
+        self.assertEqual(facts["fills"], {"{workspace}": self.worktree,
+                                          "{gate_pending}": self.pending})
+        self.assertEqual(verify.ROUTE_VERDICTS[facts["result"]], "PASS")
+
+    def test_a_delivery_may_repeat_and_end_its_lines_another_way(self):
+        # Codex sends its developer setup again after a compaction; a
+        # transcript may hold CRLF; a directory may be spelled in another
+        # case.
+        given = self._given()
+        data = _rollout(self.worktree, ("developer", given),
+                        ("user", "The task."),
+                        ("developer", given.replace("\n", "\r\n") + "\r\n"))
+        facts = self._both(self.execution, data, self.worktree.upper())
+        self.assertEqual(facts["result"], "DELIVERED")
+        self.assertEqual([d[0] for d in facts["delivered"]], [2, 4])
+
+    def test_what_is_not_the_staged_text_is_not_delivered(self):
+        given = self._given()
+        other = os.path.join(
+            self.workspace, AutoSwarmTransport.WORKTREE_PREFIX + "two")
+        os.makedirs(other)
+        cases = {
+            "the text only as a user message": (("user", given),),
+            "another developer message": (
+                ("developer", "<multi_agent_mode>off"),),
+            "one word changed": (
+                ("developer", given.replace("Luna", "Lima")),),
+            "a line dropped": (
+                ("developer", "\n".join(given.split("\n")[1:])),),
+            "text added after it": (("developer", given + "\nAnd more."),),
+            "run together with another part": (
+                ("developer", [given + "<permissions instructions>..."]),),
+            "one placeholder filled two ways": (
+                ("developer", given.replace(self.pending, "C:\\elsewhere",
+                                            1)),),
+            "the placeholders left standing": (("developer", ROUTE_TEXT),),
+        }
+        for label, messages in cases.items():
+            with self.subTest(label):
+                facts = self._both(self.execution,
+                                   _rollout(self.worktree, *messages),
+                                   self.worktree)
+                self.assertEqual(facts["result"], "MISSING")
+                self.assertEqual(facts["delivered"], [])
+                self.assertEqual(verify.ROUTE_VERDICTS[facts["result"]],
+                                 "FAIL")
+        with self.subTest("filled for another session's directory"):
+            facts = self._both(
+                self.execution, _rollout(self.worktree, (
+                    "developer", self._given(worktree=other))),
+                self.worktree)
+            self.assertEqual(facts["result"], "MISFILLED")
+            self.assertEqual(facts["fills"]["{workspace}"], other)
+            self.assertEqual(verify.ROUTE_VERDICTS[facts["result"]], "FAIL")
+
+    def test_a_route_that_stages_nothing_is_not_judged(self):
+        data = _rollout(self.worktree, ("developer", "anything"))
+        for execution in ({}, {"route": None}, {"route": {
+                "name": "opus-4-6-1m",
+                "provider_args": ["--dangerously-skip-permissions"]}},
+                {"route": {"name": "luna-6-max", "provider_args": [
+                    "-c", "model_reasoning_effort=\"high\"", "-c"]}}):
+            with self.subTest(str(execution)[:40]):
+                facts = self._both(execution, data, self.worktree)
+                self.assertEqual(facts["result"], "NOT_STAGED")
+                self.assertIsNone(facts["staged"])
+                self.assertEqual(facts["developer_messages"], 1)
+                self.assertNotIn(facts["result"], verify.ROUTE_VERDICTS)
+
+    def test_an_argument_that_is_no_string_stays_open(self):
+        for value in ("'a TOML literal string'", "", "42", "[1]",
+                      "\"unended"):
+            with self.subTest(value):
+                execution = {"route": {"name": "luna-6-max", "provider_args": [
+                    "-c", "developer_instructions=" + value]}}
+                facts = self._both(execution, _rollout(self.worktree),
+                                   self.worktree)
+                self.assertEqual(facts["result"], "UNPARSED")
+                self.assertEqual(verify.ROUTE_VERDICTS[facts["result"]],
+                                 "OPEN")
+
+    def test_a_text_without_placeholders_is_delivered_as_it_is(self):
+        execution = self._recorded("Plain text.\nTwo lines.")
+        facts = self._both(execution, _rollout(self.worktree, (
+            "developer", self._given(execution))), self.worktree)
+        self.assertEqual((facts["result"], facts["fills"]),
+                         ("DELIVERED", {}))
+        facts = self._both(execution, _rollout(self.worktree, (
+            "developer", "Plain text.\nTwo lines!")), self.worktree)
+        self.assertEqual(facts["result"], "MISSING")
+
+    def test_the_configured_text_is_recognized(self):
+        """The text config.toml ships for the Luna route, staged, filled and
+        handed over by Autobot, is delivered by both tools' reading; with
+        one character lost it is not."""
+        from pathlib import Path
+        policy = routing.RoutingPolicy.from_config(
+            runtime._load_config(Path(ROOT))["routing"])
+        staged = [r for r in policy.instructions()]
+        self.assertTrue(staged)
+        for name in staged:
+            with self.subTest(name):
+                route = policy.route(name)
+                execution = {"route": {
+                    "name": name, "provider": route["provider"],
+                    "provider_args": list(route["provider_args"])}}
+                args = execution["route"]["provider_args"]
+                self.transport._place_project_settings(
+                    "codex", self.transport._expand_session_args(
+                        args, self.worktree), self.worktree)
+                layer = os.path.join(self.worktree,
+                                     *AutoSwarmTransport.PROJECT_LAYER)
+                with open(layer, "rb") as fh:
+                    given = runtime.tomllib.loads(fh.read().decode("utf-8"))[
+                        routing.INSTRUCTIONS_SETTING]
+                facts = self._both(execution, _rollout(self.worktree, (
+                    "developer", given)), self.worktree)
+                self.assertEqual(facts["result"], "DELIVERED")
+                identity = policy.instructions()[name]
+                self.assertEqual(facts["staged"], [identity["sha256"],
+                                                   identity["characters"]])
+                facts = self._both(execution, _rollout(self.worktree, (
+                    "developer", given[:200] + given[201:])), self.worktree)
+                self.assertEqual(facts["result"], "MISSING")
+
+    def test_a_fault_feeds_the_check(self):
+        self.assertEqual(len(verify.FAULTS), len(verify.FAULT_FEEDS))
+        at = verify.FAULT_FEEDS.index("ROUTE_INSTRUCTIONS")
+        _title, expected, doc, plant = verify.FAULTS[at]
+        facts = {"sessions": [{"route_instructions": self._both(
+            self.execution, _rollout(self.worktree), self.worktree)}]}
+        self.assertEqual(facts["sessions"][0]["route_instructions"][
+            "result"], "MISSING")
+        plant(facts)
+        self.assertEqual((doc, expected), ("sessions.json", "FACT_MISMATCH"))
+        self.assertEqual(facts["sessions"][0]["route_instructions"][
+            "result"], "DELIVERED")
+
+
 class RequirementFileTests(unittest.TestCase):
 
     KNOWN = {"CONTRACT_MARK", "TERMINAL_CLAIM", "TERMINAL_EXACT_PATH",
@@ -762,7 +1027,8 @@ class RequirementFileTests(unittest.TestCase):
              "CORRECTIONS_CARRIED", "STAGED_PARTS", "NOTE_MARK",
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
-             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "PART_CHAIN"}
+             "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
+             "PART_CHAIN"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")

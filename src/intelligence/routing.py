@@ -32,9 +32,23 @@ The policy is declared in configuration::
     model  = "gpt-6-luna"
     effort = "max"
     provider_args = ["--sandbox", "workspace-write"]
+    developer_instructions = '''...'''   # what this route's sessions
+                                         # are told before their task
 
 Route names are the organization's own words. The identifiers inside a
 route (agent, model, effort) are the provider's, passed through exactly.
+
+``developer_instructions`` is the route's own prompt: what every session
+on it is told about how that provider's session works here, before its
+task. It is the provider's setting of that name (Codex re-sends it after
+every compaction of the session). It travels with the route's other
+native settings, so it reaches that provider's sessions only and is no
+part of any contract: the frozen prompt of a piece of work is the same
+bytes whatever route runs it. The transport hands it to the session as a
+configuration layer in the session's own working directory, never on the
+provider's command line, which cannot carry it
+(``AutoSwarmTransport.PROJECT_LAYER_SETTINGS``). A provider that has no
+such setting cannot carry one (``DEVELOPER_INSTRUCTION_PROVIDERS``).
 
 The Engineer never sees any of it. Work runs on the escalation route in
 two ways, and neither names a model:
@@ -49,6 +63,8 @@ two ways, and neither names a model:
                                routing resolves it
 """
 
+import hashlib
+import json
 import re
 
 ROUTE_CLASSES = ("default", "escalation", "fallback", "utility")
@@ -79,6 +95,21 @@ PLACEHOLDERS = ("{repo_git}", "{gate_pending}", "{gate_pending_real}",
 # ``{a=1}``) are the provider's syntax and are left alone.
 _PLACEHOLDER = re.compile(r"\{[A-Za-z0-9_\-]+\}")
 
+# Providers whose sessions take developer instructions as a native setting
+# of that name. Codex lists ``developer_instructions`` in its configuration
+# reference ("additional developer instructions injected into the
+# session") and re-sends its developer setup after every compaction of a
+# session (codex-handoff's README; observed 8 of 8 on 2026-09-30), so what
+# a route says there holds from a session's first command to its last.
+# Text in the task prompt does not: on 2026-11-30 a production session
+# compacted 39 minutes in. The setting joins the route's native settings
+# as ``-c developer_instructions="..."``, its value a TOML basic string,
+# so the route recorded with an assignment holds it and a relaunch repeats
+# it; the transport then writes it for the session as a project
+# configuration layer instead of passing it on the command line.
+DEVELOPER_INSTRUCTION_PROVIDERS = ("codex",)
+INSTRUCTIONS_SETTING = "developer_instructions"
+
 
 class RoutingError(Exception):
     """The routing policy is missing something or contradicts itself."""
@@ -88,6 +119,56 @@ def _text(value, what):
     if not (isinstance(value, str) and value.strip()):
         raise RoutingError("%s must be a non-empty string" % what)
     return value.strip()
+
+
+def instruction_arguments(text):
+    """A route's developer instructions as one of its native settings:
+    the setting, and its text as a TOML basic string (every escape JSON
+    writes is one TOML reads). Placeholders in the text stay as written:
+    the transport fills them at launch, escaped for the string they sit
+    in, and writes the setting as the session's configuration layer."""
+    return ["-c", "%s=%s" % (INSTRUCTIONS_SETTING,
+                             json.dumps(text, ensure_ascii=False))]
+
+
+def instruction_identity(text):
+    """What a record says about a route's developer instructions: the
+    sha256 of the text as configured (placeholders unfilled) and its
+    length. The text itself is in the route's native arguments."""
+    return {"sha256": "sha256:" + hashlib.sha256(
+                text.encode("utf-8")).hexdigest(),
+            "characters": len(text)}
+
+
+def _instructions(name, provider, value, args):
+    """A route's developer instructions as they are handed over, or a
+    RoutingError saying why they cannot be."""
+    where = "[routing.routes.%s] %s" % (name, INSTRUCTIONS_SETTING)
+    if not (isinstance(value, str) and value.strip()):
+        raise RoutingError("%s must be non-empty text" % where)
+    if str(provider).casefold() not in DEVELOPER_INSTRUCTION_PROVIDERS:
+        raise RoutingError(
+            "%s is a setting of %s sessions; this route's agent is %s"
+            % (where, " and ".join(DEVELOPER_INSTRUCTION_PROVIDERS),
+               provider))
+    text = value.replace("\r\n", "\n").replace("\r", "\n").strip()
+    for char in text:
+        if (ord(char) < 0x20 and char not in "\n\t") or ord(char) == 0x7f:
+            raise RoutingError(
+                "%s holds the control character U+%04X; only line ends and"
+                " tabs can be handed over" % (where, ord(char)))
+    for token in _PLACEHOLDER.findall(text):
+        if token not in PLACEHOLDERS:
+            raise RoutingError(
+                "%s names %s; a name in braces is a placeholder, and the"
+                " ones a session can fill are %s"
+                % (where, token, ", ".join(PLACEHOLDERS)))
+    for arg in args:
+        if arg.partition("=")[0].strip() == INSTRUCTIONS_SETTING:
+            raise RoutingError(
+                "%s is also set in this route's provider_args; a route"
+                " says it once" % where)
+    return text
 
 
 def _route(name, spec):
@@ -118,9 +199,21 @@ def _route(name, spec):
     if not isinstance(enabled, bool):
         raise RoutingError(
             "[routing.routes.%s] enabled must be true or false" % name)
-    return {"name": name, "provider": provider, "model": model,
-            "effort": effort, "provider_args": list(args),
-            "enabled": enabled}
+    # The route's own prompt travels with its native arguments, so every
+    # path that carries them carries it: the worker's recorded route, the
+    # route recorded with an assignment at dispatch, a relaunch, a probe.
+    instructions = spec.get(INSTRUCTIONS_SETTING)
+    if instructions is not None:
+        instructions = _instructions(name, provider, instructions, args)
+        args = list(args) + instruction_arguments(instructions)
+    route = {"name": name, "provider": provider, "model": model,
+             "effort": effort, "provider_args": list(args),
+             "enabled": enabled}
+    if instructions is not None:
+        # Present only on a route that carries instructions: every other
+        # route is the plain data it was.
+        route[INSTRUCTIONS_SETTING] = instructions
+    return route
 
 
 class RoutingPolicy:
@@ -254,6 +347,18 @@ class RoutingPolicy:
         route = self.route(name)
         route["served_as"] = served_as
         return route
+
+    def instructions(self):
+        """The routes that carry developer instructions, for the record a
+        run keeps of them: {route name: {provider, sha256, characters}}.
+        The sha256 is of the text as configured, placeholders unfilled."""
+        out = {}
+        for name, route in self._routes.items():
+            text = route.get(INSTRUCTIONS_SETTING)
+            if text:
+                out[name] = dict(instruction_identity(text),
+                                 provider=route["provider"])
+        return out
 
     def describe(self):
         """The whole policy as plain data (for reports and preflight)."""
