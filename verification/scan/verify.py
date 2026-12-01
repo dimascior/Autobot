@@ -467,6 +467,36 @@ def read_transcript(data):
     return meta, calls, results, events
 
 
+def terminal_claim(terminal):
+    """TERMINAL_CLAIM for one session's terminal facts, as (verdict, the
+    replacement or None). The session reported the terminal it was lent
+    (PASS), another one (FAIL), or none yet (OPEN).
+
+    A session that addressed the terminal lent to it and then reports one it
+    created itself took the contract's fallback ("the lent one is busy or
+    gone"): it made one and said so, and the runtime retires the lent one on
+    that report (terminals.report). The claim does not apply to it. The scan
+    cannot tell whether the replacement was needed (one of the B26
+    production run's three was of a terminal that still worked), so such a
+    session is neither passed nor failed: it is counted and named beside the
+    row.
+
+    A session that never addressed its lent terminal replaced nothing: it
+    could not know that terminal busy or gone, it did not find it. That is
+    the defect D-TF-69 and D-TF-71 were written against (ten sessions made
+    a terminal of their own and reported it), and it fails as before."""
+    result = terminal.get("result")
+    reported = terminal.get("reported") or []
+    own = {c[0] for c in terminal.get("created") or []}
+    used = terminal.get("lent_calls") or 0
+    if result == "MISMATCH" and used and len(reported) > 1 \
+            and reported[1] in own:
+        return "NOT_APPLICABLE", {"lent": terminal.get("lent"),
+                                  "reported": reported, "lent_calls": used}
+    return {"MATCH": "PASS", "MISMATCH": "FAIL",
+            "OPEN": "OPEN"}.get(result, "NOT_APPLICABLE"), None
+
+
 def terminals_created(events):
     created, pending = [], False
     for event in events:
@@ -2346,9 +2376,9 @@ def run_checks(truth, store):
             notes["parts_full"] = status_of(parts)
             notes["inputs"] = files
         # TERMINAL_CLAIM and TERMINAL_EXACT_PATH
-        tc = s["terminal"]["result"]
-        checks["TERMINAL_CLAIM"] = {"MATCH": "PASS", "MISMATCH": "FAIL",
-                                    "OPEN": "OPEN"}.get(tc, "NOT_APPLICABLE")
+        checks["TERMINAL_CLAIM"], replaced = terminal_claim(s["terminal"])
+        if replaced:
+            notes["terminal_replaced"] = replaced
         if not s["terminal"]["lent"]:
             checks["TERMINAL_EXACT_PATH"] = "NOT_APPLICABLE"
         elif not t["readable"]:
@@ -2576,6 +2606,41 @@ def test_call(root, rel, ids, python):
         os.path.join(root, "tests", "autobot") if autobot else root)
 
 
+# One pytest call runs one test file of a requirement. The longest such
+# call of the B23-B26 rows takes 21 s. A call that outlives this bound is
+# stopped: a requirement whose defect is a loop that never ends (D-TF-79)
+# has tests that never end on its parent.
+TEST_CALL_SECONDS = 180
+
+
+def bounded_call(cmd, cwd, env, seconds):
+    """(output, stopped) of one call: its output, and whether it was
+    stopped at the bound, with whatever it had written by then. On Windows
+    the processes it started are stopped with it."""
+    process = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+    try:
+        return process.communicate(timeout=seconds)[0] or b"", False
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+        process.kill()
+        return process.communicate()[0] or b"", True
+
+
+def stopped_lines(log, rel, ids, seconds):
+    """The lines that give each test of ``rel`` with no outcome in ``log``
+    a FAILED one: its call was stopped at the bound. A test that never ends
+    does not pass."""
+    pending = [t for t in ids if t.split("::")[0] == rel
+               and test_outcomes(log, [t])[t] == "NOT_RUN"]
+    return "".join("\n%s FAILED (no outcome in %d s: the call was stopped)"
+                   % (t.split("/")[-1], seconds) for t in pending) + (
+        "\n" if pending else "")
+
+
 def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
     """A commit's tests on its tree and its parent's (the commit's test
     files copied in), each file in its own pytest call; cached by commit,
@@ -2601,17 +2666,25 @@ def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
             shutil.copyfile(os.path.join(roots["commit"], rel),
                             os.path.join(roots["parent"], rel))
         for side in ("commit", "parent"):
-            log = b""
+            log, stopped = b"", []
             for rel in files:
                 cmd, cwd = test_call(roots[side], rel, ids, python)
-                done = subprocess.run(
-                    cmd, cwd=cwd,
-                    env=dict(os.environ, PYTHONPATH=os.path.join(
-                        roots[side], "src"), PYTHONDONTWRITEBYTECODE="1"),
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                log += ("=== %s ===\n" % rel).encode("utf-8") + done.stdout
+                # Unbuffered, so a call stopped at the bound has written
+                # the outcome of every test that did finish.
+                output, cut = bounded_call(cmd, cwd, dict(
+                    os.environ, PYTHONPATH=os.path.join(roots[side], "src"),
+                    PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1"),
+                    TEST_CALL_SECONDS)
+                if cut:
+                    stopped.append(rel)
+                    output += stopped_lines(output, rel, ids,
+                                            TEST_CALL_SECONDS).encode("utf-8")
+                log += ("=== %s ===\n" % rel).encode("utf-8") + output
             out[side] = {"log_sha256": digest(log),
                          "outcomes": test_outcomes(log, ids)}
+            if stopped:
+                out[side]["stopped"] = {"files": stopped,
+                                        "seconds": TEST_CALL_SECONDS}
             with open(path[:-5] + "-%s.log" % side, "wb") as fh:
                 fh.write(log)
     finally:
@@ -2653,8 +2726,14 @@ def mechanism(repo, doc, eras, runs):
     else:
         status = "PASS" if ok and all(t["detects"] for t in tests) \
             else "FAIL"
-    return status, {"phrases": phrases, "frozen_paths_touched": frozen,
-                    "tests": tests, "tests_run": run is not None}
+    detail = {"phrases": phrases, "frozen_paths_touched": frozen,
+              "tests": tests, "tests_run": run is not None}
+    stopped = {side: run[side]["stopped"] for side in ("commit", "parent")
+               if (run or {}).get(side, {}).get("stopped")}
+    if stopped:
+        # Test calls that did not end and were stopped at the bound.
+        detail["tests_stopped"] = stopped
+    return status, detail
 
 
 # D-TF-74's, D-TF-75's and D-TF-76's production readings (B26): each reads
@@ -2733,8 +2812,17 @@ def corrections_ledger_items(truth, intel):
                     if omitted:
                         problems.append("the instruction omits %d"
                                         " correction(s)" % len(omitted))
+            # A revision that follows no rejecting review has nothing to
+            # carry. Its empty ledger, rightly recorded, shows nothing of
+            # the requirement either way, so it is kept apart from the
+            # passes (the B26 production run's three revisions of
+            # 2026-11-30T13:51Z read as PASS with 0 expected).
+            vacuous = not problems and not expected and \
+                isinstance(recorded, dict) and \
+                not (recorded.get("corrections") or [])
             items.append((d["created_utc"], d["proposal_id"],
-                          "PASS" if not problems else "FAIL",
+                          "NOT_APPLICABLE" if vacuous
+                          else "PASS" if not problems else "FAIL",
                           {"expected": len(expected),
                            "recorded": len(recorded.get("corrections") or [])
                            if isinstance(recorded, dict) else None,
@@ -2855,6 +2943,48 @@ def fulfillment_items(truth, intel):
 SCAN_REASONS = ("start", "boundary", "end")
 
 
+END_STATE_IN_FLIGHT = ("DISPATCHED", "RUNNING")
+
+
+def end_state_items(truth, snaps):
+    """D-TF-79's production reading, read from the run's own facts and not
+    from the closure code: a run every unit of which is done or retired,
+    with no session in flight and no driver holding the lease, has been
+    ended by an end state. It is PASS when the run is COMPLETED, FAIL when
+    it is still ACTIVE (the B26 production run's defect, 2026-12-01), and
+    OPEN while a session is in flight or a driver holds the lease. Each
+    item is dated by the run's completion, or by its units' last binding
+    change."""
+    lease = snaps["intelligence.db"].one(
+        "SELECT * FROM driver_lease WHERE lease_key = 'driver'")
+    flying = {s["sequence_id"] for s in truth["sessions.json"]["sessions"]
+              if s.get("state") in END_STATE_IN_FLIGHT}
+    items = []
+    for run in truth["orchestration.json"]["runs"]:
+        nodes = run["nodes"]
+        if not nodes or any(n["status"] not in ("COMPLETED", "CANCELLED")
+                            for n in nodes):
+            continue
+        row = snaps["intelligence.db"].by_key(
+            "orchestration_runs", run["source"]["primary_key"]) or {}
+        changes = [b.get("superseded_utc") or b.get("bound_utc")
+                   for n in nodes for b in n["bindings"]]
+        when = row.get("completed_utc") or max(
+            [c for c in changes if c] or [""])
+        in_flight = any(b["sequence_id"] in flying
+                        for n in nodes for b in n["bindings"])
+        if run["status"] == "COMPLETED":
+            verdict = "PASS"
+        elif run["status"] == "ACTIVE" and not in_flight and lease is None:
+            verdict = "FAIL"
+        else:
+            verdict = "OPEN"
+        items.append((when, run["orchestration_id"], verdict,
+                      {"status": run["status"], "in_flight": in_flight,
+                       "driver_lease": lease is not None}))
+    return items
+
+
 def scan_lifecycle_items(scans_root):
     """D-TF-76: each scan the driver's --verify supervisor requested, read
     from its request.json: a known reason; an ending on the end scan and on
@@ -2951,6 +3081,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = fulfillment_items(truth, snaps["intelligence.db"])
         elif kind == "SCAN_LIFECYCLE":
             items = scan_lifecycle_items(scans_root)
+        elif kind == "END_STATE_CONVERGED":
+            items = end_state_items(truth, snaps)
         elif kind == "PART_CHAIN":
             items = part_chain_items(truth, checks)
         elif kind == "LAUNCH_IDENTITY":
@@ -3044,10 +3176,20 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                         f["note_line"] is not None for f in files]), None))
                 else:
                     v = c["checks"].get(kind)
+                    if kind == "TERMINAL_CLAIM" and v == "NOT_APPLICABLE" \
+                            and c["notes"].get("terminal_replaced"):
+                        # A reported replacement: named beside the row.
+                        items.append((when, c["attempt_id"], v,
+                                      c["notes"]["terminal_replaced"]))
+                        continue
                     if v in (None, "NOT_APPLICABLE"):
                         continue
                     items.append((when, c["attempt_id"], v,
                                   c["notes"].get(kind.split("_")[0].lower())))
+        # Items a check does not apply to are kept apart: they are neither
+        # evidence for the fix nor against it, and are named beside it.
+        apart = [i for i in items if i[2] == "NOT_APPLICABLE"]
+        items = [i for i in items if i[2] != "NOT_APPLICABLE"]
         if kind in ("CONTRACT_MARK", "NOTE_MARK"):
             entry = {"check": kind, "era_consistent": status_of(
                 [i[2] == "PASS" for i in items if i[2] != "OPEN"]),
@@ -3075,6 +3217,12 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             if p.get("expect_before"):
                 entry["defect_shown"] = (entry["before"] == p[
                     "expect_before"]) if before else None
+            if apart:
+                entry["not_applicable_before"] = sum(
+                    1 for i in apart if (i[0] or "") < start)
+                entry["not_applicable_after"] = sum(
+                    1 for i in apart if (i[0] or "") >= start)
+                entry["not_applicable"] = [[i[1], i[3]] for i in apart][:40]
         out.append(entry)
     return out
 
@@ -3245,6 +3393,18 @@ FAULTS = [
      lambda d: (lambda s: s.__setitem__(
          2, "missing" if s[2] == "accepted" else "accepted"))(
          _first(d["parts"], lambda p: p["shown"])["shown"][0])),
+    # The B26 line: a run's end (D-TF-79), and a lent terminal's use.
+    ("a run said to have ended, or not to have", "FACT_MISMATCH",
+     "orchestration.json",
+     lambda d: [r.update(status="ACTIVE" if r["status"] == "COMPLETED"
+                         else "COMPLETED")
+                for r in [_first(d["runs"], lambda r: r.get("status") in (
+                    "ACTIVE", "COMPLETED"))]]),
+    ("a session said to have used its lent terminal, or not to have",
+     "FACT_MISMATCH", "sessions.json",
+     lambda d: [s["terminal"].update(
+         lent_calls=0 if s["terminal"]["lent_calls"] else 9)
+         for s in [_first(d["sessions"], lambda s: s["terminal"]["lent"])]]),
     # D-TF-80: the launch identity, and D-TF-77's CONFIGURED identity in it.
     ("a launch's configuration said not to hold its identity",
      "FACT_MISMATCH", "launches.json",
@@ -3276,6 +3436,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
                "ROUTE_INSTRUCTIONS",
                "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN",
+               "END_STATE_CONVERGED", "TERMINAL_CLAIM",
                "LAUNCH_IDENTITY", "LAUNCH_IDENTITY", "ROUTE_IDENTITY",
                "GENERATION")
 
@@ -3523,11 +3684,15 @@ def main(argv=None):
                 lines.append("      %-24s era consistent %s (%d units)" % (
                     e["check"], e["era_consistent"], e["items"]))
             else:
-                lines.append("      %-24s before %-4s after %-4s (%d/%d)%s"
+                lines.append("      %-24s before %-4s after %-4s (%d/%d)%s%s"
                              % (e["check"], e["before"], e["after"],
                                 e["items_before"], e["items_after"],
                                 "  defect shown" if e.get("defect_shown")
-                                else ""))
+                                else "",
+                                "  not applicable: %d before, %d after" % (
+                                    e["not_applicable_before"],
+                                    e["not_applicable_after"])
+                                if e.get("not_applicable") else ""))
     fail_items = [(s["attempt_id"], c) for s in checks["sessions"]
                   for c, v in s["checks"].items() if v == "FAIL"]
     if fail_items:

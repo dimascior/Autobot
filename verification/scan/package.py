@@ -221,32 +221,43 @@ class Objective:
         self.reviews = {r["sequence_id"]: r
                         for r in g.facts["reviews.json"]["reviews"]}
         self.sequence_ids = [s for s, _ in self.obj["sequences"]]
-        # The revised unit: the node a REVISE_UNIT decision names; its
-        # reviewer: the node whose bindings review that node's records.
         decisions = [d for r in self.runs for d in r.get("decisions") or []]
-        revised = {d["origin_id"] for d in decisions if d.get("origin_id")}
         self.nodes = {n["node_id"]: n for r in self.runs for n in r["nodes"]}
-        self.unit = next((n for n in self.nodes.values()
-                          if n["node_id"] in revised), None)
         self.decisions = sorted(decisions, key=lambda d: d["created_utc"])
         record_of = {s["record_hash"]: sid for sid, s in self.seq.items()
                      if s.get("record_hash")}
-        self.binding_of_seq = {}
+        self.binding_of_seq, node_of_seq = {}, {}
         for n in self.nodes.values():
             for b in n.get("bindings") or []:
                 if b.get("sequence_id"):
                     self.binding_of_seq[b["sequence_id"]] = (
                         n["node_key"], b["binding_ordinal"])
-        unit_seqs = {b["sequence_id"] for b in (self.unit or {}).get(
-            "bindings") or [] if b.get("sequence_id")}
-        self.reviewer = None
+                    node_of_seq[b["sequence_id"]] = n
+        # The node that reviews each node: the one whose bindings' records
+        # review that node's records.
+        reviewer_of = {}
         for n in self.nodes.values():
             for b in n.get("bindings") or []:
                 rec = (self.seq.get(b.get("sequence_id")) or {}).get(
                     "record") or {}
-                if any(record_of.get(h) in unit_seqs
-                       for h in rec.get("review_of") or []):
-                    self.reviewer = n
+                for h in rec.get("review_of") or []:
+                    reviewed = node_of_seq.get(record_of.get(h))
+                    if reviewed is not None:
+                        reviewer_of[reviewed["node_id"]] = n
+        # The revised unit: a node a decision names that another node
+        # reviews. A run's decisions can name other nodes too (the B26
+        # production run retried three investigators after an interpreter
+        # halt before it revised its synthesis): they are not the unit.
+        # With several reviewed nodes named, it is the one the newest
+        # decision names; with none reviewed, the first node named.
+        newest = {d["origin_id"]: d["created_utc"] for d in self.decisions
+                  if d.get("origin_id")}
+        named = [n for n in self.nodes.values() if n["node_id"] in newest]
+        reviewed = [n for n in named if n["node_id"] in reviewer_of]
+        self.unit = max(reviewed, key=lambda n: newest[n["node_id"]]) \
+            if reviewed else (named[0] if named else None)
+        self.reviewer = reviewer_of.get((self.unit or {}).get("node_id"))
+        self.units_named = sorted(n["node_key"] for n in named)
         self.record_of = record_of
 
     def bindings(self, node):
@@ -278,6 +289,64 @@ def session_events(g, session):
         return [], {}, []
     _meta, calls, outputs, order = X.tool_events(data)
     return calls, outputs, order
+
+
+# ------------------------------------------------------ terminals (D-TF-71)
+
+EXACT_TERMINAL_PATH = ".autobot/inputs/terminal.md"
+
+
+def exact_probes(probes):
+    """The probes that name .autobot/inputs/TERMINAL.md under the session's
+    directory, with either separator and in any case (a Windows shell
+    writes backslashes): the verifier's TERMINAL_EXACT_PATH rule."""
+    return [p for p in probes or []
+            if any(q.replace("\\", "/").lower().endswith(EXACT_TERMINAL_PATH)
+                   for q in p[3] or [])]
+
+
+def terminal_usage_verdict(terminal, exact, read_back):
+    """One session's verdict in terminal_usage.json, and why when the
+    session is not judged.
+
+    PASS: the session read the lent terminal's file at the exact path, the
+    output of that read named the terminal, and the session reported and
+    stated that terminal and created no other.
+
+    Not judged: a session that was lent no terminal (the contract has it
+    create one); a session that reported none (it did not finish: OPEN);
+    and a session that used its lent terminal and then reported and stated
+    one it created itself. That last one took the contract's fallback for a
+    lent terminal busy or gone, and the runtime retires the lent one on its
+    report; the scan cannot tell whether the replacement was needed, so it
+    is neither passed nor failed (the verifier's TERMINAL_CLAIM reads it
+    the same way).
+
+    Everything else fails, a session that never addressed its lent terminal
+    among it: it replaced nothing, it did not find the terminal."""
+    lent, reported = terminal.get("lent"), terminal.get("reported")
+    if not lent:
+        return "NOT_APPLICABLE", "no terminal was lent"
+    if not reported:
+        return "OPEN", "no terminal reported"
+    found = bool(exact) and any(r["output_names_the_lent_terminal"]
+                                for r in read_back)
+    created = [c[0] for c in terminal.get("created") or []]
+    if reported == lent:
+        ok = found and not created and terminal.get("stated") == lent
+        return ("PASS" if ok else "FAIL"), None
+    replaced = found and bool(terminal.get("lent_calls")) and \
+        reported[1] in created and terminal.get("stated") == reported
+    return ("NOT_APPLICABLE", "replaced the lent terminal") if replaced \
+        else ("FAIL", None)
+
+
+def terminal_document_verdict(verdicts):
+    """terminal_usage.json's verdict over its sessions': a failure fails
+    it; with none, a pass passes it; with neither, it is open."""
+    if "FAIL" in verdicts:
+        return "FAIL"
+    return "PASS" if "PASS" in verdicts else "OPEN"
 
 
 def reads_naming(calls, outputs, order, names):
@@ -445,7 +514,13 @@ class Package:
                     "located": g.row_ref("intelligence.db",
                                          "orchestration_authority_bindings",
                                          brow)})
-        self.emit("orchestration_nodes.json", {"nodes": nodes})
+        self.emit("orchestration_nodes.json", {
+            "nodes": nodes,
+            # The unit the revision documents are about, its reviewer, and
+            # every node a decision of the run names.
+            "revised_unit": (o.unit or {}).get("node_key"),
+            "reviewer": (o.reviewer or {}).get("node_key"),
+            "nodes_named_by_decisions": o.units_named})
         self.emit("authority_bindings.json", {"bindings": bindings})
         assignments = []
         for row in g.fetch("intelligence.db", "SELECT * FROM project_assignments"
@@ -578,9 +653,10 @@ class Package:
         self.emit("terminal_usage.json", {
             "requirement": "D-TF-71", "era_start_utc": era71,
             "sessions": usage,
-            "verdict": "PASS" if usage and all(
-                u["verdict"] == "PASS" for u in usage) else (
-                "OPEN" if not usage else "FAIL")})
+            "not_judged": [[u["attempt_id"], u["verdict"], u["not_judged"]]
+                           for u in usage if u.get("not_judged")],
+            "verdict": terminal_document_verdict(
+                [u["verdict"] for u in usage])})
 
     def _terminal_usage(self, s, st):
         g = self.g
@@ -593,8 +669,7 @@ class Package:
             or {}
         t = s.get("terminal") or {}
         tid = lent.get("terminal_id")
-        exact = [p for p in t.get("probes") or []
-                 if ".autobot/inputs/TERMINAL.md" in (p[3] or [])]
+        exact = exact_probes(t.get("probes"))
         # What the session read back from the exact path: the output of
         # each call or command that named it, and whether that output
         # names the lent terminal (the worktree itself may be gone).
@@ -627,11 +702,8 @@ class Package:
                   "worktree_on_disk": bool(worktree) and os.path.isdir(
                       os.path.join(g.repo, worktree)),
                   "read_back": read_back}
-        ok = (bool(lent) and t.get("result") == "MATCH" and not t.get(
-            "created") and bool(exact) and t.get("stated") == t.get(
-                "lent") and any(r["output_names_the_lent_terminal"]
-                                for r in read_back))
-        return {
+        judged, why = terminal_usage_verdict(t, exact, read_back)
+        entry = {
             "attempt_id": aid, "sequence_id": s["sequence_id"],
             "binding": self.o.binding_of_seq.get(s["sequence_id"]),
             "assigned": {"port": lent.get("port"),
@@ -652,7 +724,10 @@ class Package:
             "stated_in_result": t.get("stated"),
             "located": fact("sessions.json", "/sessions[attempt_id=%s]/terminal"
                             % aid),
-            "verdict": "PASS" if ok else "FAIL"}
+            "verdict": judged}
+        if why:
+            entry["not_judged"] = why
+        return entry
 
     # -- revision inputs (D-TF-72) -------------------------------------------
     def revision_inputs(self):

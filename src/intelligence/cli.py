@@ -322,6 +322,32 @@ def _stuck_unit_lines(stuck):
     return lines
 
 
+def _launch_ending(result):
+    """How a launch ended, for --verify's end scan: restart, timeout,
+    stable, or unended when its end state could not end a run (DEC-36: the
+    launch ends and names the run, and the end scan says so rather than
+    "stable")."""
+    if result.get("restart"):
+        return "restart"
+    if not result.get("stable"):
+        return "timeout"
+    return "unended" if result.get("unended_runs") else "stable"
+
+
+def _unended_run_lines(unended):
+    """DEC-36: each run the driver's end state could not end, with the
+    reason its completion was refused, for the closing report. The launch
+    ended instead of trying again; the run stays ACTIVE."""
+    if not unended:
+        return []
+    lines = ["runs the driver could not end:"]
+    for run in unended:
+        lines.append("  %s · %s: %s" % (
+            run.get("objective_id"), run.get("orchestration_id"),
+            run.get("reason")))
+    return lines
+
+
 def _stewardship_lines(results):
     """DEC-22: the Engineer's retention decisions for orchestrated work,
     made at the driver's end state, for the closing report."""
@@ -820,7 +846,7 @@ def _run_task(args, box):
         result = rt.run(policy, max_wall_seconds=args.max_wall_seconds,
                         poll_seconds=args.poll_seconds, on_step=_progress,
                         verify=verify)
-        box["ending"] = "stable" if result["stable"] else "timeout"
+        box["ending"] = _launch_ending(result)
         print("%s after %d steps"
               % ("stable" if result["stable"] else "TIMED OUT",
                  result["steps"]))
@@ -1049,8 +1075,7 @@ def _engineer_run(args, box):
                      result["steps"], result["waits"]))
             rounds += 1
             # How the run ended, for --verify's end scan.
-            box["ending"] = "restart" if result.get("restart") else (
-                "stable" if result["stable"] else "timeout")
+            box["ending"] = _launch_ending(result)
             if result.get("restart"):
                 box["restart"] = result["restart"]
                 break
@@ -1082,6 +1107,8 @@ def _engineer_run(args, box):
             print("attempts still in flight: %s" % result["in_flight"])
         for line in _stuck_unit_lines(result.get("stuck_units") or []):
             print(line)
+        for line in _unended_run_lines(result.get("unended_runs") or []):
+            print(line)
         for line in _problem_lines(result.get("engineering_problems") or []):
             print(line)
         for line in _stewardship_lines(result.get("stewardship") or []):
@@ -1111,7 +1138,11 @@ def _engineer_run(args, box):
                             "steps": result["steps"],
                             "waits": result["waits"],
                             "active_objectives": remaining,
-                            "in_flight": result["in_flight"]},
+                            "in_flight": result["in_flight"],
+                            # The runs the end state could not end, each
+                            # with the reason its completion was refused.
+                            "unended_runs":
+                                result.get("unended_runs") or []},
                     # --verify's status during the run, beside it; the end
                     # scan follows once the driver has released its lease.
                     "verification": result.get("verification"),

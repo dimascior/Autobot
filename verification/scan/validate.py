@@ -268,6 +268,41 @@ def check_revision_inputs(docs, src, fails):
     return {"revisions": out}
 
 
+def terminal_usage_derived(lent, reported, stated, created, used, read_back):
+    """The validator's own verdict for one session of terminal_usage.json,
+    from the assignment's row, the transcript and the result.
+
+    ``lent`` and ``reported`` are the row's terminal and reported terminal
+    (dicts, empty when absent), ``stated`` the result's terminal line,
+    ``created`` the terminals the transcript shows the session create,
+    ``used`` its calls to the lent terminal, ``read_back`` whether a read
+    of the exact path returned the lent terminal's name.
+
+    PASS: read back, reported and stated, no other created. Not judged: no
+    terminal lent (NOT_APPLICABLE), none reported (OPEN), or the lent one
+    used and then replaced by one the session created, reported and stated
+    (NOT_APPLICABLE). Everything else fails."""
+    tid = lent.get("terminal_id")
+    if not tid:
+        return "NOT_APPLICABLE"
+    if not reported.get("terminal_id"):
+        return "OPEN"
+    lent_pair = [lent.get("port"), tid]
+    rep_pair = [reported.get("port"), reported.get("terminal_id")]
+    if rep_pair == lent_pair:
+        return "PASS" if read_back and not created and stated == lent_pair \
+            else "FAIL"
+    replaced = read_back and used and stated == rep_pair and \
+        rep_pair[1] in [c[0] for c in created]
+    return "NOT_APPLICABLE" if replaced else "FAIL"
+
+
+def terminal_document_verdict(verdicts):
+    if "FAIL" in verdicts:
+        return "FAIL"
+    return "PASS" if "PASS" in verdicts else "OPEN"
+
+
 def check_terminal_usage(docs, src, fails):
     doc = docs.get("terminal_usage.json") or {}
     out = []
@@ -289,14 +324,19 @@ def check_terminal_usage(docs, src, fails):
         result = (src.result(aid) or b"").decode("utf-8", "replace")
         stated = V.terminal_of(result)
         created = V.terminals_created(events)
-        own = bool(tid) and read_back and not created and \
-            [rep.get("port"), rep.get("terminal_id")] == [
-                lent.get("port"), tid] and stated == [lent.get("port"), tid]
-        if (s["verdict"] == "PASS") != own:
+        used = sum(1 for _p, _c, _n, text in calls
+                   if tid and ("/term/" + tid + "/") in V.flat(text))
+        derived = terminal_usage_derived(lent, rep, stated, created, used,
+                                         bool(read_back))
+        if s["verdict"] != derived:
             fails.add("DERIVATION_MISMATCH", "terminal_usage/" + aid,
-                      "stated %s, derived %s" % (s["verdict"], own))
-        out.append({"attempt_id": aid, "verdict": "PASS" if own else "FAIL"})
-    return {"sessions": out}
+                      "stated %s, derived %s" % (s["verdict"], derived))
+        out.append({"attempt_id": aid, "verdict": derived})
+    whole = terminal_document_verdict([o["verdict"] for o in out])
+    if doc.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "terminal_usage/verdict",
+                  "stated %s, derived %s" % (doc.get("verdict"), whole))
+    return {"sessions": out, "document": whole}
 
 
 MD = re.compile(r"(\.autobot[/\\]inputs[/\\])?([\w.-]+?)(?:\.part\d+)?\.md\b")
@@ -587,6 +627,10 @@ FAULTS = [
      "terminal_usage.json",
      lambda d: d["sessions"][0].update(verdict="FAIL" if d["sessions"][0][
          "verdict"] == "PASS" else "PASS")),
+    ("the terminal document's verdict changed", "DERIVATION_MISMATCH",
+     "terminal_usage.json",
+     lambda d: d.update(verdict="FAIL" if d["verdict"] == "PASS"
+                        else "PASS")),
     ("a failing citation line dropped", "DERIVATION_MISMATCH",
      "citation_visibility.json", lambda d: d["failing_lines"].pop()),
     ("fulfillment said FULFILLED", "DERIVATION_MISMATCH",

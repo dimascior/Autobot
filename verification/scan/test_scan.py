@@ -618,6 +618,51 @@ class CommitTestCallTests(unittest.TestCase):
             self.IDS[0]: "FAILED", self.IDS[1]: "PASSED"})
 
 
+class BoundedTestCallTests(unittest.TestCase):
+    """A requirement's test call is stopped when it does not end. D-TF-79's
+    defect is a driver loop that never ends, so two of its tests never end
+    on its parent: the verifier waited there without limit, and with it
+    every generation taken with --run-tests."""
+
+    PYTHON = verify.sys.executable
+    ENV = dict(os.environ, PYTHONUNBUFFERED="1")
+    IDS = ["tests/autobot/test_unended_runs.py::A::test_one",
+           "tests/autobot/test_unended_runs.py::B::test_two",
+           "tests/autobot/test_quiet_driver.py::C::test_three"]
+
+    def test_a_call_that_ends_is_returned_whole(self):
+        output, stopped = verify.bounded_call(
+            [self.PYTHON, "-c", "print('done')"], None, self.ENV, 60)
+        self.assertEqual((output.strip(), stopped), (b"done", False))
+
+    def test_a_call_that_does_not_end_is_stopped_with_what_it_wrote(self):
+        output, stopped = verify.bounded_call(
+            [self.PYTHON, "-c",
+             "import time; print('before'); time.sleep(600)"],
+            None, self.ENV, 2)
+        self.assertTrue(stopped)
+        self.assertEqual(output.strip(), b"before")
+
+    def test_each_test_left_without_an_outcome_reads_failed(self):
+        log = (b"test_unended_runs.py::A::test_one PASSED [ 50%]\n"
+               b"test_unended_runs.py::B::test_two ")
+        lines = verify.stopped_lines(
+            log, "tests/autobot/test_unended_runs.py", self.IDS, 180)
+        self.assertEqual(lines, "\ntest_unended_runs.py::B::test_two FAILED"
+                                " (no outcome in 180 s: the call was"
+                                " stopped)\n")
+        self.assertEqual(
+            verify.test_outcomes(log + lines.encode("utf-8"), self.IDS),
+            {self.IDS[0]: "PASSED", self.IDS[1]: "FAILED",
+             self.IDS[2]: "NOT_RUN"})
+
+    def test_a_file_whose_tests_all_ended_gets_no_line(self):
+        log = (b"test_unended_runs.py::A::test_one PASSED [ 50%]\n"
+               b"test_unended_runs.py::B::test_two FAILED [100%]\n")
+        self.assertEqual(verify.stopped_lines(
+            log, "tests/autobot/test_unended_runs.py", self.IDS, 180), "")
+
+
 class FreezeTests(unittest.TestCase):
     """Phase 2: a copy the driver took between its steps is a
     holder-boundary freeze only when its request's guard holds, and the
@@ -893,6 +938,324 @@ class CorrectionsLedgerTests(unittest.TestCase):
         self.assertEqual(recorded["corrections_sha256"], verify.digest(
             verify.canon(recorded["corrections"]).encode("utf-8")))
 
+    def _nothing_to_carry(self):
+        """A revision's record as the runtime writes it when no rejecting
+        review came before: its words alone, and an empty ledger."""
+        return {"decision": {"description": self.WORDS},
+                "effect": {"corrections": outcomes.ledger_provenance(
+                    [], self.WORDS, self.WORDS)}}, self.WORDS
+
+    def test_a_revision_after_no_rejection_is_not_applicable(self):
+        # The B26 production run's three revisions of 2026-11-30T13:51Z:
+        # they followed halts, not reviews, and read as PASS with 0 expected.
+        body, instruction = self._nothing_to_carry()
+        for reviews in ([], [(1, "ACCEPT", "2026-11-30T01:30:00Z", ["f9"])]):
+            (item,) = self._items(reviews, body, instruction)
+            self.assertEqual(item[2], "NOT_APPLICABLE", item)
+            self.assertEqual(item[3]["expected"], 0)
+
+    def test_an_empty_ledger_with_a_wrong_record_still_fails(self):
+        body, _ = self._nothing_to_carry()
+        (item,) = self._items([], body, "Another instruction.")
+        self.assertEqual(item[2], "FAIL")
+        self.assertEqual(item[3]["problems"],
+                         ["the instruction the unit holds"])
+
+    def _evidence(self, reviews, body, description):
+        """The requirement row's entry for CORRECTIONS_LEDGER over one
+        revision made after the era began."""
+        truth = _review_truth(reviews)
+        truth["staging.json"] = {"stagings": []}
+        truth["orchestration.json"]["runs"][0]["decisions"] = [{
+            "proposal_id": "p_rev", "origin_id": "n_u", "status": "APPLIED",
+            "created_utc": "2026-11-30T03:00:00Z"}]
+        rows = [("proposals", ("p_rev", "REVISE_UNIT", "APPLIED", "obj_1",
+                               "n_u", None, json.dumps(body),
+                               "2026-11-30T03:00:00Z")),
+                ("orchestration_nodes", ("n_u", description, "TASK_CONTRACT",
+                                         "RESEARCH", "PENDING"))]
+        rows += [("findings", (f, "sq_r%d" % r[0], _STATEMENTS[f]))
+                 for r in reviews for f in r[3]]
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                (entry,) = verify.production(
+                    {"production": [{"check": "CORRECTIONS_LEDGER"}]},
+                    {"start_utc": "2026-11-30T00:00:00Z"}, truth,
+                    {"sessions": [], "revisions": []}, None,
+                    snaps={"intelligence.db": plan.snap})
+                return entry
+            finally:
+                plan.close()
+
+    def test_nothing_to_carry_is_kept_apart_from_the_passes(self):
+        body, instruction = self._nothing_to_carry()
+        entry = self._evidence([], body, instruction)
+        # No applicable revision after the era: the fix is not shown.
+        self.assertEqual((entry["after"], entry["items_after"]), ("OPEN", 0))
+        self.assertEqual(entry["not_applicable_after"], 1)
+        self.assertEqual(entry["failing_after"], [])
+
+    def test_a_carried_ledger_is_the_pass_the_row_counts(self):
+        body, instruction = self._revision([(1, "f1"), (1, "f2"), (2, "f3")])
+        entry = self._evidence(self.REVIEWS, body, instruction)
+        self.assertEqual((entry["after"], entry["items_after"]), ("PASS", 1))
+        self.assertNotIn("not_applicable", entry)
+
+
+class FaultMatrixTests(unittest.TestCase):
+    """The fault matrix plants one change in a fact a check reads; the
+    end-state check (D-TF-79) reads each run's status."""
+
+    def _plant(self):
+        title, code, doc, plant = verify.FAULTS[
+            verify.FAULT_FEEDS.index("END_STATE_CONVERGED")]
+        self.assertEqual((code, doc), ("FACT_MISMATCH", "orchestration.json"))
+        return plant
+
+    def test_every_fault_names_the_check_it_feeds(self):
+        self.assertEqual(len(verify.FAULTS), len(verify.FAULT_FEEDS))
+
+    def test_a_runs_status_is_planted_either_way(self):
+        plant = self._plant()
+        for before, after in (("ACTIVE", "COMPLETED"),
+                              ("COMPLETED", "ACTIVE")):
+            facts = {"runs": [{"status": "PLANNED"}, {"status": before}]}
+            plant(facts)
+            self.assertEqual([r["status"] for r in facts["runs"]],
+                             ["PLANNED", after])
+
+    def test_a_ledger_without_such_a_run_has_nothing_to_plant_it_in(self):
+        with self.assertRaises(StopIteration):
+            self._plant()({"runs": [{"status": "PLANNED"}]})
+
+    USED = "a session said to have used its lent terminal, or not to have"
+
+    def _used(self):
+        """The fault in the fact TERMINAL_CLAIM reads to tell a replaced
+        terminal from one never found: the calls to the lent terminal."""
+        (at,) = [n for n, f in enumerate(verify.FAULTS) if f[0] == self.USED]
+        title, code, doc, plant = verify.FAULTS[at]
+        self.assertEqual((code, doc, verify.FAULT_FEEDS[at]),
+                         ("FACT_MISMATCH", "sessions.json", "TERMINAL_CLAIM"))
+        return plant
+
+    def test_a_lent_terminals_use_is_planted_either_way(self):
+        plant = self._used()
+        for before, after in ((0, 9), (26, 0)):
+            facts = {"sessions": [
+                {"terminal": {"lent": None, "lent_calls": 0}},
+                {"terminal": {"lent": [47338, "tlent00001"],
+                              "lent_calls": before}}]}
+            plant(facts)
+            self.assertEqual([s["terminal"]["lent_calls"]
+                              for s in facts["sessions"]], [0, after])
+
+    def test_a_ledger_that_lent_no_terminal_has_no_session_to_plant_it_in(
+            self):
+        with self.assertRaises(StopIteration):
+            self._used()({"sessions": [
+                {"terminal": {"lent": None, "lent_calls": 0}}]})
+
+
+class TerminalClaimTests(unittest.TestCase):
+    """TERMINAL_CLAIM (D-TF-69, D-TF-71): the terminal a session reports
+    against the one it was lent. A session that used its lent terminal and
+    then reports one it made itself took the contract's fallback, which the
+    runtime accepts: the claim does not apply to it, and it is named beside
+    the row (the B26 production run's three replacements read as failures
+    of the fix). A session that never addressed its lent terminal did not
+    find it: the defect the two requirements were written against."""
+
+    LENT = [47338, "tlent00001"]
+
+    def _terminal(self, result, reported=None, created=(), lent_calls=0):
+        return {"lent": self.LENT, "result": result, "reported": reported,
+                "lent_calls": lent_calls,
+                "created": [[t, 10, "sha256:x"] for t in created]}
+
+    def test_the_lent_terminal_reported_passes(self):
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MATCH", self.LENT, lent_calls=4)), ("PASS", None))
+
+    def test_a_terminal_the_session_did_not_make_fails(self):
+        # Another session's terminal, or one read from the wrong file.
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tother0001"], lent_calls=4)),
+            ("FAIL", None))
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tother0001"], created=["tmine00001"],
+            lent_calls=4)), ("FAIL", None))
+
+    def test_a_reported_replacement_of_its_own_making_is_not_judged(self):
+        verdict, replaced = verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tmine00001"], created=["tmine00001"],
+            lent_calls=26))
+        self.assertEqual(verdict, "NOT_APPLICABLE")
+        self.assertEqual(replaced, {"lent": self.LENT,
+                                    "reported": [47338, "tmine00001"],
+                                    "lent_calls": 26})
+
+    def test_a_lent_terminal_never_addressed_was_not_replaced(self):
+        # The defect of D-TF-69 and D-TF-71: the session did not find the
+        # terminal lent to it, made one of its own and reported that.
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "MISMATCH", [47338, "tmine00001"], created=["tmine00001"],
+            lent_calls=0)), ("FAIL", None))
+        facts = self._terminal("MISMATCH", [47338, "tmine00001"],
+                               created=["tmine00001"])
+        del facts["lent_calls"]
+        self.assertEqual(verify.terminal_claim(facts), ("FAIL", None))
+
+    def test_nothing_reported_stays_open_and_nothing_lent_does_not_apply(
+            self):
+        self.assertEqual(verify.terminal_claim(self._terminal(
+            "OPEN", None, created=["tmine00001"], lent_calls=4)),
+            ("OPEN", None))
+        self.assertEqual(verify.terminal_claim(
+            {"lent": None, "result": "NOT_LENT", "reported": None,
+             "lent_calls": 0, "created": []}), ("NOT_APPLICABLE", None))
+
+    def _row(self, claims):
+        """The requirement row's entry for TERMINAL_CLAIM over sessions
+        that were lent a terminal after the era began."""
+        sessions, sequences, verdicts = [], [], []
+        for n, (verdict, replaced) in enumerate(claims, 1):
+            sessions.append({
+                "attempt_id": "at_%d" % n, "sequence_id": "sq_%d" % n,
+                "created_utc": "2026-11-30T0%d:00:00Z" % n,
+                "execution": {"revision_inputs": []},
+                "terminal": {"lent": self.LENT}})
+            sequences.append({"sequence_id": "sq_%d" % n, "record": {}})
+            verdicts.append({
+                "attempt_id": "at_%d" % n,
+                "checks": {"TERMINAL_CLAIM": verdict},
+                "notes": {"terminal_replaced": replaced} if replaced
+                else {}})
+        (entry,) = verify.production(
+            {"production": [{"check": "TERMINAL_CLAIM",
+                             "applies_to": "lent"}]},
+            {"start_utc": "2026-11-29T00:00:00Z"},
+            {"sequences.json": {"sequences": sequences},
+             "sessions.json": {"sessions": sessions},
+             "staging.json": {"stagings": []}},
+            {"sessions": verdicts, "revisions": []}, None)
+        return entry
+
+    def test_a_replacement_is_named_beside_the_row_not_in_its_verdict(self):
+        replaced = {"lent": self.LENT, "reported": [47338, "tmine00001"],
+                    "lent_calls": 26}
+        entry = self._row([("PASS", None), ("NOT_APPLICABLE", replaced),
+                           ("NOT_APPLICABLE", None)])
+        self.assertEqual((entry["after"], entry["items_after"]), ("PASS", 1))
+        self.assertEqual(entry["not_applicable_after"], 1)
+        self.assertEqual(entry["not_applicable"], [["at_2", replaced]])
+
+    def test_a_real_mismatch_still_fails_the_row(self):
+        replaced = {"lent": self.LENT, "reported": [47338, "tmine00001"],
+                    "lent_calls": 26}
+        entry = self._row([("FAIL", None), ("NOT_APPLICABLE", replaced)])
+        self.assertEqual((entry["after"], entry["items_after"]), ("FAIL", 1))
+        self.assertEqual(entry["not_applicable_after"], 1)
+
+
+class TerminalUsageTests(unittest.TestCase):
+    """D-TF-71's document in the proof package (terminal_usage.json): the
+    producer's verdict for a session and the validator's own, held to one
+    table. The document read the exact path only as written with forward
+    slashes, and failed a reported replacement and a session with no
+    report: nine of the B26 production objective's eleven sessions, of
+    which the verifier's own checks fail none."""
+
+    LENT = [47338, "tlent00001"]
+    MINE = [47338, "tmine00001"]
+    OTHER = [47338, "tother0001"]
+
+    def _both(self, reported, stated, created=(), used=3, exact=True,
+              names=True, lent=True):
+        """(the producer's verdict, the validator's) for one session."""
+        pair = self.LENT if lent else None
+        made = [[t, 10, "sha256:x"] for t in created]
+        probe = [12, "sha256:p", [".autobot\\inputs\\TERMINAL.md"],
+                 [".autobot\\inputs\\TERMINAL.md"]]
+        facts = {"lent": pair, "reported": reported, "stated": stated,
+                 "created": made, "lent_calls": used,
+                 "probes": [probe] if exact else []}
+        ours, why = producer.terminal_usage_verdict(
+            facts, producer.exact_probes(facts["probes"]),
+            [{"output_names_the_lent_terminal": names}] if exact else [])
+        self.assertEqual(why is not None, ours in ("NOT_APPLICABLE", "OPEN"))
+        theirs = validator.terminal_usage_derived(
+            {"port": pair[0], "terminal_id": pair[1]} if pair else {},
+            {"port": reported[0], "terminal_id": reported[1]}
+            if reported else {}, stated, made, used, exact and names)
+        return ours, theirs
+
+    def test_the_lent_terminal_read_reported_and_stated_passes(self):
+        self.assertEqual(self._both(self.LENT, self.LENT), ("PASS", "PASS"))
+
+    def test_either_separator_and_any_case_name_the_exact_path(self):
+        def probe(*within):
+            return [5, "sha256:p", list(within), list(within)]
+        exact = [probe(".autobot\\inputs\\TERMINAL.md"),
+                 probe(".autobot/inputs/TERMINAL.md"),
+                 probe("C:\\w\\.autobot\\inputs\\terminal.md")]
+        other = [probe(".autobot\\TERMINAL.md"), probe("inputs\\TERMINAL.md"),
+                 # Named, but outside the session's directory.
+                 [9, "sha256:p", ["D:\\x\\.autobot\\inputs\\TERMINAL.md"], []]]
+        self.assertEqual(producer.exact_probes(exact + other), exact)
+        self.assertEqual(producer.exact_probes(None), [])
+
+    def test_a_used_lent_terminal_replaced_by_one_it_made_is_not_judged(self):
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], used=26),
+                         ("NOT_APPLICABLE", "NOT_APPLICABLE"))
+
+    def test_a_lent_terminal_never_addressed_was_not_replaced(self):
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], used=0),
+                         ("FAIL", "FAIL"))
+
+    def test_a_replacement_that_never_read_the_file_back_fails(self):
+        for missing in ({"exact": False}, {"names": False}):
+            self.assertEqual(self._both(self.MINE, self.MINE,
+                                        created=["tmine00001"], used=5,
+                                        **missing), ("FAIL", "FAIL"))
+
+    def test_a_terminal_the_session_did_not_make_fails(self):
+        self.assertEqual(self._both(self.OTHER, self.OTHER, used=5),
+                         ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.OTHER, self.OTHER,
+                                    created=["tmine00001"], used=5),
+                         ("FAIL", "FAIL"))
+
+    def test_a_spare_terminal_beside_the_lent_one_fails(self):
+        self.assertEqual(self._both(self.LENT, self.LENT,
+                                    created=["tmine00001"]), ("FAIL", "FAIL"))
+
+    def test_the_result_must_state_the_terminal_reported(self):
+        self.assertEqual(self._both(self.LENT, self.MINE), ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.LENT, None), ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.MINE, self.LENT,
+                                    created=["tmine00001"], used=5),
+                         ("FAIL", "FAIL"))
+
+    def test_no_report_is_open_and_no_lent_terminal_is_not_judged(self):
+        self.assertEqual(self._both(None, None), ("OPEN", "OPEN"))
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], lent=False),
+                         ("NOT_APPLICABLE", "NOT_APPLICABLE"))
+
+    def test_the_documents_verdict_counts_only_the_sessions_judged(self):
+        for verdicts, whole in (
+                ([], "OPEN"), (["NOT_APPLICABLE", "OPEN"], "OPEN"),
+                (["PASS", "NOT_APPLICABLE", "OPEN"], "PASS"),
+                (["PASS", "FAIL", "NOT_APPLICABLE"], "FAIL")):
+            self.assertEqual(producer.terminal_document_verdict(verdicts),
+                             whole)
+            self.assertEqual(validator.terminal_document_verdict(verdicts),
+                             whole)
+
 
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
@@ -979,6 +1342,63 @@ class FulfillmentTests(unittest.TestCase):
                       item[3]["problems"])
 
 
+class _EndStateSnap:
+    """What end_state_items reads of a snapshot: the driver lease and the
+    run rows."""
+
+    def __init__(self, lease=None, runs=None):
+        self.lease, self.runs = lease, runs or {}
+
+    def one(self, sql, args=()):
+        return self.lease
+
+    def by_key(self, table, key):
+        return self.runs.get(key.get("orchestration_id"))
+
+
+class EndStateTests(unittest.TestCase):
+    """D-TF-79: a run whose units are all done or retired, with nothing in
+    flight and no driver, has been completed by an end state."""
+
+    def _truth(self, status, node_states, session_state="EVIDENCE_COMPLETE"):
+        nodes = [{"status": s, "bindings": [{
+            "sequence_id": "sq_%d" % i, "superseded_utc": None,
+            "bound_utc": "2026-12-01T01:0%dZ" % i}]}
+            for i, s in enumerate(node_states)]
+        return {"orchestration.json": {"runs": [{
+            "orchestration_id": "run_1", "status": status, "nodes": nodes,
+            "source": {"primary_key": {"orchestration_id": "run_1"}}}]},
+            "sessions.json": {"sessions": [{"sequence_id": "sq_0",
+                                            "state": session_state}]}}
+
+    def _items(self, truth, snap=None):
+        return verify.end_state_items(
+            truth, {"intelligence.db": snap or _EndStateSnap()})
+
+    def test_a_done_run_left_active_with_nothing_in_flight_fails(self):
+        items = self._items(self._truth("ACTIVE", ["COMPLETED", "CANCELLED"]))
+        self.assertEqual([i[2] for i in items], ["FAIL"])
+        self.assertEqual(items[0][0], "2026-12-01T01:01Z")
+
+    def test_a_completed_run_passes_dated_by_its_completion(self):
+        snap = _EndStateSnap(runs={"run_1": {
+            "completed_utc": "2026-12-01T09:00:00Z"}})
+        items = self._items(self._truth("COMPLETED", ["COMPLETED"]), snap)
+        self.assertEqual(items[0][:3],
+                         ("2026-12-01T09:00:00Z", "run_1", "PASS"))
+
+    def test_a_session_in_flight_or_a_held_lease_leaves_it_open(self):
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED"], "RUNNING"))[0][2], "OPEN")
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED"]), _EndStateSnap(lease={"holder": "x"}))[
+                0][2], "OPEN")
+
+    def test_a_run_with_a_unit_still_to_do_is_not_read(self):
+        self.assertEqual(self._items(self._truth(
+            "ACTIVE", ["COMPLETED", "PENDING"])), [])
+
+
 class ScanLifecycleTests(unittest.TestCase):
     """D-TF-76 (B26): the verifier's reading of the scans the driver's
     --verify supervisor requested."""
@@ -1034,6 +1454,82 @@ class ScanLifecycleTests(unittest.TestCase):
             "hand": dict(self._request("start"), requested_by="run.py")}, [])
         self.assertEqual(items["s1"][3]["problems"], ["no commit or tree"])
         self.assertNotIn("hand", items)
+
+
+class _Facts:
+    """A generation that holds only the facts the package's Objective
+    reads: one objective, one run."""
+
+    def __init__(self, nodes, decisions, sequences):
+        self.facts = {
+            "objectives.json": {"objectives": [
+                {"objective_id": "obj-1", "sequences": []}]},
+            "orchestration.json": {"runs": [
+                {"objective_id": "obj-1", "nodes": nodes,
+                 "decisions": decisions}]},
+            "sequences.json": {"sequences": sequences},
+            "sessions.json": {"sessions": []},
+            "staging.json": {"stagings": []},
+            "reviews.json": {"reviews": []}}
+
+
+class RevisedUnitTests(unittest.TestCase):
+    """The proof package's revision documents are about one unit: a node a
+    decision names that another node reviews. The B26 production run's
+    decisions named four nodes (three investigators retried after an
+    interpreter halt, then the synthesis revised after its review); the
+    package took the first node named, which nothing reviews, and its
+    revision, review and citation documents came out empty."""
+
+    @staticmethod
+    def _node(key, sequences):
+        return {"node_id": "nd_" + key, "node_key": key,
+                "bindings": [{"sequence_id": s, "binding_ordinal": n}
+                             for n, s in enumerate(sequences, 1)]}
+
+    @staticmethod
+    def _decision(key, when):
+        return {"origin_id": "nd_" + key, "created_utc": when}
+
+    def _objective(self, decisions, reviews=("sq_syn1",)):
+        nodes = [self._node("search", ["sq_s1", "sq_s2"]),
+                 self._node("synthesis", ["sq_syn1", "sq_syn2"]),
+                 self._node("review", ["sq_r1"])]
+        sequences = [{"sequence_id": s, "record_hash": "h_" + s, "record": {}}
+                     for s in ("sq_s1", "sq_s2", "sq_syn1", "sq_syn2")]
+        sequences.append({"sequence_id": "sq_r1", "record_hash": "h_sq_r1",
+                          "record": {"review_of": ["h_" + s
+                                                   for s in reviews]}})
+        return producer.Objective(_Facts(nodes, decisions, sequences),
+                                  "obj-1")
+
+    def test_the_unit_is_the_reviewed_node_a_decision_names(self):
+        o = self._objective([
+            self._decision("search", "2026-11-30T13:47:36Z"),
+            self._decision("synthesis", "2026-12-01T01:06:36Z")])
+        self.assertEqual(o.unit["node_key"], "synthesis")
+        self.assertEqual(o.reviewer["node_key"], "review")
+        self.assertEqual(o.units_named, ["search", "synthesis"])
+
+    def test_with_several_reviewed_nodes_it_is_the_newest_decisions(self):
+        o = self._objective([
+            self._decision("synthesis", "2026-11-30T13:47:36Z"),
+            self._decision("search", "2026-12-01T01:06:36Z")],
+            reviews=("sq_syn1", "sq_s2"))
+        self.assertEqual(o.unit["node_key"], "search")
+        self.assertEqual(o.reviewer["node_key"], "review")
+
+    def test_with_no_reviewed_node_named_it_is_the_first_named(self):
+        o = self._objective([
+            self._decision("search", "2026-11-30T13:47:36Z")])
+        self.assertEqual(o.unit["node_key"], "search")
+        self.assertIsNone(o.reviewer)
+
+    def test_with_no_decision_there_is_no_unit(self):
+        o = self._objective([])
+        self.assertIsNone(o.unit)
+        self.assertIsNone(o.reviewer)
+        self.assertEqual(o.units_named, [])
 
 
 class _PackageFiles:
@@ -1357,7 +1853,8 @@ class RequirementFileTests(unittest.TestCase):
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
-             "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY"}
+             "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
+             "END_STATE_CONVERGED"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
