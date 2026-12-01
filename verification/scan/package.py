@@ -280,6 +280,64 @@ def session_events(g, session):
     return calls, outputs, order
 
 
+# ------------------------------------------------------ terminals (D-TF-71)
+
+EXACT_TERMINAL_PATH = ".autobot/inputs/terminal.md"
+
+
+def exact_probes(probes):
+    """The probes that name .autobot/inputs/TERMINAL.md under the session's
+    directory, with either separator and in any case (a Windows shell
+    writes backslashes): the verifier's TERMINAL_EXACT_PATH rule."""
+    return [p for p in probes or []
+            if any(q.replace("\\", "/").lower().endswith(EXACT_TERMINAL_PATH)
+                   for q in p[3] or [])]
+
+
+def terminal_usage_verdict(terminal, exact, read_back):
+    """One session's verdict in terminal_usage.json, and why when the
+    session is not judged.
+
+    PASS: the session read the lent terminal's file at the exact path, the
+    output of that read named the terminal, and the session reported and
+    stated that terminal and created no other.
+
+    Not judged: a session that was lent no terminal (the contract has it
+    create one); a session that reported none (it did not finish: OPEN);
+    and a session that used its lent terminal and then reported and stated
+    one it created itself. That last one took the contract's fallback for a
+    lent terminal busy or gone, and the runtime retires the lent one on its
+    report; the scan cannot tell whether the replacement was needed, so it
+    is neither passed nor failed (the verifier's TERMINAL_CLAIM reads it
+    the same way).
+
+    Everything else fails, a session that never addressed its lent terminal
+    among it: it replaced nothing, it did not find the terminal."""
+    lent, reported = terminal.get("lent"), terminal.get("reported")
+    if not lent:
+        return "NOT_APPLICABLE", "no terminal was lent"
+    if not reported:
+        return "OPEN", "no terminal reported"
+    found = bool(exact) and any(r["output_names_the_lent_terminal"]
+                                for r in read_back)
+    created = [c[0] for c in terminal.get("created") or []]
+    if reported == lent:
+        ok = found and not created and terminal.get("stated") == lent
+        return ("PASS" if ok else "FAIL"), None
+    replaced = found and bool(terminal.get("lent_calls")) and \
+        reported[1] in created and terminal.get("stated") == reported
+    return ("NOT_APPLICABLE", "replaced the lent terminal") if replaced \
+        else ("FAIL", None)
+
+
+def terminal_document_verdict(verdicts):
+    """terminal_usage.json's verdict over its sessions': a failure fails
+    it; with none, a pass passes it; with neither, it is open."""
+    if "FAIL" in verdicts:
+        return "FAIL"
+    return "PASS" if "PASS" in verdicts else "OPEN"
+
+
 def reads_naming(calls, outputs, order, names):
     """The reads that name any of ``names`` and the folded text of their
     outputs: a tool call with its output, or a command run with its own."""
@@ -578,9 +636,10 @@ class Package:
         self.emit("terminal_usage.json", {
             "requirement": "D-TF-71", "era_start_utc": era71,
             "sessions": usage,
-            "verdict": "PASS" if usage and all(
-                u["verdict"] == "PASS" for u in usage) else (
-                "OPEN" if not usage else "FAIL")})
+            "not_judged": [[u["attempt_id"], u["verdict"], u["not_judged"]]
+                           for u in usage if u.get("not_judged")],
+            "verdict": terminal_document_verdict(
+                [u["verdict"] for u in usage])})
 
     def _terminal_usage(self, s, st):
         g = self.g
@@ -593,8 +652,7 @@ class Package:
             or {}
         t = s.get("terminal") or {}
         tid = lent.get("terminal_id")
-        exact = [p for p in t.get("probes") or []
-                 if ".autobot/inputs/TERMINAL.md" in (p[3] or [])]
+        exact = exact_probes(t.get("probes"))
         # What the session read back from the exact path: the output of
         # each call or command that named it, and whether that output
         # names the lent terminal (the worktree itself may be gone).
@@ -627,11 +685,8 @@ class Package:
                   "worktree_on_disk": bool(worktree) and os.path.isdir(
                       os.path.join(g.repo, worktree)),
                   "read_back": read_back}
-        ok = (bool(lent) and t.get("result") == "MATCH" and not t.get(
-            "created") and bool(exact) and t.get("stated") == t.get(
-                "lent") and any(r["output_names_the_lent_terminal"]
-                                for r in read_back))
-        return {
+        judged, why = terminal_usage_verdict(t, exact, read_back)
+        entry = {
             "attempt_id": aid, "sequence_id": s["sequence_id"],
             "binding": self.o.binding_of_seq.get(s["sequence_id"]),
             "assigned": {"port": lent.get("port"),
@@ -652,7 +707,10 @@ class Package:
             "stated_in_result": t.get("stated"),
             "located": fact("sessions.json", "/sessions[attempt_id=%s]/terminal"
                             % aid),
-            "verdict": "PASS" if ok else "FAIL"}
+            "verdict": judged}
+        if why:
+            entry["not_judged"] = why
+        return entry
 
     # -- revision inputs (D-TF-72) -------------------------------------------
     def revision_inputs(self):

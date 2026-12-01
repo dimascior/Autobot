@@ -628,6 +628,104 @@ class TerminalClaimTests(unittest.TestCase):
         self.assertEqual(entry["not_applicable_after"], 1)
 
 
+class TerminalUsageTests(unittest.TestCase):
+    """D-TF-71's document in the proof package (terminal_usage.json): the
+    producer's verdict for a session and the validator's own, held to one
+    table. The document read the exact path only as written with forward
+    slashes, and failed a reported replacement and a session with no
+    report: nine of the B26 production objective's eleven sessions, of
+    which the verifier's own checks fail none."""
+
+    LENT = [47338, "tlent00001"]
+    MINE = [47338, "tmine00001"]
+    OTHER = [47338, "tother0001"]
+
+    def _both(self, reported, stated, created=(), used=3, exact=True,
+              names=True, lent=True):
+        """(the producer's verdict, the validator's) for one session."""
+        pair = self.LENT if lent else None
+        made = [[t, 10, "sha256:x"] for t in created]
+        probe = [12, "sha256:p", [".autobot\\inputs\\TERMINAL.md"],
+                 [".autobot\\inputs\\TERMINAL.md"]]
+        facts = {"lent": pair, "reported": reported, "stated": stated,
+                 "created": made, "lent_calls": used,
+                 "probes": [probe] if exact else []}
+        ours, why = producer.terminal_usage_verdict(
+            facts, producer.exact_probes(facts["probes"]),
+            [{"output_names_the_lent_terminal": names}] if exact else [])
+        self.assertEqual(why is not None, ours in ("NOT_APPLICABLE", "OPEN"))
+        theirs = validator.terminal_usage_derived(
+            {"port": pair[0], "terminal_id": pair[1]} if pair else {},
+            {"port": reported[0], "terminal_id": reported[1]}
+            if reported else {}, stated, made, used, exact and names)
+        return ours, theirs
+
+    def test_the_lent_terminal_read_reported_and_stated_passes(self):
+        self.assertEqual(self._both(self.LENT, self.LENT), ("PASS", "PASS"))
+
+    def test_either_separator_and_any_case_name_the_exact_path(self):
+        def probe(*within):
+            return [5, "sha256:p", list(within), list(within)]
+        exact = [probe(".autobot\\inputs\\TERMINAL.md"),
+                 probe(".autobot/inputs/TERMINAL.md"),
+                 probe("C:\\w\\.autobot\\inputs\\terminal.md")]
+        other = [probe(".autobot\\TERMINAL.md"), probe("inputs\\TERMINAL.md"),
+                 # Named, but outside the session's directory.
+                 [9, "sha256:p", ["D:\\x\\.autobot\\inputs\\TERMINAL.md"], []]]
+        self.assertEqual(producer.exact_probes(exact + other), exact)
+        self.assertEqual(producer.exact_probes(None), [])
+
+    def test_a_used_lent_terminal_replaced_by_one_it_made_is_not_judged(self):
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], used=26),
+                         ("NOT_APPLICABLE", "NOT_APPLICABLE"))
+
+    def test_a_lent_terminal_never_addressed_was_not_replaced(self):
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], used=0),
+                         ("FAIL", "FAIL"))
+
+    def test_a_replacement_that_never_read_the_file_back_fails(self):
+        for missing in ({"exact": False}, {"names": False}):
+            self.assertEqual(self._both(self.MINE, self.MINE,
+                                        created=["tmine00001"], used=5,
+                                        **missing), ("FAIL", "FAIL"))
+
+    def test_a_terminal_the_session_did_not_make_fails(self):
+        self.assertEqual(self._both(self.OTHER, self.OTHER, used=5),
+                         ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.OTHER, self.OTHER,
+                                    created=["tmine00001"], used=5),
+                         ("FAIL", "FAIL"))
+
+    def test_a_spare_terminal_beside_the_lent_one_fails(self):
+        self.assertEqual(self._both(self.LENT, self.LENT,
+                                    created=["tmine00001"]), ("FAIL", "FAIL"))
+
+    def test_the_result_must_state_the_terminal_reported(self):
+        self.assertEqual(self._both(self.LENT, self.MINE), ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.LENT, None), ("FAIL", "FAIL"))
+        self.assertEqual(self._both(self.MINE, self.LENT,
+                                    created=["tmine00001"], used=5),
+                         ("FAIL", "FAIL"))
+
+    def test_no_report_is_open_and_no_lent_terminal_is_not_judged(self):
+        self.assertEqual(self._both(None, None), ("OPEN", "OPEN"))
+        self.assertEqual(self._both(self.MINE, self.MINE,
+                                    created=["tmine00001"], lent=False),
+                         ("NOT_APPLICABLE", "NOT_APPLICABLE"))
+
+    def test_the_documents_verdict_counts_only_the_sessions_judged(self):
+        for verdicts, whole in (
+                ([], "OPEN"), (["NOT_APPLICABLE", "OPEN"], "OPEN"),
+                (["PASS", "NOT_APPLICABLE", "OPEN"], "PASS"),
+                (["PASS", "FAIL", "NOT_APPLICABLE"], "FAIL")):
+            self.assertEqual(producer.terminal_document_verdict(verdicts),
+                             whole)
+            self.assertEqual(validator.terminal_document_verdict(verdicts),
+                             whole)
+
+
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
 
