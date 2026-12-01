@@ -784,7 +784,19 @@ def worktrees_on_disk(repo):
     return out
 
 
-def gate_files(gate_root, session_id):
+def instant_key(text):
+    """A UTC instant as text that orders: its seconds, then its fraction
+    padded to nine digits."""
+    base, _, fraction = (text or "").strip().rstrip("Z").partition(".")
+    return "%s.%s" % (base, (fraction + "0" * 9)[:9])
+
+
+def gate_files(gate_root, session_id, as_of=None):
+    """A session's decision files in the gate's folder, read live. A
+    decision stamped after ``as_of`` (the scan's own instant for such
+    sources) was written after the scan was taken: the verifier passes
+    over it as the extractor did, so a session still running makes no
+    difference between the two readings."""
     if not session_id or not gate_root:
         return None
     folder = os.path.join(gate_root, "evidence", "integrity", "sessions",
@@ -797,6 +809,9 @@ def gate_files(gate_root, session_id):
         with open(os.path.join(folder, name), "rb") as fh:
             raw = fh.read()
         d = parse(raw.decode("utf-8-sig", "replace"), {})
+        stamped = d.get("timestamp_utc")
+        if as_of and stamped and instant_key(stamped) > instant_key(as_of):
+            continue
         out.append([d.get("tool_use_id"), d.get("verdict"), digest(raw)])
     return out
 
@@ -807,10 +822,12 @@ class Derivation:
     """Every fact, from the snapshots, the store, the worktrees, the gate's
     folder and git only, in the shape the scan's facts state them."""
 
-    def __init__(self, snaps, store, repo, gate_root, marks):
+    def __init__(self, snaps, store, repo, gate_root, marks, as_of=None):
         self.intel, self.auth = snaps["intelligence.db"], snaps["autobot.db"]
         self.store, self.repo, self.gate_root = store, repo, gate_root
         self.marks = marks
+        # The scan's instant for sources read live (scan.json).
+        self.as_of = as_of
         self.disk = worktrees_on_disk(repo)
 
     def pref(self, table, row):
@@ -1077,7 +1094,8 @@ class Derivation:
                            "tool_calls": len(calls),
                            "governed_calls": governed},
             "gate": {"admitted": decisions,
-                     "folder": gate_files(self.gate_root, native),
+                     "folder": gate_files(self.gate_root, native,
+                                          self.as_of),
                      "refusals_shown": refusals},
             "terminal": {"lent": lent_t, "reported": rep_t,
                          "stated": terminal_of(rtext) if rtext is not None
@@ -1530,8 +1548,8 @@ class Derivation:
         return {"launches": out}
 
 
-def derive_all(snaps, store, repo, gate_root, marks):
-    d = Derivation(snaps, store, repo, gate_root, marks)
+def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
+    d = Derivation(snaps, store, repo, gate_root, marks, as_of)
     truth = {"journal.json": d.journal(), "objectives.json": d.objectives()}
     unit = d.unit_map()
     seqs, sessions, stagings, reviews = [], [], [], []
@@ -1894,6 +1912,12 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
                  ("journal_head", truth["journal.json"]["head"])):
         if canon(sdoc.get(k)) != canon(v):
             fails.add("SCAN_MISMATCH", "scan.json:" + k)
+    # The instant the live sources were read as of is taken after the scan
+    # was captured: an earlier one would pass over decisions the scan holds.
+    as_of = sdoc.get("file_sources_as_of")
+    if as_of and instant_key(as_of) < instant_key(sdoc.get("captured_utc")):
+        fails.add("SCAN_MISMATCH", "scan.json:file_sources_as_of",
+                  "it precedes the scan's capture")
     request, request_hash = driver_request(scan)
     stated_request = sdoc.get("request")
     if (request is None) != (stated_request is None) or (
@@ -3533,7 +3557,8 @@ def main(argv=None):
     code_repo = requirements_root(sdoc, repo)
     reqs = read_requirements(code_repo, sdoc)
     marks = requirement_marks(reqs)
-    truth = derive_all(snaps, store, repo, sdoc.get("gate_root"), marks)
+    truth = derive_all(snaps, store, repo, sdoc.get("gate_root"), marks,
+                       sdoc.get("file_sources_as_of"))
     derived = time.time()
     fails, sections = Failures(), {}
     check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,

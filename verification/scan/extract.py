@@ -877,9 +877,27 @@ def gate_admitted(store, auth, rows, attempt_id):
     return out
 
 
-def gate_folder(gate_root, session_id):
+def now_exact():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def instant_key(text):
+    """A UTC instant as text that orders: its seconds, then its fraction
+    padded to nine digits (the gate writes seven, Python six, some none)."""
+    base, _, fraction = (text or "").strip().rstrip("Z").partition(".")
+    return "%s.%s" % (base, (fraction + "0" * 9)[:9])
+
+
+def gate_folder(gate_root, session_id, as_of=None):
     """The decision files the gate wrote for a session, or None when the
-    gate holds no folder for it."""
+    gate holds no folder for it. The folder is read live, not from a copy:
+    a session still running writes to it between the extractor's reading
+    and the verifier's (the B26 production run: 14 of its first 23 scans
+    carried FACT_MISMATCH from one running session's folder). ``as_of`` is
+    the scan's instant for such sources (scan.json
+    ``file_sources_as_of``): a decision the gate stamped after it belongs
+    to a later scan, so both tools pass over it and state the same
+    folder."""
     if not session_id or not gate_root:
         return None
     folder = os.path.join(gate_root, "evidence", "integrity", "sessions",
@@ -893,6 +911,9 @@ def gate_folder(gate_root, session_id):
         with open(os.path.join(folder, name), "rb") as fh:
             raw = fh.read()
         decision = loads(raw.decode("utf-8-sig", "replace"), {})
+        stamped = decision.get("timestamp_utc")
+        if as_of and stamped and instant_key(stamped) > instant_key(as_of):
+            continue
         out.append([decision.get("tool_use_id"), decision.get("verdict"),
                     address_of(raw)])
     return out
@@ -1341,7 +1362,8 @@ class Ledger:
                 "cwd": (meta or {}).get("cwd"),
                 "tool_calls": len(calls), "governed_calls": governed},
             "gate": {"admitted": decisions,
-                     "folder": gate_folder(self.gate_root, native),
+                     "folder": gate_folder(self.gate_root, native,
+                                           getattr(self, "as_of", None)),
                      "refusals_shown": refusals},
             "terminal": {"lent": lent_t, "reported": rep_t,
                          "stated": terminal_stated(result) if result
@@ -1804,6 +1826,10 @@ def build(args):
         paths, guard = snapshot_pair(repo, snapdir)
         taken = "this extraction"
     finished = now_utc()
+    # The instant the sources read live (the gate's decision folders) are
+    # read as of: taken once the copy exists, and stated in scan.json so
+    # the verifier reads the same folders.
+    as_of = now_exact()
     conns, sources = {}, {}
     for name, path in paths.items():
         conns[name] = open_snapshot(path)
@@ -1837,6 +1863,7 @@ def build(args):
     rows = Rows(conns)
     store = Store(os.path.join(repo, "store"))
     ledger = Ledger(conns, rows, store, repo, args.gate_root, marks)
+    ledger.as_of = as_of
 
     journal = ledger.journal()
     objectives = ledger.objectives()
@@ -1928,7 +1955,8 @@ def build(args):
     write("generation.json", generation)
     write("scan.json", {
         "scan_id": os.path.basename(scan), "captured_utc": captured,
-        "finished_utc": finished, "snapshot_taken_by": taken,
+        "finished_utc": finished, "file_sources_as_of": as_of,
+        "snapshot_taken_by": taken,
         "sources": sources, "lease": lease,
         "instance_lease": first(auth, "SELECT * FROM instance_lease"),
         "request": None if request is None else {

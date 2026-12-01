@@ -1875,5 +1875,80 @@ class RequirementFileTests(unittest.TestCase):
                         "scan_requested", "launch_started"))
 
 
+class LiveFolderTests(unittest.TestCase):
+    """The gate's decision folder is read live by both tools. A session
+    still running writes to it between the two readings, so both read it as
+    of one instant the scan states (the B26 production run: 14 of its first
+    23 scans carried FACT_MISMATCH from one running session's folder)."""
+
+    SESSION = "sess-1"
+    AS_OF = "2026-12-01T03:44:50.300187Z"
+
+    def _gate(self, tmp, stamps):
+        folder = os.path.join(tmp, "evidence", "integrity", "sessions",
+                              self.SESSION, "commands")
+        os.makedirs(folder)
+        for n, stamp in enumerate(stamps):
+            doc = {"tool_use_id": "tool_%d" % n, "verdict": "ALLOW"}
+            if stamp is not None:
+                doc["timestamp_utc"] = stamp
+            with open(os.path.join(folder, "tool_%d.decision.json" % n), "w",
+                      encoding="utf-8") as fh:
+                json.dump(doc, fh)
+        return tmp
+
+    def _ids(self, listing):
+        return [row[0] for row in listing]
+
+    def test_a_decision_stamped_after_the_scan_is_passed_over_by_both(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._gate(tmp, ["2026-12-01T03:44:49.9999999Z",
+                                    "2026-12-01T03:44:50.3001870Z",
+                                    "2026-12-01T03:44:50.3001871Z",
+                                    "2026-12-01T03:45:10.0000000Z"])
+            stated = extract.gate_folder(root, self.SESSION, self.AS_OF)
+            derived = verify.gate_files(root, self.SESSION, self.AS_OF)
+        self.assertEqual(self._ids(stated), ["tool_0", "tool_1"])
+        self.assertEqual(stated, derived)
+
+    def test_a_decision_written_between_the_two_readings_changes_neither(
+            self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._gate(tmp, ["2026-12-01T03:44:40.0000000Z"])
+            stated = extract.gate_folder(root, self.SESSION, self.AS_OF)
+            # The session, still running, has a command admitted now.
+            late = os.path.join(root, "evidence", "integrity", "sessions",
+                                self.SESSION, "commands",
+                                "tool_9.decision.json")
+            with open(late, "w", encoding="utf-8") as fh:
+                json.dump({"tool_use_id": "tool_9", "verdict": "ALLOW",
+                           "timestamp_utc": "2026-12-01T03:44:58.1234567Z"},
+                          fh)
+            derived = verify.gate_files(root, self.SESSION, self.AS_OF)
+            unbounded = verify.gate_files(root, self.SESSION)
+        self.assertEqual(stated, derived)
+        self.assertEqual(len(unbounded), 2, "the race, without the instant")
+
+    def test_an_unstamped_decision_and_an_unstated_instant_bound_nothing(
+            self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._gate(tmp, [None, "2026-12-01T09:00:00.0000000Z"])
+            self.assertEqual(self._ids(extract.gate_folder(
+                root, self.SESSION, self.AS_OF)), ["tool_0"])
+            # A scan taken by tools that state no instant reads as before.
+            self.assertEqual(len(extract.gate_folder(root, self.SESSION)), 2)
+            self.assertEqual(len(verify.gate_files(root, self.SESSION)), 2)
+
+    def test_instants_order_whatever_their_fraction(self):
+        for tool in (extract, verify):
+            key = tool.instant_key
+            self.assertLess(key("2026-12-01T03:44:50Z"),
+                            key("2026-12-01T03:44:50.1Z"))
+            self.assertEqual(key("2026-12-01T03:44:50.3Z"),
+                             key("2026-12-01T03:44:50.3000000Z"))
+            self.assertLess(key("2026-12-01T03:44:50.300187Z"),
+                            key("2026-12-01T03:44:50.3001871Z"))
+
+
 if __name__ == "__main__":
     unittest.main()
