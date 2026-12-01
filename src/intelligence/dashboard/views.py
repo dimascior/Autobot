@@ -519,3 +519,7 @@ class ActivitySnapshot:
     all_orchestrator_reasoning: list = field(default_factory=list)
     # live thinking text from the engineer while it reasons (file-based)
     live_engineer_thinking: Optional[str] = None
+    # live thinking text from the orchestrator while it reasons (file-based)
+    live_orchestrator_thinking: Optional[str] = None
+    # all authority bindings per node: node_id -> [{sequence_id, state, ...}]
+    node_binding_history: Dict[str, list] = field(default_factory=dict)

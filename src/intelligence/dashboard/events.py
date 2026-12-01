@@ -4,25 +4,50 @@ Coordinator admissions, permission answers) and step reports."""
 
 import dataclasses
 import json
+import re
 
 from .views import ActivityEvent
 
+_MACHINE_ID_RE = re.compile(r'^([a-z_]+)\.([a-z0-9_]+) (.+)$')
+
+
+def _collapse_key(summary, layer):
+    """Key for collapsing consecutive events. Authority events with a
+    machine.subject_id pattern (attempt_witness.wit_XXXX new -> ADMITTED)
+    collapse when the machine and transition match, regardless of subject."""
+    if layer == "authority":
+        m = _MACHINE_ID_RE.match(summary or "")
+        if m:
+            return (layer, m.group(1), m.group(3))
+    return (layer, summary, "")
+
+
+def _collapse_summary(summary, count):
+    """Strip unique subject ID from collapsed authority events."""
+    m = _MACHINE_ID_RE.match(summary or "")
+    if m:
+        return "%s %s ×%d" % (m.group(1), m.group(3), count)
+    return "%s ×%d" % (summary, count)
+
 
 def collapse_repeats(events):
-    """Events in time order with each run of identical neighbours (a
-    session's witness admissions, typically: half the journal) folded
-    into its newest one, its summary ending in "×N"."""
+    """Events in time order with each run of identical neighbours folded
+    into its newest one, its summary ending in "×N". Authority events
+    with the same machine type and transition pattern collapse even when
+    their subject IDs differ (witness admissions, verifications, etc.)."""
     out = []
     for ev in events:
-        if out and ev.summary == out[-1].summary \
-                and ev.layer == out[-1].layer:
-            prev = out[-1]
-            details = dict(prev.details)
-            details["repeat"] = details.get("repeat", 1) + 1
-            out[-1] = dataclasses.replace(prev, details=details)
-            continue
+        if out:
+            prev_key = _collapse_key(out[-1].summary, out[-1].layer)
+            curr_key = _collapse_key(ev.summary, ev.layer)
+            if prev_key == curr_key:
+                prev = out[-1]
+                details = dict(prev.details)
+                details["repeat"] = details.get("repeat", 1) + 1
+                out[-1] = dataclasses.replace(prev, details=details)
+                continue
         out.append(ev)
-    return [dataclasses.replace(e, summary="%s ×%d" % (
+    return [dataclasses.replace(e, summary=_collapse_summary(
         e.summary, e.details["repeat"]))
         if e.details.get("repeat", 1) > 1 else e for e in out]
 
@@ -197,6 +222,28 @@ def events_from_transitions(transitions, name_of=None):
                 summary="%s.%s %s -> %s" % (
                     machine, subject[:12], from_s, to_s),
                 details=dict(t)))
+    return events
+
+
+def events_from_orchestration(rows):
+    """Orchestrator reasoning cycles: each one is a planning pass over
+    objectives that may create/modify nodes and edges."""
+    events = []
+    for r in rows:
+        decisions = r.get("decisions") or []
+        app_results = r.get("application_results") or []
+        applied = sum(1 for ar in app_results
+                      if isinstance(ar, dict)
+                      and ar.get("status") == "APPLIED")
+        cycle_id = r.get("orchestration_cycle_id") or r.get("cycle_id", "?")
+        summary = "orchestration cycle %s · %d decision%s" % (
+            cycle_id, len(decisions), "" if len(decisions) == 1 else "s")
+        if applied:
+            summary += " · %d applied" % applied
+        events.append(ActivityEvent(
+            timestamp=r.get("recorded_utc") or "", layer="orchestrator",
+            kind="orchestration_cycle", subject_id=str(cycle_id),
+            summary=summary, details=dict(r)))
     return events
 
 
