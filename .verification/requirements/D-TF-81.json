@@ -1,0 +1,49 @@
+{
+ "id": "D-TF-81",
+ "build": "B27-series",
+ "decision": "work order 2026-12-01, phase 9",
+ "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+ "requirement": "The environment's facts are stated by code and recorded apart from any diagnosis. A launch sets the live interpreter against the registered closures' pins and the active objectives' unfinished contracts; it is refused when no closure accepts it. An env_mismatch halt records the contract's constraints, the attempt's capture, the live interpreter and the refusal's words, and the Engineer's problem says what differed. The scan derives each env_mismatch halt from the authority's own records and names a diagnosis that contradicts the evidence.",
+ "mechanism": [
+  {"path": "src/intelligence/environment.py",
+   "commit_contains": "def launch_check(live, pins, contracts):"},
+  {"path": "src/intelligence/environment.py",
+   "commit_contains": "def halt_evidence(record, capture, live, refusal, pins=()):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _record_environment_halt(self, att, record, refusal):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "def _environment_check(rt, objective_ids, launch_id):"},
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "facts[\"environment\"] = {"},
+  {"path": "verification/scan/extract.py",
+   "commit_contains": "    def environment(self):"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def environment_checks(truth):"}
+ ],
+ "tests": [
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_no_closure_accepts_is_a_closure_mismatch",
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_halt_on_another_interpreter_names_both_in_words",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_problem_says_what_the_evidence_says",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check",
+  "verification/scan/test_scan.py::EnvironmentTests::test_the_b26_case_fails_both_readings",
+  "verification/scan/test_scan.py::EnvironmentTests::test_recorded_evidence_and_a_diagnosis_naming_it_pass"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_on_the_pinned_interpreter_is_consistent",
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_halt_whose_interpreter_is_admitted_is_another_mismatch",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_evidence_is_read_without_a_table_and_inside_a_transaction",
+  "verification/scan/test_scan.py::EnvironmentTests::test_a_diagnosis_not_yet_adopted_leaves_it_open",
+  "verification/scan/test_scan.py::EnvironmentTests::test_each_planted_environment_fault_differs"
+ ],
+ "production": [
+  {"check": "ENVIRONMENT_EVIDENCE", "era_basis": "halted",
+   "expect_before": "FAIL"},
+  {"check": "ENVIRONMENT_DIAGNOSIS", "era_basis": "halted",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "The B26 production run's three env_mismatch halts (2026-11-30, the resumed driver on 3.8.10 against contracts frozen for 3.12.11): no environment evidence was recorded (ENVIRONMENT_EVIDENCE FAIL), and the Engineer's diagnoses named a sandboxed provider rather than the interpreter (ENVIRONMENT_DIAGNOSIS expected FAIL).",
+  "after": "Each env_mismatch halt has its evidence recorded and agreeing with the authority's records (PASS), and each adopted diagnosis names the interpreter (PASS). Each launch's evidence follows from its facts; the B27 run on 3.8.10 is expected CONSISTENT, with no env_mismatch halt."
+ }
+}
