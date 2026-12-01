@@ -32,6 +32,7 @@ authority side needs no such guard: the Sequencer's instance lease and
 single-writer transactions already fence it.
 """
 
+import json
 import time
 from datetime import timedelta
 
@@ -137,12 +138,19 @@ def _any_activity(planning, sweep, orchestration=None, coordinator=None):
                     return True
                 if isinstance(entry, dict) and entry.get("decision_id"):
                     return True
+    if orchestration and any((e or {}).get("applied") for e in (
+            orchestration.get("engineer_mail") or [])):
+        return True
     if planning["cycle_id"] is not None:
         return True
     for key in ("allocated", "adopted", "collected", "verified",
                 "supervised", "settled"):
         if sweep.get(key):
             return True
+    # PROP-39: a session's mail moved this step.
+    pumped = sweep.get("mail") or {}
+    if pumped.get("collected") or pumped.get("delivered"):
+        return True
     arcs = sweep["arcs"]
     return any(arcs[key] for key in arcs)
 
@@ -197,6 +205,14 @@ class ContinuousDriver:
         # The attribute this service was reached by before the
         # organizational model was aligned.
         self.chief = self.engineer
+        # PROP-37 to PROP-42: a launch that configures mail (the runtime
+        # always passes its [mail] section) gives its sessions their inbox
+        # and outbox and its contracts the mail clause; without it, sessions
+        # get no mail and contracts are frozen as before.
+        self.mail_configured = mail_settings is not None
+        if self.mail_configured:
+            self.taskforce.mail_router = self.mail_router
+            self.engineer.mail_settings = self.mail_settings
         self.orchestrator = OrchestratorService(
             plan=plan,
             policy=orchestrator_policy or PassthroughOrchestratorPolicy(),
@@ -299,11 +315,27 @@ class ContinuousDriver:
         if t and not diagnosed:
             t.sub("no engineering problems await the Engineer's diagnosis")
 
+        # PROP-41: the Engineer answers its mail before the Delegator looks,
+        # so a forward lands in the Delegator's mailbox this step. No mail,
+        # no prompt.
+        if t:
+            t.phase("engineer_mail")
+        engineer_mail = self._answer_engineer_mail(now)
+        if t and not engineer_mail:
+            t.sub("no mail awaits the Engineer")
+
         if t:
             t.phase("orchestrator_cycles")
         orchestration = self._run_orchestration_cycles(now)
         if diagnosed:
             orchestration["diagnosed_problems"] = diagnosed
+        if engineer_mail:
+            orchestration["engineer_mail"] = engineer_mail
+        # The Engineer's mailbox closes with its objective.
+        closed_boxes = self._close_finished_mailboxes(now) \
+            if getattr(self, "mail_configured", False) else []
+        if closed_boxes:
+            orchestration["closed_mailboxes"] = closed_boxes
         if t:
             decs = orchestration.get("decisions", [])
             if decs:
@@ -819,7 +851,54 @@ class ContinuousDriver:
             self._mail_forbidden = sorted(w for w in words if w)
         return mail.Router(self.plan, forbidden_words=self._mail_forbidden,
                            settings=mail.settings_of(self.plan, objective_id)
-                           or self.mail_settings)
+                           or self.mail_settings,
+                           store=self.taskforce.store)
+
+    def _record_delegator_reading(self, router, run_id, mail_view, orch,
+                                  now):
+        """The Delegator's reasoning over its mail (work order 2026-12-01,
+        the second, phase 9): a record naming each message it was shown,
+        with its sender, kind and body sha256, bound to the orchestration
+        reasoning's input digest. Returns its id, or None when it was shown
+        no mail or reasoned on nothing new."""
+        from . import mail
+        shown = mail_view.get("messages") or []
+        digest = orch.get("input_digest")
+        if not shown or not digest:
+            return None
+        mailbox = mail.principal("ORCHESTRATOR", run_id)
+        record = {"shape": "orchestrator-mail/v1", "input_digest": digest,
+                  "mailbox": mailbox,
+                  "messages": [{k: m.get(k) for k in (
+                      "message_id", "sender", "kind", "body_sha256",
+                      "in_reply_to", "forward_of")} for m in shown]}
+        rid, address = router.record_reasoning(now, "ORCHESTRATOR", mailbox,
+                                               digest, record)
+        router.observed_by_role(now, mailbox,
+                                [m["message_id"] for m in shown], rid,
+                                address)
+        return rid
+
+    def _staffing_signals(self, run_id):
+        """The Taskforce's word to a run's Delegator (SYSTEM:TASKFORCE,
+        PROP-46): each unit of the run that waits to be staffed, once per
+        unit and cause (the key names no clock reading, I-40)."""
+        try:
+            waits = self.taskforce.staffing_waits()
+        except Exception:
+            return []
+        out = []
+        for node in self.plan.orchestration_nodes(run_id) if waits else []:
+            binding = self.plan.authority_binding_for_node(node["node_id"])
+            wait = waits.get((binding or {}).get("sequence_id"))
+            if not wait:
+                continue
+            out.append({"kind": "NOTICE",
+                        "key": "STAFFING:%s:%s" % (node.get("node_key"),
+                                                   wait.get("cause")),
+                        "body": "Unit %s waits to be staffed: %s." % (
+                            node.get("node_key"), wait.get("words"))})
+        return out
 
     def _run_mail(self, run, bindings, now):
         """(router, view) of one run's mail: its settings are fixed once
@@ -829,21 +908,32 @@ class ContinuousDriver:
         open message, its sender in words, and the Delegator's notices in
         effect with their time left (PROP-34, PROP-40)."""
         from . import mail
+        from .engineer_mail import sender_words
         objective_id, run_id = run["objective_id"], run["orchestration_id"]
         if any(b.get("sequence_id") for b in bindings):
-            mail.fix_settings(self.plan, objective_id, self.mail_settings,
-                              now)
+            # A launch that does not configure mail records it off: its
+            # contracts carry no clause (I-48).
+            configured = self.mail_settings \
+                if getattr(self, "mail_configured", True) \
+                else dict(self.mail_settings, enabled=False)
+            mail.fix_settings(self.plan, objective_id, configured, now)
         router = self.mail_router(objective_id)
         router.sweep(now)
         mailbox = mail.principal("ORCHESTRATOR", run_id)
-        for signal in mail.pace_signals(self.plan, run_id, now,
-                                        self._launch, router.settings):
+        signals = [(mail.SYSTEM_DRIVER, s) for s in mail.pace_signals(
+            self.plan, run_id, now, self._launch, router.settings)]
+        staffing = getattr(self, "_staffing_signals", None)
+        signals += [(mail.SYSTEM_TASKFORCE, s)
+                    for s in (staffing(run_id) if staffing else [])]
+        for sender, signal in signals:
             key = "mail-signal:%s:%s" % (run_id, signal["key"])
             if self.plan.conn.execute("SELECT 1 FROM meta WHERE key = ?",
                                       (key,)).fetchone() is not None:
                 continue
-            out = router.send(now, mail.DRIVER, signal["kind"],
-                              signal["body"], recipient=mailbox)
+            out = router.send(now, sender, signal["kind"],
+                              signal["body"], recipient=mailbox,
+                              origin={"kind": "signal",
+                                      "key": signal["key"]})
             with self.plan.transaction() as cur:
                 cur.execute("INSERT OR IGNORE INTO meta (key, value) VALUES"
                             " (?, ?)", (key, ",".join(out["messages"])))
@@ -851,15 +941,18 @@ class ContinuousDriver:
             self.plan, orchestration_id=run_id)}
 
         def words(sender):
-            kind, ident = mail.parse_principal(sender)
-            if kind == "SESSION":
-                s = sessions.get(ident) or {}
-                return "the session of unit %s (%s:%s)" % (
-                    s.get("node_key"), s.get("capability"), s.get("role"))
-            return {"ENGINEER": "the Engineer", "DRIVER": "the driver",
-                    "ROUTER": "the router"}.get(kind, sender)
+            return sender_words(self.plan, sender, sessions)
 
-        messages = [dict(m, sender_words=words(m["sender"]))
+        def first_sender(m):
+            if not m.get("forward_of"):
+                return None
+            row = self.plan.conn.execute(
+                "SELECT sender FROM mail_messages WHERE message_id = ?",
+                (m["forward_of"],)).fetchone()
+            return words(row["sender"]) if row else None
+
+        messages = [dict(m, sender_words=words(m["sender"]),
+                         first_sender_words=first_sender(m))
                     for m in router.mailbox(mailbox)]
         notices = router.notices_in_effect(now, sender=mailbox)
         return router, {"messages": messages, "notices": notices}
@@ -966,10 +1059,11 @@ class ContinuousDriver:
                 open_problems=run_open,
                 closing=closing,
                 mail=mail_view)
-            # The messages the Delegator was shown are delivered.
-            router.delivered(now, [m["message_id"]
-                                   for m in mail_view["messages"]
-                                   if m["status"] == "QUEUED"])
+            # The messages the Delegator was shown: its reasoning record
+            # names each one (DELIVERED, then OBSERVED_READ), and the
+            # decisions it gave act on them under that record.
+            mail_reasoning_id = self._record_delegator_reading(
+                router, run_id, mail_view, orch, now)
             if orch.get("decisions") and \
                     not orch.get("already_applied"):
                 if t:
@@ -984,7 +1078,7 @@ class ContinuousDriver:
                     ro=self.ro, store=self.taskforce.store,
                     context=self.problem_context,
                     reasoning_digest=orch.get("input_digest"),
-                    router=router)
+                    router=router, mail_reasoning_id=mail_reasoning_id)
                 applied = applicator.apply(orch["decisions"], now)
                 # I-43: a run that completed closes its open mail.
                 if (self.plan.orchestration_run(run_id) or {}).get(
@@ -1282,6 +1376,144 @@ class ContinuousDriver:
                                 "verdict": item["verdict"],
                                 "replayed": replayed})
         return results
+
+    def _answer_engineer_mail(self, now):
+        """The Engineer's mailbox (PROP-41; work order 2026-12-01, the
+        second, phases 4 and 9). Per active objective with open mail in
+        ``ENGINEER@<objective>``: one view, one answer, one typed action
+        per message. The record (the view, every message it names, the
+        answer) is kept in the store and in ``mail_reasoning`` before any
+        action is taken, keyed by the view's digest, so a replay never asks
+        again; the messages it names are DELIVERED and OBSERVED_READ under
+        it, and each action is recorded with it. No mail, no prompt; with
+        the objective's ``mail_answers`` spent, no prompt either. A policy
+        without a ``answer_mail`` seam is answered by the standing rule.
+        Returns one entry per objective considered."""
+        from . import engineer_mail, mail
+        from .proposals_util import canonical_json_digest
+        results = []
+        if not getattr(self, "mail_configured", False) or \
+                not mail._has_tables(self.plan):
+            return results
+        t = self._tracer
+        store = self.taskforce.store
+        policy = self.engineer.policy
+        policy_id = getattr(policy, "policy_id", None) \
+            or type(policy).__name__
+        standing = standing_objective(self.plan)
+        boxes = [r["mailbox"] for r in self.plan.conn.execute(
+            "SELECT DISTINCT mailbox FROM mail_messages WHERE mailbox LIKE"
+            " 'ENGINEER@%' AND status IN (?, ?, ?, ?) ORDER BY mailbox",
+            mail.OPEN).fetchall()]
+        for box in boxes:
+            objective_id = mail.parse_principal(box)[1]
+            objective = self.plan.objective(objective_id)
+            if objective is None or objective.get("status") != "ACTIVE":
+                continue
+            router = self.mail_router(objective_id)
+            rows = router.mailbox(box)
+            if not rows:
+                continue
+            left = max(0, int(router.settings.get("mail_answers", 20)) -
+                       engineer_mail.answers_used(self.plan, objective_id))
+            view = engineer_mail.view(
+                self.plan, objective, rows,
+                router.notices_in_effect(now, sender=box), left)
+            digest = canonical_json_digest({"policy_id": policy_id,
+                                            "view": view})
+            known = self.plan.conn.execute(
+                "SELECT reasoning_id, address FROM mail_reasoning WHERE"
+                " input_digest = ? AND mailbox = ?",
+                (digest, box)).fetchone()
+            if known is not None:
+                record = json.loads(store.get(known["address"]).decode(
+                    "utf-8"))
+                rid, address = known["reasoning_id"], known["address"]
+            else:
+                rule = None
+                if left <= 0:
+                    actions, rule = engineer_mail.budget_rule(view), \
+                        engineer_mail.SPENT_RULE
+                else:
+                    answer = getattr(policy, "answer_mail", None)
+                    if t:
+                        t.sub("the Engineer answers %d message(s) of %s" % (
+                            len(rows), objective_id[:24]))
+                    try:
+                        if callable(answer):
+                            actions = answer(view)
+                        else:
+                            actions = engineer_mail.standing_rule(view)
+                            rule = engineer_mail.STANDING_RULE
+                    except Exception as exc:
+                        # No answer: nothing is recorded, and the batch is
+                        # asked again on a later step.
+                        if t:
+                            t.warn("the Engineer's mail of %s: %s" % (
+                                objective_id[:24], exc))
+                        results.append({"objective_id": objective_id,
+                                        "error": "%s: %s" % (
+                                            type(exc).__name__, exc)})
+                        continue
+                record = {"shape": engineer_mail.MAIL_SHAPE,
+                          "input_digest": digest, "policy_id": policy_id,
+                          "view": view, "messages": view["messages"],
+                          "actions": list(actions or [])}
+                if rule:
+                    record["rule"] = rule
+                exchange = getattr(policy, "last_mail_exchange", None)
+                if rule is None and exchange:
+                    record["exchange"] = exchange
+                rid, address = router.record_reasoning(
+                    now, "ENGINEER", box, digest, record)
+            router.observed_by_role(now, box, [m["message_id"]
+                                               for m in rows], rid, address)
+            by_view = {m["message_id"]: m for m in view["messages"]}
+            by_row = {m["message_id"]: m for m in rows}
+            applied = []
+            for raw in record.get("actions") or []:
+                item, why = engineer_mail.validate_action(raw, by_view)
+                if item is None:
+                    applied.append({"applied": False, "note": why})
+                    continue
+                message = dict(by_row[item["message_id"]],
+                               **by_view[item["message_id"]])
+                applied.append(engineer_mail.apply_action(
+                    router, self.plan, now, item, message, rid, objective,
+                    standing_objective=standing))
+            if t:
+                for a in applied:
+                    t.result("mail %s: %s%s" % (
+                        a.get("message_id", "?")[:16], a.get("action", "?"),
+                        "" if a.get("applied") else
+                        " (not applied: %s)" % a.get("note")))
+            results.append({"objective_id": objective_id,
+                            "reasoning_id": rid, "input_digest": digest,
+                            "replayed": known is not None,
+                            "applied": [a for a in applied
+                                        if a.get("applied")],
+                            "not_applied": [a for a in applied
+                                            if not a.get("applied")]})
+        return results
+
+    def _close_finished_mailboxes(self, now):
+        """The Engineer's mailbox closes with its objective: each objective
+        that is COMPLETE and still has an Engineer mailbox not closed."""
+        from . import mail
+        if not mail._has_tables(self.plan):
+            return []
+        closed = []
+        for row in self.plan.conn.execute(
+                "SELECT DISTINCT m.mailbox, o.objective_id FROM mail_messages"
+                " m JOIN objectives o ON m.mailbox = 'ENGINEER@' ||"
+                " o.objective_id WHERE o.status = 'COMPLETE' AND m.status"
+                " NOT IN (?, ?, ?, ?, ?)",
+                mail.FINAL + (mail.CREATED,)).fetchall():
+            router = self.mail_router(row["objective_id"])
+            closed.append({"objective_id": row["objective_id"],
+                           "outstanding": router.close_objective(
+                               now, row["objective_id"])})
+        return closed
 
     def _diagnose_problems(self, now):
         """The Engineer's diagnosis of engineering problems (DEC-29 to

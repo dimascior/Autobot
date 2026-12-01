@@ -563,6 +563,11 @@ def _workstreams(authority):
 
 
 class EngineerService:
+    # PROP-42 (I-48): the configured [mail] settings, set by the driver when
+    # the launch configures mail. An objective's first frozen contract fixes
+    # them; every contract frozen while they are on carries the mail clause.
+    mail_settings = None
+
     def __init__(self, plan, registry, environment, clock, policy,
                  max_proposals_per_cycle=16, store=None, roster=None,
                  repository_context=None, evidence=None):
@@ -902,6 +907,15 @@ class EngineerService:
         scope = requirement.get(
             "allowed_scope", self.environment.defaults["allowed_scope"])
         objective = self.plan.objective(proposal["objective_id"]) or {}
+        # PROP-42: whether the objective's mail is on, fixed with its first
+        # frozen contract (I-48) and the same for every later one.
+        mail_on = False
+        if self.mail_settings is not None and proposal.get("objective_id"):
+            from . import mail as mail_lib
+            from autobot.models import instant
+            mail_on = mail_lib.enabled_for(
+                self.plan, proposal["objective_id"], self.mail_settings,
+                instant(self.clock.now()))
         prompt = compose_specialist_prompt(
             requirement["guidance"], fin_class,
             allowed_paths=scope.get("paths", []),
@@ -922,7 +936,8 @@ class EngineerService:
             # A review says whether it examined the work (D-TF-32).
             review=proposal["class"] == "REQUEST_REVIEW",
             # PROP-36: the unit's declared parts, each to be marked.
-            declared_parts=proposal.get("declared_parts"))
+            declared_parts=proposal.get("declared_parts"),
+            mail=mail_on)
         address = self.store.put(prompt.encode("utf-8"))
         bound = dict(proposal)
         bound["requirement"] = dict(requirement)

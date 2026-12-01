@@ -184,7 +184,9 @@ class ChainTests(_Case):
         events = [r["status"] for r in self.plan.conn.execute(
             "SELECT status FROM mail_events WHERE message_id = ? ORDER BY"
             " event_id", (mid,))]
-        self.assertEqual(events, ["QUEUED", "DELIVERED", "ANSWERED"])
+        self.assertEqual(events, ["CREATED", "ADMITTED", "DELIVERED",
+                                  "RESPONDED"])
+        self.assertTrue(mail.lifecycle_holds(self.plan, mid))
         with self.assertRaises(mail.MailError):
             self.router.close(_at(3), mid, mail.ACKNOWLEDGED, "again")
 
@@ -236,8 +238,9 @@ class NoticeTests(_Case):
             self.router.withdraw(_at(7), "ENGINEER@obj_1", nid2, "x")
 
     def test_the_end_state_closes_the_runs_open_mail(self):
-        self.router.send(T0, "SESSION@at_inv", "QUESTION", "Open?",
-                         recipient="ENGINEER@obj_1")
+        question = self.router.send(T0, "SESSION@at_inv", "QUESTION",
+                                    "Open?", recipient="ENGINEER@obj_1"
+                                    )["messages"][0]
         self.router.send(T0, "ENGINEER@obj_1", "NOTICE", "In effect.",
                          scope="run", target="run_1")
         self.assertTrue(self.router.open_mail("run_1"))
@@ -245,6 +248,16 @@ class NoticeTests(_Case):
         self.assertTrue(closed)
         self.assertEqual(self.router.open_mail("run_1"), [])
         self.assertEqual(self.router.notices_in_effect(_at(11)), [])
+        # The Engineer's mailbox belongs to the objective: it outlives the
+        # run and closes when the objective completes, its question
+        # outstanding.
+        self.assertEqual([m["message_id"] for m in self._box(
+            "ENGINEER@obj_1")], [question])
+        self.assertEqual(self.router.close_objective(_at(20), "obj_1"),
+                         [question])
+        report = self.router.closing_report(objective_id="obj_1")
+        self.assertEqual([m["message_id"] for m in report["outstanding"]],
+                         [question])
 
 
 class SettingsTests(_Case):

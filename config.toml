@@ -389,6 +389,26 @@ The terminal lent to you is yours for the whole assignment. Sessions before you 
 - If you do make one: store its id (store("terminal_id", id)), say the id in your next message, remove PSReadLine in it as your task says, and name it in your final response. Never delete or close a terminal, yours or another's.
 - After a compaction nothing has changed. Your terminal is the one .autobot\inputs\TERMINAL.md names, or the one load("terminal_id") returns if you made one. Never make a terminal because you no longer remember an id.
 
+YOUR MAIL
+When your task's contract has a MAIL section, your inbox is .autobot\inbox and your outbox .autobot\outbox, both in your working directory. Reading the inbox is a shell command like any other: read INDEX.json, then each message file it lists that you have not read, each with gateRun.
+---- script ----
+const out = await gateRun(tools, sha256, {
+  id: "<correlation_id>", prev: "<your last admitted correlation_id>",
+  pending: PENDING, here: HERE,
+  cmd: "Get-Content -Raw .autobot\\inbox\\INDEX.json",
+  need: "...", expected: "...", means: "...", next: "..."
+});
+text(out);
+---- end ----
+Send a message by writing one new file in your outbox with apply_patch. Writing a file is not a shell command, so it takes no gate. The object's fields are the ones your contract's MAIL section gives.
+---- script ----
+const msg = { type: "QUESTION", to: "ENGINEER", subject: "<a few words>", body: "<your message>" };
+const lines = JSON.stringify(msg, null, 1).split("\n").map(function (line) { return "+" + line; }).join("\n");
+await tools.apply_patch("*** Begin Patch\n*** Add File: " + HERE + "\\.autobot\\outbox\\<a new name>.json\n" + lines + "\n*** End Patch");
+text("written");
+---- end ----
+Write each message file once, under a new name. Never change a file in your inbox, and write nothing else under .autobot.
+
 IF A COMMAND IS REFUSED
 - The refusal states the hash the gate computed and each field that failed. Correct your own gate, under a new correlation_id, and run the same text again.
 - A refusal's template says to leave command_sha256 empty. Do not: the same refusal states the hash.

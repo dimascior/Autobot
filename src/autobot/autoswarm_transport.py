@@ -82,6 +82,12 @@ class AutoSwarmTransport(Transport):
     # Where the accepted results a call's work depends on are placed
     # inside its isolated worktree (never tracked: see _exclude_inputs).
     INPUTS_DIR = (".autobot", "inputs")
+    # A session's mail (PROP-39): its inbox, written by Autobot only, and
+    # its outbox, written by the session only; collected files move to
+    # the outbox's sent folder. Both are under the git-excluded .autobot/.
+    INBOX_DIR = (".autobot", "inbox")
+    OUTBOX_DIR = (".autobot", "outbox")
+    SENT_DIR = "sent"
     HANDOFF_CONTEXT_START = "AUTOSWARM_HANDOFF_CONTEXT_V1"
     HANDOFF_CONTEXT_END = "END_AUTOSWARM_HANDOFF_CONTEXT_V1"
     HANDOFF_CONTEXT_SCHEMA = "autobot.codex_handoff.v1"
@@ -91,6 +97,7 @@ class AutoSwarmTransport(Transport):
                  codex_sessions_root=None,
                  autoswarm_argv=None):
         self._staged = {}
+        self._mail_staged = {}
         self._session = {}
         self._store = store
         self._home = Path(autoswarm_home)
@@ -333,6 +340,11 @@ class AutoSwarmTransport(Transport):
             staged = self._staged.pop(call_id, None)
             if staged and self._is_own_worktree(Path(workspace)):
                 self._write_inputs(Path(workspace), staged)
+            # Its inbox, the same way: the exact bytes the caller recorded,
+            # and an empty outbox beside it.
+            mail = self._mail_staged.pop(call_id, None)
+            if mail and self._is_own_worktree(Path(workspace)):
+                self._write_mail(Path(workspace), mail)
             # The rest of the route — its reasoning effort and its native
             # session arguments (a sandbox mode, an approval policy) — is
             # session configuration the caller staged for this call. The
@@ -606,6 +618,83 @@ class AutoSwarmTransport(Transport):
                            for ch in name)[:80] or "input"
             (target / (safe + ".md")).write_bytes(data)
         self._exclude_inputs()
+
+    def stage_mail(self, call_id, files):
+        """Accept a session's inbox, (name, bytes) pairs the caller has
+        recorded, to be written into ``.autobot/inbox/`` of its isolated
+        worktree when the session is launched. Held in memory until then;
+        this adapter originates nothing."""
+        self._mail_staged[call_id] = [(str(name), bytes(data))
+                                      for name, data in files]
+
+    @staticmethod
+    def _mail_name(name):
+        return "".join(ch if ch.isalnum() or ch in "._-" else "_"
+                       for ch in str(name))[:120] or "message"
+
+    def _write_mail(self, worktree, files):
+        inbox = worktree.joinpath(*self.INBOX_DIR)
+        inbox.mkdir(parents=True, exist_ok=True)
+        for name, data in files:
+            (inbox / self._mail_name(name)).write_bytes(data)
+        worktree.joinpath(*self.OUTBOX_DIR).mkdir(parents=True,
+                                                  exist_ok=True)
+        self._exclude_inputs()
+
+    def _call_worktree(self, call_id):
+        """The isolated worktree this transport made for a call, or None."""
+        task = _read_json(self._call_dir(call_id) / "task.json")
+        if not isinstance(task, dict) or not task.get("workspace"):
+            return None
+        worktree = Path(task["workspace"])
+        return worktree if self._is_own_worktree(worktree) else None
+
+    def deliver_mail(self, call_id, files):
+        """Write files into a running session's inbox. Only an isolated
+        worktree this transport made is ever written; returns whether
+        the files were written."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return False
+        self._write_mail(worktree, files)
+        return True
+
+    def read_outbox(self, call_id):
+        """What a session has written in its outbox and was not collected
+        yet: (name, bytes) for each file directly in it."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return []
+        outbox = worktree.joinpath(*self.OUTBOX_DIR)
+        if not outbox.is_dir():
+            return []
+        out = []
+        for path in sorted(outbox.iterdir(), key=lambda p: p.name):
+            if path.is_file():
+                try:
+                    out.append((path.name, path.read_bytes()))
+                except OSError:
+                    continue
+        return out
+
+    def mark_sent(self, call_id, name, message_id=None):
+        """Move one collected outbox file to the outbox's sent folder,
+        named with the message id it became (or "unsent")."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return False
+        outbox = worktree.joinpath(*self.OUTBOX_DIR)
+        source = outbox / Path(str(name)).name
+        if not source.is_file():
+            return False
+        target = outbox / self.SENT_DIR / self._mail_name(
+            "%s-%s" % (message_id or "unsent", source.name))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.replace(str(source), str(target))
+        except OSError:
+            return False
+        return True
 
     def _exclude_inputs(self):
         """Keep the inputs directory out of Git's view of every worktree

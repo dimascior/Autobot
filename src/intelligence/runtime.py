@@ -767,6 +767,7 @@ class AuthorityRuntime:
         from .policy import (
             ASSESSMENT_SYSTEM_PROMPT,
             DIAGNOSIS_SYSTEM_PROMPT,
+            MAIL_SYSTEM_PROMPT,
             STEWARDSHIP_SYSTEM_PROMPT,
             ClaudeCliReasoner,
             ReasoningEngineerPolicy,
@@ -774,6 +775,7 @@ class AuthorityRuntime:
         assessment_reasoner = None
         diagnosis_reasoner = None
         stewardship_reasoner = None
+        mail_reasoner = None
         if reasoner is None:
             if not self.engineer_model:
                 raise ConfigError(
@@ -789,6 +791,8 @@ class AuthorityRuntime:
                 self.engineer_model, system_prompt=DIAGNOSIS_SYSTEM_PROMPT)
             stewardship_reasoner = ClaudeCliReasoner(
                 self.engineer_model, system_prompt=STEWARDSHIP_SYSTEM_PROMPT)
+            mail_reasoner = ClaudeCliReasoner(
+                self.engineer_model, system_prompt=MAIL_SYSTEM_PROMPT)
         delegation = self.environment.delegation
         context = {
             "repository_id": self.environment.repository_id,
@@ -804,7 +808,8 @@ class AuthorityRuntime:
             reasoner, context=context,
             assessment_reasoner=assessment_reasoner,
             diagnosis_reasoner=diagnosis_reasoner,
-            stewardship_reasoner=stewardship_reasoner)
+            stewardship_reasoner=stewardship_reasoner,
+            mail_reasoner=mail_reasoner)
 
     # The name this method had before the organizational model was
     # aligned.

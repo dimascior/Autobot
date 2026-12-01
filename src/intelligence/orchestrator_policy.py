@@ -187,9 +187,15 @@ Rules:
    objective's budget; the view shows each budget projection. A refused
    plan created none of its units: plan again within what remains.
 10. Every message in your mailbox is closed by a decision: answered
-   (SEND_MESSAGE with in_reply_to and a body), acted on, or acknowledged
-   with a reason (ACKNOWLEDGE with message_ids and a reason). Nothing
-   waits for mail, and nobody outside the organization answers it.
+   (SEND_MESSAGE with in_reply_to and a body: the answer goes to whoever
+   sent it, and for a forwarded message to the session that first sent
+   it), acknowledged with a reason (ACKNOWLEDGE with message_ids and a
+   reason), or forwarded to the Engineer when it is about engineering:
+   the instruction's sources, the procedure or the environment
+   (FORWARD_MESSAGE with message_id and a reason). Mail informs your
+   decisions; it changes nothing by itself: a change to the graph or a
+   unit is its own decision. Nothing waits for mail, and nobody outside
+   the organization answers it.
 11. SEND_MESSAGE may also ask the Engineer ("to": "ENGINEER", kind
    QUESTION), or tell a scope a NOTICE: "scope" "unit" with the unit's
    key as "target", "line" with "capability:role", or "run". A notice
@@ -382,11 +388,17 @@ def _render_orchestrator_view(view):
     if mail_view.get("messages"):
         prompt_parts.append("\n## Mail\n")
         for m in mail_view["messages"]:
-            prompt_parts.append("- %s from %s: %s%s\n  %s" % (
+            prompt_parts.append("- %s from %s: %s%s%s%s%s\n  %s" % (
                 m.get("message_id"), m.get("sender_words") or m.get(
                     "sender"), m.get("kind"),
+                " \"%s\"" % m["subject"] if m.get("subject") else "",
                 " (in reply to %s)" % m["in_reply_to"]
                 if m.get("in_reply_to") else "",
+                " (forwarding %s, first sent by %s)" % (
+                    m["forward_of"], m.get("first_sender_words") or "?")
+                if m.get("forward_of") else "",
+                "; it asks a response" if m.get("requires_response")
+                else "",
                 (m.get("body") or "")[:1500]))
     if mail_view.get("notices"):
         prompt_parts.append("\n## Your notices in effect\n")
@@ -459,7 +471,7 @@ def _render_orchestrator_view(view):
         "BIND_NODE_TO_PROJECT, COMPLETE_NODE, COMPLETE_RUN, "
         "RESTRUCTURE_RUN, REQUEST_ENGINEERING_DECISION, "
         "REQUEST_CAPABILITY, REQUEST_REVIEW, RETRY_UNIT, REVISE_UNIT, "
-        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE\n")
+        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE, FORWARD_MESSAGE\n")
 
     prompt_parts.append(
         "\nReturn a JSON array of decisions. "

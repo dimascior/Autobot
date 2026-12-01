@@ -72,9 +72,11 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     "REVISE_UNIT",
     "RETIRE_UNIT",
     # Its mail (PROP-40, DEC-50): send, answer, renew or withdraw a
-    # notice; acknowledge with a reason. Every message is closed by one.
+    # notice; acknowledge with a reason; forward to the Engineer with the
+    # message's provenance. Every message is closed by one.
     "SEND_MESSAGE",
     "ACKNOWLEDGE",
+    "FORWARD_MESSAGE",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -417,6 +419,15 @@ def validate_orchestration_decision(decision):
         if not (isinstance(decision.get("reason"), str)
                 and decision["reason"].strip()):
             raise OrchestrationDecisionError("ACKNOWLEDGE requires a reason")
+    elif cls == "FORWARD_MESSAGE":
+        if not (isinstance(decision.get("message_id"), str)
+                and decision["message_id"].strip()):
+            raise OrchestrationDecisionError(
+                "FORWARD_MESSAGE requires message_id")
+        if not (isinstance(decision.get("reason"), str)
+                and decision["reason"].strip()):
+            raise OrchestrationDecisionError(
+                "FORWARD_MESSAGE requires a reason")
     return decision
 
 
@@ -893,13 +904,18 @@ class OrchestrationApplicator:
     """
 
     def __init__(self, plan, orchestration_id=None, ro=None, store=None,
-                 context=None, reasoning_digest=None, router=None):
+                 context=None, reasoning_digest=None, router=None,
+                 mail_reasoning_id=None):
         self.plan = plan
         self.orchestration_id = orchestration_id
         self._ro = ro
         # PROP-40: the mail router the Delegator's mail goes through (the
         # driver's, which knows the names no message may carry, I-37).
         self._router = router
+        # The record naming the mail this cycle's Delegator was shown
+        # (mail_reasoning): every mail action these decisions take is
+        # recorded under it.
+        self._mail_reasoning = mail_reasoning_id
         # The Delegator cycle these decisions came from (its recorded
         # reasoning's input digest): what a declared part names as the
         # reasoning that created it (PROP-36).
@@ -1163,6 +1179,8 @@ class OrchestrationApplicator:
             return self._apply_send_message(decision, decision_id, now)
         elif cls == "ACKNOWLEDGE":
             return self._apply_acknowledge(decision, decision_id, now)
+        elif cls == "FORWARD_MESSAGE":
+            return self._apply_forward(decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
 
@@ -1202,6 +1220,14 @@ class OrchestrationApplicator:
             return dict(result, status="REJECTED", note=str(exc))
         kind, body = decision.get("kind") or "ANSWER", decision["body"]
         replied = None
+        extra = {"requires_response": decision.get("requires_response")
+                 if isinstance(decision.get("requires_response"), bool)
+                 else None,
+                 "subject": decision.get("subject")
+                 if isinstance(decision.get("subject"), str) else None,
+                 "reasoning_id": self._mail_reasoning,
+                 "origin": {"kind": "decision", "decision_id": decision_id,
+                            "reasoning_id": self._mail_reasoning}}
         if decision.get("in_reply_to"):
             replied = self.plan.conn.execute(
                 "SELECT * FROM mail_messages WHERE message_id = ? AND"
@@ -1211,14 +1237,17 @@ class OrchestrationApplicator:
                 return dict(result, status="REJECTED",
                             note="no message %s in this run's mailbox"
                                  % decision["in_reply_to"])
+            # The router sends a reply to whoever sent the message (a
+            # forward's first sender) and disposes of it (RESPONDED).
             out = router.send(now, sender, kind, body,
-                              recipient=replied["sender"],
-                              in_reply_to=replied["message_id"])
+                              in_reply_to=replied["message_id"],
+                              action="ANSWER", **extra)
         elif decision.get("to") == "ENGINEER":
             run = self.plan.orchestration_run(run_id) or {}
             out = router.send(now, sender, kind, body,
                               recipient=mail.principal(
-                                  "ENGINEER", run.get("objective_id")))
+                                  "ENGINEER", run.get("objective_id")),
+                              **extra)
         else:
             scope, target = decision.get("scope"), decision.get("target")
             if scope == "unit":
@@ -1233,13 +1262,9 @@ class OrchestrationApplicator:
             elif scope == "run":
                 target = run_id
             out = router.send(now, sender, kind, body, scope=scope,
-                              target=target)
+                              target=target, **extra)
         if out["refused"] and not [m for m in out["messages"]]:
             return dict(result, status="REJECTED", note=out["refused"])
-        if replied is not None and not out["refused"] and \
-                replied["status"] in mail.OPEN:
-            router.close(now, replied["message_id"], mail.ANSWERED,
-                         "answered by %s" % out["messages"][0])
         return dict(result, status="REJECTED" if out["refused"] and len(
             out["messages"]) == 1 else "APPLIED",
             messages=out["messages"], notice_id=out["notice_id"],
@@ -1255,7 +1280,9 @@ class OrchestrationApplicator:
         closed, refused = [], []
         for mid in decision["message_ids"]:
             if mid in open_ids:
-                router.close(now, mid, mail.ACKNOWLEDGED, decision["reason"])
+                router.close(now, mid, mail.ACKNOWLEDGED, decision["reason"],
+                             actor=mailbox,
+                             reasoning_id=self._mail_reasoning)
                 closed.append(mid)
             else:
                 refused.append(mid)
@@ -1264,6 +1291,26 @@ class OrchestrationApplicator:
                 "closed": closed,
                 "note": "not open in this run's mailbox: %s"
                         % ", ".join(refused) if refused else None}
+
+    def _apply_forward(self, decision, decision_id, now):
+        """FORWARD_MESSAGE: a message of this run's mailbox goes on to the
+        Engineer of its objective, with its provenance (mail.forward): the
+        original stays as it was and becomes FORWARDED."""
+        from . import mail
+        router = self._mail()
+        sender = mail.principal("ORCHESTRATOR", self.orchestration_id)
+        run = self.plan.orchestration_run(self.orchestration_id) or {}
+        result = {"decision_id": decision_id, "class": "FORWARD_MESSAGE"}
+        try:
+            out = router.forward(now, sender, decision["message_id"],
+                                 mail.principal("ENGINEER",
+                                                run.get("objective_id")),
+                                 decision["reason"],
+                                 reasoning_id=self._mail_reasoning)
+        except mail.MailError as exc:
+            return dict(result, status="REJECTED", note=str(exc))
+        return dict(result, status="APPLIED", messages=[out["message_id"]],
+                    forward_id=out["forward_id"])
 
     def _apply_unit_decision(self, cls, decision, decision_id, now):
         """DEC-16 to DEC-19: one of the Delegator's repairs of a unit that

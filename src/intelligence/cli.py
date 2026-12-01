@@ -1170,6 +1170,12 @@ def _engineer_run(args, box):
                 print("open mail in run %s: %s" % (
                     run["orchestration_id"], ", ".join(
                         "%s x%d" % (k, n) for k, n in sorted(kinds.items()))))
+        for oid in active:
+            box = mail_lib.Router(rt.plan).mailbox(
+                mail_lib.principal("ENGINEER", oid))
+            if box:
+                print("open mail for the Engineer of %s: %d" % (oid,
+                                                               len(box)))
         ro = readonly_view(rt._authority_db_path)
         try:
             projects = [query.project_state(rt.plan, ro, p["project_id"],
@@ -1212,6 +1218,10 @@ def _engineer_run(args, box):
                         "configuration": launch["configuration"],
                         "requirements_sha256":
                             launch["requirements"]["set_sha256"]},
+                    # PROP-44 (DEC-54): each objective's mail, mailbox by
+                    # mailbox, every message with its final disposition and
+                    # the outstanding ones named.
+                    "mail": _mail_report(rt.plan, active),
                 }
             finally:
                 ro.close()
@@ -1222,6 +1232,24 @@ def _engineer_run(args, box):
         return 0 if (result["stable"] and not remaining) else 2
     finally:
         rt.close()
+
+
+def _mail_report(plan, objective_ids):
+    """Each objective's mail for the closing report: its Engineer mailbox
+    and each of its runs' mailboxes, every message with its final
+    disposition, and the outstanding ones."""
+    from . import mail as mail_lib
+    router = mail_lib.Router(plan)
+    out = {}
+    for oid in objective_ids:
+        runs = [r["orchestration_id"] for r in plan.conn.execute(
+            "SELECT orchestration_id FROM orchestration_runs WHERE"
+            " objective_id = ? ORDER BY created_utc, orchestration_id",
+            (oid,)).fetchall()]
+        out[oid] = {"engineer": router.closing_report(objective_id=oid),
+                    "runs": {rid: router.closing_report(orchestration_id=rid)
+                             for rid in runs}}
+    return out
 
 
 def cmd_objectives(args):

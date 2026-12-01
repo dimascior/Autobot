@@ -79,6 +79,7 @@ from autobot.projection import project_prompt
 from autobot.transport import normalize_outcome, reconcile_dispatched
 from autobot.verifier_runner import ProductionVerifierRunner
 
+from . import mail as mail_lib
 from . import query, supervision, terminals
 from . import parts as part_lib
 from .demonstrations import DemonstrationRecorder
@@ -269,6 +270,105 @@ class Taskforce:
         # Calls this process has already handed to the transport: a
         # DISPATCHED attempt is relaunched only across a restart.
         self._launched = set()
+        # PROP-39: the mail router for an objective (objective_id ->
+        # mail.Router), set by the driver. Without it, or for an objective
+        # whose mail settings were not fixed on, no session gets mail.
+        self.mail_router = None
+
+    # -------------------------------------------------------------- mail
+
+    def _mail_for(self, attempt_id):
+        """(router, session) for an attempt whose objective's contracts
+        carry the mail clause, else (None, None)."""
+        if self.mail_router is None:
+            return None, None
+        s = mail_lib.session_of(self.plan, attempt_id)
+        if s is None or not s.get("objective_id"):
+            return None, None
+        settings = mail_lib.settings_of(self.plan, s["objective_id"])
+        if not settings or not settings.get("enabled"):
+            return None, None
+        return self.mail_router(s["objective_id"]), s
+
+    def _stage_mail(self, attempt_id, call_id, now):
+        """PROP-39, PROP-48: a session's inbox at launch: every notice in
+        effect for its scopes, and any message already addressed to it,
+        each as one file with its exact bytes recorded (STAGED). Returns
+        (router, message ids) for marking them delivered once the session
+        is launched, or (None, None) without mail."""
+        stage = getattr(self.transport, "stage_mail", None)
+        router, s = self._mail_for(attempt_id)
+        if router is None or stage is None:
+            return None, None
+        router.deliver_at_launch(now, attempt_id)
+        project = router.project_inbox(now, attempt_id, call_id,
+                                       mode="LAUNCH")
+        files = project["files"] or [(mail_lib.INDEX_FILE,
+                                      mail_lib.render_index(
+                                          mail_lib.principal(
+                                              "SESSION", attempt_id), []))]
+        stage(call_id, files)
+        return router, project["message_ids"]
+
+    def pump_mail(self, now):
+        """PROP-39, pull delivery: for each running session whose objective
+        has mail, collect what its outbox holds (sent with its sender bound
+        from the assignment) and write its new mail into its inbox."""
+        out = {"collected": [], "delivered": []}
+        read = getattr(self.transport, "read_outbox", None)
+        deliver = getattr(self.transport, "deliver_mail", None)
+        if self.mail_router is None or (read is None and deliver is None):
+            return out
+        for att in self._attempts_in(["RUNNING"]):
+            router, _s = self._mail_for(att["attempt_id"])
+            if router is None:
+                continue
+            out["collected"] += [r for r in self._collect_outbox(
+                router, att, now) if r["verdict"] != "DUPLICATE"]
+            if deliver is None:
+                continue
+            project = router.project_inbox(now, att["attempt_id"],
+                                           att["call_id"], mode="LIVE")
+            if not project["files"]:
+                continue
+            if deliver(att["call_id"], project["files"]):
+                router.session_delivered(
+                    now, att["attempt_id"], project["message_ids"],
+                    "written into its running session's inbox")
+                out["delivered"] += project["message_ids"]
+            else:
+                router.unstaged(now, att["attempt_id"],
+                                project["message_ids"],
+                                "its session has no worktree to write into")
+        return out
+
+    def _collect_outbox(self, router, att, now):
+        read = getattr(self.transport, "read_outbox", None)
+        files = read(att["call_id"]) if read is not None else []
+        if not files:
+            return []
+        results = router.collect_outbox(now, att["attempt_id"],
+                                        att["call_id"], files)
+        sent = getattr(self.transport, "mark_sent", None)
+        if sent is not None:
+            for r in results:
+                sent(att["call_id"], r["file"], r["message_id"])
+        return results
+
+    def _mail_at_collect(self, att, result, admitted, now):
+        """A session ended: what its outbox still holds is collected, and
+        each message delivered to it whose text its transcript shows is
+        OBSERVED_READ (the INPUTS_READ rule)."""
+        router, _s = self._mail_for(att["attempt_id"])
+        if router is None:
+            return None
+        collected = self._collect_outbox(router, att, now)
+        transcript = next((data for kind, _p, data in result.get(
+            "witness_files", []) if kind == "obj-13"), None)
+        read = router.observe_session_reads(
+            now, att["attempt_id"], transcript, admitted.get("obj-13")) \
+            if transcript else []
+        return {"collected": collected, "read": read}
 
     # ------------------------------------------------------------- reads
 
@@ -1279,6 +1379,8 @@ class Taskforce:
             self._stage_predecessor_inputs(record, assignment, attempt_id,
                                            call_id, now)
             self._stage_session(call_id, view, record)
+            mail_router, mail_ids = self._stage_mail(attempt_id, call_id,
+                                                     now)
             self._launched.add(call_id)
             _tf = getattr(self, "_trace_ref", None)
             if _tf:
@@ -1292,9 +1394,20 @@ class Taskforce:
                     "provider_args": str(view.get("provider_args", []))[:60],
                     "route": view.get("route_name"),
                 })
-            launch_with_manifest(
-                self.sequencer, self.transport, attempt_id, launch,
-                view["capability"])
+            try:
+                launch_with_manifest(
+                    self.sequencer, self.transport, attempt_id, launch,
+                    view["capability"])
+            except Exception as exc:
+                if mail_router is not None and mail_ids:
+                    mail_router.unstaged(now, attempt_id, mail_ids,
+                                         "the launch failed: %s"
+                                         % str(exc)[:200])
+                raise
+            if mail_router is not None and mail_ids:
+                mail_router.session_delivered(now, attempt_id, mail_ids,
+                                              "its session was launched"
+                                              " with it")
         return {"sequence_id": sequence_id, "attempt_id": attempt_id,
                 "call_id": call_id, "seat_id": slot_id,
                 "role": view["role"], "provider": view["provider"],
@@ -1481,6 +1594,7 @@ class Taskforce:
             self._admit_findings(att, result, now)
             self._record_review_verdict(att, result, now)
             self._record_terminal(att, result, now)
+            mail_seen = self._mail_at_collect(att, result, admitted, now)
             finish_witness = self._witness_address_for_finish(admitted)
             # D-C3-4: the provider reports; the frozen mapping normalizes
             # (completed -> success); the frozen role policy decides.
@@ -1493,6 +1607,8 @@ class Taskforce:
             entry = {"attempt_id": att["attempt_id"],
                      "sequence_id": att["sequence_id"],
                      "outcome": outcome, "state": state}
+            if mail_seen:
+                entry["mail"] = mail_seen
             if state == "FINISHED":
                 artifact = result.get("artifact_bytes")
                 if artifact is not None:
@@ -1879,6 +1995,14 @@ class Taskforce:
             t.sub("supervise_running (check health)")
         supervised = self.supervise_running(now)
 
+        # PROP-39: the mail pump, before results are read, so a session
+        # still running hears what was decided about its questions.
+        pumped = self.pump_mail(now)
+        if t and (pumped["collected"] or pumped["delivered"]):
+            t.result("mail: %d collected from outboxes, %d written to"
+                     " inboxes" % (len(pumped["collected"]),
+                                   len(pumped["delivered"])))
+
         if t:
             t.sub("collect_running (read results)")
         collected = self.collect_running(now)
@@ -1926,7 +2050,7 @@ class Taskforce:
                 "adopted": [a for a in adopted if a["action"] == "adopted"],
                 "supervised": supervised,
                 "collected": collected, "verified": verified, "arcs": arcs,
-                "settled": settled}
+                "settled": settled, "mail": pumped}
 
 
 __all__ = ["Taskforce", "MEMBER_STATES"]

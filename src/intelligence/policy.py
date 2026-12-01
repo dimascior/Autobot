@@ -468,6 +468,54 @@ One diagnosis for every problem listed. confidence is low, medium or high.
 """
 
 
+# The Engineer's mailbox (PROP-41, DEC-51; work order 2026-12-01, the
+# second, phase 4): asked once per batch of new mail, under its own system
+# prompt. Its answer is typed per message (engineer_mail.ACTIONS).
+MAIL_SYSTEM_PROMPT = (
+    "You are the Engineer of Autobot, answering the mail of one objective:"
+    " questions and reports from the sessions working on it, messages the"
+    " Delegator forwarded or sent, and evidence the organization's own"
+    " systems sent you. You do not execute work, you do not choose"
+    " providers, models, specialists or routes, and you cannot change"
+    " authority state or any unit's task. Answer with exactly one JSON"
+    " object and nothing else."
+)
+
+MAIL_INSTRUCTIONS = """\
+These messages arrived in your mailbox (MAIL, below). Decide one action for
+each message:
+- ANSWER: you can clarify what it asks: the instruction's sources, the
+  procedure, facts about the environment. Give "body", your answer, and
+  "sources", what you relied on. It goes to whoever sent the message.
+- FORWARD: it is about scope or planning (what a unit covers, which units
+  exist, their order): the Delegator decides those. Give "reason".
+- DECLINE: it asks for something no answer may give: a change to the task,
+  to what is accepted, or to the contract's rules. Give "body", which says
+  why, and "reason".
+- ACKNOWLEDGE: nothing needs answering (a report, a notice). Give "reason".
+- RAISE_PROBLEM: it reports a fault in the organization's own code,
+  configuration or environment that needs fixing. Give "reason" and
+  "problem": {"summary", "finding_class" (implementation_defect,
+  external_dependency, verification_gap, documentation_mismatch,
+  architectural_defect or missing_requirement), "affected_paths",
+  "acceptance"}. It becomes an engineering problem for the standing
+  engineering objective, and the sender is told.
+
+Rules:
+- An answer never widens or changes a unit's task, its acceptance or the
+  contract's rules. Base each answer on facts; say what you cannot tell.
+- A message whose "replyable" is false came from the organization's own
+  systems: ACKNOWLEDGE it, FORWARD it, or RAISE_PROBLEM.
+- Never name a provider, a model, a specialist or a route, and never put a
+  credential in a message.
+- Nobody waits for your answer: sessions carry on with what they can.
+
+Answer with exactly one JSON object:
+{"actions": [{"message_id": "<id>", "action": "ANSWER", "body": "<text>",
+  "sources": ["<what you relied on>"], "reason": "<why>"}]}
+One action for every message listed.
+"""
+
 # The Engineer as steward of the Taskforce for orchestrated work (design
 # addendum §11, DEC-22): asked once at the driver's end state, under its own
 # system prompt and the planning prompt's retention rules, with no planning
@@ -785,7 +833,8 @@ class ReasoningEngineerPolicy(EngineerPolicy):
 
     def __init__(self, reasoner, context=None, max_attempts=2,
                  max_proposals=12, assessment_reasoner=None,
-                 diagnosis_reasoner=None, stewardship_reasoner=None):
+                 diagnosis_reasoner=None, stewardship_reasoner=None,
+                 mail_reasoner=None):
         """``reasoner`` is a callable ``prompt -> text``. ``context`` is
         static plain data the model should know about the environment
         (the repository, the delegated scope) — never a handle.
@@ -799,6 +848,7 @@ class ReasoningEngineerPolicy(EngineerPolicy):
             self.assessment_reasoner
         self.stewardship_reasoner = stewardship_reasoner or \
             self.assessment_reasoner
+        self.mail_reasoner = mail_reasoner or self.assessment_reasoner
         self.context = dict(context or {})
         self.max_attempts = max_attempts
         self.max_proposals = max_proposals
@@ -806,6 +856,7 @@ class ReasoningEngineerPolicy(EngineerPolicy):
         self.last_assessment_exchange = None
         self.last_diagnosis_exchange = None
         self.last_stewardship_exchange = None
+        self.last_mail_exchange = None
 
     # ---------------------------------------------------- deterministic
 
@@ -1580,6 +1631,67 @@ class ReasoningEngineerPolicy(EngineerPolicy):
                      if p["problem_id"] in merged]
         exchange["diagnosed"] = len(diagnoses)
         return diagnoses
+
+    def answer_mail(self, view):
+        """The Engineer's answer to a batch of its mail (PROP-41): one
+        typed action per message (``engineer_mail.ACTIONS``). Asked only
+        when mail exists. An unusable answer is returned to the model once
+        with its problems; messages still without an action are asked
+        again when their batch changes."""
+        from .engineer_mail import validate_action
+        messages = view.get("messages", [])
+        by_id = {m["message_id"]: m for m in messages}
+        base_prompt = MAIL_INSTRUCTIONS
+        if self.context:
+            base_prompt += "\nENVIRONMENT\n" + json.dumps(
+                self.context, sort_keys=True, indent=1, default=str)
+        base_prompt += "\nMAIL\n" + json.dumps(
+            view, sort_keys=True, indent=1, default=str)
+        prompt = base_prompt
+        exchange = {"policy_id": self.policy_id, "kind": "mail",
+                    "attempts": []}
+        self.last_mail_exchange = exchange
+        merged = {}
+        for attempt in range(self.max_attempts):
+            errors = []
+            entry = {"prompt_sha256": _sha256(prompt)}
+            exchange["attempts"].append(entry)
+            try:
+                answer = self.mail_reasoner(prompt)
+            except ReasonerError as exc:
+                entry["error"] = str(exc)
+                continue
+            entry["response_sha256"] = _sha256(answer or "")
+            entry["response"] = (answer or "")[:20000]
+            parsed = extract_json_object(answer)
+            if parsed is None or not isinstance(parsed.get("actions"),
+                                                list):
+                errors.append("the answer is not one JSON object with an"
+                              " actions list")
+            else:
+                for raw in parsed["actions"]:
+                    item, problem = validate_action(raw, by_id)
+                    if problem:
+                        errors.append(problem)
+                        continue
+                    merged[item["message_id"]] = raw
+                missing = sorted(set(by_id) - set(merged))
+                if missing:
+                    errors.append("no action for %s" % missing)
+            entry["errors"] = errors
+            if not errors:
+                break
+            prompt = (base_prompt + "\n\nYOUR PREVIOUS ANSWER WAS NOT"
+                      " USABLE AS GIVEN. Problems:\n- " + "\n- ".join(errors)
+                      + "\nAnswer again with one corrected JSON object.")
+        if not any("response_sha256" in entry
+                   for entry in exchange["attempts"]):
+            raise ReasonerError("no mail answer: %s" % "; ".join(
+                entry.get("error", "?") for entry in exchange["attempts"]))
+        actions = [merged[m["message_id"]] for m in messages
+                   if m["message_id"] in merged]
+        exchange["answered"] = len(actions)
+        return actions
 
     def steward(self, view):
         """The Engineer's stewardship of the Taskforce for orchestrated work
