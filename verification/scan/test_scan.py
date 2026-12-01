@@ -583,6 +583,41 @@ class LaunchIdentityTests(unittest.TestCase):
         self.assertIn("GENERATION_MISMATCH", fails.codes(), title)
 
 
+class CommitTestCallTests(unittest.TestCase):
+    """A requirement's tests run on its commit and its parent: those under
+    tests/autobot where their regression runs, the scan tools' own from the
+    tree's root (they were run from tests/autobot, could not be found, and
+    read NOT_RUN on both sides)."""
+
+    IDS = ["tests/autobot/test_launch_identity.py::RecordTests::test_x",
+           "verification/scan/test_scan.py::LaunchIdentityTests::test_y",
+           "tests/autobot/test_route_identity.py::AssignedIdentityTests::t"]
+
+    def test_autobot_tests_run_in_tests_autobot_without_the_prefix(self):
+        argv, cwd = verify.test_call("R", "tests/autobot/test_launch_identity"
+                                          ".py", self.IDS, "py")
+        self.assertEqual(cwd, os.path.join("R", "tests", "autobot"))
+        self.assertEqual(argv[:4], ["py", "-m", "pytest",
+                                    "test_launch_identity.py::RecordTests::"
+                                    "test_x"])
+        self.assertNotIn("test_route_identity.py::AssignedIdentityTests::t",
+                         argv)
+
+    def test_scan_tests_run_from_the_trees_root_as_written(self):
+        argv, cwd = verify.test_call("R", "verification/scan/test_scan.py",
+                                     self.IDS, "py")
+        self.assertEqual(cwd, "R")
+        self.assertEqual(argv[3], self.IDS[1])
+        self.assertEqual(len([a for a in argv if "::" in a]), 1)
+
+    def test_each_outcome_is_read_back_from_the_verbose_log(self):
+        log = ("verification/scan/test_scan.py::LaunchIdentityTests::test_y"
+               " PASSED\ntest_launch_identity.py::RecordTests::test_x"
+               " FAILED\n").encode("utf-8")
+        self.assertEqual(verify.test_outcomes(log, self.IDS[:2]), {
+            self.IDS[0]: "FAILED", self.IDS[1]: "PASSED"})
+
+
 class FreezeTests(unittest.TestCase):
     """Phase 2: a copy the driver took between its steps is a
     holder-boundary freeze only when its request's guard holds, and the

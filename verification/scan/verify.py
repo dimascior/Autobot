@@ -2562,6 +2562,20 @@ def test_outcomes(log, ids):
     return out
 
 
+def test_call(root, rel, ids, python):
+    """(argv, cwd) of the pytest call for one test file of a requirement in
+    an exported tree. tests/autobot runs where its regression runs, in
+    tests/autobot, its ids without that prefix; any other file (the scan
+    tools' own tests) runs from the tree's root, its ids as written."""
+    autobot = rel.startswith("tests/autobot/")
+    return ([python, "-m", "pytest"] + [
+        t.replace("tests/autobot/", "", 1) if autobot else t
+        for t in ids if t.split("::")[0] == rel] + [
+        "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
+        "--continue-on-collection-errors"],
+        os.path.join(root, "tests", "autobot") if autobot else root)
+
+
 def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
     """A commit's tests on its tree and its parent's (the commit's test
     files copied in), each file in its own pytest call; cached by commit,
@@ -2589,13 +2603,9 @@ def run_commit_tests(repo, commit, parent, ids, tree_parent, python, cache):
         for side in ("commit", "parent"):
             log = b""
             for rel in files:
-                cmd = [python, "-m", "pytest"] + [
-                    t.replace("tests/autobot/", "", 1) for t in ids
-                    if t.split("::")[0] == rel] + [
-                    "-v", "-rA", "-p", "no:cacheprovider", "--tb=line",
-                    "--continue-on-collection-errors"]
+                cmd, cwd = test_call(roots[side], rel, ids, python)
                 done = subprocess.run(
-                    cmd, cwd=os.path.join(roots[side], "tests", "autobot"),
+                    cmd, cwd=cwd,
                     env=dict(os.environ, PYTHONPATH=os.path.join(
                         roots[side], "src"), PYTHONDONTWRITEBYTECODE="1"),
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
