@@ -694,6 +694,31 @@ class RunnerLockTests(unittest.TestCase):
             self.assertEqual(runner.previous_scan(tmp, "s2"),
                              os.path.join(tmp, "s1"))
 
+    def test_a_named_requirement_folder_reaches_the_extractor(self):
+        calls = []
+        real = runner.run_step
+        runner.run_step = lambda argv: calls.append(argv) or 0
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                scan = os.path.join(tmp, "s1")
+                os.makedirs(scan)
+                for extra in ([], ["--requirements", "R"]):
+                    del calls[:]
+                    self.assertEqual(runner.main(
+                        ["--scan", scan, "--repo", "D"] + extra), 0)
+                    extract_argv, verify_argv = calls
+                    self.assertEqual(
+                        extract_argv[extract_argv.index("--repo") + 1], "D")
+                    if extra:
+                        self.assertEqual(extract_argv[extract_argv.index(
+                            "--requirements") + 1], "R")
+                    else:
+                        self.assertNotIn("--requirements", extract_argv)
+                    # The verifier reads the folder the extraction states.
+                    self.assertNotIn("--requirements", verify_argv)
+        finally:
+            runner.run_step = real
+
     def test_a_half_written_index_line_is_passed_over(self):
         # A verifier that stopped mid-line leaves no reason to scan nothing.
         with tempfile.TemporaryDirectory() as tmp:

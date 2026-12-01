@@ -271,14 +271,17 @@ class ScanSupervisor:
 
     def __init__(self, repo, scans_dir, databases, code_root=None,
                  every_seconds=EVERY_SECONDS, python=None, spawn=None,
-                 tracer=None, clock=None, gate_root=None):
-        """``repo`` holds the store and the requirement files the scan
-        reads (the extractor's ``--repo``); ``databases`` names the live
+                 tracer=None, clock=None, gate_root=None, requirements=None):
+        """``repo`` is the data root: its store, its ledgers' checkout (the
+        extractor's ``--repo``); ``databases`` names the live
         ``intelligence.db`` and ``autobot.db``; ``code_root`` is the
         checkout holding ``verification/scan`` (default: the one this
-        package runs from); ``spawn`` is injectable so the suites never
-        start a real scan."""
+        package runs from); ``requirements`` names the requirement folder
+        the scan judges by (default: the scan tools' own checkout's,
+        D-TF-80); ``spawn`` is injectable so the suites never start a real
+        scan."""
         self.repo = Path(repo)
+        self.requirements = Path(requirements) if requirements else None
         self.scans_dir = Path(scans_dir)
         self.databases = {name: Path(databases[name]) for name in DATABASES}
         self.code_root = Path(code_root) if code_root else \
@@ -520,6 +523,8 @@ class ScanSupervisor:
             argv.append("--run-tests")
         if self.gate_root:
             argv += ["--gate-root", str(self.gate_root)]
+        if self.requirements is not None:
+            argv += ["--requirements", str(self.requirements)]
         process = self._spawn(argv, folder / "runner.log", self.code_root)
         self._process = process
         self._last = {"at": now, "facts": self._facts()}
