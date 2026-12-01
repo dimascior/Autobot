@@ -453,6 +453,10 @@ For each problem decide what it needs:
 Rules:
 - Base each diagnosis on the facts given and say what you could not
   determine.
+- A problem's facts.environment is the code's own reading of an
+  environment halt: its classification, the interpreter the contract
+  required and the one that ran, the constraint, the receipt and exactly
+  what differs. Diagnose from those facts; a diagnosis never changes them.
 - A fix never changes a frozen authority surface
   (frozen_authority_paths): a problem that needs one is EXTERNAL.
 - A fix stays inside the delegated scope (ENVIRONMENT).

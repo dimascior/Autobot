@@ -90,6 +90,21 @@ class SystemPrincipalTests(_RoleCase):
                 self.assertTrue(self.router.send(
                     T0, sender, kind, "x", recipient=to)["refused"])
 
+    def test_the_verifier_tells_the_engineer_of_an_environment_halt(self):
+        from intelligence.taskforce import Taskforce
+        mail.fix_settings(self.plan, "obj_1", {}, T0)
+        fake = Namespace(plan=self.plan, mail_router=lambda o: self.router)
+        fake._mail_for = lambda aid: Taskforce._mail_for(fake, aid)
+        out = Taskforce._tell_engineer_environment(
+            fake, {"attempt_id": "at_inv"}, "INTERPRETER_MISMATCH",
+            {"mismatch": [{"field": "version", "required": ["3.12.11"],
+                           "captured": "3.8.10"}]}, "ev_1", _at(1))
+        m = self._row(out["messages"][0])
+        self.assertEqual((m["sender"], m["mailbox"], m["kind"]),
+                         (mail.SYSTEM_VERIFIER, "ENGINEER@obj_1", "NOTICE"))
+        self.assertIn("version: required 3.12.11, ran 3.8.10", m["body"])
+        self.assertEqual(json.loads(m["origin"])["evidence_id"], "ev_1")
+
     def test_a_system_message_takes_no_reply(self):
         m = self._send(mail.SYSTEM_VERIFIER, "NOTICE", "env_mismatch",
                        recipient="ENGINEER@obj_1")

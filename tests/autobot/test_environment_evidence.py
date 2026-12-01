@@ -212,5 +212,90 @@ class RecordTests(_Case):
         self.assertEqual(recorded["facts"]["live"], LIVE)
 
 
+class IncidentRegressionTests(_Case):
+    """The B26 incident as a fixture (work order 2026-12-01, the second,
+    phase 12): contracts frozen for CPython 3.12.11, verification run by
+    the resumed driver on 3.8.10, t-s12 env_mismatch. The Engineer is shown
+    the code's deterministic facts, and they stand whatever the Engineer's
+    prose says the cause was."""
+
+    REFUSAL = ("environment mismatch (t-s12 env_mismatch): interpreter"
+               " version '3.8.10' not in ['3.12.11']")
+
+    def _halt(self, refusal=REFUSAL):
+        capture = self.store.put(json.dumps({"interpreter": {
+            "implementation": "cpython", "version": "3.8.10"}}).encode(
+                "utf-8"))
+        self._auth("INSERT OR IGNORE INTO attempt_environments VALUES"
+                   " ('ad_1', 'at_1', ?, 't1')", (capture,))
+        fake = Namespace(ro=self._ro(), store=self.store, plan=self.plan,
+                         clock=_Clock())
+        Taskforce._record_environment_halt(
+            fake, {"attempt_id": "at_1", "sequence_id": "sq_1",
+                   "call_id": "call_1"}, _record(["3.12.11"]), refusal)
+        return capture
+
+    def test_the_engineer_is_shown_the_deterministic_facts(self):
+        self._pin("cpython-3.8.10-windows-x86_64")
+        capture = self._halt()
+        facts = environment.engineer_facts(environment.evidence_of(
+            self.plan, environment.HALT, "at_1"))
+        self.assertEqual(
+            {k: facts["classification"][k] for k in ("halt_reason",
+                                                     "verdict")},
+            {"halt_reason": "env_mismatch",
+             "verdict": environment.INTERPRETER_MISMATCH})
+        self.assertEqual(facts["expected_interpreter"],
+                         [{"implementations": ["cpython"],
+                           "versions": ["3.12.11"]}])
+        self.assertEqual(facts["actual_interpreter"],
+                         {"implementation": "cpython", "version": "3.8.10"})
+        self.assertEqual(facts["exact_mismatch"], [{
+            "assertion": "a1", "field": "version", "required": ["3.12.11"],
+            "captured": "3.8.10"}])
+        self.assertEqual(facts["environment_receipt"], capture)
+        self.assertEqual(facts["expected_verification_environment"][
+            "closure_pins"], ["cpython-3.8.10-windows-x86_64"])
+        self.assertEqual(facts["actual_verification_environment"]["driver"],
+                         LIVE)
+        self.assertEqual((facts["attempt"], facts["sequence"],
+                          facts["call_id"]), ("at_1", "sq_1", "call_1"))
+        self.assertIn(self.REFUSAL, facts["refusal"])
+
+    def test_the_classification_stands_whatever_the_engineer_says(self):
+        self._halt()
+        before = environment.evidence_of(self.plan, environment.HALT, "at_1")
+        # The B26 run's Engineer: a sandboxed provider, not the interpreter.
+        raw = sqlite3.connect(os.path.join(self.dir, "intelligence.db"))
+        raw.execute(
+            "INSERT INTO orchestration_engineering_bindings"
+            " (engineering_request_id, node_id, orchestration_id, question,"
+            " resource_context, required_decision_shape, created_utc,"
+            " route_metadata, adopted_utc) VALUES ('er_1', 'nd_1', 'run_1',"
+            " 'q', ?, 'problem-diagnosis/v1', 't2', ?, 't3')",
+            (json.dumps({"kind": "verification", "sequence_id": "sq_1"}),
+             json.dumps({"verdict": "EXTERNAL",
+                         "note": "the sandboxed provider cannot access the"
+                                 " local environment"})))
+        raw.commit()
+        raw.close()
+        # A later halt of the same attempt, worded otherwise, records
+        # nothing over it.
+        self._halt("a sandbox refused the interpreter")
+        after = environment.evidence_of(self.plan, environment.HALT, "at_1")
+        self.assertEqual(after, before)
+        facts = environment.engineer_facts(after)
+        self.assertEqual(facts["classification"]["verdict"],
+                         environment.INTERPRETER_MISMATCH)
+        self.assertEqual(facts["exact_mismatch"][0]["captured"], "3.8.10")
+        words = problems.cause_words("verification", {
+            "halt_reason": "env_mismatch",
+            "environment": {"verdict": after["verdict"],
+                            "words": environment.halt_words(after)}})
+        self.assertIn("3.12.11", words)
+        self.assertIn("3.8.10", words)
+        self.assertNotIn("sandbox", words)
+
+
 if __name__ == "__main__":
     unittest.main()

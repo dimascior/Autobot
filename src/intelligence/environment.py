@@ -182,10 +182,28 @@ def launch_check(live, pins, contracts):
     return CONSISTENT, facts
 
 
+def mismatch(constraints, implementation, version):
+    """Exactly what differs: one entry per constraint field the captured
+    interpreter does not meet, with what was required and what ran."""
+    out = []
+    for c in constraints:
+        if c["implementations"] and implementation not in \
+                c["implementations"]:
+            out.append({"assertion": c["assertion"],
+                        "field": "implementation",
+                        "required": c["implementations"],
+                        "captured": implementation})
+        if c["versions"] and version not in c["versions"]:
+            out.append({"assertion": c["assertion"], "field": "version",
+                        "required": c["versions"], "captured": version})
+    return out
+
+
 def halt_evidence(record, capture, live, refusal, pins=()):
     """(verdict, facts) for a verification halted with env_mismatch: the
     contract's constraints against the capture's interpreter and the live
-    one."""
+    one, what exactly differs, and the classification the code gives it
+    (work order 2026-12-01, the second, phase 12)."""
     constraints = interpreter_constraints(record)
     captured = ((capture or {}).get("interpreter") or {})
     cap_impl = captured.get("implementation")
@@ -195,10 +213,55 @@ def halt_evidence(record, capture, live, refusal, pins=()):
              "captured": {"implementation": cap_impl,
                           "version": cap_version},
              "live": live,
-             "closure_pins": sorted({p["interpreter_id"] for p in pins})}
-    if constraints and not admits(constraints, cap_impl, cap_version):
-        return INTERPRETER_MISMATCH, facts
-    return OTHER_MISMATCH, facts
+             "closure_pins": sorted({p["interpreter_id"] for p in pins}),
+             "mismatch": mismatch(constraints, cap_impl, cap_version)}
+    verdict = INTERPRETER_MISMATCH if constraints and not admits(
+        constraints, cap_impl, cap_version) else OTHER_MISMATCH
+    facts["classification"] = {"halt_reason": "env_mismatch",
+                               "verdict": verdict}
+    return verdict, facts
+
+
+def engineer_facts(evidence):
+    """The deterministic facts of one env_mismatch halt, as the Engineer is
+    shown them beside its problem (phase 12): the interpreter the contract
+    required and the one that ran; the verification environment expected
+    (the registered closures' pins, the contract's constraint) and the one
+    captured (the capture, the driver's interpreter); the constraint; the
+    environment receipt; exactly what differs; and the work it concerns
+    (assignment, attempt, provider and session). The classification is the
+    code's verdict, recorded before any diagnosis: a diagnosis is the
+    Engineer's own record and never changes it."""
+    if not evidence:
+        return None
+    f = evidence.get("facts") or {}
+    required = f.get("required") or []
+    return {
+        "classification": {"halt_reason": "env_mismatch",
+                           "verdict": evidence.get("verdict"),
+                           "evidence_id": evidence.get("evidence_id"),
+                           "recorded_utc": evidence.get("recorded_utc")},
+        "expected_interpreter": [{"implementations": c["implementations"],
+                                  "versions": c["versions"]}
+                                 for c in required],
+        "actual_interpreter": f.get("captured"),
+        "expected_verification_environment": {
+            "closure_pins": f.get("closure_pins") or [],
+            "contract_constraint": required},
+        "actual_verification_environment": {
+            "captured": f.get("captured"), "driver": f.get("live")},
+        "environment_constraint": required,
+        "environment_receipt": f.get("capture_address"),
+        "exact_mismatch": f.get("mismatch") if "mismatch" in f else mismatch(
+            required, (f.get("captured") or {}).get("implementation"),
+            (f.get("captured") or {}).get("version")),
+        "assignment": f.get("assignment_id"),
+        "attempt": f.get("attempt_id"),
+        "sequence": f.get("sequence_id"),
+        "provider": f.get("provider"),
+        "call_id": f.get("call_id"),
+        "session": f.get("native_session_id"),
+        "refusal": f.get("refusal")}
 
 
 def evidence_id(kind, subject):

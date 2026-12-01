@@ -1749,7 +1749,12 @@ class Taskforce:
         """D-TF-81: the environment evidence of an env_mismatch halt (the
         contract's constraints, the attempt's capture, the live interpreter,
         the closures' pins and the refusal's words), recorded once, apart
-        from any diagnosis."""
+        from any diagnosis. Phase 12 of the second work order adds what the
+        Engineer is shown beside it: the receipt (the capture's address),
+        exactly what differs, the classification, the assignment and the
+        provider's session; and, when mail is on, SYSTEM:VERIFIER tells the
+        Engineer of the objective."""
+        import sqlite3
         from autobot import environment_probe
         from . import environment
         verdict, facts = environment.halt_evidence(
@@ -1759,9 +1764,58 @@ class Taskforce:
             environment.closure_pins(self.ro, self.store))
         facts.update(sequence_id=att["sequence_id"],
                      attempt_id=att["attempt_id"])
-        environment.record(
-            self.plan, instant(self.clock.now()) if self.clock is not None
-            else None, environment.HALT, att["attempt_id"], verdict, facts)
+        try:
+            cap = self.ro.execute("SELECT content_sha256 FROM"
+                                  " attempt_environments WHERE attempt_id ="
+                                  " ?", (att["attempt_id"],)).fetchone()
+            facts["capture_address"] = cap["content_sha256"] if cap \
+                else None
+        except sqlite3.Error:
+            facts["capture_address"] = None
+        try:
+            call = self.ro.execute("SELECT * FROM attempt_calls WHERE"
+                                   " attempt_id = ?",
+                                   (att["attempt_id"],)).fetchone()
+        except sqlite3.Error:
+            call = None
+        call = dict(call) if call is not None else {}
+        facts.update(provider=call.get("provider"),
+                     call_id=call.get("call_id") or att.get("call_id"),
+                     native_session_id=call.get("native_session_id"))
+        roster = getattr(self, "roster", None)
+        assignment = roster.assignment_by_call(facts["call_id"]) \
+            if roster is not None and facts["call_id"] else None
+        facts["assignment_id"] = (assignment or {}).get("assignment_id")
+        now = instant(self.clock.now()) if self.clock is not None else None
+        eid = environment.record(self.plan, now, environment.HALT,
+                                 att["attempt_id"], verdict, facts)
+        tell = getattr(self, "_tell_engineer_environment", None)
+        if tell is not None:
+            tell(att, verdict, facts, eid, now)
+
+    def _tell_engineer_environment(self, att, verdict, facts, evidence_id,
+                                   now):
+        """SYSTEM:VERIFIER's notice to the Engineer of the attempt's
+        objective: the deterministic facts of an environment halt, with the
+        evidence id. Sent only when mail is on for the objective."""
+        router, s = self._mail_for(att["attempt_id"]) \
+            if getattr(self, "mail_router", None) is not None \
+            else (None, None)
+        if router is None or now is None:
+            return None
+        words = "; ".join("%s: required %s, ran %s" % (
+            m["field"], "/".join(m["required"]), m["captured"])
+            for m in facts.get("mismatch") or []) or "see the evidence"
+        return router.send(
+            now, mail_lib.SYSTEM_VERIFIER, "NOTICE",
+            "Verification of unit %s halted: env_mismatch, classified %s by"
+            " the code. %s. Evidence %s (attempt %s)." % (
+                s.get("node_key"), verdict, words, evidence_id,
+                att["attempt_id"]),
+            recipient=mail_lib.principal("ENGINEER", s["objective_id"]),
+            subject="Environment evidence %s" % evidence_id[:20],
+            origin={"kind": "environment_evidence",
+                    "evidence_id": evidence_id})
 
     def verify_evidence_complete(self):
         """The production verification trigger (C4-M1): the registered

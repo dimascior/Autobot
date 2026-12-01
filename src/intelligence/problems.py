@@ -425,7 +425,10 @@ def problem_of(plan, ro, outcome, store=None):
                 facts["environment"] = {
                     "evidence_id": evidence["evidence_id"],
                     "verdict": evidence["verdict"],
-                    "words": environment.halt_words(evidence)}
+                    "words": environment.halt_words(evidence),
+                    # Phase 12: the deterministic facts, structured, with
+                    # the code's classification apart from any diagnosis.
+                    "facts": environment.engineer_facts(evidence)}
         key = {"halt": facts["halt_reason"]}
     else:
         facts["attempts"] = [{"attempt_id": a["attempt_id"],
