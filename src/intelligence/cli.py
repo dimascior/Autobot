@@ -255,27 +255,11 @@ def cmd_reset(args):
 
 
 def _load_seed_config(project_root):
-    try:
-        import tomllib as _tomllib
-    except ModuleNotFoundError:
-        try:
-            import tomli as _tomllib
-        except ModuleNotFoundError:
-            _tomllib = None
-    if _tomllib is None:
-        return {}
-    config = {}
-    for name in ("config.toml", "config.local.toml"):
-        path = project_root / name
-        if path.is_file():
-            with open(str(path), "rb") as fh:
-                local = _tomllib.load(fh)
-            for section, values in local.items():
-                if isinstance(values, dict):
-                    config.setdefault(section, {}).update(values)
-                else:
-                    config[section] = values
-    return config
+    """The configuration this launch runs on (D-TF-80): the frozen
+    effective file ``--config`` names, else the root's config.toml with
+    config.local.toml merged one level deep."""
+    from . import launch_identity
+    return launch_identity.load(project_root)
 
 
 def _data_paths(args):
@@ -870,6 +854,26 @@ def _run_task(args, box):
     return 0
 
 
+def _record_launch(args, rt, routes):
+    """D-TF-80: record this launch's code, data root, configuration and
+    requirement identities; returns the record."""
+    from autobot import instant
+    from . import deployment, launch_identity
+    from .scan_supervisor import code_identity
+    project_root = Path(args.root or _project_root())
+    authority_db, intelligence_db = _data_paths(args)
+    identity, data = launch_identity.configuration(
+        project_root, launch_identity.load(project_root), routes)
+    code_root = deployment.code_root()
+    return launch_identity.record(
+        rt.plan, rt.store, instant(rt.clock.now()), code_identity(code_root),
+        launch_identity.data_root(project_root, authority_db,
+                                  intelligence_db,
+                                  getattr(rt.store, "root", "")),
+        identity, data, launch_identity.requirement_set(code_root),
+        command=getattr(args, "command", None))
+
+
 def _route_instructions(rt):
     """The developer instructions the routing policy's routes carry:
     {route name: {provider, sha256, characters}}; empty without a policy."""
@@ -1009,6 +1013,17 @@ def _engineer_run(args, box):
             told = route_instructions[name]
             print("route %s: developer instructions %s (%d characters)"
                   % (name, told["sha256"], told["characters"]))
+        # D-TF-80: the launch's identities (code, data root, effective
+        # configuration, requirements), recorded before the first step.
+        launch = _record_launch(args, rt, route_instructions)
+        print("launch %s: code %s (tree %s%s); configuration %s; requirements"
+              " %s" % (launch["launch_id"], launch["code"].get("revision"),
+                       launch["code"].get("tree"),
+                       ", %d tracked files changed" % len(
+                           launch["code"]["dirty"])
+                       if launch["code"].get("dirty") else "",
+                       launch["configuration"]["effective_sha256"],
+                       launch["requirements"]["set_sha256"]))
         tracer = None
         if getattr(args, "trace", False):
             from .trace import StepTracer
@@ -1102,6 +1117,13 @@ def _engineer_run(args, box):
                     "verification": result.get("verification"),
                     # The developer instructions each route carried.
                     "route_instructions": route_instructions,
+                    # D-TF-80: the launch's identities.
+                    "launch": {
+                        "launch_id": launch["launch_id"],
+                        "code": launch["code"],
+                        "configuration": launch["configuration"],
+                        "requirements_sha256":
+                            launch["requirements"]["set_sha256"]},
                 }
             finally:
                 ro.close()
@@ -2271,6 +2293,10 @@ def main():
         description="Autobot production runtime")
     parser.add_argument("--root", type=Path, default=None,
                         help="project root (default: auto-detect)")
+    parser.add_argument("--config", type=Path, default=None,
+                        help="a frozen effective configuration (one JSON or"
+                             " TOML file) to run on instead of the root's"
+                             " config.toml and config.local.toml (D-TF-80)")
     sub = parser.add_subparsers(dest="command")
 
     sub.add_parser("seed",
@@ -2446,6 +2472,14 @@ def main():
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
+        return 1
+    # D-TF-80: a frozen effective configuration replaces the root's files
+    # for every reader of the configuration in this process.
+    from . import launch_identity
+    launch_identity.use_effective(getattr(args, "config", None))
+    if getattr(args, "config", None) is not None and \
+            not Path(args.config).is_file():
+        print("--config %s: no such file" % args.config, file=sys.stderr)
         return 1
 
     commands = {

@@ -886,7 +886,9 @@ class TaskforceRoster:
                 merged["route"] = {
                     key: route.get(key)
                     for key in ("name", "provider", "model", "effort",
-                                "served_as", "provider_args")
+                                "served_as", "provider_args",
+                                # D-TF-77: the ASSIGNED instructions identity.
+                                "instructions")
                     if route.get(key) is not None}
                 provider = route.get("provider") or provider
                 model = route.get("model")

@@ -226,23 +226,13 @@ def _resolve_gate_root(explicit):
 
 
 def _load_config(project_root):
+    """The configuration this launch runs on (D-TF-80): the frozen
+    effective file ``--config`` names, else the root's config.toml with
+    config.local.toml merged one level deep."""
     if tomllib is None:
         return {}
-    base_path = project_root / "config.toml"
-    local_path = project_root / "config.local.toml"
-    config = {}
-    if base_path.is_file():
-        with open(str(base_path), "rb") as fh:
-            config = tomllib.load(fh)
-    if local_path.is_file():
-        with open(str(local_path), "rb") as fh:
-            local = tomllib.load(fh)
-        for section, values in local.items():
-            if isinstance(values, dict):
-                config.setdefault(section, {}).update(values)
-            else:
-                config[section] = values
-    return config
+    from . import launch_identity
+    return launch_identity.load(project_root)
 
 
 def _environment_from_ledger(db, store, repository_id, defaults,

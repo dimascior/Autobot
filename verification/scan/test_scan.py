@@ -159,6 +159,86 @@ class AgreementTests(unittest.TestCase):
                                  verify.tokens_of(text))
 
 
+class RouteIdentityTests(unittest.TestCase):
+    """D-TF-77: CONFIGURED, ASSIGNED and DELIVERED are one text, and the
+    session's first governed command is EFFECTIVE."""
+
+    SHA = "sha256:" + "c" * 64
+
+    def _ri(self, result="DELIVERED", staged=None):
+        return {"route": "luna-6-max", "result": result,
+                "staged": [staged or self.SHA, 9033],
+                "delivered": [[3, "sha256:" + "d" * 64, 0,
+                               "sha256:" + "e" * 64, 9100]]
+                if result == "DELIVERED" else []}
+
+    def _session(self, decisions):
+        return {"created_utc": "2026-12-02T10:00:00Z",
+                "gate": {"admitted": [[i, v, "sha256:" + "f" * 64]
+                                      for i, v in decisions]}}
+
+    def _configured(self, sha=None):
+        return {"luna-6-max": {"sha256": sha or self.SHA,
+                               "characters": 9033}}
+
+    def test_one_text_and_an_admitted_first_command_pass(self):
+        verdict, notes = verify.route_identity(
+            self._session([("t1", "ALLOW")]), self._ri(), self._configured())
+        self.assertEqual(verdict, "PASS")
+        self.assertTrue(notes["effective"]["protocol_followed"])
+        self.assertEqual(notes["delivered"], ["sha256:" + "e" * 64])
+
+    def test_refusals_before_the_first_admitted_command_are_counted(self):
+        verdict, notes = verify.route_identity(
+            self._session([("t1", "DENY"), ("t2", "DENY"), ("t3", "ALLOW")]),
+            self._ri(), self._configured())
+        self.assertEqual(verdict, "PASS")
+        self.assertEqual(notes["effective"]["refusals_before_admitted"], 2)
+        self.assertFalse(notes["effective"]["protocol_followed"])
+        self.assertEqual(notes["effective"]["first_admitted"], "t3")
+
+    def test_a_configured_text_other_than_the_assigned_one_fails(self):
+        self.assertEqual(verify.route_identity(
+            self._session([("t1", "ALLOW")]), self._ri(),
+            self._configured("sha256:" + "0" * 64))[0], "FAIL")
+
+    def test_an_undelivered_or_misfilled_text_fails(self):
+        for result in ("MISSING", "MISFILLED"):
+            self.assertEqual(verify.route_identity(
+                self._session([("t1", "ALLOW")]), self._ri(result),
+                self._configured())[0], "FAIL")
+
+    def test_no_command_admitted_fails_and_none_tried_stays_open(self):
+        self.assertEqual(verify.route_identity(
+            self._session([("t1", "DENY")]), self._ri(),
+            self._configured())[0], "FAIL")
+        self.assertEqual(verify.route_identity(
+            self._session([]), self._ri(), self._configured())[0], "OPEN")
+
+    def test_without_a_launch_identity_it_stays_open(self):
+        self.assertEqual(verify.route_identity(
+            self._session([("t1", "ALLOW")]), self._ri(), None)[0], "OPEN")
+
+    def test_a_route_that_stages_nothing_is_not_judged(self):
+        self.assertEqual(verify.route_identity(
+            self._session([]), self._ri("NOT_STAGED"), None),
+            ("NOT_APPLICABLE", None))
+
+    def test_the_launch_covering_the_session_is_the_newest_before_it(self):
+        truth = {"launches.json": {"launches": [
+            {"launch_id": "l1", "started_utc": "2026-12-02T09:00:00Z",
+             "configuration": {"routes": {"luna-6-max": {"sha256": "a"}}}},
+            {"launch_id": "l2", "started_utc": "2026-12-02T09:30:00Z",
+             "configuration": {"routes": {"luna-6-max": {"sha256": "b"}}}},
+            {"launch_id": "l3", "started_utc": "2026-12-02T11:00:00Z",
+             "configuration": {"routes": {"luna-6-max": {"sha256": "c"}}}}]}}
+        self.assertEqual(verify.configured_routes(
+            truth, {"created_utc": "2026-12-02T10:00:00Z"}),
+            {"luna-6-max": {"sha256": "b"}})
+        self.assertIsNone(verify.configured_routes(
+            {}, {"created_utc": "2026-12-02T10:00:00Z"}))
+
+
 class DeclaredPartsTests(unittest.TestCase):
     """PROP-36 (D-TF-78): both tools read a part's mark as Autobot does,
     state the same chain from the same records, and the verifier's
@@ -312,6 +392,195 @@ class DeclaredPartsTests(unittest.TestCase):
                 verify.diff(doc, derived, "parts.json", out)
                 self.assertTrue(out, title)
                 self.assertEqual(expected, "FACT_MISMATCH")
+
+
+class LaunchIdentityTests(unittest.TestCase):
+    """D-TF-80: a launch's recorded identities, read by both tools from the
+    record the runtime writes, and re-derived from the configuration bytes
+    the store holds; and the generations a scan names."""
+
+    TEXT = "Read .autobot/GATE.md first.\r\nEvery command needs its gate.\n"
+    CONFIG = {"authority": {"data_dir": "."},
+              "routing": {"default": "luna", "routes": {
+                  "luna": {"agent": "codex", "model": "gpt-6-luna",
+                           "effort": "max",
+                           "developer_instructions": TEXT},
+                  "opus": {"agent": "claude", "model": "opus"}}}}
+
+    def _fixture(self, routes=None, drop_object=False):
+        from autobot import Store as AuthorityStore
+        from intelligence import launch_identity
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        store = AuthorityStore(os.path.join(tmp, "store"))
+        policy = routing.RoutingPolicy.from_config(self.CONFIG["routing"])
+        identity, data = launch_identity.configuration(
+            tmp, self.CONFIG, policy.instructions() if routes is None
+            else routes)
+        code = {"root": ROOT, "revision": "a" * 40, "tree": "b" * 40,
+                "dirty": [], "diff_sha256": "sha256:" + "c" * 64}
+        self.launch = launch_identity.record(
+            plan, store, "2026-12-01T08:00:00Z", code,
+            launch_identity.data_root(tmp, os.path.join(tmp, "autobot.db"),
+                                      os.path.join(tmp, "intelligence.db"),
+                                      store.root),
+            identity, data, launch_identity.requirement_set(ROOT),
+            command="engineer")
+        plan.close()
+        if drop_object:
+            os.remove(os.path.join(tmp, "store", "objects",
+                                   identity["effective_sha256"][7:9],
+                                   identity["effective_sha256"][7:]))
+        sqlite3.connect(os.path.join(tmp, "autobot.db")).close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).launches()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).launches()
+        return stated, derived, policy
+
+    def test_both_tools_state_the_same_launch_and_it_holds(self):
+        stated, derived, _policy = self._fixture()
+        out = []
+        verify.diff(stated, derived, "launches.json", out)
+        self.assertEqual(out, [])
+        self.assertEqual(len(derived["launches"]), 1)
+        launch = derived["launches"][0]
+        self.assertEqual(launch["launch_id"], self.launch["launch_id"])
+        self.assertTrue(launch["configuration_holds"])
+        self.assertTrue(launch["routing_holds"])
+        self.assertTrue(launch["requirements_hold"])
+        checks = verify.launch_checks({"launches.json": derived})
+        self.assertEqual(checks[0]["checks"]["LAUNCH_IDENTITY"], "PASS",
+                         checks)
+
+    def test_the_route_instructions_are_read_again_from_the_stored_bytes(self):
+        stated, derived, policy = self._fixture()
+        want = policy.instructions()
+        self.assertEqual(list(want), ["luna"])
+        for doc in (stated, derived):
+            self.assertEqual(doc["launches"][0]["routes_from_configuration"],
+                             want)
+        self.assertEqual(want["luna"]["sha256"], "sha256:" + hashlib.sha256(
+            self.TEXT.replace("\r\n", "\n").strip().encode("utf-8"))
+            .hexdigest())
+
+    def test_recorded_route_instructions_not_the_configurations_fail(self):
+        routes = {"luna": {"provider": "codex", "characters": 3,
+                           "sha256": "sha256:" + "d" * 64}}
+        _stated, derived, _policy = self._fixture(routes=routes)
+        checks = verify.launch_checks({"launches.json": derived})
+        self.assertEqual(checks[0]["checks"]["LAUNCH_IDENTITY"], "FAIL")
+        self.assertIn("route instructions", checks[0]["problems"][0])
+
+    def test_a_configuration_missing_from_the_store_fails(self):
+        stated, derived, _policy = self._fixture(drop_object=True)
+        out = []
+        verify.diff(stated, derived, "launches.json", out)
+        self.assertEqual(out, [])
+        checks = verify.launch_checks({"launches.json": derived})
+        self.assertEqual(checks[0]["checks"]["LAUNCH_IDENTITY"], "FAIL")
+        self.assertIn("not in the store", checks[0]["problems"][0])
+
+    def test_the_requirement_set_is_computed_alike_by_all_three(self):
+        from intelligence import launch_identity
+        folder = os.path.join(ROOT, ".verification", "requirements")
+        mine = launch_identity.requirement_set(ROOT)
+        theirs = extract.requirement_set(folder)
+        own = verify.requirement_files(folder)
+        self.assertTrue(mine["files"])
+        self.assertEqual(theirs["files"], mine["files"])
+        self.assertEqual(own["files"], mine["files"])
+        self.assertEqual({theirs["set_sha256"], own["set_sha256"]},
+                         {mine["set_sha256"]})
+        self.assertEqual(os.path.normcase(extract.requirement_root(folder)),
+                         os.path.normcase(os.path.normpath(ROOT)))
+
+    def test_each_planted_launch_fault_differs_from_the_derivation(self):
+        stated, derived, _policy = self._fixture()
+        plants = [f for f in verify.FAULTS if f[2] == "launches.json"]
+        self.assertEqual(len(plants), 3)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, derived, "launches.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def _generation(self, derived, data_root):
+        folder = os.path.join(ROOT, ".verification", "requirements")
+        newest = derived["launches"][-1]
+        gen = {"schema": "scan-generation/v2", "data_root": data_root,
+               "launch": {"launch_id": newest["launch_id"],
+                          "started_utc": newest["started_utc"],
+                          "code": {k: newest["code"].get(k) for k in (
+                              "revision", "tree", "diff_sha256")}},
+               "configuration": {
+                   "effective_sha256": newest["configuration"][
+                       "effective_sha256"],
+                   "routing_sha256": newest["configuration"][
+                       "routing_sha256"],
+                   "address": newest["configuration_address"],
+                   "holds": newest["configuration_holds"]},
+               "requirements": dict(extract.requirement_set(folder),
+                                    root=ROOT)}
+        scan = {"requirements_root": ROOT, "requirements": [
+            {"file": ".verification/requirements/" + n, "sha256": s,
+             "id": n[:-5]} for n, s in gen["requirements"]["files"]]}
+        return gen, {"scan.json": scan}
+
+    def test_the_generation_names_the_newest_launch_and_requirement_set(self):
+        _stated, derived, _policy = self._fixture()
+        data_root = tempfile.gettempdir()
+        gen, docs = self._generation(derived, data_root)
+        truth = {"launches.json": derived}
+        fails = verify.Failures()
+        verify.check_generation_identities(gen, docs, truth, data_root, fails)
+        self.assertEqual(fails.items, [])
+        for change, where in (
+                (lambda g, d: g["requirements"].update(
+                    set_sha256="sha256:" + "e" * 64), "requirements"),
+                (lambda g, d: d["scan.json"]["requirements"].pop(),
+                 "requirements"),
+                (lambda g, d: g["configuration"].update(holds=False),
+                 "configuration"),
+                (lambda g, d: g["launch"]["code"].update(tree="f" * 40),
+                 "launch"),
+                (lambda g, d: g.update(data_root=ROOT), "data_root")):
+            with self.subTest(where):
+                g, d = json.loads(json.dumps(gen)), json.loads(json.dumps(
+                    docs))
+                change(g, d)
+                fails = verify.Failures()
+                verify.check_generation_identities(g, d, truth, data_root,
+                                                   fails)
+                self.assertIn("GENERATION_MISMATCH", fails.codes())
+                self.assertIn("generation.json:" + where,
+                              [i["where"] for i in fails.items])
+
+    def test_the_requirement_list_fault_is_caught(self):
+        at = len(verify.FAULTS) - 1
+        title, expected, doc, plant = verify.FAULTS[at]
+        self.assertEqual((doc, expected, verify.FAULT_FEEDS[at]),
+                         ("scan.json", "GENERATION_MISMATCH", "GENERATION"))
+        _stated, derived, _policy = self._fixture()
+        gen, docs = self._generation(derived, ROOT)
+        plant(docs["scan.json"])
+        fails = verify.Failures()
+        verify.check_generation_identities(gen, docs, {
+            "launches.json": derived}, ROOT, fails)
+        self.assertIn("GENERATION_MISMATCH", fails.codes(), title)
 
 
 class FreezeTests(unittest.TestCase):
@@ -1028,7 +1297,7 @@ class RequirementFileTests(unittest.TestCase):
              "RESULT_NAMES_NO_REVIEW", "GATE_COVERAGE", "SESSION_IDENTITY",
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
-             "PART_CHAIN"}
+             "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -1046,7 +1315,7 @@ class RequirementFileTests(unittest.TestCase):
                     self.assertIn(p.get("era_basis", "attempt_created"), (
                         "attempt_created", "record_frozen",
                         "decision_created", "run_completed",
-                        "scan_requested"))
+                        "scan_requested", "launch_started"))
 
 
 if __name__ == "__main__":

@@ -718,11 +718,18 @@ class Taskforce:
     def _route_of(view):
         """The execution route of an assignment view, as it is recorded
         with the assignment."""
-        return {"name": view.get("route_name"),
-                "provider": view["provider"], "model": view["model"],
-                "effort": view.get("effort"),
-                "served_as": view.get("served_as"),
-                "provider_args": list(view.get("provider_args") or [])}
+        from .routing import instruction_identity, instructions_in_args
+        route = {"name": view.get("route_name"),
+                 "provider": view["provider"], "model": view["model"],
+                 "effort": view.get("effort"),
+                 "served_as": view.get("served_as"),
+                 "provider_args": list(view.get("provider_args") or [])}
+        # D-TF-77: the ASSIGNED identity of the route's developer
+        # instructions, named on the record beside the text it carries.
+        told = instructions_in_args(route["provider_args"])
+        if told is not None:
+            route["instructions"] = instruction_identity(told)
+        return route
 
     def _record_route(self, assignment, attempt_id, view, now):
         """Record the route an attempt is about to be dispatched on,

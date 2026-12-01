@@ -41,7 +41,10 @@ from urllib.request import pathname2url
 # document carries its generation's identity.
 # v3 (B27): each session states the developer instructions its route staged
 # and the developer messages its own transcript holds ("route_instructions").
-EXTRACTOR_ID = "scan-extractor/v3"
+# v4 (D-TF-80): launches.json; the generation names its data root, the
+# newest launch's code and configuration, and the requirement set, which is
+# read from the scan tools' own checkout.
+EXTRACTOR_ID = "scan-extractor/v4"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -85,7 +88,9 @@ STRICT_TABLES = {
     "intelligence.db": ("coordinator_decisions", "capability_demonstrations",
                         "retention_decisions", "seat_history",
                         # PROP-36 (D-TF-78): append-only by construction.
-                        "work_part_events", "decomposition_projections")}
+                        "work_part_events", "decomposition_projections",
+                        # D-TF-80: INSERT OR IGNORE only.
+                        "launch_identities")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -157,7 +162,7 @@ def uri(path, *flags):
 # first copy and after the second on the same connections. The generation's
 # identity is the address of its record.
 
-GENERATION_SCHEMA = "scan-generation/v1"
+GENERATION_SCHEMA = "scan-generation/v2"
 BOUND_TABLES = {
     "autobot.db": ("transition_journal", "records", "sequences", "attempts",
                    "attempt_receipts", "attempt_verifications",
@@ -274,6 +279,56 @@ def generation_id(record):
     identity itself."""
     body = {k: v for k, v in record.items() if k != "generation_id"}
     return "gen:" + address_of(canonical(body).encode("utf-8"))
+
+
+# ------------------------------------------ launch identity (D-TF-80)
+
+def requirement_set(folder):
+    """D-TF-80: the requirement files in ``folder``, each by its hash, and
+    the digest of the set, as a launch identity records them."""
+    entries = []
+    if os.path.isdir(folder):
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".json"):
+                entries.append([name, file_address(os.path.join(folder,
+                                                                name))])
+    return {"folder": folder, "files": entries,
+            "set_sha256": address_of(canonical(entries).encode("utf-8"))}
+
+
+def requirement_root(folder):
+    """The checkout a requirement folder belongs to (its paths and its
+    commits are read there): two levels up from ``.verification/
+    requirements``, else the folder itself."""
+    parent, last = os.path.split(os.path.normpath(folder))
+    grand, middle = os.path.split(parent)
+    if last == "requirements" and middle == ".verification":
+        return grand
+    return os.path.normpath(folder)
+
+
+def route_instructions_of(config):
+    """D-TF-77: each route's developer instructions as the routing policy
+    reads them from a configuration (line ends made LF, the text stripped):
+    {route: {provider, sha256, characters}}."""
+    out = {}
+    routing = config.get("routing") if isinstance(config, dict) else None
+    routes = routing.get("routes") if isinstance(routing, dict) else None
+    if not isinstance(routes, dict):
+        return out
+    for name, spec in sorted(routes.items()):
+        if not isinstance(spec, dict):
+            continue
+        value = spec.get("developer_instructions")
+        if not (isinstance(value, str) and value.strip()):
+            continue
+        text = value.replace("\r\n", "\n").replace("\r", "\n").strip()
+        provider = spec.get("agent") or spec.get("provider")
+        out[name] = {"provider": provider.strip()
+                     if isinstance(provider, str) else provider,
+                     "sha256": address_of(text.encode("utf-8")),
+                     "characters": len(text)}
+    return out
 
 
 def snapshot(live_path, dest):
@@ -1518,6 +1573,47 @@ class Ledger:
                                        " recorded_utc, projection_id")]
         return {"parts": out, "projections": projections}
 
+    def launches(self):
+        """D-TF-80: each launch's recorded identities (code, data root,
+        configuration, requirements) and what they rest on: the
+        configuration's canonical bytes read from the store and hashed
+        again; its routing section, and its routes' developer instructions,
+        read again from those bytes; the requirement set's digest computed
+        again from its list. Empty before the first launch identity (the
+        table is created on first use)."""
+        if first(self.intel, "SELECT name FROM sqlite_master WHERE type ="
+                             " 'table' AND name = 'launch_identities'") \
+                is None:
+            return {"launches": []}
+        out = []
+        for r in fetch(self.intel, "SELECT * FROM launch_identities ORDER BY"
+                                   " started_utc, launch_id"):
+            identity = loads(r["configuration"], {}) or {}
+            reqs = loads(r["requirements"], {}) or {}
+            data = self.store.read(r["configuration_address"],
+                                   "launch-configuration")
+            config = loads(data.decode("utf-8", "replace"), None) \
+                if data is not None else None
+            out.append({
+                "launch_id": r["launch_id"], "started_utc": r["started_utc"],
+                "command": r["command"], "code": loads(r["code"], {}),
+                "data": loads(r["data"], {}), "configuration": identity,
+                "configuration_address": r["configuration_address"],
+                "requirements": reqs,
+                "configuration_present": data is not None,
+                "configuration_holds": data is not None and address_of(
+                    data) == identity.get("effective_sha256"),
+                "routing_holds": isinstance(config, dict) and address_of(
+                    canonical(config.get("routing") or {}).encode("utf-8"))
+                == identity.get("routing_sha256"),
+                "routes_from_configuration": route_instructions_of(config)
+                if isinstance(config, dict) else None,
+                "requirements_hold": address_of(canonical(
+                    reqs.get("files") or []).encode("utf-8"))
+                == reqs.get("set_sha256"),
+                "source": self.plan_ref("launch_identities", r)})
+        return {"launches": out}
+
     def findings(self, sequence_id):
         out = []
         for f in fetch(self.intel, "SELECT * FROM findings WHERE sequence_id"
@@ -1729,9 +1825,15 @@ def build(args):
                          " --online for a copy that is not a freeze point"
                          % (lease["holder"], lease["expires_utc"]))
     overrides = dict(o.split("=", 1) for o in args.era or [])
-    reqs, eras, marks = requirements(
-        repo, os.path.abspath(args.requirements or os.path.join(
-            repo, ".verification", "requirements")), overrides)
+    # D-TF-80: the requirements follow the code that judges them: the scan
+    # tools' own checkout, not the data root's (whose checkout can be any
+    # commit). Their paths and commits are read in that checkout.
+    here = os.path.dirname(os.path.abspath(__file__))
+    req_folder = os.path.abspath(args.requirements or os.path.join(
+        os.path.dirname(os.path.dirname(here)), ".verification",
+        "requirements"))
+    req_root = requirement_root(req_folder)
+    reqs, eras, marks = requirements(req_root, req_folder, overrides)
     rows = Rows(conns)
     store = Store(os.path.join(repo, "store"))
     ledger = Ledger(conns, rows, store, repo, args.gate_root, marks)
@@ -1755,6 +1857,7 @@ def build(args):
                             "findings": ledger.findings(seq["sequence_id"])})
     runs = ledger.orchestration()
     declared_parts = ledger.parts()
+    launches = ledger.launches()
     reasoning = ledger.reasoning()
     continuity = ledger.continuity()
 
@@ -1770,13 +1873,31 @@ def build(args):
             == copied[n] for n in DATABASES)
     prev_scan, prev_gen = previous_generation(os.path.dirname(scan),
                                               os.path.basename(scan))
-    here = os.path.dirname(os.path.abspath(__file__))
+    newest = (launches["launches"] or [None])[-1]
     generation = {
         "schema": GENERATION_SCHEMA, "scan_id": os.path.basename(scan),
         "capture_utc": captured, "taken_by": taken,
         "source": source_identity(repo),
         "runtime_code": (request or {}).get("code"),
         "ending": (request or {}).get("ending"),
+        # D-TF-80: the generations a scan joins. DATA: the root the copies
+        # were taken from (their hashes and bounds follow). CODE: the
+        # driver's (runtime_code) and the newest launch's. CONFIGURATION:
+        # the newest launch's effective configuration. REQUIREMENTS: the
+        # set the scan reads, from the scan tools' own checkout.
+        "data_root": repo,
+        "launch": None if newest is None else {
+            "launch_id": newest["launch_id"],
+            "started_utc": newest["started_utc"],
+            "code": {k: (newest["code"] or {}).get(k)
+                     for k in ("revision", "tree", "diff_sha256")}},
+        "configuration": None if newest is None else {
+            "effective_sha256": newest["configuration"].get(
+                "effective_sha256"),
+            "routing_sha256": newest["configuration"].get("routing_sha256"),
+            "address": newest["configuration_address"],
+            "holds": newest["configuration_holds"]},
+        "requirements": dict(requirement_set(req_folder), root=req_root),
         "tools": {"extractor": {"id": EXTRACTOR_ID,
                                 "path": os.path.abspath(__file__),
                                 "sha256": file_address(__file__)},
@@ -1822,6 +1943,7 @@ def build(args):
             repo, "status", "--porcelain", "--untracked-files=no") or ""
         ).splitlines() if p)},
         "repo": repo, "store_root": store.root, "gate_root": args.gate_root,
+        "requirements_root": req_root,
         "requirements": reqs, "eras": eras, "marks": marks})
     write("objectives.json", objectives)
     write("sequences.json", {"sequences": sequences})
@@ -1830,6 +1952,7 @@ def build(args):
     write("reviews.json", {"reviews": reviews})
     write("orchestration.json", {"runs": runs})
     write("parts.json", declared_parts)
+    write("launches.json", launches)
     write("reasoning.json", reasoning)
     write("journal.json", journal)
     write("continuity.json", {"tables": continuity})
@@ -1872,7 +1995,8 @@ def main(argv=None):
                    help="copy even while a driver holds its lease")
     p.add_argument("--requirements", default=None,
                    help="the requirement files (default:"
-                        " .verification/requirements in the repository)")
+                        " .verification/requirements in the scan tools' own"
+                        " checkout, D-TF-80)")
     p.add_argument("--gate-root", default=DEFAULT_GATE_ROOT)
     p.add_argument("--era", action="append", default=None,
                    metavar="ID=UTC",

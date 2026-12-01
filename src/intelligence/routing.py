@@ -131,6 +131,23 @@ def instruction_arguments(text):
                              json.dumps(text, ensure_ascii=False))]
 
 
+def instructions_in_args(args):
+    """The developer instructions a route's native arguments carry, as
+    configured (placeholders unfilled), or None: the text of its last
+    ``-c developer_instructions="..."`` setting."""
+    text = None
+    args = list(args or [])
+    for flag, setting in zip(args, args[1:]):
+        if flag in ("-c", "--config") and isinstance(setting, str) and \
+                setting.partition("=")[0].strip() == INSTRUCTIONS_SETTING:
+            try:
+                value = json.loads(setting.partition("=")[2].strip())
+            except ValueError:
+                continue
+            text = value if isinstance(value, str) else None
+    return text
+
+
 def instruction_identity(text):
     """What a record says about a route's developer instructions: the
     sha256 of the text as configured (placeholders unfilled) and its

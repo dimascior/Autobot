@@ -41,7 +41,10 @@ from urllib.request import pathname2url
 
 # v3 (B27): the route's developer instructions are re-derived for each
 # session and checked against its transcript (ROUTE_INSTRUCTIONS).
-VERIFIER_ID = "scan-verifier/v3"
+# v4 (D-TF-80): launches.json re-derived; LAUNCH_IDENTITY; the generation's
+# data root, launch, configuration and requirement set checked; the
+# requirement files read in the checkout the scan names for them.
+VERIFIER_ID = "scan-verifier/v4"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -86,7 +89,9 @@ STRICT_TABLES = {
     "intelligence.db": ("coordinator_decisions", "capability_demonstrations",
                         "retention_decisions", "seat_history",
                         # PROP-36 (D-TF-78): append-only by construction.
-                        "work_part_events", "decomposition_projections")}
+                        "work_part_events", "decomposition_projections",
+                        # D-TF-80: INSERT OR IGNORE only.
+                        "launch_identities")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -99,7 +104,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
              "continuity.json", "objects.json")
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
-OPTIONAL_DOCS = ("parts.json",)
+OPTIONAL_DOCS = ("parts.json", "launches.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -1456,6 +1461,44 @@ class Derivation:
                 "source": self.pref("decomposition_projections", r)})
         return {"parts": out, "projections": projections}
 
+    def launches(self):
+        """D-TF-80, re-derived on the verifier's own reading: each launch's
+        recorded identities, its configuration's bytes from the store
+        hashed again, the routing section and the route instructions read
+        again from them, and the requirement set's digest again."""
+        table = self.intel.one("SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = 'launch_identities'")
+        if table is None:
+            return {"launches": []}
+        out = []
+        for r in self.intel.rows("SELECT * FROM launch_identities ORDER BY"
+                                 " started_utc, launch_id"):
+            identity = parse(r["configuration"], {})
+            reqs = parse(r["requirements"], {})
+            data = self.store.get(r["configuration_address"])
+            config = parse(data.decode("utf-8", "replace"), None) \
+                if data is not None else None
+            is_config = isinstance(config, dict)
+            out.append({
+                "launch_id": r["launch_id"], "started_utc": r["started_utc"],
+                "command": r["command"], "code": parse(r["code"], {}),
+                "data": parse(r["data"], {}), "configuration": identity,
+                "configuration_address": r["configuration_address"],
+                "requirements": reqs,
+                "configuration_present": data is not None,
+                "configuration_holds": data is not None
+                and digest(data) == identity.get("effective_sha256"),
+                "routing_holds": is_config and digest(canon(
+                    config.get("routing") or {}).encode("utf-8"))
+                == identity.get("routing_sha256"),
+                "routes_from_configuration": configured_instructions(config)
+                if is_config else None,
+                "requirements_hold": digest(canon(
+                    reqs.get("files") or []).encode("utf-8"))
+                == reqs.get("set_sha256"),
+                "source": self.pref("launch_identities", r)})
+        return {"launches": out}
+
 
 def derive_all(snaps, store, repo, gate_root, marks):
     d = Derivation(snaps, store, repo, gate_root, marks)
@@ -1480,12 +1523,20 @@ def derive_all(snaps, store, repo, gate_root, marks):
     truth["reviews.json"] = {"reviews": reviews}
     truth["orchestration.json"] = {"runs": d.orchestration()}
     truth["parts.json"] = d.parts()
+    truth["launches.json"] = d.launches()
     truth["reasoning.json"] = d.reasoning()
     truth["continuity.json"] = {"tables": d.continuity()}
     return truth
 
 
 # -------------------------------------------------- requirements and eras
+
+def requirements_root(scan_doc, repo):
+    """The checkout the scan read its requirement files in (D-TF-80: the
+    scan tools' own); a scan from before names none, and read them in the
+    data root."""
+    return os.path.abspath(scan_doc.get("requirements_root") or repo)
+
 
 def read_requirements(repo, scan_doc):
     reqs = {}
@@ -1601,9 +1652,11 @@ def check_generation(scan, facts_dir, docs, truth, snaps, repo, fails,
     the copies; its source commit has the stated tree; its previous
     generation is the index's."""
     path = os.path.join(facts_dir, "generation.json")
-    v2 = (docs.get("scan.json") or {}).get("extractor", "").endswith("/v2")
+    # Every extractor from v2 on writes a generation (v1 wrote none).
+    extractor = (docs.get("scan.json") or {}).get("extractor") or ""
+    version = extractor.rpartition("/v")[2]
     if not os.path.isfile(path):
-        if v2:
+        if not version.isdigit() or int(version) >= 2:
             fails.add("FILE_MISSING", "generation.json")
         sections["generation"] = None
         return None
@@ -1662,9 +1715,63 @@ def check_generation(scan, facts_dir, docs, truth, snaps, repo, fails,
         fails.add("GENERATION_MISMATCH", "generation.json:previous",
                   "stated %s, the index gives %s" % (
                       gen.get("previous_scan"), (prev or {}).get("scan_id")))
+    if gen.get("schema") != "scan-generation/v1":
+        check_generation_identities(gen, docs, truth, repo, fails)
     sections["generation"] = gen.get("generation_id")
     sections["pair_guard"] = guard.get("result")
     return gen
+
+
+def check_generation_identities(gen, docs, truth, repo, fails):
+    """D-TF-80: the generations a scan joins. DATA: the root the copies
+    came from is the scan's. CODE and CONFIGURATION: the newest launch the
+    data holds, its code, and its configuration's identity and whether its
+    bytes hold. REQUIREMENTS: the set in the folder the generation names,
+    on this verifier's own reading, and the scan's requirement list is
+    that set."""
+    sdoc = docs.get("scan.json") or {}
+    if os.path.normcase(os.path.abspath(gen.get("data_root") or "")) != \
+            os.path.normcase(os.path.abspath(repo)):
+        fails.add("GENERATION_MISMATCH", "generation.json:data_root",
+                  "stated %s, the scan reads %s" % (gen.get("data_root"),
+                                                    repo))
+    newest = newest_launch(truth)
+    launch = None if newest is None else {
+        "launch_id": newest["launch_id"],
+        "started_utc": newest["started_utc"],
+        "code": {k: (newest["code"] or {}).get(k)
+                 for k in ("revision", "tree", "diff_sha256")}}
+    configuration = None if newest is None else {
+        "effective_sha256": (newest["configuration"] or {}).get(
+            "effective_sha256"),
+        "routing_sha256": (newest["configuration"] or {}).get(
+            "routing_sha256"),
+        "address": newest["configuration_address"],
+        "holds": newest["configuration_holds"]}
+    if canon(gen.get("launch")) != canon(launch):
+        fails.add("GENERATION_MISMATCH", "generation.json:launch",
+                  "the newest launch the data holds is %s" % (
+                      (launch or {}).get("launch_id"),))
+    if canon(gen.get("configuration")) != canon(configuration):
+        fails.add("GENERATION_MISMATCH", "generation.json:configuration",
+                  "the newest launch's configuration differs")
+    stated = gen.get("requirements") or {}
+    own = requirement_files(stated.get("folder"))
+    if canon(stated.get("files")) != canon(own["files"]) or \
+            stated.get("set_sha256") != own["set_sha256"]:
+        fails.add("GENERATION_MISMATCH", "generation.json:requirements",
+                  "the requirement files are not the generation's set")
+    listed = sorted([os.path.basename(r["file"]), r["sha256"]]
+                    for r in sdoc.get("requirements") or [])
+    if canon(listed) != canon(sorted(own["files"])):
+        fails.add("GENERATION_MISMATCH", "generation.json:requirements",
+                  "the scan's requirement list is not the generation's set")
+    if os.path.normcase(os.path.abspath(stated.get("root") or "")) != \
+            os.path.normcase(os.path.abspath(
+                sdoc.get("requirements_root") or repo)):
+        fails.add("GENERATION_MISMATCH", "generation.json:requirements.root",
+                  "the scan reads its requirements in %s" % (
+                      sdoc.get("requirements_root") or repo))
 
 
 def driver_request(scan):
@@ -1781,7 +1888,8 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
         if doc.get("missing") or doc.get("_sha256") != r["sha256"]:
             fails.add("REQUIREMENT_MISMATCH", r["file"],
                       "the file changed since the extraction")
-    eras = derive_eras(repo, reqs, sdoc.get("eras") or {})
+    eras = derive_eras(requirements_root(sdoc, repo), reqs,
+                       sdoc.get("eras") or {})
     for rid in sorted(set(eras) | set(sdoc.get("eras") or {})):
         s, t = (sdoc.get("eras") or {}).get(rid) or {}, eras.get(rid) or {}
         for k in ("commit", "parent", "committed_utc"):
@@ -1894,6 +2002,143 @@ def review_history_before(run, node_id, before, accepted, seqs, by_id):
                         acc[1], j])
     out.sort(key=lambda x: (x[0], x[1]))
     return out
+
+
+def configured_instructions(config):
+    """D-TF-77, from a configuration on this verifier's own reading: each
+    route that carries developer instructions, {route: {provider, sha256,
+    characters}}, the text as the routing policy keeps it (line ends made
+    LF, stripped)."""
+    routing = config.get("routing") if isinstance(config, dict) else None
+    routes = routing.get("routes") if isinstance(routing, dict) else None
+    out = {}
+    for name in sorted(routes) if isinstance(routes, dict) else []:
+        spec = routes[name]
+        value = spec.get("developer_instructions") \
+            if isinstance(spec, dict) else None
+        if not isinstance(value, str) or not value.strip():
+            continue
+        text = "\n".join(value.replace("\r\n", "\n").split("\r")).strip()
+        agent = spec.get("agent") or spec.get("provider")
+        out[name] = {"provider": agent.strip() if isinstance(agent, str)
+                     else agent,
+                     "sha256": digest(text.encode("utf-8")),
+                     "characters": len(text)}
+    return out
+
+
+def requirement_files(folder):
+    """D-TF-80: the requirement set in ``folder`` on this verifier's own
+    reading: [name, sha256] of each .json file, and the set's digest."""
+    files = []
+    if folder and os.path.isdir(folder):
+        files = [[n, hash_path(os.path.join(folder, n))]
+                 for n in sorted(os.listdir(folder)) if n.endswith(".json")]
+    return {"files": files,
+            "set_sha256": digest(canon(files).encode("utf-8"))}
+
+
+def newest_launch(truth):
+    """The newest launch identity the data holds (the configuration and
+    code a scan's generation names), or None before the mechanism."""
+    launches = (truth.get("launches.json") or {}).get("launches") or []
+    return max(launches, key=lambda l: (l["started_utc"], l["launch_id"])) \
+        if launches else None
+
+
+def launch_checks(truth):
+    """D-TF-80: LAUNCH_IDENTITY for every recorded launch, over the facts.
+    PASS when the code names a commit and tree, the data root is named,
+    the configuration's bytes are in the store and hash to its identity,
+    its routing section hashes to the routing identity, the route
+    instructions it records are the ones its configuration gives, and the
+    requirement set's digest is its list's; FAIL naming what does not."""
+    out = []
+    for l in (truth.get("launches.json") or {}).get("launches") or []:
+        problems = []
+        code = l.get("code") or {}
+        if not code.get("revision") or not code.get("tree"):
+            problems.append("the code names no commit or tree")
+        if not (l.get("data") or {}).get("root"):
+            problems.append("no data root")
+        if not l["configuration_present"]:
+            problems.append("the configuration is not in the store")
+        elif not l["configuration_holds"]:
+            problems.append("the configuration does not hash to its identity")
+        elif not l["routing_holds"]:
+            problems.append("the routing section does not hash to its"
+                            " identity")
+        elif canon(l["routes_from_configuration"]) != canon(
+                (l["configuration"] or {}).get("routes") or {}):
+            problems.append("the route instructions recorded are not the"
+                            " configuration's")
+        if not l["requirements_hold"]:
+            problems.append("the requirement set's digest is not its list's")
+        out.append({"launch_id": l["launch_id"],
+                    "started_utc": l["started_utc"],
+                    "checks": {"LAUNCH_IDENTITY":
+                               "PASS" if not problems else "FAIL"},
+                    "problems": problems})
+    return out
+
+
+def launch_identity_items(checks):
+    """D-TF-80's production reading: one item per launch, dated by its
+    start."""
+    return [(c["started_utc"], c["launch_id"],
+             c["checks"]["LAUNCH_IDENTITY"], c["problems"])
+            for c in checks.get("launches") or []]
+
+
+def configured_routes(truth, session):
+    """D-TF-77: the route instructions configured for the launch a
+    session ran in, {route: {"sha256", "characters"}}, from the newest
+    launch identity recorded at or before the session was created; None
+    when no launch identity is recorded (before its mechanism)."""
+    launches = (truth.get("launches.json") or {}).get("launches") or []
+    covering = [l for l in launches
+                if (l.get("started_utc") or "") <= (
+                    session.get("created_utc") or "")]
+    if not covering:
+        return None
+    newest = max(covering, key=lambda l: (l["started_utc"], l["launch_id"]))
+    return (newest.get("configuration") or {}).get("routes") or {}
+
+
+def route_identity(session, ri, configured):
+    """D-TF-77: (verdict, notes). NOT_APPLICABLE when the route stages no
+    instructions; OPEN when the configured identity or the transcript cannot
+    be read, or the session made no governed command; FAIL when the
+    configured and assigned texts differ, the transcript does not hold the
+    assigned text filled, or no governed command was admitted; else PASS."""
+    if ri["result"] == "NOT_STAGED":
+        return "NOT_APPLICABLE", None
+    decisions = [d for d in session["gate"]["admitted"] if d[0]]
+    refusals, first_allow = 0, None
+    for d in decisions:
+        if d[1] == "ALLOW":
+            first_allow = d[0]
+            break
+        refusals += 1
+    assigned = (ri["staged"] or [None])[0]
+    conf = (configured or {}).get(ri["route"]) or {}
+    notes = {
+        "configured": conf.get("sha256"), "assigned": assigned,
+        "delivered": [d[3] for d in ri["delivered"]],
+        "delivered_result": ri["result"],
+        "effective": {
+            "first_governed": decisions[0][0] if decisions else None,
+            "first_decision": decisions[0][1] if decisions else None,
+            "refusals_before_admitted": refusals,
+            "first_admitted": first_allow,
+            "protocol_followed": bool(first_allow) and refusals == 0}}
+    if configured is None or ri["result"] in ("UNREADABLE", "UNPARSED"):
+        return "OPEN", notes
+    if conf.get("sha256") != assigned or ri["result"] != "DELIVERED":
+        return "FAIL", notes
+    if not decisions:
+        return "OPEN", notes
+    return ("PASS" if first_allow else "FAIL"), notes
 
 
 PART_STATES = {"accepted": "ACTIVE", "missing": "ACTIVE",
@@ -2163,6 +2408,15 @@ def run_checks(truth, store):
                 "transcript_cwd": t["cwd"]}
             if ri["result"] == "UNREADABLE":
                 notes["route"]["reason"] = t["reason"]
+        # ROUTE_IDENTITY (D-TF-77): the instructions CONFIGURED for the
+        # launch the session ran in, ASSIGNED with its assignment and
+        # DELIVERED in its own transcript are one text; and EFFECTIVE: its
+        # first governed command was admitted, its refusals before it
+        # counted.
+        checks["ROUTE_IDENTITY"], identity = route_identity(
+            s, ri, configured_routes(truth, s))
+        if identity is not None:
+            notes["route_identity"] = identity
         sess_out.append({"attempt_id": s["attempt_id"],
                          "sequence_id": s["sequence_id"],
                          "unit": seq.get("unit"),
@@ -2282,7 +2536,8 @@ def run_checks(truth, store):
                     "orphan_sequences"] else "FAIL"}
     return {"sessions": sess_out, "sequences": seq_out, "decisions": unit_out,
             "revisions": revisions, "reasoning": reasoning_out,
-            "parts": part_checks(truth), "global": globals_}
+            "parts": part_checks(truth), "launches": launch_checks(truth),
+            "global": globals_}
 
 
 # ------------------------------------------------------ requirement rows
@@ -2688,6 +2943,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = scan_lifecycle_items(scans_root)
         elif kind == "PART_CHAIN":
             items = part_chain_items(truth, checks)
+        elif kind == "LAUNCH_IDENTITY":
+            items = launch_identity_items(checks)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -2978,6 +3235,24 @@ FAULTS = [
      lambda d: (lambda s: s.__setitem__(
          2, "missing" if s[2] == "accepted" else "accepted"))(
          _first(d["parts"], lambda p: p["shown"])["shown"][0])),
+    # D-TF-80: the launch identity, and D-TF-77's CONFIGURED identity in it.
+    ("a launch's configuration said not to hold its identity",
+     "FACT_MISMATCH", "launches.json",
+     lambda d: (lambda l: l.update(
+         configuration_holds=not l["configuration_holds"]))(
+         _first(d["launches"], lambda l: True))),
+    ("a launch's code commit changed", "FACT_MISMATCH", "launches.json",
+     lambda d: _first(d["launches"], lambda l: True)["code"].update(
+         revision="0" * 40)),
+    ("a launch's configured route instructions changed", "FACT_MISMATCH",
+     "launches.json",
+     lambda d: _first(list(_first(d["launches"], lambda l: (l[
+         "configuration"] or {}).get("routes"))["configuration"][
+         "routes"].values()), lambda r: True).update(
+         sha256="sha256:" + "3" * 64)),
+    ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
+     "scan.json",
+     lambda d: d["requirements"].pop()),
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
@@ -2990,7 +3265,9 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "RESULT_NAMES_NO_REVIEW", "TERMINAL_EXACT_PATH",
                "SNAPSHOT_FREEZE", "GENERATION", "GENERATION",
                "ROUTE_INSTRUCTIONS",
-               "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN")
+               "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN",
+               "LAUNCH_IDENTITY", "LAUNCH_IDENTITY", "ROUTE_IDENTITY",
+               "GENERATION")
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -3082,7 +3359,8 @@ def main(argv=None):
         snaps[name] = Snapshot(path)
         snaps[name].file_hash = hash_path(path)
     store = Store(sdoc["store_root"])
-    reqs = read_requirements(repo, sdoc)
+    code_repo = requirements_root(sdoc, repo)
+    reqs = read_requirements(code_repo, sdoc)
     marks = requirement_marks(reqs)
     truth = derive_all(snaps, store, repo, sdoc.get("gate_root"), marks)
     derived = time.time()
@@ -3092,7 +3370,7 @@ def main(argv=None):
     checks = run_checks(truth, store)
     checked = time.time()
 
-    eras = derive_eras(repo, reqs, sdoc.get("eras") or {})
+    eras = derive_eras(code_repo, reqs, sdoc.get("eras") or {})
     root = os.path.dirname(scan)
     runs = {}
     cache = os.path.join(root, "tests-cache")
@@ -3108,9 +3386,9 @@ def main(argv=None):
             runs[rid] = read_json(cached)
         elif args.run_tests:
             runs[rid] = run_commit_tests(
-                repo, era["commit"], era["parent"], doc["tests"],
-                os.path.abspath(args.tree_parent or os.path.dirname(repo)),
-                sys.executable, cache)
+                code_repo, era["commit"], era["parent"], doc["tests"],
+                os.path.abspath(args.tree_parent or os.path.dirname(
+                    code_repo)), sys.executable, cache)
 
     previous = None
     if args.previous:
@@ -3132,7 +3410,7 @@ def main(argv=None):
         if doc.get("missing"):
             rows.append({"requirement": rid, "missing": True})
             continue
-        mstatus, mdetail = mechanism(repo, doc, eras, runs)
+        mstatus, mdetail = mechanism(code_repo, doc, eras, runs)
         prod = production(doc, eras.get(rid) or {}, truth, checks, store,
                           snaps, root)
         afters = [e.get("after") or e.get("era_consistent") for e in prod]
@@ -3163,7 +3441,7 @@ def main(argv=None):
     write_json(os.path.join(vdir, "objectives.json"), dict(
         stamp, decisions=checks["decisions"], revisions=checks["revisions"],
         reasoning=checks["reasoning"], parts=checks.get("parts") or [],
-        global_checks=globals_))
+        launches=checks.get("launches") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
         stamp, rows=rows))
     write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
@@ -3182,7 +3460,7 @@ def main(argv=None):
     for d in checks["decisions"]:
         for c, v in d["checks"].items():
             by_check.setdefault(c, []).append(v)
-    for p in checks.get("parts") or []:
+    for p in (checks.get("parts") or []) + (checks.get("launches") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]
