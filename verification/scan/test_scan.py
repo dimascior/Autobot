@@ -875,6 +875,29 @@ class PackageFulfillmentTests(unittest.TestCase):
                          "NOT_TERMINATED")
 
 
+class PackageClaimTests(unittest.TestCase):
+    """What a package claims is worded for any objective. The claims named
+    Pilot 4, whose package was the first; in the package of the B26
+    production run they read "pilot 4's revision instructions omitted
+    corrections" beside that run's own documents, and D-TF-79 had none."""
+
+    def test_no_claim_names_an_objective(self):
+        for text, _rid, _document, _pointer in producer.CLAIMS:
+            self.assertNotIn("pilot", text.lower(), text)
+
+    def test_each_claim_names_its_requirement_and_a_package_document(self):
+        self.assertEqual(
+            [rid for _text, rid, _document, _pointer in producer.CLAIMS],
+            ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
+             "D-TF-75", "D-TF-76", "D-TF-79"])
+        for text, rid, document, pointer in producer.CLAIMS:
+            # C8 is the defect D-TF-70's row carries.
+            self.assertTrue(text.startswith(
+                "C8:" if rid == "D-TF-70" else rid + ":"), text)
+            self.assertTrue(document.endswith(".json") and
+                            pointer.startswith("/"), text)
+
+
 class _Refusals:
     """A plan store whose refusal query answers ``rows``."""
 

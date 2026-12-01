@@ -349,6 +349,45 @@ def terminal_document_verdict(verdicts):
     return "PASS" if "PASS" in verdicts else "OPEN"
 
 
+# ----------------------------------------------------------------- claims
+
+# What a package claims: the claim, the requirement whose row the verifier
+# gives for it, and the package document and pointer that carry it. The
+# words name no objective; the package says which one it is about. (They
+# named Pilot 4, whose package was the first, and read wrongly in the
+# package of the B26 production run.)
+CLAIMS = (
+    ("D-TF-71: the sessions that were lent a terminal read it from"
+     " .autobot/inputs/TERMINAL.md, reported it and created no other; a"
+     " reported replacement of a terminal the session had used is counted"
+     " apart",
+     "D-TF-71", "terminal_usage.json", "/verdict"),
+    ("D-TF-72: the previous result was selected, staged in parts that"
+     " rebuild it, and read",
+     "D-TF-72", "revision_inputs.json", "/verdict"),
+    ("D-TF-73: every citation of the revision is open to its reviewer",
+     "D-TF-73", "citation_visibility.json", "/verdict"),
+    ("C8: whether a revision's instruction omitted corrections that the"
+     " rejecting reviews before it had asked for (true: the defect is"
+     " shown in this objective)",
+     "D-TF-70", "instruction_carry.json", "/c8_demonstrated"),
+    ("D-TF-74: a revision's instruction is the Delegator's words and the"
+     " ledger of every correction, and its decision records the ledger's"
+     " provenance",
+     "D-TF-74", "requirement_results.json", "/rows[requirement=D-TF-74]"),
+    ("D-TF-75: the objective's lifecycle ended; its fulfillment is derived"
+     " and recorded apart",
+     "D-TF-75", "fulfillment_status.json", "/fulfillment"),
+    ("D-TF-76: a --verify run's scans record how the run ended, the code"
+     " it ran and the generation each follows",
+     "D-TF-76", "requirement_results.json", "/rows[requirement=D-TF-76]"),
+    ("D-TF-79: a run with nothing in flight ends: a sequence halted in"
+     " verification and replaced by the plan no longer holds it open, and"
+     " a launch does not repeat an end state that changed nothing",
+     "D-TF-79", "requirement_results.json", "/rows[requirement=D-TF-79]"),
+)
+
+
 # ---------------------------------------------------- fulfillment (D-TF-75)
 
 # A proposal a budget refused: its note begins with one of these, compared
@@ -1358,45 +1397,11 @@ class Package:
                     "located": verdict("reconciliation.json",
                                        "/rows[requirement=%s]" % rid)}
 
-        claims = [
-            {"claim": "D-TF-71: the revision's and its reviewer's sessions"
-                      " used the lent terminal at .autobot/inputs/TERMINAL.md",
-             "verifier_row": row("D-TF-71"),
-             "package": {"document": "terminal_usage.json",
-                         "pointer": "/verdict"}},
-            {"claim": "D-TF-72: the previous result was selected, staged in"
-                      " parts that rebuild it, and read",
-             "verifier_row": row("D-TF-72"),
-             "package": {"document": "revision_inputs.json",
-                         "pointer": "/verdict"}},
-            {"claim": "D-TF-73: every citation of the revision is open to its"
-                      " reviewer",
-             "verifier_row": row("D-TF-73"),
-             "package": {"document": "citation_visibility.json",
-                         "pointer": "/verdict"}},
-            {"claim": "C8: pilot 4's revision instructions omitted"
-                      " corrections earlier rejecting reviews asked for",
-             "verifier_row": row("D-TF-70"),
-             "package": {"document": "instruction_carry.json",
-                         "pointer": "/c8_demonstrated"}},
-            {"claim": "D-TF-74: a revision's instruction is the Delegator's"
-                      " words and the ledger of every correction, and its"
-                      " decision records the ledger's provenance",
-             "verifier_row": row("D-TF-74"),
-             "package": {"document": "requirement_results.json",
-                         "pointer": "/rows[requirement=D-TF-74]"}},
-            {"claim": "D-TF-75: the objective's lifecycle ended; its"
-                      " fulfillment is derived and recorded apart",
-             "verifier_row": row("D-TF-75"),
-             "package": {"document": "fulfillment_status.json",
-                         "pointer": "/fulfillment"}},
-            {"claim": "D-TF-76: a --verify run's scans record how the run"
-                      " ended, the code it ran and the generation each"
-                      " follows",
-             "verifier_row": row("D-TF-76"),
-             "package": {"document": "requirement_results.json",
-                         "pointer": "/rows[requirement=D-TF-76]"}},
-        ]
+        # A requirement the generation does not read has no row to stand
+        # beside its claim, so the package does not make that claim.
+        claims = [{"claim": text, "verifier_row": row(rid),
+                   "package": {"document": document, "pointer": pointer}}
+                  for text, rid, document, pointer in CLAIMS if rid in rows]
         for c in claims:
             c["chain"] = ["claim", "verifier row (verdicts/reconciliation.json)",
                           "package document", "facts of generation " +
