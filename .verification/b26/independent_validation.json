@@ -1,0 +1,98 @@
+{
+ "checks": {
+  "C8": {
+   "instructions": 7,
+   "latest_findings": 4,
+   "verdict": "PASS"
+  },
+  "CAS": {
+   "objects_checked": 269,
+   "verdict": "PASS"
+  },
+  "CLOSURE": {
+   "contracts": 18,
+   "fulfillment": "LIMIT_EXHAUSTED",
+   "objective": "COMPLETE",
+   "repairs": 7,
+   "verdict": "PASS"
+  },
+  "D-TF-71": {
+   "sessions": [
+    {
+     "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80",
+     "verdict": "PASS"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "D-TF-72": {
+   "revisions": [
+    {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+     "coverage": [
+      9,
+      178
+     ],
+     "observed": false,
+     "staged": false
+    },
+    {
+     "attempt_id": "at_a9c59772e2aa53dd572da893b9019660",
+     "coverage": [
+      9,
+      396
+     ],
+     "observed": false,
+     "staged": false
+    },
+    {
+     "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b",
+     "coverage": [
+      370,
+      370
+     ],
+     "observed": true,
+     "staged": true
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "D-TF-73": {
+   "failing_lines": 26,
+   "verdict": "PASS"
+  },
+  "ENVELOPE": {
+   "documents": 28,
+   "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+   "verdict": "PASS"
+  },
+  "LOCATORS": {
+   "rows_resolved": 222,
+   "verdict": "PASS"
+  },
+  "REGRESSION": {
+   "runs": [
+    {
+     "failed": 31,
+     "log": "regression-roimpl-322.log",
+     "new_failures": 0
+    }
+   ],
+   "verdict": "PASS"
+  }
+ },
+ "failures": [],
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "tools": {
+  "extract.py": "sha256:31813b0ee00ae50381f9245fe16fc38a265342d892146a21453f22f84399c27f",
+  "package.py": "sha256:63ecb24fbc03155ca1de0eba7e88e320c79e7067f879b438d868524a330c93fc",
+  "validate.py": "sha256:d04b9e05066145bcd81c66d5498dcfab7b349dc8011788adb31a3917acc051fe",
+  "verify.py": "sha256:28dfdb9bf3b14727bef30ae1c0ef33a52d1e1e9ccf3b79499483d0fb4fe0dab5"
+ },
+ "validator": "scan-validator/v1",
+ "verdict": "PASS"
+}

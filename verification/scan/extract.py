@@ -37,7 +37,9 @@ import sys
 from datetime import datetime, timezone
 from urllib.request import pathname2url
 
-EXTRACTOR_ID = "scan-extractor/v1"
+# v2 (B26): every scan is a generation (generation.json), and every fact
+# document carries its generation's identity.
+EXTRACTOR_ID = "scan-extractor/v2"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -140,6 +142,134 @@ def normal_address(address):
 def uri(path, *flags):
     return "file:" + pathname2url(os.path.abspath(path)) + (
         "?" + "&".join(flags) if flags else "")
+
+
+# ------------------------------------------------------------- generations
+#
+# A scan observes one GENERATION: a pair of copies of both databases taken
+# so that neither moved while the pair was produced. Its bounds, per
+# database, are the authority journal head, MAX(rowid) and COUNT(*) of the
+# tables below, and the reading connection's data_version, read before the
+# first copy and after the second on the same connections. The generation's
+# identity is the address of its record.
+
+GENERATION_SCHEMA = "scan-generation/v1"
+BOUND_TABLES = {
+    "autobot.db": ("transition_journal", "records", "sequences", "attempts",
+                   "attempt_receipts", "attempt_verifications",
+                   "attempt_artifacts", "instance_lease"),
+    "intelligence.db": ("objectives", "proposals", "findings",
+                        "workforce_events", "planning_events", "cycles",
+                        "orchestration_runs", "orchestration_nodes",
+                        "orchestration_authority_bindings",
+                        "orchestration_reasoning", "project_assignments",
+                        "driver_lease"),
+}
+
+
+def bounds_of(conn, name, data_version=True):
+    """One database's bounds through ``conn``."""
+    out = {}
+    for table in BOUND_TABLES[name]:
+        try:
+            row = conn.execute("SELECT MAX(rowid), COUNT(*) FROM %s"
+                               % table).fetchone()
+            out[table] = [row[0], row[1]]
+        except sqlite3.Error:
+            out[table] = None
+    if name == "autobot.db":
+        try:
+            row = conn.execute("SELECT seq, entry_hash FROM transition_journal"
+                               " ORDER BY seq DESC LIMIT 1").fetchone()
+            out["journal_head"] = [row[0], row[1]] if row else None
+        except sqlite3.Error:
+            out["journal_head"] = None
+    if data_version:
+        out["data_version"] = conn.execute(
+            "PRAGMA data_version").fetchone()[0]
+    return out
+
+
+def snapshot_pair(repo, snapdir):
+    """Both databases copied through read-only connections, bounded before
+    the first copy and after the second on the same connections. STABLE
+    when no bound moved: neither database changed while the pair was
+    produced."""
+    srcs = {n: sqlite3.connect(uri(os.path.join(repo, n), "mode=ro"),
+                               uri=True) for n in DATABASES}
+    try:
+        pre = {n: bounds_of(c, n) for n, c in srcs.items()}
+        started = now_utc()
+        for n, c in srcs.items():
+            dst = sqlite3.connect(os.path.join(snapdir, n))
+            try:
+                c.backup(dst)
+                dst.execute("PRAGMA journal_mode=DELETE")
+                dst.commit()
+            finally:
+                dst.close()
+        ended = now_utc()
+        post = {n: bounds_of(c, n) for n, c in srcs.items()}
+    finally:
+        for c in srcs.values():
+            c.close()
+    moved = sorted(n for n in DATABASES if pre[n] != post[n])
+    return ({n: os.path.join(snapdir, n) for n in DATABASES},
+            {"result": "MOVED" if moved else "STABLE", "moved": moved,
+             "by": "the extractor", "pre": pre, "post": post,
+             "copied_utc": [started, ended]})
+
+
+def source_identity(root):
+    """A checkout's Git identity: HEAD, its tree, the branch, and the
+    tracked files changed against HEAD with a hash of that diff."""
+    head = (git(root, "rev-parse", "HEAD") or "").strip() or None
+    status = git(root, "status", "--porcelain", "--untracked-files=no") or ""
+    diff = git(root, "diff", "HEAD") or ""
+    dirty = sorted(line for line in status.splitlines() if line)
+    return {"root": root, "commit": head,
+            "tree": (git(root, "rev-parse", "HEAD^{tree}") or "").strip()
+            or None,
+            "branch": (git(root, "rev-parse", "--abbrev-ref", "HEAD")
+                       or "").strip() or None,
+            "working_tree": {"clean": not dirty, "dirty": dirty,
+                             "diff_sha256": address_of(
+                                 diff.encode("utf-8")) if dirty else None}}
+
+
+def index_entries(path):
+    """The scans index's entries. A line that is no JSON object (a blank
+    one, or one a verifier stopped writing) is passed over."""
+    out = []
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(entry, dict):
+                out.append(entry)
+    return out
+
+
+def previous_generation(scans_root, scan_id):
+    """The newest earlier scan of the index, with its generation id when
+    it has one."""
+    index = os.path.join(scans_root, "index.jsonl")
+    if not os.path.isfile(index):
+        return None, None
+    entries = index_entries(index)
+    for entry in reversed(entries):
+        if entry.get("scan_id") and entry["scan_id"] != scan_id:
+            return entry["scan_id"], entry.get("generation_id")
+    return None, None
+
+
+def generation_id(record):
+    """The generation's identity: the address of its record without the
+    identity itself."""
+    body = {k: v for k, v in record.items() if k != "generation_id"}
+    return "gen:" + address_of(canonical(body).encode("utf-8"))
 
 
 def snapshot(live_path, dest):
@@ -558,6 +688,13 @@ def rule_parts(name, data, limit=PART_BYTES):
     """D-TF-72's rule: a file over ``limit`` bytes is also staged in parts
     of at most ``limit`` bytes, each ending at a line end (a longer line is
     cut where a character ends), named <name>.part1 onward."""
+    return [{"name": n, "part_sha256": address_of(p), "byte_count": len(p)}
+            for n, p in rule_part_bytes(name, data, limit)]
+
+
+def rule_part_bytes(name, data, limit=PART_BYTES):
+    """The parts D-TF-72's rule cuts, as (name, bytes): what a staged part
+    must hold when the worktree that held it is gone."""
     if len(data) <= limit:
         return []
     parts, current = [], b""
@@ -578,8 +715,7 @@ def rule_parts(name, data, limit=PART_BYTES):
         current += line
     if current:
         parts.append(current)
-    return [{"name": "%s.part%d" % (name, n), "part_sha256": address_of(p),
-             "byte_count": len(p)} for n, p in enumerate(parts, 1)]
+    return [("%s.part%d" % (name, n), p) for n, p in enumerate(parts, 1)]
 
 
 def part_order(name):
@@ -1271,15 +1407,25 @@ def build(args):
         raise SystemExit("this scan already has facts: %s" % facts)
     os.makedirs(facts, exist_ok=True)
     captured = now_utc()
+    request, request_sha = read_request(scan)
     if args.from_snapshot:
         snapdir = os.path.abspath(args.from_snapshot)
         paths = {n: os.path.join(snapdir, n) for n in DATABASES}
         taken = "an earlier capture"
+        guard = {"result": "UNGUARDED", "by": None, "moved": [],
+                 "note": "an earlier capture: no bounds were recorded with"
+                         " its copies"}
+        if request is not None and os.path.normcase(snapdir) == \
+                os.path.normcase(os.path.join(scan, "snapshots")):
+            taken = "the driver (%s, %s scan)" % (REQUEST,
+                                                   request.get("reason"))
+            bounds = (request.get("guard") or {}).get("pair")
+            guard = dict(bounds, by="the driver (request.json)") if bounds \
+                else dict(guard, note="the request records no pair bounds")
     else:
         snapdir = os.path.join(scan, "snapshots")
         os.makedirs(snapdir, exist_ok=True)
-        paths = {n: snapshot(os.path.join(repo, n), os.path.join(snapdir, n))
-                 for n in DATABASES}
+        paths, guard = snapshot_pair(repo, snapdir)
         taken = "this extraction"
     finished = now_utc()
     conns, sources = {}, {}
@@ -1331,8 +1477,44 @@ def build(args):
     reasoning = ledger.reasoning()
     continuity = ledger.continuity()
 
+    head = (git(repo, "rev-parse", "HEAD") or "").strip()
+    freeze, freeze_basis = freeze_of(lease, request, journal["head"])
+    # The generation: the copies' own bounds, which the guard's last
+    # reading must equal, and the identities of what was read and by what.
+    copied = {n: bounds_of(conns[n], n, data_version=False)
+              for n in DATABASES}
+    if guard.get("post"):
+        guard["copy_matches_post"] = all(
+            {k: v for k, v in guard["post"][n].items() if k != "data_version"}
+            == copied[n] for n in DATABASES)
+    prev_scan, prev_gen = previous_generation(os.path.dirname(scan),
+                                              os.path.basename(scan))
+    here = os.path.dirname(os.path.abspath(__file__))
+    generation = {
+        "schema": GENERATION_SCHEMA, "scan_id": os.path.basename(scan),
+        "capture_utc": captured, "taken_by": taken,
+        "source": source_identity(repo),
+        "runtime_code": (request or {}).get("code"),
+        "ending": (request or {}).get("ending"),
+        "tools": {"extractor": {"id": EXTRACTOR_ID,
+                                "path": os.path.abspath(__file__),
+                                "sha256": file_address(__file__)},
+                  "checkout": source_identity(os.path.dirname(
+                      os.path.dirname(here)))},
+        "snapshot": {n: {k: sources[n][k] for k in (
+            "sha256", "byte_count", "page_count", "page_size",
+            "schema_version")} for n in DATABASES},
+        "authority_journal_head": journal["head"],
+        "bounds": copied, "guard": guard,
+        "freeze": {"class": freeze, "basis": freeze_basis},
+        "previous_scan": prev_scan, "previous_generation": prev_gen,
+        "request": None if request is None else {"file": REQUEST,
+                                                 "sha256": request_sha}}
+    generation["generation_id"] = generation_id(generation)
+
     stamp = {"extractor": EXTRACTOR_ID,
-             "snapshot": {n: sources[n]["sha256"] for n in DATABASES}}
+             "snapshot": {n: sources[n]["sha256"] for n in DATABASES},
+             "generation": generation["generation_id"]}
 
     def write(name, doc):
         with open(os.path.join(facts, name), "w", encoding="utf-8",
@@ -1341,12 +1523,7 @@ def build(args):
                       ensure_ascii=False)
             fh.write("\n")
 
-    head = (git(repo, "rev-parse", "HEAD") or "").strip()
-    request, request_sha = read_request(scan)
-    if request is not None and args.from_snapshot and os.path.normcase(
-            snapdir) == os.path.normcase(os.path.join(scan, "snapshots")):
-        taken = "the driver (%s, %s scan)" % (REQUEST, request.get("reason"))
-    freeze, freeze_basis = freeze_of(lease, request, journal["head"])
+    write("generation.json", generation)
     write("scan.json", {
         "scan_id": os.path.basename(scan), "captured_utc": captured,
         "finished_utc": finished, "snapshot_taken_by": taken,
@@ -1390,6 +1567,11 @@ def build(args):
     print("snapshot %s (%s): driver lease %s; journal head %s" % (
         snapdir, taken, "absent" if lease is None else "HELD",
         journal["head"][0] if journal["head"] else None))
+    print("generation %s: pair guard %s%s; previous %s" % (
+        generation["generation_id"], guard["result"],
+        "" if guard.get("copy_matches_post", True) else
+        " (the copies do not match the last bounds)",
+        prev_gen or prev_scan or "none"))
     for rid, era in sorted(eras.items()):
         print("  era %s from %s (%s)" % (rid, era["start_utc"],
                                          era["basis"][:60]))

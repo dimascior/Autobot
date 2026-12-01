@@ -1,0 +1,784 @@
+"""B26: the evidence package, validated independently and sealed.
+
+The package (package.py) is the extractor's lineage. This program is the
+verifier's: it imports verify.py's own readers (its snapshot, store,
+transcript reader, part cut and review-naming rule) and nothing of the
+extractor or the producer. It then does five things:
+
+1. ENVELOPE: every document names the generation the scan holds.
+2. LOCATORS: every row a document cites resolves in the generation's
+   copies, by its primary key, to a row of the same hash and fields.
+3. CAS: every store object a document cites is present, of that address
+   and size.
+4. DERIVATIONS: it re-derives each claim from the copies, the store and
+   the transcripts, with its own code:
+   - D-TF-71: the lent terminal and the session's read-back;
+   - D-TF-72: the previous result's selection, its parts, the rebuilt
+     object, and line coverage;
+   - D-TF-73: the citations its reviewer could not see;
+   - C8: instruction carry and the review delta;
+   - budget, closure and fulfillment.
+5. FAULTS: it plants one fault of each kind in a copy of the package and
+   checks that it catches each.
+It writes independent_validation.json and adversarial_matrix.json, then
+seals the package with manifest.json and manifest.sha256.
+
+Stdlib only; it imports nothing of Autobot.
+
+    python verification/scan/validate.py --package <package> --scan <scan>
+        --repo <repository>
+"""
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VALIDATOR_ID = "scan-validator/v1"
+STOP = frozenset((
+    "the and that this with from have into each their these those which"
+    " while when where there then than only also does should would could"
+    " must every some such other more most been being were will your they"
+    " them what both over under after before about above below again same"
+    " just very onto upon").split())
+SEALED = ("manifest.json", "manifest.sha256")
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(
+        "validate_" + name, os.path.join(HERE, name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+V = _load("verify")
+
+
+class Fails:
+    def __init__(self):
+        self.items = []
+
+    def add(self, code, where, detail=""):
+        self.items.append({"code": code, "where": where,
+                           "detail": str(detail)[:400]})
+
+    def codes(self):
+        return sorted({i["code"] for i in self.items})
+
+
+def read_docs(folder):
+    return {n: V.read_json(os.path.join(folder, n))
+            for n in sorted(os.listdir(folder))
+            if n.endswith(".json") and n not in SEALED + (
+                "independent_validation.json", "adversarial_matrix.json")}
+
+
+class Sources:
+    """The generation's copies and the store, read by the verifier."""
+
+    def __init__(self, scan, repo):
+        sdoc = V.read_json(os.path.join(scan, "facts", "scan.json"))
+        self.gen = V.read_json(os.path.join(scan, "facts", "generation.json"))
+        self.snaps = {n: V.Snapshot(sdoc["sources"][n]["path"])
+                      for n in V.DATABASES}
+        self.store = V.Store(os.path.join(repo, "store"))
+        self.intel, self.auth = (self.snaps["intelligence.db"],
+                                 self.snaps["autobot.db"])
+        self.package = None     # the folder being validated
+
+    def package_bytes(self, name):
+        """A file the package carries beside its documents (a log, a
+        list), or None."""
+        path = os.path.join(self.package or "", os.path.basename(name))
+        if not os.path.isfile(path):
+            return None
+        with open(path, "rb") as fh:
+            return fh.read()
+
+    def execution(self, attempt_id):
+        row = self.intel.one("SELECT execution FROM project_assignments"
+                             " WHERE attempt_id = ?", (attempt_id,))
+        return V.parse((row or {}).get("execution"), {}) or {}
+
+    def transcript(self, attempt_id):
+        rows = self.auth.rows(
+            "SELECT content_sha256 FROM attempt_witnesses WHERE attempt_id"
+            " = ? AND witness_kind = 'obj-13' ORDER BY admitted_utc,"
+            " admission_id", (attempt_id,))
+        data = self.store.get(rows[-1]["content_sha256"]) if rows else None
+        if not data or data[:4] == b"\x28\xb5\x2f\xfd":
+            return None, [], {}, []
+        return V.read_transcript(data)
+
+    def result(self, attempt_id):
+        rows = self.auth.rows(
+            "SELECT content_sha256 FROM attempt_artifacts WHERE attempt_id"
+            " = ? ORDER BY admitted_utc, admission_id", (attempt_id,))
+        return self.store.get(rows[-1]["content_sha256"]) if rows else None
+
+
+def walk(value, path, out):
+    if isinstance(value, dict):
+        out.append((path, value))
+        for k, v in value.items():
+            walk(v, path + "/" + k, out)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            walk(v, "%s[%d]" % (path, i), out)
+
+
+# ----------------------------------------------------------- the checks
+
+def check_envelope(docs, src, fails):
+    gid = src.gen["generation_id"]
+    packages = {d.get("package") for d in docs.values()}
+    objectives = {d.get("objective_id") for d in docs.values()}
+    for name, doc in docs.items():
+        if doc.get("generation") != gid:
+            fails.add("ENVELOPE_MISMATCH", name, "names %s, the scan holds %s"
+                      % (doc.get("generation"), gid))
+    if len(packages) != 1 or len(objectives) != 1:
+        fails.add("ENVELOPE_MISMATCH", "*", "documents disagree: %s %s" % (
+            sorted(map(str, packages)), sorted(map(str, objectives))))
+    return {"documents": len(docs), "generation": gid}
+
+
+def check_locators(docs, src, fails):
+    seen = 0
+    for name, doc in docs.items():
+        nodes = []
+        walk(doc, "", nodes)
+        for path, node in nodes:
+            if not {"database", "table", "primary_key", "row_sha256"} <= set(
+                    node):
+                continue
+            seen += 1
+            snap = src.snaps.get(node["database"])
+            row = snap.by_key(node["table"], node["primary_key"]) if snap \
+                else None
+            if row is None:
+                fails.add("LOCATOR_UNRESOLVED", name + path,
+                          V.canon(node["primary_key"]))
+                continue
+            if V.row_hash(row) != node["row_sha256"]:
+                fails.add("LOCATOR_MISMATCH", name + path, "row hash")
+            missing = set(node.get("fields") or []) - set(row)
+            if missing:
+                fails.add("LOCATOR_MISMATCH", name + path,
+                          "fields not in the row: %s" % sorted(missing))
+    return {"rows_resolved": seen}
+
+
+def check_cas(docs, src, fails):
+    seen = 0
+    for name, doc in docs.items():
+        nodes = []
+        walk(doc, "", nodes)
+        for path, node in nodes:
+            if "cas" not in node or "present" not in node:
+                continue
+            seen += 1
+            data = src.store.get(node["cas"]) if node["cas"] else None
+            if bool(node["present"]) != (data is not None) or (
+                    data is not None and (
+                        node.get("sha256") != node["cas"] or
+                        node.get("byte_count") != len(data))):
+                fails.add("CAS_MISMATCH", name + path, node.get("cas"))
+    return {"objects_checked": seen}
+
+
+def _part_bytes(name, data):
+    parts, at = [], 0
+    for p in V.cut_parts(name, data):
+        parts.append((p["name"] + ".md", data[at:at + p["byte_count"]]))
+        at += p["byte_count"]
+    return parts
+
+
+def _named_reads(calls, results, events, names):
+    texts, count = [], 0
+    for pos, call_id, _name, text in calls:
+        if any(n in V.flat(text) for n in names):
+            count += 1
+            texts.append((results.get(call_id) or (None, ""))[1])
+    for e in events:
+        if e[0] == "exec" and any(n in V.flat(e[3]) for n in names):
+            count += 1
+            texts.append(e[2])
+    return count, V.fold_text("\n".join(texts))
+
+
+def _coverage(data, text):
+    lines = V.lines_for(data)
+    return [sum(1 for l in lines if l in text), len(lines)]
+
+
+def check_revision_inputs(docs, src, fails):
+    doc = docs.get("revision_inputs.json") or {}
+    out = []
+    for rev in doc.get("revisions") or []:
+        aid = rev["attempt_id"]
+        ex = src.execution(aid)
+        prev = next((i for i in ex.get("revision_inputs") or []
+                     if i.get("kind") == "previous"), None)
+        if prev is None:
+            fails.add("DERIVATION_MISMATCH", "revision_inputs/" + aid,
+                      "no previous input in the assignment")
+            continue
+        data = src.store.get(prev.get("content_sha256")) or b""
+        name = prev.get("name")
+        recorded = (ex.get("staged_parts") or {}).get(name) or []
+        cut = _part_bytes(name, data)
+        own_staged = bool(recorded) and [
+            (p["name"] + ".md", V.addr(p.get("content_sha256")),
+             p.get("byte_count")) for p in recorded] == [
+                 (n, V.digest(b), len(b)) for n, b in cut] and V.digest(
+                     b"".join(b for _n, b in cut)) == V.addr(
+                         prev.get("content_sha256"))
+        meta, calls, results, events = src.transcript(aid)
+        names = [name + ".md"] + [n for n, _b in cut]
+        _count, text = _named_reads(calls, results, events, names)
+        strict = _coverage(data, text)
+        per_part_read = all(_named_reads(calls, results, events, [n])[0]
+                            for n, _b in cut) if cut else False
+        own_observed = per_part_read and strict[1] > 0 and \
+            strict[0] >= 0.95 * strict[1]
+        stated = rev["OBSERVED_READ"]["coverage_by_reads_naming_it"]
+        if [stated["numerator"], stated["denominator"]] != strict:
+            fails.add("DERIVATION_MISMATCH", "revision_inputs/%s/coverage"
+                      % aid, "stated %s/%s, derived %s/%s" % (
+                          stated["numerator"], stated["denominator"],
+                          strict[0], strict[1]))
+        if (rev["STAGED"]["verdict"] == "PASS") != own_staged:
+            fails.add("DERIVATION_MISMATCH", "revision_inputs/%s/STAGED"
+                      % aid, rev["STAGED"]["verdict"])
+        if (rev["OBSERVED_READ"]["verdict"] == "PASS") != own_observed:
+            fails.add("DERIVATION_MISMATCH", "revision_inputs/%s/OBSERVED"
+                      % aid, rev["OBSERVED_READ"]["verdict"])
+        out.append({"attempt_id": aid, "coverage": strict,
+                    "staged": own_staged, "observed": own_observed})
+    return {"revisions": out}
+
+
+def terminal_usage_derived(lent, reported, stated, created, used, read_back):
+    """The validator's own verdict for one session of terminal_usage.json,
+    from the assignment's row, the transcript and the result.
+
+    ``lent`` and ``reported`` are the row's terminal and reported terminal
+    (dicts, empty when absent), ``stated`` the result's terminal line,
+    ``created`` the terminals the transcript shows the session create,
+    ``used`` its calls to the lent terminal, ``read_back`` whether a read
+    of the exact path returned the lent terminal's name.
+
+    PASS: read back, reported and stated, no other created. Not judged: no
+    terminal lent (NOT_APPLICABLE), none reported (OPEN), or the lent one
+    used and then replaced by one the session created, reported and stated
+    (NOT_APPLICABLE). Everything else fails."""
+    tid = lent.get("terminal_id")
+    if not tid:
+        return "NOT_APPLICABLE"
+    if not reported.get("terminal_id"):
+        return "OPEN"
+    lent_pair = [lent.get("port"), tid]
+    rep_pair = [reported.get("port"), reported.get("terminal_id")]
+    if rep_pair == lent_pair:
+        return "PASS" if read_back and not created and stated == lent_pair \
+            else "FAIL"
+    replaced = read_back and used and stated == rep_pair and \
+        rep_pair[1] in [c[0] for c in created]
+    return "NOT_APPLICABLE" if replaced else "FAIL"
+
+
+def terminal_document_verdict(verdicts):
+    if "FAIL" in verdicts:
+        return "FAIL"
+    return "PASS" if "PASS" in verdicts else "OPEN"
+
+
+def check_terminal_usage(docs, src, fails):
+    doc = docs.get("terminal_usage.json") or {}
+    out = []
+    for s in doc.get("sessions") or []:
+        aid = s["attempt_id"]
+        ex = src.execution(aid)
+        lent = ex.get("terminal") or {}
+        tid = lent.get("terminal_id")
+        meta, calls, results, events = src.transcript(aid)
+        read_back = any(
+            tid and tid in (results.get(cid) or (None, ""))[1]
+            for _p, cid, _n, text in calls
+            if ".autobot/inputs/terminal.md" in V.flat(text).replace(
+                "\\", "/").lower()) or any(
+            tid and tid in e[2] for e in events if e[0] == "exec" and
+            ".autobot/inputs/terminal.md" in V.flat(e[3]).replace(
+                "\\", "/").lower())
+        rep = (ex.get("terminal_report") or {}).get("reported") or {}
+        result = (src.result(aid) or b"").decode("utf-8", "replace")
+        stated = V.terminal_of(result)
+        created = V.terminals_created(events)
+        used = sum(1 for _p, _c, _n, text in calls
+                   if tid and ("/term/" + tid + "/") in V.flat(text))
+        derived = terminal_usage_derived(lent, rep, stated, created, used,
+                                         bool(read_back))
+        if s["verdict"] != derived:
+            fails.add("DERIVATION_MISMATCH", "terminal_usage/" + aid,
+                      "stated %s, derived %s" % (s["verdict"], derived))
+        out.append({"attempt_id": aid, "verdict": derived})
+    whole = terminal_document_verdict([o["verdict"] for o in out])
+    if doc.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "terminal_usage/verdict",
+                  "stated %s, derived %s" % (doc.get("verdict"), whole))
+    return {"sessions": out, "document": whole}
+
+
+MD = re.compile(r"(\.autobot[/\\]inputs[/\\])?([\w.-]+?)(?:\.part\d+)?\.md\b")
+
+
+def check_citations(docs, src, fails):
+    doc = docs.get("citation_visibility.json") or {}
+    rev, reviewer = doc.get("revision") or {}, doc.get("reviewer") or {}
+    if not rev.get("attempt_id"):
+        return {"checked": False}
+
+    def inputs_of(aid):
+        names, addresses = {}, set()
+        for _kind, n, entry in V.staged_names(src.execution(aid)):
+            names[n + ".md"] = V.addr(entry.get("content_sha256"))
+            addresses.add(V.addr(entry.get("content_sha256")))
+        return names, addresses
+
+    syn_names, _ = inputs_of(rev["attempt_id"])
+    rev_names, rev_addresses = inputs_of(reviewer["attempt_id"])
+    reviews_given = any("review" in n for n in rev_names)
+    data = src.result(rev["attempt_id"]) or b""
+    failing = set()
+    for number, _offset, raw in V.byte_lines(data):
+        line = raw.decode("utf-8", "replace")
+        if V.names_a_review(line) and not reviews_given:
+            failing.add(number)
+        for m in MD.finditer(line):
+            name = m.group(2) + ".md"
+            if "review" in name.lower():
+                continue
+            if m.group(1) or name in syn_names:
+                seen = name in rev_names or syn_names.get(name) in \
+                    rev_addresses
+                if not seen:
+                    failing.add(number)
+    stated = set(doc.get("failing_lines") or [])
+    if stated != failing:
+        fails.add("DERIVATION_MISMATCH", "citation_visibility/failing_lines",
+                  "only stated %s; only derived %s" % (
+                      sorted(stated - failing)[:12],
+                      sorted(failing - stated)[:12]))
+    own = "FAIL" if failing else "PASS"
+    if doc.get("verdict") != own:
+        fails.add("DERIVATION_MISMATCH", "citation_visibility/verdict",
+                  doc.get("verdict"))
+    return {"failing_lines": len(failing), "verdict": own}
+
+
+def words(text):
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9_-]{3,}",
+                                  (text or "").lower()) if w not in STOP}
+
+
+def tokens(text):
+    return sorted(set(re.findall(r"\bC\d{1,3}\b", text or "")) |
+                  set(re.findall(r"(?<![\w.])\d{6}(?!\w)", text or "")))
+
+
+def _carried(f, instruction):
+    inst = words(instruction)
+    share = 0.0
+    for part in (f["statement"], f["follow_up"]):
+        w = words(part)
+        if w:
+            share = max(share, len(w & inst) / float(len(w)))
+    named = [t for t in tokens("\n".join([f["statement"], f["follow_up"],
+                                          f.get("affected_component") or ""]))
+             if re.search(r"(?<![\w.])%s(?![\w])" % re.escape(t), instruction)]
+    return share >= 0.5 or bool(named)
+
+
+def check_carry_and_delta(docs, src, fails):
+    history = (docs.get("review_history.json") or {}).get("reviews") or []
+    carry = docs.get("instruction_carry.json") or {}
+    # Each review's judgment and acceptance, re-read from its own result
+    # and the journal; its findings from the rows the history cites.
+    accepted_at = {}
+    for e in src.auth.rows("SELECT payload, appended_utc FROM"
+                           " transition_journal ORDER BY seq"):
+        p = V.parse(e["payload"], {}) or {}
+        if p.get("machine") == "sequence" and p.get("rule") in (
+                "t-s14", "t-s20") and p.get("subject_id"):
+            accepted_at.setdefault(p["subject_id"], e["appended_utc"])
+    for r in history:
+        text = (src.result(r["attempt_id"]) or b"").decode("utf-8", "replace")
+        own = V.judgment_of(text) or V.judgment_on_first_line(text)
+        if own != r["judgment"]:
+            fails.add("DERIVATION_MISMATCH", "review_history/%s" %
+                      r["sequence_id"], "judgment stated %s, read %s" % (
+                          r["judgment"], own))
+    for instr in carry.get("instructions") or []:
+        prop = src.intel.one("SELECT body FROM proposals WHERE proposal_id"
+                             " = ?", (instr["proposal_id"],)) or {}
+        body = V.parse(prop.get("body"), {}) or {}
+        text = (body.get("decision") or {}).get("description") or ""
+        applicable = [f for r in history if r["judgment"] == "REJECT" and
+                      (accepted_at.get(r["sequence_id"]) or "9") <=
+                      instr["created_utc"] for f in r["findings"]]
+        absent = [f["finding_id"] for f in applicable if not _carried(f, text)]
+        if sorted(absent) != sorted(instr.get("absent") or []):
+            fails.add("DERIVATION_MISMATCH", "instruction_carry/" +
+                      instr["proposal_id"], "absent stated %d, derived %d" % (
+                          len(instr.get("absent") or []), len(absent)))
+    delta = docs.get("review_delta.json") or {}
+    rows = {r["finding_id"]: r for r in delta.get("rows") or []}
+    if history:
+        latest, earlier = history[-1], history[:-1]
+        instr = next((i for i in carry.get("instructions") or []
+                      if i["proposal_id"] == delta.get(
+                          "reviewed_instruction")), None)
+        missing = set((instr or {}).get("absent") or [])
+        for f in latest["findings"]:
+            fw = words(f["statement"] + " " + f["follow_up"])
+            ft = set(tokens("\n".join([f["statement"], f["follow_up"],
+                                       f.get("affected_component") or ""])))
+            matches = []
+            for r in earlier:
+                for e in r["findings"]:
+                    ew = words(e["statement"] + " " + e["follow_up"])
+                    sim = len(fw & ew) / float(min(len(fw), len(ew))) \
+                        if fw and ew else 0.0
+                    shared = ft & set(tokens("\n".join([
+                        e["statement"], e["follow_up"],
+                        e.get("affected_component") or ""])))
+                    if shared or sim >= 0.5:
+                        matches.append((e, shared, sim))
+            if not matches:
+                own = "NEW"
+            elif any(e["finding_id"] in missing for e, _s, _m in matches):
+                own = "INSTRUCTION_CARRY"
+            elif any(e["finding_class"] == f["finding_class"] and (
+                    s or m >= 0.6) for e, s, m in matches):
+                own = "RECURRENCE"
+            else:
+                own = "REFINEMENT"
+            if (rows.get(f["finding_id"]) or {}).get("classification") != own:
+                fails.add("DERIVATION_MISMATCH", "review_delta/" +
+                          f["finding_id"], "stated %s, derived %s" % (
+                              (rows.get(f["finding_id"]) or {}).get(
+                                  "classification"), own))
+    return {"instructions": len(carry.get("instructions") or []),
+            "latest_findings": len(rows)}
+
+
+BUDGET_NOTES = ("budget:", "the objective's repairs budget is spent")
+
+
+def fulfillment_derived(open_run, retired, rejected, refused):
+    """The validator's own reading of D-TF-75's rule (closure.
+    fulfillment_of): NOT_TERMINATED while a run is open; LIMIT_EXHAUSTED
+    when work was retired or left rejected and a budget refused what it
+    needed, a contract or a repair; else retired work, rejected work, or
+    FULFILLED."""
+    if open_run:
+        return "NOT_TERMINATED"
+    if refused and (retired or rejected):
+        return "LIMIT_EXHAUSTED"
+    if retired:
+        return "COMPLETED_WITH_RETIRED_UNITS"
+    if rejected:
+        return "COMPLETED_WITH_REJECTED_WORK"
+    return "FULFILLED"
+
+
+def check_closure(docs, src, fails):
+    oid = next(iter(docs.values())).get("objective_id")
+    closure = docs.get("budget_and_closure.json") or {}
+    props = src.intel.rows("SELECT * FROM proposals WHERE objective_id = ?",
+                           (oid,))
+    contracts = len({p["sequence_id"] for p in props if p["class"] in (
+        "CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW") and p["status"] ==
+        "ADMITTED" and p.get("sequence_id")})
+    repairs = sum(1 for p in props if p["class"] in (
+        "REPAIR_TASK", "RETRY_UNIT", "REVISE_UNIT") and
+        p["status"] == "APPLIED")
+    run_rows = src.intel.rows("SELECT orchestration_id, status, created_utc"
+                              " FROM orchestration_runs WHERE objective_id"
+                              " = ?", (oid,))
+    began = min([r.get("created_utc") or "" for r in run_rows] or [""])
+    # What a budget refused since the run began: a contract, or a repair.
+    refused = [p for p in props if p["status"] == "REJECTED" and (
+        p.get("note") or "").lower().startswith(BUDGET_NOTES)
+        and (p.get("created_utc") or "") >= began]
+    retired = [p for p in props if p["class"] == "RETIRE_UNIT"]
+    budget = src.intel.one("SELECT * FROM objective_budgets WHERE"
+                           " objective_id = ?", (oid,)) or {}
+    stated = closure.get("usage") or {}
+    if [stated.get("contracts"), stated.get("repairs")] != [contracts,
+                                                           repairs]:
+        fails.add("DERIVATION_MISMATCH", "budget_and_closure/usage",
+                  "stated %s, derived %s" % (stated, [contracts, repairs]))
+    if (closure.get("limits") or {}).get("max_contracts") != budget.get(
+            "max_contracts"):
+        fails.add("DERIVATION_MISMATCH", "budget_and_closure/limits")
+    obj = src.intel.one("SELECT status FROM objectives WHERE objective_id"
+                        " = ?", (oid,)) or {}
+    history = (docs.get("review_history.json") or {}).get("reviews") or []
+    reject = bool(history) and history[-1]["judgment"] == "REJECT"
+    own = fulfillment_derived(
+        any(r["status"] == "ACTIVE" for r in run_rows), retired, reject,
+        refused)
+    stated_doc = docs.get("fulfillment_status.json") or {}
+    status = stated_doc.get("fulfillment")
+    if status != own:
+        fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
+                  "stated %s, derived %s" % (status, own))
+    # Where the runtime recorded its own reading (meta outcome:<run>), the
+    # package's must be the same one: a package that derives another
+    # fulfillment than the run recorded contradicts the record it cites.
+    recorded = None
+    for r in run_rows:
+        row = src.intel.one("SELECT value FROM meta WHERE key = ?",
+                            ("outcome:" + r["orchestration_id"],))
+        value = V.parse((row or {}).get("value"), None) if row else None
+        if isinstance(value, dict):
+            recorded = value.get("fulfillment")
+    if recorded is not None and recorded != own:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/recorded_by_the_runtime",
+                  "the run recorded %s, derived %s" % (recorded, own))
+    agrees = None if recorded is None else recorded == status
+    if "agrees_with_the_runtime" in stated_doc and \
+            stated_doc["agrees_with_the_runtime"] != agrees:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/agrees_with_the_runtime",
+                  "stated %s, derived %s" % (
+                      stated_doc["agrees_with_the_runtime"], agrees))
+    return {"contracts": contracts, "repairs": repairs,
+            "objective": obj.get("status"), "fulfillment": own,
+            "recorded_by_the_runtime": recorded}
+
+
+def check_regression(docs, src, fails):
+    """Each regression run the package carries, against its own log and
+    known list in the package: their bytes, the failures and counts the
+    log prints, and the failures the known list does not name."""
+    out = []
+    runs = (docs.get("regression_summary.json") or {}).get("runs") or []
+    for n, r in enumerate(runs):
+        log = (r.get("log") or {}).get("file")
+        if not log:
+            continue
+        where = "regression_summary/runs/%d" % n
+        raw = src.package_bytes(log)
+        if raw is None:
+            fails.add("CAS_MISMATCH", where, "the package lacks %s" % log)
+            continue
+        if "sha256:" + hashlib.sha256(raw).hexdigest() != r["log"].get(
+                "sha256"):
+            fails.add("CAS_MISMATCH", where, "the log's bytes")
+        text = raw.decode("utf-8", "replace")
+        failed = sorted({m.group(1) for m in re.finditer(
+            r"(?m)^FAILED (\S+)", text)})
+        if failed != r.get("failed"):
+            fails.add("DERIVATION_MISMATCH", where + "/failed",
+                      "stated %d, the log names %d" % (
+                          len(r.get("failed") or []), len(failed)))
+        m = re.search(r"(?m)^=*\s*(?:(\d+) failed, )?(\d+) passed", text)
+        counts = {"failed": int(m.group(1) or 0), "passed": int(m.group(2))} \
+            if m else None
+        if counts != r.get("counts"):
+            fails.add("DERIVATION_MISMATCH", where + "/counts",
+                      "stated %s, the log %s" % (r.get("counts"), counts))
+        new = None
+        kf = (r.get("known_failures") or {}).get("file")
+        if kf:
+            kraw = src.package_bytes(kf)
+            if kraw is None or "sha256:" + hashlib.sha256(kraw).hexdigest() \
+                    != r["known_failures"].get("sha256"):
+                fails.add("CAS_MISMATCH", where + "/known_failures", kf)
+            known = {line.strip() for line in (kraw or b"").decode(
+                "utf-8", "replace").splitlines() if line.strip()}
+            new = sorted(set(failed) - known)
+            if new != r.get("new_failures"):
+                fails.add("DERIVATION_MISMATCH", where + "/new_failures",
+                          "stated %s, derived %s" % (
+                              r.get("new_failures"), new))
+        out.append({"log": log, "failed": len(failed),
+                    "new_failures": None if new is None else len(new)})
+    return {"runs": out}
+
+
+CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
+          ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
+          ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
+          ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
+          ("REGRESSION", check_regression))
+
+
+def validate(folder, src):
+    src.package = folder
+    docs, fails, out = read_docs(folder), Fails(), {}
+    for name, check in CHECKS:
+        before = len(fails.items)
+        try:
+            out[name] = dict(check(docs, src, fails) or {})
+        except (KeyError, TypeError, IndexError, ValueError,
+                AttributeError) as exc:
+            fails.add("VALIDATOR_ERROR", name, "%s: %s" % (
+                type(exc).__name__, exc))
+            out[name] = {}
+        out[name]["verdict"] = "PASS" if len(fails.items) == before \
+            else "FAIL"
+    return out, fails
+
+
+def _first(seq, pred):
+    return next(x for x in seq if pred(x))
+
+
+FAULTS = [
+    ("a row locator's hash changed", "LOCATOR_MISMATCH", "objective.json",
+     lambda d: d["objective"]["located"].update(row_sha256="sha256:" +
+                                                "1" * 64)),
+    ("a store object's size changed", "CAS_MISMATCH", "revision_inputs.json",
+     lambda d: d["revisions"][-1]["SELECTED"]["object"].update(
+         byte_count=d["revisions"][-1]["SELECTED"]["object"]["byte_count"]
+         + 1)),
+    ("a revision's coverage raised", "DERIVATION_MISMATCH",
+     "revision_inputs.json",
+     lambda d: _first(d["revisions"], lambda r: r["OBSERVED_READ"][
+         "coverage_by_reads_naming_it"]["numerator"] < r["OBSERVED_READ"][
+             "coverage_by_reads_naming_it"]["denominator"])[
+         "OBSERVED_READ"]["coverage_by_reads_naming_it"].update(
+         numerator=10 ** 6)),
+    ("a terminal verdict flipped", "DERIVATION_MISMATCH",
+     "terminal_usage.json",
+     lambda d: d["sessions"][0].update(verdict="FAIL" if d["sessions"][0][
+         "verdict"] == "PASS" else "PASS")),
+    ("the terminal document's verdict changed", "DERIVATION_MISMATCH",
+     "terminal_usage.json",
+     lambda d: d.update(verdict="FAIL" if d["verdict"] == "PASS"
+                        else "PASS")),
+    ("a failing citation line dropped", "DERIVATION_MISMATCH",
+     "citation_visibility.json", lambda d: d["failing_lines"].pop()),
+    ("fulfillment said FULFILLED", "DERIVATION_MISMATCH",
+     "fulfillment_status.json",
+     lambda d: d.update(fulfillment="FULFILLED" if d["fulfillment"] !=
+                        "FULFILLED" else "LIMIT_EXHAUSTED")),
+    ("contracts used lowered", "DERIVATION_MISMATCH",
+     "budget_and_closure.json",
+     lambda d: d["usage"].update(contracts=d["usage"]["contracts"] - 1)),
+    ("an absent finding said carried", "DERIVATION_MISMATCH",
+     "instruction_carry.json",
+     lambda d: _first(d["instructions"], lambda i: i["absent"])[
+         "absent"].pop()),
+    ("a review-7 finding reclassified", "DERIVATION_MISMATCH",
+     "review_delta.json",
+     lambda d: d["rows"][0].update(classification="NEW" if d["rows"][0][
+         "classification"] != "NEW" else "RECURRENCE")),
+    ("a document names another generation", "ENVELOPE_MISMATCH",
+     "sessions.json", lambda d: d.update(generation="gen:sha256:" + "0" * 64)),
+    ("a regression failure dropped", "DERIVATION_MISMATCH",
+     "regression_summary.json", lambda d: d["runs"][-1]["failed"].pop()),
+]
+
+
+def run_faults(folder, src):
+    results = []
+    for title, expected, doc, plant in FAULTS:
+        work = tempfile.mkdtemp(prefix="package-fault-")
+        try:
+            copy_dir = os.path.join(work, "p")
+            shutil.copytree(folder, copy_dir)
+            path = os.path.join(copy_dir, doc)
+            data = V.read_json(path)
+            before = V.canon(data)
+            try:
+                plant(data)
+            except (StopIteration, IndexError, KeyError, TypeError):
+                results.append({"fault": title, "expected": expected,
+                                "caught": None,
+                                "note": "nothing in this package to plant"
+                                        " it in"})
+                continue
+            if V.canon(data) == before:
+                results.append({"fault": title, "expected": expected,
+                                "caught": None, "note": "the plant changed"
+                                                        " nothing"})
+                continue
+            V.write_json(path, data)
+            _out, fails = validate(copy_dir, src)
+            results.append({"fault": title, "expected": expected,
+                            "caught": expected in fails.codes(),
+                            "codes": fails.codes()})
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    return results
+
+
+def seal(folder):
+    files = {}
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if name in SEALED or not os.path.isfile(path):
+            continue
+        files[name] = {"sha256": V.hash_path(path),
+                       "bytes": os.path.getsize(path)}
+    raw = (json.dumps({"validator": VALIDATOR_ID, "files": files},
+                      sort_keys=True, indent=1) + "\n").encode("utf-8")
+    with open(os.path.join(folder, "manifest.json"), "wb") as fh:
+        fh.write(raw)
+    sealed = hashlib.sha256(raw).hexdigest()
+    with open(os.path.join(folder, "manifest.sha256"), "w", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write("%s  manifest.json\n" % sealed)
+    return sealed
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--package", required=True)
+    p.add_argument("--scan", required=True)
+    p.add_argument("--repo", required=True)
+    args = p.parse_args(argv)
+    folder = os.path.abspath(args.package)
+    src = Sources(os.path.abspath(args.scan), os.path.abspath(args.repo))
+    checks, fails = validate(folder, src)
+    faults = run_faults(folder, src)
+    caught = [f["caught"] for f in faults if f["caught"] is not None]
+    here = {n: V.hash_path(os.path.join(HERE, n))
+            for n in ("validate.py", "verify.py", "package.py", "extract.py")}
+    gid = src.gen["generation_id"]
+    V.write_json(os.path.join(folder, "independent_validation.json"), {
+        "validator": VALIDATOR_ID, "generation": gid, "tools": here,
+        "checks": checks, "failures": fails.items,
+        "verdict": "PASS" if not fails.items else "FAIL"})
+    V.write_json(os.path.join(folder, "adversarial_matrix.json"), {
+        "validator": VALIDATOR_ID, "generation": gid, "faults": faults,
+        "caught": [sum(caught), len(caught)]})
+    sealed = seal(folder)
+    print("package %s: validation %s (%d failures); faults caught %d of %d;"
+          " manifest %s" % (folder, "PASS" if not fails.items else "FAIL",
+                            len(fails.items), sum(caught), len(caught),
+                            sealed))
+    for name, check in checks.items():
+        print("  %-9s %s" % (name, check.get("verdict")))
+    for f in fails.items[:20]:
+        print("  %s %s %s" % (f["code"], f["where"], f["detail"][:200]))
+    return 0 if not fails.items and all(caught) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -101,6 +101,26 @@ from .planstore import readonly_view
 from .taskforce import Taskforce
 
 
+def _moved(ended):
+    """Whether an end-state pass changed anything (DEC-36): the Delegator
+    was told once that a run cannot move, or a run was completed. A run
+    whose completion was refused is as it was, so trying again changes
+    nothing."""
+    return any(e.get("asked") or e.get("status") == "APPLIED"
+               for e in ended or [])
+
+
+def _unended(ended):
+    """The runs an end-state pass could not end, each with the reason its
+    completion was refused: named in the closing report, never tried again
+    in the same launch."""
+    return [{"orchestration_id": e.get("orchestration_id"),
+             "objective_id": e.get("objective_id"),
+             "reason": e.get("reason") or e.get("status") or "not ended"}
+            for e in ended or []
+            if not e.get("asked") and e.get("status") != "APPLIED"]
+
+
 def _any_activity(planning, sweep, orchestration=None, coordinator=None):
     if coordinator and coordinator.get("admitted"):
         return True
@@ -362,7 +382,10 @@ class ContinuousDriver:
             planning, sweep, orchestration=orchestration,
             coordinator=coordinator_report)
         if t:
-            t.step_end(quiet)
+            # A quiet step waits for specialists only while one is in
+            # flight; otherwise nothing is left for this step to do.
+            t.step_end(quiet, waiting=not quiet
+                       or bool(self.taskforce.in_flight()))
 
         return {"coordinator": coordinator_report,
                 "orchestration": orchestration,
@@ -539,8 +562,17 @@ class ContinuousDriver:
             acted.append(ended)
             t = self._tracer
             if t:
-                t.result("run %s ended at the end state: %s" % (
-                    run_id[:24], ended.get("status")))
+                # Written at once: an end state falls between two steps, and
+                # a line buffered there is dropped with the next quiet step.
+                say = getattr(t, "note", None) or t.result
+                if ended.get("status") == "APPLIED":
+                    say("run %s ended at the end state: %s" % (
+                        run_id[:24],
+                        ended.get("fulfillment") or "completed"))
+                else:
+                    say("run %s could not be ended: %s" % (
+                        run_id[:24],
+                        ended.get("reason") or ended.get("status")))
         return acted
 
     # ------------------------------------------- fixes in effect (DEC-38)
@@ -854,6 +886,12 @@ class ContinuousDriver:
                             t.result("%s %s: %s" % (
                                 item["class"], item.get("node_key", "?"),
                                 item.get("reason") or item.get("status")))
+                        elif item.get("status") == "REFUSED":
+                            # A refused completion says why: without it the
+                            # terminal shows a run that simply stays open.
+                            t.result("%s refused: %s" % (
+                                item.get("class", "?"),
+                                item.get("reason") or "no reason given"))
                 orch["applied"] = applied
                 if hasattr(self.plan,
                            "persist_orchestration_application"):
@@ -1822,18 +1860,23 @@ class ContinuousDriver:
         simply leaves the loop quiet (``in_flight`` names it). ``run`` is
         the form that waits for it. With ``end_state`` this bounded form
         also ends the runs nobody can move (DEC-36), as ``run`` always
-        does; without it, a stuck run stays as it is for inspection."""
+        does; without it, a stuck run stays as it is for inspection. A run
+        whose completion is refused there is named in the report
+        (``unended_runs``) and the loop ends: trying again changes nothing."""
         steps = []
         quiet = 0
+        unended = []
         while len(steps) < max_steps:
             report = self.step()
             steps.append(report)
             quiet = quiet + 1 if report["quiet"] else 0
             if quiet >= quiet_steps:
-                if end_state and not self.taskforce.in_flight() and \
-                        self.end_state():
-                    quiet = 0
-                    continue
+                if end_state and not self.taskforce.in_flight():
+                    ended = self.end_state()
+                    if _moved(ended):
+                        quiet = 0
+                        continue
+                    unended = _unended(ended)
                 break
         else:
             raise RuntimeError(
@@ -1842,7 +1885,8 @@ class ContinuousDriver:
         if end_state:
             # DEC-22: the steward decides retention at the end state,
             # before the closing report, so the report shows its decisions.
-            return self._closing(steps, stewardship=self.steward())
+            return self._closing(steps, stewardship=self.steward(),
+                                 unended_runs=unended)
         return self._closing(steps)
 
     def run(self, max_wall_seconds=3600.0, poll_seconds=15.0,
@@ -1902,12 +1946,18 @@ class ContinuousDriver:
                     return self._closing(steps, stable=True,
                                          timed_out=False, waits=waited,
                                          restart=restart)
-                # DEC-36: every run ends by itself.
-                if self.end_state():
+                # DEC-36: every run ends by itself. A run whose completion
+                # is refused is as it was: the launch ends and names it with
+                # the reason, instead of trying again without end (the B26
+                # production run stepped about once a second for 73 minutes
+                # here, with no wall bound: nothing was in flight).
+                ended = self.end_state()
+                if _moved(ended):
                     quiet = 0
                     continue
                 # DEC-22: the steward decides retention for orchestrated
                 # work, before the closing report shows it.
                 return self._closing(steps, stable=True, timed_out=False,
                                      waits=waited,
-                                     stewardship=self.steward())
+                                     stewardship=self.steward(),
+                                     unended_runs=_unended(ended))

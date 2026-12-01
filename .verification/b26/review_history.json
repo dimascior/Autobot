@@ -1,0 +1,1545 @@
+{
+ "document": "review_history.json",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "reviews": [
+  {
+   "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+   "findings": [
+    {
+     "affected_component": "command_synthesis.md:23",
+     "content_sha256": "sha256:19f4ebe268cc446a479072323b34a6721683960c76569df017c07495ed82f759",
+     "evidence_refs": [
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:23",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:41",
+      "CODEAPI: query search --help",
+      "CODEAPI: query tree --help",
+      "CODEAPI: status --help"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up": "Label these rows as normalized synopsis shorthand or include the installed metavariables.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5"
+      },
+      "row_sha256": "sha256:ca176976d52b1dfa117de7d5787b337594eacb246096c8627120f475d60eaec9",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "The checked help rows match the installed option sets and argument roles but abbreviate value metavariables and omit the common -h option while presenting themselves as installed help shapes.",
+     "tokens": [
+      "command_synthesis.md:23"
+     ]
+    },
+    {
+     "affected_component": "command_synthesis.md:249",
+     "content_sha256": "sha256:a696629861375725544f231d9d6bd066bb8829ab01f0f4f1864000a7ea273e7e",
+     "evidence_refs": [
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/docs/command-awareness.md:3601",
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/docs/command-awareness.md:3612",
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/docs/command-awareness.md:3631",
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/docs/command-awareness.md:3637",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:249"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up": "Add a disposition and evidence reference for every 2026-11-01 FAIL and PARTIAL result, or mark it unresolved with a reason.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28"
+      },
+      "row_sha256": "sha256:b9a27bb51c4b1efbe437b3e930ea3f781d07ab7626342af02ab785ad4c4979e1",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The retest section disposes of only four 2026-11-01 results while command-awareness also records multiple other FAIL and PARTIAL outcomes, including trace, show, execution-trace, search, timeline-argument, and digest-facts results.",
+     "tokens": [
+      "command_synthesis.md:249"
+     ]
+    },
+    {
+     "affected_component": "command_synthesis.md:24",
+     "content_sha256": "sha256:0564dda0e8e553615eb17129585bca1a3a2af2eea701b9283b55b9962d8f842f",
+     "evidence_refs": [
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.given.search_surfaces.md:117",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.given.search_surfaces.md:45",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:24"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up": "Add the observed record 305873 and state that the complete result set and currency remain undetermined.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442"
+      },
+      "row_sha256": "sha256:e911c86f90be55fad862a5d4e28948818809a221928c33085565d6bfe0b4e6c7",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The search investigation could not determine the complete query text hit count or currency because the retained output was truncated and interleaved; the synthesis reports only that no currency block was observed.",
+     "tokens": [
+      "305873",
+      "command_synthesis.md:24"
+     ]
+    },
+    {
+     "affected_component": "command_synthesis.md:380",
+     "content_sha256": "sha256:dada7e7b718fa819a1579bf5b7c4fbaef5ddddf722a1be8fa911bf06462f9e32",
+     "evidence_refs": [
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/docs/command-awareness.md:2147",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:298",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:315",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:380",
+      "C:/Users/dimas/swarm-coordinator/autobot-wt-jt7j7rno/.autobot/inputs/command_synthesis.md:384"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up": "Add explicit evidence, full UTC capture time, identity basis, and falsification condition to C8–C12, and cite the accepted input path and line or exact command.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653"
+      },
+      "row_sha256": "sha256:ac21dbf4f1444cde478cd3b2196a231082b138dccf92b5778fdad4bea42367ad",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "C8–C12 do not each carry the required conclusion record fields. The Pilot 3 correction values also use time-only timestamps, and many sources are shorthand claim labels rather than directly retrievable path:line or command citations.",
+     "tokens": [
+      "C12",
+      "C8",
+      "command_synthesis.md:380"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_47ad487da930672a5c98cf81d908f343]"
+   },
+   "result": {
+    "byte_count": 21016,
+    "cas": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+     "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+    },
+    "sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777"
+   },
+   "review_binding": 1,
+   "reviewed_binding": 1,
+   "reviewed_record": "sha256:39e69fc5d9588414f5c0b5fde911c359375ebb9c4b5de7d18c4f14827d1c86d1",
+   "reviewed_sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "sequence_id": "sq_47ad487da930672a5c98cf81d908f343"
+  },
+  {
+   "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md search findings",
+     "content_sha256": "sha256:420d4faee3097600d9a1d07104d96ec46aa31c60d24042e9da053bf8bdfcefea",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:27",
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:64",
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:73",
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:76",
+      ".autobot/inputs/command_synthesis.md:117",
+      ".autobot/inputs/command_synthesis.md:28"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up": "Add the omitted identities, counts, capture window and result-set limitation, preserving the facts’ no-currency status.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085"
+      },
+      "row_sha256": "sha256:b88f9b3a63600ddf14f196c94f4afb37d72269952b9a1ecf049858a82e8a4225",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The synthesis omits the blocked search result 303583, the five gate.tool_use_id and twelve gate.command_sha256 fact rows, and the query-gates comparison limitation caused by --limit 1. These were material search investigation results, with the fact counts captured during 2026-11-28 21:56–22:00 UTC.",
+     "tokens": [
+      "303583"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md read-surface table",
+     "content_sha256": "sha256:5047e6c0d0e1324b828778ecee01e3664c2e6882721283f6a03dc884c06c5bdf",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:51"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up": "List runtime bootstrap plan --summary as the read operation and mark --out as outside this read-only surface.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8"
+      },
+      "row_sha256": "sha256:3b8020c758ece1c02ecb630c126323127242f00ee0e0e28665c1c1a5aa1e3b80",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The table includes runtime bootstrap plan --out as part of the read surface, even though the assigned scope identifies that output-writing form as an operator operation and includes only --summary for read-only runtime inspection.",
+     "tokens": []
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md conclusion records",
+     "content_sha256": "sha256:69f89fdf3ed40386aba1bad9451e21c8cfc22082680628af3d429a7cfcad025e",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:369",
+      ".autobot/inputs/command_synthesis.md:446",
+      ".autobot/inputs/command_synthesis.md:558",
+      ".autobot/inputs/command_synthesis.md:560",
+      "C:\\Users\\dimas\\Desktop\\HeliosEvidenceCatalog\\docs\\command-awareness.md:2147"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up": "Add identity basis to C1–C12 and complete conclusion records for C13–C15.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338"
+      },
+      "row_sha256": "sha256:806923d806c0f40554b2350e2ee6b49a4413725f4167fed60099c800278e34d0",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "C1–C12 do not state an explicit identity basis, and C13–C15 lack complete conclusion records with capture time, identity basis and falsification condition. The synthesis therefore does not meet the required conclusion-record format.",
+     "tokens": [
+      "C1",
+      "C12",
+      "C13",
+      "C15"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md digest traversal section",
+     "content_sha256": "sha256:46f8d414beeeb2e3f8170cf0ffeeb59746ba0d5937ced1a6a668f736cac277a8",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.digest_traversal.md:117",
+      ".autobot/inputs/command_synthesis.md:163"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up": "Qualify the claim to distinguish semantic digest nodes from artifact-trace evidence roles.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce"
+      },
+      "row_sha256": "sha256:9d8b017b0fb60b74ed49809dddc7469043f50d1925ea4d71981a84dc4e3c02f8",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The claim that traversals reach all links shown by query trace overstates the investigation: tree and descendant traversal expose the six-record hierarchy, while artifact-trace labels eight roles that are not all individually named record nodes.",
+     "tokens": []
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md query tree help shape",
+     "content_sha256": "sha256:2d9cfcee30febb50c408f2a23bc1aebdc7c724f4e6dc11b6379326ddc0dc76d1",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:30",
+      "query tree --help (captured 2026-11-29 01:37:35 UTC)"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up": "Use the installed metavariables or state that the table normalizes metavariable names.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257"
+      },
+      "row_sha256": "sha256:64ec39c006d50651c064bf91ac4343cf510a52e0fdcbc970f0077bba79084e08",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "The query tree row uses TYPE, DIGEST_TYPE, STATUS and BOUNDARY, while installed help prints FILTER_TYPE, FILTER_DIGEST_TYPE, FILTER_STATUS and FILTER_BOUNDARY.",
+     "tokens": []
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_4d806db9ecd2acb95b8326034997a452]"
+   },
+   "result": {
+    "byte_count": 18388,
+    "cas": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+     "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+    },
+    "sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf"
+   },
+   "review_binding": 2,
+   "reviewed_binding": 2,
+   "reviewed_record": "sha256:4489425961fb5ec13653578664973100cb8ea6eaac7e50720d5da2da6c7df13c",
+   "reviewed_sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452"
+  },
+  {
+   "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:9,262",
+     "content_sha256": "sha256:9b2bb4d368efd079fff126053adf5d410b2974c7f8fd080e4d98f5ec1d1536eb",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:262",
+      ".autobot/inputs/command_synthesis.md:9",
+      "C:\\Users\\dimas\\Desktop\\HeliosEvidenceCatalog\\src\\helios_evidence_catalog\\cli.py:462-472",
+      "CODEAPI: show --help"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up": "Add the missing show option, identify any abbreviated notation, and scope the parser-agreement claim to operations actually verified.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822"
+      },
+      "row_sha256": "sha256:7726146ebdc4d1e5048f83010753730008f105231caca333179429ea15bb11a9",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The read-surface table’s show row omits the installed --config CONFIG option, and the sampled table is presented as agreement for all operations although only four help shapes were checked in this review.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:9"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:22,61-75",
+     "content_sha256": "sha256:6abc990d6b96e9c754c479963800e0e43d42ceae0b0a6b12ea8f77504dc503cb",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:22",
+      ".autobot/inputs/command_synthesis.md:61",
+      ".autobot/inputs/command_synthesis.md:75",
+      ".autobot/inputs/search_surfaces.md:117",
+      ".autobot/inputs/search_surfaces.md:45"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up": "Add the query text limitation and attach UTC capture times to each moving lifecycle value.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91"
+      },
+      "row_sha256": "sha256:68ce5f4c9a0980b6bbced593cb1bf86dbcc49aa85abfbbe14200ab9822d38d67",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The query text row omits the investigation’s limitation that its output was truncated/interleaved and its full count and currency were undetermined. The lifecycle table also presents moving states and counts without UTC capture times at the values.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:22"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:81,268",
+     "content_sha256": "sha256:eddb50296fd9222ce6481d975f5ef6b3eb8c42ff13e5780d2ee7cda1c5f2c1ad",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:268",
+      ".autobot/inputs/command_synthesis.md:81",
+      ".autobot/inputs/record_and_trace.md:74",
+      ".autobot/inputs/record_and_trace.md:76"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up": "Remove 303583 from the zero-show claim or capture and cite its show/browse result with a UTC capture time.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb"
+      },
+      "row_sha256": "sha256:c6d51feca417f1ca8a0a8321a6460063a04702cf8a5976dfd26da16f72b2173f",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The synthesis attributes a zero physical-match show result to record 303583, but the cited record_and_trace captures cover only 303587, 303589, and 303603. The four-record physical-resolution claim is therefore unsupported for 303583.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:81",
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:240,270,295",
+     "content_sha256": "sha256:188c21e5c06fe2a00bba43c3d147ce41b030c8df7ea79f928535e54b87712c84",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:240",
+      ".autobot/inputs/command_synthesis.md:270",
+      ".autobot/inputs/command_synthesis.md:295",
+      ".autobot/inputs/command_synthesis.md:96",
+      ".autobot/inputs/search_surfaces.md:45",
+      "CODEAPI: query search 701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a --source akashic --schema decision --field command_sha256 --match exact --format summary --limit 10"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up": "Correct C5, the deeper-research item, the finding, and its suggested follow-up to distinguish a typed command hash attribute from a typed relationship to an execution.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682"
+      },
+      "row_sha256": "sha256:4674642a33bf8a991b4e0b681a0072e0e5cac10bee7f9ef175e3c79584bc555a",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The synthesis says denial linkage is only present in reason text and shared session identity, and later says denied records have no typed command_sha256. The accepted search result and the review’s exact-field query show a typed command_sha256 on denial rows; the missing typed links are execution, correlation, and tool-use relationships.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:240",
+      "C5"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:135",
+     "content_sha256": "sha256:4ba0ed131433f07ab99aed4b6e5e9aba47ec17cbc9e6f64b0747153dd68f9a98",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:135",
+      ".autobot/inputs/digest_traversal.md:68"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up": "Include the seed 3 same_command edge in the profile and edge-family summary.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2"
+      },
+      "row_sha256": "sha256:c9346eff65841f143fe0b3afc328b77c2f688d86268dc5ecbbcf2f1bf881f8c1",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The digest edge summary omits the seed 3 same_command edge reported in the digest traversal investigation.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:135"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02]"
+   },
+   "result": {
+    "byte_count": 24180,
+    "cas": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+     "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+    },
+    "sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c"
+   },
+   "review_binding": 3,
+   "reviewed_binding": 3,
+   "reviewed_record": "sha256:9f0286e8effb65fb91fb99ee67469403e51070e9138ddec22c7a4df252d5f583",
+   "reviewed_sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02"
+  },
+  {
+   "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:220,272",
+     "content_sha256": "sha256:901c978e6de18c33472b2d348536e722b94cacdc9aa6b7fa79c2b1fc0059b2ee",
+     "evidence_refs": [
+      "attest failures --help",
+      "cli.py:245-250",
+      "command-awareness.md:1830-1900"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "follow_up": "Replace the incorrect table comparison with a finding that the Operation table omits attest operations, then add the installed operation shape and states.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6"
+      },
+      "row_sha256": "sha256:502b1b4946a8dd3ed03b27aab69a746ab3165cdf59e3a7055fc7d82778f36486",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The synthesis says the Operation table gives obsolete states for `attest failures`, but the cited table contains no attest operations or state examples. Installed help and the parser list `unattested`, `unavailable`, `mismatch`, `stale`, and `error`.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:220"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:113,272",
+     "content_sha256": "sha256:9fc9524422336784be09471c2c1322618d006e442fc25c4f2c462e6664951421",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:27-29,145-156",
+      "query search 701d078e92bf5179108b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a --source akashic --schema blocked --field reason --match substring --format summary --limit 20 (observed<=2026-11-29T05:46:32Z)",
+      "query search 701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a --source akashic --schema blocked --field command_sha256 --match exact --format summary --limit 10 (observed<=2026-11-29T05:45:35Z)"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "follow_up": "State the typed-field result for all four refusal IDs separately from the reason-text result for the three supported IDs.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9"
+      },
+      "row_sha256": "sha256:ef76aaa413f7e0f858ffdebe85fa5d9cb7a889018ca8e7452dec22b8e7b595c1",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The synthesis broadly says the refusal hash also appears in reason text, while the investigation establishes reason-text matches for 303587, 303589, and 303603 only; record 303583 is shown in the typed blocked-field results, not the reason-text match set.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:113",
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:69-78",
+     "content_sha256": "sha256:e259b6de0605d238e16e827f63e195d4abaf20e523b06685ab243048a29f851b",
+     "evidence_refs": [
+      ".autobot/inputs/record_and_trace.md:41-43",
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/README.md:2068-2076",
+      "C:/Users/dimas/Desktop/HeliosEvidenceCatalog/README.md:2584-2633"
+     ],
+     "finding_class": "missing_requirement",
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "follow_up": "Separate before/after awareness under `OBSERVED` from `INTEGRITY_COMPARE` under `ASSESSED`, naming the operation and marking any unavailable verdict fields as unknown.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850"
+      },
+      "row_sha256": "sha256:603eb20f2cde0692ef50aaa266f539ae3e44317c60aaee1656baf92e4cf5a621",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The lifecycle table has no separate `ASSESSED` stage even though README’s lifecycle model distinguishes assessment from observation and the investigation reports `INTEGRITY_COMPARE` evidence.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:69"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:209",
+     "content_sha256": "sha256:da4e5b19b370877b8b6dc69412b02e0d722a6d8e22165d93c021993a459d0c66",
+     "evidence_refs": [
+      "command-awareness.md:3613-3614",
+      "query trace 20261031-q2-missing-valid-001 (review re-run, 2026-11-29; no currency block)",
+      "query trace 20261031-q7-dotnet-002 (review re-run, 2026-11-29; no currency block)"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "follow_up": "Update the historical re-test table with both observed outcomes and state that these trace outputs have no currency timestamp.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a"
+      },
+      "row_sha256": "sha256:ada2cd99bbe211cc1293171acbcab21f48851df4b62339757d32831ca23e81e7",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The synthesis leaves the Q2 missing-valid and Q7 dotnet failures as not re-tested. This review re-ran both traces on 2026-11-29 and both still returned only pending authorization records with no execution or outputs.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:209"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:7,57",
+     "content_sha256": "sha256:790824e1cd0f8f112d698d29ef96269f625f918cf939a7bb52a348b36fe50e6a",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:7,57",
+      "query search --help",
+      "query tree --help",
+      "status --help"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "follow_up": "Distinguish the investigations’ help checks, the synthesis’s `show` re-check, and this review’s independently checked operations.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61"
+      },
+      "row_sha256": "sha256:ef0031e9f01a4bcb9722d31c2af206590c08221b9020285fe0f93cb052531af2",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "The help-scope notes conflict about who checked `query search`, `query tree`, and `status`: the synthesis says it independently re-checked only `show`, while line 57 attributes one check per family to the review.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:7"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:271-273",
+     "content_sha256": "sha256:63336389e7615a83396619678816fe31a399e1db32148f20cdff84c87ff45122",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:271-273",
+      "command-awareness.md:2147-2159"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "follow_up": "Add evidence standing, retrieval, explicit UTC capture time, identity basis, reasoning, alternatives, freshness, and falsification condition to every central claim.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a"
+      },
+      "row_sha256": "sha256:b3f16b7193a209b43008c4f4b0542417a81b28addb35bc39889d1aacc742bd01",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The central claim records contain only `claim_id`, `statement`, and `sources`; they do not carry the requested capture time, identity basis, or falsification condition for each claim.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:271"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md:54,237,251",
+     "content_sha256": "sha256:fbf0accd21f4d1453c51faf6f278dcffdefd6b894e0a6d1e9e0932582e3ad119",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.currency_and_runtime.md:70,72",
+      ".autobot/inputs/command_synthesis.given.search_surfaces.md:51,58",
+      ".autobot/inputs/command_synthesis.md:54,237,251",
+      "Pilot 3 command census object sha256:604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "follow_up": "Add the census times 2026-11-28T13:03:57Z and 13:14:30Z, the runtime-reservations capture 2026-11-28T21:51:31Z, the plan capture 2026-11-28T21:53:14Z, and the preserved query-commands capture window or exact time.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1"
+      },
+      "row_sha256": "sha256:6d4ea93342aae2e5389c7684f9954033608220256cda77e8c7b85eba10e45691",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "Several moving values lack their UTC capture time: the reservation empty result, the two Pilot 3 command-census snapshots, the repeated command-search totals, and the repeated 2,004-chain plan count.",
+     "tokens": [
+      ".autobot/inputs/command_synthesis.md:54"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_40489d0862235f6f0553874d860382bc]"
+   },
+   "result": {
+    "byte_count": 26925,
+    "cas": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+     "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+    },
+    "sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334"
+   },
+   "review_binding": 4,
+   "reviewed_binding": 4,
+   "reviewed_record": "sha256:4850bde4157f0fabd19947e44431d4fcd5ed590b1cc3582f0944780081b2f73c",
+   "reviewed_sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "sequence_id": "sq_40489d0862235f6f0553874d860382bc"
+  },
+  {
+   "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md, C5 conclusion record",
+     "content_sha256": "sha256:bb143d1a9f2c02ad8ce747eab96a4d19ebf7c18d950049d8e8181f05573452fb",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:286",
+      ".autobot/inputs/command_synthesis.md:570"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f",
+     "follow_up": "Use a condition that could contradict the checkpoint evidence at its stated capture time, or create a separate time-bounded claim for future profile state.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f"
+      },
+      "row_sha256": "sha256:3f6935ace200c4caaf15c966a54f2f0be34a39c2ed63ad46b0228d2e532f06b5",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "C5’s falsification condition treats either possible covers_execution value after a future profile advance as a falsifier, which cannot refute its historical checkpoint claim.",
+     "tokens": [
+      "C5"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md, Section 6",
+     "content_sha256": "sha256:dd5fa4d50b0f54c04b956bc2eae65db69b30aa2167c55a7cacc186b8d194f5e8",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:160-177",
+      "command-awareness.md:3612-3637",
+      "search-query-contract.md:45-53"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db",
+     "follow_up": "Add the missing Q2 latest-valid result, correct the show, execution-trace, and search-source citations, and cite the search-query contract for invalid-tuple rejection.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db"
+      },
+      "row_sha256": "sha256:ea506f112ba3ed274d82a19c5a940de2a8468a76eab22b9131dd5c1253ccbcf3",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The 2026-11-01 re-test section omits the Q2 latest-valid result at command-awareness.md:3612 and misattributes several other results to incorrect lines, including an invalid-tuple check attributed to the execution-trace failure at line 3620.",
+     "tokens": [
+      "command-awareness.md:3612"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_8cd9f78c89d8511d0c5f22a4be2ba135]"
+   },
+   "result": {
+    "byte_count": 21588,
+    "cas": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+     "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135"
+    },
+    "sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de"
+   },
+   "review_binding": 5,
+   "reviewed_binding": 5,
+   "reviewed_record": "sha256:8fff66c7caa5395994c936d05821d9b07e94e1801f82bacb6cead5e4e3a2d7ff",
+   "reviewed_sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135"
+  },
+  {
+   "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md timeline re-test",
+     "content_sha256": "sha256:695a828ae3bf94209287f77339ed31d797d3bbfe8d3528b0197182f2c23880ee",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.digest_traversal.md",
+      ".autobot/inputs/command_synthesis.md:196",
+      ".autobot/inputs/command_synthesis.md:96",
+      "query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z (capture approximately 2026-11-29T09:03Z)"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:0157efeeeab3fe0b0e30c0d2338f6dc76ca92de706e9e41e5fcfeeb53aadb2c3",
+     "follow_up": "Separate the two intervals and cite the command/result for the original 2026-10-31 range.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:0157efeeeab3fe0b0e30c0d2338f6dc76ca92de706e9e41e5fcfeeb53aadb2c3"
+      },
+      "row_sha256": "sha256:dfdd7146661c3c3f297cca2ae34ce546b23e07817e03adda79f30122e1413c59",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The synthesis links the seed-3 timeline result to the previously empty 2026-10-31 interval, but the cited investigation queried a separate 2026-11-28 interval around seed 3. Re-running the original interval returned 10 nodes without seed 3.",
+     "tokens": []
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md C10",
+     "content_sha256": "sha256:2d2d93c8ceee333baf6b69a9f7c20e26795fc52c7bce33757de064b34040b04a",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:218",
+      ".autobot/inputs/command_synthesis.md:405",
+      "Get-Content -Raw 'C:\\Users\\dimas\\swarm-coordinator\\store\\objects\\60\\604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566'"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:2b45fe34176cce3a0b7d16b6e98e54ed3232d65947a78b823070fefb00925447",
+     "follow_up": "Remove the subtraction and report each metric independently at each stated capture.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:2b45fe34176cce3a0b7d16b6e98e54ed3232d65947a78b823070fefb00925447"
+      },
+      "row_sha256": "sha256:ec47d7ed72b116e5e67f65b7c1c511492493b1f73497f0425f76aaadaa06afec",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "C10 compares occurrences with resolved counts by stating that occurrences minus resolved equals ambiguous, and the pilot-3 correction passage repeats the same arithmetic. This violates the requirement to keep these metrics uncombined.",
+     "tokens": [
+      "C10"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md C15",
+     "content_sha256": "sha256:6aa1ca1fa4f8ccbc34638fca151810aef7d76ba6318daf81d225f8be96f24e43",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:490",
+      ".autobot/inputs/command_synthesis.md:493",
+      "query text 20261127-synthesis-001 --limit 1 (terminal buffer had no corresponding execution marker)"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:8fa1fb6debec7e0775337403bbc5ef1a040dbec440bfd288e6d713a2e0cd6096",
+     "follow_up": "Add the source capture UTC and obtain a clean, attributable query-text result.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:8fa1fb6debec7e0775337403bbc5ef1a040dbec440bfd288e6d713a2e0cd6096"
+      },
+      "row_sha256": "sha256:6d54f8cbecfc218e52debdcff1924057449dc483ef27040b9a9d036a6c3d1d96",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "C15 claims epoch-scoped record 305873 without a UTC capture time. The attempted query-text re-runs produced no attributable execution marker or result, so the claim remains independently unverified.",
+     "tokens": [
+      "305873",
+      "C15"
+     ]
+    },
+    {
+     "affected_component": ".autobot/inputs/command_synthesis.md C4",
+     "content_sha256": "sha256:f2d0562b48de3d6e8995699aa29264116995d2c37d9dc66dcbb38469a381b064",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.given.record_and_trace.md",
+      ".autobot/inputs/command_synthesis.md:303",
+      ".autobot/inputs/command_synthesis.md:305",
+      "show --namespace record_id 303583 --json --limit 5"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:9c1519820b12abde414bbb5ca6989bf4ccdce08c7254fa51566d74046adf9c70",
+     "follow_up": "Add the reason-search command and capture time, and cite the Review 4 output or state 303583's physical status only at the directly verified snapshot.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:9c1519820b12abde414bbb5ca6989bf4ccdce08c7254fa51566d74046adf9c70"
+      },
+      "row_sha256": "sha256:f7eee2bc6bf01aa5593d47261446e32f56ce938b4790da0ae2eb865aa389f2de",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "C4 does not give a command or capture UTC for its reason-text subset result, and its historical 303583 physical-state assertion points to an unprovided Review 4 result rather than a retrievable source in the four investigation inputs. A direct current show confirms physical_count 0 only at snapshot 2026-11-29T09:55:48.190532Z.",
+     "tokens": [
+      "303583",
+      "C4"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_45ebcf7c8e5a87775211485eb790b26d]"
+   },
+   "result": {
+    "byte_count": 21117,
+    "cas": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b",
+     "sequence_id": "sq_45ebcf7c8e5a87775211485eb790b26d"
+    },
+    "sha256": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011"
+   },
+   "review_binding": 6,
+   "reviewed_binding": 6,
+   "reviewed_record": "sha256:8cf334e9fc616e07a29d4a294677d0d3cee4f265a6e3475393c5a4b0cfa6846c",
+   "reviewed_sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "sequence_id": "sq_45ebcf7c8e5a87775211485eb790b26d"
+  },
+  {
+   "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80",
+   "findings": [
+    {
+     "affected_component": "command_synthesis C15 query text result",
+     "content_sha256": "sha256:45cdb9044f11975ad164344f7f996999e693260328924bb83b499e60beb91128",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:549–552",
+      "query text 20261127-synthesis-001 --limit 1; terminal read tail after request"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:040006f70cb7978434e48c1e5be7dcf2f0f21edfcfc6515a1af237fbf123eb72",
+     "follow_up": "Capture a completed query text result and its currency block before making any more specific claim.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:040006f70cb7978434e48c1e5be7dcf2f0f21edfcfc6515a1af237fbf123eb72"
+      },
+      "row_sha256": "sha256:504296101258fe05ba6ee475acdf00983fdbec787aeb096be21ce677ef0f5d13",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "My limited query text attempt did not yield a separately attributable result, so I could not independently verify its current hit set or currency; the synthesis transparently reports the same limitation for its own capture.",
+     "tokens": [
+      "C15"
+     ]
+    },
+    {
+     "affected_component": "command_synthesis C8 retrieval",
+     "content_sha256": "sha256:29416824b0b94a42d79313ca98570d1e9d311d21ea89fb187f859150ffd6b8ae",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:426–429",
+      "sqlite3 -readonly C:/Users/dimas/swarm-coordinator/autobot.db (current transition_journal CTE/LAG check at 2026-11-29T20:31:25.728Z)"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:4191cd444a7b454ff5ddafaf89a66c37d037079fe1ee4cbd2605728ec3c52530",
+     "follow_up": "Include the exact read-only SQL or a precise retrievable transcript reference for each stated capture.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:4191cd444a7b454ff5ddafaf89a66c37d037079fe1ee4cbd2605728ec3c52530"
+      },
+      "row_sha256": "sha256:af9502ee3e36668cd25d5dacea9303a95feedc6431456875fff3ecefa17bcf50",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "C8 gives its SQL retrieval as \"<adjacency query>\", which does not let a reader reproduce the historical adjacency results; the fresh check only establishes current linkage at its own capture.",
+     "tokens": [
+      "C8"
+     ]
+    },
+    {
+     "affected_component": "command_synthesis read-surface table, query gates row",
+     "content_sha256": "sha256:4982df26f872ff613e9b4c0494be01b56fc35008873cc808c546f876fa7824bc",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.part1.md:21",
+      ".autobot/inputs/command_synthesis.part1.md:46",
+      "cli.py:432–444",
+      "query gates --help"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:48ccbc19f5ac7a329761c45a8c7bbc3a6c7ba6daa9ebe9e4558ef8a88fb7ff1f",
+     "follow_up": "Add the nine missing options or identify the row as a selected-options summary and provide the complete synopsis.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:48ccbc19f5ac7a329761c45a8c7bbc3a6c7ba6daa9ebe9e4558ef8a88fb7ff1f"
+      },
+      "row_sha256": "sha256:020170aa760bfe8c245fcdef2ea2e4d7bfeda6e54817e2d00f37ae5e0e2d84ca",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The row lists only three filters although installed help and the parser expose nine additional options; the table’s stated shorthand policy does not account for those omissions.",
+     "tokens": []
+    },
+    {
+     "affected_component": "command_synthesis C1 help-shape scope",
+     "content_sha256": "sha256:748548df1b84305b01729cd3a0897a10e235b84a506285a5f78c0407e80ee42d",
+     "evidence_refs": [
+      ".autobot/inputs/command_synthesis.md:301",
+      ".autobot/inputs/command_synthesis.part1.md:21",
+      ".autobot/inputs/command_synthesis.part1.md:58–59",
+      ".autobot/inputs/command_synthesis.part1.md:70"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:c3622b50c528ec893d9e6923ba1790f5c9573ab2b8cb28f2056c58d9ad6c58b3",
+     "follow_up": "State that 41 is the number of family-level captures covering 39 distinct operation rows.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:c3622b50c528ec893d9e6923ba1790f5c9573ab2b8cb28f2056c58d9ad6c58b3"
+      },
+      "row_sha256": "sha256:97a57d20e88efc3fc35aa607df0e4254c181e4a147eb5b3eb2bf3c89a44360a9",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "C1’s 41-operation wording conflates family-level help captures with distinct operations because digest profiles and digest status are counted in both digest traversal and runtime; the table contains 39 distinct rows.",
+     "tokens": [
+      "C1"
+     ]
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_b1740aa0e513651adbc6359f77d85027]"
+   },
+   "result": {
+    "byte_count": 21498,
+    "cas": "sha256:3499746dfcc3f8f375529cc5d21af5707983e630f2e79f31c1be048475ab74ea",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80",
+     "sequence_id": "sq_b1740aa0e513651adbc6359f77d85027"
+    },
+    "sha256": "sha256:3499746dfcc3f8f375529cc5d21af5707983e630f2e79f31c1be048475ab74ea"
+   },
+   "review_binding": 7,
+   "reviewed_binding": 7,
+   "reviewed_record": "sha256:828c21faa6b98c53c59288e40263676a21d0d2507f6aeffc11dc5b9d81d18c4e",
+   "reviewed_sequence_id": "sq_85b49b9ee7d80e525b4b0fc8c33cc666",
+   "sequence_id": "sq_b1740aa0e513651adbc6359f77d85027"
+  }
+ ]
+}

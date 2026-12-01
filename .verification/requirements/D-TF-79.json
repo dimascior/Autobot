@@ -1,0 +1,47 @@
+{
+ "id": "D-TF-79",
+ "build": "B27-series",
+ "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+ "requirement": "A run with nothing in flight converges: a sequence halted in verification and replaced by the plan is discharged, so its finished attempts no longer hold the run open; an end state that changed nothing ends the launch instead of stepping again, naming each run it could not end and why; and a launch that leaves a run unended says so.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def attempts_in_flight(item):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "HALTED_SEQUENCES = (\"HALTED\", \"HALTED_AFTER_VERIFICATION\")"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "def _unended(ended):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "def _launch_ending(result):"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def end_state_items(truth, snaps):"}
+ ],
+ "tests": [
+  "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_halted_in_verification_is_discharged",
+  "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_a_retired_unit_halted_in_verification_lets_the_run_complete",
+  "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_the_end_state_ends_a_run_halted_in_verification",
+  "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_refused_end_stops_the_production_loop_and_names_the_run",
+  "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_a_resumed_quiet_run_ends_at_once_and_asks_nobody_again",
+  "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_repeated_steps_over_an_unchanged_state_change_nothing",
+  "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_the_closure_is_asked_once_per_unchanged_state",
+  "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_a_launch_that_left_a_run_unended_says_so",
+  "verification/scan/test_scan.py::EndStateTests::test_a_done_run_left_active_with_nothing_in_flight_fails",
+  "verification/scan/test_scan.py::EndStateTests::test_a_completed_run_passes_dated_by_its_completion"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_still_verifying_is_not_discharged",
+  "tests/autobot/test_unended_runs.py::DischargeTests::test_a_session_still_running_holds_a_halted_sequence_open",
+  "tests/autobot/test_unended_runs.py::DischargeTests::test_a_halted_sequence_the_plan_did_not_replace_is_not_discharged",
+  "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_run_that_ends_is_not_named",
+  "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_without_the_refusal_the_quiet_run_completes",
+  "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_the_other_endings_are_as_before",
+  "verification/scan/test_scan.py::EndStateTests::test_a_session_in_flight_or_a_held_lease_leaves_it_open",
+  "verification/scan/test_scan.py::EndStateTests::test_a_run_with_a_unit_still_to_do_is_not_read"
+ ],
+ "production": [
+  {"check": "END_STATE_CONVERGED", "era_basis": "run_completed"}
+ ],
+ "expectations": {
+  "before": "The B26 production run (obj-eng-20261130080220): every unit done or retired, nothing in flight, no driver lease after the operator stopped the driver at 2026-12-01T04:24:58Z, and the run still ACTIVE: FAIL, dated by its units' last binding change.",
+  "after": "A run whose units are all done or retired, with nothing in flight and no driver, is COMPLETED: PASS, dated by its completion. OPEN while a session is in flight or a driver holds the lease."
+ }
+}

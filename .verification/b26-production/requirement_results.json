@@ -1,0 +1,2091 @@
+{
+ "document": "requirement_results.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "located": {
+  "document": "verdicts/reconciliation.json",
+  "pointer": "/rows"
+ },
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "rows": [
+  {
+   "build": "B23",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": "the directory your session starts in"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": ".autobot/inputs/TERMINAL.md"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": ".autobot/inputs/TERMINAL.md"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "CONTRACT_MARK",
+     "era_consistent": "PASS",
+     "inconsistent": [],
+     "items": 56
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "TERMINAL_CLAIM",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 8,
+     "items_after": 14,
+     "items_before": 12,
+     "not_applicable": [
+      [
+       "at_e0dea26611106cfdcb6440f319171735",
+       {
+        "lent": [
+         47338,
+         "tmx0ukizec"
+        ],
+        "lent_calls": 42,
+        "reported": [
+         47338,
+         "tmx31lmx3n"
+        ]
+       }
+      ],
+      [
+       "at_9bc4749134e44af8ec511ec173c55262",
+       {
+        "lent": [
+         47338,
+         "tmx0uog0de"
+        ],
+        "lent_calls": 46,
+        "reported": [
+         47338,
+         "tmx3hka3rq"
+        ]
+       }
+      ],
+      [
+       "at_11aef9ebff69b7845177bc9393b4e245",
+       {
+        "lent": [
+         47338,
+         "tmx31lmx3n"
+        ],
+        "lent_calls": 26,
+        "reported": [
+         47338,
+         "tmx3fcesfo"
+        ]
+       }
+      ]
+     ],
+     "not_applicable_after": 3,
+     "not_applicable_before": 0,
+     "open_after": [
+      "at_fec40dec7a76feec5b7291c88e2c1565"
+     ]
+    }
+   ],
+   "requirement": "D-TF-69"
+  },
+  {
+   "build": "B23",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def revision_inputs"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def review_history"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "review_history(plan, nodes, node)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator_policy.py",
+      "phrase": "the earlier reviews' included"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "REVISION_SELECTION",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+       null
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       null
+      ],
+      [
+       "at_4ba892bfc21c0261c829d517c2b980d0",
+       null
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 4,
+     "items_before": 3,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "INPUTS_AS_ACCEPTED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 4,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "OPEN",
+     "check": "INPUTS_READ",
+     "failing_after": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        [
+         "command_synthesis.previous.md",
+         13,
+         178
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ]
+       ]
+      ],
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        [
+         "command_synthesis.previous.md",
+         370,
+         370
+        ],
+        [
+         "review_command_synthesis.1.md",
+         30,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         21,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         27,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         28,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         29,
+         150
+        ],
+        [
+         "review_command_synthesis.6.md",
+         143,
+         143
+        ]
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        [
+         "command_synthesis.previous.md",
+         21,
+         396
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         150,
+         150
+        ]
+       ]
+      ]
+     ],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 4,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "CORRECTIONS_CARRIED",
+     "failing_after": [
+      [
+       "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+       [
+        "C8"
+       ]
+      ],
+      [
+       "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+       [
+        "C8"
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+       [
+        "C8",
+        "identity basis"
+       ]
+      ],
+      [
+       "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+       [
+        "2026-11-01",
+        "C8",
+        "metavariable",
+        "query text"
+       ]
+      ],
+      [
+       "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+       [
+        "C8",
+        "identity basis",
+        "metavariable"
+       ]
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 8,
+     "items_before": 3,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-70"
+  },
+  {
+   "build": "B24",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": ".autobot/inputs/\" + TERMINAL_NOTE + \".md, in your working directory"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_contract_names_the_lent_terminals_file_exactly"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_governed_work_reports_its_terminal_and_reads_the_lent_one"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "CONTRACT_MARK",
+     "era_consistent": "PASS",
+     "inconsistent": [],
+     "items": 56
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "TERMINAL_CLAIM",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 10,
+     "items_after": 10,
+     "items_before": 16,
+     "not_applicable": [
+      [
+       "at_e0dea26611106cfdcb6440f319171735",
+       {
+        "lent": [
+         47338,
+         "tmx0ukizec"
+        ],
+        "lent_calls": 42,
+        "reported": [
+         47338,
+         "tmx31lmx3n"
+        ]
+       }
+      ],
+      [
+       "at_9bc4749134e44af8ec511ec173c55262",
+       {
+        "lent": [
+         47338,
+         "tmx0uog0de"
+        ],
+        "lent_calls": 46,
+        "reported": [
+         47338,
+         "tmx3hka3rq"
+        ]
+       }
+      ],
+      [
+       "at_11aef9ebff69b7845177bc9393b4e245",
+       {
+        "lent": [
+         47338,
+         "tmx31lmx3n"
+        ],
+        "lent_calls": 26,
+        "reported": [
+         47338,
+         "tmx3fcesfo"
+        ]
+       }
+      ]
+     ],
+     "not_applicable_after": 3,
+     "not_applicable_before": 0,
+     "open_after": [
+      "at_fec40dec7a76feec5b7291c88e2c1565"
+     ]
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "TERMINAL_EXACT_PATH",
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 10,
+     "items_after": 13,
+     "items_before": 16,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-71"
+  },
+  {
+   "build": "B24",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def staged_parts("
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "execution[\"staged_parts\"] = {"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": "longer than one tool output shows (16,000 bytes) is also there in parts,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "also there in parts (<name>.part1.md onward, named in"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_a_file_within_one_part_has_none"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_the_parts_rebuild_the_file_and_keep_its_lines_whole"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_a_line_longer_than_a_part_is_cut_between_characters"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_long_previous_result_is_staged_whole_and_in_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_inputs_note_says_to_read_the_parts_in_order"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_short_input_has_no_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_engineer_is_told_of_the_parts"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "STAGED_PARTS",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       null
+      ],
+      [
+       "at_41ff516b319a335b4cfadd6c1fa566fb",
+       null
+      ],
+      [
+       "at_ae021af8faa4ce9a00fb4079ecf84cec",
+       null
+      ],
+      [
+       "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+       null
+      ],
+      [
+       "at_6281461e97c7fedbf685b92846cfc73a",
+       null
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       null
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       null
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       null
+      ],
+      [
+       "at_0f31ccde7485638ade1b9530f53508b5",
+       null
+      ],
+      [
+       "at_4c37d5dd725983dc8752e7be9d4f2fef",
+       null
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       null
+      ],
+      [
+       "at_f999d72875cdf633691175cb76f996ae",
+       null
+      ],
+      [
+       "at_b769d910b70270a1d05b1449ad1f8a45",
+       null
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       null
+      ],
+      [
+       "at_32c64f26d9cc5787536bce8e04f92212",
+       null
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       null
+      ],
+      [
+       "at_1695ef48a3fdd5523d8fa14fa2e4da3a",
+       null
+      ],
+      [
+       "at_cf281d61c235bbb3a26ac16471dca863",
+       null
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       null
+      ],
+      [
+       "at_4ba892bfc21c0261c829d517c2b980d0",
+       null
+      ]
+     ],
+     "failing_before_count": 20,
+     "items_after": 6,
+     "items_before": 26,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "INPUTS_READ",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        [
+         "command_synthesis.previous.md",
+         370,
+         370
+        ],
+        [
+         "review_command_synthesis.1.md",
+         30,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         21,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         27,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         28,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         29,
+         150
+        ],
+        [
+         "review_command_synthesis.6.md",
+         143,
+         143
+        ]
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        [
+         "command_synthesis.previous.md",
+         13,
+         178
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ]
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        [
+         "command_synthesis.previous.md",
+         21,
+         396
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         150,
+         150
+        ]
+       ]
+      ]
+     ],
+     "failing_before_count": 2,
+     "items_after": 2,
+     "items_before": 2,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-72"
+  },
+  {
+   "build": "B25",
+   "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+    "committed_utc": "2026-11-29T15:51:55Z",
+    "parent": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "start_utc": "2026-11-29T15:51:55Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "\"Your result's reviewer is given your result and\""
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": "Its reviewer is given its result and those accepted results; the"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_cites_what_its_reviewer_is_given"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_engineer_is_told_to_cite_what_the_reviewer_is_given"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "NOTE_MARK",
+     "era_consistent": "PASS",
+     "inconsistent": [],
+     "items": 7
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "RESULT_NAMES_NO_REVIEW",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        7,
+        21,
+        104,
+        106,
+        122,
+        127,
+        192,
+        203,
+        204,
+        213,
+        218,
+        232,
+        233,
+        237,
+        247,
+        276,
+        301,
+        352,
+        354,
+        355,
+        362,
+        426,
+        603,
+        608,
+        640,
+        644
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        7,
+        13,
+        57,
+        97,
+        99,
+        101,
+        156,
+        166,
+        167,
+        168,
+        171,
+        172,
+        214,
+        215,
+        326,
+        329,
+        345,
+        358,
+        361,
+        412,
+        437,
+        438,
+        441,
+        455,
+        477,
+        514,
+        519,
+        580
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        1,
+        7,
+        80,
+        157,
+        168,
+        169,
+        191,
+        192,
+        206,
+        232,
+        252,
+        256,
+        303,
+        371,
+        542,
+        583
+       ]
+      ]
+     ],
+     "failing_before_count": 2,
+     "items_after": 2,
+     "items_before": 5,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-73"
+  },
+  {
+   "build": "B26",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "committed_utc": "2026-11-30T00:38:26Z",
+    "parent": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "start_utc": "2026-11-30T00:38:26Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def correction_ledger(plan, node)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def ledger_provenance(ledger, delegator_text, instruction)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "\"rebound\": rebound, \"corrections\": provenance}"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_a_revision_is_told_every_correction_its_words_omit"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_revision_carries_every_rejecting_review_before_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_correction_names_the_review_that_raised_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_delegators_words_and_the_instruction_stay_apart"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_engineer_is_asked_about_the_whole_instruction"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_ledger_is_the_same_from_the_same_records"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_an_accepting_reviews_notes_are_no_corrections"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "CORRECTIONS_LEDGER",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+       {
+        "expected": 4,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+       {
+        "expected": 9,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+       {
+        "expected": 14,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+       {
+        "expected": 21,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+       {
+        "expected": 23,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:9dae4bbd8366cdc36ee5ee680d9918ee20d500dab55e3a7e52cf92d1b6186f12",
+       {
+        "expected": 27,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:185606387bc5209f72a51df55098f24dc8cc3c6233de718f8cd45804a2aae212",
+       {
+        "expected": 31,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ]
+     ],
+     "failing_before_count": 7,
+     "items_after": 1,
+     "items_before": 7,
+     "not_applicable": [
+      [
+       "prop:30e82e8704feae47ae5d8967861440ef540196fdc8479eb8a5c6887444749f74",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ],
+      [
+       "prop:6400d79666d4bd906c1d65e0f865d8fd534fd126cbfe6e91774964847df6bc39",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ],
+      [
+       "prop:e495e56dcfa3f72d5cc51a1f329de7282328f1de4f8ba59509e989492d7520b6",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ]
+     ],
+     "not_applicable_after": 3,
+     "not_applicable_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-74"
+  },
+  {
+   "build": "B26",
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+    "committed_utc": "2026-11-30T00:39:17Z",
+    "parent": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "start_utc": "2026-11-30T00:39:17Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "def _run_outcome(self, run_id, objective_id, decision_id, now, end_state,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "INSERT OR IGNORE INTO meta (key, value)"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_accepted_run_is_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_with_budget_left_is_revised_then_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_at_the_contracts_limit_is_limit_exhausted"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_end_state_retirement_without_a_limit_is_named"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_closure_over_rejected_reviewed_work_is_not_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_the_outcome_is_recorded_once"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "FULFILLMENT_RECORDED",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "run_6e9384fbee68791f2a3d48f25f532470",
+       {
+        "derived": "COMPLETED_WITH_RETIRED_UNITS",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [
+         "stream7_synthesis",
+         "review_stream7"
+        ],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_8003263618edd6218d332b707c2125de",
+       {
+        "derived": "FULFILLED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_c58100fe7e028fabb9d3d628f088e81a",
+       {
+        "derived": "FULFILLED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_f49825df5255662255a48bdc9a8a89af",
+       {
+        "derived": "LIMIT_EXHAUSTED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [
+         "prop:eea5a63bf4bfa3b5c721621cd4734b67d4aaa2eadf4d7da8978335f623ce73fd"
+        ],
+        "rejected": [],
+        "retired": [
+         "command_synthesis",
+         "review_command_synthesis"
+        ],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ]
+     ],
+     "failing_before_count": 4,
+     "items_after": 1,
+     "items_before": 4,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-75"
+  },
+  {
+   "build": "B26",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "committed_utc": "2026-11-30T00:37:32Z",
+    "parent": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+    "start_utc": "2026-11-30T00:37:32Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "def copy_pair(databases, snapshots)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "def previous_in_index(scans_dir)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "\"ending\": self._ending if reason == \"end\" else None,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "supervisor.finish(ending=box.get(\"ending\"))"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_end_scan_records_how_the_run_ended"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_in_the_run_still_takes_the_end_scan"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_after_a_stable_round_is_the_ending"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_half_written_index_line_is_passed_over"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_restart_names_the_generation_it_follows"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_pair_is_bounded_before_and_after_its_copies"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "SCAN_LIFECYCLE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 40,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-76"
+  },
+  {
+   "build": "B27-series",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+    "committed_utc": "2026-12-01T05:41:20Z",
+    "parent": "1b50c156042662360a2dd3a1a987088114ad5d53",
+    "start_utc": "2026-12-01T05:41:20Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def attempts_in_flight(item):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "HALTED_SEQUENCES = (\"HALTED\", \"HALTED_AFTER_VERIFICATION\")"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "def _unended(ended):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "def _launch_ending(result):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def end_state_items(truth, snaps):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_halted_in_verification_is_discharged"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_a_retired_unit_halted_in_verification_lets_the_run_complete"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_the_end_state_ends_a_run_halted_in_verification"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_refused_end_stops_the_production_loop_and_names_the_run"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_a_resumed_quiet_run_ends_at_once_and_asks_nobody_again"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_repeated_steps_over_an_unchanged_state_change_nothing"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_the_closure_is_asked_once_per_unchanged_state"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_a_launch_that_left_a_run_unended_says_so"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EndStateTests::test_a_done_run_left_active_with_nothing_in_flight_fails"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EndStateTests::test_a_completed_run_passes_dated_by_its_completion"
+     }
+    ],
+    "tests_run": true,
+    "tests_stopped": {
+     "parent": {
+      "files": [
+       "tests/autobot/test_unended_runs.py"
+      ],
+      "seconds": 180
+     }
+    }
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "PASS",
+     "check": "END_STATE_CONVERGED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 4,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-79"
+  }
+ ]
+}

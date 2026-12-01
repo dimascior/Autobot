@@ -1,0 +1,27 @@
+{
+ "id": "D-TF-75",
+ "build": "B26",
+ "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+ "requirement": "A run that completes records once, beside its lifecycle, whether its work was fulfilled: FULFILLED, LIMIT_EXHAUSTED, or completed with retired, rejected or unreviewed work, with its basis. An objective's COMPLETE is its lifecycle, not its fulfillment.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked)"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "def _run_outcome(self, run_id, objective_id, decision_id, now, end_state,"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "INSERT OR IGNORE INTO meta (key, value)"}
+ ],
+ "tests": [
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_accepted_run_is_fulfilled",
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_with_budget_left_is_revised_then_fulfilled",
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_at_the_contracts_limit_is_limit_exhausted",
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_end_state_retirement_without_a_limit_is_named",
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_closure_over_rejected_reviewed_work_is_not_fulfilled",
+  "tests/autobot/test_fulfillment.py::FulfillmentTests::test_the_outcome_is_recorded_once"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "FULFILLMENT_RECORDED", "era_basis": "run_completed",
+   "expect_before": "FAIL"}
+ ]
+}

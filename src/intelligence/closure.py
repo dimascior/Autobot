@@ -18,7 +18,8 @@ is COMPLETED, or CANCELLED by the Delegator's RETIRE_UNIT with a reason.
 An admitted contract is discharged when its sequence is COMPLETED or
 authority-terminal (SUPERSEDED, ABANDONED, DELEGATION_REVOKED), or when the
 plan replaced or retired it (its binding is FAILED or SUPERSEDED) and no
-attempt of it is in flight. Orchestrated research is covered by the run's
+attempt of it is in flight (a finished attempt of a halted sequence is not:
+``attempts_in_flight``). Orchestrated research is covered by the run's
 rule (I-14: an examined review of it, or of a unit that consumes it), not
 by a review of its own record, so one finished review that examined
 nothing does not hold the objective open when another covers the unit.
@@ -37,6 +38,66 @@ from .query import (
 
 # A node that needs nothing more: done, or retired with a reason.
 DONE_NODE_STATES = ("COMPLETED", "CANCELLED")
+
+# D-TF-75 (B26): a completed run's fulfillment, kept apart from its
+# lifecycle. Pilot 4's objective read COMPLETE when the driver's end state
+# retired its rejected synthesis after the contracts budget refused the
+# revision: the lifecycle ended, the work was not done.
+FULFILLED = "FULFILLED"
+LIMIT_EXHAUSTED = "LIMIT_EXHAUSTED"
+COMPLETED_WITH_RETIRED_UNITS = "COMPLETED_WITH_RETIRED_UNITS"
+COMPLETED_WITH_REJECTED_WORK = "COMPLETED_WITH_REJECTED_WORK"
+COMPLETED_WITH_UNREVIEWED_WORK = "COMPLETED_WITH_UNREVIEWED_WORK"
+FULFILLMENT_STATES = (FULFILLED, LIMIT_EXHAUSTED, COMPLETED_WITH_RETIRED_UNITS,
+                      COMPLETED_WITH_REJECTED_WORK,
+                      COMPLETED_WITH_UNREVIEWED_WORK)
+OUTCOME_KEY = "outcome:"
+REPAIRS_SPENT = "the objective's repairs budget is spent"
+
+
+def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
+    """D-TF-75: whether a run that has completed fulfilled its engineering
+    obligations. FULFILLED when nothing was retired, rejected, left
+    unreviewed or left without an admitted command;
+    LIMIT_EXHAUSTED when work was retired or left rejected and a budget
+    refused what it needed since the run began (a contract, or a repair);
+    else COMPLETED_WITH_RETIRED_UNITS, COMPLETED_WITH_REJECTED_WORK or
+    COMPLETED_WITH_UNREVIEWED_WORK, in that order. Returns the record the
+    completion keeps: {lifecycle, fulfillment, basis}."""
+    refused = [dict(r) for r in plan.conn.execute(
+        "SELECT proposal_id, class, note, created_utc FROM proposals"
+        " WHERE objective_id = ? AND status = 'REJECTED'"
+        " AND created_utc >= ? AND (note LIKE 'budget:%' OR note LIKE ?)"
+        " ORDER BY created_utc, proposal_id",
+        (run["objective_id"], run.get("created_utc") or "",
+         REPAIRS_SPENT + "%")).fetchall()]
+    if not (retired or rejected or unreviewed or blocked):
+        status = FULFILLED
+    elif refused and (retired or rejected):
+        status = LIMIT_EXHAUSTED
+    elif retired:
+        status = COMPLETED_WITH_RETIRED_UNITS
+    elif rejected:
+        status = COMPLETED_WITH_REJECTED_WORK
+    else:
+        status = COMPLETED_WITH_UNREVIEWED_WORK
+    return {"lifecycle": "COMPLETED", "fulfillment": status,
+            "basis": {"retired": [r.get("node_key") for r in retired],
+                      "rejected": [r.get("node_key") for r in rejected],
+                      "unreviewed": list(unreviewed),
+                      "no_command_units": list(blocked),
+                      "refused_for_budget": [
+                          {"proposal_id": r["proposal_id"],
+                           "class": r["class"], "note": r["note"]}
+                          for r in refused]}}
+
+
+def run_outcome(plan, orchestration_id):
+    """The outcome a completed run recorded (D-TF-75), or None (a run that
+    is open, or that completed before B26)."""
+    row = plan.conn.execute("SELECT value FROM meta WHERE key = ?",
+                            (OUTCOME_KEY + orchestration_id,)).fetchone()
+    return json.loads(row["value"]) if row else None
 
 
 _NODE_COMPLETION_RULES = {
@@ -410,19 +471,36 @@ def _binding_of_sequence(plan, sequence_id):
     return plan.authority_binding_for_sequence(sequence_id)
 
 
+def attempts_in_flight(item):
+    """The attempts of one admitted contract (a ``query.task`` row) whose
+    outcome is still coming: a session launched or running, or a finished
+    attempt on its way through evidence and verification.
+
+    Authority moves nothing of a halted sequence again by itself, so a
+    finished attempt of one is not in flight. A halt in verification (t-s12:
+    an environment mismatch, an inconclusive assertion) leaves its attempt
+    EVIDENCE_COMPLETE for good; counted as in flight, the sequence the plan
+    replaced would never be discharged and its run could never complete
+    (the B26 production run, 2026-12-01: "3 unfinished")."""
+    from .outcomes import (
+        HALTED_SEQUENCES, IN_FLIGHT_ATTEMPTS, SESSION_ATTEMPTS)
+    coming = SESSION_ATTEMPTS if item.get("state") in HALTED_SEQUENCES \
+        else IN_FLIGHT_ATTEMPTS
+    return [a for a in item.get("attempts") or []
+            if a.get("state") in coming]
+
+
 def discharged(plan, item):
     """DEC-20: whether one admitted contract (a ``query.task`` row) needs
     nothing more — COMPLETED or authority-terminal, or replaced or retired
     by the plan with no attempt of it in flight."""
-    from .outcomes import (
-        DISCHARGING_STATES, IN_FLIGHT_ATTEMPTS, REPLACED_BINDINGS)
+    from .outcomes import DISCHARGING_STATES, REPLACED_BINDINGS
     if item.get("state") in DISCHARGING_STATES:
         return True
     binding = _binding_of_sequence(plan, item.get("sequence_id"))
     if binding is None or binding.get("status") not in REPLACED_BINDINGS:
         return False
-    return not any(a.get("state") in IN_FLIGHT_ATTEMPTS
-                   for a in item.get("attempts") or [])
+    return not attempts_in_flight(item)
 
 
 def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
