@@ -1,0 +1,297 @@
+{
+ "assessment_of_the_revised_unit": {
+  "adopted_utc": "2026-12-01T01:06:36.001Z",
+  "created_utc": "2026-12-01T01:06:36.001Z",
+  "decision_id": "ed_a7e63d46b5916efb7bb8c97b586335ec",
+  "decision_object": {
+   "byte_count": 15158,
+   "cas": "sha256:a7e63d46b5916efb7bb8c97b586335ec65db3d04f22897a7c4ea0dcd87751443",
+   "present": true,
+   "produced_by": null,
+   "sha256": "sha256:a7e63d46b5916efb7bb8c97b586335ec65db3d04f22897a7c4ea0dcd87751443"
+  },
+  "engineering_request_id": "er_efe4d4600d2dc3326d3fc910999ea89a",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "accepted_inputs",
+    "adopted_utc",
+    "constraints",
+    "content_sha256",
+    "created_utc",
+    "engineering_decision_id",
+    "engineering_request_id",
+    "input_digest",
+    "node_id",
+    "orchestration_id",
+    "question",
+    "required_decision_shape",
+    "resource_context",
+    "route_metadata"
+   ],
+   "primary_key": {
+    "engineering_request_id": "er_efe4d4600d2dc3326d3fc910999ea89a"
+   },
+   "row_sha256": "sha256:72e908d970e1970d94a52480d9db7ff8caacfd44b7648939ca1c189c676f41d8",
+   "table": "orchestration_engineering_bindings"
+  },
+  "verdict": "READY"
+ },
+ "bindings_of_the_revised_unit": [
+  {
+   "binding_ordinal": 1,
+   "sequence_id": "sq_8da8a01aebd42e65ff208cd46ceb16bc"
+  },
+  {
+   "binding_ordinal": 2,
+   "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2"
+  },
+  {
+   "binding_ordinal": 3,
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626"
+  }
+ ],
+ "contract_refused_for_budget": [],
+ "contracts_before_the_last_revision": 13,
+ "document": "budget_and_closure.json",
+ "end_state": {
+  "closing_asked": [
+   {
+    "key": "closing:run_f49825df5255662255a48bdc9a8a89af:b811ca05f715fb90aea175d6d7fb9211",
+    "value": "2026-11-29T21:35:27.512Z"
+   },
+   {
+    "key": "closing:run_3c5ebf0feda72889d2752de843c6f819:4f53cda18c2baa0c0354bb5f9a3ecbe5",
+    "value": "2026-12-01T03:11:42.973Z"
+   }
+  ],
+  "complete_run_refused": [
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 77
+     },
+     "row_sha256": "sha256:441d70bc6e938a6fc2f7d8056a7fc089841882106b7e7400f646aa58bed6a199",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 77,
+    "reason": "node nd_1a52328e533c8293dcf41d605da7cbf2 is EXECUTING",
+    "recorded_utc": "2026-12-01T01:09:18.133Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 81
+     },
+     "row_sha256": "sha256:b4642a1e66d7e6f770891676a483403289bd2d710b8efed2f15860e057849ab9",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 81,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:11:10.767Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 82
+     },
+     "row_sha256": "sha256:5cb2bda47a04754c4cdae0850bd01d6833aca7f3b996a8d753cda65cf8892f72",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 82,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:11:40.778Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 83
+     },
+     "row_sha256": "sha256:9de7c2bff327add796d9209554d39de5a83ef32b31b4f104a33206c3ab968609",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 83,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:12:04.333Z"
+   }
+  ],
+  "retired": [
+   {
+    "class": "RETIRE_UNIT",
+    "created_utc": "2026-12-01T03:10:32.569Z",
+    "decided_utc": "2026-12-01T03:10:32.569Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "class",
+      "created_utc",
+      "decided_utc",
+      "note",
+      "sequence_id",
+      "status"
+     ],
+     "primary_key": {
+      "proposal_id": "prop:4fe187ad60ff05d3e8e0312bae747cf0c9900876ad8def38330d56ef063530bf"
+     },
+     "row_sha256": "sha256:0b685161fdbe4815434ebd9cb01c37127e95a24327c36eb7b0c8ee89e160342e",
+     "table": "proposals"
+    },
+    "note": null,
+    "proposal_id": "prop:4fe187ad60ff05d3e8e0312bae747cf0c9900876ad8def38330d56ef063530bf",
+    "rationale": "Both RETRY_UNIT and REVISE_UNIT are refused because the repairs budget is spent. The review's three findings are substantive and accurate—help shape mismatches, missing capture times, and unverified historical trace explanations—so REQUEST_REVIEW for a mistaken review is not warranted. The four investigation results are accepted and preserved; the synthesis is retired with its gaps named.",
+    "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+    "status": "APPLIED"
+   }
+  ]
+ },
+ "final": {
+  "objective": {
+   "completed_utc": "2026-12-01T13:56:44.430Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "status"
+    ],
+    "primary_key": {
+     "objective_id": "obj-eng-20261130080220"
+    },
+    "row_sha256": "sha256:a4c9d739ee93a64854b4bd31011b358c79293d3e5f3e86a579ba324a525b4fe7",
+    "table": "objectives"
+   },
+   "status": "COMPLETE"
+  },
+  "runs": [
+   {
+    "completed_utc": "2026-12-01T13:56:44.430Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "completed_utc",
+      "status"
+     ],
+     "primary_key": {
+      "orchestration_id": "run_3c5ebf0feda72889d2752de843c6f819"
+     },
+     "row_sha256": "sha256:1d487fa42a943dcd52fce86fd6c82c651893e0b9b4f767aedd5a31c37e851f7b",
+     "table": "orchestration_runs"
+    },
+    "orchestration_id": "run_3c5ebf0feda72889d2752de843c6f819",
+    "status": "COMPLETED"
+   }
+  ]
+ },
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "last_review": {
+  "judgment": "REJECT",
+  "review_binding": 3,
+  "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f"
+ },
+ "last_revision_decision": {
+  "class": "REVISE_UNIT",
+  "created_utc": "2026-12-01T01:06:36.001Z",
+  "decided_utc": "2026-12-01T01:06:36.001Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "class",
+    "created_utc",
+    "decided_utc",
+    "note",
+    "sequence_id",
+    "status"
+   ],
+   "primary_key": {
+    "proposal_id": "prop:30187e07b2cdd8caf1ebcba794bf04058afae4b06ebad3c0839fcde4cfd65a94"
+   },
+   "row_sha256": "sha256:c126aec332f74107da3994cf6d96f35cce32da95fb09ea198f717c73e9ac62e6",
+   "table": "proposals"
+  },
+  "note": null,
+  "proposal_id": "prop:30187e07b2cdd8caf1ebcba794bf04058afae4b06ebad3c0839fcde4cfd65a94",
+  "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+  "status": "APPLIED"
+ },
+ "limits": {
+  "max_attempts": 24,
+  "max_contracts": 16,
+  "max_outside_specialists": 16,
+  "max_repairs": 4,
+  "max_retention_decisions": 4
+ },
+ "next_binding_admitted": false,
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "refused_for_budget": [
+  {
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-01T03:09:10.447Z",
+   "decided_utc": "2026-12-01T03:09:10.447Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3"
+    },
+    "row_sha256": "sha256:566b956251e6511a5993df35a5b67866aff9380c9b841364d4124feac150efef",
+    "table": "proposals"
+   },
+   "note": "the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run",
+   "proposal_id": "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3",
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "status": "REJECTED"
+  },
+  {
+   "class": "RETRY_UNIT",
+   "created_utc": "2026-12-01T03:09:57.103Z",
+   "decided_utc": "2026-12-01T03:09:57.103Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:3eda24c241b6403b2cd83dd8b1e35b201c7450c2b40b33688ca42ff4473ae27b"
+    },
+    "row_sha256": "sha256:7bceb6c05beb70e5fff79c943f38bf5c0fc059b9f14d54d2142e16236ed04566",
+    "table": "proposals"
+   },
+   "note": "the objective's repairs budget is spent: RETRY_UNIT is refused for the rest of the run",
+   "proposal_id": "prop:3eda24c241b6403b2cd83dd8b1e35b201c7450c2b40b33688ca42ff4473ae27b",
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "status": "REJECTED"
+  }
+ ],
+ "usage": {
+  "contracts": 13,
+  "repairs": 4
+ }
+}

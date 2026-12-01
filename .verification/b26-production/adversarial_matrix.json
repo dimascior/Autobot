@@ -1,0 +1,100 @@
+{
+ "caught": [
+  9,
+  9
+ ],
+ "faults": [
+  {
+   "caught": true,
+   "codes": [
+    "LOCATOR_MISMATCH"
+   ],
+   "expected": "LOCATOR_MISMATCH",
+   "fault": "a row locator's hash changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CAS_MISMATCH"
+   ],
+   "expected": "CAS_MISMATCH",
+   "fault": "a store object's size changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a revision's coverage raised",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a terminal verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the terminal document's verdict changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a failing citation line dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "fulfillment said FULFILLED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "contracts used lowered"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an absent finding said carried",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a review-7 finding reclassified"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENVELOPE_MISMATCH"
+   ],
+   "expected": "ENVELOPE_MISMATCH",
+   "fault": "a document names another generation"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a regression failure dropped"
+  }
+ ],
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "validator": "scan-validator/v1"
+}

@@ -1,0 +1,86 @@
+{
+ "code": {
+  "above": "1b50c156042662360a2dd3a1a987088114ad5d53",
+  "checkout": "C:\\Users\\dimas\\autobot-b26",
+  "commit": "e1f99c4abfd6d1a1e2be976f8994534cb78f6261",
+  "fix_commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+  "requirement_row_commit": "168308e020d4c74622b67827b7fb8db2bb1ec8b2",
+  "tracked_changes": [],
+  "tree": "6bb28c478216d6b36a58961b1d210337926e02df"
+ },
+ "config": {
+  "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+  "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+ },
+ "controls": {
+  "adds_objective": false,
+  "argv": [
+   "--root",
+   "C:\\Users\\dimas\\swarm-coordinator",
+   "engineer",
+   "--coordinator",
+   "--orchestrator",
+   "--trace",
+   "--max-wall-seconds",
+   "1800",
+   "--verify",
+   "--verify-dir",
+   "E:\\Users\\dimas\\autobot-proof-snapshots\\scans",
+   "--report",
+   "E:\\Users\\dimas\\autobot-proof-snapshots\\b26-production\\closing-20261201T135638Z.json"
+  ],
+  "budget": "the objective's own, unchanged",
+  "max_wall_seconds": 1800
+ },
+ "criteria": {
+  "D-TF-75": "the run completes, its lifecycle completion and its fulfillment outcome recorded apart; LIMIT_EXHAUSTED is expected: the synthesis was retired after the repairs budget refused its revision",
+  "D-TF-76": "this launch's start and end scans name commit e1f99c4 and its tree, each the generation it follows, and the end scan how the launch ended",
+  "D-TF-79": "the run that could not end on 1b50c15 is COMPLETED, and the launch ends without repeating its end state"
+ },
+ "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+ "databases": {
+  "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+  "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+ },
+ "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+ "expected": "no specialist session; the driver's end state completes the run as LIMIT_EXHAUSTED and the objective with it; the launch ends stable",
+ "experiment": "b26-production-proof",
+ "launcher_sha256": "sha256:835050d3870d01f417f53e84c21c0be22b130f78969bc989ac16f51485881ee6",
+ "ledger_before": {
+  "active_objectives": [
+   "obj-eng-20261130080220"
+  ],
+  "run_status": "ACTIVE"
+ },
+ "objective_id": "obj-eng-20261130080220",
+ "orchestration_id": "run_3c5ebf0feda72889d2752de843c6f819",
+ "predecessor_generation": {
+  "generation_id": "gen:sha256:eb3e764e37f83c3fd385dc93d754d9e99d98402cead64c5da18f042e10d6ee86",
+  "scan_id": "b26-prod-2"
+ },
+ "proof": {
+  "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+  "ended": "stopped by hand 2026-12-01T04:24:58Z; end scan drv-20261201T042458Z-end; post-run generation b26-prod-2",
+  "experiment_record": "experiment-obj-eng-20261130080220.json",
+  "incident_record": "incident-obj-eng-20261130080220.json"
+ },
+ "python": "3.8.10",
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-01T13:56:38Z",
+ "rehearsal": {
+  "can_complete_run_end_state": true,
+  "contracts": "13 admitted, 0 not discharged; the three halted sequences have EVIDENCE_COMPLETE attempts, none in flight",
+  "end_run": {
+   "fulfillment": "LIMIT_EXHAUSTED",
+   "left_in_ledger": 5,
+   "objective_status": "COMPLETE",
+   "retired_units": [
+    "command_synthesis"
+   ],
+   "status": "APPLIED"
+  },
+  "gate": "20261130-b27route-039",
+  "on": "a scratch copy of scan b26-prod-2's two frozen databases, with the code of 168308e and no content store (the check for units whose session admitted no command is skipped without one); this launch's commit differs from 168308e in verification/scan only"
+ },
+ "step": "completion of the proof's run on the fix commit"
+}
