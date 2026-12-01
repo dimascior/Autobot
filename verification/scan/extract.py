@@ -44,7 +44,9 @@ from urllib.request import pathname2url
 # v4 (D-TF-80): launches.json; the generation names its data root, the
 # newest launch's code and configuration, and the requirement set, which is
 # read from the scan tools' own checkout.
-EXTRACTOR_ID = "scan-extractor/v4"
+# v5 (D-TF-81): environment.json (each env_mismatch halt from the
+# authority's records, its recorded evidence and its diagnoses).
+EXTRACTOR_ID = "scan-extractor/v5"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -89,8 +91,8 @@ STRICT_TABLES = {
                         "retention_decisions", "seat_history",
                         # PROP-36 (D-TF-78): append-only by construction.
                         "work_part_events", "decomposition_projections",
-                        # D-TF-80: INSERT OR IGNORE only.
-                        "launch_identities")}
+                        # D-TF-80, D-TF-81: INSERT OR IGNORE only.
+                        "launch_identities", "environment_evidence")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -305,6 +307,40 @@ def requirement_root(folder):
     if last == "requirements" and middle == ".verification":
         return grand
     return os.path.normpath(folder)
+
+
+def interpreter_constraints(record):
+    """D-TF-81: each interpreter constraint a frozen record's assertions
+    declare: [{assertion, implementations, versions}]."""
+    out = []
+    for a in ((record or {}).get("acceptance_assertions") or {}).get(
+            "ids_and_environment_constraints") or []:
+        c = ((a or {}).get("environment_constraint") or {}).get(
+            "interpreter")
+        if isinstance(c, dict):
+            out.append({"assertion": a.get("assertion_id") or a.get("id"),
+                        "implementations": sorted(
+                            c.get("implementations") or []),
+                        "versions": sorted(c.get("versions") or [])})
+    return out
+
+
+def interpreter_admitted(constraints, implementation, version):
+    """Whether an interpreter satisfies every constraint."""
+    return all((not c["implementations"]
+                or implementation in c["implementations"])
+               and (not c["versions"] or version in c["versions"])
+               for c in constraints)
+
+
+def names_interpreter(text, required, captured):
+    """D-TF-81: whether a diagnosis names the interpreter: the word, or a
+    version the contract requires or the capture holds."""
+    words = (text or "").lower()
+    versions = [captured.get("version")] + [
+        v for c in required for v in c["versions"]]
+    return "interpreter" in words or any(
+        v and v.lower() in words for v in versions)
 
 
 def route_instructions_of(config):
@@ -1636,6 +1672,128 @@ class Ledger:
                 "source": self.plan_ref("launch_identities", r)})
         return {"launches": out}
 
+    def environment(self):
+        """D-TF-81: every verification halted with env_mismatch, derived
+        from the authority's own records (the t-s12 entry, the frozen
+        record's interpreter constraints, the newest capture of the
+        sequence's attempts), with the evidence the runtime recorded for it
+        and each diagnosis the Engineer was asked for; each launch's
+        recorded evidence; and the registered closures' pins."""
+        recorded = {}
+        if first(self.intel, "SELECT name FROM sqlite_master WHERE type ="
+                             " 'table' AND name = 'environment_evidence'") \
+                is not None:
+            for r in fetch(self.intel, "SELECT * FROM environment_evidence"
+                                       " ORDER BY recorded_utc, evidence_id"):
+                recorded[r["evidence_id"]] = r
+        def has(conn, table):
+            return first(conn, "SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = ?", (table,)) is not None
+
+        asked = {}
+        for b in fetch(self.intel, "SELECT * FROM"
+                                   " orchestration_engineering_bindings"
+                                   " ORDER BY engineering_request_id") \
+                if has(self.intel, "orchestration_engineering_bindings") \
+                else []:
+            ctx = loads(b["resource_context"], {}) or {}
+            if isinstance(ctx, dict) and ctx.get("kind") == "verification" \
+                    and ctx.get("sequence_id"):
+                asked.setdefault(ctx["sequence_id"], []).append(b)
+        pins = []
+        for kind in ("VerifierRegistration", "TransformRegistration") \
+                if has(self.auth, "objects") else ():
+            for o in fetch(self.auth, "SELECT content_address FROM objects"
+                                      " WHERE kind = ? ORDER BY minted_utc",
+                           (kind,)):
+                payload = loads((self.store.read(
+                    o["content_address"], "registration") or b"").decode(
+                        "utf-8", "replace"), {}) or {}
+                closure = payload.get("closure") or {}
+                if closure.get("kind") == "python":
+                    pins.append(closure.get("interpreter_id"))
+        halts = []
+        for e in fetch(self.auth, "SELECT seq, payload, appended_utc FROM"
+                                  " transition_journal WHERE payload LIKE ?"
+                                  " ORDER BY seq", ('%"rule":"t-s12"%',)) \
+                if has(self.auth, "transition_journal") else []:
+            p = loads(e["payload"], {}) or {}
+            if p.get("machine") != "sequence" or (
+                    p.get("facts") or {}).get("reason") != "env_mismatch":
+                continue
+            sid = p.get("subject_id")
+            seq = first(self.auth, "SELECT record_hash FROM sequences WHERE"
+                                   " sequence_id = ?", (sid,)) or {}
+            rec = first(self.auth, "SELECT content_address FROM records"
+                                   " WHERE record_hash = ?",
+                        (seq.get("record_hash"),)) or {}
+            record = loads((self.store.read(rec.get("content_address"),
+                                            "record") or b"").decode(
+                "utf-8", "replace"), {}) or {}
+            cap = first(self.auth, "SELECT ae.attempt_id, ae.content_sha256"
+                                   " FROM attempt_environments ae JOIN"
+                                   " attempts a ON a.attempt_id ="
+                                   " ae.attempt_id WHERE a.sequence_id = ?"
+                                   " ORDER BY ae.admitted_utc DESC,"
+                                   " ae.admission_id DESC LIMIT 1", (sid,)) \
+                or {}
+            capture = loads((self.store.read(cap.get("content_sha256"),
+                                             "environment") or b"").decode(
+                "utf-8", "replace"), {}) or {}
+            interp = capture.get("interpreter") or {}
+            captured = {"implementation": interp.get("implementation"),
+                        "version": interp.get("version")}
+            required = interpreter_constraints(record)
+            verdict = "INTERPRETER_MISMATCH" if required and not \
+                interpreter_admitted(required, captured["implementation"],
+                                     captured["version"]) \
+                else "OTHER_MISMATCH"
+            attempt_id = cap.get("attempt_id")
+            eid = "ev_" + address_of(canonical(
+                {"kind": "HALT", "subject": attempt_id}).encode("utf-8"))[
+                7:39]
+            ev = recorded.get(eid)
+            ev_facts = loads(ev["facts"], {}) if ev else {}
+            diagnoses = []
+            for b in asked.get(sid, []):
+                meta = loads(b["route_metadata"], {}) or {} \
+                    if b["adopted_utc"] else {}
+                diagnoses.append({
+                    "request_id": b["engineering_request_id"],
+                    "adopted": bool(b["adopted_utc"]),
+                    "verdict": meta.get("verdict"),
+                    "names_interpreter": names_interpreter(
+                        meta.get("note"), required, captured)
+                    if b["adopted_utc"] else None})
+            halts.append({
+                "sequence_id": sid, "journal_seq": e["seq"],
+                "halted_utc": e["appended_utc"], "attempt_id": attempt_id,
+                "required": required, "captured": captured,
+                "verdict": verdict,
+                "evidence": None if ev is None else {
+                    "evidence_id": eid, "verdict": ev["verdict"],
+                    "required": ev_facts.get("required"),
+                    "captured": ev_facts.get("captured"),
+                    "source": self.plan_ref("environment_evidence", ev)},
+                "diagnoses": diagnoses})
+        launches = []
+        for eid, r in sorted(recorded.items()):
+            if r["kind"] != "LAUNCH":
+                continue
+            f = loads(r["facts"], {}) or {}
+            launches.append({
+                "evidence_id": eid, "launch_id": r["subject"],
+                "recorded_utc": r["recorded_utc"], "verdict": r["verdict"],
+                "live": f.get("live"),
+                "pins": sorted(p.get("interpreter_id")
+                               for p in f.get("closure_pins") or []),
+                "refusing": f.get("closures_refusing_live") or [],
+                "excluded": f.get("contracts_requiring_another_interpreter")
+                or [],
+                "source": self.plan_ref("environment_evidence", r)})
+        return {"halts": halts, "launches": launches,
+                "closure_pins": sorted(p for p in pins if p)}
+
     def findings(self, sequence_id):
         out = []
         for f in fetch(self.intel, "SELECT * FROM findings WHERE sequence_id"
@@ -1885,6 +2043,7 @@ def build(args):
     runs = ledger.orchestration()
     declared_parts = ledger.parts()
     launches = ledger.launches()
+    environment = ledger.environment()
     reasoning = ledger.reasoning()
     continuity = ledger.continuity()
 
@@ -1981,6 +2140,7 @@ def build(args):
     write("orchestration.json", {"runs": runs})
     write("parts.json", declared_parts)
     write("launches.json", launches)
+    write("environment.json", environment)
     write("reasoning.json", reasoning)
     write("journal.json", journal)
     write("continuity.json", {"tables": continuity})

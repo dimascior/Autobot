@@ -583,6 +583,182 @@ class LaunchIdentityTests(unittest.TestCase):
         self.assertIn("GENERATION_MISMATCH", fails.codes(), title)
 
 
+class EnvironmentTests(unittest.TestCase):
+    """D-TF-81: each env_mismatch halt read from the authority's records by
+    both tools, the evidence the runtime recorded for it, and the
+    Engineer's diagnosis read against it (the B26 run: no evidence, and a
+    sandboxed provider named)."""
+
+    PIN = "cpython-3.8.10-windows-x86_64"
+
+    def _fixture(self, evidence=True, note=None, adopted=True):
+        from autobot import Store as AuthorityStore
+        from intelligence import environment
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        store = AuthorityStore(os.path.join(tmp, "store"))
+        record = {"acceptance_assertions": {
+            "ids_and_environment_constraints": [{
+                "assertion_id": "a1", "environment_constraint": {
+                    "interpreter": {"implementations": ["cpython"],
+                                    "versions": ["3.12.11"]}}}]}}
+        capture = {"interpreter": {"implementation": "cpython",
+                                   "version": "3.8.10"}}
+        rec_addr = store.put(json.dumps(record).encode("utf-8"))
+        cap_addr = store.put(json.dumps(capture).encode("utf-8"))
+        reg_addr = store.put(json.dumps({
+            "verifier_id": "v1", "closure": {
+                "kind": "python", "interpreter_id": self.PIN}}).encode(
+                    "utf-8"))
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.executescript(
+            "CREATE TABLE transition_journal (seq INTEGER PRIMARY KEY,"
+            " entry_hash TEXT, previous_hash TEXT, payload TEXT,"
+            " appended_utc TEXT);"
+            "CREATE TABLE sequences (sequence_id TEXT PRIMARY KEY, state"
+            " TEXT, record_hash TEXT);"
+            "CREATE TABLE records (record_hash TEXT PRIMARY KEY,"
+            " content_address TEXT);"
+            "CREATE TABLE attempts (attempt_id TEXT PRIMARY KEY,"
+            " sequence_id TEXT, created_utc TEXT);"
+            "CREATE TABLE attempt_environments (admission_id TEXT PRIMARY"
+            " KEY, attempt_id TEXT, content_sha256 TEXT, admitted_utc"
+            " TEXT);"
+            "CREATE TABLE objects (object_id TEXT PRIMARY KEY, kind TEXT,"
+            " content_address TEXT, minted_utc TEXT);")
+        payload = json.dumps({
+            "machine": "sequence", "subject_id": "sq_1", "rule": "t-s12",
+            "from_state": "VERIFYING", "to_state": "HALTED",
+            "facts": {"reason": "env_mismatch", "version": 4, "fence": 1}},
+            sort_keys=True, separators=(",", ":"))
+        auth.execute("INSERT INTO transition_journal VALUES (1, 'h1', NULL,"
+                     " ?, '2026-11-30T13:50:00Z')", (payload,))
+        auth.execute("INSERT INTO sequences VALUES ('sq_1', 'HALTED',"
+                     " 'rh_1')")
+        auth.execute("INSERT INTO records VALUES ('rh_1', ?)", (rec_addr,))
+        auth.execute("INSERT INTO attempts VALUES ('at_1', 'sq_1', 't0')")
+        auth.execute("INSERT INTO attempt_environments VALUES ('ad_1',"
+                     " 'at_1', ?, 't1')", (cap_addr,))
+        auth.execute("INSERT INTO objects VALUES ('ob_1',"
+                     " 'VerifierRegistration', ?, 't0')", (reg_addr,))
+        auth.commit()
+        auth.close()
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        if evidence:
+            verdict, facts = environment.halt_evidence(
+                record, capture, self.PIN, "env_mismatch", [
+                    {"interpreter_id": self.PIN}])
+            facts.update(sequence_id="sq_1", attempt_id="at_1")
+            environment.record(plan, "2026-11-30T13:49:59.000Z",
+                               environment.HALT, "at_1", verdict, facts)
+            l_verdict, l_facts = environment.launch_check(
+                self.PIN, [{"kind": "VerifierRegistration", "id": "v1",
+                            "interpreter_id": self.PIN}], [])
+            environment.record(plan, "2026-11-30T13:47:00.000Z",
+                               environment.LAUNCH, "ln_1", l_verdict,
+                               l_facts)
+        plan.close()
+        if note is not None:
+            # A raw connection: the fixture has no run or node rows for the
+            # binding's foreign keys, which PlanStore's own connection checks.
+            raw = sqlite3.connect(os.path.join(tmp, "intelligence.db"))
+            raw.execute(
+                "INSERT INTO orchestration_engineering_bindings"
+                " (engineering_request_id, node_id, orchestration_id,"
+                " question, resource_context, required_decision_shape,"
+                " created_utc, route_metadata, adopted_utc) VALUES"
+                " ('er_1', 'nd_1', 'run_1', 'q', ?, 'problem-diagnosis/v1',"
+                " 't2', ?, ?)",
+                (json.dumps({"kind": "verification", "sequence_id": "sq_1"}),
+                 json.dumps({"verdict": "INSTRUCTION", "note": note}),
+                 "2026-11-30T13:51:00Z" if adopted else None))
+            raw.commit()
+            raw.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).environment()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).environment()
+        return stated, derived
+
+    def _checks(self, derived):
+        return {(c["kind"], c["subject"]): c for c in
+                verify.environment_checks({"environment.json": derived})}
+
+    def test_the_b26_case_fails_both_readings(self):
+        stated, derived = self._fixture(
+            evidence=False, note="the sandboxed provider could not reach"
+                                 " the local environment")
+        out = []
+        verify.diff(stated, derived, "environment.json", out)
+        self.assertEqual(out, [])
+        halt = derived["halts"][0]
+        self.assertEqual(halt["verdict"], "INTERPRETER_MISMATCH")
+        self.assertEqual(halt["captured"]["version"], "3.8.10")
+        c = self._checks(derived)[("HALT", "sq_1")]
+        self.assertEqual(c["checks"], {"ENVIRONMENT_EVIDENCE": "FAIL",
+                                       "ENVIRONMENT_DIAGNOSIS": "FAIL"})
+        self.assertIn("contradicts", c["problems"][-1])
+
+    def test_recorded_evidence_and_a_diagnosis_naming_it_pass(self):
+        stated, derived = self._fixture(
+            note="the contract requires interpreter 3.12.11; the driver"
+                 " ran 3.8.10")
+        out = []
+        verify.diff(stated, derived, "environment.json", out)
+        self.assertEqual(out, [])
+        checks = self._checks(derived)
+        self.assertEqual(checks[("HALT", "sq_1")]["checks"], {
+            "ENVIRONMENT_EVIDENCE": "PASS",
+            "ENVIRONMENT_DIAGNOSIS": "PASS"})
+        self.assertEqual(checks[("LAUNCH", "ln_1")]["checks"],
+                         {"ENVIRONMENT_EVIDENCE": "PASS"})
+        self.assertEqual(derived["closure_pins"], [self.PIN])
+
+    def test_a_diagnosis_not_yet_adopted_leaves_it_open(self):
+        _stated, derived = self._fixture(note="pending", adopted=False)
+        self.assertEqual(self._checks(derived)[("HALT", "sq_1")]["checks"][
+            "ENVIRONMENT_DIAGNOSIS"], "OPEN")
+
+    def test_the_three_read_constraints_and_names_alike(self):
+        from intelligence import environment
+        record = {"acceptance_assertions": {
+            "ids_and_environment_constraints": [
+                {"assertion_id": "a1", "environment_constraint": {
+                    "interpreter": {"implementations": ["cpython"],
+                                    "versions": ["3.8.10", "3.12.11"]}}},
+                {"assertion_id": "a2", "environment_constraint": {}}]}}
+        mine = environment.interpreter_constraints(record)
+        self.assertEqual(extract.interpreter_constraints(record), mine)
+        self.assertEqual(verify.env_constraints(record), mine)
+        for text in ("Interpreter drift", "runs 3.12.11", "a sandbox", ""):
+            self.assertEqual(
+                extract.names_interpreter(text, mine, {"version": "3.9.1"}),
+                verify.mentions_interpreter(text, mine,
+                                            {"version": "3.9.1"}))
+
+    def test_each_planted_environment_fault_differs(self):
+        stated, derived = self._fixture(note="interpreter 3.12.11")
+        plants = [f for f in verify.FAULTS if f[2] == "environment.json"]
+        self.assertEqual(len(plants), 2)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, derived, "environment.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+
 class CommitTestCallTests(unittest.TestCase):
     """A requirement's tests run on its commit and its parent: those under
     tests/autobot where their regression runs, the scan tools' own from the
@@ -1854,7 +2030,8 @@ class RequirementFileTests(unittest.TestCase):
              "REVIEW_JUDGMENT", "ARTIFACT_IN_STORE", "CORRECTIONS_LEDGER",
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
-             "END_STATE_CONVERGED"}
+             "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
+             "ENVIRONMENT_DIAGNOSIS"}
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -1872,7 +2049,7 @@ class RequirementFileTests(unittest.TestCase):
                     self.assertIn(p.get("era_basis", "attempt_created"), (
                         "attempt_created", "record_frozen",
                         "decision_created", "run_completed",
-                        "scan_requested", "launch_started"))
+                        "scan_requested", "launch_started", "halted"))
 
 
 class LiveFolderTests(unittest.TestCase):

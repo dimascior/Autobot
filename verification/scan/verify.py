@@ -44,7 +44,9 @@ from urllib.request import pathname2url
 # v4 (D-TF-80): launches.json re-derived; LAUNCH_IDENTITY; the generation's
 # data root, launch, configuration and requirement set checked; the
 # requirement files read in the checkout the scan names for them.
-VERIFIER_ID = "scan-verifier/v4"
+# v5 (D-TF-81): environment.json re-derived; ENVIRONMENT_EVIDENCE and
+# ENVIRONMENT_DIAGNOSIS.
+VERIFIER_ID = "scan-verifier/v5"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -90,8 +92,8 @@ STRICT_TABLES = {
                         "retention_decisions", "seat_history",
                         # PROP-36 (D-TF-78): append-only by construction.
                         "work_part_events", "decomposition_projections",
-                        # D-TF-80: INSERT OR IGNORE only.
-                        "launch_identities")}
+                        # D-TF-80, D-TF-81: INSERT OR IGNORE only.
+                        "launch_identities", "environment_evidence")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -104,7 +106,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
              "continuity.json", "objects.json")
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
-OPTIONAL_DOCS = ("parts.json", "launches.json")
+OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -1547,6 +1549,126 @@ class Derivation:
                 "source": self.pref("launch_identities", r)})
         return {"launches": out}
 
+    def environment(self):
+        """D-TF-81, re-derived on the verifier's own reading: each
+        env_mismatch halt from the journal, the record's constraints and
+        the capture; the evidence recorded for it; the diagnoses asked for
+        it; the launches' evidence; the registered closures' pins."""
+        def has(snap, table):
+            return snap.one("SELECT name FROM sqlite_master WHERE type ="
+                            " 'table' AND name = ?", (table,)) is not None
+
+        evidence = {}
+        if has(self.intel, "environment_evidence"):
+            for r in self.intel.rows("SELECT * FROM environment_evidence"):
+                evidence[r["evidence_id"]] = r
+        asked = {}
+        if has(self.intel, "orchestration_engineering_bindings"):
+            for b in self.intel.rows(
+                    "SELECT * FROM orchestration_engineering_bindings ORDER"
+                    " BY engineering_request_id"):
+                ctx = parse(b["resource_context"], {})
+                if isinstance(ctx, dict) and ctx.get("kind") == \
+                        "verification" and ctx.get("sequence_id"):
+                    asked.setdefault(ctx["sequence_id"], []).append(b)
+        pins = []
+        if has(self.auth, "objects"):
+            for kind in ("VerifierRegistration", "TransformRegistration"):
+                for o in self.auth.rows("SELECT content_address FROM objects"
+                                        " WHERE kind = ? ORDER BY minted_utc",
+                                        (kind,)):
+                    data = self.store.get(o["content_address"])
+                    closure = (parse(data.decode("utf-8", "replace"), {})
+                               if data else {}).get("closure") or {}
+                    if closure.get("kind") == "python" and \
+                            closure.get("interpreter_id"):
+                        pins.append(closure["interpreter_id"])
+        halts = []
+        entries = self.auth.rows(
+            "SELECT seq, payload, appended_utc FROM transition_journal"
+            " ORDER BY seq") if has(self.auth, "transition_journal") else []
+        for e in entries:
+            p = parse(e["payload"], {})
+            if p.get("machine") != "sequence" or p.get("rule") != "t-s12" \
+                    or (p.get("facts") or {}).get("reason") != \
+                    "env_mismatch":
+                continue
+            sid = p.get("subject_id")
+            seq = self.auth.one("SELECT record_hash FROM sequences WHERE"
+                                " sequence_id = ?", (sid,)) or {}
+            rec = self.auth.one("SELECT content_address FROM records WHERE"
+                                " record_hash = ?",
+                                (seq.get("record_hash"),)) or {}
+            data = self.store.get(rec.get("content_address"))
+            record = parse(data.decode("utf-8", "replace"), {}) \
+                if data else {}
+            captures = self.auth.rows(
+                "SELECT ae.attempt_id, ae.content_sha256, ae.admitted_utc,"
+                " ae.admission_id FROM attempt_environments ae, attempts a"
+                " WHERE a.attempt_id = ae.attempt_id AND a.sequence_id = ?",
+                (sid,))
+            cap = max(captures, key=lambda c: (c["admitted_utc"],
+                                               c["admission_id"])) \
+                if captures else {}
+            data = self.store.get(cap.get("content_sha256"))
+            interp = (parse(data.decode("utf-8", "replace"), {})
+                      if data else {}).get("interpreter") or {}
+            captured = {"implementation": interp.get("implementation"),
+                        "version": interp.get("version")}
+            required = env_constraints(record)
+            admitted = all(
+                (not c["implementations"]
+                 or captured["implementation"] in c["implementations"])
+                and (not c["versions"] or captured["version"] in c["versions"])
+                for c in required)
+            verdict = "INTERPRETER_MISMATCH" if required and not admitted \
+                else "OTHER_MISMATCH"
+            attempt_id = cap.get("attempt_id")
+            eid = "ev_" + digest(canon({"kind": "HALT", "subject":
+                                        attempt_id}).encode("utf-8"))[7:39]
+            ev = evidence.get(eid)
+            ev_facts = parse(ev["facts"], {}) if ev else {}
+            diagnoses = []
+            for b in asked.get(sid, []):
+                meta = parse(b["route_metadata"], {}) \
+                    if b["adopted_utc"] else {}
+                diagnoses.append({
+                    "request_id": b["engineering_request_id"],
+                    "adopted": bool(b["adopted_utc"]),
+                    "verdict": meta.get("verdict"),
+                    "names_interpreter": mentions_interpreter(
+                        meta.get("note"), required, captured)
+                    if b["adopted_utc"] else None})
+            halts.append({
+                "sequence_id": sid, "journal_seq": e["seq"],
+                "halted_utc": e["appended_utc"], "attempt_id": attempt_id,
+                "required": required, "captured": captured,
+                "verdict": verdict,
+                "evidence": None if ev is None else {
+                    "evidence_id": eid, "verdict": ev["verdict"],
+                    "required": ev_facts.get("required"),
+                    "captured": ev_facts.get("captured"),
+                    "source": self.pref("environment_evidence", ev)},
+                "diagnoses": diagnoses})
+        launches = []
+        for eid in sorted(evidence):
+            r = evidence[eid]
+            if r["kind"] != "LAUNCH":
+                continue
+            f = parse(r["facts"], {})
+            launches.append({
+                "evidence_id": eid, "launch_id": r["subject"],
+                "recorded_utc": r["recorded_utc"], "verdict": r["verdict"],
+                "live": f.get("live"),
+                "pins": sorted(p.get("interpreter_id")
+                               for p in f.get("closure_pins") or []),
+                "refusing": f.get("closures_refusing_live") or [],
+                "excluded": f.get("contracts_requiring_another_interpreter")
+                or [],
+                "source": self.pref("environment_evidence", r)})
+        return {"halts": halts, "launches": launches,
+                "closure_pins": sorted(pins)}
+
 
 def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     d = Derivation(snaps, store, repo, gate_root, marks, as_of)
@@ -1572,6 +1694,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["orchestration.json"] = {"runs": d.orchestration()}
     truth["parts.json"] = d.parts()
     truth["launches.json"] = d.launches()
+    truth["environment.json"] = d.environment()
     truth["reasoning.json"] = d.reasoning()
     truth["continuity.json"] = {"tables": d.continuity()}
     return truth
@@ -2056,6 +2179,103 @@ def review_history_before(run, node_id, before, accepted, seqs, by_id):
                         acc[1], j])
     out.sort(key=lambda x: (x[0], x[1]))
     return out
+
+
+def env_constraints(record):
+    """D-TF-81, on this verifier's own reading: the interpreter constraints
+    a frozen record's assertions declare."""
+    out = []
+    block = (record or {}).get("acceptance_assertions") or {}
+    for a in block.get("ids_and_environment_constraints") or []:
+        constraint = ((a or {}).get("environment_constraint") or {})
+        c = constraint.get("interpreter")
+        if not isinstance(c, dict):
+            continue
+        out.append({"assertion": a.get("assertion_id") or a.get("id"),
+                    "implementations": sorted(c.get("implementations")
+                                              or []),
+                    "versions": sorted(c.get("versions") or [])})
+    return out
+
+
+def mentions_interpreter(text, required, captured):
+    """Whether a diagnosis names the interpreter: the word itself, or a
+    version the contract requires or the capture holds."""
+    low = (text or "").lower()
+    if "interpreter" in low:
+        return True
+    for v in [captured.get("version")] + [x for c in required
+                                          for x in c["versions"]]:
+        if v and v.lower() in low:
+            return True
+    return False
+
+
+def environment_checks(truth):
+    """D-TF-81. ENVIRONMENT_EVIDENCE: each env_mismatch halt has its
+    evidence recorded, with the verdict and the facts this verifier
+    derives; each launch's evidence agrees with itself and names the
+    registered closures' pins. ENVIRONMENT_DIAGNOSIS: a halt whose
+    interpreter is what differs has diagnoses that name the interpreter;
+    one that names none contradicts the evidence (the B26 run's Engineer
+    named a sandboxed provider). OPEN while no diagnosis is adopted."""
+    doc = truth.get("environment.json") or {}
+    out = []
+    for h in doc.get("halts") or []:
+        problems = []
+        ev = h.get("evidence")
+        if ev is None:
+            problems.append("no environment evidence was recorded")
+        else:
+            if ev["verdict"] != h["verdict"]:
+                problems.append("the recorded verdict is %s, the records"
+                                " give %s" % (ev["verdict"], h["verdict"]))
+            if canon(ev.get("required")) != canon(h["required"]) or \
+                    canon(ev.get("captured")) != canon(h["captured"]):
+                problems.append("the recorded facts are not the records'")
+        adopted = [d for d in h["diagnoses"] if d["adopted"]]
+        if h["verdict"] != "INTERPRETER_MISMATCH":
+            diagnosis = "NOT_APPLICABLE"
+        elif not adopted:
+            diagnosis = "OPEN"
+        else:
+            diagnosis = "PASS" if all(d["names_interpreter"]
+                                      for d in adopted) else "FAIL"
+        out.append({"subject": h["sequence_id"], "kind": "HALT",
+                    "when": h["halted_utc"],
+                    "checks": {"ENVIRONMENT_EVIDENCE":
+                               "PASS" if not problems else "FAIL",
+                               "ENVIRONMENT_DIAGNOSIS": diagnosis},
+                    "problems": problems + (
+                        ["a diagnosis names no interpreter: it contradicts"
+                         " the environment evidence"]
+                        if diagnosis == "FAIL" else [])})
+    pins = sorted(doc.get("closure_pins") or [])
+    for l in doc.get("launches") or []:
+        problems = []
+        if sorted(set(l["pins"])) != sorted(set(pins)):
+            problems.append("the pins it names are not the registered"
+                            " closures'")
+        refusing = sorted(p for p in set(l["pins"]) if p != l["live"])
+        expected = "CLOSURE_MISMATCH" if refusing else (
+            "CONTRACT_MISMATCH" if l["excluded"] else "CONSISTENT")
+        if l["verdict"] != expected or sorted(l["refusing"]) != refusing:
+            problems.append("its verdict %s does not follow from its facts"
+                            " (%s)" % (l["verdict"], expected))
+        out.append({"subject": l["launch_id"], "kind": "LAUNCH",
+                    "when": l["recorded_utc"],
+                    "checks": {"ENVIRONMENT_EVIDENCE":
+                               "PASS" if not problems else "FAIL"},
+                    "problems": problems})
+    return out
+
+
+def environment_items(checks, kind):
+    """D-TF-81's production readings: one item per halt (and, for the
+    evidence, per launch), dated by the halt or the launch."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("environment") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
 def configured_instructions(config):
@@ -2591,7 +2811,7 @@ def run_checks(truth, store):
     return {"sessions": sess_out, "sequences": seq_out, "decisions": unit_out,
             "revisions": revisions, "reasoning": reasoning_out,
             "parts": part_checks(truth), "launches": launch_checks(truth),
-            "global": globals_}
+            "environment": environment_checks(truth), "global": globals_}
 
 
 # ------------------------------------------------------ requirement rows
@@ -3111,6 +3331,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = part_chain_items(truth, checks)
         elif kind == "LAUNCH_IDENTITY":
             items = launch_identity_items(checks)
+        elif kind in ("ENVIRONMENT_EVIDENCE", "ENVIRONMENT_DIAGNOSIS"):
+            items = environment_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -3444,6 +3666,17 @@ FAULTS = [
          "configuration"] or {}).get("routes"))["configuration"][
          "routes"].values()), lambda r: True).update(
          sha256="sha256:" + "3" * 64)),
+    # D-TF-81: the environment evidence and the diagnosis read against it.
+    ("a halt's environment evidence given another verdict", "FACT_MISMATCH",
+     "environment.json",
+     lambda d: _first(d["halts"], lambda h: h["evidence"])["evidence"].update(
+         verdict="CONSISTENT")),
+    ("a diagnosis said to name the interpreter, or not to", "FACT_MISMATCH",
+     "environment.json",
+     lambda d: (lambda x: x.update(names_interpreter=not x[
+         "names_interpreter"]))(_first(
+             [x for h in d["halts"] for x in h["diagnoses"]],
+             lambda x: x["adopted"]))),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -3462,6 +3695,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "PART_CHAIN", "PART_CHAIN", "PART_CHAIN", "PART_CHAIN",
                "END_STATE_CONVERGED", "TERMINAL_CLAIM",
                "LAUNCH_IDENTITY", "LAUNCH_IDENTITY", "ROUTE_IDENTITY",
+               "ENVIRONMENT_EVIDENCE", "ENVIRONMENT_DIAGNOSIS",
                "GENERATION")
 
 
@@ -3637,7 +3871,8 @@ def main(argv=None):
     write_json(os.path.join(vdir, "objectives.json"), dict(
         stamp, decisions=checks["decisions"], revisions=checks["revisions"],
         reasoning=checks["reasoning"], parts=checks.get("parts") or [],
-        launches=checks.get("launches") or [], global_checks=globals_))
+        launches=checks.get("launches") or [],
+        environment=checks.get("environment") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
         stamp, rows=rows))
     write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
@@ -3656,7 +3891,8 @@ def main(argv=None):
     for d in checks["decisions"]:
         for c, v in d["checks"].items():
             by_check.setdefault(c, []).append(v)
-    for p in (checks.get("parts") or []) + (checks.get("launches") or []):
+    for p in (checks.get("parts") or []) + (checks.get("launches") or []) \
+            + (checks.get("environment") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]

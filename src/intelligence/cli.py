@@ -900,6 +900,28 @@ def _record_launch(args, rt, routes):
         command=getattr(args, "command", None))
 
 
+def _environment_check(rt, objective_ids, launch_id):
+    """D-TF-81: (verdict, facts) of the live interpreter against the
+    registered closures' pins and the given objectives' unfinished
+    contracts, recorded as the launch's environment evidence."""
+    from autobot import environment_probe, instant
+    from . import environment
+    ro = readonly_view(rt._authority_db_path)
+    try:
+        sequences = [row["sequence_id"] for oid in objective_ids
+                     for row in query.contract_proposals(
+                         rt.plan, objective_id=oid) if row["sequence_id"]]
+        verdict, facts = environment.launch_check(
+            environment_probe.interpreter_identity(),
+            environment.closure_pins(ro, rt.store),
+            environment.unfinished_contracts(ro, rt.store, sequences))
+    finally:
+        ro.close()
+    environment.record(rt.plan, instant(rt.clock.now()), environment.LAUNCH,
+                       launch_id, verdict, facts)
+    return verdict, facts
+
+
 def _route_instructions(rt):
     """The developer instructions the routing policy's routes carry:
     {route name: {provider, sha256, characters}}; empty without a policy."""
@@ -1050,6 +1072,28 @@ def _engineer_run(args, box):
                        if launch["code"].get("dirty") else "",
                        launch["configuration"]["effective_sha256"],
                        launch["requirements"]["set_sha256"]))
+        # D-TF-81: the live interpreter against the registered closures
+        # and the active objectives' unfinished contracts, recorded before
+        # the first step. A launch no closure accepts verifies nothing.
+        env_verdict, env_facts = _environment_check(
+            rt, active, launch["launch_id"])
+        print("environment: %s; live %s; closures pin %s%s" % (
+            env_verdict, env_facts["live"],
+            ", ".join(sorted({p["interpreter_id"] for p in env_facts[
+                "closure_pins"]})) or "none",
+            "; %d unfinished contract(s) require another interpreter and"
+            " will halt at verification" % len(env_facts[
+                "contracts_requiring_another_interpreter"])
+            if env_facts["contracts_requiring_another_interpreter"]
+            else ""))
+        from . import environment
+        if env_verdict == environment.CLOSURE_MISMATCH:
+            print("refused: this driver runs %s, and the registered closures"
+                  " pin %s: no verification could run. Start it on the"
+                  " pinned interpreter." % (env_facts["live"], ", ".join(
+                      env_facts["closures_refusing_live"])),
+                  file=sys.stderr)
+            return 1
         tracer = None
         if getattr(args, "trace", False):
             from .trace import StepTracer

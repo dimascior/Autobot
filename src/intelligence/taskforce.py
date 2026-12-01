@@ -1551,6 +1551,24 @@ class Taskforce:
 
     # ------------------------------------------------------ verification
 
+    def _record_environment_halt(self, att, record, refusal):
+        """D-TF-81: the environment evidence of an env_mismatch halt (the
+        contract's constraints, the attempt's capture, the live interpreter,
+        the closures' pins and the refusal's words), recorded once, apart
+        from any diagnosis."""
+        from autobot import environment_probe
+        from . import environment
+        verdict, facts = environment.halt_evidence(
+            record, environment.capture_of(self.ro, self.store,
+                                           att["attempt_id"]),
+            environment_probe.interpreter_identity(), refusal,
+            environment.closure_pins(self.ro, self.store))
+        facts.update(sequence_id=att["sequence_id"],
+                     attempt_id=att["attempt_id"])
+        environment.record(
+            self.plan, instant(self.clock.now()) if self.clock is not None
+            else None, environment.HALT, att["attempt_id"], verdict, facts)
+
     def verify_evidence_complete(self):
         """The production verification trigger (C4-M1): the registered
         verifier_runner seat executes the exact registered closures and
@@ -1583,6 +1601,9 @@ class Taskforce:
                 outcome = self.runner.verify_attempt(att["attempt_id"])
             except ConflictError as exc:
                 if "env_mismatch" in str(exc):
+                    # D-TF-81: what differed, recorded before the halt,
+                    # which keeps only its reason.
+                    self._record_environment_halt(att, record, exc)
                     self.sequencer.halt_verification(
                         att["sequence_id"], "env_mismatch")
                     verified.append({"attempt_id": att["attempt_id"],

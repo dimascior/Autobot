@@ -332,6 +332,9 @@ def cause_words(kind, facts, reason=None):
         text = "verification halted: %s" % facts.get("halt_reason")
         if facts.get("failed_assertions"):
             text += " (%s)" % ", ".join(facts["failed_assertions"])
+        if (facts.get("environment") or {}).get("words"):
+            # D-TF-81: the recorded environment evidence, in words.
+            text += ": %s" % facts["environment"]["words"]
         return text
     if kind == "execution":
         text = "every attempt failed at the provider"
@@ -405,6 +408,17 @@ def problem_of(plan, ro, outcome, store=None):
         failed = entry_facts.get("failed_assertion_ids")
         if failed:
             facts["failed_assertions"] = sorted(failed)
+        if facts["halt_reason"] == "env_mismatch" and attempt_id:
+            # D-TF-81: what the environment evidence says differed, beside
+            # the halt's bare reason; the evidence is not the diagnosis.
+            from . import environment
+            evidence = environment.evidence_of(plan, environment.HALT,
+                                               attempt_id)
+            if evidence is not None:
+                facts["environment"] = {
+                    "evidence_id": evidence["evidence_id"],
+                    "verdict": evidence["verdict"],
+                    "words": environment.halt_words(evidence)}
         key = {"halt": facts["halt_reason"]}
     else:
         facts["attempts"] = [{"attempt_id": a["attempt_id"],
