@@ -1,0 +1,50 @@
+{
+ "id": "D-TF-80",
+ "build": "B27-series",
+ "decision": "work order 2026-12-01, phase 4",
+ "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+ "requirement": "A launch records what it runs on before its first step: the code (checkout, commit, tree, changed files), the data root, the effective configuration (its source files, its canonical bytes kept in the store, the routing section and each route's instructions) and the requirement set from the code's own checkout. A launch can run on one frozen effective configuration (--config). A scan reads its requirements from its own tools' checkout, re-derives every launch, and its generation names its data root, the newest launch's code and configuration, and the requirement set.",
+ "mechanism": [
+  {"path": "src/intelligence/launch_identity.py",
+   "commit_contains": "def record(plan, store, now, code, data, config_identity, config_bytes,"},
+  {"path": "src/intelligence/launch_identity.py",
+   "commit_contains": "def use_effective(path):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "def _record_launch(args, rt, routes):"},
+  {"path": "src/intelligence/runtime.py",
+   "commit_contains": "return launch_identity.load(project_root)"},
+  {"path": "verification/scan/extract.py",
+   "commit_contains": "write(\"launches.json\", launches)"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def launch_checks(truth):"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def check_generation_identities(gen, docs, truth, repo, fails):"}
+ ],
+ "tests": [
+  "tests/autobot/test_launch_identity.py::RecordTests::test_a_launch_records_its_four_identities_before_its_first_step",
+  "tests/autobot/test_launch_identity.py::RecordTests::test_an_effective_launch_names_its_file_and_runs_on_it",
+  "tests/autobot/test_launch_identity.py::ConfigurationTests::test_an_effective_file_replaces_the_roots_files",
+  "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_runtime_runs_on_the_effective_file",
+  "tests/autobot/test_launch_identity.py::ConfigurationTests::test_a_missing_effective_file_stops_the_command",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_both_tools_state_the_same_launch_and_it_holds",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_the_route_instructions_are_read_again_from_the_stored_bytes",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_set_is_computed_alike_by_all_three",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_the_generation_names_the_newest_launch_and_requirement_set"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_launch_identity.py::ConfigurationTests::test_without_an_effective_file_the_roots_files_are_merged",
+  "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_effective_hash_is_of_the_canonical_bytes",
+  "tests/autobot/test_launch_identity.py::RecordTests::test_the_same_launch_recorded_twice_is_one_row",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_recorded_route_instructions_not_the_configurations_fail",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_a_configuration_missing_from_the_store_fails",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_each_planted_launch_fault_differs_from_the_derivation",
+  "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_list_fault_is_caught"
+ ],
+ "production": [
+  {"check": "LAUNCH_IDENTITY", "era_basis": "launch_started"}
+ ],
+ "expectations": {
+  "before": "No launch identity exists before this commit: the table is created by the mechanism, so LAUNCH_IDENTITY has no item before the era.",
+  "after": "Every launch PASS: its code names a commit and tree; its data root is named; its configuration's bytes are in the store and hash to its identity; the routing section and the route instructions re-derive from those bytes; and the requirement set's digest is its list's. The scan's generation names the newest launch's configuration and the requirement set it read."
+ }
+}

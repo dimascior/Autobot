@@ -1,0 +1,45 @@
+{
+ "id": "D-TF-77",
+ "build": "B27-series",
+ "decision": "the user's ruling (2026-11-30): Codex is prompted from the route's TOML, through its own developer_instructions",
+ "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+ "requirement": "A Codex route's developer instructions are one text from the configuration to the session: the launch records the CONFIGURED text's identity, the route recorded with the assignment names the ASSIGNED one, the session's own transcript holds it DELIVERED, filled for its own directory, and its first governed command shows whether it was EFFECTIVE. A session passes only when all four hold.",
+ "mechanism": [
+  {"path": "src/intelligence/routing.py",
+   "commit_contains": "def instructions_in_args(args):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "route[\"instructions\"] = instruction_identity(told)"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def configured_routes(truth, session):"},
+  {"path": "verification/scan/verify.py",
+   "commit_contains": "def route_identity(session, ri, configured):"}
+ ],
+ "tests": [
+  "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_text_a_route_stages_is_read_back_from_its_arguments",
+  "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_route_record_names_the_instructions_it_carries",
+  "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_last_setting_counts_and_a_malformed_one_is_passed_over",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_one_text_and_an_admitted_first_command_pass",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_refusals_before_the_first_admitted_command_are_counted",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_a_configured_text_other_than_the_assigned_one_fails",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_the_launch_covering_the_session_is_the_newest_before_it",
+  "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer",
+  "tests/autobot/test_route_instructions.py::StagedSessionTests::test_the_contract_knows_nothing_of_the_text"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer",
+  "tests/autobot/test_route_instructions.py::StagedSessionTests::test_the_contract_knows_nothing_of_the_text",
+  "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_a_route_with_no_instructions_names_none",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_an_undelivered_or_misfilled_text_fails",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_no_command_admitted_fails_and_none_tried_stays_open",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_without_a_launch_identity_it_stays_open",
+  "verification/scan/test_scan.py::RouteIdentityTests::test_a_route_that_stages_nothing_is_not_judged"
+ ],
+ "production": [
+  {"check": "ROUTE_INSTRUCTIONS", "era_basis": "attempt_created"},
+  {"check": "ROUTE_IDENTITY", "era_basis": "attempt_created"}
+ ],
+ "expectations": {
+  "before": "Sessions launched before the route build staged no instructions (NOT_STAGED) and are not judged, so neither check has an item before the era.",
+  "after": "Every session on a route that carries instructions: ROUTE_INSTRUCTIONS PASS (the text delivered, filled for its own directory) and ROUTE_IDENTITY PASS (configured, assigned and delivered texts one, and a governed command admitted). The refusals before its first admitted command are recorded with it, and whether it followed the protocol from the start."
+ }
+}
