@@ -1,0 +1,33 @@
+at_cc1c106830fe7 sq_5a2994fec7caa: 158 commands, 103 refused (2 before the first admitted at 1.86 min), 41.29 min in refused cycles, 88.85 min in all; route identity None
+  split: {"gate_learning": 1.26, "provider_runtime": 0.6, "refusal": 40.03, "terminal_replacement": 0.0, "useful_execution": 46.96}
+at_edcd596c578c3 sq_9b9b50234e16a: 349 commands, 205 refused (4 before the first admitted at 2.1 min), 56.0 min in refused cycles, 158.83 min in all; route identity None
+  split: {"gate_learning": 1.58, "provider_runtime": 0.51, "refusal": 54.41, "terminal_replacement": 0.0, "useful_execution": 102.33}
+at_e0dea26611106 sq_be5a4f32b51d1: 154 commands, 11 refused (4 before the first admitted at 2.54 min), 6.34 min in refused cycles, 111.45 min in all; route identity None
+  split: {"gate_learning": 2.02, "provider_runtime": 0.53, "refusal": 4.33, "terminal_replacement": 0.66, "useful_execution": 103.92}
+at_8f00e375522c6 sq_fd50b46254662: 157 commands, 64 refused (5 before the first admitted at 3.64 min), 26.26 min in refused cycles, 91.95 min in all; route identity None
+  split: {"gate_learning": 3.06, "provider_runtime": 0.58, "refusal": 23.2, "terminal_replacement": 0.0, "useful_execution": 65.11}
+at_fec40dec7a76f sq_301828279a7f8: 152 commands, 90 refused (2 before the first admitted at 1.58 min), 36.52 min in refused cycles, 88.07 min in all; route identity None
+  split: {"gate_learning": 1.0, "provider_runtime": 0.58, "refusal": 35.51, "terminal_replacement": 0.0, "useful_execution": 50.98}
+at_9bc4749134e44 sq_c2fac5ae0c942: 285 commands, 121 refused (2 before the first admitted at 2.0 min), 54.79 min in refused cycles, 216.5 min in all; route identity None
+  split: {"gate_learning": 1.48, "provider_runtime": 0.52, "refusal": 53.32, "terminal_replacement": 1.5, "useful_execution": 159.69}
+at_11aef9ebff69b sq_c4e8b3410bb37: 736 commands, 525 refused (5 before the first admitted at 2.92 min), 139.22 min in refused cycles, 282.55 min in all; route identity None
+  split: {"gate_learning": 2.42, "provider_runtime": 0.49, "refusal": 136.79, "terminal_replacement": 0.8, "useful_execution": 142.04}
+at_17f2d23f6e478 sq_20b8608b8d130: 125 commands, 78 refused (4 before the first admitted at 2.44 min), 36.84 min in refused cycles, 81.63 min in all; route identity None
+  split: {"gate_learning": 1.81, "provider_runtime": 0.63, "refusal": 35.03, "terminal_replacement": 0.0, "useful_execution": 44.17}
+at_dff491005e497 sq_2b25e6eac68ae: 158 commands, 116 refused (5 before the first admitted at 2.57 min), 51.4 min in refused cycles, 86.74 min in all; route identity None
+  split: {"gate_learning": 2.07, "provider_runtime": 0.5, "refusal": 49.33, "terminal_replacement": 0.0, "useful_execution": 34.85}
+unit sq_20b8608b8d130 review_command_synthesis (?): 1 session(s), ready 2026-11-30T23:44:23.206000+00:00, staffing wait 0.26 min, between sessions 0 min, verification/collection 0.27 min, accepted 2026-12-01T01:06:32.999Z
+unit sq_2b25e6eac68ae review_command_synthesis (?): 1 session(s), ready 2026-12-01T01:41:50.146000+00:00, staffing wait 0.46 min, between sessions 0 min, verification/collection 0.09 min, accepted 2026-12-01T03:09:07.365Z
+unit sq_301828279a7f8 currency_and_runtime (?): 1 session(s), ready 2026-11-30T13:55:55.511000+00:00, staffing wait 1.89 min, between sessions 0 min, verification/collection 0.42 min, accepted 2026-11-30T15:26:18.337Z
+unit sq_394655faaf4d8 command_synthesis (?): 1 session(s), ready 2026-11-30T18:40:54.736000+00:00, staffing wait 0.73 min, between sessions 0 min, verification/collection 281.22 min, accepted 2026-11-30T23:44:23.206Z
+unit sq_3c72f9567d50c command_synthesis (?): 1 session(s), ready 2026-12-01T01:08:55.927000+00:00, staffing wait 0.37 min, between sessions 0 min, verification/collection 0.22 min, accepted 2026-12-01T01:41:50.146Z
+unit sq_5a2994fec7caa record_and_trace (?): 1 session(s), ready 2026-11-30T08:10:20.595000+00:00, staffing wait 0.14 min, between sessions 0 min, verification/collection 248.22 min, accepted 2026-11-30T13:47:33.257Z
+unit sq_742ec4d2ee1c8 review_command_synthesis (): 0 session(s), ready None, staffing wait None min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_8da8a01aebd42 command_synthesis (): 0 session(s), ready None, staffing wait None min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_9b9b50234e16a digest_traversal (?): 1 session(s), ready 2026-11-30T08:10:20.703000+00:00, staffing wait 0.2 min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_be5a4f32b51d1 search_surfaces (?): 1 session(s), ready 2026-11-30T08:10:20.660000+00:00, staffing wait 0.24 min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_c2fac5ae0c942 digest_traversal (?): 1 session(s), ready 2026-11-30T13:55:55.456000+00:00, staffing wait 1.95 min, between sessions 0 min, verification/collection 0.37 min, accepted 2026-11-30T17:34:44.668Z
+unit sq_c4e8b3410bb37 search_surfaces (?): 1 session(s), ready 2026-11-30T13:55:55.387000+00:00, staffing wait 2.02 min, between sessions 0 min, verification/collection 0.41 min, accepted 2026-11-30T18:40:54.736Z
+unit sq_fd50b46254662 currency_and_runtime (?): 1 session(s), ready 2026-11-30T08:10:20.753000+00:00, staffing wait 0.3 min, between sessions 0 min, verification/collection None min, accepted None
+objective: {"completed_utc": "2026-12-01T13:56:44.430Z", "created_utc": "2026-11-30T08:02:20.810Z", "planning": 8.0, "span": 1794.39}
+totals: {"admitted": 961, "duration_minutes": 1206.57, "governed_commands": 2274, "refusals_before_first_admitted": 33, "refusals_in_all": 1313, "refused_cycle_minutes": 448.66, "split": {"gate_learning": 16.7, "provider_runtime": 4.94, "refusal": 431.95, "terminal_replacement": 2.96, "useful_execution": 750.05}}

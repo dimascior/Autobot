@@ -1,0 +1,381 @@
+{
+ "objective": {
+  "completed_utc": "2026-12-01T16:30:27.889Z",
+  "created_utc": "2026-12-01T14:22:50.974Z",
+  "planning": 12.0,
+  "span": 127.62
+ },
+ "objective_id": "obj-eng-20261201142250",
+ "route": "luna-6-max",
+ "route_identity_all_pass": true,
+ "scan": "drv-20261201T163028Z-end",
+ "sessions": [
+  {
+   "admitted": 138,
+   "attempt_id": "at_6ae12ada9d90eff09ed41a4b2f607439",
+   "created_utc": "2026-12-01T14:34:59.541Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 106.69,
+   "first_admitted_minutes": 1.46,
+   "first_governed_minutes": 1.46,
+   "governed_commands": 140,
+   "refusals_before_first_admitted": 0,
+   "refusals_in_all": 2,
+   "refused_cycle_minutes": 1.6,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8",
+     14820
+    ],
+    "configured": {
+     "characters": 14820,
+     "provider": "codex",
+     "sha256": "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:2e296a32b5575978e8f96bd6a42348579a16b6109a8a834b5206390fb5cbf835",
+      0,
+      "sha256:8987bbb41f77af4b51cd5b28206a454366fb4f081f9bdbd33ba1db5be40a5d7f",
+      14908
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_5918eb239d5cd73c93cae7b2dee973c0",
+   "split": {
+    "gate_learning": 0.0,
+    "provider_runtime": 1.46,
+    "refusal": 1.6,
+    "terminal_replacement": 1.4,
+    "useful_execution": 102.22
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MISMATCH",
+    "lent": true,
+    "lent_calls": 109,
+    "made": 2
+   }
+  },
+  {
+   "admitted": 89,
+   "attempt_id": "at_5255601034587cf6c6a1d5beabd8f977",
+   "created_utc": "2026-12-01T14:35:07.976Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 65.8,
+   "first_admitted_minutes": 1.5,
+   "first_governed_minutes": 1.5,
+   "governed_commands": 89,
+   "refusals_before_first_admitted": 0,
+   "refusals_in_all": 0,
+   "refused_cycle_minutes": 0.0,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8",
+     14820
+    ],
+    "configured": {
+     "characters": 14820,
+     "provider": "codex",
+     "sha256": "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:161f0f9b236d4bcd0a3f8decc03c3d480341f1061d4ee1b5e529833d80efb28f",
+      0,
+      "sha256:c6405d7f2f50dcb097ec237a2662fcd84bd1654e30ad420db24749bf8be75532",
+      14908
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_5a0ec2f4f70fbe44cf62bc02b1922023",
+   "split": {
+    "gate_learning": 0.0,
+    "provider_runtime": 1.5,
+    "refusal": 0.0,
+    "terminal_replacement": 0.0,
+    "useful_execution": 64.3
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 79,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 153,
+   "attempt_id": "at_6a28f9667e6e710ae72b2a30cb75b594",
+   "created_utc": "2026-12-01T14:35:13.154Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 114.0,
+   "first_admitted_minutes": 1.43,
+   "first_governed_minutes": 1.43,
+   "governed_commands": 153,
+   "refusals_before_first_admitted": 0,
+   "refusals_in_all": 0,
+   "refused_cycle_minutes": 0.0,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8",
+     14820
+    ],
+    "configured": {
+     "characters": 14820,
+     "provider": "codex",
+     "sha256": "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:b00ff84b4ba79597f6b323ffdfcb21e73ecfb3945bf78efef94a7d04922ee250",
+      0,
+      "sha256:c52d0578f57e73d57e92a964b055c081298176ec71b9469bab659cfefadb4048",
+      14908
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_7b4647d20f5ae1f9325136932f626c02",
+   "split": {
+    "gate_learning": 0.0,
+    "provider_runtime": 1.43,
+    "refusal": 0.0,
+    "terminal_replacement": 0.71,
+    "useful_execution": 111.87
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MISMATCH",
+    "lent": true,
+    "lent_calls": 5,
+    "made": 1
+   }
+  },
+  {
+   "admitted": 120,
+   "attempt_id": "at_566116a6ed078544db4d3078ef4d2f42",
+   "created_utc": "2026-12-01T14:35:17.777Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 87.42,
+   "first_admitted_minutes": 2.56,
+   "first_governed_minutes": 1.52,
+   "governed_commands": 122,
+   "refusals_before_first_admitted": 2,
+   "refusals_in_all": 2,
+   "refused_cycle_minutes": 1.04,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8",
+     14820
+    ],
+    "configured": {
+     "characters": 14820,
+     "provider": "codex",
+     "sha256": "sha256:9e26f91f3644c9a8509469c6cec30db3ef806bc4945d7b7ff0730b412db353f8"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:4bcda7f234a301b8c23f62bad584aafca61361da8640b91920983bcfd474fd36",
+      0,
+      "sha256:34a54d2c92e3cf3311b59b5d55e275d61b86a9677c6dbce183aaa11432baa213",
+      14908
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_7c57657c9279987098740516b517bfde",
+   "split": {
+    "gate_learning": 1.04,
+    "provider_runtime": 1.52,
+    "refusal": 0.0,
+    "terminal_replacement": 0.0,
+    "useful_execution": 84.85
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 96,
+    "made": 0
+   }
+  }
+ ],
+ "totals": {
+  "admitted": 500,
+  "duration_minutes": 373.91,
+  "governed_commands": 504,
+  "refusals_before_first_admitted": 2,
+  "refusals_in_all": 4,
+  "refused_cycle_minutes": 2.64,
+  "split": {
+   "gate_learning": 1.04,
+   "provider_runtime": 5.91,
+   "refusal": 1.6,
+   "terminal_replacement": 2.11,
+   "useful_execution": 363.24
+  }
+ },
+ "units": [
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": null,
+   "ready_utc": null,
+   "routes": [],
+   "sequence_id": "sq_4569b42c2aeaf82e23d1aebaf87f0eda",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 0,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 0
+   },
+   "sessions": 0,
+   "staffing_wait": null,
+   "unit": [
+    "node",
+    "review_command_synthesis"
+   ],
+   "verification_collection": null
+  },
+  {
+   "accepted_utc": "2026-12-01T16:21:55.003Z",
+   "between_sessions": 0,
+   "duration_minutes": 106.69,
+   "ready_utc": "2026-12-01T14:34:51.038000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_5918eb239d5cd73c93cae7b2dee973c0",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 1.46,
+    "refusal": 1.6,
+    "terminal_replacement": 1.4,
+    "useful_execution": 102.22
+   },
+   "sessions": 1,
+   "staffing_wait": 0.14,
+   "unit": [
+    "node",
+    "search_surfaces"
+   ],
+   "verification_collection": 0.23
+  },
+  {
+   "accepted_utc": "2026-12-01T15:41:11.905Z",
+   "between_sessions": 0,
+   "duration_minutes": 65.8,
+   "ready_utc": "2026-12-01T14:34:51.193000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_5a0ec2f4f70fbe44cf62bc02b1922023",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 1.5,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 64.3
+   },
+   "sessions": 1,
+   "staffing_wait": 0.28,
+   "unit": [
+    "node",
+    "currency_and_runtime"
+   ],
+   "verification_collection": 0.27
+  },
+  {
+   "accepted_utc": "2026-12-01T16:29:18.169Z",
+   "between_sessions": 0,
+   "duration_minutes": 114.0,
+   "ready_utc": "2026-12-01T14:34:51.132000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_7b4647d20f5ae1f9325136932f626c02",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 1.43,
+    "refusal": 0,
+    "terminal_replacement": 0.71,
+    "useful_execution": 111.87
+   },
+   "sessions": 1,
+   "staffing_wait": 0.37,
+   "unit": [
+    "node",
+    "digest_traversal"
+   ],
+   "verification_collection": 0.08
+  },
+  {
+   "accepted_utc": "2026-12-01T16:02:54.594Z",
+   "between_sessions": 0,
+   "duration_minutes": 87.42,
+   "ready_utc": "2026-12-01T14:34:50.908000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_7c57657c9279987098740516b517bfde",
+   "session_split": {
+    "gate_learning": 1.04,
+    "provider_runtime": 1.52,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 84.85
+   },
+   "sessions": 1,
+   "staffing_wait": 0.45,
+   "unit": [
+    "node",
+    "record_and_trace"
+   ],
+   "verification_collection": 0.19
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": 0.75,
+   "ready_utc": "2026-12-01T16:29:18.169000+00:00",
+   "routes": [
+    "opus-4-6-1m"
+   ],
+   "sequence_id": "sq_7de3f75037a0939d4c91e03e9e4942ca",
+   "session_split": {
+    "gate_learning": 0.19,
+    "provider_runtime": 0.56,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 0
+   },
+   "sessions": 1,
+   "staffing_wait": 0.23,
+   "unit": [
+    "node",
+    "command_synthesis"
+   ],
+   "verification_collection": null
+  }
+ ]
+}
