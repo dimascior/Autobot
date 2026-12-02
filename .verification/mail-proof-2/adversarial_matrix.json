@@ -1,0 +1,142 @@
+{
+ "caught": [
+  12,
+  12
+ ],
+ "faults": [
+  {
+   "caught": true,
+   "codes": [
+    "LOCATOR_MISMATCH"
+   ],
+   "expected": "LOCATOR_MISMATCH",
+   "fault": "a row locator's hash changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CAS_MISMATCH"
+   ],
+   "expected": "CAS_MISMATCH",
+   "fault": "a store object's size changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a revision's coverage raised",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a terminal verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the terminal document's verdict changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a failing citation line dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "fulfillment said FULFILLED"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement dropped from the refusals",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement read as a refused proposal",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "contracts used lowered"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an absent finding said carried",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a review-7 finding reclassified",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENVELOPE_MISMATCH"
+   ],
+   "expected": "ENVELOPE_MISMATCH",
+   "fault": "a document names another generation"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a regression failure dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail direction's shown flag flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's lifecycle shortened"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's verifier verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the mail document's verdict changed"
+  }
+ ],
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "validator": "scan-validator/v1"
+}

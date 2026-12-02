@@ -1,0 +1,323 @@
+"""Launch the production proof of D-TF-83: the mail proof again, on the
+series code with the read fix (8d3a6b9) and its scan check (cb955f2).
+
+The first mail proof (obj-eng-20261201223452, on 9dcb2b6) found that a
+session's read of a message it answers was never recorded: the Taskforce
+collected the answer from the session's outbox while the session ran, and
+the answer disposed of the message first. This run uses the same objective,
+prompts/mail_proof.md, with role mail on. It exercises both directions:
+- a session's question to the Engineer, read and forwarded to the
+  Delegator, read and answered there by a typed decision;
+- a notice from the Delegator, in effect when later sessions launch,
+  staged into their inboxes, read, and answered from their outboxes while
+  they run; the answers reach the Delegator, which acknowledges them.
+What it must now show: each answered copy OBSERVED_READ before RESPONDED,
+its read naming the transcript bytes it was read in (MAIL_ANSWER_READ and
+MAIL_READ PASS).
+
+    python run_mail_proof.py [objective file]
+    python run_mail_proof.py --check [objective file]
+    python run_mail_proof.py --resume
+
+CODE: the run checkout, C:\\Users\\dimas\\autobot-mail-run-2, a worktree of
+its own, accepted only at BASELINE with no tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only (the B26 incident, env_mismatch).
+
+CONFIGURATION: one frozen effective file, written before the first step:
+the live root's config.toml with config.local.toml merged one level deep,
+as the runtime reads them; over it, BASELINE's Luna route text (with its
+YOUR MAIL section) and a [mail] section with mail on and notices in effect
+for three hours. The live root's files are read, never written. --resume
+runs on the file the experiment record names, after checking its hash.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: four hours. The first proof needed 3 h 9 min: its three-hour bound
+stopped it with a review in flight, and a resume finished it.
+
+--verify writes the supervisor's scans to
+E:\\Users\\dimas\\autobot-proof-snapshots\\scans.
+
+A new objective is refused while any objective is active.
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-mail-run-2"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The series commit the run is given.
+BASELINE = "cb955f2c4ba30444dedc24d3b7594f33815885cf"
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+WORKLOAD = "prompts/mail_proof.md"
+MAIL = {"enabled": True, "notice_hours": 3.0}
+BUDGET = [("--max-contracts", 8), ("--max-attempts", 12),
+          ("--max-outside-specialists", 8),
+          ("--max-retention-decisions", 2), ("--max-repairs", 2)]
+WALL_SECONDS = 14400
+CRITERIA = {
+    "D-TF-83": "every message a session answered, which its transcript"
+               " showed it read when the answer was collected, PASS on"
+               " MAIL_ANSWER_READ (OBSERVED_READ before RESPONDED); every"
+               " read PASS on MAIL_READ, a live read in the bytes its"
+               " session's admitted transcript begins with",
+    "D-TF-82": "every message PASS on MAIL_CHAIN, MAIL_BINDING, MAIL_POLICY"
+               " and MAIL_LIFECYCLE; every notice copy and notice on"
+               " MAIL_NOTICE; every read on MAIL_READ; every reply and"
+               " disposal on MAIL_REPLY; every forward on MAIL_FORWARD",
+    "session_to_engineer_to_orchestrator":
+        "readme_facts's QUESTION collected from its outbox, the Engineer's"
+        " reading of it (OBSERVED_READ under its reasoning record), its"
+        " FORWARD with provenance, the Delegator's reading and its typed"
+        " decision (SEND_MESSAGE in reply, reaching the session)",
+    "role_to_later_session":
+        "the Delegator's NOTICE admitted and in effect when runbook_sections"
+        " launches, staged into its inbox with its bytes recorded, delivered"
+        " with the launch, OBSERVED_READ from its transcript before its"
+        " answer is collected, answered from its outbox, collected, and"
+        " received by the Delegator",
+    "D-TF-77": "every session on the Luna route: ROUTE_INSTRUCTIONS and"
+               " ROUTE_IDENTITY PASS on the route text",
+    "D-TF-79": "the run reaches its end state with its fulfillment recorded",
+    "D-TF-80": "the launch identity recorded before the first step",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="the production proof of"
+                                             " D-TF-83")
+parser.add_argument("objective_file", nargs="?",
+                    default=os.path.join(CODE, *WORKLOAD.split("/")))
+parser.add_argument("--resume", action="store_true")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+if opts.resume and opts.check:
+    sys.exit("--check describes a new objective; --resume adds none")
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+if BASELINE == "PENDING":
+    sys.exit("refused: BASELINE is not set")
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+
+# The driver's reasoners and the Opus route call the claude CLI. Launched
+# from inside a Claude Code session, the environment carries that
+# session's own variables (CLAUDECODE, CLAUDE_CODE_*, ANTHROPIC_BASE_URL),
+# which a nested claude reads as its own. They are removed for the run, by
+# name; the names are recorded, never the values.
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % plan_db.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    """(path, sha256, record): the live root's configuration as the
+    runtime reads it, with BASELINE's Luna route text and the [mail]
+    section over it, written once as canonical JSON under its own hash."""
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    routes = (base.get("routing") or {}).get("routes") or {}
+    if ROUTE not in routes:
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    effective = copy.deepcopy(base)
+    effective["routing"]["routes"][ROUTE]["developer_instructions"] = text
+    effective["mail"] = dict(effective.get("mail") or {}, **MAIL)
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": {"source": "%s:config.toml" % BASELINE,
+                    "source_sha256": sha256(git("show",
+                                                "HEAD:config.toml",
+                                                raw=True)),
+                    "keys": ["routing.routes.%s.developer_instructions"
+                             % ROUTE, "mail"],
+                    "mail": MAIL,
+                    "text": dict(instruction_identity(
+                        text.replace("\r\n", "\n").replace("\r", "\n")
+                        .strip()), route=ROUTE)},
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+
+
+def driver_argv(config_path):
+    return ["intelligence.cli", "--root", DATA, "--config", config_path,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--report", os.path.join(
+                HERE, "closing-%s.json" % now.strftime("%Y%m%dT%H%M%SZ"))]
+
+
+active = [row[0] for row in ledger(
+    "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if opts.resume:
+    if len(active) != 1:
+        sys.exit("refused: --resume carries one active objective on; the"
+                 " ledger has %s" % (active or "none"))
+    record_path = os.path.join(HERE, "experiment-%s.json" % active[0])
+    if not os.path.isfile(record_path):
+        sys.exit("refused: %s is not this experiment's objective (no %s)"
+                 % (active[0], record_path))
+    with open(record_path, "r", encoding="utf-8") as fh:
+        recorded = json.load(fh)["production"]["configuration"]
+    if file_sha256(recorded["file"]) != recorded["sha256"]:
+        sys.exit("refused: %s no longer has the recorded bytes"
+                 % recorded["file"])
+    sys.argv = driver_argv(recorded["file"])
+    sys.exit(main())
+
+if active and not opts.check:
+    sys.exit("refused: %s is already active, so this would add a second"
+             " objective beside it" % ", ".join(active))
+with open(opts.objective_file, "r", encoding="utf-8") as fh:
+    objective = fh.read()
+objective_id = "obj-eng-%s" % now.strftime("%Y%m%d%H%M%S")
+if ledger("SELECT 1 FROM objectives WHERE objective_id = ?",
+          (objective_id,)):
+    sys.exit("refused: %s exists already; launch again" % objective_id)
+workload = {"file": os.path.abspath(opts.objective_file),
+            "text_sha256": sha256(objective.encode("utf-8"))}
+if os.path.normcase(workload["file"]) == os.path.normcase(
+        os.path.join(CODE, *WORKLOAD.split("/"))):
+    workload["path"] = WORKLOAD
+    workload["matches_head_blob"] = workload["text_sha256"] == sha256(
+        git("show", "HEAD:" + WORKLOAD, raw=True))
+
+config_path, config_sha, config_record = effective_configuration()
+record = {
+    "experiment": "mail-proof-2 (D-TF-83)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "production": {
+        "objective_id": objective_id,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "workload": workload,
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": {flag[2:].replace("-", "_"): value
+                   for flag, value in BUDGET},
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-%s.json" % objective_id)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+argv = driver_argv(config_path)
+for flag, value in BUDGET:
+    argv += [flag, str(value)]
+argv += ["--objective-id", objective_id, "--objective", objective]
+sys.argv = argv
+sys.exit(main())
