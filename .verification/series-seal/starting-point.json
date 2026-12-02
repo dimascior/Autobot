@@ -1,0 +1,65 @@
+{
+  "shape": "autobot-starting-point/v1",
+  "work_order": "2026-12-02 ~15:45Z, 21 phases: objective realization, the two control loops, finding ownership and ObjectiveCandidate",
+  "recorded_utc_lower_bound": "2026-12-02T15:50:21Z",
+  "gates": ["20261127-roimpl-515", "20261127-roimpl-516", "20261127-roimpl-517"],
+  "repository": {
+    "checkout": "C:/Users/dimas/autobot-b27-series",
+    "branch": "autobot/b27-series",
+    "head": "b06acaae6fe7d32f1fd1347fd71e4edcaa4e4c0d",
+    "tree": "0669f1f10b455bbcb7e708970c2514f12e594d57",
+    "origin_branch": "b06acaae6fe7d32f1fd1347fd71e4edcaa4e4c0d",
+    "tracked_changes": "none",
+    "untracked_files": "none",
+    "main_head": "01d55a1b31d4361a274fb9f2d779b6a5ac2aa8f2",
+    "main_tree": "ca568fd22c9aa6e4b4e48b7e22dfa7fe7f1f4a5c",
+    "main_subject": "Merge pull request #47 from dimascior/autobot/research-org-b15-b22 (2026-11-30T17:39:15-05:00)",
+    "fetch": "nothing new from origin",
+    "evidence": ["status.txt", "revs.txt", "main-log.txt", "worktrees.txt", "fetch.txt"]
+  },
+  "pull_requests_open": [
+    {"number": 48, "head": "autobot/b27-series", "head_oid": "b06acaae6fe7d32f1fd1347fd71e4edcaa4e4c0d", "base": "main", "mergeable": "MERGEABLE", "merge_state": "CLEAN"},
+    {"number": 46, "head": "autobot/b26-evidence", "head_oid": "0ab8fddd90010feed0974e58818de0bf3f6332aa", "base": "main", "mergeable": "MERGEABLE", "merge_state": "CLEAN"}
+  ],
+  "worktrees": "25 worktrees of the repository (worktrees.txt); the series checkout is the only one on autobot/b27-series; run worktrees autobot-b27-run (3489e0a), autobot-mail-run (9dcb2b6), autobot-mail-run-2 (cb955f2) are detached and left in place",
+  "runtime": {
+    "python": "Python 3.8.10 (tags/v3.8.10:3d8993a, May  3 2021, 11:48:03) [MSC v.1928 64 bit (AMD64)]",
+    "interpreter": "C:/Users/dimas/.pyenv/pyenv-win/versions/3.8.10/python.exe",
+    "data_root": "C:/Users/dimas/swarm-coordinator"
+  },
+  "configuration": {
+    "root_effective_sha256": "sha256:3da28b87399b85ec5eaf29761b1d4c70b1e4f2e3c96c44a25c6fd75cc348b4fa",
+    "root_sources": "config.toml + config.local.toml of the data root, merged as launch_identity.load does",
+    "last_launch_frozen_effective_sha256": "sha256:07c14cb582153d188a50458b613124c090eb479f32d56a6c231ecbd2fe81ee18",
+    "last_launch": "ln_fb0927aad9d32097c3422894b754006b (the production mail proof, --config effective-config-07c14cb582153d18.json)",
+    "note": "the root's own configuration and the frozen file the last launch ran on are different documents; a launch names the one it runs on"
+  },
+  "requirements": {"set_sha256": "sha256:dd61af0486c8ed397f06c100e7b3a6d6eb7d1a508e45a11347cadc8f6e07578f", "equals_last_launch": true},
+  "organization": {
+    "active_objectives": [],
+    "active_runs": [],
+    "orchestration_runs": "8, none ACTIVE (orchestrator.json)",
+    "coordinator_decisions": [
+      {"objective": "obj-eng-20261127184752", "decision": "cd_8cc48df93def0bf7463369ee6ebe32ce", "policy": "production-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261128013329", "decision": "cd_622ef3e6f47f91007205e40c30fe2145", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261128111116", "decision": "cd_0c861956653b060e9337fd52aee8de43", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261128195156", "decision": "cd_cbcbcbb05201e562db581b6be7be5cdc", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261130080220", "decision": "cd_6cd68811cb1a25462a7f151eb493f0be", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261201142250", "decision": "cd_a0b907745fa607856764dda9179ce098", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261201223452", "decision": "cd_d6811223cc688a5406bef470843f2371", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"},
+      {"objective": "obj-eng-20261202045442", "decision": "cd_82019eb3b6c481f8d9832009855402db", "policy": "opus-coordinator/v1", "mode": "ORCHESTRATOR_ELEVATED"}
+    ],
+    "authority_sequences_not_terminal": "11 (cli-status.txt): 5 HALTED, 5 BLOCKED, 1 READY (sq_7de3f75037a0939d4c91e03e9e4942ca) with no active objective; to be accounted for before the next production run",
+    "completed_sequences": 71,
+    "taskforce": "3 members, 4 retained seats (3 established), 2 outside specialists"
+  },
+  "driver_lease": {"table": "driver_lease (intelligence.db)", "rows": [], "state": "absent"},
+  "latest_scans": [
+    {"scan": "drv-20261202T080558Z-end", "generation": "gen:sha256:913657735cfcbe38d1461500febe6c746081fd057eae66068a684f81a5489775", "verified": "2026-12-02T08:11:36Z", "kind": "the mail proof's driver end scan"},
+    {"scan": "mail-prod-3", "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04", "kind": "post-run scan (gate 496), the mail package's generation"}
+  ],
+  "sealed_evidence_commits": [
+    "1d23e4c9a7def506bf4d85fd322df7ed19d1f49e (.verification/mail-proof-2)",
+    "b06acaae6fe7d32f1fd1347fd71e4edcaa4e4c0d (the full driver console, README, resealed manifest ba1c81680aeac22d3b92548f1503898b849a31b6f69db74176bca3865bb37987)"
+  ]
+}
