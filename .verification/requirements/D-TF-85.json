@@ -1,0 +1,31 @@
+{
+ "id": "D-TF-85",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phases 5 and 6: the design route's entry is an EngineeringDesignRequest that Engineer.Planning answers (ENGINEERING_REASONING_APPLIED), with an orphan fault; route-boundary tests for the engineering loop",
+ "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+ "requirement": "An ENGINEER_ELEVATED objective's Engineer reasoning node is realized by one design request carrying the objective, its declared realization and its design constraints with their identity; no separate model call answers it. The planning cycle that first proposes work for the objective after the request is filed adopts it, with the cycle as its decision and the sha256 of the cycle's recorded proposals as its content, and the node completes with that output. The Delegator never plans the objective; the run completes with the Engineer's completion of the objective.",
+ "mechanism": [
+  {"path": "src/intelligence/design.py",
+   "commit_contains": "def design_request(run, node, objective):"},
+  {"path": "src/intelligence/design.py",
+   "commit_contains": "def adopt_requests(plan, cur, cycle_id, input_digest, proposals, now):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "request = design.design_request(run, node, objective)"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "design.adopt_requests(self.plan, cur, cycle_id, input_digest,"}
+ ],
+ "tests": [
+  "tests/autobot/test_realization_routes.py::DesignEntryTests::test_the_design_request_is_filed_and_no_separate_question_asked",
+  "tests/autobot/test_realization_routes.py::DesignEntryTests::test_the_planning_cycle_answers_the_request_and_completes_the_node",
+  "tests/autobot/test_realization_routes.py::DesignEntryTests::test_a_cycle_that_proposes_nothing_leaves_the_request_open",
+  "tests/autobot/test_objective_realization.py::RunClosureTests::test_an_engineer_run_completes_with_its_objective"
+ ],
+ "production": [
+  {"check": "ENGINEERING_REASONING_APPLIED", "era_basis": "request_filed"},
+  {"check": "ENGINEERING_ROUTE", "era_basis": "run_created"}
+ ],
+ "expectations": {
+  "before": "Before the era an ENGINEER_ELEVATED node was completed by a separate model call whose answer nothing read; such a run has no design request (ENGINEERING_ROUTE FAIL), and no binding of its node is a design request (ENGINEERING_REASONING_APPLIED FAIL for any binding it has).",
+  "after": "Every ENGINEER_ELEVATED run PASS on ENGINEERING_ROUTE (one design request with the objective's constraint identity, no Delegator planning, every planned contract assessed READY, no execution identity, completion with its objective); every design request PASS on ENGINEERING_REASONING_APPLIED (adopted by the first cycle that proposed for its objective, with that cycle's proposals' sha256 and the node's output), or OPEN while its run is active and no cycle has proposed. FAIL names the cycle or field."
+ }
+}

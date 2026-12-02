@@ -1,0 +1,47 @@
+{
+ "id": "D-TF-89",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phases 10 to 12: ObjectiveCandidate (proposed by the Engineer or the Delegator, admitted deterministically, then routed by the Coordinator), DISCOVERED_BY and REQUIRED_BY bound to fulfillment with the lifecycle kept apart, and deterministic deduplication",
+ "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+ "requirement": "A finding that reveals work outside its objective becomes a new objective only as an ObjectiveCandidate its owning planner proposes, stating its findings and evidence, its parent and origin, its text, declared realization, constraints, target, scope delta and relation. A deterministic admission with no model refuses a candidate whose findings do not exist, are not the proposer's or are not about its parent, or whose follow-on chain is too deep; links one whose problem (target, realization and constraints, not wording or evidence) an earlier candidate already promoted; and otherwise mints the objective with its realization frozen, which the Coordinator then routes from its declaration. A DISCOVERED_BY child never holds back its parent; a REQUIRED_BY child is in the parent's fulfillment basis and holds the parent back until it is fulfilled, apart from the parent's lifecycle.",
+ "mechanism": [
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def dedup_key(candidate):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def admit_candidates(plan, now):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def objective_fulfillment(plan, objective_id, _seen=None):"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "basis[\"required_objectives\"] = required"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "promoted = candidate_lib.admit_candidates(self.plan, now)"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "def _apply_propose_objective(self, decision, decision_id, now):"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "def _dispose_candidate(self, proposal, cycle_id, now):"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_states_everything_admission_needs",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_only_the_engineer_and_the_delegator_propose",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_whose_findings_do_not_exist_is_refused",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_pointing_to_the_wrong_parent_is_refused",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_planner_cannot_promote_a_finding_it_does_not_own",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_two_findings_of_one_problem_converge_on_one_objective",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_follow_on_chains_are_bounded",
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_discovered_child_never_holds_back_its_parent",
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_required_child_holds_back_its_parent_until_fulfilled",
+  "tests/autobot/test_finding_promotion.py::PromotionTests::test_the_engineer_promotes_a_finding_it_owns_into_an_objective",
+  "tests/autobot/test_finding_promotion.py::PromotionTests::test_the_delegator_promotes_a_finding_of_its_run"
+ ],
+ "production": [
+  {"check": "OBJECTIVE_CANDIDATE", "era_basis": "candidate_created"},
+  {"check": "OBJECTIVE_PROMOTION", "era_basis": "candidate_decided"},
+  {"check": "OBJECTIVE_DEDUPLICATION", "era_basis": "candidate_decided"},
+  {"check": "OBJECTIVE_RELATION", "era_basis": "relation_created"}
+ ],
+ "expectations": {
+  "before": "No candidate or relation exists before the era: a finding could not become an objective, so these readings have no item there.",
+  "after": "Every candidate PASS on OBJECTIVE_CANDIDATE (its id its content's digest, its key its problem's, its origin its first finding's); every decided candidate PASS on OBJECTIVE_PROMOTION (the admission's outcome, and what it minted frozen and related); every promoted candidate PASS on OBJECTIVE_DEDUPLICATION (one objective per problem); every relation PASS on OBJECTIVE_RELATION (bound to its candidate and, as its kind says, to the parent's fulfillment). FAIL names the candidate, objective or run."
+ }
+}

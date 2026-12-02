@@ -1519,7 +1519,8 @@ class PackageClaimTests(unittest.TestCase):
             [rid for _text, rid, _document, _pointer in producer.CLAIMS],
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
-             "D-TF-82", "D-TF-83"])
+             "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
+             "D-TF-87", "D-TF-88", "D-TF-89"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2438,7 +2439,8 @@ class RequirementFileTests(unittest.TestCase):
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
-             "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS)
+             "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS) | set(
+                 verify.REALIZATION_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -2457,7 +2459,12 @@ class RequirementFileTests(unittest.TestCase):
                         "attempt_created", "record_frozen",
                         "decision_created", "run_completed",
                         "scan_requested", "launch_started", "halted",
-                        "message_created"))
+                        "message_created",
+                        # Work order 2026-12-02: each realization item is
+                        # dated by its own subject.
+                        "run_created", "cycle_recorded", "request_filed",
+                        "finding_admitted", "candidate_created",
+                        "candidate_decided", "relation_created"))
 
     def test_a_row_naming_its_frozen_paths_keeps_every_authority_surface(
             self):
@@ -3135,6 +3142,490 @@ class PackageMailTests(unittest.TestCase):
                                                sort_keys=True))
                 _out, fails = self.validated(stated)
                 self.assertIn(expected, fails.codes())
+
+
+class _RealizationWorld:
+    """The three realizations and the boundary from a finding to an
+    objective, made by the runtime's own driver (work order 2026-12-02):
+    - a design objective (ENGINEER_ELEVATED, two design constraints): its
+      design request, adopted by the planning cycle that planned it, and its
+      unit assessed before admission; two findings of one problem, each
+      proposed as an objective it REQUIRES (one MINTED, one LINKED to it),
+      and a candidate resting on no finding (REFUSED); then completed, its
+      fulfillment awaiting the objective it requires;
+    - an orchestrated objective (ORCHESTRATOR_ELEVATED): the Delegator's
+      unit, assessed READY before admission; a finding the Delegator takes
+      as its stimulus and proposes as an objective it DISCOVERED;
+    - a DIRECT objective with a design constraint (routed as declared, the
+      finding recorded) and a finding no planner owns;
+    - an objective that declares nothing, HELD."""
+
+    CONSTRAINTS = ["Keep the identity scheme.", "No schema bump."]
+
+    def __init__(self):
+        import sys
+        tests = os.path.join(ROOT, "tests", "autobot")
+        if tests not in sys.path:
+            sys.path.insert(0, tests)
+        import test_realization_routes as routes
+        from autobot.models import instant
+        from intelligence import ContinuousDriver
+        from intelligence.coordinator import \
+            DeclaredRealizationCoordinatorPolicy
+        from intelligence.orchestrator import DeterministicOrchestratorPolicy
+
+        class Engineer(routes._DesignPolicy):
+            """Plans each objective once; proposes each finding of the
+            identity as an objective the design objective requires, and
+            once a candidate resting on a finding that does not exist."""
+
+            refused = False
+
+            def plan(self, view):
+                out = routes._DesignPolicy.plan(self, view)
+                for f in view.findings:
+                    if not str(f.get("statement") or "").startswith(
+                            "the identity"):
+                        continue
+                    p = routes._base(view, "obj-design")
+                    p.update({"class": "PROPOSE_OBJECTIVE",
+                              "rationale": "outside this objective",
+                              "candidate": {
+                                  "proposed_text": "Make proposal identities"
+                                                   " collision-free (%s)"
+                                                   % f["statement"],
+                                  "proposed_realization": "ENGINEER_ELEVATED",
+                                  "design_constraints": [],
+                                  "target": {"component": "src/intelligence/"
+                                                          "proposals_util.py",
+                                             "requirements": ["D-TF-12"]},
+                                  "scope_delta": "the collision is in the"
+                                                 " identity library",
+                                  "relation": "REQUIRED_BY",
+                                  "finding_ids": [f["finding_id"]],
+                                  "evidence_refs": []}})
+                    out.append(p)
+                    if not self.refused:
+                        self.refused = True
+                        q = json.loads(json.dumps(p))
+                        q["candidate"].update(
+                            proposed_text="A problem no finding shows",
+                            target={"component": "src/elsewhere.py",
+                                    "requirements": []},
+                            finding_ids=["fd_" + "0" * 32])
+                        out.append(q)
+                return out
+
+        class Delegator(DeterministicOrchestratorPolicy):
+            """Creates the unit; proposes each finding of its run as an
+            objective it discovered."""
+
+            def __init__(self):
+                DeterministicOrchestratorPolicy.__init__(self, [routes._UNIT])
+
+            def interpret(self, view):
+                decisions = list(DeterministicOrchestratorPolicy.interpret(
+                    self, view))
+                for f in view.findings:
+                    decisions.append({
+                        "class": "PROPOSE_OBJECTIVE",
+                        "candidate": {
+                            "proposed_text": "Map the gate's refusal text",
+                            "proposed_realization": "ORCHESTRATOR_ELEVATED",
+                            "design_constraints": [],
+                            "target": {"component": "helios/gate_check.ps1",
+                                       "requirements": []},
+                            "scope_delta": "the gate is outside this run",
+                            "relation": "DISCOVERED_BY",
+                            "finding_ids": [f["finding_id"]],
+                            "evidence_refs": []}})
+                return decisions
+
+        case = routes._Case(methodName="setUp")
+        case.setUp()
+        self.case = case
+        plan, clock = case.plan, case.clock
+
+        def now():
+            return instant(clock.now())
+
+        plan.add_objective("obj-design", "Design the identity.", "operator",
+                           now(), constraints=list(self.CONSTRAINTS),
+                           realization="ENGINEER_ELEVATED")
+        plan.add_objective("obj-orch", "Map the authority.", "operator",
+                           now(), realization="ORCHESTRATOR_ELEVATED")
+        plan.add_objective("obj-direct", "Read the catalog.", "operator",
+                           now(), constraints=["Read only."],
+                           realization="DIRECT")
+        plan.add_objective("obj-held", "Something undeclared.", "operator",
+                           now())
+        driver = ContinuousDriver(
+            plan, case.rt.registry, case.rt.sequencer, case.rt.store,
+            case.env, clock, Engineer(), routes._QuietTransport(), None,
+            case.pool, case.dir / "autobot.db", repo_path=case.repo,
+            repository_context="scan world",
+            coordinator_policy=DeclaredRealizationCoordinatorPolicy(),
+            orchestrator_policy=Delegator())
+        case.driver = driver
+
+        def sequence_of(objective_id):
+            run = plan.active_orchestration_runs(objective_id)[0]
+            node = plan.orchestration_nodes(run["orchestration_id"])[0]
+            return (plan.authority_binding_for_node(node["node_id"]) or {}
+                    ).get("sequence_id")
+
+        for _ in range(3):
+            driver.step()
+            clock.advance(60)
+            if sequence_of("obj-orch") and sequence_of("obj-direct"):
+                break
+        design = [r for r in plan.proposals_by_status("ADMITTED")
+                  if r["objective_id"] == "obj-design"][0]["sequence_id"]
+        case._finding(design, "the identity collides in the planner")
+        case._finding(design, "the identity collides in the sequencer")
+        case._finding(sequence_of("obj-orch"),
+                      "the gate refuses without saying why")
+        case._finding(sequence_of("obj-direct"), "the catalog has a gap")
+        clock.advance(60)
+        for _ in range(3):
+            driver.step()
+            clock.advance(60)
+        plan.complete_objective("obj-design", now())
+        clock.advance(60)
+        driver.step()
+        clock.advance(60)
+        driver.step()
+        driver.close()
+        case.driver = None
+        plan.close()
+        case.rt.db.close()
+        self.folder = str(case.dir)
+        self.store_root = os.path.join(self.folder, "store")
+
+    def cleanup(self):
+        self.case.tmp.cleanup()
+
+    def derived(self):
+        snaps = {n: verify.Snapshot(os.path.join(self.folder, n))
+                 for n in ("intelligence.db", "autobot.db")}
+        try:
+            d = object.__new__(verify.Derivation)
+            d.intel, d.auth = snaps["intelligence.db"], snaps["autobot.db"]
+            d.store = verify.Store(self.store_root)
+            return d.realization()
+        finally:
+            for s in snaps.values():
+                s.conn.close()
+
+    def extracted(self):
+        conns = {}
+        for n in ("intelligence.db", "autobot.db"):
+            conns[n] = sqlite3.connect(os.path.join(self.folder, n))
+            conns[n].row_factory = sqlite3.Row
+        try:
+            ledger = object.__new__(extract.Ledger)
+            ledger.intel, ledger.auth = conns["intelligence.db"], \
+                conns["autobot.db"]
+            ledger.rows = extract.Rows(conns)
+            ledger.store = extract.Store(self.store_root)
+            return ledger.realization()
+        finally:
+            for c in conns.values():
+                c.close()
+
+
+class RealizationVerificationTests(unittest.TestCase):
+    """Work order 2026-12-02, phases 15 and 16: both tools state the same
+    realization facts; the runtime's own records pass every reading; each
+    fault of the work order's matrix fails the reading it names."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.world = _RealizationWorld()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.world.cleanup()
+
+    def test_both_tools_state_the_same_realization(self):
+        stated, derived = self.world.extracted(), self.world.derived()
+        self.assertEqual(json.dumps(stated, sort_keys=True),
+                         json.dumps(derived, sort_keys=True))
+        routed = sorted((d["objective_id"], d["elevation_mode"])
+                        for d in derived["decisions"])
+        self.assertIn(("obj-design", "ENGINEER_ELEVATED"), routed)
+        self.assertIn(("obj-orch", "ORCHESTRATOR_ELEVATED"), routed)
+        self.assertIn(("obj-direct", "DIRECT"), routed)
+        self.assertEqual([h["objective_id"] for h in derived["held_inputs"]],
+                         ["obj-held"])
+        decided = sorted((c["status"], c["created_by_role"],
+                          c["parent_objective_id"], c["finding_ids"],
+                          c["decision_note"])
+                         for c in derived["candidates"])
+        # The orchestrated child's unit is its parent's contract, which the
+        # authority admits as the same sequence; the child's Delegator is
+        # shown the parent's finding, and its candidate from it is refused:
+        # the finding is about the parent's objective.
+        self.assertEqual([d[:3] for d in decided], [
+            ("LINKED", "ENGINEER", "obj-design"),
+            ("MINTED", "ENGINEER", "obj-design"),
+            ("MINTED", "ORCHESTRATOR", "obj-orch"),
+            ("REFUSED", "ENGINEER", "obj-design"),
+            ("REFUSED", "ORCHESTRATOR", decided[2][4].split()[-1])], decided)
+        self.assertIn("does not exist", decided[3][4])
+        self.assertIn("is about objective obj-orch", decided[4][4])
+        self.assertEqual(sorted(r["kind"] for r in derived["relations"]),
+                         ["DISCOVERED_BY", "REQUIRED_BY"])
+        owners = sorted(set(f["owner"]["owner_role"]
+                            for f in derived["findings"] if f["owner"]))
+        self.assertEqual(owners, ["ENGINEER", "NONE", "ORCHESTRATOR"])
+        required = [r["child_objective_id"] for r in derived["relations"]
+                    if r["kind"] == "REQUIRED_BY"]
+        parent = [o for o in derived["outcomes"]
+                  if o["objective_id"] == "obj-design"]
+        self.assertEqual(len(parent), 1)
+        self.assertEqual([r["objective_id"] for r in parent[0][
+            "required_objectives"]], required)
+        self.assertNotEqual(parent[0]["fulfillment"], "FULFILLED")
+
+    def test_the_runtimes_records_pass_every_reading(self):
+        items = verify.realization_checks(
+            {"realization.json": self.world.derived()})
+        failing = [(i["subject"], i["problems"]) for i in items
+                   if "FAIL" in i["checks"].values()]
+        self.assertEqual(failing, [])
+        seen = set(k for i in items for k, v in i["checks"].items()
+                   if v == "PASS")
+        self.assertEqual(seen, set(verify.REALIZATION_KINDS))
+
+    def test_each_fault_of_the_work_orders_matrix_is_caught(self):
+        results = verify.run_realization_matrix(
+            {"realization.json": self.world.derived()})
+        self.assertEqual(len(results), 16)
+        for r in results:
+            with self.subTest(r["fault"]):
+                self.assertIs(r["caught"], True, r)
+
+    def test_each_planted_facts_fault_differs_from_the_derivation(self):
+        derived = self.world.derived()
+        planted = [f for f in verify.FAULTS if f[2] == "realization.json"]
+        self.assertEqual(len(planted), 10)
+        for title, code, _doc, plant in planted:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(derived))
+                plant(doc)
+                self.assertNotEqual(json.dumps(doc, sort_keys=True),
+                                    json.dumps(derived, sort_keys=True))
+                self.assertEqual(code, "FACT_MISMATCH")
+
+    def test_a_decision_of_another_policy_is_bound_to_no_declaration(self):
+        doc = self.world.derived()
+        d = doc["decisions"][0]
+        d.update(policy_id="production-coordinator/v1", input=None)
+        items = verify.realization_checks({"realization.json": doc})
+        mine = [i for i in items if i["subject"] == d["decision_id"]]
+        self.assertEqual(mine[0]["checks"]["OBJECTIVE_REALIZATION"], "FAIL")
+
+    def test_a_scan_before_the_mechanism_states_no_realization(self):
+        before = {"objectives": [{"objective_id": "o"}],
+                  "decisions": [{"decision_id": "cd", "input": None}],
+                  "findings": [{"finding_id": "f", "owner": None}],
+                  "design_requests": [{"shape": None}],
+                  "sentinel_cycle": 7}
+        self.assertFalse(verify.optional_doc_holds(
+            "realization.json", {"realization.json": before}))
+        self.assertTrue(verify.optional_doc_holds(
+            "realization.json", {"realization.json": dict(
+                before, held_inputs=[{"input_id": "held_x"}])}))
+        self.assertTrue(verify.optional_doc_holds(
+            "realization.json", {"realization.json": self.world.derived()}))
+
+
+class _RealizationSource:
+    """What the package validator's realization check reads: the
+    generation's copies, the store, and the scan's realization verdicts."""
+
+    def __init__(self, folder, items):
+        self.intel = verify.Snapshot(os.path.join(folder, "intelligence.db"))
+        self.auth = verify.Snapshot(os.path.join(folder, "autobot.db"))
+        self.store = verify.Store(os.path.join(folder, "store"))
+        self._items = items
+
+    def realization_items(self):
+        return self._items
+
+    def close(self):
+        self.intel.conn.close()
+        self.auth.conn.close()
+
+
+class PackageRealizationTests(unittest.TestCase):
+    """The readings in a package: the producer states each objective's
+    subjects with the verifier's verdicts, located in the facts, the
+    verdicts and the rows they were read from; the validator derives the
+    same from the generation's copy with the verifier's reader and its own
+    choice of subjects; each planted fault is caught."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.world = _RealizationWorld()
+        cls.doc = cls.world.derived()
+        cls.items = verify.realization_checks({"realization.json": cls.doc})
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.world.cleanup()
+
+    def stated(self, objective="obj-design"):
+        return dict(producer.realization_document(self.doc, self.items,
+                                                  objective),
+                    objective_id=objective)
+
+    def validated(self, stated):
+        src = _RealizationSource(self.world.folder, self.items)
+        try:
+            fails = validator.Fails()
+            out = validator.check_realization({"realization.json": stated},
+                                              src, fails)
+        finally:
+            src.close()
+        return out, fails
+
+    def test_each_objective_is_stated_and_derived_alike(self):
+        for objective in ("obj-design", "obj-orch", "obj-direct",
+                          "obj-held"):
+            with self.subTest(objective):
+                stated = self.stated(objective)
+                out, fails = self.validated(stated)
+                self.assertEqual(fails.items, [])
+                self.assertEqual(out["realization"], stated["verdict"])
+        design = self.stated("obj-design")
+        self.assertEqual(design["verdict"], "PASS")
+        verdicts = dict((k, r["verdict"])
+                        for k, r in design["readings"].items())
+        self.assertEqual(verdicts["ENGINEERING_ROUTE"], "PASS")
+        self.assertEqual(verdicts["ENGINEERING_REASONING_APPLIED"], "PASS")
+        self.assertEqual(verdicts["DESIGN_CONSTRAINTS"], "PASS")
+        self.assertEqual(verdicts["ORCHESTRATION_ROUTE"], "NOT_APPLICABLE")
+        self.assertEqual(verdicts["OBJECTIVE_RELATION"], "PASS")
+        self.assertEqual(verdicts["OBJECTIVE_DEDUPLICATION"], "PASS")
+        orch = self.stated("obj-orch")
+        self.assertEqual(orch["readings"]["ORCHESTRATION_ROUTE"]["verdict"],
+                         "PASS")
+        self.assertEqual(orch["readings"]["ENGINEERING_ROUTE"]["verdict"],
+                         "NOT_APPLICABLE")
+        held = self.stated("obj-held")
+        self.assertEqual(len(held["realization"]["held"]), 1)
+        self.assertEqual(held["realization"]["routed"], [])
+
+    def test_each_item_is_located_and_its_row_resolves(self):
+        snap = verify.Snapshot(os.path.join(self.world.folder,
+                                            "intelligence.db"))
+        try:
+            design = self.stated("obj-design")
+            seen = 0
+            for kind, reading in design["readings"].items():
+                self.assertEqual(reading["requirement_row"]["pointer"],
+                                 "/rows[requirement=%s]"
+                                 % reading["requirement"])
+                for item in reading["items"]:
+                    where = item["located"]
+                    self.assertEqual(where["fact"]["document"],
+                                     "facts/realization.json")
+                    self.assertEqual(where["verdict"]["pointer"],
+                                     "/realization[subject=%s]"
+                                     % item["subject"])
+                    source = where["source"]
+                    if source is None:
+                        continue
+                    row = snap.by_key(source["table"],
+                                      source["primary_key"])
+                    self.assertIsNotNone(row, item["subject"])
+                    self.assertEqual(verify.row_hash(row),
+                                     source["row_sha256"])
+                    seen += 1
+            self.assertGreater(seen, 10)
+        finally:
+            snap.conn.close()
+
+    def test_each_planted_realization_fault_is_caught(self):
+        planted = [f for f in validator.FAULTS
+                   if f[2] == "realization.json"]
+        self.assertEqual(len(planted), 4)
+        for title, expected, _doc, plant in planted:
+            with self.subTest(title):
+                stated = json.loads(json.dumps(self.stated()))
+                plant(stated)
+                self.assertNotEqual(json.dumps(stated, sort_keys=True),
+                                    json.dumps(self.stated(),
+                                               sort_keys=True))
+                _out, fails = self.validated(stated)
+                self.assertIn(expected, fails.codes())
+
+
+class RealizationRuleTests(unittest.TestCase):
+    """The verifier restates the runtime's realization rules; here the two
+    are held equal on the cases that decide them."""
+
+    def test_the_names_are_the_runtimes(self):
+        from intelligence import (candidates, design, ownership, proposals,
+                                  realization)
+        self.assertEqual(verify.RZ_MODES, realization.MODES)
+        self.assertEqual(verify.RZ_POLICY, realization.POLICY_ID)
+        self.assertEqual(verify.RZ_INPUT_SHAPE, realization.INPUT_SHAPE)
+        self.assertEqual(verify.RZ_DESIGN_SHAPE, design.DESIGN_REQUEST_SHAPE)
+        self.assertEqual(verify.RZ_RELATIONS, candidates.RELATIONS)
+        self.assertEqual(verify.RZ_PROPOSERS, candidates.PROPOSERS)
+        self.assertEqual(verify.RZ_MAX_DEPTH, candidates.MAX_DEPTH)
+        self.assertEqual(verify.RZ_PROBLEM_ROLE,
+                         problems.PROBLEM_FINDING_ROLE)
+        self.assertEqual(verify.RZ_AWAITING,
+                         closure.AWAITING_REQUIRED_OBJECTIVES)
+        self.assertEqual(verify.RZ_FULFILLED, closure.FULFILLED)
+        self.assertEqual(verify.RZ_CONTRACT_CLASSES,
+                         tuple(proposals.CONTRACT_CLASSES))
+        self.assertEqual((ownership.ENGINEER, ownership.ORCHESTRATOR),
+                         verify.RZ_PROPOSERS)
+        self.assertEqual(extract.EXECUTION_IDENTITY_KEYS,
+                         verify.EXECUTION_IDENTITY_KEYS)
+        for key in proposals.ROUTING_FIELDS + proposals.SPECIALIST_FIELDS:
+            self.assertIn(key, verify.EXECUTION_IDENTITY_KEYS)
+
+    def test_the_route_rule_is_the_coordinators(self):
+        from intelligence import realization
+        for mode in (None, "DIRECT", "ENGINEER_ELEVATED",
+                     "ORCHESTRATOR_ELEVATED", "SOMETHING"):
+            for constraints in ([], ["a"]):
+                frozen = {"realization": mode, "constraints": constraints,
+                          "constraints_sha256":
+                              realization.constraint_set_sha256(constraints)}
+                runtime_mode, found = realization.validate(frozen)
+                mine, expected = verify.rz_route(frozen)
+                self.assertEqual(mine, runtime_mode)
+                self.assertEqual(sorted(expected), sorted(
+                    (f["kind"], f["consequence"]) for f in found))
+
+    def test_identities_are_computed_alike(self):
+        from intelligence import candidates, realization
+        for constraints in ([], ["a"], ["b", "a"], ["é ü"]):
+            self.assertEqual(verify.rz_constraint_sha(constraints),
+                             realization.constraint_set_sha256(constraints))
+        self.assertEqual(verify.rz_constraints(["x", 3]),
+                         realization.constraints_of(
+                             {"constraints": json.dumps(["x", 3])}))
+        for target, text in (({"component": "Src\\A.py/", "requirements":
+                               ["R2", " R1", "R2"]}, "Fix it"),
+                             ({}, "  Fix   the THING "),
+                             (None, "x")):
+            candidate = {"target": target, "proposed_text": text,
+                         "proposed_realization": "DIRECT",
+                         "design_constraints": ["c"]}
+            self.assertEqual(verify.rz_dedup_key(candidate),
+                             candidates.dedup_key(candidate))
+        self.assertEqual(verify.rz_relation_id("p", "c", "REQUIRED_BY"),
+                         "or_" + candidates._digest(
+                             {"parent": "p", "child": "c",
+                              "kind": "REQUIRED_BY"})[:32])
 
 
 class RequirementBytesTests(unittest.TestCase):

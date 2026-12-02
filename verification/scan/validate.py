@@ -19,7 +19,10 @@ extractor or the producer. It then does five things:
    - C8: instruction carry and the review delta;
    - budget, closure and fulfillment;
    - D-TF-82: the objective's mail, each message's lifecycle, the two
-     directions of a mail proof, and the verifier's mail verdicts.
+     directions of a mail proof, and the verifier's mail verdicts;
+   - work order 2026-12-02: the objective's realization readings, from the
+     facts the verifier's reader derives and the verifier's checks, with
+     the objective's subjects chosen by this program's own rule.
 5. FAULTS: it plants one fault of each kind in a copy of the package and
    checks that it catches each.
 It writes independent_validation.json and adversarial_matrix.json, then
@@ -47,7 +50,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VALIDATOR_ID = "scan-validator/v1"
+# v2 (work order 2026-12-02): the realization readings (REALIZATION).
+VALIDATOR_ID = "scan-validator/v2"
 STOP = frozenset((
     "the and that this with from have into each their these those which"
     " while when where there then than only also does should would could"
@@ -138,6 +142,14 @@ class Sources:
         if not os.path.isfile(path):
             return []
         return V.read_json(path).get("mail") or []
+
+    def realization_items(self):
+        """The verifier's realization verdicts of this scan, one per
+        subject and reading (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("realization") or []
 
 
 def walk(value, path, out):
@@ -876,11 +888,112 @@ def check_mail(docs, src, fails):
             "failing": failing, "mail": own}
 
 
+def realization_derived(src):
+    """The realization facts re-derived from the generation's copy by the
+    verifier's own reader."""
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    return d.realization()
+
+
+def objective_subjects(doc, oid):
+    """The subjects of the readings that are one objective's, on this
+    program's reading: its decisions, held inputs, runs, design requests
+    and planning cycles; the findings about it (by owner, else by the work
+    their sequence realizes); the candidates and relations it is either
+    end of."""
+    runs = dict((r["orchestration_id"], r["objective_id"])
+                for r in doc.get("runs") or [])
+    claimed, bound = {}, {}
+    for c in doc.get("sequence_claims") or []:
+        claimed.setdefault(c[0], c[1])
+    for seq, _node, run in doc.get("bindings") or []:
+        bound.setdefault(seq, runs.get(run))
+    out = set()
+    for name, key in (("decisions", "decision_id"),
+                      ("held_inputs", "input_id"),
+                      ("runs", "orchestration_id"),
+                      ("design_requests", "request_id")):
+        out.update(r[key] for r in doc.get(name) or []
+                   if r.get("objective_id") == oid)
+    for f in doc.get("findings") or []:
+        about = (f["owner"] or {}).get("objective_id") if f.get("owner") \
+            else claimed.get(f["sequence_id"], bound.get(f["sequence_id"]))
+        if about == oid:
+            out.add(f["finding_id"])
+    out.update(c["candidate_id"] for c in doc.get("candidates") or []
+               if oid in (c["parent_objective_id"], c["objective_id"]))
+    out.update(r["relation_id"] for r in doc.get("relations") or []
+               if oid in (r["parent_objective_id"], r["child_objective_id"]))
+    return out
+
+
+def check_realization(docs, src, fails):
+    """Work order 2026-12-02: the package's realization readings, derived
+    again from the generation's copy: the facts by the verifier's reader,
+    the readings by its checks; which subjects of each reading are the
+    objective's (this program's own rule); the verdict of each, which must
+    be the scan's; and each reading's verdict and the document's."""
+    stated = docs.get("realization.json")
+    if stated is None:
+        return {"readings": None}
+    oid = stated.get("objective_id")
+    doc = realization_derived(src)
+    truth = {"realization.json": doc}
+    if stated.get("readings") is None:
+        if V.optional_doc_holds("realization.json", truth):
+            fails.add("DERIVATION_MISMATCH", "realization/verdict",
+                      "the copy holds realization records; the package"
+                      " states none")
+        return {"readings": 0}
+    mine = objective_subjects(doc, oid)
+    prefix = "%s@cycle:" % oid
+    derived = V.realization_checks(truth)
+    # A subject has one verdict item per reading it is read by.
+    scan = {}
+    for i in src.realization_items():
+        scan.setdefault(i["subject"], {}).update(i.get("checks") or {})
+    own = {}
+    for kind in V.REALIZATION_KINDS:
+        rows = sorted((i["subject"], i["checks"][kind]) for i in derived
+                      if kind in i["checks"] and (
+                          i["subject"] in mine or
+                          str(i["subject"]).startswith(prefix)))
+        said = (stated.get("readings") or {}).get(kind) or {}
+        said_rows = sorted((r.get("subject"), r.get("verdict"))
+                           for r in said.get("items") or [])
+        if said_rows != rows:
+            fails.add("DERIVATION_MISMATCH", "realization/readings/" + kind,
+                      "stated %s, derived %s" % (said_rows[:4], rows[:4]))
+        for subject, value in rows:
+            if (scan.get(subject) or {}).get(kind) != value:
+                fails.add("DERIVATION_MISMATCH",
+                          "realization/checks[%s]" % subject,
+                          "derived %s, the scan's verdict %s" % (
+                              value, (scan.get(subject) or {}).get(kind)))
+        values = [v for _s, v in rows]
+        own[kind] = "NOT_APPLICABLE" if not rows else "FAIL" \
+            if "FAIL" in values else "OPEN" if "OPEN" in values else "PASS"
+        if said.get("verdict") != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "realization/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said.get("verdict"),
+                                                 own[kind]))
+    whole = "FAIL" if "FAIL" in own.values() else "OPEN" \
+        if "OPEN" in own.values() else "NOT_APPLICABLE" if all(
+            v == "NOT_APPLICABLE" for v in own.values()) else "PASS"
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "realization/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"subjects": len(mine), "readings": own, "realization": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
           ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
-          ("REGRESSION", check_regression), ("D-TF-82", check_mail))
+          ("REGRESSION", check_regression), ("D-TF-82", check_mail),
+          ("REALIZATION", check_realization))
 
 
 def validate(folder, src):
@@ -975,6 +1088,26 @@ FAULTS = [
              "checks"].get("MAIL_CHAIN") != "FAIL" else "PASS")),
     ("the mail document's verdict changed", "DERIVATION_MISMATCH",
      "mail.json",
+     lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
+                        else "PASS")),
+    # Work order 2026-12-02: a package that overstates or loses any part of
+    # the realization readings.
+    ("a realization reading's verdict changed", "DERIVATION_MISMATCH",
+     "realization.json",
+     lambda d: (lambda r: r.update(verdict="FAIL" if r["verdict"] != "FAIL"
+                                   else "PASS"))(_first(
+         d["readings"].values(), lambda r: r["items"]))),
+    ("a realization subject's verifier verdict flipped",
+     "DERIVATION_MISMATCH", "realization.json",
+     lambda d: (lambda i: i.update(verdict="FAIL" if i["verdict"] != "FAIL"
+                                   else "PASS"))(_first(
+         d["readings"].values(), lambda r: r["items"])["items"][0])),
+    ("a realization subject dropped from its reading", "DERIVATION_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["readings"].values(), lambda r: r["items"])[
+         "items"].pop()),
+    ("the realization document's verdict changed", "DERIVATION_MISMATCH",
+     "realization.json",
      lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
                         else "PASS")),
 ]

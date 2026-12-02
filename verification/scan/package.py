@@ -423,6 +423,30 @@ CLAIMS = (
      " it read when the answer was collected, was recorded read before the"
      " answer disposed of it",
      "D-TF-83", "requirement_results.json", "/rows[requirement=D-TF-83]"),
+    # Work order 2026-12-02.
+    ("D-TF-84: the Coordinator routed the objective from its declared"
+     " realization alone: the decision's input is the objective's exact"
+     " frozen fields, its digest theirs, its route the declaration's",
+     "D-TF-84", "realization.json",
+     "/readings/OBJECTIVE_REALIZATION/verdict"),
+    ("D-TF-85: an ENGINEER_ELEVATED objective's Engineer reasoning is the"
+     " design request its planning cycle answered, with that cycle's"
+     " recorded proposals, and the Delegator never planned it",
+     "D-TF-85", "realization.json",
+     "/readings/ENGINEERING_REASONING_APPLIED/verdict"),
+    ("D-TF-86: each planning cycle of a design objective planned from the"
+     " objective's frozen design constraints",
+     "D-TF-86", "realization.json", "/readings/DESIGN_CONSTRAINTS/verdict"),
+    ("D-TF-87: every unit went on only after the Engineer assessed it READY,"
+     " and no contract names who executes it",
+     "D-TF-87", "realization.json", "/readings/ORCHESTRATION_ROUTE/verdict"),
+    ("D-TF-88: each finding has one owner, the planner of the work it came"
+     " from, and only that planner took it as its stimulus",
+     "D-TF-88", "realization.json", "/readings/FINDING_OWNERSHIP/verdict"),
+    ("D-TF-89: a finding outside its objective became an objective only as a"
+     " candidate admitted deterministically, one objective per problem, its"
+     " relation bound to the parent's fulfillment",
+     "D-TF-89", "realization.json", "/readings/OBJECTIVE_PROMOTION/verdict"),
 )
 
 
@@ -774,6 +798,146 @@ def mail_document(doc, items, objective_id):
                        "observed_reads": sum(MAIL_READ in r["lifecycle"]
                                              for r in rows)},
             "failing": failing, "unchecked": unchecked, "verdict": status}
+
+
+# ------------------------------------- objective realization (2026-12-02)
+
+# Each reading, the requirement row it is the production evidence of, and
+# the facts collection and key its subjects are stated under.
+REALIZATION_READINGS = (
+    ("OBJECTIVE_REALIZATION", "D-TF-84"),
+    ("ENGINEERING_ROUTE", "D-TF-85"),
+    ("ENGINEERING_REASONING_APPLIED", "D-TF-85"),
+    ("DESIGN_CONSTRAINTS", "D-TF-86"),
+    ("ORCHESTRATION_ROUTE", "D-TF-87"),
+    ("FINDING_OWNERSHIP", "D-TF-88"),
+    ("OBJECTIVE_CANDIDATE", "D-TF-89"),
+    ("OBJECTIVE_PROMOTION", "D-TF-89"),
+    ("OBJECTIVE_DEDUPLICATION", "D-TF-89"),
+    ("OBJECTIVE_RELATION", "D-TF-89"),
+)
+_REALIZATION_KEYS = (("decisions", "decision_id"),
+                     ("held_inputs", "input_id"),
+                     ("runs", "orchestration_id"),
+                     ("design_requests", "request_id"),
+                     ("findings", "finding_id"),
+                     ("candidates", "candidate_id"),
+                     ("relations", "relation_id"))
+
+
+def finding_objective(doc, f):
+    """The objective a finding is about: its owner's, else the first
+    proposal that claimed its sequence, else the run its sequence's unit
+    belongs to."""
+    if f.get("owner"):
+        return f["owner"].get("objective_id")
+    for c in doc.get("sequence_claims") or []:
+        if c[0] == f.get("sequence_id"):
+            return c[1]
+    runs = {r["orchestration_id"]: r["objective_id"]
+            for r in doc.get("runs") or []}
+    for seq, _node, run in doc.get("bindings") or []:
+        if seq == f.get("sequence_id"):
+            return runs.get(run)
+    return None
+
+
+def realization_subjects(doc, objective_id):
+    """Every subject of the realization readings that belongs to one
+    objective, each with the facts collection, key and source row it is
+    stated under."""
+    oid, out = objective_id, {}
+
+    def add(collection, key, row):
+        out[row[key]] = {"collection": collection, "key": key,
+                         "source": row.get("source")}
+
+    for collection, key in _REALIZATION_KEYS:
+        for row in doc.get(collection) or []:
+            mine = (row.get("objective_id") == oid
+                    if collection in ("decisions", "held_inputs", "runs",
+                                      "design_requests")
+                    else finding_objective(doc, row) == oid
+                    if collection == "findings"
+                    else oid in (row.get("parent_objective_id"),
+                                 row.get("objective_id"))
+                    if collection == "candidates"
+                    else oid in (row.get("parent_objective_id"),
+                                 row.get("child_objective_id")))
+            if mine:
+                add(collection, key, row)
+    for p in doc.get("planning_inputs") or []:
+        if p["objective_id"] == oid:
+            out["%s@cycle:%s" % (oid, p["cycle_id"])] = {
+                "collection": "planning_inputs",
+                "key": "cycle_id=%s][objective_id" % p["cycle_id"],
+                "source": p.get("source")}
+    return out
+
+
+def realization_document(doc, items, objective_id):
+    """The work order's readings in a package, for one objective: for each
+    reading, the claim it supports, its requirement row, each of the
+    objective's subjects with the verifier's verdict and problems, located
+    in the facts (with the row they were read from) and in the verdicts;
+    and the reading's verdict: NOT_APPLICABLE when the objective has no
+    subject of it, FAIL when one fails, OPEN when one is open or has no
+    verdict, PASS otherwise."""
+    subjects = realization_subjects(doc, objective_id)
+    prefix = "%s@cycle:" % objective_id
+    readings = {}
+    for kind, rid in REALIZATION_READINGS:
+        rows = []
+        for i in items or []:
+            subject = i.get("subject")
+            if kind not in (i.get("checks") or {}) or not (
+                    subject in subjects or str(subject).startswith(prefix)):
+                continue
+            where = subjects.get(subject) or {
+                "collection": "planning_inputs",
+                "key": "cycle_id=%s][objective_id" % subject[len(prefix):],
+                "source": None}
+            rows.append({
+                "subject": subject, "verdict": i["checks"][kind],
+                "problems": i.get("problems") or [], "when": i.get("when"),
+                "located": {
+                    "fact": fact("realization.json", "/%s[%s=%s]" % (
+                        where["collection"], where["key"],
+                        objective_id if where["collection"] ==
+                        "planning_inputs" else subject)),
+                    "verdict": verdict("objectives.json",
+                                       "/realization[subject=%s]" % subject),
+                    "source": where["source"]}})
+        rows.sort(key=lambda r: (r["when"] or "", r["subject"]))
+        values = [r["verdict"] for r in rows]
+        status = "NOT_APPLICABLE" if not rows else "FAIL" \
+            if "FAIL" in values else "OPEN" if "OPEN" in values else "PASS"
+        readings[kind] = {"requirement": rid, "verdict": status,
+                          "items": rows,
+                          "requirement_row": verdict(
+                              "reconciliation.json",
+                              "/rows[requirement=%s]" % rid)}
+    held = [h["input_id"] for h in doc.get("held_inputs") or []
+            if h["objective_id"] == objective_id]
+    decided = [d for d in doc.get("decisions") or []
+               if d["objective_id"] == objective_id]
+    return {"realization": {
+                "declared": next((o.get("realization")
+                                  for o in doc.get("objectives") or []
+                                  if o["objective_id"] == objective_id),
+                                 None),
+                "routed": [[d["decision_id"], d["policy_id"],
+                            d["elevation_mode"]] for d in decided],
+                "held": held},
+            "readings": readings,
+            "subjects": len(subjects),
+            "verdict": "FAIL" if any(r["verdict"] == "FAIL"
+                                     for r in readings.values())
+            else "OPEN" if any(r["verdict"] == "OPEN"
+                               for r in readings.values())
+            else "NOT_APPLICABLE" if all(r["verdict"] == "NOT_APPLICABLE"
+                                         for r in readings.values())
+            else "PASS"}
 
 
 # ------------------------------------------------------------ the documents
@@ -1721,6 +1885,25 @@ class Package:
                            "verdicts": verdict("objectives.json", "/mail")}
         self.emit("mail.json", body)
 
+    # -- objective realization (work order 2026-12-02) -----------------------
+    def realization(self):
+        g = self.g
+        doc = g.facts.get("realization.json")
+        if doc is None:
+            self.emit("realization.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no realization facts (its"
+                          " extractor is older than scan-extractor/v7)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "realization") or []
+        body = realization_document(doc, items, self.o.oid)
+        body["located"] = {"facts": fact("realization.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/realization")}
+        self.emit("realization.json", body)
+
     # -- verdicts, claims ------------------------------------------------------
     def verdicts(self, regression):
         g = self.g
@@ -1895,6 +2078,7 @@ def main(argv=None):
         pkg.budget_and_closure()
         pkg.fulfillment()
         pkg.mail()
+        pkg.realization()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

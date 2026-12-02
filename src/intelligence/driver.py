@@ -1222,9 +1222,14 @@ class ContinuousDriver:
             mail_reasoning_id = self._record_delegator_reading(
                 router, run_id, mail_view, orch, now)
             # FINDING_OWNERSHIP: the run's findings the Delegator reasoned
-            # over for the first time were its planning stimulus.
+            # over for the first time were its planning stimulus. The
+            # stimulus names a reasoning record that exists: an answer the
+            # policy did not record (an empty one, from a policy that keeps
+            # none) is no reasoning a reader can find.
             if run_findings and orch.get("input_digest") and \
-                    not orch.get("replayed"):
+                    not orch.get("replayed") and \
+                    self.plan.orchestration_for_digest(
+                        orch["input_digest"]) is not None:
                 from . import ownership
                 with self.plan.transaction() as cur:
                     ownership.record_stimuli(

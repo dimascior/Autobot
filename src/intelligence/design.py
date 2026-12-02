@@ -290,10 +290,14 @@ def record_unit_assessment(plan, cur, row, now):
 
 def record_unit_disposition(plan, cur, unit_ids, cycle_id, proposal_id,
                             status):
+    """What became of each assessed unit's proposal. Set once: a unit's row
+    takes its first disposition and keeps it (the scan holds these columns
+    to set-once)."""
     for unit_id in unit_ids:
         cur.execute(
             "UPDATE engineering_unit_assessments SET proposal_id = ?,"
-            " proposal_status = ? WHERE unit_id = ? AND cycle_id = ?",
+            " proposal_status = ? WHERE unit_id = ? AND cycle_id = ? AND"
+            " proposal_id IS NULL AND proposal_status IS NULL",
             (proposal_id, status, unit_id, cycle_id))
 
 

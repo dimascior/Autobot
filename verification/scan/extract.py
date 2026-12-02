@@ -46,7 +46,10 @@ from urllib.request import pathname2url
 # read from the scan tools' own checkout.
 # v5 (D-TF-81): environment.json (each env_mismatch halt from the
 # authority's records, its recorded evidence and its diagnoses).
-EXTRACTOR_ID = "scan-extractor/v6"
+# v7 (work order 2026-12-02): realization.json (declared realizations,
+# Coordinator inputs, design requests, unit assessments, finding owners,
+# objective candidates and relations).
+EXTRACTOR_ID = "scan-extractor/v7"
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -92,13 +95,27 @@ STRICT_TABLES = {
                         # PROP-36 (D-TF-78): append-only by construction.
                         "work_part_events", "decomposition_projections",
                         # D-TF-80, D-TF-81: INSERT OR IGNORE only.
-                        "launch_identities", "environment_evidence")}
+                        "launch_identities", "environment_evidence",
+                        # Work order 2026-12-02: INSERT OR IGNORE only.
+                        "coordinator_inputs", "admission_findings",
+                        "planning_design_inputs", "finding_ownership",
+                        "finding_stimuli", "objective_relations")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
     ("intelligence.db", "workforce_events"): ("consumed_in_cycle",),
     ("intelligence.db", "orchestration_reasoning"): ("application_results",),
+    # Work order 2026-12-02: a unit's proposal is set once. (A candidate's
+    # status moves from PROPOSED to its decision, so its row is not held
+    # to set-once.)
+    ("intelligence.db", "engineering_unit_assessments"): (
+        "proposal_id", "proposal_status"),
 }
+# The keys a frozen contract (and each of its roles) never carries: who
+# executes it and on what (proposals.ROUTING_FIELDS, SPECIALIST_FIELDS).
+EXECUTION_IDENTITY_KEYS = ("provider", "model", "specialist",
+                           "specialist_id", "specialist_handle", "handle",
+                           "seat_id", "staffing")
 DEFAULT_GATE_ROOT = r"C:\Users\dimas\Desktop\MythosJustAFable\.command-gate"
 
 
@@ -2192,6 +2209,337 @@ class Ledger:
                 "coordinator_decisions": coord,
                 "stewardship_reasoning": steward}
 
+    # -- objective realization (work order 2026-12-02) ------------------
+    def realization(self):
+        """What the realization readings rest on, as the plan store records
+        it (OBJECTIVE_REALIZATION to OBJECTIVE_RELATION):
+        - each objective's declared realization and constraint list;
+        - each Coordinator decision with the exact input it recorded and
+          whether that input hashes to the decision's digest;
+        - the admission findings; the runs;
+        - every engineering binding of an ENGINEER_REASONING node (the design
+          request), its node and outputs;
+        - the planning cycles they name, with their recorded proposals
+          hashed as the runtime hashes them;
+        - the constraint identities each cycle planned from;
+        - the Engineer's unit assessments;
+        - the proposals of routed objectives (each contract's execution-
+          identity keys and, for a unit, its adopted assessments);
+        - the Delegator's reasoning objectives;
+        - every finding with its owner and stimuli, and the bindings and
+          proposals its route is read from;
+        - the objective candidates, their relations, and the outcomes of
+          the runs of related objectives."""
+        intel = self.intel
+
+        def ref_or_none(table, row):
+            return self.plan_ref(table, row) if row else None
+
+        objectives = []
+        for o in fetch(intel, "SELECT * FROM objectives ORDER BY"
+                              " objective_id"):
+            constraints = loads(o.get("constraints"), []) or []
+            objectives.append({
+                "objective_id": o["objective_id"],
+                "realization": o.get("realization"),
+                "constraints": constraints,
+                "constraints_sha256": address_of(
+                    canonical(constraints).encode("utf-8")),
+                "text_sha256": address_of((o["text"] or "").encode("utf-8")),
+                "authored_by": o["authored_by"], "status": o["status"],
+                "source": self.plan_ref("objectives", o)})
+        inputs = {}
+        held = []
+        for r in fetch(intel, "SELECT * FROM coordinator_inputs ORDER BY"
+                              " recorded_utc, input_id"):
+            entry = {"input_id": r["input_id"],
+                     "objective_id": r["objective_id"],
+                     "input_digest": r["input_digest"],
+                     "input": loads(r["input_json"], None),
+                     "input_sha256": hashlib.sha256(
+                         (r["input_json"] or "").encode("utf-8")).hexdigest(),
+                     "context": loads(r["context_json"], None),
+                     "recorded_utc": r["recorded_utc"],
+                     "source": self.plan_ref("coordinator_inputs", r)}
+            if r.get("decision_id"):
+                inputs[r["decision_id"]] = entry
+            else:
+                held.append(entry)
+        decisions = []
+        for d in fetch(intel, "SELECT * FROM coordinator_decisions ORDER BY"
+                              " created_utc, decision_id"):
+            got = inputs.get(d["decision_id"])
+            decisions.append({
+                "decision_id": d["decision_id"],
+                "objective_id": d["objective_id"],
+                "policy_id": d["policy_id"],
+                "elevation_mode": d["elevation_mode"],
+                "input_digest": d["input_digest"],
+                "created_utc": d["created_utc"],
+                "input": got,
+                "source": self.plan_ref("coordinator_decisions", d)})
+        admission = [{"admission_finding_id": a["admission_finding_id"],
+                      "objective_id": a["objective_id"],
+                      "decision_id": a["decision_id"], "kind": a["kind"],
+                      "consequence": a["consequence"],
+                      "input_digest": a["input_digest"],
+                      "recorded_utc": a["recorded_utc"],
+                      "source": self.plan_ref("admission_findings", a)}
+                     for a in fetch(intel, "SELECT * FROM admission_findings"
+                                           " ORDER BY recorded_utc,"
+                                           " admission_finding_id")]
+        runs = [{"orchestration_id": r["orchestration_id"],
+                 "objective_id": r["objective_id"], "mode": r["mode"],
+                 "status": r["status"], "created_utc": r["created_utc"],
+                 "completed_utc": r.get("completed_utc"),
+                 "coordinator_decision_id": r["coordinator_decision_id"],
+                 "source": self.plan_ref("orchestration_runs", r)}
+                for r in fetch(intel, "SELECT * FROM orchestration_runs ORDER"
+                                      " BY created_utc, orchestration_id")]
+        run_objective = {r["orchestration_id"]: r["objective_id"]
+                         for r in runs}
+        requests = []
+        cycle_ids = set()
+        for b in fetch(intel, "SELECT b.* FROM"
+                              " orchestration_engineering_bindings b JOIN"
+                              " orchestration_nodes n ON n.node_id ="
+                              " b.node_id WHERE n.realization_kind ="
+                              " 'ENGINEER_REASONING' ORDER BY b.created_utc,"
+                              " b.engineering_request_id"):
+            node = first(intel, "SELECT * FROM orchestration_nodes WHERE"
+                                " node_id = ?", (b["node_id"],)) or {}
+            context = loads(b.get("resource_context"), {}) or {}
+            decision = b.get("engineering_decision_id")
+            if decision and str(decision).startswith("cycle:"):
+                cycle_ids.add(int(str(decision).split(":", 1)[1]))
+            requests.append({
+                "request_id": b["engineering_request_id"],
+                "node_id": b["node_id"],
+                "orchestration_id": b["orchestration_id"],
+                "objective_id": run_objective.get(b["orchestration_id"]),
+                "shape": b.get("required_decision_shape"),
+                "constraints": loads(b.get("constraints"), []) or [],
+                "constraints_sha256": context.get("constraints_sha256"),
+                "realization": context.get("realization"),
+                "decision_id": decision,
+                "content_sha256": b.get("content_sha256"),
+                "adopted_utc": b.get("adopted_utc"),
+                "created_utc": b["created_utc"],
+                "node_status": node.get("status"),
+                "outputs": [[o["output_kind"], o["engineering_decision_id"],
+                             o["content_sha256"]] for o in fetch(
+                    intel, "SELECT * FROM orchestration_node_outputs WHERE"
+                           " node_id = ? ORDER BY accepted_utc, output_id",
+                    (b["node_id"],))],
+                "source": self.plan_ref("orchestration_engineering_bindings",
+                                        b)})
+        planning = []
+        for p in fetch(intel, "SELECT * FROM planning_design_inputs ORDER BY"
+                              " cycle_id, objective_id"):
+            cycle_ids.add(p["cycle_id"])
+            planning.append({
+                "cycle_id": p["cycle_id"], "objective_id": p["objective_id"],
+                "realization": p["realization"],
+                "constraints": loads(p["constraints_json"], []) or [],
+                "constraints_sha256": p["constraints_sha256"],
+                "design_request_id": p["design_request_id"],
+                "recorded_utc": p["recorded_utc"],
+                "source": self.plan_ref("planning_design_inputs", p)})
+        assessments = []
+        for u in fetch(intel, "SELECT * FROM engineering_unit_assessments"
+                              " ORDER BY cycle_id, unit_id"):
+            cycle_ids.add(u["cycle_id"])
+            prop = first(intel, "SELECT sequence_id FROM proposals WHERE"
+                                " proposal_id = ?", (u["proposal_id"],)) \
+                if u.get("proposal_id") else None
+            assessments.append({
+                "unit_id": u["unit_id"], "cycle_id": u["cycle_id"],
+                "objective_id": u["objective_id"],
+                "orchestration_id": u["orchestration_id"],
+                "proposal_class": u["proposal_class"],
+                "part_id": u["part_id"], "verdict": u["verdict"],
+                "seeded_guidance_sha256": u["seeded_guidance_sha256"],
+                "proposal_id": u["proposal_id"],
+                "proposal_status": u["proposal_status"],
+                "sequence_id": (prop or {}).get("sequence_id"),
+                "recorded_utc": u["recorded_utc"],
+                "source": self.plan_ref("engineering_unit_assessments", u)})
+        cycles = []
+        for cid in sorted(cycle_ids):
+            c = first(intel, "SELECT * FROM cycle_reasoning WHERE cycle_id"
+                             " = ?", (cid,))
+            if c is None:
+                cycles.append({"cycle_id": cid, "recorded": False})
+                continue
+            proposed = loads(c["proposals"], []) or []
+            cycles.append({
+                "cycle_id": cid, "recorded": True,
+                "input_digest": c["input_digest"],
+                "recorded_utc": c["recorded_utc"],
+                "proposals_sha256": "sha256:" + hashlib.sha256(json.dumps(
+                    proposed, sort_keys=True, default=str).encode(
+                        "utf-8")).hexdigest(),
+                "proposals": [[p.get("class"), p.get("objective_id")]
+                              for p in proposed if isinstance(p, dict)],
+                "source": self.plan_ref("cycle_reasoning", c)})
+        decided = {}
+        for d in decisions:
+            decided[d["objective_id"]] = d["elevation_mode"]
+        proposals = []
+        for p in fetch(intel, "SELECT * FROM proposals ORDER BY created_utc,"
+                              " proposal_id"):
+            if p["objective_id"] not in decided:
+                continue
+            candidate = loads(p.get("candidate"), None)
+            keys = []
+            if isinstance(candidate, dict):
+                keys = sorted({k for k in candidate
+                               if k in EXECUTION_IDENTITY_KEYS} | {
+                    k for role in (candidate.get("roles") or {}).values()
+                    if isinstance(role, dict) for k in role
+                    if k in EXECUTION_IDENTITY_KEYS})
+            assessed = []
+            if p.get("origin_kind") == "ORCHESTRATION_NODE" and \
+                    p.get("origin_id"):
+                for a in fetch(intel, "SELECT * FROM"
+                                      " orchestration_engineering_bindings"
+                                      " WHERE node_id = ? AND"
+                                      " required_decision_shape ="
+                                      " 'research-assessment/v1' AND"
+                                      " adopted_utc IS NOT NULL ORDER BY"
+                                      " adopted_utc, engineering_request_id",
+                               (p["origin_id"],)):
+                    meta = loads(a.get("route_metadata"), {}) or {}
+                    assessed.append([a["engineering_request_id"],
+                                     meta.get("verdict"), a["adopted_utc"]])
+            proposals.append({
+                "proposal_id": p["proposal_id"],
+                "objective_id": p["objective_id"],
+                "cycle_id": p["cycle_id"], "class": p["class"],
+                "status": p["status"], "sequence_id": p.get("sequence_id"),
+                "origin_kind": p.get("origin_kind"),
+                "origin_id": p.get("origin_id"),
+                "created_utc": p["created_utc"],
+                "execution_identity_keys": keys, "assessed": assessed,
+                "source": self.plan_ref("proposals", p)})
+        orchestration = [[r["input_digest"], loads(r["objectives"], []) or [],
+                          r["recorded_utc"]]
+                         for r in fetch(intel, "SELECT input_digest,"
+                                               " objectives, recorded_utc FROM"
+                                               " orchestration_reasoning ORDER"
+                                               " BY orchestration_cycle_id")]
+        owners = {r["finding_id"]: r for r in fetch(
+            intel, "SELECT * FROM finding_ownership")}
+        stimuli = {}
+        for s in fetch(intel, "SELECT * FROM finding_stimuli ORDER BY"
+                              " recorded_utc, finding_id, planner"):
+            stimuli.setdefault(s["finding_id"], []).append(
+                [s["planner"], s["reasoning_ref"]])
+        findings = []
+        for f in fetch(intel, "SELECT * FROM findings ORDER BY admitted_utc,"
+                              " finding_id"):
+            o = owners.get(f["finding_id"])
+            findings.append({
+                "finding_id": f["finding_id"],
+                "sequence_id": f["sequence_id"],
+                "attempt_id": f.get("attempt_id"), "role": f["role"],
+                "admitted_utc": f["admitted_utc"],
+                "consumed_in_cycle": f["consumed_in_cycle"],
+                "owner": None if o is None else {
+                    "owner_role": o["owner_role"], "owner": o["owner"],
+                    "objective_id": o["objective_id"],
+                    "orchestration_id": o["orchestration_id"],
+                    "route": o["route"], "assigned_utc": o["assigned_utc"],
+                    "source": self.plan_ref("finding_ownership", o)},
+                "stimuli": stimuli.get(f["finding_id"], []),
+                "source": self.plan_ref("findings", f)})
+        bindings = sorted(
+            [[b["sequence_id"], b["node_id"], b["orchestration_id"]]
+             for b in fetch(intel, "SELECT b.sequence_id, b.node_id,"
+                                   " n.orchestration_id FROM"
+                                   " orchestration_authority_bindings b JOIN"
+                                   " orchestration_nodes n ON n.node_id ="
+                                   " b.node_id WHERE b.sequence_id IS NOT"
+                                   " NULL")], key=lambda x: (x[0], x[1]))
+        claims = sorted(
+            [[p["sequence_id"], p["objective_id"], p.get("origin_kind"),
+              p["created_utc"]]
+             for p in fetch(intel, "SELECT sequence_id, objective_id,"
+                                   " origin_kind, created_utc FROM proposals"
+                                   " WHERE sequence_id IS NOT NULL")],
+            key=lambda x: (x[0], x[3] or "", x[1], x[2] or ""))
+        sentinel = first(intel, "SELECT value FROM meta WHERE key ="
+                                " 'orchestration_sentinel_cycle'")
+        standing = first(intel, "SELECT value FROM meta WHERE key ="
+                                " 'standing_engineering_objective'")
+        candidates = []
+        for c in fetch(intel, "SELECT * FROM objective_candidates ORDER BY"
+                              " created_utc, candidate_id"):
+            candidates.append({
+                "candidate_id": c["candidate_id"],
+                "parent_objective_id": c["parent_objective_id"],
+                "originating_run_id": c["originating_run_id"],
+                "originating_node_id": c["originating_node_id"],
+                "originating_sequence_id": c["originating_sequence_id"],
+                "originating_attempt_id": c["originating_attempt_id"],
+                "finding_ids": loads(c["finding_ids"], []) or [],
+                "evidence_refs": loads(c["evidence_refs"], []) or [],
+                "proposed_text": c["proposed_text"],
+                "proposed_realization": c["proposed_realization"],
+                "design_constraints": loads(c["design_constraints"], [])
+                or [],
+                "constraints_sha256": c["constraints_sha256"],
+                "target": loads(c["target"], {}) or {},
+                "scope_delta": c["scope_delta"], "relation": c["relation"],
+                "created_by_role": c["created_by_role"],
+                "proposer_ref": c["proposer_ref"],
+                "content_digest": c["content_digest"],
+                "dedup_key": c["dedup_key"], "status": c["status"],
+                "objective_id": c["objective_id"],
+                "decision_note": c["decision_note"],
+                "created_utc": c["created_utc"],
+                "decided_utc": c["decided_utc"],
+                "source": self.plan_ref("objective_candidates", c)})
+        relations = [{"relation_id": r["relation_id"],
+                      "parent_objective_id": r["parent_objective_id"],
+                      "child_objective_id": r["child_objective_id"],
+                      "kind": r["kind"], "candidate_id": r["candidate_id"],
+                      "created_utc": r["created_utc"],
+                      "source": self.plan_ref("objective_relations", r)}
+                     for r in fetch(intel, "SELECT * FROM objective_relations"
+                                           " ORDER BY created_utc,"
+                                           " relation_id")]
+        related = {r["parent_objective_id"] for r in relations} | {
+            r["child_objective_id"] for r in relations}
+        outcomes = []
+        for r in runs:
+            if r["objective_id"] not in related or r["status"] != "COMPLETED":
+                continue
+            row = first(intel, "SELECT value FROM meta WHERE key = ?",
+                        ("outcome:" + r["orchestration_id"],))
+            outcome = loads((row or {}).get("value"), None)
+            outcomes.append({
+                "orchestration_id": r["orchestration_id"],
+                "objective_id": r["objective_id"],
+                "fulfillment": (outcome or {}).get("fulfillment"),
+                "required_objectives": ((outcome or {}).get("basis") or {}
+                                        ).get("required_objectives") or [],
+                "completed_utc": r["completed_utc"]})
+        return {"objectives": objectives, "decisions": decisions,
+                "held_inputs": held, "admission_findings": admission,
+                "runs": runs, "design_requests": requests,
+                "planning_inputs": planning, "unit_assessments": assessments,
+                "cycles": cycles, "proposals": proposals,
+                "orchestration_objectives": orchestration,
+                "findings": findings, "bindings": bindings,
+                "sequence_claims": claims,
+                "sentinel_cycle": int(sentinel["value"])
+                if sentinel and sentinel["value"] else None,
+                "standing_objective": standing["value"] if standing
+                else None,
+                "candidates": candidates, "relations": relations,
+                "outcomes": outcomes}
+
     # -- continuity ------------------------------------------------------
     def continuity(self):
         out = {}
@@ -2359,6 +2707,7 @@ def build(args):
     environment = ledger.environment()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
+    realization = ledger.realization()
     continuity = ledger.continuity()
 
     head = (git(repo, "rev-parse", "HEAD") or "").strip()
@@ -2456,6 +2805,7 @@ def build(args):
     write("launches.json", launches)
     write("environment.json", environment)
     write("mail.json", mail)
+    write("realization.json", realization)
     write("reasoning.json", reasoning)
     write("journal.json", journal)
     write("continuity.json", {"tables": continuity})

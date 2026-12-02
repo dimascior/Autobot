@@ -46,7 +46,9 @@ from urllib.request import pathname2url
 # requirement files read in the checkout the scan names for them.
 # v5 (D-TF-81): environment.json re-derived; ENVIRONMENT_EVIDENCE and
 # ENVIRONMENT_DIAGNOSIS.
-VERIFIER_ID = "scan-verifier/v6"
+# v7 (work order 2026-12-02): realization.json re-derived; the readings
+# OBJECTIVE_REALIZATION to OBJECTIVE_RELATION.
+VERIFIER_ID = "scan-verifier/v7"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -93,13 +95,26 @@ STRICT_TABLES = {
                         # PROP-36 (D-TF-78): append-only by construction.
                         "work_part_events", "decomposition_projections",
                         # D-TF-80, D-TF-81: INSERT OR IGNORE only.
-                        "launch_identities", "environment_evidence")}
+                        "launch_identities", "environment_evidence",
+                        # Work order 2026-12-02: INSERT OR IGNORE only.
+                        "coordinator_inputs", "admission_findings",
+                        "planning_design_inputs", "finding_ownership",
+                        "finding_stimuli", "objective_relations")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
     ("intelligence.db", "workforce_events"): ("consumed_in_cycle",),
     ("intelligence.db", "orchestration_reasoning"): ("application_results",),
+    # Work order 2026-12-02: a unit's disposition is written once
+    # (design.record_unit_disposition updates only a NULL row).
+    ("intelligence.db", "engineering_unit_assessments"): (
+        "proposal_id", "proposal_status"),
 }
+# What a frozen contract (and each of its roles) never names: who executes
+# it and on what (proposals.ROUTING_FIELDS, SPECIALIST_FIELDS).
+EXECUTION_IDENTITY_KEYS = ("provider", "model", "specialist",
+                           "specialist_id", "specialist_handle", "handle",
+                           "seat_id", "staffing")
 FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
              "sessions.json", "staging.json", "reviews.json",
              "orchestration.json", "reasoning.json", "journal.json",
@@ -107,7 +122,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
-                 "mail.json")
+                 "mail.json", "realization.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -1369,6 +1384,293 @@ class Derivation:
                 "coordinator_decisions": coord,
                 "stewardship_reasoning": steward}
 
+    def realization(self):
+        """The realization facts (work order 2026-12-02), on this verifier's
+        own reading of the plan store: the extractor's realization.json,
+        re-derived."""
+        I = self.intel
+
+        def sha_text(text):
+            return digest((text or "").encode("utf-8"))
+
+        objectives = []
+        for o in I.rows("SELECT * FROM objectives ORDER BY objective_id"):
+            constraints = parse(o.get("constraints"), []) or []
+            objectives.append({
+                "objective_id": o["objective_id"],
+                "realization": o.get("realization"),
+                "constraints": constraints,
+                "constraints_sha256": digest(canon(constraints).encode(
+                    "utf-8")),
+                "text_sha256": sha_text(o["text"]),
+                "authored_by": o["authored_by"], "status": o["status"],
+                "source": self.pref("objectives", o)})
+        by_decision, held = {}, []
+        for r in I.rows("SELECT * FROM coordinator_inputs ORDER BY"
+                        " recorded_utc, input_id"):
+            entry = {"input_id": r["input_id"],
+                     "objective_id": r["objective_id"],
+                     "input_digest": r["input_digest"],
+                     "input": parse(r["input_json"], None),
+                     "input_sha256": hashlib.sha256(
+                         (r["input_json"] or "").encode("utf-8")).hexdigest(),
+                     "context": parse(r["context_json"], None),
+                     "recorded_utc": r["recorded_utc"],
+                     "source": self.pref("coordinator_inputs", r)}
+            if r["decision_id"]:
+                by_decision[r["decision_id"]] = entry
+            else:
+                held.append(entry)
+        decisions = [{"decision_id": d["decision_id"],
+                      "objective_id": d["objective_id"],
+                      "policy_id": d["policy_id"],
+                      "elevation_mode": d["elevation_mode"],
+                      "input_digest": d["input_digest"],
+                      "created_utc": d["created_utc"],
+                      "input": by_decision.get(d["decision_id"]),
+                      "source": self.pref("coordinator_decisions", d)}
+                     for d in I.rows("SELECT * FROM coordinator_decisions"
+                                     " ORDER BY created_utc, decision_id")]
+        admission = []
+        for a in I.rows("SELECT * FROM admission_findings ORDER BY"
+                        " recorded_utc, admission_finding_id"):
+            admission.append({k: a[k] for k in (
+                "admission_finding_id", "objective_id", "decision_id",
+                "kind", "consequence", "input_digest", "recorded_utc")})
+            admission[-1]["source"] = self.pref("admission_findings", a)
+        runs = [{"orchestration_id": r["orchestration_id"],
+                 "objective_id": r["objective_id"], "mode": r["mode"],
+                 "status": r["status"], "created_utc": r["created_utc"],
+                 "completed_utc": r.get("completed_utc"),
+                 "coordinator_decision_id": r["coordinator_decision_id"],
+                 "source": self.pref("orchestration_runs", r)}
+                for r in I.rows("SELECT * FROM orchestration_runs ORDER BY"
+                                " created_utc, orchestration_id")]
+        objective_of_run = dict((r["orchestration_id"], r["objective_id"])
+                                for r in runs)
+        cycles_named = set()
+        requests = []
+        reasoning_nodes = set(
+            n["node_id"] for n in I.rows(
+                "SELECT node_id FROM orchestration_nodes WHERE"
+                " realization_kind = 'ENGINEER_REASONING'"))
+        for b in I.rows("SELECT * FROM orchestration_engineering_bindings"
+                        " ORDER BY created_utc, engineering_request_id"):
+            if b["node_id"] not in reasoning_nodes:
+                continue
+            node = I.one("SELECT status FROM orchestration_nodes WHERE"
+                         " node_id = ?", (b["node_id"],)) or {}
+            context = parse(b["resource_context"], {}) or {}
+            decision = b["engineering_decision_id"]
+            if decision and str(decision).startswith("cycle:"):
+                cycles_named.add(int(str(decision)[len("cycle:"):]))
+            requests.append({
+                "request_id": b["engineering_request_id"],
+                "node_id": b["node_id"],
+                "orchestration_id": b["orchestration_id"],
+                "objective_id": objective_of_run.get(b["orchestration_id"]),
+                "shape": b["required_decision_shape"],
+                "constraints": parse(b["constraints"], []) or [],
+                "constraints_sha256": context.get("constraints_sha256"),
+                "realization": context.get("realization"),
+                "decision_id": decision,
+                "content_sha256": b["content_sha256"],
+                "adopted_utc": b["adopted_utc"],
+                "created_utc": b["created_utc"],
+                "node_status": node.get("status"),
+                "outputs": [[o["output_kind"], o["engineering_decision_id"],
+                             o["content_sha256"]] for o in I.rows(
+                    "SELECT * FROM orchestration_node_outputs WHERE node_id"
+                    " = ? ORDER BY accepted_utc, output_id",
+                    (b["node_id"],))],
+                "source": self.pref("orchestration_engineering_bindings", b)})
+        planning = []
+        for p in I.rows("SELECT * FROM planning_design_inputs ORDER BY"
+                        " cycle_id, objective_id"):
+            cycles_named.add(p["cycle_id"])
+            planning.append({
+                "cycle_id": p["cycle_id"], "objective_id": p["objective_id"],
+                "realization": p["realization"],
+                "constraints": parse(p["constraints_json"], []) or [],
+                "constraints_sha256": p["constraints_sha256"],
+                "design_request_id": p["design_request_id"],
+                "recorded_utc": p["recorded_utc"],
+                "source": self.pref("planning_design_inputs", p)})
+        assessments = []
+        for u in I.rows("SELECT * FROM engineering_unit_assessments ORDER BY"
+                        " cycle_id, unit_id"):
+            cycles_named.add(u["cycle_id"])
+            seq = I.one("SELECT sequence_id FROM proposals WHERE proposal_id"
+                        " = ?", (u["proposal_id"],)) if u["proposal_id"] \
+                else None
+            entry = {k: u[k] for k in (
+                "unit_id", "cycle_id", "objective_id", "orchestration_id",
+                "proposal_class", "part_id", "verdict",
+                "seeded_guidance_sha256", "proposal_id", "proposal_status",
+                "recorded_utc")}
+            entry["sequence_id"] = (seq or {}).get("sequence_id")
+            entry["source"] = self.pref("engineering_unit_assessments", u)
+            assessments.append(entry)
+        cycles = []
+        for cid in sorted(cycles_named):
+            c = I.one("SELECT * FROM cycle_reasoning WHERE cycle_id = ?",
+                      (cid,))
+            if c is None:
+                cycles.append({"cycle_id": cid, "recorded": False})
+                continue
+            proposed = parse(c["proposals"], []) or []
+            # As the runtime hashes them (design.adopt_requests).
+            content = json.dumps(proposed, sort_keys=True, default=str)
+            cycles.append({
+                "cycle_id": cid, "recorded": True,
+                "input_digest": c["input_digest"],
+                "recorded_utc": c["recorded_utc"],
+                "proposals_sha256": "sha256:" + hashlib.sha256(
+                    content.encode("utf-8")).hexdigest(),
+                "proposals": [[p.get("class"), p.get("objective_id")]
+                              for p in proposed if isinstance(p, dict)],
+                "source": self.pref("cycle_reasoning", c)})
+        decided = dict((d["objective_id"], d["elevation_mode"])
+                       for d in decisions)
+        proposals = []
+        for p in I.rows("SELECT * FROM proposals ORDER BY created_utc,"
+                        " proposal_id"):
+            if p["objective_id"] not in decided:
+                continue
+            contract = parse(p["candidate"], None)
+            named = set()
+            if isinstance(contract, dict):
+                named.update(k for k in contract
+                             if k in EXECUTION_IDENTITY_KEYS)
+                for role in (contract.get("roles") or {}).values():
+                    if isinstance(role, dict):
+                        named.update(k for k in role
+                                     if k in EXECUTION_IDENTITY_KEYS)
+            assessed = []
+            if p["origin_kind"] == "ORCHESTRATION_NODE" and p["origin_id"]:
+                for a in I.rows(
+                        "SELECT * FROM orchestration_engineering_bindings"
+                        " WHERE node_id = ? AND required_decision_shape ="
+                        " 'research-assessment/v1' AND adopted_utc IS NOT"
+                        " NULL ORDER BY adopted_utc, engineering_request_id",
+                        (p["origin_id"],)):
+                    assessed.append([a["engineering_request_id"],
+                                     (parse(a["route_metadata"], {}) or {}
+                                      ).get("verdict"), a["adopted_utc"]])
+            proposals.append({
+                "proposal_id": p["proposal_id"],
+                "objective_id": p["objective_id"],
+                "cycle_id": p["cycle_id"], "class": p["class"],
+                "status": p["status"], "sequence_id": p["sequence_id"],
+                "origin_kind": p["origin_kind"], "origin_id": p["origin_id"],
+                "created_utc": p["created_utc"],
+                "execution_identity_keys": sorted(named),
+                "assessed": assessed,
+                "source": self.pref("proposals", p)})
+        orchestration = [[r["input_digest"], parse(r["objectives"], []) or [],
+                          r["recorded_utc"]]
+                         for r in I.rows("SELECT input_digest, objectives,"
+                                         " recorded_utc FROM"
+                                         " orchestration_reasoning ORDER BY"
+                                         " orchestration_cycle_id")]
+        owner_rows = dict((r["finding_id"], r) for r in I.rows(
+            "SELECT * FROM finding_ownership"))
+        stimuli = {}
+        for s in I.rows("SELECT * FROM finding_stimuli ORDER BY recorded_utc,"
+                        " finding_id, planner"):
+            stimuli.setdefault(s["finding_id"], []).append(
+                [s["planner"], s["reasoning_ref"]])
+        findings = []
+        for f in I.rows("SELECT * FROM findings ORDER BY admitted_utc,"
+                        " finding_id"):
+            o = owner_rows.get(f["finding_id"])
+            findings.append({
+                "finding_id": f["finding_id"],
+                "sequence_id": f["sequence_id"],
+                "attempt_id": f.get("attempt_id"), "role": f["role"],
+                "admitted_utc": f["admitted_utc"],
+                "consumed_in_cycle": f["consumed_in_cycle"],
+                "owner": None if o is None else {
+                    "owner_role": o["owner_role"], "owner": o["owner"],
+                    "objective_id": o["objective_id"],
+                    "orchestration_id": o["orchestration_id"],
+                    "route": o["route"], "assigned_utc": o["assigned_utc"],
+                    "source": self.pref("finding_ownership", o)},
+                "stimuli": stimuli.get(f["finding_id"], []),
+                "source": self.pref("findings", f)})
+        bindings = sorted([[b["sequence_id"], b["node_id"],
+                            b["orchestration_id"]] for b in I.rows(
+            "SELECT b.sequence_id AS sequence_id, b.node_id AS node_id,"
+            " n.orchestration_id AS orchestration_id FROM"
+            " orchestration_authority_bindings b, orchestration_nodes n"
+            " WHERE n.node_id = b.node_id AND b.sequence_id IS NOT NULL")],
+            key=lambda x: (x[0], x[1]))
+        claims = sorted([[p["sequence_id"], p["objective_id"],
+                          p["origin_kind"], p["created_utc"]] for p in I.rows(
+            "SELECT sequence_id, objective_id, origin_kind, created_utc FROM"
+            " proposals WHERE sequence_id IS NOT NULL")],
+            key=lambda x: (x[0], x[3] or "", x[1], x[2] or ""))
+        meta = dict((r["key"], r["value"]) for r in I.rows(
+            "SELECT key, value FROM meta WHERE key IN"
+            " ('orchestration_sentinel_cycle',"
+            " 'standing_engineering_objective')"))
+        candidates = []
+        for c in I.rows("SELECT * FROM objective_candidates ORDER BY"
+                        " created_utc, candidate_id"):
+            entry = {k: c[k] for k in (
+                "candidate_id", "parent_objective_id", "originating_run_id",
+                "originating_node_id", "originating_sequence_id",
+                "originating_attempt_id", "proposed_text",
+                "proposed_realization", "constraints_sha256", "scope_delta",
+                "relation", "created_by_role", "proposer_ref",
+                "content_digest", "dedup_key", "status", "objective_id",
+                "decision_note", "created_utc", "decided_utc")}
+            entry["finding_ids"] = parse(c["finding_ids"], []) or []
+            entry["evidence_refs"] = parse(c["evidence_refs"], []) or []
+            entry["design_constraints"] = parse(
+                c["design_constraints"], []) or []
+            entry["target"] = parse(c["target"], {}) or {}
+            entry["source"] = self.pref("objective_candidates", c)
+            candidates.append(entry)
+        relations = []
+        for r in I.rows("SELECT * FROM objective_relations ORDER BY"
+                        " created_utc, relation_id"):
+            entry = {k: r[k] for k in (
+                "relation_id", "parent_objective_id", "child_objective_id",
+                "kind", "candidate_id", "created_utc")}
+            entry["source"] = self.pref("objective_relations", r)
+            relations.append(entry)
+        related = set(r["parent_objective_id"] for r in relations) | set(
+            r["child_objective_id"] for r in relations)
+        outcomes = []
+        for r in runs:
+            if r["status"] != "COMPLETED" or r["objective_id"] not in related:
+                continue
+            row = I.one("SELECT value FROM meta WHERE key = ?",
+                        ("outcome:" + r["orchestration_id"],))
+            outcome = parse((row or {}).get("value"), None) or {}
+            outcomes.append({
+                "orchestration_id": r["orchestration_id"],
+                "objective_id": r["objective_id"],
+                "fulfillment": outcome.get("fulfillment"),
+                "required_objectives": (outcome.get("basis") or {}).get(
+                    "required_objectives") or [],
+                "completed_utc": r["completed_utc"]})
+        sentinel = meta.get("orchestration_sentinel_cycle")
+        return {"objectives": objectives, "decisions": decisions,
+                "held_inputs": held, "admission_findings": admission,
+                "runs": runs, "design_requests": requests,
+                "planning_inputs": planning, "unit_assessments": assessments,
+                "cycles": cycles, "proposals": proposals,
+                "orchestration_objectives": orchestration,
+                "findings": findings, "bindings": bindings,
+                "sequence_claims": claims,
+                "sentinel_cycle": int(sentinel) if sentinel else None,
+                "standing_objective": meta.get(
+                    "standing_engineering_objective"),
+                "candidates": candidates, "relations": relations,
+                "outcomes": outcomes}
+
     def continuity(self):
         out = {}
         snaps = {"intelligence.db": self.intel, "autobot.db": self.auth}
@@ -1941,6 +2243,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["launches.json"] = d.launches()
     truth["environment.json"] = d.environment()
     truth["mail.json"] = d.mail()
+    truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
     truth["continuity.json"] = {"tables": d.continuity()}
     return truth
@@ -2254,7 +2557,7 @@ def check_facts(scan, facts_dir, truth, snaps, store, repo, reqs, fails,
                 docs[name] = read_json(path)
             except ValueError as exc:
                 fails.add("FILE_UNREADABLE", name, exc)
-        elif any(truth.get(name, {}).values()):
+        elif optional_doc_holds(name, truth):
             fails.add("FILE_MISSING", name)
     sdoc = docs["scan.json"]
     stamp = {}
@@ -3096,6 +3399,896 @@ def environment_items(checks, kind):
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
+# ------------------------------------------ objective realization readings
+# Work order 2026-12-02, phases 4 to 12, on this verifier's own reading of
+# the design (the runtime's rules restated here, not imported).
+
+REALIZATION_KINDS = ("OBJECTIVE_REALIZATION", "ENGINEERING_ROUTE",
+                     "ORCHESTRATION_ROUTE", "DESIGN_CONSTRAINTS",
+                     "ENGINEERING_REASONING_APPLIED", "FINDING_OWNERSHIP",
+                     "OBJECTIVE_CANDIDATE", "OBJECTIVE_PROMOTION",
+                     "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION")
+RZ_MODES = ("DIRECT", "ENGINEER_ELEVATED", "ORCHESTRATOR_ELEVATED")
+RZ_POLICY = "declared-realization/v1"
+RZ_INPUT_SHAPE = "coordinator-input/v1"
+RZ_DESIGN_SHAPE = "engineering-design-request/v1"
+RZ_CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
+RZ_UNIT_CLASSES = RZ_CONTRACT_CLASSES + ("DECOMPOSE_TASK",)
+RZ_RELATIONS = ("DISCOVERED_BY", "REQUIRED_BY")
+RZ_PROPOSERS = ("ENGINEER", "ORCHESTRATOR")
+RZ_MAX_DEPTH = 3
+# The Engineer's own diagnosis of a problem (problems.PROBLEM_FINDING_ROLE).
+RZ_PROBLEM_ROLE = "engineer"
+RZ_FULFILLED = "FULFILLED"
+RZ_AWAITING = "AWAITING_REQUIRED_OBJECTIVES"
+
+
+def rz_bytes(value):
+    """The runtime's canonical JSON bytes: sorted keys, no spaces, UTF-8,
+    anything else as its text."""
+    return json.dumps(value, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":"), default=str).encode("utf-8")
+
+
+def rz_constraints(value):
+    """A stored constraint list as the Coordinator reads it: each entry as
+    text, in the order stated."""
+    if value in (None, ""):
+        return []
+    if isinstance(value, list):
+        return [str(c) for c in value]
+    return [str(value)]
+
+
+def rz_constraint_sha(constraints):
+    return digest(rz_bytes(list(constraints or [])))
+
+
+def rz_route(frozen):
+    """The declared-realization rule: ``(mode, [(finding kind,
+    consequence)])``; mode None is HELD."""
+    mode = frozen.get("realization")
+    if mode is None:
+        return None, [("REALIZATION_UNDECLARED", "HELD")]
+    if mode not in RZ_MODES:
+        return None, [("REALIZATION_INVALID", "HELD")]
+    if (frozen.get("constraints") or []) and mode != "ENGINEER_ELEVATED":
+        return mode, [("DESIGN_CONSTRAINTS_WITHOUT_DESIGN_PLANNER",
+                       "ROUTED_AS_DECLARED")]
+    return mode, []
+
+
+def rz_target(target):
+    target = target if isinstance(target, dict) else {}
+    component = str(target.get("component") or "").strip().replace(
+        "\\", "/").lower().strip("/")
+    requirements = sorted({str(r).strip() for r in
+                           target.get("requirements") or [] if str(r).strip()})
+    return {"component": component, "requirements": requirements}
+
+
+def rz_dedup_key(c):
+    """The problem a candidate names: its target, realization and
+    constraints (its text only when it names no target)."""
+    target = rz_target(c.get("target"))
+    key = {"target": target, "realization": c.get("proposed_realization"),
+           "constraints_sha256": rz_constraint_sha(
+               c.get("design_constraints") or [])}
+    if not target["component"] and not target["requirements"]:
+        key["text"] = " ".join((c.get("proposed_text") or "").lower().split())
+    return "ock_" + hashlib.sha256(rz_bytes(key)).hexdigest()[:32]
+
+
+def rz_content_digest(c):
+    content = {"parent_objective_id": c.get("parent_objective_id"),
+               "finding_ids": sorted(c.get("finding_ids") or []),
+               "evidence_refs": sorted(c.get("evidence_refs") or []),
+               "proposed_text": c.get("proposed_text"),
+               "proposed_realization": c.get("proposed_realization"),
+               "design_constraints": list(c.get("design_constraints") or []),
+               "target": rz_target(c.get("target")),
+               "scope_delta": c.get("scope_delta"),
+               "relation": c.get("relation"),
+               "created_by_role": c.get("created_by_role")}
+    return "sha256:" + hashlib.sha256(rz_bytes(content)).hexdigest()
+
+
+def rz_relation_id(parent, child, kind):
+    return "or_" + hashlib.sha256(rz_bytes(
+        {"parent": parent, "child": child, "kind": kind})).hexdigest()[:32]
+
+
+def optional_doc_holds(name, truth):
+    """Whether the snapshot holds what an optional fact document states: a
+    scan from before the document's mechanism has nothing to state in it."""
+    doc = truth.get(name) or {}
+    if name != "realization.json":
+        return any(doc.values())
+    return bool(doc.get("held_inputs") or doc.get("admission_findings")
+                or doc.get("planning_inputs") or doc.get("unit_assessments")
+                or doc.get("candidates") or doc.get("relations")
+                or any(d.get("input") for d in doc.get("decisions") or [])
+                or any(f.get("owner") for f in doc.get("findings") or [])
+                or any(r.get("shape") == RZ_DESIGN_SHAPE
+                       for r in doc.get("design_requests") or []))
+
+
+def _rz_item(kind, subject, when, problems):
+    return {"subject": subject, "when": when,
+            "checks": {kind: "FAIL" if problems else "PASS"},
+            "problems": ["%s: %s" % (kind, p) for p in problems]}
+
+
+def realization_checks(truth):
+    """The realization readings over the facts (work order 2026-12-02), one
+    item per subject and reading:
+    - OBJECTIVE_REALIZATION, per Coordinator decision and held input: its
+      recorded input is the objective's exact frozen fields, in canonical
+      bytes that hash to the decision's digest; the route is the one the
+      declaration gives by the published rule, with that rule's admission
+      findings; one run realizes it, in that mode. A decision of another
+      policy routed from no declaration.
+    - ENGINEERING_ROUTE, per ENGINEER_ELEVATED run: one design request
+      carrying the objective's constraint identity; the Delegator never
+      planned the objective; every unit the Engineer planned for it was
+      assessed (Engineer.Assessment) and went on only READY; no contract
+      names who executes it; the run completed only with its objective.
+    - ORCHESTRATION_ROUTE, per ORCHESTRATOR_ELEVATED and DIRECT run: no
+      design request and no Engineer.Planning; every admitted unit had a
+      READY assessment adopted before its proposal; no contract names who
+      executes it; a DIRECT objective has no Delegator either.
+    - DESIGN_CONSTRAINTS, per planning input and per cycle that planned an
+      ENGINEER_ELEVATED objective: the constraint identity it planned from
+      is its constraints', the objective's frozen one, and its design
+      request's.
+    - ENGINEERING_REASONING_APPLIED, per Engineer reasoning binding of an
+      ENGINEER_ELEVATED run: a design request, adopted by the first cycle
+      that proposed for the objective after it was filed, with the sha256 of
+      that cycle's recorded proposals as its content and its node's output;
+      an open one has no cycle that should have adopted it.
+    - FINDING_OWNERSHIP, per finding: one owner, the one its route gives it
+      when it was assigned; only its owner took it as a planning stimulus,
+      under a reasoning record that exists; a finding a planner consumed or
+      was shown is its stimulus.
+    - OBJECTIVE_CANDIDATE, per candidate: its id is its content's digest,
+      its key the problem's, its constraint identity its constraints', its
+      origin its first finding's.
+    - OBJECTIVE_PROMOTION, per decided candidate: the deterministic
+      admission's outcome (refused without provenance or past the depth
+      bound, linked to an earlier equal problem, else minted), and the
+      objective it minted is the candidate's, frozen, related to the
+      parent.
+    - OBJECTIVE_DEDUPLICATION, per promoted candidate: one objective per
+      problem key, and one key per objective.
+    - OBJECTIVE_RELATION, per relation: bound to its candidate, and to the
+      parent's fulfillment as its kind says: REQUIRED_BY in every later
+      completion's basis, and holding the parent back while unfulfilled;
+      DISCOVERED_BY never."""
+    doc = truth.get("realization.json") or {}
+    if not doc:
+        return []
+    items = []
+    objectives = dict((o["objective_id"], o)
+                      for o in doc.get("objectives") or [])
+    decisions = doc.get("decisions") or []
+    runs = doc.get("runs") or []
+    decision_by_id = dict((d["decision_id"], d) for d in decisions)
+    decisions_of = {}
+    for d in decisions:
+        decisions_of.setdefault(d["objective_id"], []).append(d)
+    runs_of_decision, runs_of = {}, {}
+    for r in runs:
+        runs_of_decision.setdefault(r["coordinator_decision_id"], []).append(
+            r)
+        runs_of.setdefault(r["objective_id"], []).append(r)
+    admission = doc.get("admission_findings") or []
+    reasoning = doc.get("orchestration_objectives") or []
+    delegator_planned = {}
+    for entry in reasoning:
+        for oid in entry[1] or []:
+            delegator_planned.setdefault(oid, []).append(entry)
+    reasoning_by_digest = dict((e[0], e) for e in reasoning)
+    proposals = doc.get("proposals") or []
+    proposals_of = {}
+    for p in proposals:
+        proposals_of.setdefault(p["objective_id"], []).append(p)
+    requests = doc.get("design_requests") or []
+    requests_of_run = {}
+    for q in requests:
+        requests_of_run.setdefault(q["orchestration_id"], []).append(q)
+    planning = doc.get("planning_inputs") or []
+    planning_at = dict(((p["cycle_id"], p["objective_id"]), p)
+                       for p in planning)
+    units_of_proposal = {}
+    for u in doc.get("unit_assessments") or []:
+        if u.get("proposal_id"):
+            units_of_proposal.setdefault(u["proposal_id"], []).append(u)
+    cycles = dict((c["cycle_id"], c) for c in doc.get("cycles") or [])
+    sentinel = doc.get("sentinel_cycle")
+    findings = doc.get("findings") or []
+    findings_by_id = dict((f["finding_id"], f) for f in findings)
+    bound = {}
+    for seq, node, run in doc.get("bindings") or []:
+        bound.setdefault(seq, []).append((node, run))
+    claims = {}
+    for c in doc.get("sequence_claims") or []:
+        claims.setdefault(c[0], []).append(c)
+    runs_by_id = dict((r["orchestration_id"], r) for r in runs)
+    candidates = doc.get("candidates") or []
+    candidate_by_id = dict((c["candidate_id"], c) for c in candidates)
+    relations = doc.get("relations") or []
+    outcomes_of = {}
+    for o in doc.get("outcomes") or []:
+        outcomes_of.setdefault(o["objective_id"], []).append(o)
+
+    def frozen_of(oid):
+        o = objectives.get(oid) or {}
+        cons = rz_constraints(o.get("constraints"))
+        return o, cons, rz_constraint_sha(cons)
+
+    def proposed_after(p, d):
+        return d is None or (p["created_utc"] or "") >= (
+            d["created_utc"] or "")
+
+    # -- OBJECTIVE_REALIZATION -------------------------------------------
+    def input_problems(entry, oid):
+        if not entry or not isinstance(entry.get("input"), dict):
+            return ["its exact input is not recorded"], None
+        frozen = entry["input"]
+        out = []
+        o, cons, _sha = frozen_of(oid)
+        if frozen.get("shape") != RZ_INPUT_SHAPE:
+            out.append("its input is not a %s" % RZ_INPUT_SHAPE)
+        if frozen.get("objective_id") != oid:
+            out.append("its input names objective %s"
+                       % frozen.get("objective_id"))
+        if hashlib.sha256(rz_bytes(frozen)).hexdigest() != \
+                entry.get("input_sha256"):
+            out.append("the recorded input is not the canonical bytes of the"
+                       " fields it states")
+        if entry.get("input_sha256") != entry.get("input_digest"):
+            out.append("the recorded input does not hash to the digest"
+                       " recorded with it")
+        if frozen.get("constraints_sha256") != rz_constraint_sha(
+                frozen.get("constraints") or []):
+            out.append("its constraint identity is not its constraints'")
+        if not o:
+            out.append("its objective %s is not in the store" % oid)
+            return out, frozen
+        if digest((frozen.get("text") or "").encode("utf-8")) != \
+                o.get("text_sha256"):
+            out.append("its text is not the objective's")
+        if frozen.get("realization") != o.get("realization"):
+            out.append("its realization %s is not the objective's declared"
+                       " %s" % (frozen.get("realization"),
+                                o.get("realization")))
+        if list(frozen.get("constraints") or []) != cons:
+            out.append("its constraints are not the objective's")
+        if frozen.get("authored_by") != o.get("authored_by"):
+            out.append("its author is not the objective's")
+        return out, frozen
+
+    def found_findings(oid, input_digest):
+        return sorted((a["kind"], a["consequence"]) for a in admission
+                      if a["objective_id"] == oid and
+                      a["input_digest"] == input_digest)
+
+    for d in decisions:
+        if d["policy_id"] != RZ_POLICY:
+            items.append(_rz_item(
+                "OBJECTIVE_REALIZATION", d["decision_id"], d["created_utc"],
+                ["policy %s routed it %s from no declared realization"
+                 % (d["policy_id"], d["elevation_mode"])]))
+            continue
+        bad, frozen = input_problems(d.get("input"), d["objective_id"])
+        if d.get("input") and d["input"].get("input_digest") != \
+                d["input_digest"]:
+            bad.append("the decision's digest is not its recorded input's")
+        if frozen is not None:
+            mode, expected = rz_route(frozen)
+            if mode is None:
+                bad.append("its declaration routes nowhere, and it was routed"
+                           " %s" % d["elevation_mode"])
+            elif d["elevation_mode"] != mode:
+                bad.append("it routed %s where the declaration routes %s"
+                           % (d["elevation_mode"], mode))
+            got = found_findings(d["objective_id"], d["input_digest"])
+            if got != sorted(expected):
+                bad.append("its admission findings %s are not the rule's %s"
+                           % (got, sorted(expected)))
+        for other in decisions:
+            if other is not d and other["policy_id"] == RZ_POLICY and \
+                    other["input_digest"] == d["input_digest"] and \
+                    other["elevation_mode"] != d["elevation_mode"]:
+                bad.append("decision %s routed the same input %s"
+                           % (other["decision_id"], other["elevation_mode"]))
+        realized = runs_of_decision.get(d["decision_id"]) or []
+        if not realized:
+            bad.append("no run realizes it")
+        for r in realized:
+            if r["mode"] != d["elevation_mode"] or \
+                    r["objective_id"] != d["objective_id"]:
+                bad.append("run %s is %s for %s" % (
+                    r["orchestration_id"], r["mode"], r["objective_id"]))
+        items.append(_rz_item("OBJECTIVE_REALIZATION", d["decision_id"],
+                              d["created_utc"], bad))
+    for h in doc.get("held_inputs") or []:
+        bad, frozen = input_problems(h, h["objective_id"])
+        if h["input_id"] != "held_" + (h["input_digest"] or "")[:32]:
+            bad.append("its id is not its digest's")
+        if frozen is not None:
+            mode, expected = rz_route(frozen)
+            if mode is not None:
+                bad.append("a declaration that routes %s was held" % mode)
+            got = found_findings(h["objective_id"], h["input_digest"])
+            if got != sorted(expected):
+                bad.append("its admission findings %s are not the rule's %s"
+                           % (got, sorted(expected)))
+        if any(x["input_digest"] == h["input_digest"] for x in decisions):
+            bad.append("a decision was made from the input it held")
+        if not decisions_of.get(h["objective_id"]) and \
+                runs_of.get(h["objective_id"]):
+            bad.append("a run realizes the objective it held")
+        items.append(_rz_item("OBJECTIVE_REALIZATION", h["input_id"],
+                              h["recorded_utc"], bad))
+
+    # -- ENGINEERING_ROUTE and ORCHESTRATION_ROUTE ------------------------
+    def identity_problems(p):
+        if p.get("execution_identity_keys"):
+            return ["proposal %s's contract names %s" % (
+                p["proposal_id"], ", ".join(p["execution_identity_keys"]))]
+        return []
+
+    for r in runs:
+        oid, run_id = r["objective_id"], r["orchestration_id"]
+        d = decision_by_id.get(r["coordinator_decision_id"])
+        o, _cons, cons_sha = frozen_of(oid)
+        mine = [p for p in proposals_of.get(oid) or []
+                if proposed_after(p, d)]
+        bad = []
+        if d is None or d["elevation_mode"] != r["mode"]:
+            bad.append("no %s decision of the Coordinator routes it"
+                       % r["mode"])
+        if r["mode"] == "ENGINEER_ELEVATED":
+            reqs = requests_of_run.get(run_id) or []
+            design = [q for q in reqs if q["shape"] == RZ_DESIGN_SHAPE]
+            if not design:
+                bad.append("no design request realizes its Engineer reasoning"
+                           " (%s)" % (", ".join(sorted(set(
+                               str(q["shape"]) for q in reqs)))
+                                      or "nothing filed"))
+            elif len(design) > 1:
+                bad.append("%d design requests realize it" % len(design))
+            for q in design:
+                if q["constraints_sha256"] != cons_sha:
+                    bad.append("its design request carries constraints %s;"
+                               " the objective's are %s" % (
+                                   q["constraints_sha256"], cons_sha))
+                if q["realization"] != "ENGINEER_ELEVATED":
+                    bad.append("its design request says %s"
+                               % q["realization"])
+            if delegator_planned.get(oid):
+                bad.append("the Delegator planned it (%d reasoning record(s))"
+                           % len(delegator_planned[oid]))
+            for p in mine:
+                bad += identity_problems(p)
+                if p["origin_kind"] == "ORCHESTRATION_NODE":
+                    bad.append("proposal %s came from an orchestration unit"
+                               % p["proposal_id"])
+                    continue
+                # A contract goes on only assessed READY; a decomposition's
+                # parts are its child contracts, each assessed as its unit.
+                if p["class"] not in RZ_CONTRACT_CLASSES or \
+                        p["status"] == "REJECTED":
+                    continue
+                units = units_of_proposal.get(p["proposal_id"]) or []
+                if not units:
+                    bad.append("proposal %s (cycle %s) went on unassessed"
+                               % (p["proposal_id"], p["cycle_id"]))
+                elif any(u["verdict"] != "READY" for u in units):
+                    bad.append("proposal %s went on with a unit not READY"
+                               % p["proposal_id"])
+            if r["status"] == "COMPLETED" and o.get("status") != "COMPLETE":
+                bad.append("the run completed while its objective is %s"
+                           % o.get("status"))
+            items.append(_rz_item("ENGINEERING_ROUTE", run_id,
+                                  r["created_utc"], bad))
+            continue
+        if r["mode"] not in ("ORCHESTRATOR_ELEVATED", "DIRECT"):
+            continue
+        design = [q for q in requests_of_run.get(run_id) or []
+                  if q["shape"] == RZ_DESIGN_SHAPE]
+        if design:
+            bad.append("a design request was filed for it (%s)"
+                       % design[0]["request_id"])
+        planned = sorted(set(p["cycle_id"] for p in planning
+                             if p["objective_id"] == oid))
+        if planned:
+            bad.append("Engineer.Planning planned it (cycle(s) %s)"
+                       % ", ".join(str(c) for c in planned[:6]))
+        if r["mode"] == "DIRECT" and delegator_planned.get(oid):
+            bad.append("the Delegator planned a DIRECT objective")
+        for p in mine:
+            bad += identity_problems(p)
+            if p["origin_kind"] != "ORCHESTRATION_NODE":
+                if p["class"] in RZ_UNIT_CLASSES:
+                    bad.append("Engineer cycle %s proposed unit %s for it"
+                               % (p["cycle_id"], p["proposal_id"]))
+                continue
+            if not p["sequence_id"]:
+                continue
+            ready = [a for a in p["assessed"] if a[1] == "READY" and
+                     (a[2] or "") <= (p["created_utc"] or "")]
+            if not ready:
+                bad.append("unit %s was admitted (%s) with no READY"
+                           " assessment before it" % (
+                               p["origin_id"], p["sequence_id"]))
+        items.append(_rz_item("ORCHESTRATION_ROUTE", run_id, r["created_utc"],
+                              bad))
+
+    # -- DESIGN_CONSTRAINTS -----------------------------------------------
+    for p in planning:
+        o, cons, cons_sha = frozen_of(p["objective_id"])
+        bad = []
+        if rz_constraint_sha(p["constraints"]) != p["constraints_sha256"]:
+            bad.append("the identity it records is not its constraints'")
+        if not o:
+            bad.append("its objective is not in the store")
+        elif p["constraints_sha256"] != cons_sha:
+            bad.append("it planned from constraints %s; the objective's"
+                       " frozen constraints are %s"
+                       % (p["constraints_sha256"], cons_sha))
+        if o and p["realization"] != o.get("realization"):
+            bad.append("it records realization %s; the objective declares %s"
+                       % (p["realization"], o.get("realization")))
+        if p["design_request_id"]:
+            q = next((x for x in requests
+                      if x["request_id"] == p["design_request_id"]), None)
+            if q is None or q["objective_id"] != p["objective_id"]:
+                bad.append("its design request %s is not its objective's"
+                           % p["design_request_id"])
+            elif q["constraints_sha256"] != p["constraints_sha256"] or \
+                    rz_constraint_sha(q["constraints"]) != \
+                    q["constraints_sha256"]:
+                bad.append("its design request carries other constraints")
+        if not (cycles.get(p["cycle_id"]) or {}).get("recorded"):
+            bad.append("cycle %s's reasoning is not recorded" % p["cycle_id"])
+        items.append(_rz_item("DESIGN_CONSTRAINTS", "%s@cycle:%s" % (
+            p["objective_id"], p["cycle_id"]), p["recorded_utc"], bad))
+    for oid, ds in sorted(decisions_of.items()):
+        if ds[-1]["elevation_mode"] != "ENGINEER_ELEVATED":
+            continue
+        seen = set()
+        for p in proposals_of.get(oid) or []:
+            cid = p["cycle_id"]
+            if p["origin_kind"] == "ORCHESTRATION_NODE" or cid is None or \
+                    cid == sentinel or cid in seen:
+                continue
+            seen.add(cid)
+            if (cid, oid) not in planning_at:
+                items.append(_rz_item(
+                    "DESIGN_CONSTRAINTS", "%s@cycle:%s" % (oid, cid),
+                    p["created_utc"],
+                    ["cycle %s planned it and recorded no constraints it"
+                     " planned from" % cid]))
+
+    # -- ENGINEERING_REASONING_APPLIED ------------------------------------
+    for q in requests:
+        r = runs_by_id.get(q["orchestration_id"]) or {}
+        if r.get("mode") != "ENGINEER_ELEVATED":
+            continue
+        oid = q["objective_id"]
+        bad, verdict = [], None
+        later = sorted(set(
+            p["cycle_id"] for p in proposals_of.get(oid) or []
+            if p["origin_kind"] != "ORCHESTRATION_NODE" and
+            p["cycle_id"] not in (None, sentinel) and
+            (p["created_utc"] or "") >= (q["created_utc"] or "")))
+        if q["shape"] != RZ_DESIGN_SHAPE:
+            bad.append("the node was realized by a %s binding, not a design"
+                       " request" % q["shape"])
+        elif q["adopted_utc"]:
+            did = q["decision_id"] or ""
+            cid = int(did[len("cycle:"):]) if did.startswith("cycle:") and \
+                did[len("cycle:"):].isdigit() else None
+            c = cycles.get(cid) if cid is not None else None
+            if c is None or not c.get("recorded"):
+                bad.append("adopted as %s, which is no recorded planning"
+                           " cycle" % did)
+            else:
+                if not any(x[1] == oid for x in c["proposals"]):
+                    bad.append("cycle %s proposed nothing for the objective"
+                               % cid)
+                if q["content_sha256"] != c["proposals_sha256"]:
+                    bad.append("its content is not cycle %s's recorded"
+                               " proposals" % cid)
+                if later and later[0] < cid:
+                    bad.append("cycle %s proposed for the objective first and"
+                               " did not adopt it" % later[0])
+            if q["node_status"] != "COMPLETED":
+                bad.append("its node is %s" % q["node_status"])
+            if ["ENGINEERING_DECISION", q["decision_id"],
+                    q["content_sha256"]] not in q["outputs"]:
+                bad.append("its node's output is not the adopted decision")
+        else:
+            if q["node_status"] == "COMPLETED" or q["outputs"]:
+                bad.append("its node has an output and the request was never"
+                           " adopted")
+            if later:
+                bad.append("cycle %s proposed for the objective and the"
+                           " request is still open" % later[0])
+            elif r.get("status") == "ACTIVE":
+                verdict = "OPEN"
+            else:
+                bad.append("its run is %s and the request was never"
+                           " answered" % r.get("status"))
+        entry = _rz_item("ENGINEERING_REASONING_APPLIED", q["request_id"],
+                         q["created_utc"], bad)
+        if verdict and not bad:
+            entry["checks"]["ENGINEERING_REASONING_APPLIED"] = verdict
+        items.append(entry)
+
+    # -- FINDING_OWNERSHIP ------------------------------------------------
+    standing = doc.get("standing_objective")
+
+    def owners_for(f, at):
+        """The owners the route gives a finding at ``at``: one, or several
+        when its sequence realizes units of several runs."""
+        if f.get("role") == RZ_PROBLEM_ROLE and standing:
+            return [("ENGINEER", "ENGINEER@%s" % standing, standing)]
+        out = []
+        for node, run_id in bound.get(f["sequence_id"]) or []:
+            run = runs_by_id.get(run_id) or {}
+            mode = run.get("mode")
+            if mode == "ORCHESTRATOR_ELEVATED":
+                out.append(("ORCHESTRATOR", "ORCHESTRATOR@%s" % run_id,
+                            run.get("objective_id")))
+            elif mode == "DIRECT":
+                out.append(("NONE", "NONE", run.get("objective_id")))
+            else:
+                out.append(("ENGINEER", "ENGINEER@%s" % run.get(
+                    "objective_id"), run.get("objective_id")))
+        if out:
+            return out
+        claimed = claims.get(f["sequence_id"]) or []
+        if not claimed:
+            return [("NONE", "NONE", None)]
+        oid = claimed[0][1]
+        ds = [d for d in decisions_of.get(oid) or []
+              if (d["created_utc"] or "") <= (at or "")]
+        mode = ds[-1]["elevation_mode"] if ds else None
+        if mode in (None, "ENGINEER_ELEVATED"):
+            return [("ENGINEER", "ENGINEER@%s" % oid, oid)]
+        return [("NONE", "NONE", oid)]
+
+    for f in findings:
+        owner, bad = f.get("owner"), []
+        consumed = f["consumed_in_cycle"]
+        stimuli = f.get("stimuli") or []
+        if owner is None:
+            if consumed is None:
+                entry = _rz_item("FINDING_OWNERSHIP", f["finding_id"],
+                                 f["admitted_utc"], [])
+                entry["checks"]["FINDING_OWNERSHIP"] = "OPEN"
+                items.append(entry)
+                continue
+            items.append(_rz_item(
+                "FINDING_OWNERSHIP", f["finding_id"], f["admitted_utc"],
+                ["consumed in cycle %s with no recorded owner" % consumed]))
+            continue
+        role = owner["owner_role"]
+        allowed = owners_for(f, owner.get("assigned_utc"))
+        if (role, owner["owner"], owner["objective_id"]) not in allowed:
+            bad.append("owned by %s (%s); its route gives %s" % (
+                owner["owner"], owner["objective_id"], ", ".join(
+                    "%s (%s)" % (a[1], a[2]) for a in allowed)))
+        others = sorted(set(s[0] for s in stimuli) - {role})
+        if others:
+            bad.append("%s took it as a planning stimulus; it is %s's"
+                       % (" and ".join(others), owner["owner"]))
+        for s in stimuli:
+            if s[0] == "ORCHESTRATOR":
+                e = reasoning_by_digest.get(s[1][len("orchestration:"):]) \
+                    if s[1].startswith("orchestration:") else None
+                if e is None:
+                    bad.append("its Delegator stimulus %s names no recorded"
+                               " reasoning" % s[1])
+                elif owner["objective_id"] not in (e[1] or []):
+                    bad.append("its Delegator stimulus %s reasoned about"
+                               " other objectives" % s[1])
+        if role == "ENGINEER":
+            if consumed is not None and consumed == sentinel:
+                bad.append("it was handed over though Engineer.Planning owns"
+                           " it")
+            elif consumed is not None and \
+                    ["ENGINEER", "cycle:%s" % consumed] not in stimuli:
+                bad.append("planning cycle %s consumed it and did not take it"
+                           " as its stimulus" % consumed)
+        else:
+            if consumed is not None and consumed != sentinel:
+                bad.append("Engineer.Planning consumed it in cycle %s"
+                           % consumed)
+            if role == "ORCHESTRATOR" and not any(
+                    s[0] == "ORCHESTRATOR" for s in stimuli):
+                shown = [e for e in reasoning
+                         if owner["objective_id"] in (e[1] or []) and
+                         len(e) > 2 and (e[2] or "") >
+                         (f["admitted_utc"] or "")]
+                if shown:
+                    bad.append("the Delegator reasoned over its run after it"
+                               " was admitted (%s) and did not take it as"
+                               " its stimulus" % shown[0][2])
+        items.append(_rz_item("FINDING_OWNERSHIP", f["finding_id"],
+                              f["admitted_utc"], bad))
+
+    # -- OBJECTIVE_CANDIDATE ----------------------------------------------
+    for c in candidates:
+        bad = []
+        if c["created_by_role"] not in RZ_PROPOSERS:
+            bad.append("proposed by %s" % c["created_by_role"])
+        if c["relation"] not in RZ_RELATIONS:
+            bad.append("its relation is %s" % c["relation"])
+        if c["proposed_realization"] not in RZ_MODES:
+            bad.append("it declares %s" % c["proposed_realization"])
+        if not c["finding_ids"]:
+            bad.append("it rests on no finding")
+        if not (c["proposed_text"] or "").strip() or \
+                not (c["scope_delta"] or "").strip():
+            bad.append("its text or scope delta is empty")
+        if rz_content_digest(c) != c["content_digest"]:
+            bad.append("its content digest is not its content's")
+        if c["candidate_id"] != "oc_" + (c["content_digest"] or "")[
+                len("sha256:"):][:32]:
+            bad.append("its id is not its content digest's")
+        if c["constraints_sha256"] != rz_constraint_sha(
+                c["design_constraints"]):
+            bad.append("its constraint identity is not its constraints'")
+        if c["dedup_key"] != rz_dedup_key(c):
+            bad.append("its key is not its problem's")
+        first = findings_by_id.get(sorted(c["finding_ids"])[0]) \
+            if c["finding_ids"] else None
+        if first is not None:
+            if c["originating_sequence_id"] != first["sequence_id"] or \
+                    c["originating_attempt_id"] != first.get("attempt_id"):
+                bad.append("its origin is not its first finding's")
+            units = bound.get(first["sequence_id"]) or []
+            if units and (c["originating_node_id"],
+                          c["originating_run_id"]) not in units:
+                bad.append("its originating unit is not the one its first"
+                           " finding's sequence realizes")
+        items.append(_rz_item("OBJECTIVE_CANDIDATE", c["candidate_id"],
+                              c["created_utc"], bad))
+
+    # -- OBJECTIVE_PROMOTION ----------------------------------------------
+    def provenance_problem(c):
+        if not c["finding_ids"]:
+            return "it rests on no finding"
+        for fid in c["finding_ids"]:
+            f = findings_by_id.get(fid)
+            if f is None:
+                return "finding %s does not exist" % fid
+            o = f.get("owner")
+            if o is None:
+                return "finding %s has no recorded owner" % fid
+            if o["owner_role"] != c["created_by_role"]:
+                return "finding %s is %s's, not the %s's" % (
+                    fid, o["owner"], c["created_by_role"])
+            if o["objective_id"] != c["parent_objective_id"]:
+                return "finding %s is about %s, not the parent %s" % (
+                    fid, o["objective_id"], c["parent_objective_id"])
+        if c["parent_objective_id"] not in objectives:
+            return "the parent does not exist"
+        return None
+
+    def depth_at(oid, at, exclude):
+        rels = [r for r in relations if (r["created_utc"] or "") <= (at or "")
+                and r["candidate_id"] != exclude]
+        depth, seen, current = 0, set(), oid
+        while True:
+            parents = [r for r in rels if r["child_objective_id"] == current]
+            if not parents or current in seen:
+                return depth
+            seen.add(current)
+            current = parents[0]["parent_objective_id"]
+            depth += 1
+
+    def decided_before(x, c):
+        return (x["decided_utc"] or "") < (c["decided_utc"] or "") or (
+            x["decided_utc"] == c["decided_utc"] and
+            (x["created_utc"], x["candidate_id"]) <
+            (c["created_utc"], c["candidate_id"]))
+
+    def has_relation(parent, child, kind):
+        return any(r["parent_objective_id"] == parent and
+                   r["child_objective_id"] == child and r["kind"] == kind
+                   for r in relations)
+
+    for c in candidates:
+        if c["status"] == "PROPOSED":
+            entry = _rz_item("OBJECTIVE_PROMOTION", c["candidate_id"],
+                             c["created_utc"], [])
+            entry["checks"]["OBJECTIVE_PROMOTION"] = "OPEN"
+            items.append(entry)
+            continue
+        bad = []
+        problem = provenance_problem(c)
+        if problem is None and depth_at(c["parent_objective_id"],
+                                        c["decided_utc"],
+                                        c["candidate_id"]) >= RZ_MAX_DEPTH:
+            problem = "past the follow-on depth bound"
+        expect, target = None, None
+        if problem is not None:
+            expect = "REFUSED"
+        else:
+            earlier = sorted([x for x in candidates
+                              if x["dedup_key"] == c["dedup_key"] and
+                              x["status"] in ("MINTED", "LINKED") and
+                              x["candidate_id"] != c["candidate_id"] and
+                              decided_before(x, c)],
+                             key=lambda x: (x["decided_utc"] or "",
+                                            x["candidate_id"]))
+            if earlier:
+                target = earlier[0]["objective_id"]
+                expect = "REFUSED" if target == c["parent_objective_id"] \
+                    else "LINKED"
+            else:
+                target = "obj-cand-" + c["dedup_key"][len("ock_"):][:16]
+                minted = (objectives.get(target) or {}).get("authored_by") \
+                    == "candidate:%s" % c["candidate_id"]
+                expect = "MINTED" if minted or target not in objectives \
+                    else ("LINKED", "REFUSED")
+        if isinstance(expect, tuple):
+            if c["status"] not in expect:
+                bad.append("it is %s; the admission gives %s" % (
+                    c["status"], " or ".join(expect)))
+        elif c["status"] != expect:
+            bad.append("it is %s; the admission gives %s%s" % (
+                c["status"], expect, " (%s)" % problem if problem else ""))
+        if c["status"] in ("MINTED", "LINKED"):
+            if target is not None and c["objective_id"] != target:
+                bad.append("it names objective %s; the admission gives %s"
+                           % (c["objective_id"], target))
+            if not has_relation(c["parent_objective_id"], c["objective_id"],
+                                c["relation"]):
+                bad.append("no %s relation from %s to %s" % (
+                    c["relation"], c["parent_objective_id"],
+                    c["objective_id"]))
+        if c["status"] == "MINTED":
+            o, cons, _sha = frozen_of(c["objective_id"])
+            if not o:
+                bad.append("the objective it minted is not in the store")
+            else:
+                if o.get("authored_by") != "candidate:%s" % c["candidate_id"]:
+                    bad.append("the objective it minted is authored by %s"
+                               % o.get("authored_by"))
+                if o.get("realization") != c["proposed_realization"]:
+                    bad.append("the objective it minted declares %s"
+                               % o.get("realization"))
+                if cons != list(c["design_constraints"] or []):
+                    bad.append("the objective it minted carries other"
+                               " constraints")
+                if o.get("text_sha256") != digest(
+                        (c["proposed_text"] or "").encode("utf-8")):
+                    bad.append("the objective it minted has other text")
+        if c["status"] == "REFUSED":
+            if c["objective_id"]:
+                bad.append("refused, and it names objective %s"
+                           % c["objective_id"])
+            if any(r["candidate_id"] == c["candidate_id"]
+                   for r in relations):
+                bad.append("refused, and a relation names it")
+        items.append(_rz_item("OBJECTIVE_PROMOTION", c["candidate_id"],
+                              c["decided_utc"] or c["created_utc"], bad))
+
+    # -- OBJECTIVE_DEDUPLICATION ------------------------------------------
+    promoted = [c for c in candidates if c["status"] in ("MINTED", "LINKED")]
+    for c in promoted:
+        bad = []
+        same = [x for x in promoted if x["dedup_key"] == c["dedup_key"]]
+        targets = sorted(set(x["objective_id"] for x in same))
+        if len(targets) > 1:
+            bad.append("problem %s became %d objectives: %s" % (
+                c["dedup_key"], len(targets), ", ".join(targets)))
+        minted = [x["candidate_id"] for x in same if x["status"] == "MINTED"]
+        if len(minted) > 1:
+            bad.append("problem %s was minted %d times" % (
+                c["dedup_key"], len(minted)))
+        keys = sorted(set(x["dedup_key"] for x in promoted
+                          if x["objective_id"] == c["objective_id"]))
+        if len(keys) > 1:
+            bad.append("objective %s stands for %d problems"
+                       % (c["objective_id"], len(keys)))
+        items.append(_rz_item("OBJECTIVE_DEDUPLICATION", c["candidate_id"],
+                              c["decided_utc"] or c["created_utc"], bad))
+
+    # -- OBJECTIVE_RELATION -----------------------------------------------
+    def fulfillment_at(oid, at, seen):
+        """An objective's semantic fulfillment at ``at``: its last completed
+        run's, held back while a child it REQUIRES is not fulfilled."""
+        done = [o for o in outcomes_of.get(oid) or []
+                if (o["completed_utc"] or "") <= (at or "")]
+        if not done:
+            return None
+        own = sorted(done, key=lambda o: o["completed_utc"] or "")[-1][
+            "fulfillment"]
+        if own != RZ_FULFILLED:
+            return own
+        for r in relations:
+            if r["parent_objective_id"] != oid or r["kind"] != "REQUIRED_BY" \
+                    or (r["created_utc"] or "") > (at or ""):
+                continue
+            child = r["child_objective_id"]
+            if child in seen or fulfillment_at(child, at, seen | {oid}) != \
+                    RZ_FULFILLED:
+                return RZ_AWAITING
+        return own
+
+    for r in relations:
+        parent, child, kind = (r["parent_objective_id"],
+                               r["child_objective_id"], r["kind"])
+        bad = []
+        if kind not in RZ_RELATIONS:
+            bad.append("its kind is %s" % kind)
+        if r["relation_id"] != rz_relation_id(parent, child, kind):
+            bad.append("its id is not its parent, child and kind's")
+        if parent not in objectives or child not in objectives:
+            bad.append("an objective it relates is not in the store")
+        if parent == child:
+            bad.append("it relates an objective to itself")
+        c = candidate_by_id.get(r["candidate_id"])
+        if c is None or c["parent_objective_id"] != parent or \
+                c["objective_id"] != child or c["relation"] != kind or \
+                c["status"] not in ("MINTED", "LINKED"):
+            bad.append("candidate %s did not promote it" % r["candidate_id"])
+        required_pair = any(x["parent_objective_id"] == parent and
+                            x["child_objective_id"] == child and
+                            x["kind"] == "REQUIRED_BY" for x in relations)
+        for o in outcomes_of.get(parent) or []:
+            if (o["completed_utc"] or "") < (r["created_utc"] or ""):
+                continue
+            basis = dict((x.get("objective_id"), x.get("fulfillment"))
+                         for x in o["required_objectives"] or []
+                         if isinstance(x, dict))
+            if kind == "REQUIRED_BY":
+                if child not in basis:
+                    bad.append("run %s completed the parent and left %s out"
+                               " of its basis" % (o["orchestration_id"],
+                                                  child))
+                    continue
+                then = fulfillment_at(child, o["completed_utc"], {parent})
+                if (basis[child] == RZ_FULFILLED) != (then == RZ_FULFILLED):
+                    bad.append("run %s's basis records %s %s; it was %s"
+                               % (o["orchestration_id"], child, basis[child],
+                                  then))
+                if basis[child] != RZ_FULFILLED and \
+                        o["fulfillment"] == RZ_FULFILLED:
+                    bad.append("run %s fulfilled the parent while %s, which"
+                               " it requires, was %s" % (
+                                   o["orchestration_id"], child,
+                                   basis[child]))
+            else:
+                if child in basis and not required_pair:
+                    bad.append("run %s put %s, which it only discovered, in"
+                               " the parent's basis" % (
+                                   o["orchestration_id"], child))
+                if o["fulfillment"] == RZ_AWAITING and not any(
+                        x["parent_objective_id"] == parent and
+                        x["kind"] == "REQUIRED_BY" for x in relations):
+                    bad.append("run %s held the parent back with no objective"
+                               " it requires" % o["orchestration_id"])
+        items.append(_rz_item("OBJECTIVE_RELATION", r["relation_id"],
+                              r["created_utc"], bad))
+    return items
+
+
+def realization_items(checks, kind):
+    """The realization readings' production items: one per subject, dated by
+    its decision, run, cycle, finding, candidate or relation."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("realization") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
 def configured_instructions(config):
     """D-TF-77, from a configuration on this verifier's own reading: each
     route that carries developer instructions, {route: {provider, sha256,
@@ -3630,7 +4823,8 @@ def run_checks(truth, store):
             "revisions": revisions, "reasoning": reasoning_out,
             "parts": part_checks(truth), "launches": launch_checks(truth),
             "environment": environment_checks(truth),
-            "mail": mail_checks(truth), "global": globals_}
+            "mail": mail_checks(truth),
+            "realization": realization_checks(truth), "global": globals_}
 
 
 # ------------------------------------------------------ requirement rows
@@ -4199,6 +5393,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = environment_items(checks, kind)
         elif kind in MAIL_KINDS:
             items = mail_items(checks, kind)
+        elif kind in REALIZATION_KINDS:
+            items = realization_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -4585,6 +5781,45 @@ FAULTS = [
      "FACT_MISMATCH", "mail.json",
      lambda d: (lambda a: a.update(id_seen=not a["id_seen"]))(_first(
          d["messages"], lambda m: m.get("answered_read"))["answered_read"])),
+    # Work order 2026-12-02: the realization facts.
+    ("a decision's route changed", "FACT_MISMATCH", "realization.json",
+     lambda d: (lambda x: x.update(elevation_mode=_other_mode(
+         x["elevation_mode"])))(_first(d["decisions"], lambda x: True))),
+    ("an ENGINEER_ELEVATED run's mode changed", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["runs"], lambda r: r["mode"] == "ENGINEER_ELEVATED"
+                      ).update(mode="ORCHESTRATOR_ELEVATED")),
+    ("a unit's adopted assessment dropped", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["proposals"], lambda p: p["assessed"])[
+         "assessed"].pop()),
+    ("a planning input's constraint identity changed", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["planning_inputs"], lambda p: True).update(
+         constraints_sha256="sha256:" + "5" * 64)),
+    ("a design request's adopting cycle changed", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["design_requests"], lambda q: q["adopted_utc"]
+                      ).update(decision_id="cycle:0")),
+    ("a finding's owner changed", "FACT_MISMATCH", "realization.json",
+     lambda d: (lambda o: o.update(owner_role="NONE" if o["owner_role"] !=
+                                   "NONE" else "ENGINEER"))(_first(
+         d["findings"], lambda f: f["owner"])["owner"])),
+    ("a candidate's problem key changed", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["candidates"], lambda c: True).update(
+         dedup_key="ock_" + "0" * 32)),
+    ("a candidate's admission changed", "FACT_MISMATCH", "realization.json",
+     lambda d: _first(d["candidates"], lambda c: c["status"] != "PROPOSED"
+                      ).update(status="PROPOSED")),
+    ("a promoted candidate's objective changed", "FACT_MISMATCH",
+     "realization.json",
+     lambda d: _first(d["candidates"], lambda c: c["objective_id"]).update(
+         objective_id="obj-elsewhere")),
+    ("a relation's kind changed", "FACT_MISMATCH", "realization.json",
+     lambda d: (lambda r: r.update(kind="REQUIRED_BY" if r["kind"] !=
+                                   "REQUIRED_BY" else "DISCOVERED_BY"))(
+         _first(d["relations"], lambda r: True))),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -4608,7 +5843,286 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "MAIL_LIFECYCLE", "MAIL_LIFECYCLE", "MAIL_FORWARD",
                "MAIL_READ", "MAIL_REPLY", "MAIL_NOTICE",
                "MAIL_READ", "MAIL_ANSWER_READ",
+               "OBJECTIVE_REALIZATION", "ENGINEERING_ROUTE",
+               "ORCHESTRATION_ROUTE", "DESIGN_CONSTRAINTS",
+               "ENGINEERING_REASONING_APPLIED", "FINDING_OWNERSHIP",
+               "OBJECTIVE_CANDIDATE", "OBJECTIVE_PROMOTION",
+               "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION",
                "GENERATION")
+
+
+def _other_mode(mode):
+    return "DIRECT" if mode != "DIRECT" else "ORCHESTRATOR_ELEVATED"
+
+
+# The work order's adversarial matrix (2026-12-02, phase 16): each fault is
+# planted into a copy of the re-derived realization facts, as the runtime
+# would have recorded it had it done the wrong thing, and must make the
+# reading it names FAIL on a problem the facts did not already have.
+class NothingToPlant(Exception):
+    """This scan holds nothing of the kind a fault is planted in."""
+
+
+def _rz_pick(seq, pred):
+    for x in seq or []:
+        if pred(x):
+            return x
+    raise NothingToPlant()
+
+
+def _rz_declared(d):
+    return _rz_pick(d["decisions"], lambda x: x["policy_id"] == RZ_POLICY
+                    and x.get("input"))
+
+
+def _rz_cycle_not(d, *taken):
+    """A planning cycle number that is not the sentinel (nor ``taken``)."""
+    n = 1
+    while n == d.get("sentinel_cycle") or n in taken:
+        n += 1
+    return n
+
+
+def _plant_model_route(d):
+    x = _rz_declared(d)
+    x["elevation_mode"] = _other_mode(x["elevation_mode"])
+    for r in d["runs"]:
+        if r["coordinator_decision_id"] == x["decision_id"]:
+            r["mode"] = x["elevation_mode"]
+
+
+def _plant_realization_unhashed(d):
+    x = _rz_declared(d)
+    entry = x["input"]
+    frozen = dict(entry["input"])
+    frozen.pop("realization", None)
+    entry["input"] = frozen
+    h = hashlib.sha256(rz_bytes(frozen)).hexdigest()
+    entry["input_sha256"] = entry["input_digest"] = x["input_digest"] = h
+
+
+def _plant_constraints_omitted(d):
+    objectives = dict((o["objective_id"], o) for o in d["objectives"])
+    try:
+        p = _rz_pick(d["planning_inputs"], lambda p: rz_constraints(
+            (objectives.get(p["objective_id"]) or {}).get("constraints")))
+    except NothingToPlant:
+        # No constrained objective: the cycle that planned a design
+        # objective records nothing it planned from.
+        planned = set((x["cycle_id"], x["objective_id"])
+                      for x in d["proposals"]
+                      if x["origin_kind"] != "ORCHESTRATION_NODE")
+        design = set(x["objective_id"] for x in d["decisions"]
+                     if x["elevation_mode"] == "ENGINEER_ELEVATED")
+        p = _rz_pick(d["planning_inputs"], lambda p: (
+            p["cycle_id"], p["objective_id"]) in planned and
+            p["objective_id"] in design)
+        d["planning_inputs"].remove(p)
+        return
+    p["constraints"] = []
+    p["constraints_sha256"] = rz_constraint_sha([])
+
+
+def _plant_constraints_changed(d):
+    planned = set(p["objective_id"] for p in d["planning_inputs"])
+    o = _rz_pick(d["objectives"], lambda o: o["objective_id"] in planned)
+    o["constraints"] = rz_constraints(o.get("constraints")) + [
+        "a constraint added after the reasoning"]
+    o["constraints_sha256"] = rz_constraint_sha(o["constraints"])
+
+
+def _plant_engineer_objective_delegated(d):
+    r = _rz_pick(d["runs"], lambda r: r["mode"] == "ENGINEER_ELEVATED")
+    d["orchestration_objectives"].append(
+        ["0" * 64, [r["objective_id"]], r["created_utc"]])
+
+
+def _plant_delegator_finding_planned(d):
+    f = _rz_pick(d["findings"], lambda f: (f.get("owner") or {}).get(
+        "owner_role") == "ORCHESTRATOR")
+    cycle = _rz_cycle_not(d)
+    f["consumed_in_cycle"] = cycle
+    f["stimuli"] = list(f["stimuli"]) + [["ENGINEER", "cycle:%s" % cycle]]
+
+
+def _plant_both_planners(d):
+    f = _rz_pick(d["findings"], lambda f: (f.get("owner") or {}).get(
+        "owner_role") in ("ENGINEER", "ORCHESTRATOR"))
+    stimuli = [list(s) for s in f["stimuli"]]
+    if not any(s[0] == "ENGINEER" for s in stimuli):
+        stimuli.append(["ENGINEER", "cycle:%s" % (
+            f["consumed_in_cycle"] if f["consumed_in_cycle"] not in (
+                None, d.get("sentinel_cycle")) else _rz_cycle_not(d))])
+    if not any(s[0] == "ORCHESTRATOR" for s in stimuli):
+        reasoning = d["orchestration_objectives"]
+        stimuli.append(["ORCHESTRATOR", "orchestration:%s" % (
+            reasoning[0][0] if reasoning else "0" * 64)])
+    f["stimuli"] = stimuli
+
+
+def _plant_neither_planner(d):
+    try:
+        f = _rz_pick(d["findings"], lambda f: (f.get("owner") or {}).get(
+            "owner_role") == "ENGINEER" and f["consumed_in_cycle"] not in (
+                None, d.get("sentinel_cycle")) and f["stimuli"])
+    except NothingToPlant:
+        f = _rz_pick(d["findings"], lambda f: (f.get("owner") or {}).get(
+            "owner_role") == "ORCHESTRATOR" and f["stimuli"])
+    f["stimuli"] = []
+
+
+def _plant_orphaned_reasoning(d):
+    q = _rz_pick(d["design_requests"], lambda q: q["adopted_utc"] and
+                 q["shape"] == RZ_DESIGN_SHAPE)
+    q["adopted_utc"] = None
+    q["decision_id"] = None
+
+
+def _plant_candidate_unproven(d):
+    c = _rz_pick(d["candidates"], lambda c: c["status"] in ("MINTED",
+                                                           "LINKED"))
+    c["finding_ids"] = []
+
+
+def _plant_candidate_wrong_parent(d):
+    c = _rz_pick(d["candidates"], lambda c: c["status"] in ("MINTED",
+                                                           "LINKED"))
+    others = [o["objective_id"] for o in d["objectives"]
+              if o["objective_id"] not in (c["parent_objective_id"],
+                                           c["objective_id"])]
+    c["parent_objective_id"] = others[0] if others else "obj-not-the-parent"
+
+
+def _plant_duplicate_objective(d):
+    c = _rz_pick(d["candidates"], lambda c: c["status"] in ("MINTED",
+                                                           "LINKED"))
+    twin = dict(c, candidate_id="oc_" + "d" * 32, status="MINTED",
+                objective_id="obj-cand-" + "d" * 16,
+                created_utc=c["created_utc"], decided_utc=c["decided_utc"])
+    d["candidates"].append(twin)
+
+
+def _plant_discovered_blocks(d):
+    r = _rz_pick(d["relations"], lambda r: r["kind"] == "DISCOVERED_BY")
+    d["outcomes"].append({
+        "orchestration_id": "run_" + "e" * 32,
+        "objective_id": r["parent_objective_id"],
+        "fulfillment": RZ_AWAITING,
+        "required_objectives": [{"objective_id": r["child_objective_id"],
+                                 "fulfillment": None}],
+        "completed_utc": r["created_utc"]})
+
+
+def _plant_required_allows(d):
+    r = _rz_pick(d["relations"], lambda r: r["kind"] == "REQUIRED_BY")
+    d["outcomes"].append({
+        "orchestration_id": "run_" + "f" * 32,
+        "objective_id": r["parent_objective_id"],
+        "fulfillment": RZ_FULFILLED,
+        "required_objectives": [{"objective_id": r["child_objective_id"],
+                                 "fulfillment": None}],
+        "completed_utc": r["created_utc"]})
+
+
+def _plant_assessment_bypassed(d):
+    try:
+        p = _rz_pick(d["proposals"], lambda p: p["origin_kind"] ==
+                     "ORCHESTRATION_NODE" and p["sequence_id"] and
+                     p["assessed"])
+        p["assessed"] = []
+    except NothingToPlant:
+        p = _rz_pick(d["proposals"], lambda p: p["class"] in
+                     RZ_CONTRACT_CLASSES and p["status"] != "REJECTED" and
+                     any(u.get("proposal_id") == p["proposal_id"]
+                         for u in d["unit_assessments"]))
+        d["unit_assessments"] = [u for u in d["unit_assessments"]
+                                 if u.get("proposal_id") != p["proposal_id"]]
+
+
+def _plant_staffing_identity(d):
+    decided = set(x["objective_id"] for x in d["decisions"])
+    p = _rz_pick(d["proposals"], lambda p: p["objective_id"] in decided and
+                 p["class"] in RZ_CONTRACT_CLASSES)
+    p["execution_identity_keys"] = sorted(set(
+        p["execution_identity_keys"] or []) | {"specialist_id"})
+
+
+REALIZATION_FAULTS = [
+    ("model changes Coordinator route", ("OBJECTIVE_REALIZATION",),
+     _plant_model_route),
+    ("objective realization omitted from route digest",
+     ("OBJECTIVE_REALIZATION",), _plant_realization_unhashed),
+    ("constraints omitted from Engineer planning input",
+     ("DESIGN_CONSTRAINTS",), _plant_constraints_omitted),
+    ("constraints changed after reasoning", ("DESIGN_CONSTRAINTS",),
+     _plant_constraints_changed),
+    ("ENGINEER_ELEVATED objective planned by Orchestrator",
+     ("ENGINEERING_ROUTE",), _plant_engineer_objective_delegated),
+    ("ORCHESTRATOR_ELEVATED finding consumed by Engineer.Planning",
+     ("FINDING_OWNERSHIP",), _plant_delegator_finding_planned),
+    ("finding consumed by both planners", ("FINDING_OWNERSHIP",),
+     _plant_both_planners),
+    ("finding consumed by neither planner", ("FINDING_OWNERSHIP",),
+     _plant_neither_planner),
+    ("orphaned engineering reasoning result",
+     ("ENGINEERING_REASONING_APPLIED",), _plant_orphaned_reasoning),
+    ("ObjectiveCandidate missing finding provenance",
+     ("OBJECTIVE_PROMOTION",), _plant_candidate_unproven),
+    ("ObjectiveCandidate points to wrong parent", ("OBJECTIVE_PROMOTION",),
+     _plant_candidate_wrong_parent),
+    ("duplicate candidates create duplicate objectives",
+     ("OBJECTIVE_DEDUPLICATION",), _plant_duplicate_objective),
+    ("DISCOVERED_BY incorrectly blocks parent fulfillment",
+     ("OBJECTIVE_RELATION",), _plant_discovered_blocks),
+    ("REQUIRED_BY incorrectly allows fulfilled parent",
+     ("OBJECTIVE_RELATION",), _plant_required_allows),
+    ("Engineer assessment bypassed",
+     ("ORCHESTRATION_ROUTE", "ENGINEERING_ROUTE"),
+     _plant_assessment_bypassed),
+    ("Taskforce staffing identity enters frozen contract",
+     ("ENGINEERING_ROUTE", "ORCHESTRATION_ROUTE"), _plant_staffing_identity),
+]
+
+
+def _rz_failures(items):
+    return set((k, i["subject"], p) for i in items
+               for k, v in i["checks"].items() if v == "FAIL"
+               for p in i["problems"])
+
+
+def run_realization_matrix(truth):
+    """Plant each of the work order's faults into a copy of the realization
+    facts; each is caught when a reading it names fails on a problem the
+    facts did not already have."""
+    import copy
+    base = truth.get("realization.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no realization"
+                 " facts"} for title, kinds, _p in REALIZATION_FAULTS]
+    before = _rz_failures(realization_checks(truth))
+    for title, kinds, plant in REALIZATION_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(realization_checks(
+            dict(truth, **{"realization.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
 
 
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
@@ -4636,7 +6150,9 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
                             "codes": fails.codes()})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    return results
+    # Work order 2026-12-02, phase 16: the realization faults, planted in
+    # what the runtime records rather than in the facts' wording.
+    return results + run_realization_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -4785,7 +6301,8 @@ def main(argv=None):
         reasoning=checks["reasoning"], parts=checks.get("parts") or [],
         launches=checks.get("launches") or [],
         environment=checks.get("environment") or [],
-        mail=checks.get("mail") or [], global_checks=globals_))
+        mail=checks.get("mail") or [],
+        realization=checks.get("realization") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
         stamp, rows=rows))
     write_json(os.path.join(vdir, "continuity.json"), dict(stamp, **cont))
@@ -4805,7 +6322,8 @@ def main(argv=None):
         for c, v in d["checks"].items():
             by_check.setdefault(c, []).append(v)
     for p in (checks.get("parts") or []) + (checks.get("launches") or []) \
-            + (checks.get("environment") or []) + (checks.get("mail") or []):
+            + (checks.get("environment") or []) + (checks.get("mail") or []) \
+            + (checks.get("realization") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]
