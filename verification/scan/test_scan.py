@@ -2457,6 +2457,38 @@ class RequirementFileTests(unittest.TestCase):
                         "scan_requested", "launch_started", "halted",
                         "message_created"))
 
+    def test_a_row_naming_its_frozen_paths_keeps_every_authority_surface(
+            self):
+        """A row may name the paths its commit must not touch in place of
+        the scan's default (all of src/autobot/ and src/contract_library/),
+        with its basis, and never fewer than I-33's frozen authority
+        surfaces (problems.FROZEN_AUTHORITY_PATHS): a commit that touches a
+        surface still fails its mechanism."""
+        folder = os.path.join(ROOT, ".verification", "requirements")
+        named = []
+        for name in sorted(n for n in os.listdir(folder)
+                           if n.endswith(".json")):
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                doc = json.load(fh)
+            if "frozen_paths" not in doc:
+                continue
+            named.append(name)
+            with self.subTest(name):
+                self.assertTrue(doc.get("frozen_paths_basis"))
+                for surface in problems.FROZEN_AUTHORITY_PATHS:
+                    self.assertTrue(any(
+                        surface == p.rstrip("/") or
+                        surface.startswith(p.rstrip("/") + "/")
+                        for p in doc["frozen_paths"]), surface)
+                touched = ["src/autobot/sequencer.py",
+                           "src/autobot/schemas_chapter3/x.json",
+                           "src/contract_library/__init__.py"]
+                self.assertEqual(
+                    [t for t in touched if any(
+                        t.startswith(f) for f in doc["frozen_paths"])],
+                    touched)
+        self.assertEqual(named, ["D-TF-82.json"])
+
 
 class LiveFolderTests(unittest.TestCase):
     """The gate's decision folder is read live by both tools. A session
