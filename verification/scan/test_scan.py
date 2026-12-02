@@ -1519,7 +1519,7 @@ class PackageClaimTests(unittest.TestCase):
             [rid for _text, rid, _document, _pointer in producer.CLAIMS],
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
-             "D-TF-82"])
+             "D-TF-82", "D-TF-83"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2489,7 +2489,7 @@ class RequirementFileTests(unittest.TestCase):
                     [t for t in touched if any(
                         t.startswith(f) for f in doc["frozen_paths"])],
                     touched)
-        self.assertEqual(named, ["D-TF-82.json"])
+        self.assertEqual(named, ["D-TF-82.json", "D-TF-83.json"])
 
 
 class LiveFolderTests(unittest.TestCase):
@@ -2579,9 +2579,11 @@ class _MailWorld:
     session's question collected from its outbox; the Engineer's reading
     and its forward; the Delegator's reading and its answer, which reaches
     the asker; a notice to the run; a session launched later and given it
-    at launch, reading it (its transcript shows the read) and answering it
-    from its outbox; the asker's read of the answer, shown the same way;
-    and the Delegator acknowledging the later session's answer."""
+    at launch, reading it and answering it from its outbox while it runs
+    (its read recorded from its transcript as it stood before the answer
+    was collected, D-TF-83); the asker's read of the answer, shown by the
+    transcript admitted at its end; and the Delegator acknowledging the
+    later session's answer."""
 
     SESSIONS = (("at_inv", "sq_inv", "nd_inv", "research", "investigator",
                  "EXECUTING", "2026-12-01T09:00:00Z"),
@@ -2709,29 +2711,35 @@ class _MailWorld:
         auth.close()
         router.observe_session_reads(_mail_at(40), "at_inv", transcript,
                                      self.transcript)
-        # The later session reads the notice it was given at launch before
-        # it answers it.
+        # The later session reads the notice it was given at launch and
+        # answers it while it runs. Its read is recorded from its transcript
+        # as it stood before its outbox was collected (D-TF-83); the
+        # transcript admitted at its end begins with those bytes.
         copy_file = next(data for name, data in self.files_late.items()
                          if name != mail_lib.INDEX_FILE)
-        transcript_late = "\n".join(json.dumps(r) for r in (
-            {"type": "session_meta", "id": "s-late"},
-            {"type": "function_call_output",
+        self.live_late = "".join(json.dumps(r) + "\n" for r in (
+            {"timestamp": _mail_at(31), "type": "session_meta",
+             "id": "s-late"},
+            {"timestamp": _mail_at(43), "type": "function_call_output",
              "output": copy_file.decode("utf-8")})).encode("utf-8")
-        self.transcript_late = self.store.put(transcript_late)
-        auth = sqlite3.connect(self.auth_path)
-        auth.execute("INSERT INTO attempt_witnesses VALUES ('at_late',"
-                     " 'obj-13', ?, ?, 2)", (self.transcript_late,
-                                             _mail_at(44)))
-        auth.commit()
-        auth.close()
         router.observe_session_reads(_mail_at(44), "at_late",
-                                     transcript_late, self.transcript_late)
+                                     self.live_late, live=True)
         self.reply_late = router.collect_outbox(
             _mail_at(45), "at_late", "call_late", [(
                 "r.json", json.dumps({
                     "type": "ANSWER", "in_reply_to": self.copy_late,
                     "body": "Seen; I start with the catalog."}).encode(
                         "utf-8"))])[0]["message_id"]
+        transcript_late = self.live_late + (json.dumps({
+            "timestamp": _mail_at(48), "type": "agent_message",
+            "message": "The catalog part is done."}) + "\n").encode("utf-8")
+        self.transcript_late = self.store.put(transcript_late)
+        auth = sqlite3.connect(self.auth_path)
+        auth.execute("INSERT INTO attempt_witnesses VALUES ('at_late',"
+                     " 'obj-13', ?, ?, 2)", (self.transcript_late,
+                                             _mail_at(52)))
+        auth.commit()
+        auth.close()
         rid_o2 = self._read_by(router, "ORCHESTRATOR", "ORCHESTRATOR@run_1",
                                [self.reply_late], _mail_at(50), "sha256:o2")
         router.close(_mail_at(50), self.reply_late, mail_lib.ACKNOWLEDGED,
@@ -2899,6 +2907,21 @@ class MailVerificationTests(unittest.TestCase):
             conn.execute("UPDATE mail_messages SET status = 'OBSERVED_READ'"
                          " WHERE message_id = ?", (w.copy_inv,))
 
+        def read_in(conn, data, sha=None):
+            """The later session's read said to be observed in ``data``."""
+            row = conn.execute("SELECT event_id, evidence FROM mail_events"
+                               " WHERE message_id = ? AND status ="
+                               " 'OBSERVED_READ'", (w.copy_late,)).fetchone()
+            evidence = json.loads(row[1])
+            evidence["transcript_prefix"] = {
+                "bytes": len(data), "sha256": sha or "sha256:" +
+                hashlib.sha256(data).hexdigest()}
+            conn.execute("UPDATE mail_events SET evidence = ? WHERE event_id"
+                         " = ?", (json.dumps(evidence), row[0]))
+
+        def other_prefix(conn):
+            read_in(conn, w.live_late, "sha256:" + "d" * 64)
+
         faults = [
             ("altered content after routing", "MAIL_CHAIN",
              lambda c: c.execute("UPDATE mail_messages SET body = body ||"
@@ -2969,6 +2992,17 @@ class MailVerificationTests(unittest.TestCase):
                                  " 'ENGINEER@obj_1' WHERE message_id = ? AND"
                                  " status = 'ACKNOWLEDGED'",
                                  (w.reply_late,)), None),
+            # D-TF-83.
+            ("a live read in bytes the admitted transcript does not begin"
+             " with", "MAIL_READ", other_prefix, None),
+            ("a read recorded from a transcript cut before it", "MAIL_READ",
+             lambda c: read_in(c, w.live_late[
+                 :w.live_late.index(b"\n") + 1]), None),
+            ("an answered message whose read was never recorded",
+             "MAIL_ANSWER_READ",
+             lambda c: c.execute("DELETE FROM mail_events WHERE message_id ="
+                                 " ? AND status = 'OBSERVED_READ'",
+                                 (w.copy_late,)), None),
         ]
         self.assertGreaterEqual(len(faults), 18)
         for title, kind, sql, doc in faults:
@@ -2978,7 +3012,7 @@ class MailVerificationTests(unittest.TestCase):
     def test_the_matrix_plants_its_mail_faults_in_these_facts(self):
         derived = self.world.derived()
         planted = [f for f in verify.FAULTS if f[2] == "mail.json"]
-        self.assertEqual(len(planted), 10)
+        self.assertEqual(len(planted), 12)
         for title, code, _doc, plant in planted:
             with self.subTest(title):
                 doc = json.loads(json.dumps(derived))

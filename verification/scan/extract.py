@@ -574,6 +574,25 @@ def mail_lines_seen(body, corpus):
         line, ensure_ascii=False)[1:-1] in corpus), len(lines)
 
 
+def mail_until(data, cut):
+    """D-TF-83: the bytes of a JSON-lines transcript before its first line
+    stamped (its "timestamp") after ``cut``, which is what the provider had
+    written by then; all of it when no line is stamped after."""
+    if data is None or not cut:
+        return data
+    key, offset = instant_key(cut), 0
+    for line in data.splitlines(True):
+        try:
+            stamp = json.loads(line.decode("utf-8", "replace")).get(
+                "timestamp")
+        except (ValueError, AttributeError):
+            stamp = None
+        if isinstance(stamp, str) and instant_key(stamp) > key:
+            return data[:offset]
+        offset += len(line)
+    return data
+
+
 # ------------------------------------------------------------ line reading
 
 def lines_of(data):
@@ -1855,7 +1874,9 @@ class Ledger:
         staged bytes read again from the store; each outbox file collected,
         read again; the forwards, the actions, the notices with their
         intervals, and the roles' reasoning records, read again. A message a
-        session's record says it read carries what its transcript shows."""
+        session's record says it read carries what its transcript shows, in
+        the bytes the record names; a message its session answered, what
+        its transcript showed when the answer was collected (D-TF-83)."""
         sessions = {}
         for r in fetch(self.intel,
                        "SELECT pa.attempt_id, pa.assignment_id,"
@@ -1871,9 +1892,10 @@ class Ledger:
         runs = {r["orchestration_id"]: r["objective_id"] for r in fetch(
             self.intel, "SELECT orchestration_id, objective_id FROM"
                         " orchestration_runs")}
-        transcripts = {}
+        transcripts, corpora = {}, {}
 
-        def corpus_of(attempt_id):
+        def witness_of(attempt_id):
+            """(address, bytes) of a session's last admitted transcript."""
             if attempt_id not in transcripts:
                 rows = fetch(self.auth, "SELECT content_sha256 FROM"
                                         " attempt_witnesses WHERE attempt_id"
@@ -1884,9 +1906,18 @@ class Ledger:
                 data = self.store.read(address, "transcript") \
                     if address else None
                 transcripts[attempt_id] = (normal_address(address)
-                                           if address else None,
-                                           mail_corpus(data))
+                                           if address else None, data)
             return transcripts[attempt_id]
+
+        def corpus_of(attempt_id, length=None):
+            """The text of that transcript, or of its first ``length``
+            bytes."""
+            if (attempt_id, length) not in corpora:
+                data = witness_of(attempt_id)[1]
+                if data is not None and length is not None:
+                    data = data[:length]
+                corpora[(attempt_id, length)] = mail_corpus(data)
+            return corpora[(attempt_id, length)]
 
         messages = []
         for r in fetch(self.intel, "SELECT * FROM mail_messages ORDER BY"
@@ -1898,16 +1929,49 @@ class Ledger:
                                                  " BY event_id",
                                      (r["message_id"],))]
             body = r["body"] or ""
-            read = None
+            read = answered = None
             kind, _sep, ident = str(r["mailbox"]).partition("@")
             if kind == "SESSION" and any(e[0] == "OBSERVED_READ"
                                          for e in events):
-                address, corpus = corpus_of(ident)
+                ev = next(e for e in events if e[0] == "OBSERVED_READ")[3]
+                pre = ev.get("transcript_prefix") \
+                    if isinstance(ev, dict) else None
+                address, data = witness_of(ident)
+                prefix = None
+                if isinstance(pre, dict):
+                    # D-TF-83: the bytes the read was observed in, with
+                    # which the session's admitted transcript must begin.
+                    n = pre.get("bytes")
+                    holds = data is not None and isinstance(n, int) and \
+                        0 <= n <= len(data) and address_of(data[:n]) == \
+                        normal_address(pre.get("sha256"))
+                    prefix = {"bytes": n, "sha256": pre.get("sha256"),
+                              "holds": holds}
+                    corpus = corpus_of(ident, n) if holds else None
+                else:
+                    corpus = corpus_of(ident)
                 seen, total = mail_lines_seen(body, corpus)
-                read = {"transcript": address,
+                read = {"transcript": address, "prefix": prefix,
                         "id_seen": corpus is not None and
                         r["message_id"] in corpus,
                         "lines_seen": seen, "lines_total": total}
+            responded = next((e for e in events if e[0] == "RESPONDED"),
+                             None)
+            if kind == "SESSION" and responded is not None:
+                # D-TF-83: what the session's transcript showed of it when
+                # its answer was collected and disposed of it.
+                address, data = witness_of(ident)
+                part = mail_until(data, responded[1])
+                corpus = corpus_of(ident, len(part)) \
+                    if part is not None else None
+                seen, total = mail_lines_seen(body, corpus)
+                answered = {"reply": responded[3].get("reply")
+                            if isinstance(responded[3], dict) else None,
+                            "until": responded[1], "transcript": address,
+                            "bytes": None if part is None else len(part),
+                            "id_seen": corpus is not None and
+                            r["message_id"] in corpus,
+                            "lines_seen": seen, "lines_total": total}
             messages.append({
                 "message_id": r["message_id"], "mailbox": r["mailbox"],
                 "ordinal": r["ordinal"],
@@ -1926,7 +1990,7 @@ class Ledger:
                 "created_utc": r["created_utc"], "status": r["status"],
                 "sender_binding": loads(r.get("sender_binding"), None),
                 "origin": loads(r.get("origin"), None),
-                "events": events, "read": read,
+                "events": events, "read": read, "answered_read": answered,
                 "source": self.plan_ref("mail_messages", r)})
         deliveries = []
         for r in fetch(self.intel, "SELECT * FROM mail_deliveries ORDER BY"

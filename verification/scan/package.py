@@ -419,6 +419,10 @@ CLAIMS = (
      " transcript or a reasoning record; a reply goes back to its sender"
      " and a forward keeps its original's provenance",
      "D-TF-82", "mail.json", "/verdict"),
+    ("D-TF-83: a message a session answered, which its transcript showed"
+     " it read when the answer was collected, was recorded read before the"
+     " answer disposed of it",
+     "D-TF-83", "requirement_results.json", "/rows[requirement=D-TF-83]"),
 )
 
 

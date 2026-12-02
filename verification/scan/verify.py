@@ -1519,8 +1519,10 @@ class Derivation:
         the staged bytes and the inbox index read again from the store;
         every collected outbox file read again; the forwards, actions,
         notices with their intervals, and the roles' reasoning records read
-        again; and, for a message its session is said to have read, what
-        the session's own admitted transcript shows."""
+        again; for a message its session is said to have read, what the
+        session's own admitted transcript shows, in the bytes the read
+        names; and for a message its session answered, what that transcript
+        showed when the answer was collected (D-TF-83)."""
         sessions = {}
         for r in self.intel.rows(
                 "SELECT pa.attempt_id, pa.assignment_id, pa.sequence_id,"
@@ -1536,18 +1538,28 @@ class Derivation:
                 for r in self.intel.rows("SELECT orchestration_id,"
                                          " objective_id FROM"
                                          " orchestration_runs")}
-        corpora = {}
+        witnesses, texts = {}, {}
 
-        def corpus(attempt_id):
-            if attempt_id not in corpora:
+        def witness(attempt_id):
+            if attempt_id not in witnesses:
                 found = self.auth.rows(
                     "SELECT content_sha256 FROM attempt_witnesses WHERE"
                     " attempt_id = ? AND witness_kind = 'obj-13' ORDER BY"
                     " admitted_utc, admission_id", (attempt_id,))
                 address = addr(found[-1]["content_sha256"]) if found else None
-                corpora[attempt_id] = (address, mail_text(
-                    self.store.get(address) if address else None))
-            return corpora[attempt_id]
+                witnesses[attempt_id] = (address, self.store.get(address)
+                                         if address else None)
+            return witnesses[attempt_id]
+
+        def text_of(attempt_id, upto=None):
+            """The session's transcript as text, or its first ``upto``
+            bytes as text."""
+            if (attempt_id, upto) not in texts:
+                data = witness(attempt_id)[1]
+                texts[(attempt_id, upto)] = mail_text(
+                    data[:upto] if data is not None and upto is not None
+                    else data)
+            return texts[(attempt_id, upto)]
 
         messages = []
         for r in self.intel.rows("SELECT * FROM mail_messages ORDER BY"
@@ -1558,16 +1570,49 @@ class Derivation:
                           "SELECT * FROM mail_events WHERE message_id = ?"
                           " ORDER BY event_id", (r["message_id"],))]
             body = r["body"] or ""
-            read = None
+            read = answered = None
             box_kind, _sep, box_id = str(r["mailbox"]).partition("@")
             if box_kind == "SESSION" and "OBSERVED_READ" in [
                     e[0] for e in events]:
-                address, text = corpus(box_id)
+                said = [e[3] for e in events if e[0] == "OBSERVED_READ"][0]
+                named = said.get("transcript_prefix") \
+                    if isinstance(said, dict) else None
+                address, data = witness(box_id)
+                prefix = None
+                if isinstance(named, dict):
+                    # D-TF-83: the read names the bytes it was observed in;
+                    # the admitted transcript must begin with them.
+                    length = named.get("bytes")
+                    begins = data is not None and isinstance(length, int) \
+                        and 0 <= length <= len(data) and \
+                        digest(data[:length]) == addr(named.get("sha256"))
+                    prefix = {"bytes": length, "sha256": named.get("sha256"),
+                              "holds": begins}
+                    text = text_of(box_id, length) if begins else None
+                else:
+                    text = text_of(box_id)
                 seen, total = mail_seen(body, text)
-                read = {"transcript": address,
+                read = {"transcript": address, "prefix": prefix,
                         "id_seen": text is not None and
                         r["message_id"] in text,
                         "lines_seen": seen, "lines_total": total}
+            answered_at = [e for e in events if e[0] == "RESPONDED"]
+            if box_kind == "SESSION" and answered_at:
+                # D-TF-83: the transcript as the provider had written it
+                # when the session's answer was collected.
+                status, when, _actor, ev = answered_at[0]
+                address, data = witness(box_id)
+                upto = mail_upto(data, when)
+                text = text_of(box_id, len(upto)) if upto is not None \
+                    else None
+                seen, total = mail_seen(body, text)
+                answered = {"reply": ev.get("reply")
+                            if isinstance(ev, dict) else None,
+                            "until": when, "transcript": address,
+                            "bytes": None if upto is None else len(upto),
+                            "id_seen": text is not None and
+                            r["message_id"] in text,
+                            "lines_seen": seen, "lines_total": total}
             messages.append({
                 "message_id": r["message_id"], "mailbox": r["mailbox"],
                 "ordinal": r["ordinal"],
@@ -1587,7 +1632,7 @@ class Derivation:
                 "created_utc": r["created_utc"], "status": r["status"],
                 "sender_binding": parse(r.get("sender_binding"), None),
                 "origin": parse(r.get("origin"), None),
-                "events": events, "read": read,
+                "events": events, "read": read, "answered_read": answered,
                 "source": self.pref("mail_messages", r)})
         deliveries = []
         for r in self.intel.rows("SELECT * FROM mail_deliveries ORDER BY"
@@ -2474,7 +2519,8 @@ def environment_checks(truth):
 # -------------------------------------------------------- mail (D-TF-82)
 
 MAIL_KINDS = ("MAIL_CHAIN", "MAIL_BINDING", "MAIL_POLICY", "MAIL_LIFECYCLE",
-              "MAIL_NOTICE", "MAIL_READ", "MAIL_REPLY", "MAIL_FORWARD")
+              "MAIL_NOTICE", "MAIL_READ", "MAIL_REPLY", "MAIL_FORWARD",
+              "MAIL_ANSWER_READ")
 # The lifecycle, as this verifier reads the design: each status and those
 # that may follow it.
 MAIL_NEXT = {
@@ -2551,6 +2597,25 @@ def mail_seen(body, text):
         return 0, len(lines)
     return sum(1 for x in lines if x in text or json.dumps(
         x, ensure_ascii=False)[1:-1] in text), len(lines)
+
+
+def mail_upto(data, when):
+    """D-TF-83: a JSON-lines transcript as the provider had written it at
+    ``when``: its bytes before the first line whose "timestamp" is later;
+    all of it when none is."""
+    if data is None or not when:
+        return data
+    at, kept = instant_key(when), 0
+    for line in data.splitlines(True):
+        try:
+            record = json.loads(line.decode("utf-8", "replace"))
+        except ValueError:
+            record = None
+        stamp = record.get("timestamp") if isinstance(record, dict) else None
+        if isinstance(stamp, str) and instant_key(stamp) > at:
+            return data[:kept]
+        kept += len(line)
+    return data
 
 
 def mail_route_refusal(m, sessions, runs):
@@ -2633,12 +2698,16 @@ def mail_checks(truth):
     session, as the bytes admitted, listed in the index, then delivered);
     MAIL_NOTICE (a notice's copy given only while the notice was in effect;
     every session launched in effect given one); MAIL_READ (what a
-    session read its transcript shows; what a role read its reasoning
+    session read its transcript shows, in the bytes the read names, with
+    which its admitted transcript begins; what a role read its reasoning
     record names); MAIL_REPLY (a reply answers what its sender received
     and goes back to who sent it; only the mailbox's owner disposes of a
     message, by an action bound to its reasoning); MAIL_FORWARD (a forward
     carries its original's provenance, and only between an objective's
-    Engineer and Delegator)."""
+    Engineer and Delegator); MAIL_ANSWER_READ (D-TF-83: a message its
+    session answered, which the session's transcript showed it read when
+    the answer was collected, is recorded read before the answer disposed
+    of it)."""
     doc = truth.get("mail.json") or {}
     messages = doc.get("messages") or []
     if not messages:
@@ -2813,10 +2882,23 @@ def mail_checks(truth):
                       if e[0] == "OBSERVED_READ")[3] or {}
             if box_kind == "SESSION":
                 r = m.get("read") or {}
-                ok = bool(r.get("transcript")) and r.get("transcript") == \
-                    addr(ev.get("transcript") or "") and r.get("id_seen") \
+                named = ev.get("transcript_prefix")
+                shown = bool(r.get("transcript")) and r.get("id_seen") \
                     and r.get("lines_total") and r["lines_seen"] >= \
                     MAIL_READ_SHARE * r["lines_total"]
+                if isinstance(named, dict):
+                    # D-TF-83: read in the bytes it names (the transcript as
+                    # it stood, or all of it), with which the session's
+                    # admitted transcript begins.
+                    p = r.get("prefix") or {}
+                    ok = shown and p.get("holds") is True and \
+                        p.get("bytes") == named.get("bytes") and \
+                        p.get("sha256") == named.get("sha256") and (
+                            ev.get("transcript") is None or
+                            r.get("transcript") == addr(ev["transcript"]))
+                else:
+                    ok = shown and r.get("transcript") == \
+                        addr(ev.get("transcript") or "")
             else:
                 rs = reasoning.get(ev.get("reasoning_id"))
                 named = dict((x[0], x[1]) for x in (rs or {}).get(
@@ -2829,6 +2911,20 @@ def mail_checks(truth):
             if not ok:
                 problems.append("MAIL_READ: what it is said to be read by"
                                 " does not show it")
+        # MAIL_ANSWER_READ (D-TF-83)
+        a = m.get("answered_read") or {}
+        if not (a.get("id_seen") and a.get("lines_total") and
+                a["lines_seen"] >= MAIL_READ_SHARE * a["lines_total"]):
+            checks["MAIL_ANSWER_READ"] = "NOT_APPLICABLE"
+        elif "OBSERVED_READ" in statuses and "RESPONDED" in statuses and \
+                statuses.index("OBSERVED_READ") < statuses.index("RESPONDED"):
+            checks["MAIL_ANSWER_READ"] = "PASS"
+        else:
+            checks["MAIL_ANSWER_READ"] = "FAIL"
+            problems.append("MAIL_ANSWER_READ: its session's transcript showed"
+                            " it read when its answer was collected (%s), and"
+                            " no read was recorded before the answer disposed"
+                            " of it" % a.get("until"))
         # MAIL_REPLY
         disposals = [e for e in m["events"] if e[0] in MAIL_DISPOSALS]
         if not (m["in_reply_to"] and admitted) and not disposals:
@@ -4478,6 +4574,17 @@ FAULTS = [
     ("a notice's expiry moved", "FACT_MISMATCH", "mail.json",
      lambda d: _first(d["notices"], lambda n: True).update(
          expires_utc="2000-01-01T00:00:00.000Z")),
+    # D-TF-83: a read in the bytes it names; what an answer's session had
+    # read when the answer was collected.
+    ("a read said to be in bytes its transcript begins with, or not",
+     "FACT_MISMATCH", "mail.json",
+     lambda d: (lambda p: p.update(holds=not p["holds"]))(_first(
+         d["messages"], lambda m: (m["read"] or {}).get("prefix"))[
+             "read"]["prefix"])),
+    ("an answered message said shown in its session's transcript, or not",
+     "FACT_MISMATCH", "mail.json",
+     lambda d: (lambda a: a.update(id_seen=not a["id_seen"]))(_first(
+         d["messages"], lambda m: m.get("answered_read"))["answered_read"])),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -4500,6 +4607,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "MAIL_CHAIN", "MAIL_BINDING", "MAIL_BINDING", "MAIL_CHAIN",
                "MAIL_LIFECYCLE", "MAIL_LIFECYCLE", "MAIL_FORWARD",
                "MAIL_READ", "MAIL_REPLY", "MAIL_NOTICE",
+               "MAIL_READ", "MAIL_ANSWER_READ",
                "GENERATION")
 
 
