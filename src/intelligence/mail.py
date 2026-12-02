@@ -39,7 +39,9 @@ allows:
   written).
 - For a role: DELIVERED, its reasoning was asked with the message.
 - OBSERVED_READ: a session's transcript shows the message's id and its
-  text (the INPUTS_READ rule); a role's reasoning record names the message
+  text (the INPUTS_READ rule), read before the Taskforce collects the
+  session's outbox, so that a read precedes the answer it led to
+  (D-TF-83); a role's reasoning record names the message
   (``mail_reasoning``).
 - One disposition, each an action in ``mail_actions`` by the mailbox's
   owner: RESPONDED (a reply that references it was admitted), ACKNOWLEDGED
@@ -1299,14 +1301,24 @@ class Router(object):
 
     # -- reading ------------------------------------------------------------
     def observe_session_reads(self, now, attempt_id, transcript,
-                              transcript_address=None):
+                              transcript_address=None, live=False):
         """OBSERVED_READ for each message delivered to a session whose id
         and at least READ_SHARE of its body's lines appear in the text of
-        the session's transcript (``transcript``: its bytes). Returns the
+        the session's transcript (``transcript``: its bytes). At the
+        session's end the transcript is the witness admitted for it
+        (``transcript_address``). While it runs (``live``) it is the
+        provider's record as it stands, before the Taskforce collects the
+        session's outbox: an answer disposes of what it answers, and no
+        read can be recorded after that (D-TF-83). Either way the evidence
+        names the bytes read (``transcript_prefix``: their length and
+        sha256), with which the admitted witness must begin. Returns the
         ids marked."""
         corpus = transcript_text(transcript)
         if corpus is None or not _has_tables(self.plan):
             return []
+        data = transcript if isinstance(transcript, bytes) else str(
+            transcript).encode("utf-8")
+        prefix = {"bytes": len(data), "sha256": sha_bytes(data)}
         mailbox = principal("SESSION", attempt_id)
         stamp = _utc(now)
         marked = []
@@ -1322,7 +1334,11 @@ class Router(object):
                     self._set(cur, stamp, m["message_id"], OBSERVED_READ,
                               "its text is in the session's transcript",
                               actor=mailbox,
-                              evidence={"transcript": transcript_address,
+                              evidence={"transcript": None if live
+                                        else transcript_address,
+                                        "transcript_prefix": prefix,
+                                        "observed": "LIVE" if live
+                                        else "AT_COLLECTION",
                                         "lines_seen": seen,
                                         "lines_total": total,
                                         "rule": "the message id and %d%% of"

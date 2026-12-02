@@ -696,6 +696,30 @@ class AutoSwarmTransport(Transport):
             return False
         return True
 
+    def read_transcript(self, call_id):
+        """A running session's provider-native record as it stands: the
+        bytes obj-13 admits when the session ends, as far as the provider
+        has written them, found as ``collect`` finds them (the session id
+        from AutoSwarm's handle.json, or result.json once written). None
+        when there is no session id or no record yet. Read only; this
+        adapter originates nothing (D-TF-83)."""
+        directory = self._call_dir(call_id)
+        session_id = None
+        for name in ("result.json", "handle.json"):
+            try:
+                record = _read_json(directory / name)
+            except (ValueError, OSError):
+                record = None
+            if isinstance(record, dict) and record.get("native_session_id"):
+                session_id = record["native_session_id"]
+                break
+        if not session_id:
+            return None
+        try:
+            return self._collect_transcript(directory, session_id)
+        except OSError:
+            return None
+
     def _exclude_inputs(self):
         """Keep the inputs directory out of Git's view of every worktree
         (the repository's own info/exclude, which is local and never

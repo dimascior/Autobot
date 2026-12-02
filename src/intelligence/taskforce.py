@@ -324,7 +324,7 @@ class Taskforce:
             if router is None:
                 continue
             out["collected"] += [r for r in self._collect_outbox(
-                router, att, now) if r["verdict"] != "DUPLICATE"]
+                router, att, now, live=True) if r["verdict"] != "DUPLICATE"]
             if deliver is None:
                 continue
             project = router.project_inbox(now, att["attempt_id"],
@@ -342,11 +342,17 @@ class Taskforce:
                                 "its session has no worktree to write into")
         return out
 
-    def _collect_outbox(self, router, att, now):
+    def _collect_outbox(self, router, att, now, live=False):
+        """Collect what a session's outbox holds. An answer disposes of the
+        message it answers, after which no read of it can be recorded: a
+        running session's reads are observed first, from its transcript as
+        it stands (``live``; D-TF-83)."""
         read = getattr(self.transport, "read_outbox", None)
         files = read(att["call_id"]) if read is not None else []
         if not files:
             return []
+        if live:
+            self._observe_live_reads(router, att, now)
         results = router.collect_outbox(now, att["attempt_id"],
                                         att["call_id"], files)
         sent = getattr(self.transport, "mark_sent", None)
@@ -355,19 +361,32 @@ class Taskforce:
                 sent(att["call_id"], r["file"], r["message_id"])
         return results
 
+    def _observe_live_reads(self, router, att, now):
+        """OBSERVED_READ for what a running session's transcript, as the
+        provider has written it so far, shows it read (D-TF-83). Returns
+        the ids marked."""
+        live = getattr(self.transport, "read_transcript", None)
+        data = live(att["call_id"]) if live is not None else None
+        if not data:
+            return []
+        return router.observe_session_reads(now, att["attempt_id"], data,
+                                            live=True)
+
     def _mail_at_collect(self, att, result, admitted, now):
-        """A session ended: what its outbox still holds is collected, and
-        each message delivered to it whose text its transcript shows is
-        OBSERVED_READ (the INPUTS_READ rule)."""
+        """A session ended: each message delivered to it whose text its
+        transcript shows is OBSERVED_READ (the INPUTS_READ rule), and then
+        what its outbox still holds is collected, so that an answer never
+        disposes of what it answers before its read is recorded
+        (D-TF-83)."""
         router, _s = self._mail_for(att["attempt_id"])
         if router is None:
             return None
-        collected = self._collect_outbox(router, att, now)
         transcript = next((data for kind, _p, data in result.get(
             "witness_files", []) if kind == "obj-13"), None)
         read = router.observe_session_reads(
             now, att["attempt_id"], transcript, admitted.get("obj-13")) \
             if transcript else []
+        collected = self._collect_outbox(router, att, now)
         return {"collected": collected, "read": read}
 
     # ------------------------------------------------------------- reads

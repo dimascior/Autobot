@@ -364,6 +364,142 @@ class ReadTests(_RoleCase):
         self.assertEqual(self.router.observe_session_reads(
             _at(3), "at_inv", b"\x28\xb5\x2f\xfdzstd", None), [])
 
+    def test_a_read_names_the_bytes_it_was_read_in(self):
+        a = self._send("ENGINEER@obj_1", "ANSWER", "Use the second seed.",
+                       recipient="SESSION@at_inv")
+        b = self._send("ENGINEER@obj_1", "NOTICE", "The catalog is back.",
+                       recipient="SESSION@at_inv")
+        project = self.router.project_inbox(_at(1), "at_inv", "call_1")
+        self.router.session_delivered(_at(1), "at_inv",
+                                      project["message_ids"])
+        files = dict(project["files"])
+        live = (json.dumps({"type": "function_call_output", "output": files[
+            "0001-answer.json"].decode("utf-8")}) + "\n").encode("utf-8")
+        self.assertEqual(self.router.observe_session_reads(
+            _at(2), "at_inv", live, live=True), [a])
+        evidence = json.loads(self._events(a)[-1]["evidence"])
+        self.assertEqual((evidence["transcript"], evidence["observed"],
+                          evidence["transcript_prefix"]),
+                         (None, "LIVE", {"bytes": len(live),
+                                         "sha256": mail.sha_bytes(live)}))
+        final = live + (json.dumps({"type": "function_call_output",
+                                    "output": files["0002-notice.json"]
+                                    .decode("utf-8")}) + "\n").encode("utf-8")
+        self.assertEqual(self.router.observe_session_reads(
+            _at(3), "at_inv", final, "sha256:final"), [b])
+        evidence = json.loads(self._events(b)[-1]["evidence"])
+        self.assertEqual((evidence["transcript"], evidence["observed"],
+                          evidence["transcript_prefix"]),
+                         ("sha256:final", "AT_COLLECTION",
+                          {"bytes": len(final),
+                           "sha256": mail.sha_bytes(final)}))
+
+
+class _LiveSession:
+    """A transport over one running session: what its outbox holds and its
+    transcript as the provider has written it so far."""
+
+    def __init__(self, outbox, transcript):
+        self.outbox, self.transcript, self.sent = outbox, transcript, []
+
+    def read_outbox(self, call_id):
+        return [f for f in self.outbox if f[0] not in self.sent]
+
+    def read_transcript(self, call_id):
+        return self.transcript
+
+    def mark_sent(self, call_id, name, message_id=None):
+        self.sent.append(name)
+        return True
+
+    def deliver_mail(self, call_id, files):
+        return True
+
+
+class AnswerReadTests(_RoleCase):
+    """D-TF-83: a session's read of a message it answers is recorded before
+    its answer disposes of the message (the mail proof's defect: the
+    Taskforce collected the answer mid-run, and the read was never
+    recorded)."""
+
+    def setUp(self):
+        super(AnswerReadTests, self).setUp()
+        mail.fix_settings(self.plan, "obj_1", {}, T0)
+        self.q = self._send("ORCHESTRATOR@run_1", "QUESTION",
+                            "Is the catalog back?\nSay which view you read.",
+                            recipient="SESSION@at_inv")
+        project = self.router.project_inbox(_at(1), "at_inv", "call_1")
+        self.router.session_delivered(_at(1), "at_inv",
+                                      project["message_ids"])
+        shown = next(data for name, data in project["files"]
+                     if name != mail.INDEX_FILE)
+        self.read = (json.dumps({"timestamp": "2026-12-01T09:02:00.000Z",
+                                 "type": "function_call_output",
+                                 "output": shown.decode("utf-8")})
+                     + "\n").encode("utf-8")
+        self.answer = [("a.json", json.dumps({
+            "type": "ANSWER", "in_reply_to": self.q,
+            "body": "It is back; I read the digest view."}).encode("utf-8"))]
+
+    def _taskforce(self, transport):
+        from intelligence.taskforce import Taskforce
+        fake = Namespace(plan=self.plan, transport=transport,
+                         mail_router=lambda objective: self.router)
+        fake._attempts_in = lambda states: [{"attempt_id": "at_inv",
+                                             "call_id": "call_1"}]
+        for name in ("_mail_for", "_collect_outbox", "_observe_live_reads"):
+            if hasattr(Taskforce, name):
+                setattr(fake, name, getattr(Taskforce, name).__get__(fake))
+        return fake, Taskforce
+
+    def _lifecycle(self, mid):
+        return [e["status"] for e in self._events(mid)]
+
+    def test_a_running_sessions_answer_is_collected_after_its_read(self):
+        transport = _LiveSession(self.answer, self.read)
+        fake, Taskforce = self._taskforce(transport)
+        out = Taskforce.pump_mail(fake, _at(3))
+        self.assertEqual([r["verdict"] for r in out["collected"]],
+                         ["ADMITTED"])
+        self.assertEqual(self._lifecycle(self.q),
+                         [mail.CREATED, mail.ADMITTED, mail.STAGED,
+                          mail.DELIVERED, mail.OBSERVED_READ,
+                          mail.RESPONDED])
+        read = json.loads(next(e for e in self._events(self.q)
+                               if e["status"] == mail.OBSERVED_READ)[
+            "evidence"])
+        self.assertEqual((read["observed"], read["transcript"],
+                          read["transcript_prefix"]),
+                         ("LIVE", None, {"bytes": len(self.read),
+                                         "sha256": mail.sha_bytes(
+                                             self.read)}))
+        self.assertEqual(transport.sent, ["a.json"])
+
+    def test_without_a_transcript_to_read_the_answer_still_goes(self):
+        fake, Taskforce = self._taskforce(_LiveSession(self.answer, None))
+        Taskforce.pump_mail(fake, _at(3))
+        self.assertEqual(self._lifecycle(self.q)[-2:],
+                         [mail.DELIVERED, mail.RESPONDED])
+
+    def test_at_a_sessions_end_its_reads_come_before_its_outbox(self):
+        transport = _LiveSession(self.answer, None)
+        fake, Taskforce = self._taskforce(transport)
+        out = Taskforce._mail_at_collect(
+            fake, {"attempt_id": "at_inv", "call_id": "call_1"},
+            {"witness_files": [("obj-13", "agent_clis", self.read)]},
+            {"obj-13": "sha256:witness"}, _at(4))
+        self.assertEqual((out["read"], [r["verdict"]
+                                        for r in out["collected"]]),
+                         ([self.q], ["ADMITTED"]))
+        self.assertEqual(self._lifecycle(self.q)[-3:],
+                         [mail.DELIVERED, mail.OBSERVED_READ,
+                          mail.RESPONDED])
+        read = json.loads(next(e for e in self._events(self.q)
+                               if e["status"] == mail.OBSERVED_READ)[
+            "evidence"])
+        self.assertEqual((read["observed"], read["transcript"]),
+                         ("AT_COLLECTION", "sha256:witness"))
+
     def test_a_roles_reasoning_record_names_what_it_read(self):
         q = self._send("SESSION@at_inv", "QUESTION", "Which view?",
                        recipient="ENGINEER@obj_1")
@@ -669,6 +805,30 @@ class TransportMailTests(unittest.TestCase):
         self.assertEqual([p.name for p in (outbox / "sent").iterdir()],
                          ["mm_%s-q.json" % ("a" * 32)])
         self.assertFalse(self.transport.deliver_mail("call_absent", []))
+
+    def test_a_running_sessions_transcript_is_read_as_it_stands(self):
+        from autobot.autoswarm_transport import AutoSwarmTransport
+        codex = Path(self.root) / "codex"
+        day = codex / "2026" / "12" / "01"
+        day.mkdir(parents=True)
+        home = Path(self.root) / "home"
+        transport = AutoSwarmTransport(
+            Store(os.path.join(self.root, "store")), home, self.workspace,
+            codex_sessions_root=codex)
+        self.assertIsNone(transport.read_transcript("call_1"))
+        (home / "calls" / "call_1" / "handle.json").write_text(json.dumps(
+            {"native_session_id": "sid-1"}), encoding="utf-8")
+        self.assertIsNone(transport.read_transcript("call_1"))
+        rollout = day / "rollout-2026-12-01T09-00-00-sid-1.jsonl"
+        rollout.write_bytes(b"{\"type\": \"session_meta\"}\n")
+        self.assertEqual(transport.read_transcript("call_1"),
+                         b"{\"type\": \"session_meta\"}\n")
+        with open(str(rollout), "ab") as fh:
+            fh.write(b"{\"type\": \"function_call_output\"}\n")
+        self.assertEqual(transport.read_transcript("call_1"),
+                         b"{\"type\": \"session_meta\"}\n"
+                         b"{\"type\": \"function_call_output\"}\n")
+        self.assertIsNone(transport.read_transcript("call_absent"))
 
 
 if __name__ == "__main__":
