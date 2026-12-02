@@ -1,8 +1,8 @@
 {
  "files": {
   "README.md": {
-   "bytes": 12859,
-   "sha256": "sha256:a687c5ea9ffcba3761a78d83ae6f5517156a93958e47ef4fdf6ab08c93aea532"
+   "bytes": 15112,
+   "sha256": "sha256:0d40a11e8c050f04523045afd4197c8ebc7613ebc43f3acbe4294e34b7965614"
   },
   "acceptance_receipts.json": {
    "bytes": 5171,
@@ -43,6 +43,10 @@
   "continuity.json": {
    "bytes": 1009,
    "sha256": "sha256:aab98e3ab6cc7ee46ba920d2c075146b851e212be26a31eff678ce89f86a8e44"
+  },
+  "driver-console-full.txt": {
+   "bytes": 63714,
+   "sha256": "sha256:8e2535f8ca0184d5c91e4ee77eecc58808a3fa050b99c03fda3a1566ad746a41"
   },
   "driver-console-tail.txt": {
    "bytes": 20506,

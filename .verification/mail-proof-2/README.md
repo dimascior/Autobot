@@ -14,7 +14,7 @@ This package is the fix's production proof. The same workload,
 The JSON documents here were written by `verification/scan/package.py` at
 cb955f2 and validated and sealed by `validate.py` at the same commit. None
 was written by hand. The `.txt` files are byte copies of the records they
-are named for, except `driver-console-tail.txt` (see below). They are
+are named for, except the two driver-console files (see below). They are
 `.txt` so that no tool takes them for package documents.
 
 ## The run
@@ -73,10 +73,39 @@ The closing record is not copied here:
 - `closing-20261202T045442Z.json`, sha256 `4446813a…195e`, in
   `E:\Users\dimas\autobot-proof-snapshots\mail-proof-2`.
 
-`driver-console-tail.txt` is not a byte copy. It is the terminal's buffer
-as the CODEAPI read returned it (gate -498), saved as UTF-8 with its colour
-codes. The terminal kept only the end of the run, from 07:49Z (driver
-steps 668 to 703), and the end scan's summary.
+The times above are the records'. Each driver step stamps its decisions
+with the step's start time. The console shows the model's decisions
+landing later in the same step, up to three minutes later.
+
+Two copies of the driver's console are here. Neither is a byte copy of a
+record:
+- **`driver-console-full.txt`** is the whole console, from the launch
+  command to the final prompt:
+  - the user copied it from the terminal and pasted it into the Claude
+    session after this package was first sealed;
+  - it was saved from that session's transcript byte for byte (gate
+    -507);
+  - the paste holds two overlapping copies, and the second starts again
+    at driver step #58 (line 245), after a blank line;
+  - lines are wrapped at the terminal's width;
+  - its end summary lacks the lines from JOURNAL_CHAIN to D-TF-74, which
+    `scan-summary-drv-20261202T080558Z-end.txt` holds;
+  - where it can be compared with the records it agrees: each decision the
+    records stamp with a step's start time appears in that step.
+- **`driver-console-tail.txt`** is the terminal's buffer as the CODEAPI
+  read returned it (gate -498), saved as UTF-8 with its colour codes. The
+  read kept only the end of the run, from 07:49Z (driver steps 668 to
+  703), and the end scan's summary.
+
+The full console also shows two refusals that the timeline above does not
+name:
+- **COMPLETE_RUN, three times.** The Delegator tried to complete the run
+  while a revision of runbook_sections was still executing (steps #237,
+  #281 and #343, 05:55Z to 06:23Z). The runtime refused each one: "node
+  … is EXECUTING".
+- **One more review (step #699).** After retiring
+  review_runbook_sections_2, the Delegator asked for another review. The
+  budget projection refused it, since no contracts remained.
 
 ## The generation
 
@@ -181,10 +210,12 @@ The direction the first proof left OPEN is now shown:
   - The refusal named only the first gate whose hash matched: a stale gate
     of the first proof for the same command (`20261201-review-001`, another
     worktree, expired). So the session was never told its own gate's fault.
-  - The Delegator's retirement of the review says "the gate policy that
-    blocks all bash commands for RESEARCH review sessions on the codex
-    provider is outside what the organization may change". No such policy
-    exists; the refusals were the id collision.
+  - The Engineer diagnosed the refusals as a governance problem outside
+    the organization (EXTERNAL), and the Delegator retired the review on
+    that. Its rationale says "the gate policy that blocks all bash commands
+    for RESEARCH review sessions on the codex provider is outside what the
+    organization may change". No such policy exists; the refusals were the
+    id collision (items 2 and 3 below).
 - **D-TF-80:** LAUNCH_IDENTITY is PASS for all four launches since the era,
   this one included.
 - **D-TF-75 and D-TF-79:** fulfillment is recorded (LIMIT_EXHAUSTED, the
@@ -206,9 +237,18 @@ None of these is fixed here:
 2. **A Luna session's gate id can collide with another session's.** The
    hook then reports a different gate's faults: the first candidate whose
    hash matches, not the session's own gate.
-3. **The Delegator retired a unit for a policy that does not exist.** Its
-   rationale says the Engineer confirmed that policy. The session's
-   refusals were the id collision in item 2.
+3. **The Engineer could not see why the gate refused.**
+   - At step #699 (07:58:42Z in the console) it diagnosed the review's
+     refusals: "diagnosed governance on review_runbook_sections_2 ->
+     EXTERNAL".
+   - A governance problem shows the Engineer only the gate's counts and
+     codes: "7 refused, 0 admitted (GATE_REJECTED x7)"
+     (`intelligence.facts.commands_words`). With them come the gate's
+     shells and the session's tool counts (`intelligence.problems`), but
+     never the refusals' text, so the id collision of item 2 was hidden
+     from it.
+   - The Delegator retired the review on that diagnosis, for a policy that
+     does not exist.
 
 ## Regression
 
@@ -246,7 +286,9 @@ The gates were:
 - the package, -497;
 - the console read, -498;
 - the copies beside it, -499;
-- a first validation, -501.
+- a first validation, -501;
+- the first seal, -502, committed as 1d23e4c;
+- the user's full console, saved from the session's transcript, -507.
 
 The final validation and seal ran after this README was written, so the
 manifest covers it.
