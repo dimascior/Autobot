@@ -619,14 +619,16 @@ class AuthorityRuntime:
     # -------------------------------------------------------------- public
 
     def add_objective(self, objective_id, text, authored_by="operator",
-                      constraints=None, budget=None):
+                      constraints=None, budget=None, realization=None):
         """Add one objective (cap-01: yours). ``constraints`` are the
         design constraints stated with it; ``budget`` sets its
         engineering-work budget limits (cap-47), the conservative default
-        otherwise."""
+        otherwise; ``realization`` is its declared realization, the field
+        the Coordinator routes on (``realization.MODES``)."""
         now = instant(self.clock.now())
         self.plan.add_objective(objective_id, text, authored_by, now,
-                                constraints=constraints)
+                                constraints=constraints,
+                                realization=realization)
         if budget:
             self.plan.set_budget(objective_id, now, set_by=authored_by,
                                  **budget)
@@ -709,23 +711,15 @@ class AuthorityRuntime:
         return run_observed(driver, verify, **kwargs)
 
     def production_coordinator_policy(self, reasoner=None):
-        """The production Coordinator admission policy.
-
-        Uses a ClaudeCliReasoner on the planner model to evaluate
-        objectives with reasoning. Falls back to deterministic keyword
-        scoring if the model call fails."""
-        from .coordinator import (
-            COORDINATOR_SYSTEM_PROMPT, OpusCoordinatorPolicy)
-        from .policy import ClaudeCliReasoner
-        if reasoner is None:
-            model = self.engineer_model
-            if model:
-                reasoner = ClaudeCliReasoner(
-                    model, system_prompt=COORDINATOR_SYSTEM_PROMPT)
-        if reasoner is not None:
-            return OpusCoordinatorPolicy(reasoner=reasoner)
-        from .coordinator import ProductionCoordinatorPolicy
-        return ProductionCoordinatorPolicy()
+        """The production Coordinator admission policy (work order
+        2026-12-02, phase 4): ``DeclaredRealizationCoordinatorPolicy``,
+        which routes each objective from its declared realization and holds
+        one that declares none. It reads no text and calls no model, so
+        ``reasoner`` is not used; it stays in the signature for callers of
+        the model-backed policy it replaces (``OpusCoordinatorPolicy``,
+        still available for compatibility)."""
+        from .coordinator import DeclaredRealizationCoordinatorPolicy
+        return DeclaredRealizationCoordinatorPolicy()
 
     def production_orchestrator_policy(self, reasoner=None):
         """The production Opus Objective Orchestrator policy.

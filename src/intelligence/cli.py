@@ -970,7 +970,30 @@ def cmd_engineer(args):
     return code
 
 
+def realization_problem(args):
+    """Why ``engineer``'s arguments cannot declare an objective's
+    realization, or None (work order 2026-12-02, phase 4). A realization is
+    frozen with a new objective, and the Coordinator routes a new objective
+    only from its declaration."""
+    realization = getattr(args, "realization", None)
+    objective = getattr(args, "objective", None)
+    if realization and not objective:
+        return ("--realization is declared with a new objective"
+                " (--objective): an objective's realization is frozen with"
+                " it")
+    if objective and getattr(args, "coordinator", False) and \
+            not realization:
+        return ("the Coordinator routes an objective from its declared"
+                " realization: give --realization DIRECT, ENGINEER_ELEVATED"
+                " or ORCHESTRATOR_ELEVATED")
+    return None
+
+
 def _engineer_run(args, box):
+    problem = realization_problem(args)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 1
     try:
         rt = AuthorityRuntime.bootstrap(
             project_root=args.root, evidence_profile=args.evidence_profile)
@@ -979,6 +1002,7 @@ def _engineer_run(args, box):
         return 1
     try:
         objective_id = args.objective_id
+        realization = getattr(args, "realization", None)
         if args.objective:
             objective_id = objective_id or (
                 "obj-eng-%s" % rt.clock.now().strftime("%Y%m%d%H%M%S"))
@@ -987,9 +1011,16 @@ def _engineer_run(args, box):
                 value = getattr(args, key)
                 if value is not None:
                     budget[key] = value
-            rt.add_objective(objective_id, args.objective,
-                             constraints=args.constraints, budget=budget)
-            print("objective added: %s" % objective_id)
+            try:
+                rt.add_objective(objective_id, args.objective,
+                                 constraints=args.constraints, budget=budget,
+                                 realization=realization)
+            except ValueError as exc:
+                print("cannot add the objective: %s" % exc, file=sys.stderr)
+                return 1
+            print("objective added: %s%s" % (
+                objective_id, " (realization %s)" % realization
+                if realization else ""))
         else:
             # The limits are yours (cap-47): a resumed objective's budget
             # may be changed — work lost to a provider failure spends
@@ -1041,6 +1072,11 @@ def _engineer_run(args, box):
             coordinator_policy = rt.production_coordinator_policy()
             print("coordinator: %s"
                   % coordinator_policy.policy_id)
+        elif realization:
+            from .coordinator import DeclaredRealizationCoordinatorPolicy
+            print("coordinator: %s (the objective declares its"
+                  " realization)"
+                  % DeclaredRealizationCoordinatorPolicy.policy_id)
         if getattr(args, "orchestrator", False):
             try:
                 orchestrator_policy = rt.production_orchestrator_policy()
@@ -1685,10 +1721,42 @@ def cmd_coordinator_report(args):
             " FROM coordinator_decisions d"
             " LEFT JOIN objectives o ON o.objective_id = d.objective_id"
             " ORDER BY d.created_utc").fetchall()
+        # OBJECTIVE_REALIZATION_BOUND: each decision's declared realization
+        # and admission findings, and every objective the Coordinator holds.
+        from . import realization as realization_lib
+        findings = {}
+        for f in realization_lib.admission_findings(plan):
+            findings.setdefault(f["objective_id"], []).append(
+                {"kind": f["kind"], "consequence": f["consequence"],
+                 "decision_id": f["decision_id"],
+                 "statement": f["statement"]})
+        declared = {}
+        try:
+            for o in plan.conn.execute(
+                    "SELECT objective_id, realization FROM objectives"):
+                declared[o["objective_id"]] = o["realization"]
+        except Exception:
+            pass
+        held = sorted(realization_lib.held_objectives(plan))
         if args.json:
-            print(json.dumps([dict(r) for r in rows], indent=1,
-                             sort_keys=True, default=str))
+            out = []
+            for r in rows:
+                entry = dict(r)
+                entry["realization"] = declared.get(r["objective_id"])
+                entry["admission_findings"] = findings.get(
+                    r["objective_id"], [])
+                out.append(entry)
+            for objective_id in held:
+                out.append({"decision_id": None, "objective_id": objective_id,
+                            "held": True,
+                            "realization": declared.get(objective_id),
+                            "admission_findings": findings.get(
+                                objective_id, [])})
+            print(json.dumps(out, indent=1, sort_keys=True, default=str))
             return 0
+        for objective_id in held:
+            print("held: %s (%s)" % (objective_id, "; ".join(
+                f["kind"] for f in findings.get(objective_id, []))))
         if not rows:
             print("no coordinator decisions recorded")
             return 0
@@ -1730,6 +1798,11 @@ def cmd_coordinator_report(args):
             print("    objective:  %s%s" % (r["objective_id"],
                                             obj_status))
             print("    policy:     %s" % r["policy_id"])
+            if declared.get(r["objective_id"]):
+                print("    declared:   %s" % declared[r["objective_id"]])
+            for f in findings.get(r["objective_id"], []):
+                print("    finding:    %s (%s)" % (f["kind"],
+                                                  f["consequence"]))
             print("    created:    %s" % r["created_utc"])
             if r["route"]:
                 print("    route:      %s" % r["route"])
@@ -2470,6 +2543,15 @@ def main():
                        dest="constraints",
                        help="a design constraint stated with the"
                             " objective (repeat for several)")
+    eng_p.add_argument("--realization", default=None,
+                       choices=["DIRECT", "ENGINEER_ELEVATED",
+                                "ORCHESTRATOR_ELEVATED"],
+                       help="the objective's declared realization, frozen"
+                            " with it: the deterministic Coordinator routes"
+                            " it from this alone (DIRECT: one unit;"
+                            " ENGINEER_ELEVATED: the Engineer plans it;"
+                            " ORCHESTRATOR_ELEVATED: the Delegator"
+                            " decomposes it)")
     eng_p.add_argument("--evidence-profile", default="BY_CLASS",
                        choices=EVIDENCE_PROFILE_CHOICES,
                        help="evidence profile (default: BY_CLASS)")
@@ -2487,8 +2569,14 @@ def main():
     eng_p.add_argument("--report", type=Path, default=None,
                        help="write the closing state as JSON to this file")
     eng_p.add_argument("--coordinator", action="store_true",
-                       help="activate the production Coordinator"
-                            " (ProductionCoordinatorPolicy)")
+                       help="admit every active objective through the"
+                            " deterministic Coordinator"
+                            " (DeclaredRealizationCoordinatorPolicy): each"
+                            " is routed from its declared realization, and"
+                            " one that declares none is held with an"
+                            " admission finding. An objective that declares"
+                            " its realization is admitted that way with or"
+                            " without this flag")
     eng_p.add_argument("--orchestrator", action="store_true",
                        help="activate the production Opus Orchestrator"
                             " (OpusOrchestratorPolicy)")

@@ -91,6 +91,7 @@ from .stewardship import (
 NO_MOVE_LEFT = "no move left within the run's limits"
 from .coordinator import (
     CoordinatorService,
+    DeclaredRealizationCoordinatorPolicy,
     PassthroughCoordinatorPolicy,
 )
 from .orchestrator import (
@@ -124,7 +125,10 @@ def _unended(ended):
 
 
 def _any_activity(planning, sweep, orchestration=None, coordinator=None):
-    if coordinator and coordinator.get("admitted"):
+    if coordinator and (coordinator.get("admitted")
+                        or coordinator.get("held")):
+        return True
+    if orchestration and orchestration.get("closed_runs"):
         return True
     if orchestration and orchestration.get("had_activity"):
         return True
@@ -221,6 +225,14 @@ class ContinuousDriver:
             plan=plan,
             policy=coordinator_policy or PassthroughCoordinatorPolicy(),
             clock=clock)
+        # OBJECTIVE_REALIZATION_BOUND: an objective that declares its
+        # realization is admitted from that declaration whatever policy
+        # this launch was given; the declaration binds.
+        self.declared_coordinator = self.coordinator \
+            if getattr(self.coordinator.policy, "declared", False) \
+            else CoordinatorService(
+                plan=plan, policy=DeclaredRealizationCoordinatorPolicy(),
+                clock=clock)
         self._tracer = tracer
         self._step_count = 0
         self._acquire()
@@ -303,7 +315,11 @@ class ContinuousDriver:
                 for a in adm:
                     t.result("admitted %s -> %s" % (
                         a.get("objective_id", "?"), a.get("mode", "?")))
-            else:
+            for h in coordinator_report.get("held", []):
+                t.result("held %s: %s" % (h.get("objective_id", "?"),
+                                          ", ".join(h.get("findings")
+                                                    or [])))
+            if not adm and not coordinator_report.get("held"):
                 t.sub("no new objectives to admit")
 
         # DEC-29 to DEC-31: the Engineer diagnoses the engineering problems
@@ -419,6 +435,17 @@ class ContinuousDriver:
         if t and (released or edge_releases):
             t.result("%d workstream + %d edge releases" % (
                 len(released), len(edge_releases)))
+        # The routes no Delegator completes: a DIRECT run when its unit is
+        # done, an ENGINEER_ELEVATED run when the Engineer completed its
+        # objective.
+        closed_runs = self._close_realized_runs(now)
+        if closed_runs:
+            orchestration["closed_runs"] = closed_runs
+            if t:
+                for c in closed_runs:
+                    t.result("closed %s run %s: %s" % (
+                        c.get("mode"), str(c.get("orchestration_id"))[:24],
+                        c.get("status")))
 
         quiet = not _any_activity(
             planning, sweep, orchestration=orchestration,
@@ -444,14 +471,18 @@ class ContinuousDriver:
         2. create_initial_node() for DIRECT and ENGINEER_ELEVATED
         3. ORCHESTRATOR_ELEVATED leaves node creation to the Orchestrator
 
-        When the PassthroughCoordinatorPolicy is active, skip admission
-        entirely — the existing Engineer path handles everything.
+        OBJECTIVE_REALIZATION_BOUND (work order 2026-12-02): an objective
+        that declares its realization is always admitted from it, by the
+        declared-realization Coordinator. One that declares none is admitted
+        by this launch's policy: none under the PassthroughCoordinatorPolicy
+        (the Engineer-driven flow handles it, as before), HELD with an
+        admission finding under the declared-realization one.
 
-        Returns a report of admissions performed."""
-        if isinstance(self.coordinator.policy,
-                      PassthroughCoordinatorPolicy):
-            return {}
+        Returns a report of admissions performed and objectives held."""
+        passthrough = isinstance(self.coordinator.policy,
+                                 PassthroughCoordinatorPolicy)
         admissions = []
+        held = []
         standing = standing_objective(self.plan)
         for objective in self.plan.active_objectives():
             oid = objective["objective_id"]
@@ -462,6 +493,9 @@ class ContinuousDriver:
             existing_runs = self.plan.active_orchestration_runs(oid)
             if existing_runs:
                 continue
+            declared = objective.get("realization")
+            if passthrough and not declared:
+                continue
             existing_proposals = self.plan.proposals_by_status(
                 "ADMITTED", "DUPLICATE", "QUEUED_FOR_YOU",
                 "WAITING", "APPLIED")
@@ -470,8 +504,17 @@ class ContinuousDriver:
                 for p in existing_proposals)
             if has_prior_work:
                 continue
+            service = self.declared_coordinator if declared \
+                else self.coordinator
             try:
-                result = self.coordinator.admit_objective(oid, now)
+                result = service.admit_objective(oid, now)
+                if result.get("held"):
+                    if result.get("recorded"):
+                        held.append({
+                            "objective_id": oid,
+                            "findings": [f["kind"] for f in
+                                         result.get("findings") or []]})
+                    continue
                 if not result.get("new"):
                     continue
                 run = result.get("run")
@@ -491,7 +534,90 @@ class ContinuousDriver:
                     "objective_id": oid,
                     "error": "%s: %s" % (type(exc).__name__, exc),
                 })
-        return {"admitted": admissions} if admissions else {}
+        report = {}
+        if admissions:
+            report["admitted"] = admissions
+        if held:
+            report["held"] = held
+        return report
+
+    def _close_realized_runs(self, now):
+        """Complete the runs no Delegator completes (work order
+        2026-12-02): before it, a DIRECT run and an ENGINEER_ELEVATED run
+        stayed ACTIVE for good, since only the Delegator's COMPLETE_RUN and
+        the end state of an orchestrated run completed a run.
+        - DIRECT: when every unit of the run is done, the run completes
+          through the same closure check and outcome record as COMPLETE_RUN
+          (D-TF-75), and its project-less objective with it.
+        - ENGINEER_ELEVATED: the Engineer completes its objective
+          (PROJECT_COMPLETE, closure-checked); the run then completes, its
+          outcome naming the Engineer's completion.
+        Returns one entry per run completed or refused."""
+        from .closure import DONE_NODE_STATES, OUTCOME_KEY, FULFILLED
+        out = []
+        for run in self.plan.active_orchestration_runs():
+            run_id = run["orchestration_id"]
+            mode = run["mode"]
+            if mode == "DIRECT":
+                nodes = self.plan.orchestration_nodes(run_id)
+                if not nodes or any(n["status"] not in DONE_NODE_STATES
+                                    for n in nodes):
+                    continue
+                applicator = OrchestrationApplicator(
+                    self.plan, orchestration_id=run_id, ro=self.ro,
+                    store=self.taskforce.store,
+                    context=self.problem_context)
+                result = applicator._apply_complete_run(
+                    {"class": "COMPLETE_RUN", "orchestration_id": run_id,
+                     "objective_id": run["objective_id"],
+                     "rationale": "DIRECT: every unit of the run is done"},
+                    "direct-complete:%s" % run_id, now)
+                if result.get("status") != "APPLIED":
+                    # Refused (its closure does not hold yet): nothing
+                    # moved; the end state names a DIRECT run nobody can
+                    # move (DEC-36).
+                    continue
+                if getattr(self, "mail_configured", False):
+                    self.mail_router(run["objective_id"]).close_run(
+                        now, run_id)
+                out.append({"orchestration_id": run_id, "mode": mode,
+                            "objective_id": run["objective_id"],
+                            "status": "APPLIED"})
+            elif mode == "ENGINEER_ELEVATED":
+                objective = self.plan.objective(run["objective_id"]) or {}
+                if objective.get("status") != "COMPLETE":
+                    continue
+                nodes = self.plan.orchestration_nodes(run_id)
+                closing = [dict(r) for r in self.plan.conn.execute(
+                    "SELECT proposal_id, created_utc FROM proposals WHERE"
+                    " objective_id = ? AND class = 'PROJECT_COMPLETE' AND"
+                    " status = 'APPLIED' ORDER BY created_utc DESC,"
+                    " proposal_id LIMIT 1", (run["objective_id"],))]
+                outcome = {
+                    "lifecycle": "COMPLETED", "fulfillment": FULFILLED,
+                    "basis": {"retired": [], "rejected": [],
+                              "unreviewed": [], "no_command_units": [],
+                              "refused_for_budget": [],
+                              "completed_by": closing[0]["proposal_id"]
+                              if closing else None,
+                              "nodes_not_done": [
+                                  n.get("node_key") for n in nodes
+                                  if n["status"] not in DONE_NODE_STATES]},
+                    "orchestration_id": run_id,
+                    "objective_id": run["objective_id"],
+                    "decision_id": "engineer-complete:%s" % run_id,
+                    "recorded_utc": now,
+                    "ended_by": "the Engineer's PROJECT_COMPLETE"}
+                with self.plan.transaction() as cur:
+                    self.plan.complete_orchestration_run(cur, run_id, now)
+                    cur.execute(
+                        "INSERT OR IGNORE INTO meta (key, value) VALUES"
+                        " (?, ?)", (OUTCOME_KEY + run_id,
+                                    json.dumps(outcome, sort_keys=True)))
+                out.append({"orchestration_id": run_id, "mode": mode,
+                            "objective_id": run["objective_id"],
+                            "status": "APPLIED"})
+        return out
 
     def _unit_refusals(self, orchestration_id, limit=10):
         """The Delegator's refused unit decisions on one run, newest first:
@@ -579,7 +705,12 @@ class ContinuousDriver:
         now = now or instant(self.clock.now())
         acted = []
         for run in self.plan.active_orchestration_runs():
-            if run["mode"] != "ORCHESTRATOR_ELEVATED":
+            # A DIRECT run has no Delegator to tell; it gets the same two
+            # passes, so work still settling has one more round
+            # (work order 2026-12-02: every realization path ends by
+            # itself). The Engineer completes its own ENGINEER_ELEVATED
+            # runs (_close_realized_runs).
+            if run["mode"] not in ("ORCHESTRATOR_ELEVATED", "DIRECT"):
                 continue
             run_id = run["orchestration_id"]
             nodes = self.plan.orchestration_nodes(run_id)
@@ -1133,15 +1264,24 @@ class ContinuousDriver:
             for p in recorded[-3:]])
 
     def _realize_engineer_nodes(self, now):
-        """Realize ENGINEER_REASONING nodes through the Engineer.
+        """The ENGINEER_ELEVATED entry (work order 2026-12-02, phase 6;
+        ENGINEERING_REASONING_APPLIED).
 
-        When the Coordinator creates an ENGINEER_ELEVATED run, the
-        initial node has realization_kind=ENGINEER_REASONING. This
-        method detects pending ENGINEER_REASONING nodes, invokes the
-        Engineer's reasoning, stores the decision as the node's output,
-        and completes the node.
+        The Coordinator's ENGINEER_REASONING node is realized by an
+        EngineeringDesignRequest that Engineer.Planning answers
+        (``design.py``): this files the request (the objective, its
+        declared realization, its design constraints and their identity)
+        and marks the node EXECUTING. The planning cycle that first
+        proposes work for the objective adopts the request with its own
+        recorded reasoning, and the node completes then.
 
-        Returns a list of realized nodes."""
+        Before, this step asked the Engineer's reasoner the objective's
+        text in a separate model call, stored the answer as the node's
+        output and completed the node; nothing ever read that answer, and
+        the planning cycle planned the objective on its own anyway.
+
+        Returns one entry per request filed."""
+        from . import design
         results = []
         for run in self.plan.active_orchestration_runs():
             if run["mode"] != "ENGINEER_ELEVATED":
@@ -1155,61 +1295,17 @@ class ContinuousDriver:
             for node in nodes:
                 if node.get("realization_kind") != "ENGINEER_REASONING":
                     continue
-                binding = self.plan.engineering_binding_for_node(
-                    node["node_id"])
-                if binding is not None and binding.get("adopted_utc"):
-                    continue
-                from .proposals_util import canonical_json_digest
-                import hashlib
-                req_id = "er_" + canonical_json_digest({
-                    "node": node["node_id"],
-                    "run": run_id,
-                })[:32]
-                question = node.get("description") or objective["text"]
-                if binding is None:
-                    with self.plan.transaction() as cur:
-                        self.plan.create_engineering_binding(
-                            cur, req_id, node["node_id"], run_id,
-                            question, now)
-                try:
-                    policy = self.engineer.policy
-                    if hasattr(policy, "reasoner") and \
-                            policy.reasoner is not None:
-                        response = policy.reasoner(question)
-                        content = response.encode("utf-8") \
-                            if isinstance(response, str) \
-                            else response
-                        content_sha = hashlib.sha256(
-                            content).hexdigest()
-                        decision_id = "ed_" + content_sha[:32]
-                        with self.plan.transaction() as cur:
-                            self.plan.adopt_engineering_decision(
-                                cur, req_id, decision_id,
-                                content_sha, now)
-                        output_id = "out_" + canonical_json_digest({
-                            "node": node["node_id"],
-                            "decision": decision_id,
-                        })[:32]
-                        with self.plan.transaction() as cur:
-                            self.plan.record_node_output(
-                                cur, output_id, node["node_id"],
-                                "ENGINEERING_DECISION", now,
-                                content_sha256=content_sha,
-                                engineering_decision_id=decision_id)
-                            self.plan.update_node_status(
-                                cur, node["node_id"],
-                                "COMPLETED", now)
-                        results.append({
-                            "node_id": node["node_id"],
-                            "decision_id": decision_id,
-                            "content_sha256": content_sha,
-                        })
-                except Exception as exc:
-                    results.append({
-                        "node_id": node["node_id"],
-                        "error": "%s: %s" % (
-                            type(exc).__name__, exc),
-                    })
+                request = design.design_request(run, node, objective)
+                with self.plan.transaction() as cur:
+                    design.file_request(self.plan, cur, request, now)
+                    self.plan.update_node_status(
+                        cur, node["node_id"], "EXECUTING", now)
+                results.append({
+                    "node_id": node["node_id"],
+                    "decision_id": request["request_id"],
+                    "design_request": request["request_id"],
+                    "constraints_sha256": request["constraints_sha256"],
+                })
         return results
 
     # ------------------------------------------------- the Engineer block

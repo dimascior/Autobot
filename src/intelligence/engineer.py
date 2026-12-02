@@ -75,6 +75,7 @@ from contract_library import compute_tiers
 from contract_library.grammars import NAME_ID_RE
 
 from . import query
+from . import realization
 from .compiler import compile_proposal, evidence_requirements_for
 from .events import pump_authority_events
 from .prompts import SPECIALIST_PROMPT_INPUT, compose_specialist_prompt
@@ -605,12 +606,18 @@ class EngineerService:
         of their work (from the proposals that admitted it and the
         orchestration authority bindings of their runs)."""
         decisions_for = getattr(self.plan, "coordinator_decisions_for", None)
+        # OBJECTIVE_REALIZATION_BOUND: an objective the Coordinator holds
+        # (it declares no realization it can route) is planned by nobody.
+        from .realization import held_objectives
+        held = held_objectives(self.plan) if hasattr(self.plan, "conn") \
+            else set()
         planned, routed = [], []
         for objective in objectives:
             decisions = decisions_for(objective["objective_id"]) \
                 if decisions_for is not None else []
             mode = decisions[-1]["elevation_mode"] if decisions else None
-            if mode in ROUTED_AWAY_FROM_ENGINEER:
+            if mode in ROUTED_AWAY_FROM_ENGINEER or \
+                    objective["objective_id"] in held:
                 routed.append(objective["objective_id"])
             else:
                 planned.append(objective)
@@ -675,6 +682,236 @@ class EngineerService:
             self.plan.consume_workforce_events(
                 cur, [e["event_id"] for e in workforce_events], sentinel)
 
+    # ------------------------------------ Engineer.Assessment, design route
+
+    def _design_run(self, objective_id):
+        """The ENGINEER_ELEVATED run that realizes an objective the
+        Coordinator routed to the Engineer, or None."""
+        decisions_for = getattr(self.plan, "coordinator_decisions_for", None)
+        if decisions_for is None:
+            return None
+        decisions = decisions_for(objective_id)
+        if not decisions or \
+                decisions[-1]["elevation_mode"] != "ENGINEER_ELEVATED":
+            return None
+        for run in self.plan.active_orchestration_runs(objective_id):
+            if run["mode"] == "ENGINEER_ELEVATED":
+                return run["orchestration_id"]
+        return decisions[-1]["decision_id"]
+
+    def _put_record(self, record):
+        body = json.dumps(record, sort_keys=True, default=str)
+        store = self.evidence or self.store
+        if store is not None:
+            return store.put(body.encode("utf-8"))
+        return "inline:" + body
+
+    def _get_record(self, address):
+        if address.startswith("inline:"):
+            return json.loads(address[len("inline:"):])
+        store = self.evidence or self.store
+        return json.loads(store.get(address).decode("utf-8"))
+
+    def _assess_planned_units(self, proposals, cycle_id, objectives, now):
+        """Engineer.Assessment for the units the Engineer planned (work
+        order 2026-12-02, phase 8): every executable unit, wherever it came
+        from, passes the same gate before admission.
+
+        For each objective the Coordinator routed to the Engineer, the
+        cycle's contract proposals (and each part of a decomposition) form
+        one batch, assessed through the Engineer's ``assess`` seam (the
+        standing assessment rule for a policy without one) on the same
+        ``research-assessment/v1`` view the Delegator's units get: the
+        unit's task and the Project Manager's guidance as its instruction,
+        the objective's design constraints (and the governed read-only
+        constraints for research), and no provider, model or specialist.
+        The answer is recorded before use, keyed by the view's digest, so a
+        replay never re-asks.
+
+        A proposal whose units are all READY goes on with each unit's
+        guidance seeded from its assessment. Any other is refused with the
+        verdicts and reasons, and the Engineer is told (``proposal_refused``):
+        INFEASIBLE, NEEDS_OPERATOR, or no usable answer. Proposals of other
+        objectives, and proposals that make no unit, pass unchanged.
+
+        Returns ``(proposals to dispose, refusal reports, {id(proposal):
+        [unit ids]})``."""
+        from . import design
+        by_id = {o["objective_id"]: o for o in objectives}
+        units = []
+        for index, proposal in enumerate(proposals):
+            objective_id = proposal.get("objective_id") \
+                if isinstance(proposal, dict) else None
+            if objective_id not in by_id:
+                continue
+            run_id = self._design_run(objective_id)
+            if run_id is None:
+                continue
+            for part_id, requirement in design.units_of(proposal):
+                units.append({
+                    "index": index, "part_id": part_id,
+                    "requirement": requirement, "run_id": run_id,
+                    "objective_id": objective_id,
+                    "unit_id": design.unit_identity(proposal, part_id,
+                                                    requirement)})
+        if not units:
+            return proposals, [], {}
+        policy = self.policy
+        policy_id = getattr(policy, "policy_id", None) \
+            or type(policy).__name__
+        verdicts = {}
+        for objective_id in sorted({u["objective_id"] for u in units}):
+            objective = by_id[objective_id]
+            constraints = realization.constraints_of(objective)
+            batch = []
+            for u in units:
+                if u["objective_id"] != objective_id:
+                    continue
+                req = u["requirement"]
+                roles = sorted((req.get("roles") or {}).keys())
+                proposal = proposals[u["index"]]
+                node = {"node_id": u["unit_id"],
+                        "orchestration_id": u["run_id"],
+                        "node_key": u["part_id"] or proposal.get("workstream")
+                        or proposal["class"].lower(),
+                        "title": req.get("objective"),
+                        "work_profile": req.get("work_profile"),
+                        "capability": req.get("capability"),
+                        "organizational_role": roles[0] if roles else None,
+                        "resource_scope": req.get("resource_scope")}
+                unit_constraints = list(constraints)
+                if req.get("work_profile") == "RESEARCH":
+                    unit_constraints += list(GOVERNED_READ_ONLY_CONSTRAINTS)
+                request = {"question": req.get("guidance") or "",
+                           "constraints": unit_constraints}
+                inputs = [{"node_id": e.get("edge_id"),
+                           "node_key": e.get("edge_id"), "title": None,
+                           "delivers": e.get("target"),
+                           "dependency_kind": e.get("edge_kind")}
+                          for e in req.get("predecessors") or []]
+                batch.append((node, request, inputs))
+                u["instruction"] = request["question"]
+            view = assessment_view(objective.get("text"),
+                                   batch[0][0]["orchestration_id"], batch,
+                                   repository=self.repository_context)
+            digest = canonical_json_digest({"policy_id": policy_id,
+                                            "view": view})
+            key = "unit-assessment:" + digest
+            row = self.plan.conn.execute(
+                "SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+            record, address = None, None
+            if row is not None:
+                address = row["value"]
+                record = self._get_record(address)
+            else:
+                assess = getattr(policy, "assess", None)
+                try:
+                    answer = assess(view) if callable(assess) \
+                        else standing_assessment_rule(view)
+                except Exception as exc:
+                    answer = None
+                    for node, _r, _i in batch:
+                        verdicts[node["node_id"]] = (
+                            None, None, digest,
+                            "the assessment failed: %s: %s"
+                            % (type(exc).__name__, exc))
+                if answer is not None:
+                    record = {"shape": design.UNIT_ASSESSMENT_SHAPE,
+                              "input_digest": digest,
+                              "policy_id": policy_id, "view": view,
+                              "assessments": list(answer or [])}
+                    exchange = getattr(policy, "last_assessment_exchange",
+                                       None)
+                    if callable(assess) and exchange:
+                        record["exchange"] = exchange
+                    address = self._put_record(record)
+                    with self.plan.transaction() as cur:
+                        cur.execute("INSERT OR IGNORE INTO meta (key, value)"
+                                    " VALUES (?, ?)", (key, address))
+            if record is None:
+                continue
+            unit_ids = set(node["node_id"] for node, _r, _i in batch)
+            answered = {}
+            for raw in record.get("assessments") or []:
+                item, _problem = validate_assessment(raw, unit_ids)
+                if item is not None and item["node_id"] not in answered:
+                    answered[item["node_id"]] = item
+            for node, _r, _i in batch:
+                item = answered.get(node["node_id"])
+                verdicts[node["node_id"]] = (
+                    item, address, digest,
+                    None if item is not None
+                    else "the assessment gave this unit no usable answer")
+        kept, refused, unit_map = [], [], {}
+        for index, proposal in enumerate(proposals):
+            mine = [u for u in units if u["index"] == index]
+            if not mine:
+                kept.append(proposal)
+                continue
+            rows = []
+            all_ready = True
+            notes = []
+            for u in mine:
+                item, address, digest, problem = verdicts.get(
+                    u["unit_id"], (None, None, "", "not assessed"))
+                verdict = item["verdict"] if item else None
+                if verdict != "READY":
+                    all_ready = False
+                    why = problem or item.get("reason") \
+                        or item.get("operator_action") or ""
+                    notes.append("%s: %s%s" % (
+                        u["part_id"] or proposal.get("workstream")
+                        or proposal["class"], verdict or "UNASSESSED",
+                        (" (%s)" % why) if why else ""))
+                rows.append({"unit_id": u["unit_id"], "cycle_id": cycle_id,
+                             "objective_id": u["objective_id"],
+                             "orchestration_id": u["run_id"],
+                             "proposal_class": proposal["class"],
+                             "part_id": u["part_id"],
+                             "requirement_sha256": "sha256:"
+                             + canonical_json_digest(u["requirement"]),
+                             "instruction_sha256": design.sha_of_text(
+                                 u.get("instruction")),
+                             "view_digest": digest,
+                             "assessment_address": address,
+                             "verdict": verdict,
+                             "note": (problem or (item or {}).get("reason")
+                                      or (item or {}).get("operator_action")),
+                             "item": item})
+            if all_ready:
+                seeded = json.loads(json.dumps(proposal))
+                for u, r in zip(mine, rows):
+                    guidance = r["item"]["guidance"]
+                    target = seeded["requirement"] if u["part_id"] is None \
+                        else next(p["requirement"] for p in seeded["parts"]
+                                  if p.get("part_id") == u["part_id"])
+                    if guidance.strip() != (target.get("guidance")
+                                            or "").strip():
+                        target["guidance"] = guidance
+                    r["seeded_guidance_sha256"] = design.sha_of_text(
+                        target["guidance"])
+                with self.plan.transaction() as cur:
+                    for r in rows:
+                        design.record_unit_assessment(self.plan, cur, r, now)
+                kept.append(seeded)
+                unit_map[id(seeded)] = [u["unit_id"] for u in mine]
+                continue
+            note = "Engineer.Assessment: " + "; ".join(notes)
+            refused_id = "prop:" + canonical_json_digest(
+                {"assessment_refused": [u["unit_id"] for u in mine],
+                 "cycle": cycle_id})
+            with self.plan.transaction() as cur:
+                for r in rows:
+                    design.record_unit_assessment(self.plan, cur, r, now)
+            refused.append(self._reject_decision(
+                refused_id, cycle_id, proposal, note[:2000], now,
+                "proposal_refused"))
+            with self.plan.transaction() as cur:
+                design.record_unit_disposition(
+                    self.plan, cur, [u["unit_id"] for u in mine], cycle_id,
+                    refused_id, "REJECTED")
+        return kept, refused, unit_map
+
     def build_view(self, ro_conn, project_state_fn, events, findings,
                    objectives, workforce_events, scope=None):
         """``scope`` (routed objective ids, sequences, attempts) names the
@@ -725,6 +962,12 @@ class EngineerService:
         # and is not shown to it.
         objectives, routed, foreign_sequences, foreign_attempts = \
             self._planning_scope(ro_conn, self.plan.active_objectives())
+        # DESIGN_CONSTRAINTS_CONSUMED: each planned objective is shown with
+        # its declared realization, its constraints' identity and its
+        # design request (work order 2026-12-02, phase 7).
+        from . import design
+        objectives = [design.annotate_objective(self.plan, o)
+                      for o in objectives]
         # DEC-32: the standing engineering objective is planned here like
         # any objective the Engineer owns; its view says which one it is.
         from .problems import PROBLEM_FINDING_ROLE, standing_objective
@@ -835,12 +1078,34 @@ class EngineerService:
                                    proposals, exchange, now)
         if replayed_from is not None:
             self.plan.supersede_cycle(replayed_from, cycle_id, now)
+        # ENGINEERING_REASONING_APPLIED, DESIGN_CONSTRAINTS_CONSUMED: the
+        # constraint identity each objective was planned from, and the
+        # design requests this cycle's proposals answer.
+        with self.plan.transaction() as cur:
+            design.record_planning_inputs(self.plan, cur, cycle_id,
+                                          objectives, now)
+            design.adopt_requests(self.plan, cur, cycle_id, input_digest,
+                                  proposals, now)
 
         report = []
+        # Engineer.Assessment for the units this cycle planned for an
+        # ENGINEER_ELEVATED objective (phase 8): only READY units go on,
+        # seeded with the assessment's guidance.
+        proposals, refused, unit_map = self._assess_planned_units(
+            proposals, cycle_id, objectives, now)
+        report.extend(refused)
         for proposal in proposals:
             try:
-                report.extend(
-                    self._dispose(proposal, cycle_id, ro_conn, now))
+                disposed = self._dispose(proposal, cycle_id, ro_conn, now)
+                report.extend(disposed)
+                units = unit_map.get(id(proposal))
+                if units:
+                    with self.plan.transaction() as cur:
+                        for unit_id, entry in zip(units, disposed):
+                            design.record_unit_disposition(
+                                self.plan, cur, [unit_id], cycle_id,
+                                entry.get("proposal_id"),
+                                entry.get("status"))
             except ProposalError as exc:
                 # A well-formed proposal that cannot be compiled or
                 # applied is refused and recorded with the reason; it

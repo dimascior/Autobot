@@ -875,22 +875,51 @@ class PlanStore:
     # --------------------------------------------------------- objectives
 
     def add_objective(self, objective_id, text, authored_by, now,
-                      constraints=None):
+                      constraints=None, realization=None):
         """``constraints`` are the design constraints you state with the
         objective (a list of short texts): engineering input the Engineer
-        must respect, kept beside the objective they bound."""
+        must respect, kept beside the objective they bound.
+        ``realization`` is the objective's declared realization
+        (``realization.MODES``), the one field the Coordinator routes on.
+
+        The row is written once. The same id added again with the same text,
+        constraints and realization changes nothing; with any of them
+        different it is refused, since a changed objective is a new
+        objective (work order 2026-12-02, phase 7)."""
+        from . import realization as realization_lib
         encoded = None
         if constraints:
             if not (isinstance(constraints, (list, tuple)) and all(
                     isinstance(c, str) and c for c in constraints)):
                 raise ValueError("constraints must be a list of texts")
             encoded = json.dumps(list(constraints))
+        if realization is not None and \
+                realization not in realization_lib.MODES:
+            raise ValueError("realization must be one of %s"
+                             % ", ".join(realization_lib.MODES))
         with self.transaction() as cur:
+            realization_lib.ensure(cur)
+            existing = cur.execute(
+                "SELECT text, constraints, realization FROM objectives"
+                " WHERE objective_id = ?", (objective_id,)).fetchone()
+            if existing is not None:
+                same = (existing["text"] == text
+                        and (existing["constraints"] or None) == encoded
+                        and (existing["realization"] or None)
+                        == realization)
+                if not same and (realization is not None
+                                 or existing["realization"]):
+                    raise ValueError(
+                        "objective %s already exists with other text,"
+                        " constraints or realization: a changed objective"
+                        " is a new objective" % objective_id)
+                return objective_id
             cur.execute(
-                "INSERT OR IGNORE INTO objectives (objective_id, text,"
-                " authored_by, status, created_utc, constraints)"
-                " VALUES (?, ?, ?, 'ACTIVE', ?, ?)",
-                (objective_id, text, authored_by, now, encoded))
+                "INSERT INTO objectives (objective_id, text,"
+                " authored_by, status, created_utc, constraints,"
+                " realization) VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)",
+                (objective_id, text, authored_by, now, encoded,
+                 realization))
         return objective_id
 
     def objective(self, objective_id):

@@ -135,6 +135,13 @@ How to reason
   a project may draw on, and each objective's budget.
 - Propose only what the objective needs. Each workstream must be one
   coherent engineering activity a single specialist can complete.
+- An objective's "constraints" are design constraints its author stated
+  with it: every proposal for that objective respects them, and its
+  rationale names the constraints it answers to. An objective that carries
+  a "design_request" (realization ENGINEER_ELEVATED) was handed to you for
+  engineering design: you plan it, and you manage its work as its Project
+  Manager. Its constraints never change while it is active; a changed
+  constraint is a new objective.
 - Independent activities should be proposed together so they run
   concurrently. An activity that needs another's ACCEPTED result must
   declare the dependency; it then waits until authority releases it.
@@ -738,7 +745,7 @@ def render_projection(view, context=None):
         # dependencies; the engineering section keeps the results.
         engineering.pop("workstreams", None)
         engineering.pop("dependencies", None)
-        objectives.append({
+        entry = {
             "objective_id": objective_id,
             "text": objective["text"],
             "constraints": _loads(objective.get("constraints"), []),
@@ -750,7 +757,17 @@ def render_projection(view, context=None):
                 or {"project_id": None, "workstreams": [], "team": [],
                     "needs_staffing": []}),
             "engineering": engineering,
-        })
+        }
+        # DESIGN_CONSTRAINTS_CONSUMED (work order 2026-12-02, phase 7): an
+        # objective the Coordinator routed to the Engineer carries its
+        # declared realization, its constraints' identity and its design
+        # request; an objective without them is shown exactly as before.
+        if objective.get("realization"):
+            entry["realization"] = objective["realization"]
+        if objective.get("design_request"):
+            entry["constraints_sha256"] = objective.get("constraints_sha256")
+            entry["design_request"] = objective["design_request"]
+        objectives.append(entry)
     events = []
     for event in view.events:
         entry = {"seq": event["journal_seq"], "kind": event["event_kind"],

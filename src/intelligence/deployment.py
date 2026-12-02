@@ -144,6 +144,7 @@ def self_check(root, python=None, timeout=300):
 # The engineer command's flags that start NEW intent; a restart resumes,
 # so they are left out of the restarted command line.
 _INTENT_FLAGS = ("--objective", "--objective-id", "--constraint",
+                 "--realization",
                  "--max-contracts", "--max-attempts",
                  "--max-outside-specialists", "--max-repairs",
                  "--max-retention-decisions", "--report")
