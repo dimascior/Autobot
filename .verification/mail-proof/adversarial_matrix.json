@@ -1,0 +1,146 @@
+{
+ "caught": [
+  14,
+  14
+ ],
+ "faults": [
+  {
+   "caught": true,
+   "codes": [
+    "LOCATOR_MISMATCH"
+   ],
+   "expected": "LOCATOR_MISMATCH",
+   "fault": "a row locator's hash changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "CAS_MISMATCH"
+   ],
+   "expected": "CAS_MISMATCH",
+   "fault": "a store object's size changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a revision's coverage raised",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a terminal verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the terminal document's verdict changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a failing citation line dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "fulfillment said FULFILLED"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement dropped from the refusals",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement read as a refused proposal",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "contracts used lowered"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an absent finding said carried",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a review-7 finding reclassified"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENVELOPE_MISMATCH"
+   ],
+   "expected": "ENVELOPE_MISMATCH",
+   "fault": "a document names another generation"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a regression failure dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail direction's shown flag flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's lifecycle shortened"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's verifier verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the mail document's verdict changed"
+  }
+ ],
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "validator": "scan-validator/v1"
+}

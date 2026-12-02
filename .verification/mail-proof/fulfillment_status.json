@@ -1,0 +1,85 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:6e7be38fda594e1a0f8a832817bbf63fc9b01c4a59341fa45dcae3f397b5163a"
+   }
+  ],
+  "contracts_refused_for_budget": [],
+  "limits": {
+   "max_attempts": 12,
+   "max_contracts": 8,
+   "max_outside_specialists": 8,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": {
+   "judgment": "ACCEPT_WITH_NOTES",
+   "review_binding": 1,
+   "sequence_id": "sq_a17c7f87dbe982fbe3684d19a61d3587"
+  },
+  "refused_for_budget": [
+   "prop:6e7be38fda594e1a0f8a832817bbf63fc9b01c4a59341fa45dcae3f397b5163a"
+  ],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 8,
+   "repairs": 2
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "no_command_units": [],
+   "refused_for_budget": [
+    {
+     "class": "REVISE_UNIT",
+     "note": "the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run",
+     "proposal_id": "prop:6e7be38fda594e1a0f8a832817bbf63fc9b01c4a59341fa45dcae3f397b5163a"
+    }
+   ],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_b3ebb0ecd0a9e9dcb95a4b2a40b241d3"
+   },
+   "row_sha256": "sha256:ca1f5af439f0365707989f356fa8aa1b5f3cdfcf2fab23a8c4f1737ba778c15f",
+   "table": "meta"
+  }
+ },
+ "requirement": "D-TF-75"
+}
