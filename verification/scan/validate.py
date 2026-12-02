@@ -25,6 +25,10 @@ extractor or the producer. It then does five things:
 It writes independent_validation.json and adversarial_matrix.json, then
 seals the package with manifest.json and manifest.sha256.
 
+With --check-sealed FOLDER it only reads a sealed package again against
+its manifest and writes nothing: run on a copy taken from Git (git
+archive), it shows the commit holds the package byte for byte.
+
 Stdlib only; it imports nothing of Autobot.
 
     python verification/scan/validate.py --package <package> --scan <scan>
@@ -1035,12 +1039,65 @@ def seal(folder):
     return sealed
 
 
+def check_sealed(folder):
+    """A sealed package read again, as it was sealed: manifest.sha256 names
+    manifest.json's hash, manifest.json names every other file's sha256
+    and size, and the folder holds exactly those files. Run on a copy taken
+    from Git (git archive) it shows the commit holds the package byte for
+    byte. Returns the differences (none for a package that holds)."""
+    try:
+        with open(os.path.join(folder, "manifest.json"), "rb") as fh:
+            raw = fh.read()
+        with open(os.path.join(folder, "manifest.sha256"), "r",
+                  encoding="utf-8") as fh:
+            named = fh.read().strip()
+    except OSError as exc:
+        return ["the package is not sealed: %s" % exc]
+    out = []
+    if named != "%s  manifest.json" % hashlib.sha256(raw).hexdigest():
+        out.append("manifest.sha256 does not name manifest.json's hash")
+    try:
+        files = json.loads(raw.decode("utf-8")).get("files") or {}
+    except (UnicodeDecodeError, ValueError):
+        return out + ["manifest.json is not one JSON object"]
+    present = sorted(n for n in os.listdir(folder)
+                     if os.path.isfile(os.path.join(folder, n))
+                     and n not in SEALED)
+    for name in sorted(set(files) | set(present)):
+        if name not in files:
+            out.append("%s is not in the manifest" % name)
+        elif name not in present:
+            out.append("%s is missing" % name)
+        else:
+            path = os.path.join(folder, name)
+            if V.hash_path(path) != files[name].get("sha256") or \
+                    os.path.getsize(path) != files[name].get("bytes"):
+                out.append("%s differs from the manifest" % name)
+    return out
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--package", required=True)
-    p.add_argument("--scan", required=True)
-    p.add_argument("--repo", required=True)
+    p.add_argument("--package")
+    p.add_argument("--scan")
+    p.add_argument("--repo")
+    p.add_argument("--check-sealed", metavar="FOLDER", default=None,
+                   help="only read a sealed package again against its"
+                        " manifest (for a copy taken from Git), writing"
+                        " nothing")
     args = p.parse_args(argv)
+    if args.check_sealed:
+        folder = os.path.abspath(args.check_sealed)
+        diffs = check_sealed(folder)
+        count = len([n for n in os.listdir(folder)
+                     if n not in SEALED]) if os.path.isdir(folder) else 0
+        print("sealed package %s: %s (%d files)" % (
+            folder, "HOLDS" if not diffs else "DIFFERS", count))
+        for d in diffs:
+            print("  " + d)
+        return 0 if not diffs else 1
+    if not (args.package and args.scan and args.repo):
+        p.error("--package, --scan and --repo are required")
     folder = os.path.abspath(args.package)
     src = Sources(os.path.abspath(args.scan), os.path.abspath(args.repo))
     checks, fails = validate(folder, src)

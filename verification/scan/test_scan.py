@@ -12,8 +12,10 @@ names only checks the verifier knows.
     PYTHONPATH=src python -m pytest verification/scan/test_scan.py
 """
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import itertools
 import json
 import os
@@ -3099,6 +3101,48 @@ class PackageMailTests(unittest.TestCase):
                                                sort_keys=True))
                 _out, fails = self.validated(stated)
                 self.assertIn(expected, fails.codes())
+
+
+class SealedPackageTests(unittest.TestCase):
+    """validate.py --check-sealed: a sealed package read again against its
+    manifest, writing nothing, as a copy taken from Git is read to show the
+    commit holds the package byte for byte."""
+
+    def test_a_sealed_package_holds_and_each_change_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, data in (("a.json", b'{"x": 1}\n'),
+                               ("b.txt", b"a log line\r\n")):
+                with open(os.path.join(tmp, name), "wb") as fh:
+                    fh.write(data)
+            validator.seal(tmp)
+            self.assertEqual(validator.check_sealed(tmp), [])
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(validator.main(["--check-sealed", tmp]), 0)
+            self.assertIn("HOLDS (2 files)", printed.getvalue())
+            # A line end changed is a different file.
+            with open(os.path.join(tmp, "b.txt"), "wb") as fh:
+                fh.write(b"a log line\n")
+            self.assertEqual(validator.check_sealed(tmp),
+                             ["b.txt differs from the manifest"])
+            os.remove(os.path.join(tmp, "a.json"))
+            with open(os.path.join(tmp, "c.json"), "wb") as fh:
+                fh.write(b"{}")
+            self.assertEqual(validator.check_sealed(tmp), [
+                "a.json is missing", "b.txt differs from the manifest",
+                "c.json is not in the manifest"])
+            with open(os.path.join(tmp, "manifest.sha256"), "w") as fh:
+                fh.write("0" * 64 + "  manifest.json\n")
+            self.assertIn("manifest.sha256 does not name manifest.json's"
+                          " hash", validator.check_sealed(tmp))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(validator.main(["--check-sealed", tmp]), 1)
+
+    def test_an_unsealed_folder_is_said_to_be_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            found = validator.check_sealed(tmp)
+            self.assertEqual(len(found), 1)
+            self.assertTrue(found[0].startswith("the package is not sealed"))
 
 
 if __name__ == "__main__":
