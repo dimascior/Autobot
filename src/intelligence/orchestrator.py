@@ -77,6 +77,10 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     "SEND_MESSAGE",
     "ACKNOWLEDGE",
     "FORWARD_MESSAGE",
+    # Work order 2026-12-02, phase 10: a finding of the run reveals work
+    # outside its objective. The decision proposes an ObjectiveCandidate
+    # (candidates.py); deterministic admission decides what becomes of it.
+    "PROPOSE_OBJECTIVE",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -428,6 +432,18 @@ def validate_orchestration_decision(decision):
                 and decision["reason"].strip()):
             raise OrchestrationDecisionError(
                 "FORWARD_MESSAGE requires a reason")
+    elif cls == "PROPOSE_OBJECTIVE":
+        from .candidates import CandidateError, validate as validate_candidate
+        candidate = decision.get("candidate")
+        if not isinstance(candidate, dict):
+            raise OrchestrationDecisionError(
+                "PROPOSE_OBJECTIVE requires the candidate")
+        try:
+            validate_candidate(dict(
+                candidate, parent_objective_id=decision.get("objective_id")
+                or candidate.get("parent_objective_id") or "unbound"))
+        except CandidateError as exc:
+            raise OrchestrationDecisionError("PROPOSE_OBJECTIVE: %s" % exc)
     return decision
 
 
@@ -521,10 +537,14 @@ class OrchestratorPlanningView:
                  authority_bindings=None, engineering_bindings=None,
                  project_bindings=None, node_outputs=None,
                  unit_outcomes=None, refusals=None, open_problems=None,
-                 closing=False, mail=None):
+                 closing=False, mail=None, follow_on=None):
         # PROP-34, PROP-40: the run's mailbox (each open message) and the
         # notices the Delegator has in effect, with the time each has left.
         self.mail = dict(mail or {})
+        # Work order 2026-12-02, phase 10: the objective candidates already
+        # proposed from this run's objective, and what admission made of
+        # them.
+        self.follow_on = list(follow_on or [])
         self.objectives = list(objectives)
         self.projects = list(projects)
         self.taskforce = dict(taskforce_state) if taskforce_state else {}
@@ -596,11 +616,12 @@ class OrchestratorPlanningView:
             open_problems=self.open_problems,
             closing=self.closing,
             mail=self.mail,
+            follow_on=self.follow_on,
         )
 
     def to_dict(self):
         """Plain-data representation for the reasoning seam."""
-        return {
+        data = {
             "role": ORCHESTRATOR_ROLE,
             "mail": self.mail,
             "objectives": self.objectives,
@@ -626,6 +647,11 @@ class OrchestratorPlanningView:
             "open_problems": self.open_problems,
             "closing": self.closing,
         }
+        # Only when there are any: a view without candidates is shown, and
+        # digested, exactly as before.
+        if self.follow_on:
+            data["follow_on"] = self.follow_on
+        return data
 
 
 class OrchestratorService:
@@ -697,6 +723,13 @@ class OrchestratorService:
                       if isinstance(m, dict))
         if mail:
             state["mail"] = mail
+        # Phase 10: a candidate's admission (MINTED, LINKED, REFUSED) asks
+        # the Delegator once. Only when present.
+        follow_on = sorted((c.get("candidate_id", ""), c.get("status", ""))
+                           for c in getattr(view, "follow_on", []) or []
+                           if isinstance(c, dict))
+        if follow_on:
+            state["follow_on"] = follow_on
         return _decision_digest(state)
 
     def _digest_state(self, view):
@@ -1181,8 +1214,32 @@ class OrchestrationApplicator:
             return self._apply_acknowledge(decision, decision_id, now)
         elif cls == "FORWARD_MESSAGE":
             return self._apply_forward(decision, decision_id, now)
+        elif cls == "PROPOSE_OBJECTIVE":
+            return self._apply_propose_objective(decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
+
+    def _apply_propose_objective(self, decision, decision_id, now):
+        """PROPOSE_OBJECTIVE (work order 2026-12-02, phase 10): the
+        Delegator records an ObjectiveCandidate from findings of its own
+        run. It creates no work and no objective; deterministic admission
+        (``candidates.admit_candidates``) decides what becomes of it."""
+        from . import candidates
+        run = self.plan.orchestration_run(self.orchestration_id) \
+            if self.orchestration_id else None
+        parent = (run or {}).get("objective_id") \
+            or decision.get("objective_id")
+        candidate = dict(decision.get("candidate") or {},
+                         parent_objective_id=parent)
+        try:
+            row = candidates.propose(
+                self.plan, candidate, "ORCHESTRATOR",
+                "orchestration:%s" % (self._reasoning or decision_id), now)
+        except candidates.CandidateError as exc:
+            return {"decision_id": decision_id, "class": "PROPOSE_OBJECTIVE",
+                    "status": "REFUSED", "reason": str(exc)}
+        return {"decision_id": decision_id, "class": "PROPOSE_OBJECTIVE",
+                "status": "APPLIED", "candidate_id": row["candidate_id"]}
 
     # -- mail (PROP-40, DEC-50) ------------------------------------------
     def _mail(self):

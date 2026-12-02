@@ -48,9 +48,13 @@ LIMIT_EXHAUSTED = "LIMIT_EXHAUSTED"
 COMPLETED_WITH_RETIRED_UNITS = "COMPLETED_WITH_RETIRED_UNITS"
 COMPLETED_WITH_REJECTED_WORK = "COMPLETED_WITH_REJECTED_WORK"
 COMPLETED_WITH_UNREVIEWED_WORK = "COMPLETED_WITH_UNREVIEWED_WORK"
+# Work order 2026-12-02, phase 11: the run's own work is done, and an
+# objective it REQUIRES (candidates.REQUIRED_BY) is not yet fulfilled.
+AWAITING_REQUIRED_OBJECTIVES = "AWAITING_REQUIRED_OBJECTIVES"
 FULFILLMENT_STATES = (FULFILLED, LIMIT_EXHAUSTED, COMPLETED_WITH_RETIRED_UNITS,
                       COMPLETED_WITH_REJECTED_WORK,
-                      COMPLETED_WITH_UNREVIEWED_WORK)
+                      COMPLETED_WITH_UNREVIEWED_WORK,
+                      AWAITING_REQUIRED_OBJECTIVES)
 OUTCOME_KEY = "outcome:"
 REPAIRS_SPENT = "the objective's repairs budget is spent"
 
@@ -100,15 +104,40 @@ def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
         status = COMPLETED_WITH_REJECTED_WORK
     else:
         status = COMPLETED_WITH_UNREVIEWED_WORK
-    return {"lifecycle": "COMPLETED", "fulfillment": status,
-            "basis": {"retired": [r.get("node_key") for r in retired],
-                      "rejected": [r.get("node_key") for r in rejected],
-                      "unreviewed": list(unreviewed),
-                      "no_command_units": list(blocked),
-                      "refused_for_budget": [
-                          {"proposal_id": r["proposal_id"],
-                           "class": r["class"], "note": r["note"]}
-                          for r in refused]}}
+    basis = {"retired": [r.get("node_key") for r in retired],
+             "rejected": [r.get("node_key") for r in rejected],
+             "unreviewed": list(unreviewed),
+             "no_command_units": list(blocked),
+             "refused_for_budget": [
+                 {"proposal_id": r["proposal_id"],
+                  "class": r["class"], "note": r["note"]}
+                 for r in refused]}
+    # OBJECTIVE_RELATION (phase 11): the objectives this one REQUIRES are
+    # part of its fulfillment basis. While one is not fulfilled, work done
+    # here is not the objective fulfilled. A DISCOVERED_BY child never
+    # appears here.
+    required = required_basis(plan, run.get("objective_id"))
+    if required:
+        basis["required_objectives"] = required
+        if status == FULFILLED and any(
+                r["fulfillment"] != FULFILLED for r in required):
+            status = AWAITING_REQUIRED_OBJECTIVES
+    return {"lifecycle": "COMPLETED", "fulfillment": status, "basis": basis}
+
+
+def required_basis(plan, objective_id):
+    """The objectives ``objective_id`` REQUIRES, each with its semantic
+    fulfillment now (candidates.objective_fulfillment); [] when none."""
+    if not objective_id:
+        return []
+    from . import candidates
+    out = []
+    for child in candidates.required_children(plan, objective_id):
+        state = candidates.objective_fulfillment(plan, child,
+                                                 _seen={objective_id})
+        out.append({"objective_id": child,
+                    "fulfillment": state.get("fulfillment")})
+    return out
 
 
 def run_outcome(plan, orchestration_id):

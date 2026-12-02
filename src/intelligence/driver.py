@@ -57,6 +57,7 @@ from .outcomes import (
     live_edges,
     unit_decisions,
 )
+from . import candidates as candidate_lib
 from . import deployment
 from . import parts as part_lib
 from .problems import (
@@ -128,7 +129,8 @@ def _any_activity(planning, sweep, orchestration=None, coordinator=None):
     if coordinator and (coordinator.get("admitted")
                         or coordinator.get("held")):
         return True
-    if orchestration and orchestration.get("closed_runs"):
+    if orchestration and (orchestration.get("closed_runs")
+                          or orchestration.get("candidates")):
         return True
     if orchestration and orchestration.get("had_activity"):
         return True
@@ -322,6 +324,14 @@ class ContinuousDriver:
             if not adm and not coordinator_report.get("held"):
                 t.sub("no new objectives to admit")
 
+        # FINDING_OWNERSHIP (work order 2026-12-02, phase 9): every new
+        # finding is given its owner, the planner of the work it came from,
+        # before either planner looks.
+        from . import ownership
+        owned = ownership.assign_owners(self.plan, now)
+        if t and owned:
+            t.result("%d finding(s) given their owner" % len(owned))
+
         # DEC-29 to DEC-31: the Engineer diagnoses the engineering problems
         # stuck units hit, before the Delegator looks, so its view carries
         # the answer. No problem, no prompt (I-29).
@@ -422,6 +432,20 @@ class ContinuousDriver:
                     t.sub("cycle %s: 0 proposals" % cid)
             else:
                 t.sub("no cycle (nothing to reason about)")
+
+        # OBJECTIVE_PROMOTION (phase 10): the candidates either planner
+        # proposed are admitted deterministically. An admitted one is a new
+        # objective with its realization frozen, which the Coordinator
+        # routes next step like any other.
+        promoted = candidate_lib.admit_candidates(self.plan, now)
+        if promoted:
+            orchestration["candidates"] = promoted
+            if t:
+                for c in promoted:
+                    t.result("candidate %s: %s%s" % (
+                        c["candidate_id"][:16], c["status"],
+                        " -> %s" % c["objective_id"]
+                        if c.get("objective_id") else ""))
 
         self._renew_authority_lease()
         if t:
@@ -553,7 +577,7 @@ class ContinuousDriver:
           (PROJECT_COMPLETE, closure-checked); the run then completes, its
           outcome naming the Engineer's completion.
         Returns one entry per run completed or refused."""
-        from .closure import DONE_NODE_STATES, OUTCOME_KEY, FULFILLED
+        from .closure import DONE_NODE_STATES, OUTCOME_KEY
         out = []
         for run in self.plan.active_orchestration_runs():
             run_id = run["orchestration_id"]
@@ -593,21 +617,21 @@ class ContinuousDriver:
                     " objective_id = ? AND class = 'PROJECT_COMPLETE' AND"
                     " status = 'APPLIED' ORDER BY created_utc DESC,"
                     " proposal_id LIMIT 1", (run["objective_id"],))]
-                outcome = {
-                    "lifecycle": "COMPLETED", "fulfillment": FULFILLED,
-                    "basis": {"retired": [], "rejected": [],
-                              "unreviewed": [], "no_command_units": [],
-                              "refused_for_budget": [],
-                              "completed_by": closing[0]["proposal_id"]
-                              if closing else None,
-                              "nodes_not_done": [
-                                  n.get("node_key") for n in nodes
-                                  if n["status"] not in DONE_NODE_STATES]},
-                    "orchestration_id": run_id,
-                    "objective_id": run["objective_id"],
-                    "decision_id": "engineer-complete:%s" % run_id,
-                    "recorded_utc": now,
-                    "ended_by": "the Engineer's PROJECT_COMPLETE"}
+                from .closure import fulfillment_of
+                # The Engineer completed the objective under the closure
+                # check: nothing retired, rejected or left unreviewed; an
+                # objective it REQUIRES still holds it back (phase 11).
+                outcome = fulfillment_of(self.plan, dict(run), [], [], [], [])
+                outcome["basis"]["completed_by"] = closing[0]["proposal_id"] \
+                    if closing else None
+                outcome["basis"]["nodes_not_done"] = [
+                    n.get("node_key") for n in nodes
+                    if n["status"] not in DONE_NODE_STATES]
+                outcome.update(orchestration_id=run_id,
+                               objective_id=run["objective_id"],
+                               decision_id="engineer-complete:%s" % run_id,
+                               recorded_utc=now,
+                               ended_by="the Engineer's PROJECT_COMPLETE")
                 with self.plan.transaction() as cur:
                     self.plan.complete_orchestration_run(cur, run_id, now)
                     cur.execute(
@@ -1189,12 +1213,25 @@ class ContinuousDriver:
                 refusals=run_refusals,
                 open_problems=run_open,
                 closing=closing,
-                mail=mail_view)
+                mail=mail_view,
+                follow_on=candidate_lib.follow_on(
+                    self.plan, run["objective_id"]))
             # The messages the Delegator was shown: its reasoning record
             # names each one (DELIVERED, then OBSERVED_READ), and the
             # decisions it gave act on them under that record.
             mail_reasoning_id = self._record_delegator_reading(
                 router, run_id, mail_view, orch, now)
+            # FINDING_OWNERSHIP: the run's findings the Delegator reasoned
+            # over for the first time were its planning stimulus.
+            if run_findings and orch.get("input_digest") and \
+                    not orch.get("replayed"):
+                from . import ownership
+                with self.plan.transaction() as cur:
+                    ownership.record_stimuli(
+                        self.plan, cur,
+                        [f["finding_id"] for f in run_findings],
+                        ownership.ORCHESTRATOR,
+                        "orchestration:%s" % orch["input_digest"], now)
             if orch.get("decisions") and \
                     not orch.get("already_applied"):
                 if t:

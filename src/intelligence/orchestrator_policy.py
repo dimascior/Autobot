@@ -207,6 +207,18 @@ Rules:
 12. A pace or deadline message from the driver says which units run long
    and what they block. Decide from the view, not from guesses about
    speed.
+13. A finding of this run that reveals work OUTSIDE its objective is not a
+   unit of this run. Propose it as an objective candidate:
+   {"class": "PROPOSE_OBJECTIVE", "candidate": {"proposed_text": "<the new
+   objective's text>", "proposed_realization": "DIRECT" |
+   "ENGINEER_ELEVATED" | "ORCHESTRATOR_ELEVATED", "design_constraints":
+   [...], "target": {"component": "<path or subsystem>", "requirements":
+   [...]}, "scope_delta": "<why it is not this objective's work>",
+   "relation": "DISCOVERED_BY" | "REQUIRED_BY", "finding_ids":
+   ["<finding id from the view>", ...]}}. Admission, not you, decides
+   whether it becomes a new objective or joins an equivalent one; the view
+   lists the candidates already proposed. REQUIRED_BY only when this
+   objective cannot be fulfilled without that work.
 """
 
 # The answer an unusable reply is returned with, once (the Engineer's rule
@@ -426,6 +438,17 @@ def _render_orchestrator_view(view):
                     f.get("significance", "?"),
                     (f.get("statement") or "")[:300]))
 
+    # OBJECTIVE_CANDIDATE (work order 2026-12-02, phase 10): the
+    # candidates already proposed from this run's objective.
+    follow_on = data.get("follow_on") or []
+    if follow_on:
+        prompt_parts.append("\n## Objective candidates already proposed\n")
+        for c in follow_on:
+            prompt_parts.append("- %s (%s, %s%s): %s" % (
+                c.get("candidate_id"), c.get("relation"), c.get("status"),
+                " -> %s" % c["objective_id"] if c.get("objective_id")
+                else "", (c.get("objective") or "")[:200]))
+
     taskforce = data.get("taskforce", {})
     if taskforce:
         members = taskforce.get("members", [])
@@ -471,7 +494,8 @@ def _render_orchestrator_view(view):
         "BIND_NODE_TO_PROJECT, COMPLETE_NODE, COMPLETE_RUN, "
         "RESTRUCTURE_RUN, REQUEST_ENGINEERING_DECISION, "
         "REQUEST_CAPABILITY, REQUEST_REVIEW, RETRY_UNIT, REVISE_UNIT, "
-        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE, FORWARD_MESSAGE\n")
+        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE, FORWARD_MESSAGE, "
+        "PROPOSE_OBJECTIVE\n")
 
     prompt_parts.append(
         "\nReturn a JSON array of decisions. "

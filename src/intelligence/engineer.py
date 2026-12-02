@@ -965,9 +965,23 @@ class EngineerService:
         # DESIGN_CONSTRAINTS_CONSUMED: each planned objective is shown with
         # its declared realization, its constraints' identity and its
         # design request (work order 2026-12-02, phase 7).
-        from . import design
+        from . import candidates, design, ownership
         objectives = [design.annotate_objective(self.plan, o)
                       for o in objectives]
+        # OBJECTIVE_CANDIDATE (phase 10): each objective's candidates so
+        # far, and the findings this planner owns for it (what a candidate
+        # may cite).
+        owned = ownership.ownership(self.plan)
+        for objective in objectives:
+            oid = objective["objective_id"]
+            follow = candidates.follow_on(self.plan, oid)
+            if follow:
+                objective["follow_on"] = follow
+            mine = sorted(o["finding_id"] for o in owned
+                          if o["objective_id"] == oid
+                          and o["owner_role"] == ownership.ENGINEER)
+            if mine:
+                objective["owned_findings"] = mine
         # DEC-32: the standing engineering objective is planned here like
         # any objective the Engineer owns; its view says which one it is.
         from .problems import PROBLEM_FINDING_ROLE, standing_objective
@@ -1123,6 +1137,12 @@ class EngineerService:
                 cur, [e["journal_seq"] for e in events], cycle_id)
             self.plan.consume_findings(
                 cur, [f["finding_id"] for f in findings], cycle_id)
+            # FINDING_OWNERSHIP: these findings were this planning cycle's
+            # stimulus (each planner records a finding once).
+            from . import ownership
+            ownership.record_stimuli(
+                self.plan, cur, [f["finding_id"] for f in findings],
+                ownership.ENGINEER, "cycle:%s" % cycle_id, now)
             self.plan.consume_workforce_events(
                 cur, [e["event_id"] for e in workforce_events], cycle_id)
             self.plan.consume_objectives(
@@ -1269,8 +1289,34 @@ class EngineerService:
              origin_kind, origin_id))
         return cur.rowcount == 1
 
+    def _dispose_candidate(self, proposal, cycle_id, now):
+        """PROPOSE_OBJECTIVE (work order 2026-12-02, phase 10): record the
+        ObjectiveCandidate the Engineer proposes from findings it owns.
+        It is no work and no objective: deterministic admission
+        (``candidates.admit_candidates``) decides what becomes of it."""
+        from . import candidates
+        proposal_id = proposal_identity(proposal)
+        with self.plan.transaction() as cur:
+            self._insert_proposal(cur, proposal_id, cycle_id, proposal, now)
+        candidate = dict(proposal["candidate"],
+                         parent_objective_id=proposal["objective_id"])
+        try:
+            row = candidates.propose(self.plan, candidate, "ENGINEER",
+                                     "cycle:%s" % cycle_id, now)
+        except candidates.CandidateError as exc:
+            self.plan.set_proposal_status(proposal_id, "REJECTED", now,
+                                          note=str(exc)[:2000])
+            return [{"proposal_id": proposal_id, "class": proposal["class"],
+                     "status": "REJECTED", "note": str(exc)}]
+        self.plan.set_proposal_status(proposal_id, "APPLIED", now,
+                                      note=row["candidate_id"])
+        return [{"proposal_id": proposal_id, "class": proposal["class"],
+                 "status": "APPLIED", "candidate_id": row["candidate_id"]}]
+
     def _dispose(self, proposal, cycle_id, ro_conn, now):
         cls = proposal["class"]
+        if cls == "PROPOSE_OBJECTIVE":
+            return self._dispose_candidate(proposal, cycle_id, now)
         if cls == "DECOMPOSE_TASK":
             return self._dispose_decompose(proposal, cycle_id, ro_conn, now)
         if cls in CONTRACT_CLASSES:

@@ -101,6 +101,7 @@ _APPLY_ORDER = {"OPEN_PROJECT": 0, "RETAIN_SPECIALIST": 1,
                 "RELEASE_SPECIALIST": 1, "CREATE_TASK": 2,
                 "DECOMPOSE_TASK": 2, "INVESTIGATE": 2, "REQUEST_REVIEW": 2,
                 "REPAIR_TASK": 2, "ASSIGN_SPECIALIST": 3,
+                "PROPOSE_OBJECTIVE": 4,
                 "WAIT_FOR_AUTHORITY": 4, "PROJECT_COMPLETE": 5}
 
 SYSTEM_PROMPT = (
@@ -153,6 +154,14 @@ How to reason
   needs, propose that work and cite the finding in provenance.findings.
   When verified findings change what the project should do, adjust the
   plan — add, repair or re-scope workstreams — and say why.
+- A finding that reveals work OUTSIDE the objective it came from (another
+  component's defect, a missing capability the objective does not need)
+  is not work for this objective. Propose it as an objective candidate
+  (PROPOSE_OBJECTIVE), citing the findings it rests on. Admission decides,
+  without you, whether it becomes a new objective or joins an equivalent
+  one; objectives[].follow_on lists the candidates already proposed.
+  Use relation REQUIRED_BY only when this objective cannot be fulfilled
+  without that work; otherwise DISCOVERED_BY.
 - A finding whose role is "engineer" is your own diagnosis of an
   engineering problem one of the organization's runs hit: a unit that is
   stuck until the fix its statement describes is in effect. Its follow-up
@@ -337,6 +346,14 @@ Classes and their extra fields:
     one of %(release_reasons)s, "disposition": "RELEASE" | "DEACTIVATE"
 - WAIT_FOR_AUTHORITY: "reason", "subject_id"
 - PROJECT_COMPLETE: no extra fields
+- PROPOSE_OBJECTIVE (an objective candidate from findings of this
+    objective's work): "candidate": {"objective": "<the new objective's
+    text>", "realization": "DIRECT" | "ENGINEER_ELEVATED" |
+    "ORCHESTRATOR_ELEVATED", "constraints": ["<design constraint>", ...],
+    "target": {"component": "<repo-relative path or subsystem>",
+    "requirements": ["<requirement id>", ...]}, "scope_delta": "<why this
+    is not work of the current objective>", "relation": "DISCOVERED_BY" |
+    "REQUIRED_BY", "findings": [finding_id, ...]}
 
 Capabilities: %(capabilities)s
 Finding classes you may see: %(finding_classes)s
@@ -767,6 +784,10 @@ def render_projection(view, context=None):
         if objective.get("design_request"):
             entry["constraints_sha256"] = objective.get("constraints_sha256")
             entry["design_request"] = objective["design_request"]
+        # OBJECTIVE_CANDIDATE (phase 10): the candidates already proposed
+        # from this objective's findings, and what admission made of them.
+        if objective.get("follow_on"):
+            entry["follow_on"] = objective["follow_on"]
         objectives.append(entry)
     events = []
     for event in view.events:
@@ -1373,6 +1394,40 @@ class ReasoningEngineerPolicy(EngineerPolicy):
             proposal["reason"] = raw.get("reason")
             proposal["subject_id"] = raw.get("subject_id")
             sequence_id = raw.get("subject_id")
+        elif cls == "PROPOSE_OBJECTIVE":
+            given = raw.get("candidate") if isinstance(
+                raw.get("candidate"), dict) else {}
+            known = {f["finding_id"] for f in view.findings}
+            for engineering in view.engineering.values():
+                for question in engineering.get("open_questions", {}).get(
+                        "unaddressed_findings", []):
+                    known.add(question["finding_id"])
+            for objective in view.objectives:
+                known.update(objective.get("owned_findings") or [])
+            cited = [f for f in (given.get("findings") or (
+                raw.get("provenance") or {}).get("findings") or [])
+                if isinstance(f, str)]
+            unknown = [f for f in cited if f not in known]
+            if unknown:
+                errors.append("%s: findings %s are not findings shown to"
+                              " you" % (label, unknown))
+                return None
+            target = given.get("target") if isinstance(
+                given.get("target"), dict) else {}
+            proposal["candidate"] = {
+                "proposed_text": given.get("objective"),
+                "proposed_realization": given.get("realization"),
+                "design_constraints": [c for c in given.get("constraints")
+                                       or [] if isinstance(c, str) and c],
+                "target": {"component": target.get("component") or "",
+                           "requirements": [r for r in target.get(
+                               "requirements") or []
+                               if isinstance(r, str)]},
+                "scope_delta": given.get("scope_delta"),
+                "relation": given.get("relation"),
+                "finding_ids": cited,
+                "evidence_refs": [r for r in given.get("evidence_refs")
+                                  or [] if isinstance(r, str)]}
         proposal["provenance"] = self._provenance(raw, view, sequence_id)
         if cls == "RETAIN_SPECIALIST":
             proposal["provenance"].setdefault("workforce", {})[
