@@ -3103,6 +3103,37 @@ class PackageMailTests(unittest.TestCase):
                 self.assertIn(expected, fails.codes())
 
 
+class RequirementBytesTests(unittest.TestCase):
+    """A package reads each requirement file where its generation read it,
+    and only as it was read (the mail proof's re-scan read the series
+    checkout's rows; the live root holds none of D-TF-74 and later)."""
+
+    def test_the_generations_root_and_recorded_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tools = os.path.join(tmp, "tools")
+            repo = os.path.join(tmp, "repo")
+            rel = ".verification/requirements/D-TF-1.json"
+            for root, body in ((tools, b'{"id": "D-TF-1"}'),
+                               (repo, b'{"id": "other"}')):
+                os.makedirs(os.path.join(root, ".verification",
+                                         "requirements"))
+                with open(os.path.join(root, *rel.split("/")), "wb") as fh:
+                    fh.write(body)
+            sha = "sha256:" + hashlib.sha256(b'{"id": "D-TF-1"}').hexdigest()
+            gen = {"requirements": {"root": tools,
+                                    "files": [["D-TF-1.json", sha]]}}
+            self.assertEqual(producer.requirement_bytes(gen, repo, rel),
+                             b'{"id": "D-TF-1"}')
+            # A generation that names no root read the repository's.
+            self.assertEqual(producer.requirement_bytes({}, repo, rel),
+                             b'{"id": "other"}')
+            # A file changed since the scan read it is refused.
+            gen["requirements"]["files"] = [["D-TF-1.json",
+                                             "sha256:" + "0" * 64]]
+            with self.assertRaises(SystemExit):
+                producer.requirement_bytes(gen, repo, rel)
+
+
 class SealedPackageTests(unittest.TestCase):
     """validate.py --check-sealed: a sealed package read again against its
     manifest, writing nothing, as a copy taken from Git is read to show the

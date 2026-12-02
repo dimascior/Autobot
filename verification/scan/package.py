@@ -133,6 +133,26 @@ def address_of(data):
     return X.address_of(data)
 
 
+def requirement_bytes(generation, repo, rel):
+    """A requirement file as the scan read it. It lies under the root the
+    generation names (the scan tools' own checkout, or the folder given to
+    the extractor); a generation that names none read it from the
+    repository. Its bytes must hash to what the generation recorded for it:
+    the package carries what was read, never a file changed since."""
+    read = generation.get("requirements") or {}
+    root = read.get("root") or repo
+    path = os.path.normpath(os.path.join(root, rel))
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    want = dict((name, sha) for name, sha in read.get("files") or []).get(
+        os.path.basename(rel))
+    if want is not None and address_of(raw) != want:
+        raise SystemExit("refused: %s is not the requirement file the scan"
+                         " read (it recorded %s; the file now hashes to %s)"
+                         % (path, want, address_of(raw)))
+    return raw
+
+
 # ------------------------------------------------------------ the generation
 
 class Generation:
@@ -799,9 +819,7 @@ class Package:
         eras = g.facts["scan.json"]["eras"]
         files, sources = [], []
         for r in reqs:
-            path = os.path.normpath(os.path.join(g.repo, r["file"]))
-            with open(path, "rb") as fh:
-                raw = fh.read()
+            raw = requirement_bytes(gen, g.repo, r["file"])
             doc = json.loads(raw.decode("utf-8"))
             files.append({"id": r["id"], "file": r["file"],
                           "sha256": address_of(raw), "content": doc,
