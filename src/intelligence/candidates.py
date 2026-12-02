@@ -425,16 +425,25 @@ def required_children(plan, objective_id):
 
 
 def own_fulfillment(plan, objective_id):
-    """The fulfillment the objective's own completed run recorded
-    (D-TF-75), or None while it has none."""
-    from .closure import run_outcome
+    """What the objective's own completed run recorded of its own work
+    (D-TF-75), or None while it has none. A run that completed
+    AWAITING_REQUIRED_OBJECTIVES did its own work in full: what it awaited
+    is derived again from the objectives it requires
+    (objective_fulfillment), not frozen at the completion, so the
+    objective is fulfilled once they are."""
+    from .closure import AWAITING_REQUIRED_OBJECTIVES, run_outcome
     rows = _rows(plan, "SELECT orchestration_id FROM orchestration_runs"
                        " WHERE objective_id = ? AND status = 'COMPLETED'"
                        " ORDER BY completed_utc DESC", (objective_id,))
     for row in rows:
         outcome = run_outcome(plan, row["orchestration_id"])
         if outcome:
-            return outcome.get("fulfillment")
+            value = outcome.get("fulfillment")
+            if value == AWAITING_REQUIRED_OBJECTIVES:
+                from .closure import FULFILLED
+                return (outcome.get("basis") or {}).get(
+                    "own_fulfillment") or FULFILLED
+            return value
     return None
 
 

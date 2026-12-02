@@ -116,6 +116,52 @@ class OwnerStimulusTests(_Case):
             "orchestration:"))
 
 
+class _ViewingOrchestrator(DeterministicOrchestratorPolicy):
+    """Creates the unit; keeps, per run, the finding ids each view showed."""
+
+    def __init__(self):
+        DeterministicOrchestratorPolicy.__init__(self, [_UNIT])
+        self.shown = {}
+
+    def interpret(self, view):
+        for run in view.runs:
+            self.shown.setdefault(run["orchestration_id"], set()).update(
+                f["finding_id"] for f in view.findings)
+        return DeterministicOrchestratorPolicy.interpret(self, view)
+
+
+class SharedSequenceTests(_Case):
+    def test_a_shared_units_finding_is_shown_only_to_its_owners_delegator(
+            self):
+        """Two runs whose units are one contract share its sequence; the
+        finding on it has one owner, and only that run's Delegator is shown
+        it (work order 2026-12-02, phase 20 review)."""
+        self._objective("obj-x", "ORCHESTRATOR_ELEVATED")
+        self._objective("obj-y", "ORCHESTRATOR_ELEVATED")
+        delegator = _ViewingOrchestrator()
+        self._driver(_RecordingPolicy(), delegator).step()
+        bound = {}
+        for oid in ("obj-x", "obj-y"):
+            run = self.plan.active_orchestration_runs(oid)[0]
+            node = self.plan.orchestration_nodes(run["orchestration_id"])[0]
+            bound[run["orchestration_id"]] = \
+                self.plan.authority_binding_for_node(
+                    node["node_id"])["sequence_id"]
+        self.assertEqual(len(set(bound.values())), 1, bound)
+        finding = self._finding(list(bound.values())[0])
+        self.driver.step()
+        self.driver.step()
+        owner = ownership.ownership(self.plan, finding)
+        self.assertEqual(owner["owner_role"], "ORCHESTRATOR")
+        mine = owner["owner"].split("@", 1)[1]
+        other = [r for r in bound if r != mine][0]
+        self.assertIn(finding, delegator.shown.get(mine, set()))
+        self.assertNotIn(finding, delegator.shown.get(other, set()))
+        self.assertEqual(
+            [s["planner"] for s in ownership.stimuli(self.plan, finding)],
+            ["ORCHESTRATOR"])
+
+
 class PromotionTests(_Case):
     def test_the_engineer_promotes_a_finding_it_owns_into_an_objective(self):
         self._objective("obj-p1", "ENGINEER_ELEVATED")

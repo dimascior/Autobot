@@ -875,36 +875,64 @@ def realization_subjects(doc, objective_id):
     return out
 
 
+def objective_family(doc, objective_id):
+    """The objective and every objective a relation joins to it, either
+    way and through others: the objectives its findings became, and the
+    one it came from."""
+    family, todo = {objective_id}, [objective_id]
+    relations = doc.get("relations") or []
+    while todo:
+        current = todo.pop()
+        for r in relations:
+            for a, b in ((r["parent_objective_id"], r["child_objective_id"]),
+                         (r["child_objective_id"], r["parent_objective_id"])):
+                if a == current and b not in family:
+                    family.add(b)
+                    todo.append(b)
+    return sorted(family)
+
+
 def realization_document(doc, items, objective_id):
-    """The work order's readings in a package, for one objective: for each
-    reading, the claim it supports, its requirement row, each of the
-    objective's subjects with the verifier's verdict and problems, located
-    in the facts (with the row they were read from) and in the verdicts;
-    and the reading's verdict: NOT_APPLICABLE when the objective has no
-    subject of it, FAIL when one fails, OPEN when one is open or has no
-    verdict, PASS otherwise."""
-    subjects = realization_subjects(doc, objective_id)
-    prefix = "%s@cycle:" % objective_id
+    """The work order's readings in a package, for one objective and the
+    objectives related to it (objective_family): for each reading, its
+    requirement row, each subject of those objectives with the verifier's
+    verdict and problems, located in the facts (with the row they were read
+    from) and in the verdicts; and the reading's verdict: NOT_APPLICABLE
+    when there is no subject of it, FAIL when one fails, OPEN when one is
+    open or has no verdict, PASS otherwise."""
+    family = objective_family(doc, objective_id)
+    subjects = {}
+    for member in family:
+        subjects.update(realization_subjects(doc, member))
+    body = _realization_readings(doc, items, family, subjects)
+    body["family"] = family
+    return body
+
+
+def _realization_readings(doc, items, family, subjects):
     readings = {}
     for kind, rid in REALIZATION_READINGS:
         rows = []
         for i in items or []:
-            subject = i.get("subject")
+            subject = str(i.get("subject"))
+            member = next((m for m in family
+                           if subject.startswith("%s@cycle:" % m)), None)
             if kind not in (i.get("checks") or {}) or not (
-                    subject in subjects or str(subject).startswith(prefix)):
+                    subject in subjects or member):
                 continue
             where = subjects.get(subject) or {
                 "collection": "planning_inputs",
-                "key": "cycle_id=%s][objective_id" % subject[len(prefix):],
-                "source": None}
+                "key": "cycle_id=%s][objective_id" % subject.rsplit(":", 1)[
+                    -1], "source": None}
             rows.append({
                 "subject": subject, "verdict": i["checks"][kind],
                 "problems": i.get("problems") or [], "when": i.get("when"),
                 "located": {
                     "fact": fact("realization.json", "/%s[%s=%s]" % (
                         where["collection"], where["key"],
-                        objective_id if where["collection"] ==
-                        "planning_inputs" else subject)),
+                        subject.split("@cycle:", 1)[0]
+                        if where["collection"] == "planning_inputs"
+                        else subject)),
                     "verdict": verdict("objectives.json",
                                        "/realization[subject=%s]" % subject),
                     "source": where["source"]}})
@@ -917,18 +945,17 @@ def realization_document(doc, items, objective_id):
                           "requirement_row": verdict(
                               "reconciliation.json",
                               "/rows[requirement=%s]" % rid)}
-    held = [h["input_id"] for h in doc.get("held_inputs") or []
-            if h["objective_id"] == objective_id]
-    decided = [d for d in doc.get("decisions") or []
-               if d["objective_id"] == objective_id]
-    return {"realization": {
-                "declared": next((o.get("realization")
-                                  for o in doc.get("objectives") or []
-                                  if o["objective_id"] == objective_id),
-                                 None),
+    declared = dict((o["objective_id"], o.get("realization"))
+                    for o in doc.get("objectives") or [])
+    return {"realization": dict((member, {
+                "declared": declared.get(member),
                 "routed": [[d["decision_id"], d["policy_id"],
-                            d["elevation_mode"]] for d in decided],
-                "held": held},
+                            d["elevation_mode"]]
+                           for d in doc.get("decisions") or []
+                           if d["objective_id"] == member],
+                "held": [h["input_id"] for h in doc.get("held_inputs") or []
+                         if h["objective_id"] == member]})
+                for member in family),
             "readings": readings,
             "subjects": len(subjects),
             "verdict": "FAIL" if any(r["verdict"] == "FAIL"
@@ -1904,6 +1931,183 @@ class Package:
                                                "/realization")}
         self.emit("realization.json", body)
 
+    # -- the work order's records, one document each (phase 18) --------------
+    def realization_records(self):
+        """The records the readings rest on, for the objective and those
+        related to it: the launch and configuration identity, the
+        requirement set, the Coordinator's decisions with their exact
+        inputs, the Engineer's projects, its reasoning (design requests,
+        the constraints each cycle planned from, the cycles), its
+        assessments, the units' frozen contracts, the findings with their
+        owners, and the candidates and relations."""
+        g, gen = self.g, self.g.generation
+        launch_id = (gen.get("launch") or {}).get("launch_id")
+        obj = g.one("intelligence.db", "SELECT created_utc FROM objectives"
+                    " WHERE objective_id = ?", (self.o.oid,)) or {}
+        launches = [l for l in (g.facts.get("launches.json") or {}).get(
+            "launches") or []
+            if l["launch_id"] == launch_id or (l["started_utc"] or "") >=
+            (obj.get("created_utc") or "9999")]
+        self.emit("configuration_identity.json", {
+            "configuration": gen.get("configuration"),
+            "launch": gen.get("launch"),
+            "launches": [{k: l.get(k) for k in (
+                "launch_id", "started_utc", "command", "code",
+                "configuration", "configuration_address",
+                "configuration_holds", "routing_holds",
+                "routes_from_configuration", "source")} for l in launches],
+            "located": fact("generation.json", "/configuration")})
+        self.emit("requirement_identity.json", {
+            "requirements": gen.get("requirements"),
+            "located": fact("generation.json", "/requirements")})
+        doc = g.facts.get("realization.json")
+        names = ("coordinator_decisions.json", "engineering_projects.json",
+                 "engineering_reasoning.json", "engineering_assessments.json",
+                 "contracts.json", "findings.json", "finding_ownership.json",
+                 "objective_candidates.json", "objective_relations.json")
+        if doc is None:
+            for name in names:
+                self.emit(name, {
+                    "verdict": "NOT_APPLICABLE",
+                    "reason": "the generation states no realization facts",
+                    "located": fact("generation.json", "/extractor")})
+            return
+        family = objective_family(doc, self.o.oid)
+        mine = set(family)
+
+        def located(collection, key, ident):
+            return fact("realization.json", "/%s[%s=%s]" % (
+                collection, key, ident))
+
+        self.emit("coordinator_decisions.json", {
+            "family": family,
+            "decisions": [dict(d, located=located(
+                "decisions", "decision_id", d["decision_id"]))
+                for d in doc.get("decisions") or []
+                if d["objective_id"] in mine],
+            "held_inputs": [h for h in doc.get("held_inputs") or []
+                            if h["objective_id"] in mine],
+            "admission_findings": [a for a in doc.get(
+                "admission_findings") or [] if a["objective_id"] in mine]})
+        projects = []
+        for oid in family:
+            for p in g.fetch("intelligence.db", "SELECT * FROM projects"
+                             " WHERE objective_id = ? ORDER BY ordinal",
+                             (oid,)):
+                streams = g.fetch("intelligence.db", "SELECT * FROM"
+                                  " project_workstreams WHERE project_id = ?"
+                                  " ORDER BY created_utc, workstream_id",
+                                  (p["project_id"],))
+                projects.append({
+                    "objective_id": oid, "project_id": p["project_id"],
+                    "title": p["title"], "status": p["status"],
+                    "opened_by": p["opened_by"],
+                    "opened_by_proposal": p.get("opened_by_proposal"),
+                    "opened_utc": p["opened_utc"],
+                    "closed_utc": p.get("closed_utc"),
+                    "workstreams": [{
+                        "workstream_key": w["workstream_key"],
+                        "proposal_id": w["proposal_id"],
+                        "located": g.row_ref("intelligence.db",
+                                             "project_workstreams", w)}
+                        for w in streams],
+                    "located": g.row_ref("intelligence.db", "projects", p)})
+        self.emit("engineering_projects.json", {"family": family,
+                                                "projects": projects})
+        cycles_named = set()
+        planning = [p for p in doc.get("planning_inputs") or []
+                    if p["objective_id"] in mine]
+        requests = [q for q in doc.get("design_requests") or []
+                    if q["objective_id"] in mine]
+        proposals = [p for p in doc.get("proposals") or []
+                     if p["objective_id"] in mine]
+        for p in planning:
+            cycles_named.add(p["cycle_id"])
+        for q in requests:
+            if str(q.get("decision_id") or "").startswith("cycle:"):
+                cycles_named.add(int(q["decision_id"].split(":", 1)[1]))
+        self.emit("engineering_reasoning.json", {
+            "family": family, "design_requests": requests,
+            "planning_inputs": planning,
+            "cycles": [c for c in doc.get("cycles") or []
+                       if c["cycle_id"] in cycles_named],
+            "proposals": proposals,
+            "located": fact("realization.json", "/design_requests")})
+        self.emit("engineering_assessments.json", {
+            "family": family,
+            "unit_assessments": [u for u in doc.get("unit_assessments") or []
+                                 if u["objective_id"] in mine],
+            "unit_assessments_of_routed_units": [
+                {"proposal_id": p["proposal_id"],
+                 "objective_id": p["objective_id"],
+                 "origin_id": p["origin_id"], "assessed": p["assessed"]}
+                for p in proposals if p.get("assessed")],
+            "located": fact("realization.json", "/unit_assessments")})
+        contracts = []
+        for oid in family:
+            member = Objective(g, oid) if oid != self.o.oid else self.o
+            for sid in member.sequence_ids:
+                s = member.seq.get(sid) or {}
+                rec = s.get("record") or {}
+                contracts.append({
+                    "objective_id": oid, "sequence_id": sid,
+                    "proposal": s.get("proposal"),
+                    "record_hash": s.get("record_hash"),
+                    "frozen_utc": rec.get("frozen_utc"),
+                    "finalization_class": rec.get("finalization_class"),
+                    "evidence_requirements": rec.get(
+                        "evidence_requirements"),
+                    "objective_sha256": rec.get("objective_sha256"),
+                    "body": self.cas(rec.get("content_address"),
+                                     "frozen contract",
+                                     {"sequence_id": sid})
+                    if rec.get("content_address") else None,
+                    "located": fact("sequences.json",
+                                    "/sequences[sequence_id=%s]" % sid)})
+        self.emit("contracts.json", {"family": family,
+                                     "contracts": contracts})
+        findings = []
+        for f in doc.get("findings") or []:
+            if finding_objective(doc, f) not in mine:
+                continue
+            row = g.one("intelligence.db", "SELECT * FROM findings WHERE"
+                        " finding_id = ?", (f["finding_id"],)) or {}
+            findings.append({
+                "finding_id": f["finding_id"],
+                "objective_id": finding_objective(doc, f),
+                "sequence_id": f["sequence_id"],
+                "attempt_id": f.get("attempt_id"), "role": f["role"],
+                "finding_class": row.get("finding_class"),
+                "affected_component": row.get("affected_component"),
+                "statement": row.get("statement"),
+                "admitted_utc": f["admitted_utc"],
+                "consumed_in_cycle": f["consumed_in_cycle"],
+                "located": f.get("source")})
+        self.emit("findings.json", {"family": family, "findings": findings})
+        ids = set(f["finding_id"] for f in findings)
+        self.emit("finding_ownership.json", {
+            "family": family,
+            "owners": [dict(f["owner"], finding_id=f["finding_id"],
+                            stimuli=f["stimuli"])
+                       for f in doc.get("findings") or []
+                       if f["finding_id"] in ids and f.get("owner")],
+            "unowned": sorted(f["finding_id"]
+                              for f in doc.get("findings") or []
+                              if f["finding_id"] in ids
+                              and not f.get("owner"))})
+        self.emit("objective_candidates.json", {
+            "family": family,
+            "candidates": [c for c in doc.get("candidates") or []
+                           if c["parent_objective_id"] in mine
+                           or c.get("objective_id") in mine]})
+        self.emit("objective_relations.json", {
+            "family": family,
+            "relations": [r for r in doc.get("relations") or []
+                          if r["parent_objective_id"] in mine
+                          or r["child_objective_id"] in mine],
+            "outcomes": [o for o in doc.get("outcomes") or []
+                         if o["objective_id"] in mine]})
+
     # -- verdicts, claims ------------------------------------------------------
     def verdicts(self, regression):
         g = self.g
@@ -2079,6 +2283,7 @@ def main(argv=None):
         pkg.fulfillment()
         pkg.mail()
         pkg.realization()
+        pkg.realization_records()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

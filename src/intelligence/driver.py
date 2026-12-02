@@ -617,11 +617,8 @@ class ContinuousDriver:
                     " objective_id = ? AND class = 'PROJECT_COMPLETE' AND"
                     " status = 'APPLIED' ORDER BY created_utc DESC,"
                     " proposal_id LIMIT 1", (run["objective_id"],))]
-                from .closure import fulfillment_of
-                # The Engineer completed the objective under the closure
-                # check: nothing retired, rejected or left unreviewed; an
-                # objective it REQUIRES still holds it back (phase 11).
-                outcome = fulfillment_of(self.plan, dict(run), [], [], [], [])
+                from .closure import engineer_run_outcome
+                outcome = engineer_run_outcome(self.plan, self.ro, dict(run))
                 outcome["basis"]["completed_by"] = closing[0]["proposal_id"] \
                     if closing else None
                 outcome["basis"]["nodes_not_done"] = [
@@ -1158,6 +1155,16 @@ class ContinuousDriver:
             run_findings = self._findings_of(
                 [b["sequence_id"] for b in run_bindings
                  if b.get("sequence_id")])
+            # FINDING_OWNERSHIP: the run's Delegator is shown the findings
+            # it owns. A sequence two runs share (one contract admitted for
+            # both) gives its findings one owner, and the other run's
+            # Delegator is not shown them (work order 2026-12-02, phase 20).
+            from . import ownership as _ownership
+            elsewhere = _ownership.owned_elsewhere(
+                self.plan, [f["finding_id"] for f in run_findings],
+                "ORCHESTRATOR@%s" % run_id)
+            run_findings = [f for f in run_findings
+                            if f["finding_id"] not in elsewhere]
             # DEC-15: the units that cannot move on their own, derived from
             # state every cycle, each with its engineering problem and the
             # decisions the problem's state permits (DEC-33); the unit

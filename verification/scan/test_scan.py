@@ -3363,17 +3363,15 @@ class RealizationVerificationTests(unittest.TestCase):
                           c["decision_note"])
                          for c in derived["candidates"])
         # The orchestrated child's unit is its parent's contract, which the
-        # authority admits as the same sequence; the child's Delegator is
-        # shown the parent's finding, and its candidate from it is refused:
-        # the finding is about the parent's objective.
+        # authority admits as the same sequence; the parent's finding on it
+        # is the parent's Delegator's, so the child's Delegator is not shown
+        # it and proposes nothing from it (phase 20 review).
         self.assertEqual([d[:3] for d in decided], [
             ("LINKED", "ENGINEER", "obj-design"),
             ("MINTED", "ENGINEER", "obj-design"),
             ("MINTED", "ORCHESTRATOR", "obj-orch"),
-            ("REFUSED", "ENGINEER", "obj-design"),
-            ("REFUSED", "ORCHESTRATOR", decided[2][4].split()[-1])], decided)
+            ("REFUSED", "ENGINEER", "obj-design")], decided)
         self.assertIn("does not exist", decided[3][4])
-        self.assertIn("is about objective obj-orch", decided[4][4])
         self.assertEqual(sorted(r["kind"] for r in derived["relations"]),
                          ["DISCOVERED_BY", "REQUIRED_BY"])
         owners = sorted(set(f["owner"]["owner_role"]
@@ -3515,8 +3513,17 @@ class PackageRealizationTests(unittest.TestCase):
         self.assertEqual(orch["readings"]["ENGINEERING_ROUTE"]["verdict"],
                          "NOT_APPLICABLE")
         held = self.stated("obj-held")
-        self.assertEqual(len(held["realization"]["held"]), 1)
-        self.assertEqual(held["realization"]["routed"], [])
+        self.assertEqual(held["family"], ["obj-held"])
+        self.assertEqual(len(held["realization"]["obj-held"]["held"]), 1)
+        self.assertEqual(held["realization"]["obj-held"]["routed"], [])
+        # The design objective's package reads the objective its findings
+        # became as well: its decision and route are the same readings'.
+        self.assertEqual(len(design["family"]), 2)
+        child = [m for m in design["family"] if m != "obj-design"][0]
+        self.assertEqual(design["realization"][child]["declared"],
+                         "ENGINEER_ELEVATED")
+        self.assertEqual([r[2] for r in design["realization"][child][
+            "routed"]], ["ENGINEER_ELEVATED"])
 
     def test_each_item_is_located_and_its_row_resolves(self):
         snap = verify.Snapshot(os.path.join(self.world.folder,
@@ -3561,6 +3568,83 @@ class PackageRealizationTests(unittest.TestCase):
                                                sort_keys=True))
                 _out, fails = self.validated(stated)
                 self.assertIn(expected, fails.codes())
+
+
+def _candidate_fact(cid, parent, child, relation, when):
+    """A promoted candidate as realization.json states one."""
+    return {"candidate_id": cid, "parent_objective_id": parent,
+            "originating_run_id": None, "originating_node_id": None,
+            "originating_sequence_id": None, "originating_attempt_id": None,
+            "finding_ids": [], "evidence_refs": [], "proposed_text": child,
+            "proposed_realization": "DIRECT", "design_constraints": [],
+            "constraints_sha256": verify.rz_constraint_sha([]),
+            "target": {"component": child, "requirements": []},
+            "scope_delta": "apart", "relation": relation,
+            "created_by_role": "ENGINEER", "proposer_ref": "cycle:1",
+            "content_digest": None, "dedup_key": "ock_" + cid,
+            "status": "MINTED", "objective_id": child,
+            "decision_note": "minted", "created_utc": when,
+            "decided_utc": when, "source": None}
+
+
+class RelationReadingTests(unittest.TestCase):
+    """OBJECTIVE_RELATION over a chain of REQUIRED_BY objectives (the phase
+    20 review's correction): a completion that awaited what it required did
+    its own work in full, so once that is fulfilled it counts as fulfilled
+    for the objective that requires it in turn."""
+
+    T0, T1, T2, T3 = ("2026-12-02T10:00:00Z", "2026-12-02T11:00:00Z",
+                      "2026-12-02T12:00:00Z", "2026-12-02T13:00:00Z")
+
+    def _doc(self, parent_basis_child, parent_fulfillment):
+        rel = []
+        for parent, child in (("obj-p", "obj-c"), ("obj-c", "obj-g")):
+            rel.append({"relation_id": verify.rz_relation_id(
+                parent, child, "REQUIRED_BY"),
+                "parent_objective_id": parent, "child_objective_id": child,
+                "kind": "REQUIRED_BY", "candidate_id": "oc_" + child,
+                "created_utc": self.T0, "source": None})
+        return {"objectives": [{"objective_id": o, "realization": "DIRECT",
+                                "constraints": [], "text_sha256": None,
+                                "authored_by": "operator",
+                                "status": "COMPLETE", "source": None}
+                               for o in ("obj-p", "obj-c", "obj-g")],
+                "candidates": [
+                    _candidate_fact("oc_obj-c", "obj-p", "obj-c",
+                                    "REQUIRED_BY", self.T0),
+                    _candidate_fact("oc_obj-g", "obj-c", "obj-g",
+                                    "REQUIRED_BY", self.T0)],
+                "relations": rel,
+                "outcomes": [
+                    {"orchestration_id": "run_c", "objective_id": "obj-c",
+                     "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+                     "required_objectives": [{"objective_id": "obj-g",
+                                              "fulfillment": None}],
+                     "completed_utc": self.T1},
+                    {"orchestration_id": "run_g", "objective_id": "obj-g",
+                     "fulfillment": "FULFILLED", "required_objectives": [],
+                     "completed_utc": self.T2},
+                    {"orchestration_id": "run_p", "objective_id": "obj-p",
+                     "fulfillment": parent_fulfillment,
+                     "required_objectives": [{"objective_id": "obj-c",
+                                              "fulfillment":
+                                                  parent_basis_child}],
+                     "completed_utc": self.T3}]}
+
+    def _relation_problems(self, doc):
+        return [p for i in verify.realization_checks(
+            {"realization.json": doc})
+            if "OBJECTIVE_RELATION" in i["checks"] for p in i["problems"]]
+
+    def test_a_child_that_awaited_its_own_child_counts_once_that_is_done(
+            self):
+        self.assertEqual(self._relation_problems(
+            self._doc("FULFILLED", "FULFILLED")), [])
+
+    def test_a_basis_that_says_otherwise_fails(self):
+        problems = self._relation_problems(self._doc(None, "FULFILLED"))
+        self.assertTrue(any("run_p's basis records obj-c None" in p
+                            for p in problems), problems)
 
 
 class RealizationRuleTests(unittest.TestCase):
@@ -3699,6 +3783,29 @@ class SealedPackageTests(unittest.TestCase):
             found = validator.check_sealed(tmp)
             self.assertEqual(len(found), 1)
             self.assertTrue(found[0].startswith("the package is not sealed"))
+
+    def test_a_file_in_a_subfolder_is_sealed_and_read_by_its_path(self):
+        """A package may keep files in a subfolder (B23's objects/): each is
+        sealed and read again by its path from the package."""
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "objects"))
+            for name, data in (("a.json", b"{}"),
+                               (os.path.join("objects", "ab12"), b"bytes")):
+                with open(os.path.join(tmp, name), "wb") as fh:
+                    fh.write(data)
+            validator.seal(tmp)
+            with open(os.path.join(tmp, "manifest.json"),
+                      encoding="utf-8") as fh:
+                self.assertEqual(sorted(json.load(fh)["files"]),
+                                 ["a.json", "objects/ab12"])
+            self.assertEqual(validator.check_sealed(tmp), [])
+            with open(os.path.join(tmp, "objects", "ab12"), "wb") as fh:
+                fh.write(b"other bytes")
+            self.assertEqual(validator.check_sealed(tmp),
+                             ["objects/ab12 differs from the manifest"])
+            os.remove(os.path.join(tmp, "objects", "ab12"))
+            self.assertEqual(validator.check_sealed(tmp),
+                             ["objects/ab12 is missing"])
 
 
 if __name__ == "__main__":

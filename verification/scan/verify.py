@@ -4211,6 +4211,10 @@ def realization_checks(truth):
             return None
         own = sorted(done, key=lambda o: o["completed_utc"] or "")[-1][
             "fulfillment"]
+        # A completion AWAITING what it requires did its own work in full;
+        # what it awaited is derived again below, at ``at``.
+        if own == RZ_AWAITING:
+            own = RZ_FULFILLED
         if own != RZ_FULFILLED:
             return own
         for r in relations:

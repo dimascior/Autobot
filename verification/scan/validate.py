@@ -22,7 +22,9 @@ extractor or the producer. It then does five things:
      directions of a mail proof, and the verifier's mail verdicts;
    - work order 2026-12-02: the objective's realization readings, from the
      facts the verifier's reader derives and the verifier's checks, with
-     the objective's subjects chosen by this program's own rule.
+     the objective's subjects chosen by this program's own rule; and each
+     realization record document (decisions, reasoning, assessments,
+     owners, candidates, relations) read again from the copy.
 5. FAULTS: it plants one fault of each kind in a copy of the package and
    checks that it catches each.
 It writes independent_validation.json and adversarial_matrix.json, then
@@ -946,8 +948,16 @@ def check_realization(docs, src, fails):
                       "the copy holds realization records; the package"
                       " states none")
         return {"readings": 0}
-    mine = objective_subjects(doc, oid)
-    prefix = "%s@cycle:" % oid
+    family = _family_of(doc, oid)
+    if stated.get("family") is not None and \
+            sorted(stated["family"]) != sorted(family):
+        fails.add("DERIVATION_MISMATCH", "realization/family",
+                  "stated %s, derived %s" % (stated["family"],
+                                             sorted(family)))
+    mine = set()
+    for member in family:
+        mine |= objective_subjects(doc, member)
+    prefixes = tuple("%s@cycle:" % m for m in family)
     derived = V.realization_checks(truth)
     # A subject has one verdict item per reading it is read by.
     scan = {}
@@ -958,7 +968,7 @@ def check_realization(docs, src, fails):
         rows = sorted((i["subject"], i["checks"][kind]) for i in derived
                       if kind in i["checks"] and (
                           i["subject"] in mine or
-                          str(i["subject"]).startswith(prefix)))
+                          str(i["subject"]).startswith(prefixes)))
         said = (stated.get("readings") or {}).get(kind) or {}
         said_rows = sorted((r.get("subject"), r.get("verdict"))
                            for r in said.get("items") or [])
@@ -985,7 +995,121 @@ def check_realization(docs, src, fails):
     if stated.get("verdict") != whole:
         fails.add("DERIVATION_MISMATCH", "realization/verdict",
                   "stated %s, derived %s" % (stated.get("verdict"), whole))
-    return {"subjects": len(mine), "readings": own, "realization": whole}
+    return {"family": sorted(family), "subjects": len(mine),
+            "readings": own, "realization": whole}
+
+
+def _family_of(doc, oid):
+    """The objective and those relations join to it, through others (this
+    program's reading)."""
+    family, edges = {oid}, [(r["parent_objective_id"],
+                             r["child_objective_id"])
+                            for r in doc.get("relations") or []]
+    grew = True
+    while grew:
+        grew = False
+        for a, b in edges:
+            for x, y in ((a, b), (b, a)):
+                if x in family and y not in family:
+                    family.add(y)
+                    grew = True
+    return family
+
+
+def _about(doc, f):
+    """The objective a finding is about: its owner's, else the work its
+    sequence realizes (a claiming proposal's, else a bound unit's run's)."""
+    if f.get("owner"):
+        return f["owner"].get("objective_id")
+    runs = dict((r["orchestration_id"], r["objective_id"])
+                for r in doc.get("runs") or [])
+    for c in doc.get("sequence_claims") or []:
+        if c[0] == f["sequence_id"]:
+            return c[1]
+    for seq, _node, run in doc.get("bindings") or []:
+        if seq == f["sequence_id"]:
+            return runs.get(run)
+    return None
+
+
+def check_realization_records(docs, src, fails):
+    """Work order 2026-12-02, phase 18: each realization record document
+    the package states (decisions, reasoning, assessments, owners,
+    candidates, relations) is the generation's copy read again by the
+    verifier's reader, for the objective and the objectives related to it
+    (this program's own choice of both)."""
+    stated = docs.get("coordinator_decisions.json")
+    if stated is None:
+        return {"documents": None}
+    doc = realization_derived(src)
+    if stated.get("family") is None:
+        if V.optional_doc_holds("realization.json",
+                                {"realization.json": doc}):
+            fails.add("DERIVATION_MISMATCH", "coordinator_decisions.json",
+                      "the copy holds realization records; the package"
+                      " states none")
+        return {"documents": 0}
+    family = _family_of(doc, stated.get("objective_id"))
+    if sorted(stated["family"]) != sorted(family):
+        fails.add("DERIVATION_MISMATCH", "coordinator_decisions.json/family",
+                  "stated %s, derived %s" % (stated["family"],
+                                             sorted(family)))
+    findings = [f for f in doc.get("findings") or []
+                if _about(doc, f) in family]
+    ids = set(f["finding_id"] for f in findings)
+    cycles = set(p["cycle_id"] for p in doc.get("planning_inputs") or []
+                 if p["objective_id"] in family)
+    for q in doc.get("design_requests") or []:
+        if q["objective_id"] in family and \
+                str(q.get("decision_id") or "").startswith("cycle:"):
+            cycles.add(int(q["decision_id"].split(":", 1)[1]))
+
+    def mine(name, key="objective_id"):
+        return [r for r in doc.get(name) or [] if r.get(key) in family]
+
+    want = {
+        ("coordinator_decisions.json", "decisions"): mine("decisions"),
+        ("coordinator_decisions.json", "held_inputs"): mine("held_inputs"),
+        ("coordinator_decisions.json", "admission_findings"):
+            mine("admission_findings"),
+        ("engineering_reasoning.json", "design_requests"):
+            mine("design_requests"),
+        ("engineering_reasoning.json", "planning_inputs"):
+            mine("planning_inputs"),
+        ("engineering_reasoning.json", "cycles"):
+            [c for c in doc.get("cycles") or [] if c["cycle_id"] in cycles],
+        ("engineering_reasoning.json", "proposals"): mine("proposals"),
+        ("engineering_assessments.json", "unit_assessments"):
+            mine("unit_assessments"),
+        ("finding_ownership.json", "owners"):
+            [dict(f["owner"], finding_id=f["finding_id"],
+                  stimuli=f["stimuli"]) for f in findings if f.get("owner")],
+        ("objective_candidates.json", "candidates"):
+            [c for c in doc.get("candidates") or []
+             if c["parent_objective_id"] in family or
+             c.get("objective_id") in family],
+        ("objective_relations.json", "relations"):
+            [r for r in doc.get("relations") or []
+             if r["parent_objective_id"] in family or
+             r["child_objective_id"] in family],
+        ("objective_relations.json", "outcomes"): mine("outcomes")}
+    compared = 0
+    for (name, key), rows in sorted(want.items()):
+        got = [dict((k, v) for k, v in r.items() if k != "located")
+               for r in (docs.get(name) or {}).get(key) or []]
+        compared += len(rows)
+        if V.canon(got) != V.canon(rows):
+            fails.add("DERIVATION_MISMATCH", "%s/%s" % (name, key),
+                      "stated %d, derived %d, or they differ" % (
+                          len(got), len(rows)))
+    said = set(f.get("finding_id") for f in (
+        docs.get("findings.json") or {}).get("findings") or [])
+    if said != ids:
+        fails.add("DERIVATION_MISMATCH", "findings.json/findings",
+                  "stated %d, derived %d; differing %s" % (
+                      len(said), len(ids), sorted(said ^ ids)[:5]))
+    return {"family": sorted(family), "records": compared,
+            "findings": len(ids)}
 
 
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
@@ -993,7 +1117,8 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
           ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
           ("REGRESSION", check_regression), ("D-TF-82", check_mail),
-          ("REALIZATION", check_realization))
+          ("REALIZATION", check_realization),
+          ("REALIZATION_RECORDS", check_realization_records))
 
 
 def validate(folder, src):
@@ -1110,6 +1235,23 @@ FAULTS = [
      "realization.json",
      lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
                         else "PASS")),
+    # Phase 18: a record document that states a record otherwise.
+    ("a decision's route stated otherwise", "DERIVATION_MISMATCH",
+     "coordinator_decisions.json",
+     lambda d: (lambda x: x.update(elevation_mode="DIRECT" if x[
+         "elevation_mode"] != "DIRECT" else "ORCHESTRATOR_ELEVATED"))(
+         _first(d["decisions"], lambda x: True))),
+    ("a finding's owner dropped", "DERIVATION_MISMATCH",
+     "finding_ownership.json", lambda d: d["owners"].pop()),
+    ("a planning input's constraint identity stated otherwise",
+     "DERIVATION_MISMATCH", "engineering_reasoning.json",
+     lambda d: _first(d["planning_inputs"], lambda p: True).update(
+         constraints_sha256="sha256:" + "6" * 64)),
+    ("a candidate's admission stated otherwise", "DERIVATION_MISMATCH",
+     "objective_candidates.json",
+     lambda d: _first(d["candidates"], lambda c: True).update(
+         status="REFUSED" if _first(d["candidates"], lambda c: True)[
+             "status"] != "REFUSED" else "MINTED")),
 ]
 
 
@@ -1155,10 +1297,8 @@ def run_faults(folder, src):
 
 def seal(folder):
     files = {}
-    for name in sorted(os.listdir(folder)):
-        path = os.path.join(folder, name)
-        if name in SEALED or not os.path.isfile(path):
-            continue
+    for name in sealed_files(folder):
+        path = os.path.join(folder, *name.split("/"))
         files[name] = {"sha256": V.hash_path(path),
                        "bytes": os.path.getsize(path)}
     raw = (json.dumps({"validator": VALIDATOR_ID, "files": files},
@@ -1193,20 +1333,33 @@ def check_sealed(folder):
         files = json.loads(raw.decode("utf-8")).get("files") or {}
     except (UnicodeDecodeError, ValueError):
         return out + ["manifest.json is not one JSON object"]
-    present = sorted(n for n in os.listdir(folder)
-                     if os.path.isfile(os.path.join(folder, n))
-                     and n not in SEALED)
+    present = sealed_files(folder)
     for name in sorted(set(files) | set(present)):
         if name not in files:
             out.append("%s is not in the manifest" % name)
         elif name not in present:
             out.append("%s is missing" % name)
         else:
-            path = os.path.join(folder, name)
+            path = os.path.join(folder, *name.split("/"))
             if V.hash_path(path) != files[name].get("sha256") or \
                     os.path.getsize(path) != files[name].get("bytes"):
                 out.append("%s differs from the manifest" % name)
     return out
+
+
+def sealed_files(folder):
+    """Every file a sealed folder holds, by its path from the folder with
+    "/" between parts (a package may keep files in a subfolder, as B23's
+    objects/ does), leaving out the manifest itself."""
+    out = []
+    for root, _dirs, names in os.walk(folder):
+        rel = os.path.relpath(root, folder)
+        for name in names:
+            path = name if rel == "." else "/".join(
+                rel.split(os.sep) + [name])
+            if path not in SEALED:
+                out.append(path)
+    return sorted(out)
 
 
 def main(argv=None):
@@ -1222,8 +1375,7 @@ def main(argv=None):
     if args.check_sealed:
         folder = os.path.abspath(args.check_sealed)
         diffs = check_sealed(folder)
-        count = len([n for n in os.listdir(folder)
-                     if n not in SEALED]) if os.path.isdir(folder) else 0
+        count = len(sealed_files(folder)) if os.path.isdir(folder) else 0
         print("sealed package %s: %s (%d files)" % (
             folder, "HOLDS" if not diffs else "DIFFERS", count))
         for d in diffs:

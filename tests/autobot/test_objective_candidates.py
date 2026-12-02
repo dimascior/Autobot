@@ -346,6 +346,51 @@ class RelationFulfillmentTests(_Case):
         self.assertEqual(candidates.objective_fulfillment(
             self.plan, "obj-a")["fulfillment"], FULFILLED)
 
+    def test_a_parent_completed_awaiting_is_fulfilled_once_its_child_is(
+            self):
+        """The completion path records AWAITING_REQUIRED_OBJECTIVES when
+        the required child is not yet fulfilled; the parent is fulfilled
+        once the child is (the phase 20 review's correction: the recorded
+        AWAITING used to stand for good)."""
+        from intelligence import closure
+        run = self._objective("obj-p", "DIRECT")
+        # The child as _completed adds it below (the same frozen fields).
+        self.plan.add_objective("obj-q", "Objective obj-q.", "operator",
+                                self.now, realization="DIRECT")
+        self._relate("obj-p", "obj-q", candidates.REQUIRED_BY)
+        outcome = closure.fulfillment_of(self.plan, run, [], [], [], [])
+        self.assertEqual(outcome["fulfillment"],
+                         closure.AWAITING_REQUIRED_OBJECTIVES)
+        self.assertEqual(outcome["basis"]["own_fulfillment"], FULFILLED)
+        self.assertEqual(outcome["basis"]["required_objectives"],
+                         [{"objective_id": "obj-q", "fulfillment": None}])
+        with self.plan.transaction() as cur:
+            self.plan.complete_orchestration_run(
+                cur, run["orchestration_id"], self.now)
+            cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                        (OUTCOME_KEY + run["orchestration_id"],
+                         json.dumps(outcome, sort_keys=True)))
+        self.plan.complete_objective("obj-p", self.now)
+        self.assertEqual(candidates.objective_fulfillment(
+            self.plan, "obj-p")["fulfillment"], candidates.AWAITING_REQUIRED)
+        self._completed("obj-q", FULFILLED)
+        self.assertEqual(candidates.objective_fulfillment(
+            self.plan, "obj-p")["fulfillment"], FULFILLED)
+
+    def test_a_parent_awaiting_and_short_of_its_own_work_stays_short(self):
+        """A recorded own fulfillment other than FULFILLED stands, whatever
+        the children come to."""
+        run = self._objective("obj-r", "DIRECT")
+        with self.plan.transaction() as cur:
+            self.plan.complete_orchestration_run(
+                cur, run["orchestration_id"], self.now)
+            cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                        (OUTCOME_KEY + run["orchestration_id"],
+                         json.dumps({"fulfillment": "COMPLETED_WITH_RETIRED"
+                                                    "_UNITS"})))
+        self.assertEqual(candidates.own_fulfillment(self.plan, "obj-r"),
+                         "COMPLETED_WITH_RETIRED_UNITS")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -203,6 +203,20 @@ def stimuli(plan, finding_id=None):
                        " ORDER BY recorded_utc, planner", (finding_id,))
 
 
+def owned_elsewhere(plan, finding_ids, principal):
+    """Of these findings, the ids another principal owns. A finding with no
+    recorded owner (one from before ownership was recorded) is nobody
+    else's."""
+    ids = list(finding_ids or [])
+    if not ids:
+        return set()
+    marks = ",".join("?" for _ in ids)
+    return {r["finding_id"] for r in _rows(
+        plan, "SELECT finding_id, owner FROM finding_ownership WHERE"
+              " finding_id IN (%s)" % marks, ids)
+        if r["owner"] != principal}
+
+
 def owned_by(plan, role, principal=None):
     """The finding ids a role (or one principal of it) owns."""
     rows = _rows(plan, "SELECT finding_id, owner FROM finding_ownership"

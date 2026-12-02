@@ -451,6 +451,32 @@ class RunClosureTests(_DriverCase):
         self.assertEqual(outcome["ended_by"],
                          "the Engineer's PROJECT_COMPLETE")
 
+    def test_an_engineer_run_whose_work_was_given_up_is_not_fulfilled(self):
+        """Work the closure check counts as discharged but that was never
+        done (ABANDONED, DELEGATION_REVOKED) is the run's retired work; the
+        latest judgment of each reviewed record is named (phase 20
+        review)."""
+        from unittest import mock
+        from intelligence import closure
+        run, _node = self._admitted("obj-gone", "ENGINEER_ELEVATED")
+        work = [{"sequence_id": "sq_done", "state": "COMPLETED"},
+                {"sequence_id": "sq_gone", "state": "ABANDONED"},
+                {"sequence_id": "sq_review", "state": "COMPLETED",
+                 "reviews_record": "sha256:rec", "review_judgment": "ACCEPT"}]
+        with mock.patch("intelligence.query.tasks", return_value=work):
+            outcome = closure.engineer_run_outcome(self.plan, object(),
+                                                   dict(run))
+        self.assertEqual(outcome["fulfillment"],
+                         closure.COMPLETED_WITH_RETIRED_UNITS)
+        self.assertEqual(outcome["basis"]["retired"], ["sq_gone"])
+        self.assertEqual(outcome["basis"]["review_judgments"],
+                         [["sha256:rec", "ACCEPT"]])
+        with mock.patch("intelligence.query.tasks",
+                        return_value=work[:1] + work[2:]):
+            self.assertEqual(closure.engineer_run_outcome(
+                self.plan, object(), dict(run))["fulfillment"],
+                closure.FULFILLED)
+
 
 class CliTests(unittest.TestCase):
     def _args(self, **kw):

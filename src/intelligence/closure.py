@@ -119,10 +119,42 @@ def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
     required = required_basis(plan, run.get("objective_id"))
     if required:
         basis["required_objectives"] = required
+        # What the run's own work came to, apart from what it awaits: the
+        # objective is fulfilled once what it requires is
+        # (candidates.objective_fulfillment derives that again later; the
+        # record here is the state at the completion).
+        basis["own_fulfillment"] = status
         if status == FULFILLED and any(
                 r["fulfillment"] != FULFILLED for r in required):
             status = AWAITING_REQUIRED_OBJECTIVES
     return {"lifecycle": "COMPLETED", "fulfillment": status, "basis": basis}
+
+
+GIVEN_UP_STATES = ("ABANDONED", "DELEGATION_REVOKED")
+
+
+def engineer_run_outcome(plan, ro, run):
+    """D-TF-75 for an ENGINEER_ELEVATED run, which completes with its
+    objective: the Engineer completed that objective under the closure
+    check (no work unfinished, every review examined). The check counts
+    work given up (ABANDONED, DELEGATION_REVOKED) as discharged, yet it was
+    never done: it is the run's retired work, and the run is not FULFILLED
+    (work order 2026-12-02, phase 20 review). Each reviewed record's latest
+    judgment is named in the basis; whether a rejecting review's work was
+    replaced is not read here. An objective the run's objective REQUIRES
+    holds it back (phase 11)."""
+    from .query import tasks
+    work = tasks(plan, ro, run["objective_id"]) if ro is not None else []
+    given_up = [{"node_key": w["sequence_id"]} for w in work
+                if w.get("sequence_id") and w.get("state") in GIVEN_UP_STATES]
+    judged = {}
+    for w in work:
+        if w.get("reviews_record") and w.get("review_judgment"):
+            judged[w["reviews_record"]] = w["review_judgment"]
+    outcome = fulfillment_of(plan, run, given_up, [], [], [])
+    outcome["basis"]["review_judgments"] = sorted(
+        [record, judgment] for record, judgment in judged.items())
+    return outcome
 
 
 def required_basis(plan, objective_id):
