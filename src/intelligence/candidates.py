@@ -337,6 +337,13 @@ def _provenance_problem(plan, row):
     return None
 
 
+def _objective_is_complete(plan, objective_id):
+    if not objective_id:
+        return False
+    obj = plan.objective(objective_id)
+    return obj is not None and obj.get("status") == "COMPLETE"
+
+
 def admit_candidates(plan, now):
     """The deterministic objective admission (phase 10): each PROPOSED
     candidate is REFUSED with the reason, LINKED to the objective an
@@ -359,7 +366,8 @@ def admit_candidates(plan, now):
             plan, "SELECT * FROM objective_candidates WHERE dedup_key = ?"
                   " AND status IN ('MINTED','LINKED') ORDER BY decided_utc,"
                   " candidate_id", (row["dedup_key"],))
-            if r["candidate_id"] != row["candidate_id"]]
+            if r["candidate_id"] != row["candidate_id"]
+            and not _objective_is_complete(plan, r.get("objective_id"))]
         if earlier:
             objective_id = earlier[0]["objective_id"]
             note = ("equivalent to candidate %s (key %s): linked to objective"
@@ -376,6 +384,16 @@ def admit_candidates(plan, now):
         objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
         constraints = json.loads(row["design_constraints"])
         existing = plan.objective(objective_id)
+        if existing is not None and existing.get("status") == "COMPLETE":
+            counter = 1
+            while True:
+                recurrence_id = objective_id + "-%d" % counter
+                existing = plan.objective(recurrence_id)
+                if existing is None \
+                        or existing.get("status") != "COMPLETE":
+                    objective_id = recurrence_id
+                    break
+                counter += 1
         try:
             plan.add_objective(objective_id, row["proposed_text"],
                                "candidate:%s" % row["candidate_id"], now,
