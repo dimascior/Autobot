@@ -13,7 +13,9 @@ runtime reads them; the plan is a real PlanStore holding the proposals
 the budget's refusals the rule reads.
 """
 
+import json
 import os
+import sqlite3
 import tempfile
 import unittest
 from unittest import mock
@@ -343,6 +345,86 @@ class LifecycleGuardTests(_Case):
         outcome = self._completed([_design(1),
                                  _review(1, "sha256:d1", judgment="ACCEPT")])
         self.assertEqual(outcome["fulfillment"], "FULFILLED")
+
+
+class DemonstrationTests(_Case):
+    """D-TF-106: a demonstration of an engineering result its review rejected
+    counts toward no seat, as DEC-25 has it on the Delegator's path."""
+
+    def setUp(self):
+        _Case.setUp(self)
+        self.plan.conn.execute("PRAGMA foreign_keys = OFF")
+        self.ro = sqlite3.connect(":memory:")
+        self.ro.row_factory = sqlite3.Row
+        self.ro.execute("CREATE TABLE sequences (sequence_id TEXT, state"
+                        " TEXT, record_hash TEXT)")
+        self.ro.execute("INSERT INTO sequences VALUES ('sq_d1', 'COMPLETED',"
+                        " 'sha256:d1')")
+        self._assignment("asg_d1", "sq_d1", None)
+
+    def tearDown(self):
+        self.ro.close()
+        _Case.tearDown(self)
+
+    def _assignment(self, assignment_id, sequence_id, review):
+        self.plan.conn.execute(
+            "INSERT INTO project_assignments (assignment_id, specialist_id,"
+            " sequence_id, attempt_ordinal, attempt_id, capability, role,"
+            " provider, selection_path, decided_by, selected_reason,"
+            " standing_at_assignment, execution, status, selected_utc) VALUES"
+            " (?, 'sp_1', ?, 1, ?, 'architecture', 'builder', 'codex',"
+            " 'OUTSIDE_SPECIALIST', 'PROJECT_MANAGER', '{}', 'OUTSIDE', ?,"
+            " 'SETTLED', ?)",
+            (assignment_id, sequence_id, "at" + sequence_id[2:],
+             json.dumps({"review": review}) if review else None, T0))
+
+    def _reviewed(self, n, judgment, verdict="EXAMINED", of="sha256:d1",
+                  state="COMPLETED"):
+        sequence_id = "sq_r%d" % n
+        self.ro.execute("INSERT INTO sequences VALUES (?, ?, ?)",
+                        (sequence_id, state, "sha256:r%d" % n))
+        self._proposal("prop:r%d" % n, n, cls="REQUEST_REVIEW")
+        self.plan.conn.execute(
+            "UPDATE proposals SET sequence_id = ?, body = ? WHERE proposal_id"
+            " = ?", (sequence_id, json.dumps(
+                {"review_of": {"record_hash": of}}), "prop:r%d" % n))
+        self._assignment("asg_r%d" % n, sequence_id,
+                         {"verdict": verdict, "judgment": judgment})
+
+    def _hold(self):
+        from intelligence import facts
+        with mock.patch("intelligence.facts.commands_of", return_value=None):
+            return facts.demonstration_hold(
+                self.plan, self.ro, None, {"assignment_id": "asg_d1",
+                                           "sequence_id": "sq_d1"})
+
+    def test_a_rejected_design_counts_toward_no_seat(self):
+        self._reviewed(1, "REJECT")
+        self.assertEqual(self._hold(), "its review sq_r1 rejected it")
+
+    def test_an_accepted_design_counts(self):
+        self._reviewed(1, "ACCEPT_WITH_NOTES")
+        self.assertIsNone(self._hold())
+
+    def test_an_unreviewed_design_counts(self):
+        self.assertIsNone(self._hold())
+
+    def test_the_newest_judgment_of_the_same_result_governs(self):
+        self._reviewed(1, "REJECT")
+        self._reviewed(2, "ACCEPT")
+        self.assertIsNone(self._hold())
+        self._reviewed(3, "REJECT")
+        self.assertIn("sq_r3", self._hold())
+
+    def test_a_review_of_another_result_does_not_hold_it(self):
+        self._reviewed(1, "REJECT", of="sha256:d2")
+        self.assertIsNone(self._hold())
+
+    def test_a_review_that_examined_nothing_holds_nothing(self):
+        self._reviewed(1, "REJECT", verdict="NOT_EXAMINED")
+        self._reviewed(2, None)
+        self._reviewed(3, "REJECT", state="VERIFIED")
+        self.assertIsNone(self._hold())
 
 
 class DerivationTests(_Case):

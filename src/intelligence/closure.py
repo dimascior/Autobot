@@ -784,6 +784,44 @@ def record_judgment(plan, node_id, record_hash):
     return best[1] if best else None
 
 
+def design_judgment(plan, ro, sequence_id):
+    """D-TF-106: the newest judgment a finished, examined review stated on
+    exactly the record of work no orchestration unit realizes (the
+    Engineer's own), with that review's sequence: ``{"judgment",
+    "review_sequence_id"}``; None when none did. Whether a later design
+    replaced it plays no part: a demonstration is of that result."""
+    if ro is None or not sequence_id:
+        return None
+    mine = ro.execute("SELECT record_hash FROM sequences WHERE sequence_id"
+                      " = ?", (sequence_id,)).fetchone()
+    if mine is None or not mine["record_hash"]:
+        return None
+    best = None
+    for p in plan.conn.execute(
+            "SELECT sequence_id, body FROM proposals WHERE class = ? AND"
+            " sequence_id IS NOT NULL ORDER BY created_utc, rowid",
+            (REVIEW_CLASS,)).fetchall():
+        try:
+            review_of = (json.loads(p["body"] or "{}") or {}).get("review_of")
+        except (TypeError, ValueError):
+            continue
+        if isinstance(review_of, dict):
+            review_of = review_of.get("record_hash")
+        if review_of != mine["record_hash"]:
+            continue
+        state = ro.execute("SELECT state FROM sequences WHERE sequence_id"
+                           " = ?", (p["sequence_id"],)).fetchone()
+        if state is None or state["state"] != "COMPLETED" or \
+                review_verdict_of_sequence(
+                    plan, p["sequence_id"]) != "EXAMINED":
+            continue
+        judgment = review_judgment_of_sequence(plan, p["sequence_id"])
+        if judgment is not None:
+            best = {"judgment": judgment,
+                    "review_sequence_id": p["sequence_id"]}
+    return best
+
+
 def can_complete_objective(plan, ro, objective_id):
     """Whether an objective may be marked COMPLETE.
 
