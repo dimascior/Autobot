@@ -593,7 +593,8 @@ class EnvironmentTests(unittest.TestCase):
 
     PIN = "cpython-3.8.10-windows-x86_64"
 
-    def _fixture(self, evidence=True, note=None, adopted=True):
+    def _fixture(self, evidence=True, note=None, adopted=True,
+                 diagnosed=False, launch_pin=None):
         from autobot import Store as AuthorityStore
         from intelligence import environment
         from intelligence.planstore import PlanStore
@@ -656,11 +657,20 @@ class EnvironmentTests(unittest.TestCase):
             environment.record(plan, "2026-11-30T13:49:59.000Z",
                                environment.HALT, "at_1", verdict, facts)
             l_verdict, l_facts = environment.launch_check(
-                self.PIN, [{"kind": "VerifierRegistration", "id": "v1",
-                            "interpreter_id": self.PIN}], [])
+                launch_pin or self.PIN, [{"kind": "VerifierRegistration",
+                                          "id": "v1",
+                                          "interpreter_id": self.PIN}], [])
             environment.record(plan, "2026-11-30T13:47:00.000Z",
                                environment.LAUNCH, "ln_1", l_verdict,
                                l_facts)
+            if diagnosed:
+                # Work order 4: the runtime's own diagnosis of each.
+                environment.record_diagnosis(
+                    plan, "2026-11-30T13:50:00.000Z", environment.HALT,
+                    "at_1")
+                environment.record_diagnosis(
+                    plan, "2026-11-30T13:47:01.000Z", environment.LAUNCH,
+                    "ln_1")
         plan.close()
         if note is not None:
             # A raw connection: the fixture has no run or node rows for the
@@ -721,14 +731,57 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(checks[("HALT", "sq_1")]["checks"], {
             "ENVIRONMENT_EVIDENCE": "PASS",
             "ENVIRONMENT_DIAGNOSIS": "PASS"})
+        # Work order 4: a launch the runtime recorded no diagnosis of has
+        # no diagnosis claim to read.
         self.assertEqual(checks[("LAUNCH", "ln_1")]["checks"],
-                         {"ENVIRONMENT_EVIDENCE": "PASS"})
+                         {"ENVIRONMENT_EVIDENCE": "PASS",
+                          "ENVIRONMENT_DIAGNOSIS": "OPEN"})
         self.assertEqual(derived["closure_pins"], [self.PIN])
 
     def test_a_diagnosis_not_yet_adopted_leaves_it_open(self):
         _stated, derived = self._fixture(note="pending", adopted=False)
         self.assertEqual(self._checks(derived)[("HALT", "sq_1")]["checks"][
             "ENVIRONMENT_DIAGNOSIS"], "OPEN")
+
+    def test_the_runtimes_diagnoses_are_read_alike_and_pass(self):
+        stated, derived = self._fixture(diagnosed=True)
+        out = []
+        verify.diff(stated, derived, "environment.json", out)
+        self.assertEqual(out, [])
+        launch = derived["launches"][0]["diagnosis"]
+        self.assertEqual((launch["cause"], launch["bound"]), ("NONE", True))
+        halt = derived["halts"][0]["runtime_diagnosis"]
+        self.assertEqual((halt["cause"], halt["bound"]),
+                         ("INTERPRETER", True))
+        checks = self._checks(derived)
+        self.assertEqual(checks[("LAUNCH", "ln_1")]["checks"][
+            "ENVIRONMENT_DIAGNOSIS"], "PASS")
+        self.assertEqual(checks[("HALT", "sq_1")]["checks"][
+            "ENVIRONMENT_DIAGNOSIS"], "PASS")
+
+    def test_a_launch_on_an_unpinned_interpreter_is_the_interpreter(self):
+        _stated, derived = self._fixture(
+            diagnosed=True, launch_pin="cpython-3.12.11-windows-x86_64")
+        launch = derived["launches"][0]
+        self.assertEqual((launch["verdict"], launch["diagnosis"]["cause"]),
+                         ("CLOSURE_MISMATCH", "INTERPRETER"))
+        self.assertEqual(self._checks(derived)[("LAUNCH", "ln_1")]["checks"],
+                         {"ENVIRONMENT_EVIDENCE": "PASS",
+                          "ENVIRONMENT_DIAGNOSIS": "PASS"})
+
+    def test_a_runtime_diagnosis_that_disagrees_with_its_evidence_fails(self):
+        _stated, derived = self._fixture(diagnosed=True)
+        doc = json.loads(json.dumps(derived))
+        doc["launches"][0]["diagnosis"]["cause"] = "INTERPRETER"
+        doc["halts"][0]["runtime_diagnosis"]["bound"] = False
+        checks = self._checks(doc)
+        launch, halt = checks[("LAUNCH", "ln_1")], checks[("HALT", "sq_1")]
+        self.assertEqual(launch["checks"]["ENVIRONMENT_DIAGNOSIS"], "FAIL")
+        self.assertIn("the runtime's diagnosis says INTERPRETER; the"
+                      " launch's facts give NONE", launch["problems"])
+        self.assertEqual(halt["checks"]["ENVIRONMENT_DIAGNOSIS"], "FAIL")
+        self.assertIn("the runtime's diagnosis is not of the recorded"
+                      " evidence", halt["problems"])
 
     def test_the_three_read_constraints_and_names_alike(self):
         from intelligence import environment
@@ -748,9 +801,10 @@ class EnvironmentTests(unittest.TestCase):
                                             {"version": "3.9.1"}))
 
     def test_each_planted_environment_fault_differs(self):
-        stated, derived = self._fixture(note="interpreter 3.12.11")
+        stated, derived = self._fixture(note="interpreter 3.12.11",
+                                        diagnosed=True)
         plants = [f for f in verify.FAULTS if f[2] == "environment.json"]
-        self.assertEqual(len(plants), 2)
+        self.assertEqual(len(plants), 4)
         for title, expected, _doc, plant in plants:
             with self.subTest(title):
                 doc = json.loads(json.dumps(stated))
@@ -1520,7 +1574,7 @@ class PackageClaimTests(unittest.TestCase):
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
-             "D-TF-87", "D-TF-88", "D-TF-89"])
+             "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -3585,6 +3639,398 @@ def _candidate_fact(cid, parent, child, relation, when):
             "status": "MINTED", "objective_id": child,
             "decision_note": "minted", "created_utc": when,
             "decided_utc": when, "source": None}
+
+
+class PublicationTests(unittest.TestCase):
+    """D-TF-92 (work order 4): each verified source-modifying unit of an
+    orchestrated run, read by both tools from the authority's and the
+    plan's records, and the five readings over it. The O18 resume's shape
+    (the end state retired the verified unit and completed its run) fails
+    them; a recorded wait passes them; a permit that publishes the same
+    candidate passes PUBLICATION_WAIT_RESUME; each planted fault is
+    caught."""
+
+    T_VERIFIED = "2026-12-03T05:00:00.000Z"
+    T_RECORDED = "2026-12-03T05:10:00.000Z"
+    T_GRANTED = "2026-12-03T06:00:00.000Z"
+    T_PUBLISHED = "2026-12-03T06:00:05.000Z"
+    TREE, OLD, NEW = "c" * 40, "a" * 40, "b" * 40
+
+    def _fixture(self, retired=False, recorded=True, resumed=False,
+                 mode="ORCHESTRATOR_ELEVATED"):
+        from autobot import Store as AuthorityStore
+        from intelligence.planstore import PlanStore
+        from intelligence.proposals_util import canonical_json_digest
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        store = AuthorityStore(os.path.join(tmp, "store"))
+        effect = {"target_ref": "refs/heads/main", "expected_old": self.OLD,
+                  "new_value": self.NEW}
+        art = store.put(json.dumps(effect).encode("utf-8"))
+        rec = store.put(json.dumps({
+            "finalization_class": "SOURCE_MODIFYING",
+            "source_domain": {"target_ref": "refs/heads/main"}}).encode(
+                "utf-8"))
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.executescript(
+            "CREATE TABLE transition_journal (seq INTEGER PRIMARY KEY,"
+            " entry_hash TEXT, previous_hash TEXT, payload TEXT,"
+            " appended_utc TEXT);"
+            "CREATE TABLE sequences (sequence_id TEXT PRIMARY KEY, state"
+            " TEXT, record_hash TEXT);"
+            "CREATE TABLE records (record_hash TEXT PRIMARY KEY,"
+            " content_address TEXT);"
+            "CREATE TABLE attempts (attempt_id TEXT PRIMARY KEY,"
+            " sequence_id TEXT, state TEXT, created_utc TEXT);"
+            "CREATE TABLE attempt_candidates (admission_id TEXT PRIMARY KEY,"
+            " attempt_id TEXT, content_sha256 TEXT, finalization_class TEXT,"
+            " candidate_tree TEXT, admitted_utc TEXT);"
+            "CREATE TABLE attempt_artifacts (admission_id TEXT PRIMARY KEY,"
+            " attempt_id TEXT, content_sha256 TEXT);"
+            "CREATE TABLE attempt_verifications (verification_id TEXT"
+            " PRIMARY KEY, attempt_id TEXT, assertion_id TEXT, outcome TEXT,"
+            " receipt_sha256 TEXT);"
+            "CREATE TABLE permit_state (sequence_id TEXT PRIMARY KEY,"
+            " permitted_uses INTEGER, consumed_uses INTEGER, reserved_uses"
+            " INTEGER, version INTEGER);"
+            "CREATE TABLE effect_intents (intent_id TEXT PRIMARY KEY,"
+            " sequence_id TEXT, attempt_id TEXT, target TEXT, expected_old"
+            " TEXT, new_value TEXT, state TEXT, created_utc TEXT);")
+
+        def journal(seq, payload, at):
+            auth.execute("INSERT INTO transition_journal VALUES (?, ?, NULL,"
+                         " ?, ?)", (seq, "h%d" % seq, json.dumps(
+                             payload, sort_keys=True,
+                             separators=(",", ":")), at))
+        journal(1, {"machine": "sequence", "subject_id": "sq_1",
+                    "rule": "t-s10", "from_state": "EVIDENCE_COMPLETE",
+                    "to_state": "VERIFIED", "facts": {}}, self.T_VERIFIED)
+        state = "VERIFIED"
+        if resumed:
+            journal(2, {"machine": "standing_permit_state",
+                        "subject_id": "sq_1", "rule": "ch2:grant-permit",
+                        "to_state": "GRANTED", "facts": {}}, self.T_GRANTED)
+            journal(3, {"machine": "sequence", "subject_id": "sq_1",
+                        "rule": "t-s15a", "from_state": "VERIFIED",
+                        "to_state": "COMMITTING", "facts": {}},
+                    self.T_PUBLISHED)
+            auth.execute("INSERT INTO permit_state VALUES ('sq_1', 1, 1, 0,"
+                         " 3)")
+            auth.execute("INSERT INTO effect_intents VALUES ('in_1', 'sq_1',"
+                         " 'at_1', 'refs/heads/main', ?, ?, 'HAPPENED', ?)",
+                         (self.OLD, self.NEW, self.T_PUBLISHED))
+            state = "COMPLETED"
+        auth.execute("INSERT INTO sequences VALUES ('sq_1', ?, 'rh_1')",
+                     (state,))
+        auth.execute("INSERT INTO records VALUES ('rh_1', ?)", (rec,))
+        auth.execute("INSERT INTO attempts VALUES ('at_1', 'sq_1',"
+                     " 'VERIFIED', '2026-12-03T04:00:00.000Z')")
+        auth.execute("INSERT INTO attempt_candidates VALUES ('ad_1', 'at_1',"
+                     " 'sha256:cand', 'SOURCE_MODIFYING', ?,"
+                     " '2026-12-03T04:30:00.000Z')", (self.TREE,))
+        auth.execute("INSERT INTO attempt_artifacts VALUES ('aa_1', 'at_1',"
+                     " ?)", (art,))
+        for n in (1, 2):
+            auth.execute("INSERT INTO attempt_verifications VALUES (?,"
+                         " 'at_1', ?, 'PASS', ?)",
+                         ("av_%d" % n, "a%d" % n, "sha256:r%d" % n))
+        auth.commit()
+        auth.close()
+        PlanStore(os.path.join(tmp, "intelligence.db")).close()
+        plan = sqlite3.connect(os.path.join(tmp, "intelligence.db"))
+        done = self.T_RECORDED if retired else None
+        plan.execute("INSERT INTO objectives (objective_id, text,"
+                     " authored_by, status, created_utc, completed_utc)"
+                     " VALUES ('obj-pw', 'Fix it.', 'operator', ?,"
+                     " '2026-12-03T03:00:00.000Z', ?)",
+                     ("COMPLETE" if retired else "ACTIVE", done))
+        plan.execute("INSERT INTO orchestration_runs (orchestration_id,"
+                     " objective_id, mode, status, created_utc,"
+                     " completed_utc, created_by) VALUES ('or_1', 'obj-pw',"
+                     " ?, ?, '2026-12-03T03:00:01.000Z', ?, 'coordinator')",
+                     (mode, "COMPLETED" if retired else "ACTIVE", done))
+        plan.execute("INSERT INTO orchestration_nodes (node_id,"
+                     " orchestration_id, node_key, realization_kind, status,"
+                     " created_utc) VALUES ('nd_1', 'or_1', 'implement',"
+                     " 'TASK_CONTRACT', ?, '2026-12-03T03:00:02.000Z')",
+                     ("CANCELLED" if retired else
+                      "COMPLETED" if resumed else "EXECUTING",))
+        plan.execute("INSERT INTO orchestration_authority_bindings"
+                     " (binding_id, node_id, binding_ordinal, sequence_id,"
+                     " status, bound_utc, superseded_utc) VALUES ('ab_1',"
+                     " 'nd_1', 1, 'sq_1', ?, '2026-12-03T03:30:00.000Z', ?)",
+                     ("FAILED" if retired else
+                      "COMPLETED" if resumed else "ACTIVE", done))
+        if retired:
+            plan.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc, origin_kind, origin_id) VALUES ('prop:r', 0,"
+                " 'RETIRE_UNIT', 'obj-pw', 'APPLIED', 'end', ?, 0, ?,"
+                " 'ORCHESTRATION_NODE', 'nd_1')",
+                (json.dumps({"effect": {"by": "driver/end-state (DEC-36)"}}),
+                 self.T_RECORDED))
+        if recorded and not retired:
+            entries = [["a1", "PASS", "sha256:r1"], ["a2", "PASS", "sha256:r2"]]
+            unit = {"outcome": "O19" if mode == "ORCHESTRATOR_ELEVATED"
+                    else None, "node_id": "nd_1", "node_key": "implement",
+                    "sequence_id": "sq_1", "attempt_id": "at_1",
+                    "candidate": {"tree": self.TREE, "commit": self.NEW},
+                    "target": {"target_ref": "refs/heads/main",
+                               "expected_old": self.OLD},
+                    "verification": {"sha256": "sha256:" +
+                                     canonical_json_digest(entries)},
+                    "authority_requirement": "PUBLICATION_PERMIT",
+                    "resolution_class": "AUTHORITY", "permits": []}
+            plan.execute("INSERT INTO meta (key, value) VALUES (?, ?)", (
+                "authority_wait:or_1:" + "1" * 32, json.dumps({
+                    "orchestration_id": "or_1", "objective_id": "obj-pw",
+                    "recorded_utc": self.T_RECORDED, "units": [unit]})))
+        plan.commit()
+        plan.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).publication()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).publication()
+        out = []
+        verify.diff(stated, derived, "publication.json", out)
+        self.assertEqual(out, [])
+        return stated, derived
+
+    def _checks(self, derived):
+        (item,) = verify.publication_checks({"publication.json": derived})
+        return item
+
+    def test_a_recorded_wait_passes_every_reading_it_has(self):
+        _stated, derived = self._fixture()
+        (w,) = derived["waits"]
+        self.assertEqual((w["sequence_state"], w["candidate"]["tree"],
+                          w["result_effect"]["new_value"]),
+                         ("VERIFIED", self.TREE, self.NEW))
+        item = self._checks(derived)
+        self.assertEqual(item["checks"], {
+            "PUBLICATION_WAIT_OUTCOME": "PASS",
+            "PUBLICATION_WAIT_BINDING": "PASS",
+            "PUBLICATION_WAIT_AUTHORITY": "PASS",
+            "PUBLICATION_WAIT_CLOSURE": "PASS",
+            "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"}, item["problems"])
+        self.assertEqual(item["interval"], [self.T_VERIFIED, None, None])
+
+    def test_the_o18_resumes_retirement_fails_them(self):
+        _stated, derived = self._fixture(retired=True, recorded=False)
+        item = self._checks(derived)
+        self.assertEqual(item["checks"], {
+            "PUBLICATION_WAIT_OUTCOME": "FAIL",
+            "PUBLICATION_WAIT_BINDING": "FAIL",
+            "PUBLICATION_WAIT_AUTHORITY": "FAIL",
+            "PUBLICATION_WAIT_CLOSURE": "FAIL",
+            "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"})
+        self.assertTrue(any("the end state retired it" in p
+                            for p in item["problems"]), item["problems"])
+
+    def test_an_unrecorded_wait_is_open(self):
+        _stated, derived = self._fixture(recorded=False)
+        self.assertEqual(self._checks(derived)["checks"][
+            "PUBLICATION_WAIT_OUTCOME"], "OPEN")
+
+    def test_a_direct_wait_states_no_delegator_outcome(self):
+        _stated, derived = self._fixture(mode="DIRECT")
+        self.assertEqual(self._checks(derived)["checks"][
+            "PUBLICATION_WAIT_OUTCOME"], "PASS")
+
+    def test_a_permit_that_publishes_the_same_candidate_resumes_it(self):
+        _stated, derived = self._fixture(resumed=True)
+        item = self._checks(derived)
+        self.assertEqual(item["interval"], [self.T_VERIFIED, self.T_GRANTED,
+                                            "PERMIT"])
+        self.assertEqual(item["checks"]["PUBLICATION_WAIT_RESUME"], "PASS",
+                         item["problems"])
+        self.assertEqual(item["checks"]["PUBLICATION_WAIT_AUTHORITY"],
+                         "PASS", item["problems"])
+
+    def test_each_planted_semantic_fault_is_caught(self):
+        for resumed in (False, True):
+            _stated, derived = self._fixture(resumed=resumed)
+            for m in verify.run_publication_matrix(
+                    {"publication.json": derived}):
+                with self.subTest(m["fault"], resumed=resumed):
+                    self.assertTrue(m["caught"], m)
+
+    def test_each_planted_fact_fault_differs(self):
+        stated, derived = self._fixture()
+        plants = [f for f in verify.FAULTS if f[2] == "publication.json"]
+        self.assertEqual(len(plants), 5)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, derived, "publication.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_the_names_are_the_runtimes(self):
+        from intelligence import driver, outcomes
+        self.assertEqual(verify.PUBLICATION_RECORD_KINDS,
+                         (driver.AUTHORITY_WAIT_KEY,
+                          driver.AUTHORITY_SHOWN_KEY))
+        self.assertEqual(verify.PUBLICATION_MODES, outcomes.WAITING_RUN_MODES)
+        self.assertEqual(extract.PUBLICATION_RUN_MODES,
+                         outcomes.WAITING_RUN_MODES)
+        self.assertEqual((verify.PW_OUTCOME, verify.PW_AUTHORITY,
+                          verify.PW_RESOLUTION),
+                         ("O19", outcomes.PUBLICATION_PERMIT,
+                          outcomes.AUTHORITY_RESOLUTION))
+        self.assertEqual(verify.PW_PASSING, outcomes.PASSING_VERIFICATIONS)
+        text = 'notes {"target_ref": "r", "expected_old": "o",' \
+               ' "new_value": "n"} more'
+        self.assertEqual(verify.pw_effect(text), extract.stated_effect(text))
+        self.assertEqual(verify.pw_effect(text)["new_value"],
+                         outcomes.candidate_effect(text)["new_value"])
+
+
+class RelationObservationTests(unittest.TestCase):
+    """D-TF-90 (work order 4, section 8): a post-era observation, made
+    deterministically by the runtime itself. Production's only relation
+    (or_fc94c55f…, DISCOVERED_BY) was created at 19:03:55Z on 2026-12-02,
+    before D-TF-90's era (f0c3c6e, 19:18:08Z), by a run on bb37901; no run
+    on code that holds f0c3c6e has created one, so the reading after the era
+    is OPEN. Here the Coordinator routes a parent, the Delegator's finding
+    becomes a REQUIRED_BY candidate admitted deterministically after the
+    era, the parent completes awaiting its child, and the child completes
+    fulfilled. Both tools read it alike, OBJECTIVE_RELATION passes, and
+    D-TF-90's own production reading over it is after PASS."""
+
+    ERA = "2026-12-02T19:18:08Z"
+
+    def test_a_required_relation_made_after_the_era_reads_after_pass(self):
+        import datetime
+        from autobot.models import instant
+        from intelligence import candidates, closure, ownership
+        from intelligence.coordinator import (
+            CoordinatorService, DeclaredRealizationCoordinatorPolicy)
+        from intelligence.findings import admit_finding
+        from intelligence.planstore import PlanStore
+
+        class Clock:
+            def __init__(self):
+                self.at = datetime.datetime(2026, 12, 3, 7, 0, 0)
+
+            def now(self):
+                self.at += datetime.timedelta(seconds=1)
+                return self.at
+
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        sqlite3.connect(os.path.join(tmp, "autobot.db")).close()
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        clock = Clock()
+
+        def now():
+            return instant(clock.now())
+
+        def route(oid):
+            return CoordinatorService(
+                plan, DeclaredRealizationCoordinatorPolicy(),
+                clock).admit_objective(oid, now())["run"]
+
+        def complete(run, outcome):
+            at = now()
+            with plan.transaction() as cur:
+                plan.complete_orchestration_run(cur, run["orchestration_id"],
+                                                at)
+                cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                            (closure.OUTCOME_KEY + run["orchestration_id"],
+                             json.dumps(outcome, sort_keys=True)))
+            plan.complete_objective(run["objective_id"], at)
+
+        plan.add_objective("obj-parent", "Map the authority plane.",
+                           "operator", now(),
+                           realization="ORCHESTRATOR_ELEVATED")
+        parent = route("obj-parent")
+        with plan.transaction() as cur:
+            plan.create_orchestration_node(
+                cur, "nd_map", parent["orchestration_id"], "map", now(),
+                realization_kind="TASK_CONTRACT", capability="research")
+            cur.execute("INSERT INTO orchestration_authority_bindings"
+                        " (binding_id, node_id, sequence_id, status,"
+                        " bound_utc) VALUES ('ab_map', 'nd_map', 'sq_map',"
+                        " 'COMPLETED', ?)", (now(),))
+        finding = admit_finding(plan, {
+            "attempt_id": "at_map", "sequence_id": "sq_map",
+            "role": "investigator", "finding_class": "implementation_defect",
+            "affected_component": "src/intelligence/proposals_util.py",
+            "significance": "high", "confidence": "high",
+            "relation_to_requirement": "outside",
+            "statement": "the identity digest collides"}, now())
+        ownership.assign_owners(plan, now())
+        candidates.propose(plan, {
+            "parent_objective_id": "obj-parent", "finding_ids": [finding],
+            "evidence_refs": [], "proposed_text": "Fix the identity digest.",
+            "proposed_realization": "DIRECT", "design_constraints": [],
+            "target": {"component": "src/intelligence/proposals_util.py",
+                       "requirements": ["D-TF-12"]},
+            "scope_delta": "the digest is outside the parent's scope",
+            "relation": candidates.REQUIRED_BY},
+            "ORCHESTRATOR", "ORCHESTRATOR@" + parent["orchestration_id"],
+            now())
+        (admitted,) = candidates.admit_candidates(plan, now())
+        self.assertEqual(admitted["status"], candidates.MINTED)
+        child_id = admitted["objective_id"]
+        # The parent's own work is done; it awaits the child it requires.
+        awaiting = closure.fulfillment_of(plan, dict(parent), [], [], [], [])
+        self.assertEqual(awaiting["fulfillment"],
+                         closure.AWAITING_REQUIRED_OBJECTIVES)
+        complete(parent, awaiting)
+        child = route(child_id)
+        complete(child, closure.fulfillment_of(plan, dict(child), [], [], [],
+                                               []))
+        self.assertEqual(candidates.objective_fulfillment(
+            plan, "obj-parent")["fulfillment"], closure.FULFILLED)
+        plan.close()
+
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).realization()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).realization()
+        out = []
+        verify.diff(stated, derived, "realization.json", out)
+        self.assertEqual(out, [])
+        (relation,) = derived["relations"]
+        self.assertEqual(relation["kind"], "REQUIRED_BY")
+        self.assertGreater(relation["created_utc"], self.ERA)
+        items = verify.realization_checks({"realization.json": derived})
+        (reading,) = [i for i in items
+                      if "OBJECTIVE_RELATION" in i["checks"]]
+        self.assertEqual(reading["checks"]["OBJECTIVE_RELATION"], "PASS",
+                         reading["problems"])
+        doc = {"id": "D-TF-90", "production": [
+            {"check": "OBJECTIVE_RELATION", "era_basis": "relation_created"}]}
+        (entry,) = verify.production(
+            doc, {"start_utc": self.ERA},
+            {"realization.json": derived,
+             "sequences.json": {"sequences": []},
+             "sessions.json": {"sessions": []},
+             "staging.json": {"stagings": []}},
+            {"sessions": [], "realization": items}, None)
+        self.assertEqual((entry["before"], entry["after"],
+                          entry["items_after"]), ("OPEN", "PASS", 1))
 
 
 class RelationReadingTests(unittest.TestCase):

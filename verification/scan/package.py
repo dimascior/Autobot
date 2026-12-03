@@ -447,6 +447,12 @@ CLAIMS = (
      " candidate admitted deterministically, one objective per problem, its"
      " relation bound to the parent's fulfillment",
      "D-TF-89", "realization.json", "/readings/OBJECTIVE_PROMOTION/verdict"),
+    # Work order 4 (2026-12-03).
+    ("D-TF-92: verified source-modifying work awaiting publication authority"
+     " was a deterministic outcome, stayed bound to its verified candidate"
+     " with no unit decision applied, and its run and objective stayed open"
+     " while authority had not resolved the boundary",
+     "D-TF-92", "publication_wait.json", "/verdict"),
 )
 
 
@@ -798,6 +804,81 @@ def mail_document(doc, items, objective_id):
                        "observed_reads": sum(MAIL_READ in r["lifecycle"]
                                              for r in rows)},
             "failing": failing, "unchecked": unchecked, "verdict": status}
+
+
+# ------------------------------- the publication boundary (work order 4)
+
+PUBLICATION_READINGS = ("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
+                        "PUBLICATION_WAIT_AUTHORITY",
+                        "PUBLICATION_WAIT_CLOSURE", "PUBLICATION_WAIT_RESUME")
+PUBLICATION_REQUIREMENT = "D-TF-92"
+
+
+def _reading_verdict(values):
+    return "NOT_APPLICABLE" if not values else "FAIL" if "FAIL" in values \
+        else "OPEN" if "OPEN" in values else "PASS"
+
+
+def publication_document(doc, items, objective_id):
+    """D-TF-92 in a package, for one objective: each of its units that
+    reached the publication boundary as the facts state it (its sequence,
+    verified attempt, candidate, the commit and target its result proposes,
+    its permit and the runtime's records of the wait) with the verifier's
+    five readings, located in the facts and the verdicts; each reading's
+    verdict (NOT_APPLICABLE with no subject, FAIL when one fails, OPEN when
+    one is open, PASS otherwise); and which units still wait at the
+    boundary. Waiting is apart from stuck, complete and fulfilled."""
+    waits = [w for w in doc.get("waits") or []
+             if w["objective_id"] == objective_id]
+    by_subject = dict((i.get("subject"), i) for i in items or [])
+    units = []
+    for w in waits:
+        i = by_subject.get(w["sequence_id"]) or {}
+        effect = w.get("result_effect") or {}
+        interval = i.get("interval") or [w["verified_utc"], None, None]
+        units.append({
+            "node_key": w["node_key"], "node_id": w["node_id"],
+            "sequence_id": w["sequence_id"], "attempt_id": w["attempt_id"],
+            "run_mode": w["run_mode"], "candidate": w["candidate"],
+            "commit": effect.get("new_value"),
+            "target": effect.get("target_ref") or w.get("record_target"),
+            "verified_utc": w["verified_utc"], "permit": w["permit"],
+            "authority_requirement": "PUBLICATION_PERMIT",
+            "interval": interval,
+            "waiting": bool(i) and interval[1] is None,
+            "records": [[r["kind"], r["key"], r["recorded_utc"]]
+                        for r in doc.get("records") or []
+                        if any(u.get("node_id") == w["node_id"] and
+                               u.get("sequence_id") == w["sequence_id"]
+                               for u in r.get("units") or [])],
+            "checks": i.get("checks") or {},
+            "problems": i.get("problems") or [],
+            "located": {
+                "fact": fact("publication.json",
+                             "/waits[sequence_id=%s]" % w["sequence_id"]),
+                "verdict": verdict("objectives.json",
+                                   "/publication[subject=%s]"
+                                   % w["sequence_id"]),
+                "source": w.get("source")}})
+    readings = {}
+    for kind in PUBLICATION_READINGS:
+        rows = [{"subject": u["sequence_id"], "verdict": u["checks"][kind]}
+                for u in units if u["checks"].get(kind) not in (
+                    None, "NOT_APPLICABLE")]
+        readings[kind] = {
+            "requirement": PUBLICATION_REQUIREMENT,
+            "verdict": _reading_verdict([r["verdict"] for r in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]"
+                                       % PUBLICATION_REQUIREMENT)}
+    own = [r["verdict"] for r in readings.values()
+           if r["verdict"] != "NOT_APPLICABLE"]
+    return {"objective_id": objective_id, "units": units,
+            "readings": readings,
+            "waiting_at_the_boundary": [u["sequence_id"] for u in units
+                                        if u["waiting"]],
+            "verdict": _reading_verdict(own)}
 
 
 # ------------------------------------- objective realization (2026-12-02)
@@ -1931,6 +2012,25 @@ class Package:
                                                "/realization")}
         self.emit("realization.json", body)
 
+    # -- the publication boundary (work order 4, D-TF-92) ---------------------
+    def publication(self):
+        g = self.g
+        doc = g.facts.get("publication.json")
+        if doc is None:
+            self.emit("publication_wait.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no publication facts (its"
+                          " extractor is older than scan-extractor/v8)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "publication") or []
+        body = publication_document(doc, items, self.o.oid)
+        body["located"] = {"facts": fact("publication.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/publication")}
+        self.emit("publication_wait.json", body)
+
     # -- the work order's records, one document each (phase 18) --------------
     def realization_records(self):
         """The records the readings rest on, for the objective and those
@@ -2284,6 +2384,7 @@ def main(argv=None):
         pkg.mail()
         pkg.realization()
         pkg.realization_records()
+        pkg.publication()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

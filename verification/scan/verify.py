@@ -122,7 +122,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
-                 "mail.json", "realization.json")
+                 "mail.json", "realization.json", "publication.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -2109,6 +2109,29 @@ class Derivation:
         if has(self.intel, "environment_evidence"):
             for r in self.intel.rows("SELECT * FROM environment_evidence"):
                 evidence[r["evidence_id"]] = r
+        # Work order 4: the runtime's own diagnosis of each piece of
+        # evidence, the first recorded for it.
+        diagnosed = {}
+        if has(self.intel, "environment_diagnoses"):
+            for r in sorted(self.intel.rows(
+                    "SELECT * FROM environment_diagnoses"),
+                    key=lambda r: (r["recorded_utc"], r["diagnosis_id"])):
+                diagnosed.setdefault(r["evidence_id"], r)
+
+        def diagnosis(eid):
+            r = diagnosed.get(eid)
+            if r is None:
+                return None
+            body = parse(r["diagnosis"], {})
+            body = body if isinstance(body, dict) else {}
+            ev = evidence.get(eid)
+            return {"diagnosis_id": r["diagnosis_id"], "cause": r["cause"],
+                    "statement": body.get("statement"),
+                    "differs": body.get("differs") or [],
+                    "bound": ev is not None and body.get(
+                        "evidence_sha256") == digest(
+                            (ev["facts"] or "").encode("utf-8")),
+                    "source": self.pref("environment_diagnoses", r)}
         asked = {}
         if has(self.intel, "orchestration_engineering_bindings"):
             for b in self.intel.rows(
@@ -2196,6 +2219,7 @@ class Derivation:
                     "required": ev_facts.get("required"),
                     "captured": ev_facts.get("captured"),
                     "source": self.pref("environment_evidence", ev)},
+                "runtime_diagnosis": diagnosis(eid),
                 "diagnoses": diagnoses})
         launches = []
         for eid in sorted(evidence):
@@ -2212,9 +2236,174 @@ class Derivation:
                 "refusing": f.get("closures_refusing_live") or [],
                 "excluded": f.get("contracts_requiring_another_interpreter")
                 or [],
+                "diagnosis": diagnosis(eid),
                 "source": self.pref("environment_evidence", r)})
         return {"halts": halts, "launches": launches,
                 "closure_pins": sorted(pins)}
+
+
+    def publication(self):
+        """D-TF-92, re-derived on the verifier's own reading: each unit of
+        an orchestrated run (ORCHESTRATOR_ELEVATED or DIRECT) bound to a
+        sequence the journal shows VERIFIED whose verified attempt froze a
+        SOURCE_MODIFYING candidate, with what authority, the plan and the
+        store hold of it; and the runtime's wait records."""
+        def has(snap, table):
+            return snap.one("SELECT name FROM sqlite_master WHERE type ="
+                            " 'table' AND name = ?", (table,)) is not None
+
+        records = []
+        for r in sorted(self.intel.rows("SELECT * FROM meta"),
+                        key=lambda r: r["key"]):
+            key = r["key"] or ""
+            if not key.startswith(PUBLICATION_RECORD_KINDS):
+                continue
+            body = parse(r["value"], {})
+            body = body if isinstance(body, dict) else {}
+            records.append({
+                "key": key,
+                "kind": "WAIT" if key.startswith(PUBLICATION_RECORD_KINDS[0])
+                else "SHOWN",
+                "orchestration_id": body.get("orchestration_id"),
+                "objective_id": body.get("objective_id"),
+                "recorded_utc": body.get("recorded_utc"),
+                "input_digest": body.get("input_digest"),
+                "units": [pw_unit(u) for u in body.get("units") or []],
+                "source": self.pref("meta", r)})
+        if not (has(self.intel, "orchestration_runs") and
+                has(self.auth, "attempt_candidates")):
+            return {"waits": [], "records": records}
+        verified, left, granted = {}, {}, {}
+        for e in self.auth.rows("SELECT seq, payload, appended_utc FROM"
+                                " transition_journal ORDER BY seq"):
+            if "VERIFIED" not in (e["payload"] or "") and \
+                    "grant-permit" not in (e["payload"] or ""):
+                continue
+            p = parse(e["payload"], {})
+            sid = p.get("subject_id")
+            if p.get("machine") == "sequence" and \
+                    p.get("to_state") == "VERIFIED":
+                verified.setdefault(sid, e["appended_utc"])
+            elif p.get("machine") == "sequence" and \
+                    p.get("from_state") == "VERIFIED" and sid in verified:
+                left.setdefault(sid, e["appended_utc"])
+            elif p.get("machine") == "standing_permit_state" and \
+                    p.get("rule") == "ch2:grant-permit":
+                granted.setdefault(sid, e["appended_utc"])
+        runs = [r for r in self.intel.rows(
+            "SELECT * FROM orchestration_runs ORDER BY created_utc,"
+            " orchestration_id") if r.get("mode") in PUBLICATION_MODES]
+        waits = []
+        for run in runs:
+            obj = self.intel.one("SELECT status, completed_utc FROM objectives"
+                                 " WHERE objective_id = ?",
+                                 (run["objective_id"],)) or {}
+            for n in self.intel.rows(
+                    "SELECT * FROM orchestration_nodes WHERE"
+                    " orchestration_id = ? ORDER BY created_utc, rowid",
+                    (run["orchestration_id"],)):
+                for b in self.intel.rows(
+                        "SELECT * FROM orchestration_authority_bindings WHERE"
+                        " node_id = ? ORDER BY binding_ordinal, rowid",
+                        (n["node_id"],)):
+                    sid = b.get("sequence_id")
+                    if not sid or sid not in verified:
+                        continue
+                    seq = self.auth.one("SELECT * FROM sequences WHERE"
+                                        " sequence_id = ?", (sid,))
+                    attempts = self.auth.rows(
+                        "SELECT rowid AS r, attempt_id, state, created_utc"
+                        " FROM attempts WHERE sequence_id = ? ORDER BY rowid",
+                        (sid,))
+                    done = [a for a in attempts if a["state"] == "VERIFIED"]
+                    att = done[-1] if done else None
+                    cand = self.auth.one(
+                        "SELECT * FROM attempt_candidates WHERE attempt_id"
+                        " = ?", (att["attempt_id"],)) if att else None
+                    if seq is None or cand is None or \
+                            cand.get("finalization_class") != \
+                            "SOURCE_MODIFYING":
+                        continue
+                    arts = self.auth.rows(
+                        "SELECT rowid AS r, content_sha256 FROM"
+                        " attempt_artifacts WHERE attempt_id = ?",
+                        (att["attempt_id"],))
+                    art = max(arts, key=lambda a: a["r"]) if arts else None
+                    data = self.store.get(art["content_sha256"]) if art \
+                        else None
+                    rec = self.auth.one("SELECT content_address FROM records"
+                                        " WHERE record_hash = ?",
+                                        (seq["record_hash"],)) or {}
+                    rdata = self.store.get(rec.get("content_address"))
+                    record = parse(rdata.decode("utf-8", "replace"), {}) \
+                        if rdata else {}
+                    record = record if isinstance(record, dict) else {}
+                    permit = self.auth.one("SELECT * FROM permit_state WHERE"
+                                           " sequence_id = ?", (sid,))
+                    decisions = []
+                    for p in self.intel.rows(
+                            "SELECT * FROM proposals WHERE origin_id = ?"
+                            " ORDER BY created_utc, proposal_id",
+                            (n["node_id"],)):
+                        if p["class"] not in PW_DECISIONS:
+                            continue
+                        body = parse(p["body"], {})
+                        effect = (body if isinstance(body, dict) else {}
+                                  ).get("effect") or {}
+                        decisions.append([p["proposal_id"], p["class"],
+                                          p["status"], p["created_utc"],
+                                          effect.get("by")])
+                    intents = self.auth.rows(
+                        "SELECT * FROM effect_intents WHERE sequence_id = ?",
+                        (sid,))
+                    intents.sort(key=lambda i: (i["created_utc"] or "",
+                                                i["intent_id"]))
+                    waits.append({
+                        "node_id": n["node_id"], "node_key": n["node_key"],
+                        "node_status": n["status"],
+                        "orchestration_id": run["orchestration_id"],
+                        "run_mode": run["mode"], "run_status": run["status"],
+                        "run_completed_utc": run.get("completed_utc"),
+                        "objective_id": run["objective_id"],
+                        "objective_status": obj.get("status"),
+                        "objective_completed_utc": obj.get("completed_utc"),
+                        "binding_id": b["binding_id"],
+                        "binding_ordinal": b["binding_ordinal"],
+                        "binding_status": b["status"],
+                        "binding_superseded_utc": b.get("superseded_utc"),
+                        "sequence_id": sid, "sequence_state": seq["state"],
+                        "verified_utc": verified[sid],
+                        "left_verified_utc": left.get(sid),
+                        "attempt_id": att["attempt_id"],
+                        "attempts": [[a["attempt_id"], a["state"],
+                                      a["created_utc"]] for a in attempts],
+                        "candidate": {
+                            "admission_id": cand["admission_id"],
+                            "receipt_sha256": cand["content_sha256"],
+                            "tree": cand.get("candidate_tree"),
+                            "admitted_utc": cand["admitted_utc"]},
+                        "result_effect": pw_effect(
+                            data.decode("utf-8", "replace") if data else ""),
+                        "record_target": (record.get("source_domain") or {}
+                                          ).get("target_ref"),
+                        "verifications": sorted(
+                            [v["assertion_id"], v["outcome"],
+                             v["receipt_sha256"]] for v in self.auth.rows(
+                                "SELECT * FROM attempt_verifications WHERE"
+                                " attempt_id = ?", (att["attempt_id"],))),
+                        "permit": None if permit is None else {
+                            "permitted_uses": permit["permitted_uses"],
+                            "consumed_uses": permit["consumed_uses"],
+                            "reserved_uses": permit["reserved_uses"],
+                            "granted_utc": granted.get(sid)},
+                        "intents": [[i["intent_id"], i["attempt_id"],
+                                     i.get("target"), i.get("expected_old"),
+                                     i.get("new_value"), i["state"],
+                                     i["created_utc"]] for i in intents],
+                        "decisions": decisions,
+                        "source": self.pref(
+                            "orchestration_authority_bindings", b)})
+        return {"waits": waits, "records": records}
 
 
 def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
@@ -2242,6 +2431,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["parts.json"] = d.parts()
     truth["launches.json"] = d.launches()
     truth["environment.json"] = d.environment()
+    truth["publication.json"] = d.publication()
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -2767,7 +2957,16 @@ def environment_checks(truth):
     registered closures' pins. ENVIRONMENT_DIAGNOSIS: a halt whose
     interpreter is what differs has diagnoses that name the interpreter;
     one that names none contradicts the evidence (the B26 run's Engineer
-    named a sandboxed provider). OPEN while no diagnosis is adopted."""
+    named a sandboxed provider). OPEN while no diagnosis is adopted.
+
+    Work order 4: the runtime's own diagnosis of a launch or a halt is read
+    too, against what this verifier derives from the evidence's facts: the
+    cause (the interpreter when a closure pins another or a contract was
+    frozen for another, or a halt's interpreter is what differs; else
+    nothing, or for a halt something other); words that name the live
+    interpreter and each closure or contract concerned, or the versions;
+    and a binding to the evidence's exact recorded facts. A launch with no
+    recorded diagnosis reads OPEN: there is no claim to read."""
     doc = truth.get("environment.json") or {}
     out = []
     for h in doc.get("halts") or []:
@@ -2783,22 +2982,38 @@ def environment_checks(truth):
                     canon(ev.get("captured")) != canon(h["captured"]):
                 problems.append("the recorded facts are not the records'")
         adopted = [d for d in h["diagnoses"] if d["adopted"]]
-        if h["verdict"] != "INTERPRETER_MISMATCH":
+        own = h.get("runtime_diagnosis")
+        found = []
+        if own is not None:
+            cause = "INTERPRETER" if h["verdict"] == \
+                "INTERPRETER_MISMATCH" else "OTHER"
+            if own["cause"] != cause:
+                found.append("the runtime's diagnosis says %s; the evidence"
+                             " gives %s" % (own["cause"], cause))
+            if not own["bound"]:
+                found.append("the runtime's diagnosis is not of the recorded"
+                             " evidence")
+            if cause == "INTERPRETER" and not mentions_interpreter(
+                    own["statement"], h["required"], h["captured"]):
+                found.append("the runtime's diagnosis names no interpreter")
+        if h["verdict"] == "INTERPRETER_MISMATCH" and adopted and not all(
+                d["names_interpreter"] for d in adopted):
+            found.append("a diagnosis names no interpreter: it contradicts"
+                         " the environment evidence")
+        if found:
+            diagnosis = "FAIL"
+        elif own is None and h["verdict"] != "INTERPRETER_MISMATCH":
             diagnosis = "NOT_APPLICABLE"
-        elif not adopted:
+        elif own is None and not adopted:
             diagnosis = "OPEN"
         else:
-            diagnosis = "PASS" if all(d["names_interpreter"]
-                                      for d in adopted) else "FAIL"
+            diagnosis = "PASS"
         out.append({"subject": h["sequence_id"], "kind": "HALT",
                     "when": h["halted_utc"],
                     "checks": {"ENVIRONMENT_EVIDENCE":
                                "PASS" if not problems else "FAIL",
                                "ENVIRONMENT_DIAGNOSIS": diagnosis},
-                    "problems": problems + (
-                        ["a diagnosis names no interpreter: it contradicts"
-                         " the environment evidence"]
-                        if diagnosis == "FAIL" else [])})
+                    "problems": problems + found})
     pins = sorted(doc.get("closure_pins") or [])
     for l in doc.get("launches") or []:
         problems = []
@@ -2811,12 +3026,301 @@ def environment_checks(truth):
         if l["verdict"] != expected or sorted(l["refusing"]) != refusing:
             problems.append("its verdict %s does not follow from its facts"
                             " (%s)" % (l["verdict"], expected))
+        own = l.get("diagnosis")
+        found = []
+        if own is None:
+            diagnosis = "OPEN"
+        else:
+            cause = "INTERPRETER" if refusing or l["excluded"] else "NONE"
+            statement = own["statement"] or ""
+            if own["cause"] != cause:
+                found.append("the runtime's diagnosis says %s; the launch's"
+                             " facts give %s" % (own["cause"], cause))
+            if not own["bound"]:
+                found.append("the runtime's diagnosis is not of the recorded"
+                             " evidence")
+            if not l["live"] or l["live"] not in statement:
+                found.append("the runtime's diagnosis does not name the live"
+                             " interpreter")
+            missing = [x for x in refusing + sorted(l["excluded"])
+                       if x not in statement]
+            if missing:
+                found.append("the runtime's diagnosis does not name %s"
+                             % ", ".join(missing))
+            diagnosis = "FAIL" if found else "PASS"
         out.append({"subject": l["launch_id"], "kind": "LAUNCH",
                     "when": l["recorded_utc"],
                     "checks": {"ENVIRONMENT_EVIDENCE":
-                               "PASS" if not problems else "FAIL"},
-                    "problems": problems})
+                               "PASS" if not problems else "FAIL",
+                               "ENVIRONMENT_DIAGNOSIS": diagnosis},
+                    "problems": problems + found})
     return out
+
+
+# ------------------------------------ the publication boundary (D-TF-92)
+# Work order 4, on this verifier's own reading of the design (the runtime's
+# rules restated here, not imported): a source-modifying unit of an
+# ORCHESTRATOR_ELEVATED or DIRECT run whose sequence is VERIFIED with no
+# permit waits at the publication boundary, from the instant the journal
+# shows it VERIFIED until a permit is granted (or authority moves it). While
+# it waits it stays bound to its verified candidate, takes no unit decision,
+# and its run and objective stay open; the runtime's records of the wait
+# state the outcome (O19 on an ORCHESTRATOR_ELEVATED run, none on a DIRECT
+# one), the candidate, the target, the verification and the authority it
+# needs; a permit publishes that same candidate.
+
+PUBLICATION_KINDS = ("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
+                     "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
+                     "PUBLICATION_WAIT_RESUME")
+PUBLICATION_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
+PUBLICATION_RECORD_KINDS = ("authority_wait:", "authority_shown:")
+PW_DECISIONS = ("RETIRE_UNIT", "RETRY_UNIT", "REVISE_UNIT")
+PW_OUTCOME = "O19"
+PW_AUTHORITY = "PUBLICATION_PERMIT"
+PW_RESOLUTION = "AUTHORITY"
+PW_PASSING = ("PASS", "ATTESTED")
+_PW_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
+                        re.DOTALL)
+
+
+def pw_effect(text):
+    """The effect a result states, on this verifier's reading: the result
+    as one JSON object, else its first object naming a target ref and a new
+    value; each field None unless it is text."""
+    value = parse(text, None)
+    if not isinstance(value, dict):
+        m = _PW_OBJECT.search(text or "")
+        value = parse(m.group(), None) if m else None
+    value = value if isinstance(value, dict) else {}
+    out = {}
+    for k in ("target_ref", "expected_old", "new_value"):
+        v = value.get(k)
+        out[k] = v if isinstance(v, str) else None
+    return out
+
+
+def pw_unit(u):
+    """A unit of a runtime wait record, as the facts state it."""
+    u = u if isinstance(u, dict) else {}
+
+    def part(name):
+        v = u.get(name)
+        return v if isinstance(v, dict) else {}
+    return {"outcome": u.get("outcome"), "node_id": u.get("node_id"),
+            "sequence_id": u.get("sequence_id"),
+            "attempt_id": u.get("attempt_id"),
+            "candidate_tree": part("candidate").get("tree"),
+            "candidate_commit": part("candidate").get("commit"),
+            "target_ref": part("target").get("target_ref"),
+            "expected_old": part("target").get("expected_old"),
+            "verification_sha256": part("verification").get("sha256"),
+            "authority_requirement": u.get("authority_requirement"),
+            "resolution_class": u.get("resolution_class"),
+            "permits": u.get("permits")}
+
+
+def pw_verification_sha(verifications):
+    """The identity of an attempt's verifications, as the runtime states it:
+    the digest of [assertion, outcome, receipt] sorted by assertion."""
+    return digest(canon(sorted([v[0], v[1], v[2]] for v in verifications or [])
+                        ).encode("utf-8"))
+
+
+def pw_interval(w):
+    """(start, end, how) of one wait: from the instant the journal shows it
+    VERIFIED to the first permit granted after it (how PERMIT) or the
+    instant authority moved it on (how AUTHORITY); end None while it still
+    waits."""
+    start = w["verified_utc"]
+    ends = []
+    granted = (w.get("permit") or {}).get("granted_utc")
+    if granted and instant_key(granted) > instant_key(start):
+        ends.append((instant_key(granted), granted, "PERMIT"))
+    if w.get("left_verified_utc"):
+        ends.append((instant_key(w["left_verified_utc"]),
+                     w["left_verified_utc"], "AUTHORITY"))
+    if not ends:
+        return start, None, None
+    _k, end, how = min(ends)
+    return start, end, how
+
+
+def _pw_inside(t, start, end):
+    if not t:
+        return False
+    k = instant_key(t)
+    return k >= instant_key(start) and (end is None or k < instant_key(end))
+
+
+def publication_checks(truth):
+    """The five PUBLICATION_WAIT readings, one item per verified
+    source-modifying unit of an orchestrated run, dated by its
+    verification."""
+    doc = truth.get("publication.json") or {}
+    recorded = {}
+    for r in doc.get("records") or []:
+        for u in r.get("units") or []:
+            recorded.setdefault((u.get("node_id"), u.get("sequence_id")),
+                                []).append((r, u))
+    out = []
+    for w in doc.get("waits") or []:
+        start, end, how = pw_interval(w)
+        granted = (w.get("permit") or {}).get("granted_utc")
+        subject = {"subject": w["sequence_id"], "node_key": w["node_key"],
+                   "objective_id": w["objective_id"],
+                   "orchestration_id": w["orchestration_id"], "when": start,
+                   "interval": [start, end, how]}
+        if granted and instant_key(granted) <= instant_key(start):
+            # A permit before verification: the unit never waited.
+            out.append(dict(subject, checks=dict(
+                (k, "NOT_APPLICABLE") for k in PUBLICATION_KINDS),
+                problems=[]))
+            continue
+
+        def inside(t):
+            return _pw_inside(t, start, end)
+        effect = w.get("result_effect") or {}
+        target = effect.get("target_ref") or w.get("record_target")
+        vsha = pw_verification_sha(w.get("verifications"))
+        applied = [d for d in w.get("decisions") or []
+                   if d[2] == "APPLIED" and inside(d[3])]
+        by_end_state = [d for d in applied if "end-state" in (d[4] or "")]
+        run_closed = inside(w.get("run_completed_utc"))
+        mine = recorded.get((w["node_id"], w["sequence_id"])) or []
+        checks, problems = {}, []
+
+        # PUBLICATION_WAIT_OUTCOME
+        found = []
+        expected = PW_OUTCOME if w["run_mode"] == "ORCHESTRATOR_ELEVATED" \
+            else None
+        if not all(v[1] in PW_PASSING for v in w.get("verifications") or []):
+            found.append("a verification of its attempt did not pass")
+        for r, u in mine:
+            said = "%s record %s" % (r["kind"].lower(), r["key"])
+            if u.get("outcome") != expected:
+                found.append("%s names outcome %s, not %s" % (
+                    said, u.get("outcome"), expected))
+            if u.get("attempt_id") != w["attempt_id"]:
+                found.append("%s names attempt %s; the verified attempt is"
+                             " %s" % (said, u.get("attempt_id"),
+                                      w["attempt_id"]))
+            if u.get("candidate_tree") != w["candidate"]["tree"]:
+                found.append("%s names candidate tree %s; authority froze"
+                             " %s" % (said, u.get("candidate_tree"),
+                                      w["candidate"]["tree"]))
+            if u.get("candidate_commit") != effect.get("new_value"):
+                found.append("%s names commit %s; the result proposes %s" % (
+                    said, u.get("candidate_commit"), effect.get("new_value")))
+            if u.get("target_ref") != target or \
+                    u.get("expected_old") != effect.get("expected_old"):
+                found.append("%s names target %s from %s; the result"
+                             " proposes %s from %s" % (
+                                 said, u.get("target_ref"),
+                                 u.get("expected_old"), target,
+                                 effect.get("expected_old")))
+            if u.get("verification_sha256") != vsha:
+                found.append("%s names verification %s; the attempt's is %s"
+                             % (said, u.get("verification_sha256"), vsha))
+            if u.get("authority_requirement") != PW_AUTHORITY or \
+                    u.get("resolution_class") != PW_RESOLUTION or \
+                    (u.get("permits") or []) != []:
+                found.append("%s does not name the publication permit it"
+                             " waits for, or permits a decision" % said)
+            if not inside(r.get("recorded_utc")):
+                found.append("%s was recorded outside the wait" % said)
+        if mine:
+            checks["PUBLICATION_WAIT_OUTCOME"] = "FAIL" if found else "PASS"
+        elif by_end_state or run_closed:
+            found.append("it waited for publication authority and no wait"
+                         " was recorded: %s" % (
+                             "the end state retired it" if by_end_state
+                             else "its run completed"))
+            checks["PUBLICATION_WAIT_OUTCOME"] = "FAIL"
+        elif end is not None:
+            checks["PUBLICATION_WAIT_OUTCOME"] = "NOT_APPLICABLE"
+        else:
+            checks["PUBLICATION_WAIT_OUTCOME"] = "OPEN"
+        problems += ["PUBLICATION_WAIT_OUTCOME: " + p for p in found]
+
+        # PUBLICATION_WAIT_BINDING
+        found = []
+        if inside(w.get("binding_superseded_utc")) or (
+                end is None and w["binding_status"] in ("FAILED",
+                                                        "SUPERSEDED")):
+            found.append("its binding became %s at %s while it waited" % (
+                w["binding_status"], w.get("binding_superseded_utc")))
+        later = [a[0] for a in w.get("attempts") or []
+                 if a[2] and instant_key(a[2]) > instant_key(start)]
+        if later:
+            found.append("attempt(s) %s began after it was verified"
+                         % ", ".join(later))
+        if end is None and w.get("node_status") == "CANCELLED":
+            found.append("its unit was cancelled while it waited")
+        checks["PUBLICATION_WAIT_BINDING"] = "FAIL" if found else "PASS"
+        problems += ["PUBLICATION_WAIT_BINDING: " + p for p in found]
+
+        # PUBLICATION_WAIT_AUTHORITY
+        found = ["%s %s was applied while it waited (%s)" % (
+            d[1], d[0], d[4] or "the Delegator") for d in applied]
+        early = [i for i in w.get("intents") or []
+                 if not granted or instant_key(i[6]) < instant_key(granted)]
+        if early:
+            found.append("publication began without a permit (%s)"
+                         % early[0][0])
+        checks["PUBLICATION_WAIT_AUTHORITY"] = "FAIL" if found else "PASS"
+        problems += ["PUBLICATION_WAIT_AUTHORITY: " + p for p in found]
+
+        # PUBLICATION_WAIT_CLOSURE
+        found = []
+        if run_closed:
+            found.append("its run completed at %s while it waited"
+                         % w["run_completed_utc"])
+        if inside(w.get("objective_completed_utc")):
+            found.append("its objective completed at %s while it waited"
+                         % w["objective_completed_utc"])
+        if end is None and not run_closed and w["run_status"] != "ACTIVE":
+            found.append("its run is %s while it waits" % w["run_status"])
+        checks["PUBLICATION_WAIT_CLOSURE"] = "FAIL" if found else "PASS"
+        problems += ["PUBLICATION_WAIT_CLOSURE: " + p for p in found]
+
+        # PUBLICATION_WAIT_RESUME
+        if how != "PERMIT":
+            checks["PUBLICATION_WAIT_RESUME"] = "NOT_APPLICABLE"
+        else:
+            found = []
+            after = [i for i in w.get("intents") or []
+                     if instant_key(i[6]) >= instant_key(granted)]
+            commit = next((u.get("candidate_commit") for _r, u in mine
+                           if u.get("candidate_commit")),
+                          effect.get("new_value"))
+            if not after:
+                found.append("no publication followed the permit")
+            else:
+                i = after[0]
+                if i[1] != w["attempt_id"]:
+                    found.append("the publication names attempt %s, not the"
+                                 " waiting %s" % (i[1], w["attempt_id"]))
+                if i[4] != commit:
+                    found.append("the publication's new value %s is not the"
+                                 " waiting candidate's %s" % (i[4], commit))
+                if i[2] != target:
+                    found.append("the publication's target %s is not %s"
+                                 % (i[2], target))
+            if later:
+                found.append("a replacement attempt ran before it was"
+                             " published")
+            checks["PUBLICATION_WAIT_RESUME"] = "FAIL" if found else "PASS"
+            problems += ["PUBLICATION_WAIT_RESUME: " + p for p in found]
+        out.append(dict(subject, checks=checks, problems=problems))
+    return out
+
+
+def publication_items(checks, kind):
+    """D-TF-92's production readings: one item per wait, dated by its
+    verification."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("publication") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
 # -------------------------------------------------------- mail (D-TF-82)
@@ -4827,6 +5331,7 @@ def run_checks(truth, store):
             "revisions": revisions, "reasoning": reasoning_out,
             "parts": part_checks(truth), "launches": launch_checks(truth),
             "environment": environment_checks(truth),
+            "publication": publication_checks(truth),
             "mail": mail_checks(truth),
             "realization": realization_checks(truth), "global": globals_}
 
@@ -5399,6 +5904,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = mail_items(checks, kind)
         elif kind in REALIZATION_KINDS:
             items = realization_items(checks, kind)
+        elif kind in PUBLICATION_KINDS:
+            items = publication_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -5743,6 +6250,19 @@ FAULTS = [
          "names_interpreter"]))(_first(
              [x for h in d["halts"] for x in h["diagnoses"]],
              lambda x: x["adopted"]))),
+    # Work order 4: the runtime's own diagnosis, a claim apart.
+    ("a launch's runtime diagnosis given another cause", "FACT_MISMATCH",
+     "environment.json",
+     lambda d: (lambda x: x.update(cause="INTERPRETER" if x["cause"] !=
+                                   "INTERPRETER" else "NONE"))(_first(
+         [l["diagnosis"] for l in d["launches"] if l.get("diagnosis")],
+         lambda x: True))),
+    ("a runtime diagnosis said bound to its evidence, or not",
+     "FACT_MISMATCH", "environment.json",
+     lambda d: (lambda x: x.update(bound=not x["bound"]))(_first(
+         [l["diagnosis"] for l in d["launches"] if l.get("diagnosis")] +
+         [h["runtime_diagnosis"] for h in d["halts"]
+          if h.get("runtime_diagnosis")], lambda x: True))),
     # D-TF-82: role mail, each fact the mail checks rest on.
     ("a message's content sha256 changed", "FACT_MISMATCH", "mail.json",
      lambda d: _first(d["messages"], lambda m: True).update(
@@ -5824,6 +6344,29 @@ FAULTS = [
      lambda d: (lambda r: r.update(kind="REQUIRED_BY" if r["kind"] !=
                                    "REQUIRED_BY" else "DISCOVERED_BY"))(
          _first(d["relations"], lambda r: True))),
+    # Work order 4 (D-TF-92): the publication boundary's facts.
+    ("a waiting unit's candidate tree changed", "FACT_MISMATCH",
+     "publication.json",
+     lambda d: _first(d["waits"], lambda w: True)["candidate"].update(
+         tree="0" * 40)),
+    ("a waiting unit's binding status changed", "FACT_MISMATCH",
+     "publication.json",
+     lambda d: (lambda w: w.update(binding_status="FAILED" if w[
+         "binding_status"] != "FAILED" else "ACTIVE"))(_first(
+             d["waits"], lambda w: True))),
+    ("a unit decision on a waiting unit said applied", "FACT_MISMATCH",
+     "publication.json",
+     lambda d: _first(d["waits"], lambda w: True)["decisions"].append(
+         ["prop:" + "9" * 64, "RETIRE_UNIT", "APPLIED",
+          _first(d["waits"], lambda w: True)["verified_utc"], None])),
+    ("a waiting unit's run said completed", "FACT_MISMATCH",
+     "publication.json",
+     lambda d: _first(d["waits"], lambda w: True).update(
+         run_completed_utc="2000-01-01T00:00:00.000Z")),
+    ("a wait record's target changed", "FACT_MISMATCH", "publication.json",
+     lambda d: _first([u for r in d["records"] for u in r["units"]],
+                      lambda u: True).update(
+         target_ref="refs/heads/elsewhere")),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -5843,6 +6386,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "END_STATE_CONVERGED", "TERMINAL_CLAIM",
                "LAUNCH_IDENTITY", "LAUNCH_IDENTITY", "ROUTE_IDENTITY",
                "ENVIRONMENT_EVIDENCE", "ENVIRONMENT_DIAGNOSIS",
+               "ENVIRONMENT_DIAGNOSIS", "ENVIRONMENT_DIAGNOSIS",
                "MAIL_CHAIN", "MAIL_BINDING", "MAIL_BINDING", "MAIL_CHAIN",
                "MAIL_LIFECYCLE", "MAIL_LIFECYCLE", "MAIL_FORWARD",
                "MAIL_READ", "MAIL_REPLY", "MAIL_NOTICE",
@@ -5852,6 +6396,9 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "ENGINEERING_REASONING_APPLIED", "FINDING_OWNERSHIP",
                "OBJECTIVE_CANDIDATE", "OBJECTIVE_PROMOTION",
                "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION",
+               "PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
+               "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
+               "PUBLICATION_WAIT_OUTCOME",
                "GENERATION")
 
 
@@ -6129,6 +6676,127 @@ def run_realization_matrix(truth):
     return out
 
 
+# Work order 4 (D-TF-92), section 10: each fault planted into a copy of the
+# re-derived publication facts, as the runtime would have recorded it had it
+# done the wrong thing at the publication boundary, must make the reading it
+# names FAIL on a problem the facts did not already have.
+
+def _pw_recorded(d):
+    """A wait the runtime recorded, and its first recorded unit."""
+    for w in d.get("waits") or []:
+        for r in d.get("records") or []:
+            for u in r.get("units") or []:
+                if u.get("node_id") == w["node_id"] and \
+                        u.get("sequence_id") == w["sequence_id"]:
+                    return w, r, u
+    raise NothingToPlant()
+
+
+def _plant_pw_candidate(d):
+    _w, _r, u = _pw_recorded(d)
+    u["candidate_tree"] = "0" * 40
+
+
+def _plant_pw_target(d):
+    _w, _r, u = _pw_recorded(d)
+    u["target_ref"] = "refs/heads/elsewhere"
+
+
+def _pw_decision(cls, by=None):
+    def plant(d):
+        w, r, _u = _pw_recorded(d)
+        w["decisions"].append(["prop:" + "8" * 64, cls, "APPLIED",
+                               r["recorded_utc"], by])
+    return plant
+
+
+def _plant_pw_retired(d):
+    w, r, _u = _pw_recorded(d)
+    at = r["recorded_utc"]
+    w["decisions"].append(["prop:" + "7" * 64, "RETIRE_UNIT", "APPLIED", at,
+                           "driver/end-state (DEC-36)"])
+    w.update(binding_status="FAILED", binding_superseded_utc=at,
+             node_status="CANCELLED", run_status="COMPLETED",
+             run_completed_utc=at)
+
+
+def _plant_pw_unpermitted(d):
+    w, r, _u = _pw_recorded(d)
+    effect = w.get("result_effect") or {}
+    w["intents"].append(["in_" + "6" * 32, w["attempt_id"],
+                         effect.get("target_ref"), effect.get("expected_old"),
+                         effect.get("new_value"), "PENDING",
+                         r["recorded_utc"]])
+    w["permit"] = None
+
+
+def _plant_pw_resumed_other(d):
+    """A permit granted inside the wait, and the first publication after it
+    of another value than the waiting candidate's."""
+    w, r, _u = _pw_recorded(d)
+    at = r["recorded_utc"]
+    effect = w.get("result_effect") or {}
+    w["permit"] = {"permitted_uses": 1, "consumed_uses": 1,
+                   "reserved_uses": 0, "granted_utc": at}
+    w["intents"].insert(0, ["in_" + "5" * 32, w["attempt_id"],
+                            effect.get("target_ref"),
+                            effect.get("expected_old"), "0" * 40, "HAPPENED",
+                            at])
+
+
+PUBLICATION_FAULTS = [
+    ("O19 candidate changed", ("PUBLICATION_WAIT_OUTCOME",),
+     _plant_pw_candidate),
+    ("O19 target changed", ("PUBLICATION_WAIT_OUTCOME",), _plant_pw_target),
+    ("O19 with RETRY_UNIT applied", ("PUBLICATION_WAIT_AUTHORITY",),
+     _pw_decision("RETRY_UNIT")),
+    ("O19 with REVISE_UNIT applied", ("PUBLICATION_WAIT_AUTHORITY",),
+     _pw_decision("REVISE_UNIT")),
+    ("O19 with automatic retirement", ("PUBLICATION_WAIT_CLOSURE",
+                                       "PUBLICATION_WAIT_BINDING"),
+     _plant_pw_retired),
+    ("O19 published without a permit", ("PUBLICATION_WAIT_AUTHORITY",),
+     _plant_pw_unpermitted),
+    ("a permit resumed another candidate", ("PUBLICATION_WAIT_RESUME",),
+     _plant_pw_resumed_other),
+]
+
+
+def run_publication_matrix(truth):
+    """Plant each publication-boundary fault into a copy of the publication
+    facts; each is caught when a reading it names fails on a problem the
+    facts did not already have."""
+    import copy
+    base = truth.get("publication.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no publication"
+                 " facts"} for title, kinds, _p in PUBLICATION_FAULTS]
+    before = _rz_failures(publication_checks(truth))
+    for title, kinds, plant in PUBLICATION_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(publication_checks(
+            dict(truth, **{"publication.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     results = []
     for (title, expected, doc, plant), feeds in zip(FAULTS, FAULT_FEEDS):
@@ -6155,8 +6823,10 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     # Work order 2026-12-02, phase 16: the realization faults, planted in
-    # what the runtime records rather than in the facts' wording.
-    return results + run_realization_matrix(truth)
+    # what the runtime records rather than in the facts' wording; and (work
+    # order 4) the publication boundary's.
+    return results + run_realization_matrix(truth) + \
+        run_publication_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -6305,6 +6975,7 @@ def main(argv=None):
         reasoning=checks["reasoning"], parts=checks.get("parts") or [],
         launches=checks.get("launches") or [],
         environment=checks.get("environment") or [],
+        publication=checks.get("publication") or [],
         mail=checks.get("mail") or [],
         realization=checks.get("realization") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
@@ -6327,7 +6998,8 @@ def main(argv=None):
             by_check.setdefault(c, []).append(v)
     for p in (checks.get("parts") or []) + (checks.get("launches") or []) \
             + (checks.get("environment") or []) + (checks.get("mail") or []) \
-            + (checks.get("realization") or []):
+            + (checks.get("realization") or []) \
+            + (checks.get("publication") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]

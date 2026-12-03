@@ -49,7 +49,19 @@ from urllib.request import pathname2url
 # v7 (work order 2026-12-02): realization.json (declared realizations,
 # Coordinator inputs, design requests, unit assessments, finding owners,
 # objective candidates and relations).
-EXTRACTOR_ID = "scan-extractor/v7"
+# v8 (work order 4, 2026-12-03): publication.json (D-TF-92: verified
+# source-modifying units of orchestrated runs and the runtime's records of
+# their waits at the publication boundary); environment.json carries the
+# runtime's own diagnosis of each piece of evidence.
+EXTRACTOR_ID = "scan-extractor/v8"
+# D-TF-92: the run modes whose end state keeps a publication wait, and the
+# Delegator's unit decisions.
+PUBLICATION_RUN_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
+UNIT_DECISIONS = ("RETIRE_UNIT", "RETRY_UNIT", "REVISE_UNIT")
+# A source-modifying result states its effect as one JSON object naming the
+# ref and the value it proposes (C4-M1).
+EFFECT_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
+                           re.DOTALL)
 DATABASES = ("intelligence.db", "autobot.db")
 ACCEPTANCE_RULES = ("t-s14", "t-s20")
 CONTRACT_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
@@ -459,6 +471,50 @@ def fetch(conn, sql, args=()):
 def first(conn, sql, args=()):
     found = fetch(conn, sql, args)
     return found[0] if found else None
+
+
+def stated_effect(text):
+    """D-TF-92: the effect a source-modifying result states (its target
+    ref, expected old value and new value): the result when it is one JSON
+    object, else the first object in it that names a target ref and a new
+    value; each None when it states none."""
+    effect = None
+    try:
+        effect = json.loads(text) if text else None
+    except ValueError:
+        effect = None
+    if not isinstance(effect, dict):
+        found = EFFECT_OBJECT.search(text or "")
+        try:
+            effect = json.loads(found.group()) if found else None
+        except ValueError:
+            effect = None
+    effect = effect if isinstance(effect, dict) else {}
+    return {k: effect.get(k) if isinstance(effect.get(k), str) else None
+            for k in ("target_ref", "expected_old", "new_value")}
+
+
+def stated_wait_unit(u):
+    """One unit of a runtime authority-wait record, as the facts state it:
+    the outcome, the unit, its sequence and attempt, the candidate, the
+    target, the verification identity, the authority it needs and what it
+    permits."""
+    u = u if isinstance(u, dict) else {}
+    cand = u.get("candidate") if isinstance(u.get("candidate"), dict) else {}
+    target = u.get("target") if isinstance(u.get("target"), dict) else {}
+    verif = u.get("verification") \
+        if isinstance(u.get("verification"), dict) else {}
+    return {"outcome": u.get("outcome"), "node_id": u.get("node_id"),
+            "sequence_id": u.get("sequence_id"),
+            "attempt_id": u.get("attempt_id"),
+            "candidate_tree": cand.get("tree"),
+            "candidate_commit": cand.get("commit"),
+            "target_ref": target.get("target_ref"),
+            "expected_old": target.get("expected_old"),
+            "verification_sha256": verif.get("sha256"),
+            "authority_requirement": u.get("authority_requirement"),
+            "resolution_class": u.get("resolution_class"),
+            "permits": u.get("permits")}
 
 
 def git(repo, *args):
@@ -1779,6 +1835,29 @@ class Ledger:
             return first(conn, "SELECT name FROM sqlite_master WHERE type ="
                                " 'table' AND name = ?", (table,)) is not None
 
+        # Work order 4: the runtime's own diagnosis of each piece of
+        # evidence, a claim apart from it: its cause and words, and whether
+        # it is bound to the evidence's exact recorded facts.
+        diagnosed = {}
+        for r in fetch(self.intel, "SELECT * FROM environment_diagnoses"
+                                   " ORDER BY recorded_utc, diagnosis_id") \
+                if has(self.intel, "environment_diagnoses") else []:
+            diagnosed.setdefault(r["evidence_id"], r)
+
+        def diagnosis_fact(eid):
+            r = diagnosed.get(eid)
+            if r is None:
+                return None
+            body = loads(r["diagnosis"], {}) or {}
+            ev = recorded.get(eid)
+            return {"diagnosis_id": r["diagnosis_id"], "cause": r["cause"],
+                    "statement": body.get("statement"),
+                    "differs": body.get("differs") or [],
+                    "bound": ev is not None and body.get(
+                        "evidence_sha256") == address_of(
+                            (ev["facts"] or "").encode("utf-8")),
+                    "source": self.plan_ref("environment_diagnoses", r)}
+
         asked = {}
         for b in fetch(self.intel, "SELECT * FROM"
                                    " orchestration_engineering_bindings"
@@ -1864,6 +1943,7 @@ class Ledger:
                     "required": ev_facts.get("required"),
                     "captured": ev_facts.get("captured"),
                     "source": self.plan_ref("environment_evidence", ev)},
+                "runtime_diagnosis": diagnosis_fact(eid),
                 "diagnoses": diagnoses})
         launches = []
         for eid, r in sorted(recorded.items()):
@@ -1879,9 +1959,179 @@ class Ledger:
                 "refusing": f.get("closures_refusing_live") or [],
                 "excluded": f.get("contracts_requiring_another_interpreter")
                 or [],
+                "diagnosis": diagnosis_fact(eid),
                 "source": self.plan_ref("environment_evidence", r)})
         return {"halts": halts, "launches": launches,
                 "closure_pins": sorted(p for p in pins if p)}
+
+    def publication(self):
+        """D-TF-92 (work order 4): every unit of an ORCHESTRATOR_ELEVATED
+        or DIRECT run bound to a sequence that reached VERIFIED with a
+        source-modifying candidate: its run, objective and binding as they
+        stand; when the sequence was verified and when it left VERIFIED;
+        its attempts, verified attempt, frozen candidate and verifications,
+        the effect its result proposes and the record's target; its permit
+        and when it was granted, the publication intents, and the unit
+        decisions on it. And the runtime's records of each waiting state:
+        the end state's authority waits and the Delegator cycle first shown
+        one."""
+        def has(conn, table):
+            return first(conn, "SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = ?", (table,)) is not None
+
+        records = []
+        for r in fetch(self.intel, "SELECT * FROM meta WHERE key LIKE"
+                                   " 'authority_wait:%' OR key LIKE"
+                                   " 'authority_shown:%' ORDER BY key"):
+            body = loads(r["value"], {}) or {}
+            records.append({
+                "key": r["key"],
+                "kind": "WAIT" if r["key"].startswith("authority_wait:")
+                else "SHOWN",
+                "orchestration_id": body.get("orchestration_id"),
+                "objective_id": body.get("objective_id"),
+                "recorded_utc": body.get("recorded_utc"),
+                "input_digest": body.get("input_digest"),
+                "units": [stated_wait_unit(u)
+                          for u in body.get("units") or []],
+                "source": self.plan_ref("meta", r)})
+        if not (has(self.intel, "orchestration_runs") and
+                has(self.auth, "attempt_candidates")):
+            return {"waits": [], "records": records}
+        verified, left, granted = {}, {}, {}
+        for e in fetch(self.auth, "SELECT seq, payload, appended_utc FROM"
+                                  " transition_journal WHERE payload LIKE ?"
+                                  " OR payload LIKE ? ORDER BY seq",
+                       ('%"VERIFIED"%', '%"ch2:grant-permit"%')):
+            p = loads(e["payload"], {}) or {}
+            sid = p.get("subject_id")
+            if p.get("machine") == "sequence":
+                if p.get("to_state") == "VERIFIED":
+                    verified.setdefault(sid, e["appended_utc"])
+                elif p.get("from_state") == "VERIFIED" and sid in verified:
+                    left.setdefault(sid, e["appended_utc"])
+            elif p.get("machine") == "standing_permit_state" and \
+                    p.get("rule") == "ch2:grant-permit":
+                granted.setdefault(sid, e["appended_utc"])
+        waits = []
+        for run in fetch(self.intel, "SELECT * FROM orchestration_runs WHERE"
+                                     " mode IN (?, ?) ORDER BY created_utc,"
+                                     " orchestration_id",
+                         PUBLICATION_RUN_MODES):
+            objective = first(self.intel, "SELECT status, completed_utc FROM"
+                                          " objectives WHERE objective_id ="
+                                          " ?", (run["objective_id"],)) or {}
+            for n in fetch(self.intel, "SELECT * FROM orchestration_nodes"
+                                       " WHERE orchestration_id = ? ORDER BY"
+                                       " created_utc, rowid",
+                           (run["orchestration_id"],)):
+                for b in fetch(self.intel, "SELECT * FROM"
+                                           " orchestration_authority_bindings"
+                                           " WHERE node_id = ? ORDER BY"
+                                           " binding_ordinal, rowid",
+                               (n["node_id"],)):
+                    sid = b["sequence_id"]
+                    if not sid or sid not in verified:
+                        continue
+                    seq = first(self.auth, "SELECT * FROM sequences WHERE"
+                                           " sequence_id = ?", (sid,))
+                    att = first(self.auth, "SELECT * FROM attempts WHERE"
+                                           " sequence_id = ? AND state ="
+                                           " 'VERIFIED' ORDER BY rowid DESC"
+                                           " LIMIT 1", (sid,))
+                    cand = first(self.auth, "SELECT * FROM attempt_candidates"
+                                            " WHERE attempt_id = ?",
+                                 (att["attempt_id"],)) if att else None
+                    if seq is None or cand is None or \
+                            cand["finalization_class"] != "SOURCE_MODIFYING":
+                        continue
+                    art = first(self.auth, "SELECT content_sha256 FROM"
+                                           " attempt_artifacts WHERE"
+                                           " attempt_id = ? ORDER BY rowid"
+                                           " DESC LIMIT 1",
+                                (att["attempt_id"],))
+                    data = self.store.read(art["content_sha256"], "result") \
+                        if art else None
+                    effect = stated_effect(data.decode("utf-8", "replace")
+                                           if data else "")
+                    rec = first(self.auth, "SELECT content_address FROM"
+                                           " records WHERE record_hash = ?",
+                                (seq["record_hash"],)) or {}
+                    rdata = self.store.read(rec.get("content_address"),
+                                            "record")
+                    record = (loads(rdata.decode("utf-8", "replace"), {})
+                              or {}) if rdata else {}
+                    permit = first(self.auth, "SELECT * FROM permit_state"
+                                              " WHERE sequence_id = ?",
+                                   (sid,))
+                    decisions = []
+                    for p in fetch(self.intel, "SELECT * FROM proposals WHERE"
+                                               " origin_id = ? AND class IN"
+                                               " (?, ?, ?) ORDER BY"
+                                               " created_utc, proposal_id",
+                                   (n["node_id"],) + UNIT_DECISIONS):
+                        body = loads(p["body"], {}) or {}
+                        decisions.append([
+                            p["proposal_id"], p["class"], p["status"],
+                            p["created_utc"],
+                            (body.get("effect") or {}).get("by")])
+                    waits.append({
+                        "node_id": n["node_id"], "node_key": n["node_key"],
+                        "node_status": n["status"],
+                        "orchestration_id": run["orchestration_id"],
+                        "run_mode": run["mode"], "run_status": run["status"],
+                        "run_completed_utc": run.get("completed_utc"),
+                        "objective_id": run["objective_id"],
+                        "objective_status": objective.get("status"),
+                        "objective_completed_utc": objective.get(
+                            "completed_utc"),
+                        "binding_id": b["binding_id"],
+                        "binding_ordinal": b["binding_ordinal"],
+                        "binding_status": b["status"],
+                        "binding_superseded_utc": b.get("superseded_utc"),
+                        "sequence_id": sid, "sequence_state": seq["state"],
+                        "verified_utc": verified[sid],
+                        "left_verified_utc": left.get(sid),
+                        "attempt_id": att["attempt_id"],
+                        "attempts": [[a["attempt_id"], a["state"],
+                                      a["created_utc"]] for a in fetch(
+                            self.auth, "SELECT attempt_id, state, created_utc"
+                                       " FROM attempts WHERE sequence_id = ?"
+                                       " ORDER BY rowid", (sid,))],
+                        "candidate": {
+                            "admission_id": cand["admission_id"],
+                            "receipt_sha256": cand["content_sha256"],
+                            "tree": cand["candidate_tree"],
+                            "admitted_utc": cand["admitted_utc"]},
+                        "result_effect": effect,
+                        "record_target": (record.get("source_domain") or {}
+                                          ).get("target_ref"),
+                        "verifications": [
+                            [v["assertion_id"], v["outcome"],
+                             v["receipt_sha256"]] for v in fetch(
+                                self.auth, "SELECT assertion_id, outcome,"
+                                           " receipt_sha256 FROM"
+                                           " attempt_verifications WHERE"
+                                           " attempt_id = ? ORDER BY"
+                                           " assertion_id",
+                                (att["attempt_id"],))],
+                        "permit": None if permit is None else {
+                            "permitted_uses": permit["permitted_uses"],
+                            "consumed_uses": permit["consumed_uses"],
+                            "reserved_uses": permit["reserved_uses"],
+                            "granted_utc": granted.get(sid)},
+                        "intents": [
+                            [i["intent_id"], i["attempt_id"], i.get("target"),
+                             i.get("expected_old"), i.get("new_value"),
+                             i["state"], i["created_utc"]] for i in fetch(
+                                self.auth, "SELECT * FROM effect_intents"
+                                           " WHERE sequence_id = ? ORDER BY"
+                                           " created_utc, intent_id",
+                                (sid,))],
+                        "decisions": decisions,
+                        "source": self.plan_ref(
+                            "orchestration_authority_bindings", b)})
+        return {"waits": waits, "records": records}
 
     def mail(self):
         """D-TF-82: the organization's mail as the plan store records it.
@@ -2705,6 +2955,7 @@ def build(args):
     declared_parts = ledger.parts()
     launches = ledger.launches()
     environment = ledger.environment()
+    publication = ledger.publication()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -2804,6 +3055,7 @@ def build(args):
     write("parts.json", declared_parts)
     write("launches.json", launches)
     write("environment.json", environment)
+    write("publication.json", publication)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)

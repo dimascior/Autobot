@@ -153,6 +153,14 @@ class Sources:
             return []
         return V.read_json(path).get("realization") or []
 
+    def publication_items(self):
+        """The verifier's PUBLICATION_WAIT verdicts of this scan, one per
+        wait (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("publication") or []
+
 
 def walk(value, path, out):
     if isinstance(value, dict):
@@ -1112,13 +1120,104 @@ def check_realization_records(docs, src, fails):
             "findings": len(ids)}
 
 
+def publication_derived(src):
+    """The publication facts re-derived from the generation's copy by the
+    verifier's own reader."""
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    return d.publication()
+
+
+def check_publication(docs, src, fails):
+    """Work order 4 (D-TF-92): the package's publication-boundary document,
+    derived again from the generation's copy: the facts by the verifier's
+    reader, the five readings by its checks, the units that are the
+    objective's (this program's choice: the waits of its runs), each unit's
+    verdicts (which must be the scan's), each reading's verdict, the units
+    still waiting, and the document's verdict."""
+    stated = docs.get("publication_wait.json")
+    if stated is None:
+        return {"units": None}
+    doc = publication_derived(src)
+    if stated.get("units") is None:
+        if doc.get("waits"):
+            fails.add("DERIVATION_MISMATCH", "publication_wait/verdict",
+                      "the copy holds verified source-modifying units; the"
+                      " package states none")
+        return {"units": 0}
+    oid = stated.get("objective_id")
+    derived = dict((i["subject"], i) for i in V.publication_checks(
+        {"publication.json": doc}))
+    scan = dict((i.get("subject"), i) for i in src.publication_items())
+    mine = [w for w in doc.get("waits") or [] if w["objective_id"] == oid]
+    said = dict((u.get("sequence_id"), u) for u in stated["units"] or [])
+    if sorted(said) != sorted(w["sequence_id"] for w in mine):
+        fails.add("DERIVATION_MISMATCH", "publication_wait/units",
+                  "stated %s, derived %s" % (sorted(said), sorted(
+                      w["sequence_id"] for w in mine)))
+    waiting = []
+    for w in mine:
+        sid = w["sequence_id"]
+        item = derived.get(sid) or {}
+        u = said.get(sid) or {}
+        if V.canon(u.get("checks")) != V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH", "publication_wait/units[%s]"
+                      % sid, "stated %s, derived %s" % (
+                          u.get("checks"), item.get("checks")))
+        if V.canon((scan.get(sid) or {}).get("checks")) != \
+                V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH", "publication_wait/checks[%s]"
+                      % sid, "derived %s, the scan's %s" % (
+                          item.get("checks"),
+                          (scan.get(sid) or {}).get("checks")))
+        effect = w.get("result_effect") or {}
+        for key, value in (("candidate", w["candidate"]),
+                           ("commit", effect.get("new_value")),
+                           ("target", effect.get("target_ref")
+                            or w.get("record_target")),
+                           ("attempt_id", w["attempt_id"])):
+            if V.canon(u.get(key)) != V.canon(value):
+                fails.add("DERIVATION_MISMATCH",
+                          "publication_wait/units[%s]/%s" % (sid, key),
+                          "stated %s, derived %s" % (u.get(key), value))
+        if item and (item.get("interval") or [None, None])[1] is None:
+            waiting.append(sid)
+    if sorted(stated.get("waiting_at_the_boundary") or []) != sorted(waiting):
+        fails.add("DERIVATION_MISMATCH", "publication_wait/waiting",
+                  "stated %s, derived %s" % (
+                      stated.get("waiting_at_the_boundary"), waiting))
+    own = {}
+    for kind in V.PUBLICATION_KINDS:
+        values = [(derived.get(w["sequence_id"]) or {}).get("checks", {}).get(
+            kind) for w in mine]
+        values = [v for v in values if v not in (None, "NOT_APPLICABLE")]
+        own[kind] = "NOT_APPLICABLE" if not values else "FAIL" \
+            if "FAIL" in values else "OPEN" if "OPEN" in values else "PASS"
+        if ((stated.get("readings") or {}).get(kind) or {}).get(
+                "verdict") != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "publication_wait/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (
+                          ((stated.get("readings") or {}).get(kind)
+                           or {}).get("verdict"), own[kind]))
+    applied = [v for v in own.values() if v != "NOT_APPLICABLE"]
+    whole = "NOT_APPLICABLE" if not applied else "FAIL" if "FAIL" in \
+        applied else "OPEN" if "OPEN" in applied else "PASS"
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "publication_wait/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"units": len(mine), "waiting": waiting, "readings": own,
+            "publication": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
           ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
           ("REGRESSION", check_regression), ("D-TF-82", check_mail),
           ("REALIZATION", check_realization),
-          ("REALIZATION_RECORDS", check_realization_records))
+          ("REALIZATION_RECORDS", check_realization_records),
+          ("D-TF-92", check_publication))
 
 
 def validate(folder, src):
@@ -1252,6 +1351,24 @@ FAULTS = [
      lambda d: _first(d["candidates"], lambda c: True).update(
          status="REFUSED" if _first(d["candidates"], lambda c: True)[
              "status"] != "REFUSED" else "MINTED")),
+    # Work order 4 (D-TF-92): a package that overstates or loses any part of
+    # the publication boundary.
+    ("a waiting unit's reading verdict flipped", "DERIVATION_MISMATCH",
+     "publication_wait.json",
+     lambda d: (lambda c: c.update(PUBLICATION_WAIT_CLOSURE="FAIL" if c.get(
+         "PUBLICATION_WAIT_CLOSURE") != "FAIL" else "PASS"))(_first(
+             d["units"], lambda u: u["checks"])["checks"])),
+    ("a waiting unit's candidate stated otherwise", "DERIVATION_MISMATCH",
+     "publication_wait.json",
+     lambda d: _first(d["units"], lambda u: True)["candidate"].update(
+         tree="0" * 40)),
+    ("a unit said no longer waiting", "DERIVATION_MISMATCH",
+     "publication_wait.json",
+     lambda d: d["waiting_at_the_boundary"].pop()),
+    ("the publication document's verdict changed", "DERIVATION_MISMATCH",
+     "publication_wait.json",
+     lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
+                        else "PASS")),
 ]
 
 
