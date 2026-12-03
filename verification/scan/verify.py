@@ -1045,6 +1045,16 @@ class Derivation:
             "SELECT * FROM proposals WHERE sequence_id = ? AND class IN"
             " ('CREATE_TASK', 'INVESTIGATE', 'REQUEST_REVIEW') AND status ="
             " 'ADMITTED' ORDER BY created_utc LIMIT 1", (seq["sequence_id"],))
+        if record is not None and not record["review_of"]:
+            # D-TF-101: a review made before publication has no frozen edge
+            # to the record it reviews (the edge would wait for what it must
+            # come before); its admitted proposal names the record.
+            body = parse((proposal or {}).get("body"), {})
+            of = body.get("review_of") if isinstance(body, dict) else None
+            if isinstance(of, dict) and of.get("before_publication") and \
+                    of.get("record_hash"):
+                record["review_of"] = [of["record_hash"]]
+                record["before_publication"] = True
         attempts = self.auth.rows("SELECT * FROM attempts WHERE sequence_id"
                                   " = ? ORDER BY created_utc, rowid",
                                   (seq["sequence_id"],))
@@ -7489,6 +7499,16 @@ def fulfillment_rule(retired, rejected, unreviewed, blocked, refused):
     return "COMPLETED_WITH_UNREVIEWED_WORK"
 
 
+def awaiting_rule(own, required):
+    """D-TF-89, D-TF-90: what a completed run records when its objective
+    requires others: its own work FULFILLED awaits them while one is not
+    fulfilled at the completion; anything else stays what it is."""
+    if own == RZ_FULFILLED and any(
+            (r or {}).get("fulfillment") != RZ_FULFILLED for r in required):
+        return RZ_AWAITING
+    return own
+
+
 def fulfillment_items(truth, intel):
     """D-TF-75: each completed run's recorded fulfillment (meta
     ``outcome:<run>``) against the verifier's. Derived here: the units the
@@ -7582,14 +7602,24 @@ def fulfillment_items(truth, intel):
         blocked = list(basis.get("no_command_units") or [])
         derived = fulfillment_rule(retired, rejected, unreviewed, blocked,
                                    refused)
-        if isinstance(value, dict) and value.get("fulfillment") != derived:
+        # What the run's own work came to is recorded apart when its
+        # objective requires others (OBJECTIVE_RELATION, which reads the
+        # list itself): work done is AWAITING them until they are fulfilled.
+        required = list(basis.get("required_objectives") or [])
+        expected = awaiting_rule(derived, required)
+        if required and basis.get("own_fulfillment") != derived:
+            problems.append("its own work stated %s, derived %s" % (
+                basis.get("own_fulfillment"), derived))
+        if isinstance(value, dict) and value.get("fulfillment") != expected:
             problems.append("stated %s, derived %s" % (
-                value.get("fulfillment"), derived))
+                value.get("fulfillment"), expected))
         items.append((when, rid, "PASS" if not problems else "FAIL", {
             "lifecycle": run["status"],
             "recorded": value.get("fulfillment")
             if isinstance(value, dict) else None,
-            "derived": derived, "retired": retired, "rejected": rejected,
+            "derived": expected, "own": derived,
+            "required_objectives": required,
+            "retired": retired, "rejected": rejected,
             "refused_for_budget": refused,
             "budget_exhaustion": exhaustion,
             "taken_as_recorded": {"unreviewed": unreviewed,

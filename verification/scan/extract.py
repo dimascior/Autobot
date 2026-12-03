@@ -68,7 +68,9 @@ from urllib.request import pathname2url
 # judgments stated on exactly their results).
 # v15 (work order 5): reasoning.json states, per recorded Delegator answer,
 # its decisions marked malformed and the results that refuse one (D-TF-109).
-EXTRACTOR_ID = "scan-extractor/v15"
+# v16 (work order 5): a review made before publication (D-TF-101) states the
+# record it reviews, which its proposal names (its contract has no edge).
+EXTRACTOR_ID = "scan-extractor/v16"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -1539,6 +1541,14 @@ class Ledger:
                                      " (?, ?, ?) AND status = 'ADMITTED'"
                                      " ORDER BY created_utc LIMIT 1",
                          (seq["sequence_id"],) + CONTRACT_CLASSES)
+        # D-TF-101: the record a review made before publication reviews is
+        # named by its admitted proposal; its contract has no edge to it.
+        of = (loads((proposal or {}).get("body"), {}) or {}).get("review_of")
+        if record is not None and not record["review_of"] and \
+                isinstance(of, dict) and of.get("record_hash") and \
+                of.get("before_publication"):
+            record.update(review_of=[of["record_hash"]],
+                          before_publication=True)
         attempts = fetch(self.auth, "SELECT * FROM attempts WHERE"
                                     " sequence_id = ? ORDER BY created_utc,"
                                     " rowid", (seq["sequence_id"],))

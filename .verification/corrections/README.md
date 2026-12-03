@@ -454,3 +454,64 @@ it is the only received fix. Each is corrected in c321d8a.
 
 Rows D-TF-92, D-TF-96, D-TF-97 and D-TF-101 describe their own commits and
 are unchanged.
+
+## C21. The first self-repair run's rules reached none of its sessions (recorded 2026-12-03)
+
+The objective of obj-sr-20261203164817 asked for the fix as a candidate
+declared ORCHESTRATOR_ELEVATED whose design constraints are six rules. Only
+Engineer.Planning reads design constraints. The candidate (oc_e55391da580f5…)
+was minted as obj-cand-67febadee8a11794 with the six; the Coordinator recorded
+DESIGN_CONSTRAINTS_WITHOUT_DESIGN_PLANNER and routed it as declared; the
+Delegator's view and the sessions' contracts hold an objective's text only. So
+the fix was planned, built and reviewed without one of the six. The run's
+launcher wrote that objective: the mistake is the launch's, and D-TF-108
+(262f475) now refuses such a candidate.
+
+C20 says that proof's fix "may change two files by its constraints". Nothing
+bound it to them. It changed those two all the same, by the Delegator's plan.
+
+What the run showed (scans drv-20261203T193430Z-end and
+drv-20261203T194934Z-end): its independent review rejected the fix three
+times, once for what it does (17:29:15Z: a recurrence still took the completed
+objective's id, and the tests used an id the admission never makes) and twice
+for unused imports (18:10:52Z, 18:55:19Z); the Delegator revised it each time;
+the review of the fourth accepted it (19:33:55Z, commit
+5ba37a77e1f151465b95b5080403ae786d6c42ae). The standing allowance published
+exactly that commit (19:34:11Z, one use, two left); its objective was
+FULFILLED; the checked restart put it in effect; and the restarted driver
+(ln_97f9f419ee44684fd3c68b25abfb41cf) ran the fix's tests from its own code as
+its first act (19:49:16Z, 3 passed).
+
+What it did not do: the published fix makes a recurrence visible as a new
+objective. It keeps no record that it is one, and it also makes one for a
+finding older than the completion. Three of the six rules say otherwise, and
+nobody who built or reviewed it had read them. The second self-repair run
+states the rules in the fix objective's own text.
+
+## C22. Four readings misread a review made before publication, and one an objective that awaits another (recorded 2026-12-03)
+
+The first production self-repair is the first run with either, and its end
+scan (drv-20261203T193430Z-end) failed three rows on records that are right:
+
+- **REVISION_SELECTION (D-TF-70), CORRECTIONS_LEDGER (D-TF-74),
+  CORRECTIONS_CARRIED (D-TF-70) and REVIEW_JUDGMENT** found the record a review
+  reviews in its contract's frozen edge. A review made before publication
+  (D-TF-101) has none, since the edge would wait for what the review must come
+  before. So its judgments were not read, a revision after it was expected to
+  be given no previous result, and its corrections were expected to be none.
+  Scan v16 reads the record such a review's admitted proposal names. The
+  runtime gave each revision the right inputs (the previous candidate's result
+  and every review of it) and recorded the right ledger (2, 3 and 6
+  corrections).
+- **FULFILLMENT_RECORDED (D-TF-75)** compared a run's own work with what it
+  recorded when its objective requires another. obj-sr-20261203164817 recorded
+  AWAITING_REQUIRED_OBJECTIVES with its own work FULFILLED, which is the rule
+  (D-TF-90). Scan v16, the packager and the validator read both.
+
+One failure of that scan stands: **RESULT_NAMES_NO_REVIEW (D-TF-73)**. The
+third build's result says which review asked for its correction
+(at_64c84dd2340bcc531cd7e899584ff000, line 12). The session was told to cite
+only what its reviewer is given. It is one line of one session's summary; the
+reviewer judged the commit itself.
+
+The rows' files are unchanged.

@@ -568,6 +568,33 @@ def fulfillment_status(terminated, retired, rejected, refused, unreviewed=(),
     return "COMPLETED_WITH_UNREVIEWED_WORK"
 
 
+def awaiting_status(own, required):
+    """What a completed run records when its objective requires others
+    (REQUIRED_BY, D-TF-90): work of its own that is FULFILLED awaits each
+    one not fulfilled at the completion; anything else stays what it is."""
+    if own == "FULFILLED" and any(
+            (r or {}).get("fulfillment") != "FULFILLED" for r in required):
+        return "AWAITING_REQUIRED_OBJECTIVES"
+    return own
+
+
+def required_now(doc, objective_id, required):
+    """Each objective the run's record requires: its fulfillment at that
+    completion, and what its own newest completed run recorded since."""
+    newest = {}
+    for o in (doc or {}).get("outcomes") or []:
+        seen = newest.get(o["objective_id"])
+        if seen is None or (o.get("completed_utc") or "") >= (
+                seen.get("completed_utc") or ""):
+            newest[o["objective_id"]] = o
+    return [{"objective_id": r.get("objective_id"),
+             "at_completion": r.get("fulfillment"),
+             "since": (newest.get(r.get("objective_id")) or {}).get(
+                 "fulfillment"),
+             "since_utc": (newest.get(r.get("objective_id")) or {}).get(
+                 "completed_utc")} for r in required]
+
+
 def reads_naming(calls, outputs, order, names):
     """The reads that name any of ``names`` and the folded text of their
     outputs: a tool call with its output, or a command run with its own."""
@@ -2244,15 +2271,22 @@ class Package:
                 changes_left["rejected"])
             unreviewed = sorted(set(unreviewed)
                                 | set(changes_left["unreviewed"]))
-        status = fulfillment_status(
+        own = fulfillment_status(
             runs_done, retired or (left or {}).get("given_up"),
             reviewed_reject, c["refused_for_budget"], unreviewed, blocked)
+        # An objective that requires others (D-TF-89, D-TF-90) awaits them
+        # at its completion; what its own work came to is stated apart.
+        required = list(taken.get("required_objectives") or [])
+        status = awaiting_status(own, required)
         self.emit("fulfillment_status.json", {
             "requirement": "D-TF-75",
             "lifecycle": {"objective": c["final"]["objective"]["status"],
                           "runs": [r["status"] for r in c["final"]["runs"]],
                           "terminated": runs_done},
             "fulfillment": status,
+            "own_fulfillment": own,
+            "required_objectives": required_now(
+                g.facts.get("realization.json"), o.oid, required),
             "basis": {
                 "newest_review_of_the_revised_unit": c["last_review"],
                 "unresolved_reviewed_work": reviewed_reject,

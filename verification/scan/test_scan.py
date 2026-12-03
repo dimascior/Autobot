@@ -2089,6 +2089,66 @@ class FulfillmentTests(unittest.TestCase):
         self.assertIn("stated FULFILLED, derived LIMIT_EXHAUSTED",
                       item[3]["problems"])
 
+    # D-TF-89, D-TF-90: a run whose objective requires others records what
+    # its own work came to apart (the first in production: the self-repair
+    # proof's review objective, 2026-12-03T16:55:55Z).
+
+    def _awaiting(self, fulfillment, own="FULFILLED", child=None):
+        record = {"lifecycle": "COMPLETED", "fulfillment": fulfillment,
+                  "basis": {"retired": [], "rejected": [], "unreviewed": [],
+                            "no_command_units": [], "refused_for_budget": [],
+                            "own_fulfillment": own,
+                            "required_objectives": [{
+                                "objective_id": "obj_c",
+                                "fulfillment": child}]}}
+        rows = [("orchestration_runs", ("orch_1", "2026-11-30T00:00:00Z",
+                                        "2026-11-30T05:00:00Z")),
+                ("orchestration_nodes", ("n_u", "", "TASK_CONTRACT",
+                                         "RESEARCH", "COMPLETED")),
+                ("meta", ("outcome:orch_1", json.dumps(record)))]
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = _FrozenPlan(tmp, rows)
+            try:
+                (item,) = verify.fulfillment_items(_review_truth([]),
+                                                   plan.snap)
+            finally:
+                plan.close()
+        return item
+
+    def test_work_done_awaits_a_required_objective(self):
+        item = self._awaiting("AWAITING_REQUIRED_OBJECTIVES")
+        self.assertEqual(item[2], "PASS", item)
+        self.assertEqual((item[3]["own"], item[3]["derived"]),
+                         ("FULFILLED", "AWAITING_REQUIRED_OBJECTIVES"))
+        self.assertEqual(self._awaiting("FULFILLED")[2], "FAIL")
+
+    def test_a_required_objective_fulfilled_by_then_holds_nothing(self):
+        self.assertEqual(self._awaiting("FULFILLED", child="FULFILLED")[2],
+                         "PASS")
+        self.assertEqual(self._awaiting("AWAITING_REQUIRED_OBJECTIVES",
+                                        child="FULFILLED")[2], "FAIL")
+
+    def test_its_own_work_is_still_derived(self):
+        item = self._awaiting("AWAITING_REQUIRED_OBJECTIVES",
+                              own="LIMIT_EXHAUSTED")
+        self.assertEqual(item[2], "FAIL")
+        self.assertIn("its own work stated LIMIT_EXHAUSTED, derived"
+                      " FULFILLED", item[3]["problems"])
+
+    def test_the_three_readings_of_the_awaiting_rule_agree(self):
+        for own in closure.FULFILLMENT_STATES[:-1]:
+            for child in (None, "FULFILLED", "LIMIT_EXHAUSTED"):
+                required = [{"objective_id": "c", "fulfillment": child}]
+                with self.subTest(own=own, child=child):
+                    self.assertEqual(
+                        verify.awaiting_rule(own, required),
+                        producer.awaiting_status(own, required))
+                    self.assertEqual(
+                        verify.awaiting_rule(own, required) ==
+                        closure.AWAITING_REQUIRED_OBJECTIVES,
+                        own == "FULFILLED" and child != "FULFILLED")
+            self.assertEqual(verify.awaiting_rule(own, []), own)
+
 
 def _as_dicts(rows):
     """_PlanStore's proposal rows as the scan tools read them."""
@@ -2304,6 +2364,90 @@ class O17BudgetRetirementTests(unittest.TestCase):
         self.assertEqual(fails.items, [])
         self.assertEqual(out["fulfillment"], "LIMIT_EXHAUSTED")
         self.assertEqual(out["recorded_by_the_runtime"], "LIMIT_EXHAUSTED")
+
+    def _required(self, stated, record, related=("obj_c",)):
+        """The validator's closure check of an objective that requires
+        others: what the package states, what the run recorded, and the
+        REQUIRED_BY relations of the copy."""
+        docs = {
+            "budget_and_closure.json": {
+                "objective_id": "obj_1",
+                "usage": {"contracts": 0, "repairs": 0},
+                "limits": {"max_contracts": 16}},
+            "fulfillment_status.json": dict({
+                "objective_id": "obj_1", "own_fulfillment": "FULFILLED",
+                "basis": {}, "agrees_with_the_runtime": True}, **stated)}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "intelligence.db")
+            conn = sqlite3.connect(path)
+            conn.executescript(
+                "CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY,"
+                " class TEXT, objective_id TEXT, status TEXT, body TEXT,"
+                " created_utc TEXT, note TEXT, sequence_id TEXT);"
+                "CREATE TABLE orchestration_runs (orchestration_id TEXT"
+                " PRIMARY KEY, objective_id TEXT, status TEXT,"
+                " created_utc TEXT, completed_utc TEXT);"
+                "CREATE TABLE objective_budgets (objective_id TEXT PRIMARY"
+                " KEY, max_contracts INTEGER);"
+                "CREATE TABLE objectives (objective_id TEXT PRIMARY KEY,"
+                " status TEXT);"
+                "CREATE TABLE objective_relations (relation_id TEXT,"
+                " parent_objective_id TEXT, child_objective_id TEXT,"
+                " kind TEXT, created_utc TEXT);"
+                "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);")
+            conn.execute("INSERT INTO orchestration_runs VALUES ('orch_1',"
+                         " 'obj_1', 'COMPLETED', ?, '2026-12-01T12:00:00Z')",
+                         (self.BEGAN,))
+            conn.execute("INSERT INTO objective_budgets VALUES ('obj_1', 16)")
+            conn.execute("INSERT INTO objectives VALUES ('obj_1',"
+                         " 'COMPLETE')")
+            for child in related:
+                conn.execute("INSERT INTO objective_relations VALUES (?,"
+                             " 'obj_1', ?, 'REQUIRED_BY',"
+                             " '2026-12-01T11:00:00Z')", ("or_" + child,
+                                                          child))
+            conn.execute("INSERT INTO meta VALUES ('outcome:orch_1', ?)",
+                         (json.dumps(record),))
+            conn.commit()
+            conn.close()
+            snap = verify.Snapshot(path)
+            try:
+                fails = validator.Fails()
+                out = validator.check_closure(docs, _Source(snap), fails)
+            finally:
+                snap.conn.close()
+        return out, fails
+
+    AWAITING = {"lifecycle": "COMPLETED",
+                "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+                "basis": {"own_fulfillment": "FULFILLED",
+                          "required_objectives": [{
+                              "objective_id": "obj_c",
+                              "fulfillment": None}]}}
+
+    def test_the_validator_reads_an_objective_that_awaits_another(self):
+        out, fails = self._required(
+            {"fulfillment": "AWAITING_REQUIRED_OBJECTIVES"}, self.AWAITING)
+        self.assertEqual(fails.items, [])
+        self.assertEqual((out["fulfillment"], out["own_fulfillment"]),
+                         ("AWAITING_REQUIRED_OBJECTIVES", "FULFILLED"))
+
+    def test_the_validator_catches_what_the_awaiting_rule_forbids(self):
+        cases = {
+            "said fulfilled": ({"fulfillment": "FULFILLED"}, self.AWAITING,
+                               ("obj_c",)),
+            "its own work changed": (
+                {"fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+                 "own_fulfillment": "LIMIT_EXHAUSTED"}, self.AWAITING,
+                ("obj_c",)),
+            "a requirement no relation names": (
+                {"fulfillment": "AWAITING_REQUIRED_OBJECTIVES"},
+                self.AWAITING, ()),
+        }
+        for title, (stated, record, related) in sorted(cases.items()):
+            with self.subTest(title):
+                _out, fails = self._required(stated, record, related)
+                self.assertIn("DERIVATION_MISMATCH", fails.codes())
 
     def test_the_validators_planted_o17_faults_are_caught(self):
         planted = [f for f in validator.FAULTS if "O17" in f[0]]
@@ -5044,6 +5188,40 @@ class ChangeReviewTests(unittest.TestCase):
         self.assertEqual((review["before_publication"],
                           review["waits_for_acceptance"],
                           review["commit_shown"]), (True, False, True))
+
+    def test_the_record_a_review_before_publication_reviews_is_named(self):
+        """v16: its contract has no edge to the record it reviews, so the
+        older readings of reviews (judgments, corrections, revisions) saw
+        none of these reviews; its proposal names the record."""
+        world = self._world(True, self._scripts("ACCEPT"))
+        _stated, truth, snaps, store = self._read(world)
+        (review,) = truth["changes.json"]["reviews"]
+        marks = {"prompt": [], "note": []}
+        conns = {n: extract.open_snapshot(s.path) for n, s in snaps.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        ledger = extract.Ledger(conns, extract.Rows(conns),
+                                extract.Store(str(world.rt.store.root)),
+                                str(world.dir), None, marks)
+        d = verify.Derivation(snaps, store, str(world.dir), None, marks)
+        for tool in (ledger, d):
+            tool.journal()
+            tool.objectives()
+        named = {}
+        for seq in extract.fetch(conns["autobot.db"],
+                                 "SELECT * FROM sequences"):
+            one, _attempts = ledger.sequence(seq, {})
+            other, _attempts = d.sequence(seq, {})
+            for key in ("review_of", "before_publication"):
+                self.assertEqual(one["record"].get(key),
+                                 other["record"].get(key))
+            named[seq["sequence_id"]] = (one["record"]["review_of"],
+                                         one["record"].get(
+                                             "before_publication"))
+        self.assertEqual(named.pop(review["sequence_id"]),
+                         ([review["reviews_record"]], True))
+        for sequence_id, (of, before) in named.items():
+            self.assertEqual((of, before), ([], None), sequence_id)
 
     def test_a_rejected_candidate_leaves_no_grant_to_read(self):
         world = self._world(True, self._scripts("REJECT"))

@@ -683,10 +683,37 @@ def check_closure(docs, src, fails):
         fails.add("DERIVATION_MISMATCH",
                   "fulfillment_status/basis/change_review",
                   "stated %s, derived %s" % (stated_changed, changed))
+    # D-TF-89, D-TF-90: an objective that requires others awaits each one not
+    # fulfilled when it completed; its own work is apart. The objectives its
+    # run's record requires are the ones its REQUIRED_BY relations name by
+    # then.
+    required = taken.get("required_objectives") or []
+    whole = own
+    if own == "FULFILLED" and any(
+            (r or {}).get("fulfillment") != "FULFILLED" for r in required):
+        whole = "AWAITING_REQUIRED_OBJECTIVES"
+    if required:
+        done = max([r.get("completed_utc") or "" for r in src.intel.rows(
+            "SELECT completed_utc FROM orchestration_runs WHERE"
+            " objective_id = ?", (oid,))] or [""])
+        related = sorted({r["child_objective_id"] for r in src.intel.rows(
+            "SELECT child_objective_id, created_utc FROM objective_relations"
+            " WHERE parent_objective_id = ? AND kind = 'REQUIRED_BY'",
+            (oid,)) if (r["created_utc"] or "") <= done})
+        if sorted(r.get("objective_id") for r in required) != related:
+            fails.add("DERIVATION_MISMATCH",
+                      "fulfillment_status/required_objectives",
+                      "recorded %s, related %s" % (required, related))
+    if "own_fulfillment" in stated_doc and \
+            stated_doc["own_fulfillment"] != own:
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/own_fulfillment",
+                  "stated %s, derived %s" % (stated_doc["own_fulfillment"],
+                                             own))
     status = stated_doc.get("fulfillment")
-    if status != own:
+    if status != whole:
         fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
-                  "stated %s, derived %s" % (status, own))
+                  "stated %s, derived %s" % (status, whole))
     # The refusals the package names, and how each shows (a package made
     # before PROP-46 states no forms).
     basis = stated_doc.get("basis") or {}
@@ -709,10 +736,10 @@ def check_closure(docs, src, fails):
     # package's must be the same one: a package that derives another
     # fulfillment than the run recorded contradicts the record it cites.
     recorded = record.get("fulfillment") if record else None
-    if recorded is not None and recorded != own:
+    if recorded is not None and recorded != whole:
         fails.add("DERIVATION_MISMATCH",
                   "fulfillment_status/recorded_by_the_runtime",
-                  "the run recorded %s, derived %s" % (recorded, own))
+                  "the run recorded %s, derived %s" % (recorded, whole))
     agrees = None if recorded is None else recorded == status
     if "agrees_with_the_runtime" in stated_doc and \
             stated_doc["agrees_with_the_runtime"] != agrees:
@@ -721,7 +748,8 @@ def check_closure(docs, src, fails):
                   "stated %s, derived %s" % (
                       stated_doc["agrees_with_the_runtime"], agrees))
     return {"contracts": contracts, "repairs": repairs,
-            "objective": obj.get("status"), "fulfillment": own,
+            "objective": obj.get("status"), "fulfillment": whole,
+            "own_fulfillment": own,
             "recorded_by_the_runtime": recorded}
 
 
