@@ -447,20 +447,103 @@ def validate_orchestration_decision(decision):
     return decision
 
 
-def validate_orchestration_decisions(decisions, lenient=False):
-    """Validate a batch of orchestration decisions.
+def validate_orchestration_decisions(decisions):
+    """Validate a batch of orchestration decisions; the first that is not
+    well formed raises."""
+    return [validate_orchestration_decision(d) for d in decisions]
 
-    With lenient=True, skip individual invalid decisions instead of
-    raising. The production Opus Orchestrator uses lenient mode
-    because the model may produce structurally imperfect output."""
-    validated = []
-    for d in decisions:
+
+def decision_problem(decision):
+    """Why one decision is not well formed, or None (D-TF-109)."""
+    try:
+        validate_orchestration_decision(decision)
+    except (OrchestrationDecisionError, AttributeError, TypeError,
+            ValueError) as exc:
+        return str(exc) or type(exc).__name__
+    return None
+
+
+def mark_malformed(decisions):
+    """D-TF-109: a model's answer as it is recorded. A decision that is not
+    well formed stays in it, marked with the reason, and the application
+    refuses it; before, it was dropped here: no record held it, and the
+    Delegator, asked once per organizational state, was never told."""
+    out = []
+    for decision in decisions:
+        # The mark is this function's word, never the model's.
+        decision = {k: v for k, v in decision.items() if k != "malformed"}
+        problem = decision_problem(decision)
+        out.append(dict(decision, malformed=problem) if problem
+                   else decision)
+    return out
+
+
+def _malformed_refusal(decision):
+    """The result of a decision that is not well formed."""
+    return {"decision_id": "orc_" + _decision_digest(decision)[:32],
+            "class": decision.get("class"),
+            "node_key": decision.get("node_key")
+            or decision.get("workstream_key"),
+            "status": "REFUSED", "malformed": True,
+            "reason": "not well formed: %s" % decision["malformed"]}
+
+
+# How many of a run's refusals are shown, and how many distinct ones may ask
+# the Delegator again: a model that keeps writing new malformed decisions is
+# not asked without end.
+REFUSALS_SHOWN = 10
+REFUSALS_ASKED = 10
+
+
+def refused_decisions(plan, run, limit=REFUSALS_SHOWN):
+    """D-TF-109: one run's decisions that were not applied and that no
+    proposal row and no budget projection states, newest first, each
+    distinct refusal (its class, unit and reason) once. ``asks`` is set on
+    those that ask the Delegator again, the first ten of them: a malformed
+    decision, a repair that names no unit of the run, and a refused
+    objective candidate, since nothing else of the run's state changes when
+    one is refused."""
+    if plan is None or run is None:
+        return []
+    found, asked = {}, 0
+    for row in plan.conn.execute(
+            "SELECT objectives, application_results, recorded_utc FROM"
+            " orchestration_reasoning WHERE application_results IS NOT NULL"
+            " AND recorded_utc >= ? ORDER BY orchestration_cycle_id",
+            (run.get("created_utc") or "",)).fetchall():
         try:
-            validated.append(validate_orchestration_decision(d))
-        except OrchestrationDecisionError:
-            if not lenient:
-                raise
-    return validated
+            objectives = json.loads(row["objectives"] or "[]")
+            results = json.loads(row["application_results"] or "[]")
+        except ValueError:
+            continue
+        if run.get("objective_id") not in (objectives or []):
+            continue
+        for r in results if isinstance(results, list) else []:
+            if not isinstance(r, dict) or r.get("status") not in (
+                    "REFUSED", "SKIPPED", "UNKNOWN") or \
+                    r.get("proposal_id") or r.get("projection_id"):
+                continue
+            unit = r.get("node_key") or r.get("node_id")
+            reason = r.get("reason") or r.get("note") or r["status"]
+            refusal_id = "rf_" + _decision_digest(
+                {"class": r.get("class"), "unit": unit,
+                 "reason": reason})[:32]
+            if refusal_id in found:
+                continue
+            asks = bool(r.get("malformed")) or r.get("class") in (
+                "PROPOSE_OBJECTIVE", "RETRY_UNIT", "REVISE_UNIT",
+                "RETIRE_UNIT")
+            if asks:
+                asked += 1
+            found[refusal_id] = {
+                "proposal_id": refusal_id, "class": r.get("class"),
+                "node_key": unit, "reason": reason,
+                "decided_utc": row["recorded_utc"],
+                "asks": asks and asked <= REFUSALS_ASKED}
+    # Those that ask stay in the view: one leaving it would ask again.
+    newest = list(reversed(list(found.values())))
+    kept = [r["proposal_id"] for r in newest if not r["asks"]][:limit]
+    return [r for r in newest if r["asks"] or r["proposal_id"] in kept]
 
 
 class OrchestratorPolicy:
@@ -693,8 +776,9 @@ class OrchestratorService:
         outcomes = _outcome_digest_input(view.unit_outcomes)
         if outcomes:
             state["unit_outcomes"] = outcomes
+        # D-TF-109: a refusal that only informs (asks False) asks nobody.
         refusals = sorted(r.get("proposal_id", "") for r in view.refusals
-                          if isinstance(r, dict))
+                          if isinstance(r, dict) and r.get("asks", True))
         if refusals:
             state["refusals"] = refusals
         # DEC-33, DEC-36: a change in the run's open engineering problems,
@@ -789,6 +873,19 @@ class OrchestratorService:
             "taskforce": _taskforce_digest_input(view.taskforce),
         })
 
+    def _answer(self, view, objectives):
+        """The policy's decisions as they are recorded. A model's answer
+        (lenient_validation) keeps a malformed decision, marked (D-TF-109);
+        another policy's raises."""
+        decisions = self.policy.interpret(view)
+        if not decisions:
+            return decisions
+        _backfill_context(decisions, objectives)
+        if self.policy.lenient_validation:
+            return mark_malformed(
+                [d for d in decisions if isinstance(d, dict)])
+        return validate_orchestration_decisions(decisions)
+
     def run_cycle(self, objectives, projects, taskforce_state, **kwargs):
         """One orchestration cycle.
 
@@ -824,19 +921,9 @@ class OrchestratorService:
                 already_applied = existing.get("application_results") \
                     is not None
             else:
-                decisions = self.policy.interpret(view)
-                if decisions:
-                    _backfill_context(decisions, objectives)
-                    decisions = validate_orchestration_decisions(
-                        decisions,
-                        lenient=self.policy.lenient_validation)
+                decisions = self._answer(view, objectives)
         else:
-            decisions = self.policy.interpret(view)
-            if decisions:
-                _backfill_context(decisions, objectives)
-                decisions = validate_orchestration_decisions(
-                    decisions,
-                    lenient=self.policy.lenient_validation)
+            decisions = self._answer(view, objectives)
 
         delegate = []
         for project in projects:
@@ -1047,15 +1134,22 @@ class OrchestrationApplicator:
         PROP-36 (DEC-46): a batch that plans contract units is admitted
         only on a budget projection of the run's whole declared work graph.
         Refused, none of the batch's new units is created, nor any edge to
-        or from one, and each says why."""
+        or from one, and each says why.
+
+        A decision marked malformed (D-TF-109) is refused with its reason
+        and plans nothing."""
         self._batch_refs = {}
         projection = self._project(
-            [normalize_decision(d) for d in decisions], now)
+            [normalize_decision(d) for d in decisions
+             if not d.get("malformed")], now)
         refused = set(projection["new_units"]) \
             if projection and projection["verdict"] == "REFUSED" else set()
         results = []
         for decision in decisions:
             normalized = normalize_decision(decision)
+            if normalized.get("malformed"):
+                results.append(_malformed_refusal(normalized))
+                continue
             self._resolve_batch_refs(normalized)
             if refused and _plans_refused_unit(normalized, refused):
                 result = _projection_refusal(normalized, projection)

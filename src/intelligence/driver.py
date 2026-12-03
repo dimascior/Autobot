@@ -117,6 +117,7 @@ from .orchestrator import (
     OrchestratorService,
     OrchestrationApplicator,
     PassthroughOrchestratorPolicy,
+    refused_decisions,
 )
 from .workstream_bridge import workstream_to_proposal, node_to_proposal
 from .planstore import readonly_view
@@ -692,15 +693,19 @@ class ContinuousDriver:
         return out
 
     def _unit_refusals(self, orchestration_id, limit=10):
-        """The Delegator's refused unit decisions on one run, newest first:
-        what it is shown so it can decide otherwise (DEC-16)."""
+        """The Delegator's refused decisions on one run, newest first: what
+        it is shown so it can decide otherwise. Its refused unit decisions
+        (DEC-16), then what else was refused, a decision that is not well
+        formed among them (D-TF-109)."""
         rows = unit_decisions(self.plan, orchestration_id=orchestration_id,
                               statuses=("REJECTED",))
         return [{"proposal_id": r["proposal_id"], "class": r["class"],
                  "node_key": r["body"].get("node_key"),
                  "reason": r.get("note") or "",
                  "decided_utc": r.get("decided_utc")}
-                for r in reversed(rows)][:limit]
+                for r in reversed(rows)][:limit] + refused_decisions(
+                    self.plan, self.plan.orchestration_run(orchestration_id),
+                    limit)
 
     def stuck_units(self):
         """Every unit of an active orchestrated run that cannot move on its

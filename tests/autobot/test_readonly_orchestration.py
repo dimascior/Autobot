@@ -53,6 +53,8 @@ from intelligence.orchestrator import (
     OrchestrationApplicator,
     OrchestratorService,
     _backfill_context,
+    mark_malformed,
+    refused_decisions,
 )
 from intelligence.orchestrator_policy import (
     ORCHESTRATOR_SYSTEM_PROMPT,
@@ -575,6 +577,195 @@ class DelegatorPromptTests(unittest.TestCase):
         self.assertEqual(len(prompts_seen), 2)
         self.assertIn("could not be used", prompts_seen[1])
         self.assertEqual([d["node_key"] for d in result], ["a"])
+
+    def test_a_malformed_decision_is_returned_once_with_its_reason(self):
+        """D-TF-109: it was dropped, and the Delegator never told."""
+        answers = ['[{"class": "ADD_EDGE", "source_node": "a",'
+                   ' "target_node": "b", "dependency_kind": "AFTER"}]',
+                   '[{"class": "ADD_EDGE", "source_node": "a",'
+                   ' "target_node": "b", "dependency_kind": "COMPLETION"}]']
+        prompts_seen = []
+
+        def reasoner(prompt):
+            prompts_seen.append(prompt)
+            return answers[len(prompts_seen) - 1]
+
+        from intelligence.orchestrator import OrchestratorPlanningView
+        view = OrchestratorPlanningView(
+            objectives=[{"objective_id": "obj-1", "text": "t",
+                         "status": "ACTIVE"}],
+            projects=[], taskforce_state={})
+        result = OpusOrchestratorPolicy(reasoner=reasoner).interpret(view)
+        self.assertEqual(len(prompts_seen), 2)
+        self.assertIn("entry 0 (ADD_EDGE) is not well formed: ADD_EDGE"
+                      " requires valid dependency_kind, got 'AFTER'",
+                      prompts_seen[1])
+        self.assertEqual([d["dependency_kind"] for d in result],
+                         ["COMPLETION"])
+
+    def test_the_answer_is_read_as_the_application_reads_it(self):
+        """A decision whose field has another name is well formed: the same
+        reading the application makes of it is asked about."""
+        prompts_seen = []
+
+        def reasoner(prompt):
+            prompts_seen.append(prompt)
+            return ('[{"class": "ADD_EDGE", "from": "a", "to": "b",'
+                    ' "dependency_kind": "COMPLETION"}]')
+
+        from intelligence.orchestrator import OrchestratorPlanningView
+        view = OrchestratorPlanningView(
+            objectives=[{"objective_id": "obj-1", "text": "t",
+                         "status": "ACTIVE"}],
+            projects=[], taskforce_state={})
+        OpusOrchestratorPolicy(reasoner=reasoner).interpret(view)
+        self.assertEqual(len(prompts_seen), 1)
+
+
+class MalformedDecisionTests(unittest.TestCase):
+    """D-TF-109: a malformed decision of the Delegator's answer is recorded,
+    refused with its reason and shown to it, and asks it again once."""
+
+    MALFORMED = {"class": "PROPOSE_OBJECTIVE", "candidate": {
+        "proposed_text": "Map the gate.",
+        "proposed_realization": "DIRECT",
+        "design_constraints": ["Read only."],
+        "target": {"component": "helios", "requirements": []},
+        "scope_delta": "another component", "relation": "DISCOVERED_BY",
+        "finding_ids": ["fnd:x"]}}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.clock = support.manual_clock()
+        self.plan = PlanStore(Path(self.tmp.name) / "intelligence.db")
+        self.addCleanup(self.plan.close)
+        self.now = instant(self.clock.now())
+        self.plan.add_objective("obj-m", "Map it.", "operator", self.now)
+        self.run = CoordinatorService(
+            self.plan, DeterministicCoordinatorPolicy(
+                mode="ORCHESTRATOR_ELEVATED"),
+            self.clock).admit_objective("obj-m", self.now)["run"]
+        self.prompts = []
+        self.answers = []
+
+    def _reasoner(self, prompt):
+        self.prompts.append(prompt)
+        return json.dumps(self.answers)
+
+    def _cycle(self):
+        """One cycle as the driver makes it: the run's refusals in the view,
+        the decisions applied, the application recorded."""
+        service = OrchestratorService(
+            self.plan, OpusOrchestratorPolicy(reasoner=self._reasoner),
+            self.clock)
+        run = self.plan.orchestration_run(self.run["orchestration_id"])
+        report = service.run_cycle(
+            objectives=[self.plan.objective("obj-m")], projects=[],
+            taskforce_state={}, runs=[run],
+            nodes=self.plan.orchestration_nodes(run["orchestration_id"]),
+            edges=[], refusals=refused_decisions(self.plan, run))
+        if report["decisions"]:
+            applied = OrchestrationApplicator(
+                self.plan,
+                orchestration_id=run["orchestration_id"]).apply(
+                    report["decisions"], self.now)
+            self.plan.persist_orchestration_application(
+                report["input_digest"], applied)
+            report["applied"] = applied
+        return report
+
+    def test_it_is_recorded_refused_shown_and_asked_about_once_more(self):
+        self.answers = [self.MALFORMED,
+                        {"class": "CREATE_NODE", "node_key": "map",
+                         "title": "Map", "description": "Map it.",
+                         "capability": "research",
+                         "organizational_role": "investigator",
+                         "work_profile": "RESEARCH",
+                         "realization_kind": "TASK_CONTRACT"}]
+        report = self._cycle()
+        # Told once in the same cycle, then kept.
+        self.assertEqual(len(self.prompts), 2)
+        self.assertIn("declared ENGINEER_ELEVATED", self.prompts[1])
+        self.assertEqual([r["status"] for r in report["applied"]],
+                         ["REFUSED", "CREATED"])
+        self.assertIn("not well formed", report["applied"][0]["reason"])
+        recorded = json.loads(self.plan.orchestration_for_digest(
+            report["input_digest"])["decisions"])
+        self.assertIn("ENGINEER_ELEVATED", recorded[0]["malformed"])
+        # Shown next time, and that state is asked about.
+        run = self.plan.orchestration_run(self.run["orchestration_id"])
+        (refusal,) = refused_decisions(self.plan, run)
+        self.assertTrue(refusal["asks"])
+        self.answers = []
+        again = self._cycle()
+        self.assertFalse(again["replayed"])
+        self.assertIn("## Refused decisions", self.prompts[-1])
+        self.assertIn("- PROPOSE_OBJECTIVE -: not well formed",
+                      self.prompts[-1])
+        # And not asked again about the same refusal.
+        asked = len(self.prompts)
+        self.assertTrue(self._cycle()["replayed"])
+        self.assertEqual(len(self.prompts), asked)
+
+    def test_a_replay_applies_the_same_refusal(self):
+        self.answers = [self.MALFORMED]
+        first = self._cycle()
+        recorded = json.loads(self.plan.orchestration_for_digest(
+            first["input_digest"])["decisions"])
+        again = OrchestrationApplicator(
+            self.plan,
+            orchestration_id=self.run["orchestration_id"]).apply(
+                recorded, self.now)
+        self.assertEqual(again, first["applied"])
+
+    def test_the_same_refusal_again_is_the_same(self):
+        self.answers = [self.MALFORMED]
+        # Nothing else of the run changes: the refusal alone asks once more.
+        self.assertEqual([self._cycle()["replayed"] for _ in range(4)],
+                         [False, False, True, True])
+        run = self.plan.orchestration_run(self.run["orchestration_id"])
+        self.assertEqual(len(refused_decisions(self.plan, run)), 1)
+
+    def test_a_repair_that_names_no_unit_asks_once_more(self):
+        self.answers = [{"class": "RETRY_UNIT", "node_key": "nothing"}]
+        self.assertEqual([self._cycle()["replayed"] for _ in range(3)],
+                         [False, False, True])
+        self.assertIn("RETRY_UNIT -: RETRY_UNIT names no unit of this run",
+                      self.prompts[-1])
+
+    def test_a_refused_completion_is_shown_and_asks_nobody(self):
+        """Nothing dropped from the view either; its state is asked about
+        when it changes, as before."""
+        self.answers = [{"class": "COMPLETE_RUN", "orchestration_id":
+                         self.run["orchestration_id"]}]
+        with mock.patch.object(
+                OrchestrationApplicator, "_apply_complete_run",
+                return_value={"class": "COMPLETE_RUN", "status": "REFUSED",
+                              "reason": "unit map is RUNNING"}):
+            self.assertEqual([self._cycle()["replayed"] for _ in range(3)],
+                             [False, True, True])
+        run = self.plan.orchestration_run(self.run["orchestration_id"])
+        (refusal,) = refused_decisions(self.plan, run)
+        self.assertEqual((refusal["class"], refusal["asks"]),
+                         ("COMPLETE_RUN", False))
+
+    def test_a_model_that_keeps_writing_new_ones_is_not_asked_without_end(
+            self):
+        asked = []
+        for n in range(16):
+            self.answers = [{"class": "ADD_EDGE", "source_node": "a",
+                             "target_node": "b",
+                             "dependency_kind": "KIND_%d" % n}]
+            report = self._cycle()
+            asked.append(not report["replayed"])
+        self.assertTrue(all(asked[:11]))
+        self.assertFalse(any(asked[11:]))
+
+    def test_the_model_cannot_write_the_mark(self):
+        (kept,) = mark_malformed([
+            {"class": "COMPLETE_RUN", "malformed": "no"}])
+        self.assertNotIn("malformed", kept)
 
 
 class DelegatorApplicationTests(unittest.TestCase):

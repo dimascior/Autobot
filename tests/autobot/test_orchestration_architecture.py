@@ -1036,7 +1036,9 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
         self.assertIn("nd-1", prompt)
         self.assertIn("RESEARCH", prompt)
 
-    def test_invalid_decisions_filtered(self):
+    def test_what_is_still_invalid_is_kept_to_be_refused(self):
+        """D-TF-109: nothing of an answer disappears. The model is told
+        once; what it gives again is refused by the application."""
         raw = [
             {"class": "CREATE_NODE", "node_key": "valid",
              "work_profile": "RESEARCH",
@@ -1044,8 +1046,10 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
             {"class": "INVALID_CLASS"},
             "not a dict",
         ]
+        prompts = []
 
         def fake_reasoner(prompt):
+            prompts.append(prompt)
             return json.dumps(raw)
 
         policy = OpusOrchestratorPolicy(reasoner=fake_reasoner)
@@ -1054,8 +1058,13 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
                          "status": "ACTIVE"}],
             projects=[], taskforce_state={})
         result = policy.interpret(view)
-        self.assertEqual(len(result), 1)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn("entry 1 has unknown class 'INVALID_CLASS'", prompts[1])
+        self.assertIn("entry 2 is not an object", prompts[1])
+        self.assertEqual([d["class"] for d in result], [
+            "CREATE_NODE", "INVALID_CLASS", "NOT_A_DECISION"])
         self.assertEqual(result[0]["node_key"], "valid")
+        self.assertEqual(result[2]["entry"], "not a dict")
 
     def test_does_not_delegate_to_engineer(self):
         policy = OpusOrchestratorPolicy()

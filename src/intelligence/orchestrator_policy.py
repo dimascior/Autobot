@@ -22,7 +22,8 @@ import json
 
 from .orchestrator import (
     OrchestratorPolicy,
-    validate_orchestration_decisions,
+    _backfill_context,
+    decision_problem,
     ORCHESTRATOR_DECISION_CLASSES,
     REALIZATION_KINDS,
 )
@@ -207,7 +208,8 @@ Rules:
    the operator: decide what the run needs with the decisions you have,
    and base each decision on the cause the view states, not on a guess.
 7. A decision the view lists as refused was not applied; its reason says
-   why. Decide again only if something has changed.
+   why. One refused as not well formed: give it again, written as the
+   reason says. Decide any other again only if something has changed.
 8. A unit whose parts are independent and many is better as several
    units. Declare parts on every research unit that has them.
 9. A plan is admitted only when the run's whole work graph fits the
@@ -462,7 +464,7 @@ def _render_orchestrator_view(view):
         prompt_parts.append("\n## Refused decisions\n")
         for r in refusals:
             prompt_parts.append("- %s %s: %s" % (
-                r.get("class", "?"), r.get("node_key", "?"),
+                r.get("class", "?"), r.get("node_key") or "-",
                 (r.get("reason") or "")[:400]))
 
     findings = data.get("findings", [])
@@ -587,16 +589,45 @@ def _parse_decisions(text):
         return None
 
 
-def _problems(decisions):
+NOT_A_DECISION = "NOT_A_DECISION"
+
+
+def _entries(decisions):
+    """A parsed answer as decisions: an entry that is not an object, or
+    names no class, is one nobody can apply (D-TF-109: it is refused with
+    the reason, never dropped)."""
+    out = []
+    for decision in decisions:
+        if not isinstance(decision, dict):
+            out.append({"class": NOT_A_DECISION,
+                        "entry": str(decision)[:300]})
+        elif not isinstance(decision.get("class"), str):
+            out.append(dict(decision, **{"class": NOT_A_DECISION}))
+        else:
+            out.append(decision)
+    return out
+
+
+def _problems(decisions, objectives):
     """What makes a parsed answer unusable: an entry that is not an object,
-    or a decision class nobody can apply."""
+    a decision class nobody can apply, or a decision that is not well formed
+    (D-TF-109), as the application would read it."""
     problems = []
     for index, decision in enumerate(decisions):
         if not isinstance(decision, dict):
             problems.append("entry %d is not an object" % index)
-        elif decision.get("class") not in ORCHESTRATOR_DECISION_CLASSES:
+            continue
+        if not isinstance(decision.get("class"), str) or \
+                decision["class"] not in ORCHESTRATOR_DECISION_CLASSES:
             problems.append("entry %d has unknown class %r"
                             % (index, decision.get("class")))
+            continue
+        read = dict(decision)
+        _backfill_context([read], objectives)
+        why = decision_problem(read)
+        if why is not None:
+            problems.append("entry %d (%s) is not well formed: %s"
+                            % (index, decision["class"], why))
     return problems
 
 
@@ -633,9 +664,10 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
     def interpret(self, view):
         """Invoke Opus to interpret the organizational state and
         return typed orchestration decisions. An unusable answer (no JSON
-        array, an entry that is not a decision, an unknown class) is
-        returned to the model once with its problems; what still cannot
-        be used is dropped."""
+        array, an entry that is not a decision, an unknown class, a decision
+        that is not well formed) is returned to the model once with its
+        problems; an entry that still cannot be used is kept, and refused
+        with the reason (D-TF-109)."""
         prompt = _render_orchestrator_view(view)
         self._last_prompt = prompt
 
@@ -652,7 +684,8 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
 
         raw_decisions = _parse_decisions(response)
         problems = (["it held no JSON array of decisions"]
-                    if raw_decisions is None else _problems(raw_decisions))
+                    if raw_decisions is None
+                    else _problems(raw_decisions, view.objectives))
         if problems:
             try:
                 response = reasoner(SECOND_TRY % ("; ".join(problems),
@@ -661,24 +694,7 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
             except Exception:
                 return []
             raw_decisions = _parse_decisions(response)
-        if not raw_decisions:
-            return []
-
-        valid = []
-        for d in raw_decisions:
-            if not isinstance(d, dict):
-                continue
-            cls = d.get("class")
-            if cls not in ORCHESTRATOR_DECISION_CLASSES:
-                continue
-            valid.append(d)
-
-        try:
-            validated = validate_orchestration_decisions(valid)
-        except Exception:
-            return valid
-
-        return validated
+        return _entries(raw_decisions or [])
 
     def should_delegate_to_engineer(self, view, project):
         """The Opus Orchestrator explicitly delegates to the Engineer
