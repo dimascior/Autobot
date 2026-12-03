@@ -1,0 +1,40 @@
+## Review checks
+
+1. **File existence — PASS**  
+   Command: `Test-Path -LiteralPath 'docs/notes/publication-boundary.md' -PathType Leaf`  
+   Output: `True`
+
+2. **Heading — PASS**  
+   Command: `Get-Content -LiteralPath 'docs/notes/publication-boundary.md' -TotalCount 1`  
+   Output: `# The publication boundary`
+
+3. **Prose line count — PASS**  
+   Command: `@((Get-Content -LiteralPath 'docs/notes/publication-boundary.md')|Select-Object -Skip 1|Where-Object {$_.Trim().Length -gt 0}).Count`  
+   Output: `18`
+
+4. **Required content — PASS**  
+   Command: `Get-Content -Raw docs/notes/publication-boundary.md`  
+   The output states that publishing a verified change requires a permit granted exclusively on the authority plane, “never the product of a planning decision” ([publication-boundary.md](/C:/Users/dimas/swarm-coordinator/autobot-wt-yonzokga/docs/notes/publication-boundary.md:5), lines 6 and 7). It says the work remains bound to its one verified candidate, which “is not retried, revised, or retired,” and that its run “does not end but instead waits” (lines 10, 11, and 12). It then says the same waiting candidate is published to the canonical branch and dependent work can proceed (lines 17, 18, and 21).
+
+   The accepted source summary records these same requirements in [.autobot/inputs/write_pub_boundary.md](/C:/Users/dimas/swarm-coordinator/autobot-wt-yonzokga/.autobot/inputs/write_pub_boundary.md:5).
+
+5. **No other changes — PASS**  
+   Command: `git diff --name-only HEAD~1..HEAD`  
+   Output: `docs/notes/publication-boundary.md`
+
+6. **Plain formatting — PASS**  
+   Command: `Select-String -LiteralPath 'docs/notes/publication-boundary.md' -Pattern '^(##+|[ \t]*([-*+]|\d+[.)])[ \t]+)|```'`  
+   Output: no matches. The full file output contains a single `#` heading followed by prose paragraphs.
+
+The assigned terminal showed a prompt without shell markers for over three minutes. The local service returned `Cannot GET /` and `Cannot POST /term` when I checked for a replacement terminal route, so I ran the read-only checks in the gated default PowerShell shell. No repository files were changed.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx6t6i0sw
+
+ACCEPT

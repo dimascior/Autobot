@@ -1,0 +1,124 @@
+{
+ "checks": {
+  "C8": {
+   "instructions": 0,
+   "latest_findings": 0,
+   "verdict": "PASS"
+  },
+  "CAS": {
+   "objects_checked": 31,
+   "verdict": "PASS"
+  },
+  "CLOSURE": {
+   "contracts": 2,
+   "fulfillment": "FULFILLED",
+   "objective": "COMPLETE",
+   "recorded_by_the_runtime": "FULFILLED",
+   "repairs": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-71": {
+   "document": "PASS",
+   "sessions": [
+    {
+     "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4",
+     "verdict": "NOT_APPLICABLE"
+    },
+    {
+     "attempt_id": "at_438111d3edd0ef34b5b8bb372922036a",
+     "verdict": "PASS"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "D-TF-72": {
+   "revisions": [],
+   "verdict": "PASS"
+  },
+  "D-TF-73": {
+   "checked": false,
+   "verdict": "PASS"
+  },
+  "D-TF-82": {
+   "directions": {
+    "delegator_to_later_session": false,
+    "session_to_engineer_to_delegator": false
+   },
+   "failing": [],
+   "mail": "NOT_APPLICABLE",
+   "messages": 0,
+   "notices": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-92": {
+   "publication": "PASS",
+   "readings": {
+    "PUBLICATION_WAIT_AUTHORITY": "PASS",
+    "PUBLICATION_WAIT_BINDING": "PASS",
+    "PUBLICATION_WAIT_CLOSURE": "PASS",
+    "PUBLICATION_WAIT_OUTCOME": "PASS",
+    "PUBLICATION_WAIT_RESUME": "PASS"
+   },
+   "units": 1,
+   "verdict": "PASS",
+   "waiting": []
+  },
+  "ENVELOPE": {
+   "documents": 42,
+   "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+   "verdict": "PASS"
+  },
+  "LOCATORS": {
+   "rows_resolved": 55,
+   "verdict": "PASS"
+  },
+  "REALIZATION": {
+   "family": [
+    "obj-o19-20261203043208"
+   ],
+   "readings": {
+    "DESIGN_CONSTRAINTS": "NOT_APPLICABLE",
+    "ENGINEERING_REASONING_APPLIED": "NOT_APPLICABLE",
+    "ENGINEERING_ROUTE": "NOT_APPLICABLE",
+    "FINDING_OWNERSHIP": "NOT_APPLICABLE",
+    "OBJECTIVE_CANDIDATE": "NOT_APPLICABLE",
+    "OBJECTIVE_DEDUPLICATION": "NOT_APPLICABLE",
+    "OBJECTIVE_PROMOTION": "NOT_APPLICABLE",
+    "OBJECTIVE_REALIZATION": "PASS",
+    "OBJECTIVE_RELATION": "NOT_APPLICABLE",
+    "ORCHESTRATION_ROUTE": "PASS"
+   },
+   "realization": "PASS",
+   "subjects": 2,
+   "verdict": "PASS"
+  },
+  "REALIZATION_RECORDS": {
+   "family": [
+    "obj-o19-20261203043208"
+   ],
+   "findings": 0,
+   "records": 4,
+   "verdict": "PASS"
+  },
+  "REGRESSION": {
+   "runs": [
+    {
+     "failed": 34,
+     "log": "regression-series-4ad7b0d.log",
+     "new_failures": 0
+    }
+   ],
+   "verdict": "PASS"
+  }
+ },
+ "failures": [],
+ "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+ "tools": {
+  "extract.py": "sha256:f88d4fd7a60e796ee0fae06f4ab0940935690102b20607f36a401c879bdbfcc6",
+  "package.py": "sha256:83166b374f189456e825cee4ccefb34d3d5a09f9529c57147fa69ee9f4524c10",
+  "validate.py": "sha256:fdd978025d08197ee88fbb7f050329ac6437bc31908096cfa903327dc9e4106a",
+  "verify.py": "sha256:13ac26ad9988f369489630edb521e2d6621892e5958312f5fef46e0d797713ac"
+ },
+ "validator": "scan-validator/v2",
+ "verdict": "PASS"
+}

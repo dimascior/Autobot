@@ -1,0 +1,494 @@
+{
+ "document": "generation.json",
+ "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": ""
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "record": {
+  "authority_journal_head": [
+   10547,
+   "sha256:b6202a6cd45ce37aa0c1a2382282648255e5b26ca8754081270d9627a76f524d",
+   "2026-12-03T06:54:48.675Z"
+  ],
+  "bounds": {
+   "autobot.db": {
+    "attempt_artifacts": [
+     91,
+     91
+    ],
+    "attempt_receipts": [
+     89,
+     89
+    ],
+    "attempt_verifications": [
+     325,
+     325
+    ],
+    "attempts": [
+     92,
+     92
+    ],
+    "instance_lease": [
+     1,
+     1
+    ],
+    "journal_head": [
+     10547,
+     "sha256:b6202a6cd45ce37aa0c1a2382282648255e5b26ca8754081270d9627a76f524d"
+    ],
+    "records": [
+     100,
+     100
+    ],
+    "sequences": [
+     100,
+     100
+    ],
+    "transition_journal": [
+     10547,
+     10547
+    ]
+   },
+   "intelligence.db": {
+    "cycles": [
+     75,
+     75
+    ],
+    "driver_lease": [
+     null,
+     0
+    ],
+    "findings": [
+     291,
+     291
+    ],
+    "objectives": [
+     12,
+     12
+    ],
+    "orchestration_authority_bindings": [
+     93,
+     93
+    ],
+    "orchestration_nodes": [
+     63,
+     63
+    ],
+    "orchestration_reasoning": [
+     158,
+     158
+    ],
+    "orchestration_runs": [
+     12,
+     12
+    ],
+    "planning_events": [
+     10547,
+     588
+    ],
+    "project_assignments": [
+     92,
+     92
+    ],
+    "proposals": [
+     151,
+     151
+    ],
+    "workforce_events": [
+     1022,
+     213
+    ]
+   }
+  },
+  "capture_utc": "2026-12-03T06:56:25Z",
+  "configuration": {
+   "address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "holds": true,
+   "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "ending": "stable",
+  "extractor": "scan-extractor/v8",
+  "freeze": {
+   "basis": "no driver lease row in the copy",
+   "class": "lease-absent"
+  },
+  "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+  "generation_id": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+  "guard": {
+   "by": "the driver (request.json)",
+   "copied_utc": [
+    "2026-12-03T06:55:18.317758Z",
+    "2026-12-03T06:55:18.402038Z"
+   ],
+   "copy_matches_post": true,
+   "moved": [],
+   "post": {
+    "autobot.db": {
+     "attempt_artifacts": [
+      91,
+      91
+     ],
+     "attempt_receipts": [
+      89,
+      89
+     ],
+     "attempt_verifications": [
+      325,
+      325
+     ],
+     "attempts": [
+      92,
+      92
+     ],
+     "data_version": 2,
+     "instance_lease": [
+      1,
+      1
+     ],
+     "journal_head": [
+      10547,
+      "sha256:b6202a6cd45ce37aa0c1a2382282648255e5b26ca8754081270d9627a76f524d"
+     ],
+     "records": [
+      100,
+      100
+     ],
+     "sequences": [
+      100,
+      100
+     ],
+     "transition_journal": [
+      10547,
+      10547
+     ]
+    },
+    "intelligence.db": {
+     "cycles": [
+      75,
+      75
+     ],
+     "data_version": 2,
+     "driver_lease": [
+      null,
+      0
+     ],
+     "findings": [
+      291,
+      291
+     ],
+     "objectives": [
+      12,
+      12
+     ],
+     "orchestration_authority_bindings": [
+      93,
+      93
+     ],
+     "orchestration_nodes": [
+      63,
+      63
+     ],
+     "orchestration_reasoning": [
+      158,
+      158
+     ],
+     "orchestration_runs": [
+      12,
+      12
+     ],
+     "planning_events": [
+      10547,
+      588
+     ],
+     "project_assignments": [
+      92,
+      92
+     ],
+     "proposals": [
+      151,
+      151
+     ],
+     "workforce_events": [
+      1022,
+      213
+     ]
+    }
+   },
+   "pre": {
+    "autobot.db": {
+     "attempt_artifacts": [
+      91,
+      91
+     ],
+     "attempt_receipts": [
+      89,
+      89
+     ],
+     "attempt_verifications": [
+      325,
+      325
+     ],
+     "attempts": [
+      92,
+      92
+     ],
+     "data_version": 2,
+     "instance_lease": [
+      1,
+      1
+     ],
+     "journal_head": [
+      10547,
+      "sha256:b6202a6cd45ce37aa0c1a2382282648255e5b26ca8754081270d9627a76f524d"
+     ],
+     "records": [
+      100,
+      100
+     ],
+     "sequences": [
+      100,
+      100
+     ],
+     "transition_journal": [
+      10547,
+      10547
+     ]
+    },
+    "intelligence.db": {
+     "cycles": [
+      75,
+      75
+     ],
+     "data_version": 2,
+     "driver_lease": [
+      null,
+      0
+     ],
+     "findings": [
+      291,
+      291
+     ],
+     "objectives": [
+      12,
+      12
+     ],
+     "orchestration_authority_bindings": [
+      93,
+      93
+     ],
+     "orchestration_nodes": [
+      63,
+      63
+     ],
+     "orchestration_reasoning": [
+      158,
+      158
+     ],
+     "orchestration_runs": [
+      12,
+      12
+     ],
+     "planning_events": [
+      10547,
+      588
+     ],
+     "project_assignments": [
+      92,
+      92
+     ],
+     "proposals": [
+      151,
+      151
+     ],
+     "workforce_events": [
+      1022,
+      213
+     ]
+    }
+   },
+   "result": "STABLE"
+  },
+  "launch": {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "revision": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+    "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18"
+   },
+   "launch_id": "ln_d662bb98d505dc9cc127c4f7d8007671",
+   "started_utc": "2026-12-03T06:34:21.864Z"
+  },
+  "previous_generation": "gen:sha256:0324e27440286c33883a211924af1be3441e7f04111155559cffd1f3072d9ca9",
+  "previous_scan": "drv-20261203T065451Z-boundary",
+  "request": {
+   "file": "request.json",
+   "sha256": "sha256:d08e7d5874dea3dcdee9ec4ff3e39d53d6d0e1471a57f134b280a1eb28a9a132"
+  },
+  "requirements": {
+   "files": [
+    [
+     "D-TF-69.json",
+     "sha256:7257555d8c25aaf3dc99875325f7a11dd0c4f240e9b93af0317b85c9e4962874"
+    ],
+    [
+     "D-TF-70.json",
+     "sha256:9a88adb782c5b161b291246cfcdac1883861ed615a77a77264e4dcda5f759876"
+    ],
+    [
+     "D-TF-71.json",
+     "sha256:e823897f5ad767678ad7660315bd839bc1efdc9599e59fe703e358c7e638621d"
+    ],
+    [
+     "D-TF-72.json",
+     "sha256:1425acbc71c860d9a1204da86704f59fac91e577a4d3be615958c8b4a0bad191"
+    ],
+    [
+     "D-TF-73.json",
+     "sha256:89402d6fb0f86f87d5b9aea2b624a078be2bdf079de129b8475ac187776c1ccd"
+    ],
+    [
+     "D-TF-74.json",
+     "sha256:56425bb1667cd0fe436a0daa9ec85233c4b1eb106369b6e064b26468de7e69dc"
+    ],
+    [
+     "D-TF-75.json",
+     "sha256:a3e25e1bc976f7032b194b677bbd33e6749f0e8895cbd32cee60ff87f7ab6de7"
+    ],
+    [
+     "D-TF-76.json",
+     "sha256:b9fc0f77bbc2f0c906133410316f7b150330554a42c56ef39a014060de3fa6b7"
+    ],
+    [
+     "D-TF-77.json",
+     "sha256:1a406747da82953b090221abf6db2d7fe94c8c5e7b7cd9643d0584f3e2319917"
+    ],
+    [
+     "D-TF-78.json",
+     "sha256:4a1bbf2c293c8422a4e6d565eded5fcc1ffc005a9ee17438c9f6a9ae7e89bfac"
+    ],
+    [
+     "D-TF-79.json",
+     "sha256:3134943cfb177c9017da531a5865cd07ced71c667cb2b4c0f659cd376b10b48d"
+    ],
+    [
+     "D-TF-80.json",
+     "sha256:aa9c9256123d4cb0d6ff5ae8b64a8b65097c5cce6da9212ee10b5ea083dbd869"
+    ],
+    [
+     "D-TF-81.json",
+     "sha256:fac2c989361fa7f428c98f8e6c3481dea635088e175c68aa5dfbaf983846bcd1"
+    ],
+    [
+     "D-TF-82.json",
+     "sha256:d5c7fc82294d5afe2bba4345c0281bd012da47406473f4dd0e2f9a0780bb7e5d"
+    ],
+    [
+     "D-TF-83.json",
+     "sha256:e505ba1334f0f4bbb1c4c3173bb3323b9d7700fa794f2833cdca7ab08b27797e"
+    ],
+    [
+     "D-TF-84.json",
+     "sha256:e928e86a4cb135ab4ed90e08c99bd1630a80ef731d514429e881a691735f6c4f"
+    ],
+    [
+     "D-TF-85.json",
+     "sha256:c5e8209cfdea963e1f251d2c50805e21cc3acdba7351f66d391019ffd069b1cb"
+    ],
+    [
+     "D-TF-86.json",
+     "sha256:415c4b07219922ddbe79b24550639b9e1722981afbc2beb25da1c9c5ad1d8dd7"
+    ],
+    [
+     "D-TF-87.json",
+     "sha256:f4d53e490009d9e3d8e536e0192eb6aeff991998f95ee780211d75294ba16ecc"
+    ],
+    [
+     "D-TF-88.json",
+     "sha256:4737ad562db3e893177546bc2353b10cfab3bcc7920b440d2d05b2c236333ade"
+    ],
+    [
+     "D-TF-89.json",
+     "sha256:f47c0adfe8327897948a7e9101b7e1124796078b73275ac29734737721117680"
+    ],
+    [
+     "D-TF-90.json",
+     "sha256:800ca034da5fc231df0fd1c49f1889e468a619f6d9ddc8d2697ab35585eb7059"
+    ],
+    [
+     "D-TF-91.json",
+     "sha256:ef573bed242869fc24db7e3992d746b61ddcec946556cb0d6aaee70f9c3a2991"
+    ],
+    [
+     "D-TF-92.json",
+     "sha256:40c6229cae489871f52e5518123bee4f24a1d568e0003b07cd588931ea67f1a4"
+    ],
+    [
+     "D-TF-93.json",
+     "sha256:e83287a485e367d5ee482e67de6d57c9d2013c0d87629d90759d0836aa3773c2"
+    ]
+   ],
+   "folder": "C:\\Users\\dimas\\autobot-o19-run\\.verification\\requirements",
+   "root": "C:\\Users\\dimas\\autobot-o19-run",
+   "set_sha256": "sha256:c009ae88078924e6cd07f779c021d3bc5c352bfc9ef6c7adf9f13822787bbf97"
+  },
+  "runtime_code": {
+   "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dirty": [],
+   "revision": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+   "root": "C:\\Users\\dimas\\autobot-o19-run",
+   "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18"
+  },
+  "scan_id": "drv-20261203T065518Z-end",
+  "schema": "scan-generation/v2",
+  "snapshot": {
+   "autobot.db": {
+    "byte_count": 14368768,
+    "page_count": 3508,
+    "page_size": 4096,
+    "schema_version": "10",
+    "sha256": "sha256:5b2d41078a468e9209ae2376283386317fd057b5b048bf38806b241eaab1e9a4"
+   },
+   "intelligence.db": {
+    "byte_count": 7467008,
+    "page_count": 1823,
+    "page_size": 4096,
+    "schema_version": "8",
+    "sha256": "sha256:fed17eabd5a3dea63f2bd6ae766728aba8e26c98bafd633a2444e449fe72b227"
+   }
+  },
+  "source": {
+   "branch": "autobot/research-org-b15-b22",
+   "commit": "90e9730495a9f139b0b4115cb21c6df0952bfac4",
+   "root": "C:\\Users\\dimas\\swarm-coordinator",
+   "tree": "ca568fd22c9aa6e4b4e48b7e22dfa7fe7f1f4a5c",
+   "working_tree": {
+    "clean": true,
+    "diff_sha256": null,
+    "dirty": []
+   }
+  },
+  "taken_by": "the driver (request.json, end scan)",
+  "tools": {
+   "checkout": {
+    "branch": "HEAD",
+    "commit": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18",
+    "working_tree": {
+     "clean": true,
+     "diff_sha256": null,
+     "dirty": []
+    }
+   },
+   "extractor": {
+    "id": "scan-extractor/v8",
+    "path": "C:\\Users\\dimas\\autobot-o19-run\\verification\\scan\\extract.py",
+    "sha256": "sha256:f88d4fd7a60e796ee0fae06f4ab0940935690102b20607f36a401c879bdbfcc6"
+   }
+  }
+ }
+}
