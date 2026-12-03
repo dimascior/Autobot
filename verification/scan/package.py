@@ -458,6 +458,17 @@ CLAIMS = (
      " independent review was recorded fulfilled only as the reviews that"
      " govern its current designs give it, each named in its record",
      "D-TF-94", "engineering_review.json", "/verdict"),
+    ("D-TF-96: the standing engineering objective received exactly the"
+     " self-repair objectives its rule receives, and its allowance granted"
+     " publication only to that work, inside its scope, once, published as"
+     " granted",
+     "D-TF-96", "self_deployment.json", "/readings/STANDING_RECEIPT/verdict"),
+    ("D-TF-97: a received fix was put in effect only once its objective was"
+     " fulfilled, by a checked restart into the published revision, and the"
+     " deployed version recorded from its own code that the fix's tests"
+     " passed",
+     "D-TF-97", "self_deployment.json",
+     "/readings/SELF_UPDATE_EFFECTIVE/verdict"),
 )
 
 
@@ -945,6 +956,59 @@ def engineering_document(doc, items, objective_id):
            if x["verdict"] != "NOT_APPLICABLE"]
     return {"objective_id": objective_id, "runs": runs,
             "readings": readings, "verdict": _reading_verdict(own)}
+
+
+# ------------------- the standing scope and self-deployment (work order 5)
+
+SELF_UPDATE_READINGS = (("STANDING_RECEIPT", "D-TF-96"),
+                        ("SELF_UPDATE_PUBLICATION", "D-TF-96"),
+                        ("SELF_UPDATE_DEPLOYMENT", "D-TF-97"),
+                        ("SELF_UPDATE_EFFECTIVE", "D-TF-97"))
+
+
+def self_update_document(doc, items):
+    """D-TF-96 and D-TF-97 in a package: the standing objective and its
+    scope; each receipt, standing grant and self-update as the facts state
+    them, with the verifier's readings of each subject, located in the
+    verdicts; each reading's verdict and the document's. Publication,
+    deployment and effectiveness are three facts."""
+    subjects = []
+    for i in items or []:
+        subjects.append({
+            "subject": i.get("subject"), "kind": i.get("kind"),
+            "when": i.get("when"), "checks": i.get("checks") or {},
+            "problems": i.get("problems") or [],
+            "derived": i.get("derived") or {},
+            "located": {"verdict": verdict(
+                "objectives.json", "/self_update[subject=%s]"
+                % i.get("subject"))}})
+    readings = {}
+    for kind, rid in SELF_UPDATE_READINGS:
+        rows = [{"subject": s["subject"], "verdict": s["checks"][kind]}
+                for s in subjects if s["checks"].get(kind) not in (
+                    None, "NOT_APPLICABLE")]
+        readings[kind] = {
+            "requirement": rid,
+            "verdict": _reading_verdict([r["verdict"] for r in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]" % rid)}
+    own = [r["verdict"] for r in readings.values()
+           if r["verdict"] != "NOT_APPLICABLE"]
+    return {
+        "standing": doc.get("standing"),
+        "scope_sha256": (doc.get("scope") or {}).get("scope_sha256"),
+        "scopes": doc.get("scopes") or [],
+        "receipts": [[r["receipt_id"], r["candidate_id"], r["objective_id"],
+                      r["component"], r["created_utc"]]
+                     for r in doc.get("receipts") or []],
+        "grants": [[g["sequence_id"], g.get("origin_objective_id"),
+                    (g.get("facts") or {}).get("basis"), g["recorded_utc"]]
+                   for g in doc.get("grants") or []],
+        "deployments": [[e["kind"], e["subject_id"], e["recorded_utc"]]
+                        for e in doc.get("deployments") or []],
+        "subjects": subjects, "readings": readings,
+        "verdict": _reading_verdict(own)}
 
 
 # ------------------------------------- objective realization (2026-12-02)
@@ -2118,6 +2182,25 @@ class Package:
                                                "/engineering")}
         self.emit("engineering_review.json", body)
 
+    # -- the standing scope and self-deployment (work order 5) -----------------
+    def self_update(self):
+        g = self.g
+        doc = g.facts.get("self_update.json")
+        if doc is None:
+            self.emit("self_deployment.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no self-update facts (its"
+                          " extractor is older than scan-extractor/v10)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "self_update") or []
+        body = self_update_document(doc, items)
+        body["located"] = {"facts": fact("self_update.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/self_update")}
+        self.emit("self_deployment.json", body)
+
     # -- the work order's records, one document each (phase 18) --------------
     def realization_records(self):
         """The records the readings rest on, for the objective and those
@@ -2473,6 +2556,7 @@ def main(argv=None):
         pkg.realization_records()
         pkg.publication()
         pkg.engineering()
+        pkg.self_update()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

@@ -1814,7 +1814,8 @@ class PackageClaimTests(unittest.TestCase):
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
-             "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94"])
+             "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94",
+             "D-TF-96", "D-TF-97"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(

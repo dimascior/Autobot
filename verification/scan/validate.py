@@ -169,6 +169,22 @@ class Sources:
             return []
         return V.read_json(path).get("engineering") or []
 
+    def self_update_items(self):
+        """The verifier's D-TF-96 and D-TF-97 verdicts of this scan, one per
+        subject (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("self_update") or []
+
+    def launches(self):
+        """The scan's launch facts (facts/launches.json), which the verifier
+        holds to the generation's copy (FACT_MISMATCH)."""
+        path = os.path.join(self.scan, "facts", "launches.json")
+        if not os.path.isfile(path):
+            return {"launches": []}
+        return V.read_json(path)
+
 
 def walk(value, path, out):
     if isinstance(value, dict):
@@ -1293,6 +1309,62 @@ def check_engineering(docs, src, fails):
     return {"runs": len(mine), "readings": own, "engineering": whole}
 
 
+def check_self_update(docs, src, fails):
+    """Work order 5 (D-TF-96, D-TF-97): the package's self-deployment
+    document, derived again from the generation's copy: the facts by the
+    verifier's reader, the four readings by its checks over them and the
+    scan's launches, each subject's verdicts (which must be the scan's),
+    each reading's verdict and the document's."""
+    stated = docs.get("self_deployment.json")
+    if stated is None:
+        return {"subjects": None}
+    if stated.get("subjects") is None:
+        return {"subjects": 0}
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    doc = d.self_update()
+    derived = dict((i["subject"], i) for i in V.self_update_checks(
+        {"self_update.json": doc, "launches.json": src.launches()}))
+    scan = dict((i.get("subject"), i) for i in src.self_update_items())
+    said = dict((s.get("subject"), s) for s in stated["subjects"] or [])
+    if sorted(said) != sorted(derived):
+        fails.add("DERIVATION_MISMATCH", "self_deployment/subjects",
+                  "stated %s, derived %s" % (sorted(said)[:6],
+                                             sorted(derived)[:6]))
+    for subject, item in derived.items():
+        theirs = (said.get(subject) or {}).get("checks")
+        if V.canon(theirs) != V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "self_deployment/subjects[%s]/checks" % subject,
+                      "stated %s, derived %s" % (theirs, item.get("checks")))
+        if V.canon((scan.get(subject) or {}).get("checks")) != \
+                V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "self_deployment/checks[%s]" % subject,
+                      "derived %s, the scan's %s" % (
+                          item.get("checks"),
+                          (scan.get(subject) or {}).get("checks")))
+    own = {}
+    for kind in V.SU_KINDS:
+        own[kind] = _verdict_of([i["checks"].get(kind)
+                                 for i in derived.values()])
+        said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
+            "verdict")
+        if said_kind != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "self_deployment/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said_kind, own[kind]))
+    whole = _verdict_of(list(own.values()))
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "self_deployment/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    if stated.get("scope_sha256") != (doc.get("scope") or {}).get(
+            "scope_sha256"):
+        fails.add("DERIVATION_MISMATCH", "self_deployment/scope_sha256",
+                  "stated %s" % stated.get("scope_sha256"))
+    return {"subjects": len(derived), "readings": own, "self_update": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
@@ -1300,7 +1372,8 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("REGRESSION", check_regression), ("D-TF-82", check_mail),
           ("REALIZATION", check_realization),
           ("REALIZATION_RECORDS", check_realization_records),
-          ("D-TF-92", check_publication), ("D-TF-94", check_engineering))
+          ("D-TF-92", check_publication), ("D-TF-94", check_engineering),
+          ("D-TF-96/97", check_self_update))
 
 
 def validate(folder, src):
@@ -1470,6 +1543,16 @@ FAULTS = [
      lambda d: _first((d_ for r in d["runs"] for d_ in (
          r.get("derived") or {}).get("designs") or []),
          lambda d_: True).update(review_sequence_id="sq_" + "f" * 32)),
+    # Work order 5 (D-TF-96, D-TF-97).
+    ("a self-update subject's reading stated otherwise",
+     "DERIVATION_MISMATCH", "self_deployment.json",
+     lambda d: (lambda c: c.update({k: "FAIL" if v != "FAIL" else "PASS"
+                                    for k, v in c.items()}))(_first(
+         d["subjects"], lambda s: s["checks"])["checks"])),
+    ("the self-deployment verdict stated otherwise", "DERIVATION_MISMATCH",
+     "self_deployment.json",
+     lambda d: d.update(verdict="FAIL" if d.get("verdict") != "FAIL"
+                        else "PASS")),
 ]
 
 
