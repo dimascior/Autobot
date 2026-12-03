@@ -1,0 +1,11 @@
+(a) First heading — # Autobot (command: `cat README.md`)
+
+(b) Line count — 253 (command: `Get-Content -Raw README.md | Measure-Object -Line`; `wc -l README.md` was unavailable in PowerShell)
+
+(c) Top-level directories — docs, src, tests (command: `Get-ChildItem -Directory -Name -Path * -Exclude .*`, matching the `ls -d */` glob)
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx6t6i0sw

@@ -1,0 +1,176 @@
+{
+ "document": "realization.json",
+ "family": [
+  "obj-direct-20261203053905"
+ ],
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "located": {
+  "facts": {
+   "document": "facts/realization.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/realization"
+  }
+ },
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "readings": {
+  "DESIGN_CONSTRAINTS": {
+   "items": [],
+   "requirement": "D-TF-86",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-86]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_REASONING_APPLIED": {
+   "items": [],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_ROUTE": {
+   "items": [],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "FINDING_OWNERSHIP": {
+   "items": [],
+   "requirement": "D-TF-88",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-88]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_CANDIDATE": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_DEDUPLICATION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_PROMOTION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_REALIZATION": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/decisions[decision_id=cd_2acf81644ab5ca08477f79f4f5b4e3f1]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "decision_id": "cd_2acf81644ab5ca08477f79f4f5b4e3f1"
+       },
+       "row_sha256": "sha256:458824eca3e07cbddc9101eb03d28502605e1f0619bfc7370b0e254feec329fc",
+       "table": "coordinator_decisions"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=cd_2acf81644ab5ca08477f79f4f5b4e3f1]"
+      }
+     },
+     "problems": [],
+     "subject": "cd_2acf81644ab5ca08477f79f4f5b4e3f1",
+     "verdict": "PASS",
+     "when": "2026-12-03T05:39:06.825Z"
+    }
+   ],
+   "requirement": "D-TF-84",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-84]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_RELATION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ORCHESTRATION_ROUTE": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/runs[orchestration_id=run_34779b984cae4e8856af228494677f2f]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "orchestration_id": "run_34779b984cae4e8856af228494677f2f"
+       },
+       "row_sha256": "sha256:0be1291feb09eb0ed49e5f118a66f20a37e999abc1ca5a58640cc56cfee003bf",
+       "table": "orchestration_runs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=run_34779b984cae4e8856af228494677f2f]"
+      }
+     },
+     "problems": [],
+     "subject": "run_34779b984cae4e8856af228494677f2f",
+     "verdict": "PASS",
+     "when": "2026-12-03T05:39:06.825Z"
+    }
+   ],
+   "requirement": "D-TF-87",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-87]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "realization": {
+  "obj-direct-20261203053905": {
+   "declared": "DIRECT",
+   "held": [],
+   "routed": [
+    [
+     "cd_2acf81644ab5ca08477f79f4f5b4e3f1",
+     "declared-realization/v1",
+     "DIRECT"
+    ]
+   ]
+  }
+ },
+ "subjects": 2,
+ "verdict": "PASS"
+}

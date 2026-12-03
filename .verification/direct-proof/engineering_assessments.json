@@ -1,0 +1,28 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-direct-20261203053905"
+ ],
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "unit_assessments": [],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_86a55e0fb796bfd951c30d0398bdd76b",
+     "READY",
+     "2026-12-03T05:39:06.825Z"
+    ]
+   ],
+   "objective_id": "obj-direct-20261203053905",
+   "origin_id": "nd_1fbbf8866951dcfd18fde32680cc639f",
+   "proposal_id": "prop:sha256:06f190f51559d2a543f3689e058099c9918898c155acf89c81cfc337b19329e3"
+  }
+ ]
+}

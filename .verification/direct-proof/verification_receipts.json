@@ -1,0 +1,143 @@
+{
+ "document": "verification_receipts.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "receipts": [
+  {
+   "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe",
+   "completeness": "COMPLETE",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "admission_id",
+     "admitted_utc",
+     "attempt_id",
+     "call_id",
+     "completeness",
+     "content_sha256",
+     "evidence_complete_by_utc",
+     "minter"
+    ],
+    "primary_key": {
+     "admission_id": "rcp_b28abe9174c5c79b93d7d97990239e8d"
+    },
+    "row_sha256": "sha256:0893633100255d2c8557bdfb747ba0e749de684285c5b961aafe7099b4b3cb19",
+    "table": "attempt_receipts"
+   },
+   "receipt": {
+    "byte_count": 13292,
+    "cas": "sha256:31e09252176082dea4066fe54f8f1d023dbd59cb0fa9b4b888e5976c44f64707",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:31e09252176082dea4066fe54f8f1d023dbd59cb0fa9b4b888e5976c44f64707"
+   }
+  }
+ ],
+ "verifications": [
+  {
+   "assertion_id": "a1",
+   "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_73ee51c382b009cc5e5dfa8bfe25d138"
+    },
+    "row_sha256": "sha256:809eea917acfd39d5516cf00728bcf5711630edf00d5e2446badb78069a2c1c5",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:fe43de656fafd42e0b2afd48355de4ac1ec8249ab09c408c9fa967400fa6abd5",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:fe43de656fafd42e0b2afd48355de4ac1ec8249ab09c408c9fa967400fa6abd5"
+   }
+  },
+  {
+   "assertion_id": "a2",
+   "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_2e82b685fdd577df0f26dfecf5622540"
+    },
+    "row_sha256": "sha256:e172fb9fd7590ec7db0de494329760466237dd9cce7594cc43278028b6dee15f",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1252,
+    "cas": "sha256:59edcabf360255377f05f0b24e5a80765e91e4c54261bceb2651f13c4e06f310",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:59edcabf360255377f05f0b24e5a80765e91e4c54261bceb2651f13c4e06f310"
+   }
+  },
+  {
+   "assertion_id": "role-transform/investigator",
+   "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_0f69b743fa9f63a3d0655fefdc993a12"
+    },
+    "row_sha256": "sha256:97253e902b2767a503dddf950156582dc714cf90c3decd3e29c5ba7bb0f36170",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1601,
+    "cas": "sha256:aa29551b2e3683f486e91c84f274b6c55735406079efcfd8ee60ac88d36ab34e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:aa29551b2e3683f486e91c84f274b6c55735406079efcfd8ee60ac88d36ab34e"
+   }
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+Previous HEAD position was 4ad7b0d The closing report names the units waiting at the authority boundary
+HEAD is now at d78b00c .verification/o19-proof: O19 in production; correction C10

@@ -1,0 +1,1 @@
+Read the repository's README.md and report, in a short plain-text answer: the text of its first heading, its number of lines, and the names of the directories at the top level of the repository. Change no file.

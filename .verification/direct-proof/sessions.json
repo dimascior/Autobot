@@ -1,0 +1,85 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe",
+   "binding": [
+    "direct-work",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4nnt42mh",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_7cc5bda5bb888e974453d8b1b11903fe]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 19,
+   "governed_calls": 19,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "row_sha256": "sha256:beeab35d7b4aea99b0de693cbf485d86f88a5226aa18f31078c296b4c2c17a19",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 420,
+    "cas": "sha256:a2b29c385c80474bdaadbafb376a222e55cff40b7ac8e2c7c8ace9fa369b09de",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:a2b29c385c80474bdaadbafb376a222e55cff40b7ac8e2c7c8ace9fa369b09de"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_43f7483dc1e25109116dcf8fc4240577",
+   "session_id": "01a23a6a-392a-7d31-8c67-da6b14da7114",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx6t6i0sw"
+    ],
+    "lent_calls": 3,
+    "probes": [
+     [
+      35,
+      "sha256:586bd53e4fc2b07e77ae94d07371a387ecddb9c251517a7312774aa31936ca02",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx6t6i0sw"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx6t6i0sw"
+    ]
+   },
+   "transcript": {
+    "byte_count": 759645,
+    "cas": "sha256:9e8cb8055906054ca98cc554d36229f7e7726f90dd6ef69a9437c31e87f6b252",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7cc5bda5bb888e974453d8b1b11903fe"
+    },
+    "sha256": "sha256:9e8cb8055906054ca98cc554d36229f7e7726f90dd6ef69a9437c31e87f6b252"
+   },
+   "worktree": null
+  }
+ ]
+}

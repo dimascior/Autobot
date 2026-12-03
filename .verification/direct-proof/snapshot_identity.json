@@ -1,0 +1,323 @@
+{
+ "authority_journal_head": [
+  10489,
+  "sha256:16ffa6fc79a3c688b416a61f9c15819e239a05cc0a26fab4c8b2fd1e57e6da95",
+  "2026-12-03T05:57:31.007Z"
+ ],
+ "bounds": {
+  "autobot.db": {
+   "attempt_artifacts": [
+    90,
+    90
+   ],
+   "attempt_receipts": [
+    88,
+    88
+   ],
+   "attempt_verifications": [
+    322,
+    322
+   ],
+   "attempts": [
+    91,
+    91
+   ],
+   "instance_lease": [
+    1,
+    1
+   ],
+   "journal_head": [
+    10489,
+    "sha256:16ffa6fc79a3c688b416a61f9c15819e239a05cc0a26fab4c8b2fd1e57e6da95"
+   ],
+   "records": [
+    100,
+    100
+   ],
+   "sequences": [
+    100,
+    100
+   ],
+   "transition_journal": [
+    10489,
+    10489
+   ]
+  },
+  "intelligence.db": {
+   "cycles": [
+    75,
+    75
+   ],
+   "driver_lease": [
+    null,
+    0
+   ],
+   "findings": [
+    291,
+    291
+   ],
+   "objectives": [
+    12,
+    12
+   ],
+   "orchestration_authority_bindings": [
+    93,
+    93
+   ],
+   "orchestration_nodes": [
+    63,
+    63
+   ],
+   "orchestration_reasoning": [
+    156,
+    156
+   ],
+   "orchestration_runs": [
+    12,
+    12
+   ],
+   "planning_events": [
+    10489,
+    579
+   ],
+   "project_assignments": [
+    91,
+    91
+   ],
+   "proposals": [
+    150,
+    150
+   ],
+   "workforce_events": [
+    1017,
+    208
+   ]
+  }
+ },
+ "copies": {
+  "autobot.db": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans\\drv-20261203T055735Z-end\\snapshots\\autobot.db",
+  "intelligence.db": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans\\drv-20261203T055735Z-end\\snapshots\\intelligence.db"
+ },
+ "document": "snapshot_identity.json",
+ "freeze": {
+  "basis": "no driver lease row in the copy",
+  "class": "lease-absent"
+ },
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "guard": {
+  "by": "the driver (request.json)",
+  "copied_utc": [
+   "2026-12-03T05:57:35.053976Z",
+   "2026-12-03T05:57:35.153466Z"
+  ],
+  "copy_matches_post": true,
+  "moved": [],
+  "post": {
+   "autobot.db": {
+    "attempt_artifacts": [
+     90,
+     90
+    ],
+    "attempt_receipts": [
+     88,
+     88
+    ],
+    "attempt_verifications": [
+     322,
+     322
+    ],
+    "attempts": [
+     91,
+     91
+    ],
+    "data_version": 2,
+    "instance_lease": [
+     1,
+     1
+    ],
+    "journal_head": [
+     10489,
+     "sha256:16ffa6fc79a3c688b416a61f9c15819e239a05cc0a26fab4c8b2fd1e57e6da95"
+    ],
+    "records": [
+     100,
+     100
+    ],
+    "sequences": [
+     100,
+     100
+    ],
+    "transition_journal": [
+     10489,
+     10489
+    ]
+   },
+   "intelligence.db": {
+    "cycles": [
+     75,
+     75
+    ],
+    "data_version": 2,
+    "driver_lease": [
+     null,
+     0
+    ],
+    "findings": [
+     291,
+     291
+    ],
+    "objectives": [
+     12,
+     12
+    ],
+    "orchestration_authority_bindings": [
+     93,
+     93
+    ],
+    "orchestration_nodes": [
+     63,
+     63
+    ],
+    "orchestration_reasoning": [
+     156,
+     156
+    ],
+    "orchestration_runs": [
+     12,
+     12
+    ],
+    "planning_events": [
+     10489,
+     579
+    ],
+    "project_assignments": [
+     91,
+     91
+    ],
+    "proposals": [
+     150,
+     150
+    ],
+    "workforce_events": [
+     1017,
+     208
+    ]
+   }
+  },
+  "pre": {
+   "autobot.db": {
+    "attempt_artifacts": [
+     90,
+     90
+    ],
+    "attempt_receipts": [
+     88,
+     88
+    ],
+    "attempt_verifications": [
+     322,
+     322
+    ],
+    "attempts": [
+     91,
+     91
+    ],
+    "data_version": 2,
+    "instance_lease": [
+     1,
+     1
+    ],
+    "journal_head": [
+     10489,
+     "sha256:16ffa6fc79a3c688b416a61f9c15819e239a05cc0a26fab4c8b2fd1e57e6da95"
+    ],
+    "records": [
+     100,
+     100
+    ],
+    "sequences": [
+     100,
+     100
+    ],
+    "transition_journal": [
+     10489,
+     10489
+    ]
+   },
+   "intelligence.db": {
+    "cycles": [
+     75,
+     75
+    ],
+    "data_version": 2,
+    "driver_lease": [
+     null,
+     0
+    ],
+    "findings": [
+     291,
+     291
+    ],
+    "objectives": [
+     12,
+     12
+    ],
+    "orchestration_authority_bindings": [
+     93,
+     93
+    ],
+    "orchestration_nodes": [
+     63,
+     63
+    ],
+    "orchestration_reasoning": [
+     156,
+     156
+    ],
+    "orchestration_runs": [
+     12,
+     12
+    ],
+    "planning_events": [
+     10489,
+     579
+    ],
+    "project_assignments": [
+     91,
+     91
+    ],
+    "proposals": [
+     150,
+     150
+    ],
+    "workforce_events": [
+     1017,
+     208
+    ]
+   }
+  },
+  "result": "STABLE"
+ },
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/snapshot"
+ },
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "snapshot": {
+  "autobot.db": {
+   "byte_count": 14307328,
+   "page_count": 3493,
+   "page_size": 4096,
+   "schema_version": "10",
+   "sha256": "sha256:4267ff034d450b2831ba974e977bf4c883b9a5a184879930724bbdf3f6ddf25a"
+  },
+  "intelligence.db": {
+   "byte_count": 7393280,
+   "page_count": 1805,
+   "page_size": 4096,
+   "schema_version": "8",
+   "sha256": "sha256:94d1d4534d47cc3bfa9ff43cc05ff65bc53c9d3e685d96bd3a820e159f8dca9b"
+  }
+ }
+}

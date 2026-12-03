@@ -1,0 +1,94 @@
+{
+ "active_objectives": [
+  "obj-o19-20261203043208"
+ ],
+ "authority_wait_records_before": [
+  "authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e"
+ ],
+ "criteria": {
+  "D-TF-80": "the launch identity recorded before the first step",
+  "D-TF-84": "the Coordinator routes the objective from its declaration (DIRECT): OBJECTIVE_REALIZATION PASS",
+  "D-TF-87": "the Coordinator's direct unit is assessed READY by Engineer.Assessment before admission; no Delegator and no Engineer.Planning: ORCHESTRATION_ROUTE PASS for the DIRECT run",
+  "D-TF-92": "the O19 run, also active, still waits: the same O19, no new authority_wait record, nothing retired; it stays ACTIVE",
+  "D-TF-93": "the launch's environment evidence is diagnosed by the runtime: ENVIRONMENT_DIAGNOSIS PASS",
+  "DIRECT closure": "with its unit done, the DIRECT run completes by itself and its objective with it",
+  "cap-36": "no permit is granted by anyone in this launch; the canonical branch does not move"
+ },
+ "experiment": "direct-proof (work order 4, section 20: the DIRECT path)",
+ "permit_rows_before": 0,
+ "production": {
+  "budget": {
+   "max_attempts": 3,
+   "max_contracts": 2,
+   "max_outside_specialists": 2,
+   "max_repairs": 1,
+   "max_retention_decisions": 1
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "d78b00ca5d4da2c863dc5cd7cbd5022986babe08",
+   "tracked_changes": [],
+   "tree": "a0c0c16e8757a7e1307f5412a77fff5f73062c77"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\direct-proof\\effective-config-6754d4a2fe801632.json",
+   "mail": false,
+   "overlay": {
+    "keys": [
+     "routing.routes.luna-6-max.developer_instructions"
+    ],
+    "source": "d78b00ca5d4da2c863dc5cd7cbd5022986babe08:config.toml",
+    "source_sha256": "sha256:09347f65ba8d6fd1d068a2a0fefb980a6b4d6bac2e247516089b9fede24aa2b8",
+    "text": {
+     "characters": 16142,
+     "route": "luna-6-max",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+   "self_update": false,
+   "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+  },
+  "constraints": [],
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:a1515a86be61e12988fda0cbe88f3fbf24fd6b4f48ee0c3c68b521eb0c2791af",
+  "max_wall_seconds": 3600,
+  "objective_id": "obj-direct-20261203053905",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+   "scan_id": "drv-20261203T045303Z-end"
+  },
+  "python": "3.8.10",
+  "realization": "DIRECT",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\direct-proof\\objective.md",
+   "text_sha256": "sha256:c9d9ba69940271bc952818c7441885a45f20f2943707d7aa5fdaab6ac19dbd76"
+  }
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-03T05:39:05Z"
+}
