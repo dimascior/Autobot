@@ -909,6 +909,32 @@ def publication_document(doc, items, objective_id):
 ENGINEERING_READINGS = (("ENGINEERING_REVIEW_CURRENT", "D-TF-94"),
                         ("ENGINEERING_FULFILLMENT", "D-TF-94"),
                         ("ENGINEERING_CLOSURE", "D-TF-98"))
+ENGINEERING_POLICY = "engineering-review/v1"
+ENGINEERING_GIVEN_UP = ("ABANDONED", "DELEGATION_REVOKED")
+
+
+def engineering_left(doc, items, objective_id):
+    """What an engineering objective's reviews leave unaccepted (D-TF-94),
+    or None when no run of it was recorded under the engineering-review
+    policy: the current designs the verifier derives as REJECTED or
+    UNREVIEWED, and the work given up, each named by its sequence."""
+    by_subject = dict((i.get("subject"), i) for i in items or [])
+    left = None
+    for r in (doc or {}).get("runs") or []:
+        if r["objective_id"] != objective_id or (r.get("recorded") or {}).get(
+                "completion_policy") != ENGINEERING_POLICY:
+            continue
+        derived = (by_subject.get(r["orchestration_id"]) or {}).get(
+            "derived") or {}
+        left = left or {"policy": ENGINEERING_POLICY, "rejected": [],
+                        "unreviewed": [], "given_up": []}
+        for d in derived.get("designs") or []:
+            if d["current"] and d["state"] in ("REJECTED", "UNREVIEWED"):
+                left[d["state"].lower()].append(d["sequence_id"])
+        left["given_up"] += [
+            w["sequence_id"] for w in r.get("work") or []
+            if w.get("sequence_id") and w.get("state") in ENGINEERING_GIVEN_UP]
+    return left
 
 
 def engineering_document(doc, items, objective_id):
@@ -2070,8 +2096,11 @@ class Package:
         unit's staffing, when it was retired waiting on a spent budget,
         O17);
         COMPLETED_WITH_RETIRED_UNITS when units were retired otherwise;
-        NOT_TERMINATED while the run is open. Where the runtime recorded
-        its own reading, the document says whether the two agree."""
+        NOT_TERMINATED while the run is open. An engineering objective's
+        work is the designs its reviews govern (D-TF-94): its rejected and
+        unreviewed designs are the ones the verifier derives. Where the
+        runtime recorded its own reading, the document says whether the two
+        agree."""
         g, o, c = self.g, self.o, self.closure
         # The runtime's own record (D-TF-75), when the run completed under
         # it: meta "outcome:<run>"; a run completed before B26 has none.
@@ -2093,9 +2122,18 @@ class Package:
         taken = (recorded or {}).get("basis") or {}
         unreviewed = list(taken.get("unreviewed") or [])
         blocked = list(taken.get("no_command_units") or [])
-        status = fulfillment_status(runs_done, retired, reviewed_reject,
-                                    c["refused_for_budget"], unreviewed,
-                                    blocked)
+        left = engineering_left(
+            g.facts.get("engineering.json"),
+            (g.verdicts.get("objectives.json") or {}).get("engineering"),
+            o.oid)
+        if left is not None:
+            # D-TF-94: the objective's reviews govern its designs; its one
+            # unit is the Engineer's, which no review examines.
+            reviewed_reject = bool(left["rejected"])
+            unreviewed = list(left["unreviewed"])
+        status = fulfillment_status(
+            runs_done, retired or (left or {}).get("given_up"),
+            reviewed_reject, c["refused_for_budget"], unreviewed, blocked)
         self.emit("fulfillment_status.json", {
             "requirement": "D-TF-75",
             "lifecycle": {"objective": c["final"]["objective"]["status"],
@@ -2105,6 +2143,7 @@ class Package:
             "basis": {
                 "newest_review_of_the_revised_unit": c["last_review"],
                 "unresolved_reviewed_work": reviewed_reject,
+                "engineering_review": left,
                 "retired_units": [r["proposal_id"] for r in retired],
                 "contracts_refused_for_budget": [
                     p["proposal_id"] for p in c["contract_refused_for_budget"]],

@@ -337,3 +337,51 @@ fix would have been deployed with no test and recorded as not effective.
 wherever it lies
 (`RestartTests.test_a_fix_carries_its_tests_beside_the_code`). The delegation
 is unchanged. Found before any self-update ran, so no record is affected.
+
+## C17. A review rejected a draft for a citation the draft does not have (recorded 2026-12-03)
+
+The second run of the Engineer review proof (obj-eng-20261203123216) closed
+FULFILLED: its second review judged REJECT, the Engineer had the draft
+revised, and its third review judged ACCEPT_WITH_NOTES. The REJECT itself was
+a mistake:
+
+- **What the review said.** Review 2 (sq_c0f14515…, at_f27c7d1a…) gave one
+  reason: item (d) of draft 2 "cites eight ledger claims to
+  src/intelligence/sequencer.py, a path that does not exist"
+  (fnd:cc8c825f…).
+- **What the draft holds.** The stored bytes it was given (draft-v2.md,
+  sha256 f1abd910…, 3,771 bytes) name `src/autobot/sequencer.py` in all eight
+  places and `src/intelligence/sequencer.py` nowhere. The scan shows the
+  session was given exactly those bytes and read every line of them.
+- **Who noticed.** The next session, which revised the draft (at_2065f4be…),
+  checked, reported it as a finding (fnd:caf1768b…) and kept the sections as
+  they were. The Engineer consumed that finding and planned nothing for it.
+
+What follows from it:
+- The closing rule is unaffected. It reads which review governs the current
+  draft; it does not judge whether a review is right. A mistaken REJECT costs
+  a revision and a review (two of the eight contracts here). It cannot make
+  an unaccepted draft FULFILLED.
+- The proof is therefore stated for what it is: the loop REJECT, revision,
+  ACCEPT, FULFILLED ran end to end on real records. The REJECT's content was
+  wrong. The corrections that were real in production are review 1's here
+  (draft 2 added the HAPPENED step it asked for) and those of the first run
+  (C12).
+
+## C18. An engineering objective's package derived its fulfillment without its reviews (recorded 2026-12-03)
+
+`fulfillment_status.json` derived an objective's fulfillment from its units.
+An engineering objective has one unit, the Engineer's, which no review
+examines. So the first package of obj-eng-20261203081704 derived FULFILLED
+beside the runtime's record of it, COMPLETED_WITH_REJECTED_WORK, and said the
+two disagreed. `validate.py` derived the same wrong value, and would have
+refused the package for contradicting the record. It was never validated,
+sealed or committed.
+
+`package.py` and `validate.py` now take an engineering objective's rejected,
+unreviewed and given-up work from the engineering facts, each by its own
+derivation, whenever the recorded outcome names `engineering-review/v1`
+(`EngineeringReviewTests`, two tests; one planted fault, "an engineering
+objective's rejected design dropped"). Sealed packages are unaffected: the
+only earlier one of an engineering objective, realization-proof, records no
+such policy, which is the defect D-TF-94 names.

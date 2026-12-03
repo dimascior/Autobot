@@ -5043,6 +5043,101 @@ class EngineeringReviewTests(unittest.TestCase):
                 self.assertTrue(m["caught"], m)
                 self.assertEqual(m["feeds"], "ENGINEERING_CLOSURE")
 
+    # The package of an engineering objective states the fulfillment its
+    # reviews give. The first package of the proof above derived FULFILLED
+    # from its one unit, the Engineer's, beside a runtime record that said
+    # COMPLETED_WITH_REJECTED_WORK.
+
+    LEFT = {"policy": "engineering-review/v1", "rejected": ["sq_d3"],
+            "unreviewed": [], "given_up": []}
+
+    def test_the_package_reads_the_fulfillment_the_reviews_give(self):
+        from unittest import mock
+        run = self._closed()
+        items = verify.engineering_checks({"engineering.json": {
+            "runs": [run]}})
+        left = producer.engineering_left({"runs": [run]}, items, "obj-er")
+        self.assertEqual(left, self.LEFT)
+        self.assertEqual(producer.fulfillment_status(
+            True, left["given_up"], bool(left["rejected"]), [],
+            left["unreviewed"], []), "COMPLETED_WITH_REJECTED_WORK")
+        with mock.patch.object(validator, "engineering_derived",
+                               return_value={"runs": [run]}):
+            self.assertEqual(validator.engineering_left_derived(
+                None, "obj-er"), left)
+        # Another objective's, and a run recorded under no such policy.
+        self.assertIsNone(producer.engineering_left(
+            {"runs": [run]}, items, "obj-other"))
+        plain = dict(run, recorded=dict(run["recorded"],
+                                        completion_policy=None))
+        self.assertIsNone(producer.engineering_left(
+            {"runs": [plain]}, items, "obj-er"))
+
+    def _package_closure(self, run, doc):
+        """The validator's closure check of a package of ``run``'s
+        objective whose fulfillment_status.json is ``doc``."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "intelligence.db")
+            conn = sqlite3.connect(path)
+            conn.executescript(
+                "CREATE TABLE proposals (proposal_id TEXT PRIMARY KEY,"
+                " class TEXT, objective_id TEXT, status TEXT, body TEXT,"
+                " created_utc TEXT, note TEXT, sequence_id TEXT);"
+                "CREATE TABLE orchestration_runs (orchestration_id TEXT"
+                " PRIMARY KEY, objective_id TEXT, status TEXT,"
+                " created_utc TEXT);"
+                "CREATE TABLE objective_budgets (objective_id TEXT PRIMARY"
+                " KEY, max_contracts INTEGER);"
+                "CREATE TABLE objectives (objective_id TEXT PRIMARY KEY,"
+                " status TEXT);"
+                "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);")
+            conn.execute("INSERT INTO orchestration_runs VALUES ('or_er',"
+                         " 'obj-er', 'COMPLETED', ?)", (self.T0,))
+            conn.execute("INSERT INTO objective_budgets VALUES ('obj-er', 8)")
+            conn.execute("INSERT INTO objectives VALUES ('obj-er',"
+                         " 'COMPLETE')")
+            conn.execute("INSERT INTO meta VALUES ('outcome:or_er', ?)",
+                         (json.dumps(self._runtime(run)),))
+            conn.commit()
+            conn.close()
+            snap = verify.Snapshot(path)
+            try:
+                fails = validator.Fails()
+                with mock.patch.object(validator, "engineering_derived",
+                                       return_value={"runs": [run]}):
+                    out = validator.check_closure({
+                        "budget_and_closure.json": {
+                            "objective_id": "obj-er",
+                            "usage": {"contracts": 0, "repairs": 0},
+                            "limits": {"max_contracts": 8}},
+                        "fulfillment_status.json": doc}, _Source(snap), fails)
+            finally:
+                snap.conn.close()
+        return out, fails
+
+    def test_the_validator_reads_the_fulfillment_the_reviews_give(self):
+        run = self._closed()
+        good = {"objective_id": "obj-er",
+                "fulfillment": "COMPLETED_WITH_REJECTED_WORK",
+                "basis": {"refused_for_budget": [], "budget_exhaustion": [],
+                          "engineering_review": json.loads(
+                              json.dumps(self.LEFT))},
+                "agrees_with_the_runtime": True}
+        out, fails = self._package_closure(run, good)
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["fulfillment"], "COMPLETED_WITH_REJECTED_WORK")
+        _out, fails = self._package_closure(run, dict(
+            good, fulfillment="FULFILLED", agrees_with_the_runtime=False))
+        self.assertIn("DERIVATION_MISMATCH", fails.codes())
+        ((_title, expected, doc, plant),) = [
+            f for f in validator.FAULTS
+            if f[0] == "an engineering objective's rejected design dropped"]
+        self.assertEqual(doc, "fulfillment_status.json")
+        plant(good)
+        _out, fails = self._package_closure(run, good)
+        self.assertIn(expected, fails.codes())
+
 
 class RelationObservationTests(unittest.TestCase):
     """D-TF-90 (work order 4, section 8): a post-era observation, made

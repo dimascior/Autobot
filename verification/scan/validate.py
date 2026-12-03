@@ -644,11 +644,25 @@ def check_closure(docs, src, fails):
         if isinstance(value, dict):
             record = value
     taken = (record or {}).get("basis") or {}
+    unreviewed = taken.get("unreviewed") or []
+    # D-TF-94: an engineering objective's designs are governed by their
+    # reviews, derived here from the generation's own copy.
+    left = engineering_left_derived(src, oid) \
+        if taken.get("completion_policy") == V.ER_POLICY else None
+    if left is not None:
+        reject = bool(left["rejected"])
+        unreviewed = left["unreviewed"]
     own = fulfillment_derived(
-        any(r["status"] == "ACTIVE" for r in run_rows), retired, reject,
-        refused, taken.get("unreviewed") or [],
-        taken.get("no_command_units") or [])
+        any(r["status"] == "ACTIVE" for r in run_rows),
+        retired or (left or {}).get("given_up"), reject,
+        refused, unreviewed, taken.get("no_command_units") or [])
     stated_doc = docs.get("fulfillment_status.json") or {}
+    stated_left = (stated_doc.get("basis") or {}).get("engineering_review")
+    if "engineering_review" in (stated_doc.get("basis") or {}) and \
+            V.canon(stated_left) != V.canon(left):
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/basis/engineering_review",
+                  "stated %s, derived %s" % (stated_left, left))
     status = stated_doc.get("fulfillment")
     if status != own:
         fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
@@ -1248,6 +1262,26 @@ def _verdict_of(values):
         else "OPEN" if "OPEN" in values else "PASS"
 
 
+def engineering_left_derived(src, oid):
+    """What an engineering objective's reviews leave unaccepted, re-derived
+    from the generation's own copy: its current designs a review rejected,
+    those no applicable review examined, and the work given up."""
+    left = {"policy": V.ER_POLICY, "rejected": [], "unreviewed": [],
+            "given_up": []}
+    for run in engineering_derived(src).get("runs") or []:
+        if run["objective_id"] != oid or (run.get("recorded") or {}).get(
+                "completion_policy") != V.ER_POLICY:
+            continue
+        _required, designs = V.er_designs(run)
+        for d in designs:
+            if d["current"] and d["state"] in ("REJECTED", "UNREVIEWED"):
+                left[d["state"].lower()].append(d["sequence_id"])
+        left["given_up"] += [
+            w["sequence_id"] for w in run.get("work") or []
+            if w.get("sequence_id") and w.get("state") in V.ER_GIVEN_UP]
+    return left
+
+
 def check_engineering(docs, src, fails):
     """Work order 5 (D-TF-94, D-TF-98): the package's engineering-review
     document, derived again from the generation's copy: the facts by the
@@ -1438,6 +1472,11 @@ FAULTS = [
      "fulfillment_status.json",
      lambda d: d.update(fulfillment="FULFILLED" if d["fulfillment"] !=
                         "FULFILLED" else "LIMIT_EXHAUSTED")),
+    # D-TF-94: what an engineering objective's reviews leave rejected is part
+    # of its fulfillment; a package that drops it says it was accepted.
+    ("an engineering objective's rejected design dropped",
+     "DERIVATION_MISMATCH", "fulfillment_status.json",
+     lambda d: d["basis"]["engineering_review"]["rejected"].pop()),
     # PROP-46: a unit retired waiting on a spent budget (O17) is a budget's
     # refusal; a package that drops it, or reads it as another form, fails.
     ("a budget's O17 retirement dropped from the refusals",
