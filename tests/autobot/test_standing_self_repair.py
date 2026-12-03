@@ -172,6 +172,17 @@ class ScopeTests(_Case):
         self.assertEqual(problems.scope_holds(scope, clone,
                                               "refs/heads/main"), (True, None))
 
+    def test_the_standing_objective_is_never_work_left_over(self):
+        """A launch's remaining objectives exclude it: it stays ACTIVE by
+        design (DEC-32), so a run with one still ends complete."""
+        from intelligence.cli import _left_over
+        standing, _scope, _digest = self._standing()
+        self._parent("obj-work")
+        remaining, named = _left_over(self.plan.active_objectives(),
+                                      self.plan)
+        self.assertEqual((remaining, named), (["obj-work"], standing))
+        self.assertEqual(_left_over([], self.plan), ([], standing))
+
     def test_another_repository_or_ref_does_not(self):
         _id, scope, _digest = self._standing()
         other = _other_repository(self.dir / "other")

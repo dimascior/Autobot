@@ -322,6 +322,18 @@ def _stuck_unit_lines(stuck):
     return lines
 
 
+def _left_over(active_objectives, plan):
+    """The objectives a launch left active, apart from the standing
+    engineering objective (DEC-32): it stays ACTIVE by design, receiving
+    defects and problems, so it is never work left over (work order 5:
+    otherwise every launch with one would end as incomplete). Returns
+    (remaining, the standing objective's id or None)."""
+    from .problems import standing_objective
+    standing = standing_objective(plan)
+    return ([o["objective_id"] for o in active_objectives
+             if o["objective_id"] != standing], standing)
+
+
 def _launch_ending(result):
     """How a launch ended, for --verify's end scan: restart, timeout,
     stable, or unended when its end state could not end a run (DEC-36: the
@@ -1210,9 +1222,12 @@ def _engineer_run(args, box):
                 break
             print("continuing after permit grant...")
 
-        remaining = [o["objective_id"]
-                     for o in result["active_objectives"]]
+        remaining, standing = _left_over(result["active_objectives"],
+                                         rt.plan)
         print("objectives still active: %s" % (remaining or "none"))
+        if standing:
+            print("standing engineering objective: %s (ACTIVE by design)"
+                  % standing)
         if result["waiting"]:
             print("waiting on your authority:")
             for p in result["waiting"]:
@@ -1275,6 +1290,9 @@ def _engineer_run(args, box):
                             "steps": result["steps"],
                             "waits": result["waits"],
                             "active_objectives": remaining,
+                            # DEC-32: ACTIVE by design, never work left
+                            # over.
+                            "standing_objective": standing,
                             "in_flight": result["in_flight"],
                             # The runs the end state could not end, each
                             # with the reason its completion was refused.
