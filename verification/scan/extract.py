@@ -59,7 +59,13 @@ from urllib.request import pathname2url
 # v12 (work order 5): changes.json (D-TF-100: the orchestrated runs' source
 # changes with the reviews made of them; D-TF-101: the reviews that come
 # before publication, and the scopes that state the rule).
-EXTRACTOR_ID = "scan-extractor/v12"
+# v13 (work order 5): publication.json states every publication begun and
+# what became of it (D-TF-104); self_update.json states the paths each
+# standing grant's commit changes, as Git has them, and the refusals
+# (D-TF-102).
+EXTRACTOR_ID = "scan-extractor/v13"
+# D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
+PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
 # that make a unit a source change (autobot.work_profile).
 CHANGE_MODE = "ORCHESTRATOR_ELEVATED"
@@ -69,8 +75,8 @@ CHANGE_PROFILES = ("ENGINEERING", "GENERAL_OPERATION")
 SU_STANDING_META = "standing_engineering_objective"
 SU_SCOPE_META = "standing_engineering_scope"
 SU_DEPLOYMENT_KINDS = ("self_update", "self_update_failed",
-                       "self_update_blocked", "self_update_effective",
-                       "self_update_effect_error")
+                       "self_update_blocked", "self_update_held",
+                       "self_update_effective", "self_update_effect_error")
 # D-TF-95 (work order 5, section 14): the admission's recurrence record.
 RECURRENCE_COLUMNS = ("recurrence_id", "candidate_id", "dedup_key",
                       "prior_objective_id", "prior_completed_utc",
@@ -609,6 +615,20 @@ def git(repo, *args):
     if done.returncode != 0:
         return None
     return done.stdout.decode("utf-8", "replace")
+
+
+def paths_changed(repositories, old, new):
+    """The paths one commit changes against another, read from the first of
+    ``repositories`` that holds both, a renamed file by both its paths; None
+    when none does (D-TF-102)."""
+    if not (old and new):
+        return None
+    for repo in repositories:
+        out = git(repo, "diff", "--name-only", "--no-renames", old,
+                  new) if repo else None
+        if out is not None:
+            return sorted(p.strip() for p in out.splitlines() if p.strip())
+    return None
 
 
 def utc_of(stamp):
@@ -2095,9 +2115,10 @@ class Ledger:
                 "units": [stated_wait_unit(u)
                           for u in body.get("units") or []],
                 "source": self.plan_ref("meta", r)})
+        effects = self.effects() if has(self.auth, "effect_intents") else []
         if not (has(self.intel, "orchestration_runs") and
                 has(self.auth, "attempt_candidates")):
-            return {"waits": [], "records": records}
+            return {"waits": [], "records": records, "effects": effects}
         verified, left, granted = {}, {}, {}
         for e in fetch(self.auth, "SELECT seq, payload, appended_utc FROM"
                                   " transition_journal WHERE payload LIKE ?"
@@ -2231,7 +2252,55 @@ class Ledger:
                         "decisions": decisions,
                         "source": self.plan_ref(
                             "orchestration_authority_bindings", b)})
-        return {"waits": waits, "records": records}
+        return {"waits": waits, "records": records, "effects": effects}
+
+    def effects(self):
+        """D-TF-104 (work order 5): every publication begun (the local
+        canonical CAS's intents, in the order they were made), with what
+        resolved it, its permit use's reservation, its sequence as it stands
+        and whether its run replaced the unit it ran for."""
+        observed = {}
+        for e in fetch(self.auth, "SELECT payload FROM transition_journal"
+                                  " WHERE payload LIKE ? ORDER BY seq",
+                       ('%"effect_intent"%',)):
+            p = loads(e["payload"], {}) or {}
+            said = (p.get("facts") or {}).get("observation")
+            if p.get("machine") == "effect_intent" and said:
+                observed[p.get("subject_id")] = said
+        reserved = {}
+        if first(self.auth, "SELECT name FROM sqlite_master WHERE type ="
+                            " 'table' AND name = 'reservations'"):
+            reserved = {r["reservation_id"]: r["state"] for r in fetch(
+                self.auth, "SELECT reservation_id, state FROM reservations")}
+        bound = {}
+        if first(self.intel, "SELECT name FROM sqlite_master WHERE type ="
+                             " 'table' AND name ="
+                             " 'orchestration_authority_bindings'"):
+            bound = {b["sequence_id"]: b["status"] for b in fetch(
+                self.intel, "SELECT sequence_id, status FROM"
+                            " orchestration_authority_bindings ORDER BY"
+                            " rowid")}
+        out = []
+        for i in fetch(self.auth, "SELECT * FROM effect_intents ORDER BY"
+                                  " rowid"):
+            if i.get("effect_id") != PUBLICATION_EFFECT:
+                continue
+            seq = first(self.auth, "SELECT * FROM sequences WHERE sequence_id"
+                                   " = ?", (i["sequence_id"],)) or {}
+            out.append({
+                "intent_id": i["intent_id"],
+                "sequence_id": i["sequence_id"],
+                "attempt_id": i["attempt_id"], "target": i.get("target"),
+                "expected_old": i.get("expected_old"),
+                "new_value": i.get("new_value"), "state": i["state"],
+                "created_utc": i["created_utc"],
+                "observation": observed.get(i["intent_id"]),
+                "reservation": reserved.get(i.get("reservation_id")),
+                "sequence_state": seq.get("state"),
+                "replaced": bound.get(i["sequence_id"]) in (
+                    "FAILED", "SUPERSEDED"),
+                "source": self.auth_ref("effect_intents", i)})
+        return out
 
     def engineering(self):
         """D-TF-94 (work order 5): each ENGINEER_ELEVATED run with its
@@ -2539,7 +2608,8 @@ class Ledger:
         receipts; every decided candidate with what the admission rule reads
         of it; every standing grant with its sequence's permit and intents;
         every self-update event with what followed it; and each received
-        objective's lifecycle and recorded fulfillments."""
+        objective's lifecycle and recorded fulfillments. And (D-TF-102) the
+        paths each granted commit changes, as Git has them."""
         def has(conn, table):
             return first(conn, "SELECT name FROM sqlite_master WHERE type ="
                                " 'table' AND name = ?", (table,)) is not None
@@ -2621,6 +2691,8 @@ class Ledger:
                 granted.setdefault(p.get("subject_id"),
                                    [e["seq"], e["appended_utc"]])
         grants = []
+        repositories = [(((scope or {}).get("scope") or {}).get(
+            "repository") or {}).get("path"), self.repo]
         for e in events(("standing_permit",)):
             sid = e["subject_id"]
             origin = first(self.intel, "SELECT objective_id FROM proposals"
@@ -2630,6 +2702,10 @@ class Ledger:
             permit = first(self.auth, "SELECT * FROM permit_state WHERE"
                                       " sequence_id = ?", (sid,))
             grants.append(dict(e, sequence_id=sid,
+                               changes=paths_changed(
+                                   repositories,
+                                   (e["facts"] or {}).get("expected_old"),
+                                   (e["facts"] or {}).get("new_value")),
                                origin_objective_id=(origin or {}).get(
                                    "objective_id"),
                                permit=None if permit is None else {
@@ -2679,6 +2755,7 @@ class Ledger:
                            for e in events(("standing_scope",))],
                 "receipts": receipts, "candidates": decided,
                 "grants": grants,
+                "refusals": events(("standing_permit_refused",)),
                 "deployments": events(SU_DEPLOYMENT_KINDS),
                 "received": received}
 

@@ -2350,9 +2350,10 @@ class Derivation:
                 "input_digest": body.get("input_digest"),
                 "units": [pw_unit(u) for u in body.get("units") or []],
                 "source": self.pref("meta", r)})
+        effects = self.effects() if has(self.auth, "effect_intents") else []
         if not (has(self.intel, "orchestration_runs") and
                 has(self.auth, "attempt_candidates")):
-            return {"waits": [], "records": records}
+            return {"waits": [], "records": records, "effects": effects}
         verified, left, granted = {}, {}, {}
         for e in self.auth.rows("SELECT seq, payload, appended_utc FROM"
                                 " transition_journal ORDER BY seq"):
@@ -2483,7 +2484,51 @@ class Derivation:
                         "decisions": decisions,
                         "source": self.pref(
                             "orchestration_authority_bindings", b)})
-        return {"waits": waits, "records": records}
+        return {"waits": waits, "records": records, "effects": effects}
+
+    def effects(self):
+        """D-TF-104, re-derived on the verifier's own reading: each
+        publication begun, as authority's rows and journal have it."""
+        tables = {name: {r["name"] for r in snap.rows(
+            "SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for name, snap in (("auth", self.auth), ("intel", self.intel))}
+        said = {}
+        for e in self.auth.rows("SELECT payload FROM transition_journal"
+                                " ORDER BY seq"):
+            if "effect_intent" not in (e["payload"] or ""):
+                continue
+            p = parse(e["payload"], {})
+            seen = (p.get("facts") or {}).get("observation") if isinstance(
+                p, dict) and p.get("machine") == "effect_intent" else None
+            if seen:
+                said[p.get("subject_id")] = seen
+        uses = {r["reservation_id"]: r["state"] for r in self.auth.rows(
+            "SELECT * FROM reservations")} \
+            if "reservations" in tables["auth"] else {}
+        status = {}
+        if "orchestration_authority_bindings" in tables["intel"]:
+            for b in self.intel.rows("SELECT * FROM"
+                                     " orchestration_authority_bindings ORDER"
+                                     " BY rowid"):
+                status[b["sequence_id"]] = b["status"]
+        seqs = {s["sequence_id"]: s for s in self.auth.rows(
+            "SELECT * FROM sequences")}
+        return [{"intent_id": i["intent_id"],
+                 "sequence_id": i["sequence_id"],
+                 "attempt_id": i["attempt_id"], "target": i.get("target"),
+                 "expected_old": i.get("expected_old"),
+                 "new_value": i.get("new_value"), "state": i["state"],
+                 "created_utc": i["created_utc"],
+                 "observation": said.get(i["intent_id"]),
+                 "reservation": uses.get(i.get("reservation_id")),
+                 "sequence_state": (seqs.get(i["sequence_id"]) or {}).get(
+                     "state"),
+                 "replaced": status.get(i["sequence_id"]) in (
+                     "FAILED", "SUPERSEDED"),
+                 "source": self.aref("effect_intents", i)}
+                for i in self.auth.rows("SELECT * FROM effect_intents ORDER"
+                                        " BY rowid")
+                if i.get("effect_id") == PE_EFFECT]
 
     def engineering(self):
         """D-TF-94, re-derived on the verifier's own reading: each
@@ -2700,10 +2745,13 @@ class Derivation:
                  i.get("expected_old"), i.get("new_value"), i["state"],
                  i["created_utc"]])
         grants = []
+        held_by = [(((scope or {}).get("scope") or {}).get("repository")
+                    or {}).get("path"), self.repo]
         for e in events(("standing_permit",)):
             sid = e["subject_id"]
             permit = permits.get(sid)
             grants.append(dict(e, sequence_id=sid,
+                               changes=su_paths(held_by, e["facts"] or {}),
                                origin_objective_id=(admitted.get(sid) or {}
                                                     ).get("objective_id"),
                                permit=None if permit is None else {
@@ -2742,6 +2790,7 @@ class Derivation:
                            for e in events(("standing_scope",))],
                 "receipts": receipts, "candidates": decided,
                 "grants": grants,
+                "refusals": events(("standing_permit_refused",)),
                 "deployments": events(SU_DEPLOYMENT_KINDS),
                 "received": received}
 
@@ -3868,6 +3917,76 @@ def publication_items(checks, kind):
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
+# ---------------------------- a publication begun (D-TF-104; WO5)
+# Work order 5, section 29, on this verifier's own reading of the rule: a
+# publication's intent is recorded before the branch is moved, and its record
+# after, so one that began is either recorded or resumed. At a freeze (no
+# driver holds the lease), per sequence with one, its newest intent
+# - HAPPENED: the branch moved, so its sequence is past COMMITTING and the
+#   permit's use is consumed, once;
+# - ABSENT: nothing was published. While its sequence is still COMMITTING the
+#   branch had moved to another commit, or did not move in the tries the rule
+#   allows, or its run replaced the unit;
+# - anything else: nobody read what happened.
+
+PE_EFFECT = "eff-local-canonical-cas"
+PE_KINDS = ("PUBLICATION_SETTLED",)
+PE_PUBLISHED = ("COMMITTED", "ACCEPTED", "DEPENDENCIES_RELEASED", "COMPLETED")
+PE_TRIES = 3     # outcomes.PUBLICATION_TRIES
+PE_MOVED = "target_other"
+
+
+def effect_checks(truth):
+    """PUBLICATION_SETTLED, one item per sequence whose publication began,
+    dated by its newest intent."""
+    by_sequence = {}
+    for e in (truth.get("publication.json") or {}).get("effects") or []:
+        by_sequence.setdefault(e["sequence_id"], []).append(e)
+    out = []
+    for sid, mine in sorted(by_sequence.items()):
+        last = mine[-1]
+        state, where = last["state"], last.get("sequence_state")
+        found = []
+        if state == "HAPPENED":
+            if where not in PE_PUBLISHED:
+                found.append("the branch moved to %s and its sequence is %s"
+                             % ((last.get("new_value") or "?")[:12], where))
+            if last.get("reservation") != "CONSUMED":
+                found.append("the permit's use is %s"
+                             % last.get("reservation"))
+        elif state == "ABSENT":
+            tries = len([e for e in mine
+                         if e["attempt_id"] == last["attempt_id"]])
+            if where in PE_PUBLISHED:
+                found.append("nothing was published and its sequence is %s"
+                             % where)
+            elif where == "COMMITTING" and not (
+                    last.get("observation") == PE_MOVED or tries >= PE_TRIES
+                    or last.get("replaced")):
+                found.append("the branch did not move and nothing tried the"
+                             " candidate again")
+        else:
+            found.append("its intent is %s: nobody read what happened"
+                         % state)
+        if len([e for e in mine if e["state"] == "HAPPENED"]) > 1:
+            found.append("it was published more than once")
+        out.append({"subject": sid, "kind": "publication",
+                    "when": last["created_utc"],
+                    "checks": {"PUBLICATION_SETTLED": "FAIL" if found
+                               else "PASS"},
+                    "problems": ["PUBLICATION_SETTLED: " + p for p in found],
+                    "derived": {"intents": [e["intent_id"] for e in mine],
+                                "state": state, "sequence_state": where}})
+    return out
+
+
+def effect_items(checks, kind):
+    """D-TF-104's production reading: one item per sequence whose
+    publication began."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("effects") or [] if kind in c["checks"]]
+
+
 # ------------------------- engineering semantic completion (D-TF-94)
 # Work order 5, on this verifier's own reading of the rule (restated here,
 # not imported): once an engineering objective subjected one of its designs
@@ -4131,10 +4250,14 @@ def engineering_items(checks, kind):
 # - SELF_UPDATE_PUBLICATION, per standing grant: the work was the standing
 #   objective's or received before the grant; with a scope, the effect goes
 #   to the scope's canonical ref; one use; the CAS published exactly the
-#   effect granted; no launch spent more than the allowance.
+#   effect granted, by the attempt granted; no launch spent more than the
+#   allowance; and none of the paths the granted commit changes is one the
+#   scope excludes (I-33, D-TF-102), read from Git, and from the grant's own
+#   record where it names them (the two agree).
 # - SELF_UPDATE_DEPLOYMENT, per self-update: every commit put in effect was
 #   published under a standing grant, a received one only after its
-#   objective was FULFILLED; the revision is the newest published one; and
+#   objective was FULFILLED; the revision is the newest published one below
+#   which every received one's objective was FULFILLED (D-TF-105); and
 #   a launch ran that revision after the restart.
 # - SELF_UPDATE_EFFECTIVE, per self-update: the deployed version recorded,
 #   from its own code, that the fix's tests passed.
@@ -4147,8 +4270,8 @@ RECURRENCE_COLUMNS = ("recurrence_id", "candidate_id", "dedup_key",
                       "finding_id", "finding_admitted_utc", "objective_id",
                       "created_utc")
 SU_DEPLOYMENT_KINDS = ("self_update", "self_update_failed",
-                       "self_update_blocked", "self_update_effective",
-                       "self_update_effect_error")
+                       "self_update_blocked", "self_update_held",
+                       "self_update_effective", "self_update_effect_error")
 SU_KINDS = ("STANDING_RECEIPT", "SELF_UPDATE_PUBLICATION",
             "SELF_UPDATE_DEPLOYMENT", "SELF_UPDATE_EFFECTIVE")
 SU_ALLOWANCE = 3     # problems.STANDING_PUBLICATIONS, per driver start
@@ -4158,6 +4281,30 @@ SU_FULFILLED = "FULFILLED"
 def _su_in_repository(component):
     return bool(component) and ":" not in component and \
         not component.startswith("/") and ".." not in component.split("/")
+
+
+def su_paths(repositories, facts):
+    """The paths a granted commit changes against the commit it was made
+    from, as Git has them in the first repository that holds both (a renamed
+    file by both its paths), or None."""
+    old, new = facts.get("expected_old"), facts.get("new_value")
+    if not (old and new):
+        return None
+    for repo in repositories:
+        said = git_out(repo, "diff", "--no-renames", "--name-only", old,
+                       new) if repo else None
+        if said is not None:
+            return sorted(p.strip() for p in said.split("\n") if p.strip())
+    return None
+
+
+def su_excluded(scope, paths):
+    """The paths among ``paths`` the recorded scope excludes (the frozen
+    authority surfaces, I-33)."""
+    rule = (((scope or {}).get("admission") or {}).get("candidates") or {})
+    return sorted(p for p in paths or [] if any(
+        p == x or p.startswith(x.rstrip("/") + "/")
+        for x in rule.get("excluded_paths") or []))
 
 
 def su_receives(doc, c):
@@ -4289,6 +4436,16 @@ def self_update_checks(truth):
             bad.append("its launch made %d standing grants (at most %d)"
                        % (per_launch[(launch or {}).get("launch_id")],
                           SU_ALLOWANCE))
+        stated = facts.get("changed_paths")
+        if stated is not None and g.get("changes") is not None and \
+                sorted(stated) != g["changes"]:
+            bad.append("the grant names the paths %s; the commit changes %s"
+                       % (sorted(stated), g["changes"]))
+        outside = su_excluded(scope, (g.get("changes") or [])
+                              + list(stated or []))
+        if outside:
+            bad.append("the granted commit changes what the scope excludes"
+                       " (I-33): %s" % ", ".join(sorted(set(outside))))
         happened = [i for i in g.get("intents") or [] if i[5] == "HAPPENED"]
         if not happened:
             open_ = True
@@ -4298,6 +4455,9 @@ def self_update_checks(truth):
                                       facts.get("new_value")):
                 bad.append("the publication %s is not the effect granted"
                            % i[0])
+            elif facts.get("attempt_id") and i[1] != facts["attempt_id"]:
+                bad.append("the publication %s is of attempt %s; the grant"
+                           " names %s" % (i[0], i[1], facts["attempt_id"]))
             else:
                 published[i[4]] = {"sequence_id": g["sequence_id"],
                                    "objective_id": origin,
@@ -4339,12 +4499,22 @@ def self_update_checks(truth):
                     bad.append("%s was put in effect before %s was"
                                " FULFILLED" % (commit[:12],
                                                p["objective_id"]))
-        newest = sorted([(v["at"] or "", c) for c, v in published.items()
-                         if v["target"] == canonical and
-                         (v["at"] or "") <= when])
-        if newest and newest[-1][1] != to:
-            bad.append("it deployed %s; the newest publication was %s"
-                       % (to[:12], newest[-1][1][:12]))
+        # The publications of the one ref follow one another: a revision
+        # holds every one published before it.
+        clear = None
+        order = sorted([(v["at"] or "", c) for c, v in published.items()
+                        if v["target"] == canonical and
+                        (v["at"] or "") <= when])
+        for _at, c in order:
+            owner = published[c]["objective_id"]
+            done = fulfilled_at.get(owner)
+            if owner != standing and (done is None or done > when):
+                break
+            clear = c
+        if order and clear != to:
+            bad.append("it deployed %s; the newest publication below which"
+                       " every objective was FULFILLED was %s"
+                       % (to[:12], (clear or "none")[:12]))
         after = [l for l in launches if (l["started_utc"] or "") >= when and
                  (l.get("code") or {}).get("revision") == to]
         if not after:
@@ -6760,6 +6930,7 @@ def run_checks(truth, store):
             "parts": part_checks(truth), "launches": launch_checks(truth),
             "environment": environment_checks(truth),
             "publication": publication_checks(truth),
+            "effects": effect_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
             "changes": change_checks(truth),
@@ -7417,6 +7588,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = realization_items(checks, kind)
         elif kind in PUBLICATION_KINDS:
             items = publication_items(checks, kind)
+        elif kind in PE_KINDS:
+            items = effect_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
             items = engineering_items(checks, kind)
         elif kind in SU_KINDS:
@@ -7938,6 +8111,15 @@ FAULTS = [
      lambda d: (lambda r: r.update(
          judgment="ACCEPT" if r["judgment"] != "ACCEPT" else "REJECT"))(
              _first(d["reviews"], lambda r: r["judgment"]))),
+    # Work order 5 (D-TF-102, D-TF-104): what a grant's commit changes, and
+    # what became of a publication.
+    ("a path a granted commit changes dropped", "FACT_MISMATCH",
+     "self_update.json",
+     lambda d: _first(d["grants"], lambda g: g.get("changes"))[
+         "changes"].pop()),
+    ("a publication's outcome changed", "FACT_MISMATCH", "publication.json",
+     lambda d: _first(d.get("effects") or [], lambda e: True).update(
+         state="ABSENT", observation="target_other")),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -7974,6 +8156,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT",
                "STANDING_RECEIPT", "SELF_UPDATE_DEPLOYMENT",
                "CHANGE_REVIEW", "CHANGE_REVIEW",
+               "SELF_UPDATE_PUBLICATION", "PUBLICATION_SETTLED",
                "GENERATION")
 
 
@@ -8547,6 +8730,49 @@ def _plant_su_grant_other_ref(d):
     g["facts"] = dict(g["facts"], target_ref="refs/heads/elsewhere")
 
 
+def _plant_su_grant_frozen(d):
+    excluded = (((((d.get("scope") or {}).get("scope") or {}).get("admission")
+                  or {}).get("candidates") or {}).get("excluded_paths") or [])
+    g = _su_pick(d.get("grants"), lambda g: excluded)
+    g["changes"] = sorted((g.get("changes") or []) + [excluded[0]])
+    if (g.get("facts") or {}).get("changed_paths") is not None:
+        g["facts"] = dict(g["facts"], changed_paths=list(g["changes"]))
+
+
+def _plant_su_grant_other_paths(d):
+    g = _su_pick(d.get("grants"), lambda g: g.get("changes")
+                 and g.get("facts"))
+    g["facts"] = dict(g["facts"], changed_paths=["docs/elsewhere.md"])
+
+
+def _plant_su_grant_other_attempt(d):
+    g = _su_pick(d.get("grants"), lambda g: (g.get("facts") or {}).get(
+        "attempt_id") and any(i[5] == "HAPPENED"
+                              for i in g.get("intents") or []))
+    for i in g["intents"]:
+        i[1] = "at_" + "e" * 32
+
+
+def _plant_su_deployed_over_unfulfilled(d):
+    """Below the deployed fix lies another received fix, published before it,
+    whose objective was never fulfilled."""
+    e = _su_pick(d.get("deployments"), lambda e: e["kind"] == "self_update"
+                 and e.get("facts"))
+    g = _su_pick(d.get("grants"), lambda g: any(
+        i[5] == "HAPPENED" and i[6] <= e["recorded_utc"]
+        for i in g.get("intents") or []))
+    i = _su_pick(g["intents"], lambda i: i[5] == "HAPPENED")
+    passenger, commit = "obj-passenger", "0" * 40
+    d["grants"].append(dict(
+        g, sequence_id="sq_passenger", origin_objective_id=passenger,
+        facts=dict(g["facts"], new_value=commit),
+        intents=[["in_passenger", i[1], i[2], i[3], commit, "HAPPENED",
+                  i[6]]]))
+    d.setdefault("received", []).append({
+        "objective_id": passenger, "status": "ACTIVE",
+        "completed_utc": None, "outcomes": []})
+
+
 def _plant_su_deployed_unreviewed(d):
     o = _su_pick(d.get("received"), lambda o: o.get("outcomes"))
     o["outcomes"] = [[r, "COMPLETED_WITH_REJECTED_WORK", at]
@@ -8581,6 +8807,14 @@ SELF_UPDATE_FAULTS = [
      ("SELF_UPDATE_PUBLICATION",), _plant_su_grant_unreceived),
     ("a standing grant for another ref", ("SELF_UPDATE_PUBLICATION",),
      _plant_su_grant_other_ref),
+    ("a standing grant of a change to a frozen authority surface",
+     ("SELF_UPDATE_PUBLICATION",), _plant_su_grant_frozen),
+    ("a standing grant that names other paths than its commit changes",
+     ("SELF_UPDATE_PUBLICATION",), _plant_su_grant_other_paths),
+    ("a standing grant used by another attempt",
+     ("SELF_UPDATE_PUBLICATION",), _plant_su_grant_other_attempt),
+    ("a fix put in effect above one whose objective is not fulfilled",
+     ("SELF_UPDATE_DEPLOYMENT",), _plant_su_deployed_over_unfulfilled),
     ("a fix put in effect before its review accepted it",
      ("SELF_UPDATE_DEPLOYMENT",), _plant_su_deployed_unreviewed),
     ("a deployment of a commit no standing grant published",
@@ -8617,6 +8851,99 @@ def run_self_update_matrix(truth):
             continue
         after = _rz_failures(self_update_checks(
             dict(truth, **{"self_update.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
+# Work order 5 (D-TF-104), section 20: each fault planted into a copy of the
+# publications' facts, as authority would hold them had nothing resumed an
+# interrupted publication or had one been recorded twice, must make
+# PUBLICATION_SETTLED FAIL on a problem the facts did not already have.
+
+def _pe_pick(d, pred):
+    for e in d.get("effects") or []:
+        if pred(e):
+            return e
+    raise NothingToPlant()
+
+
+def _pe_newest(d, state="HAPPENED"):
+    """The newest intent of a sequence, in ``state``."""
+    newest = {}
+    for e in d.get("effects") or []:
+        newest[e["sequence_id"]] = e
+    for e in newest.values():
+        if e["state"] == state:
+            return e
+    raise NothingToPlant()
+
+
+def _plant_pe_unrecorded(d):
+    _pe_newest(d).update(sequence_state="COMMITTING", replaced=False)
+
+
+def _plant_pe_use_left(d):
+    _pe_newest(d).update(reservation="RESERVED")
+
+
+def _plant_pe_unread(d):
+    _pe_newest(d).update(state="PENDING", observation=None)
+
+
+def _plant_pe_untried(d):
+    _pe_newest(d).update(
+        state="ABSENT", sequence_state="COMMITTING", replaced=False,
+        observation="target_equals_expected_old_and_executor_fenced_and_no"
+                    "_ref_lock")
+
+
+def _plant_pe_twice(d):
+    e = _pe_newest(d)
+    d["effects"].append(dict(e, intent_id="in_twice"))
+
+
+PUBLICATION_EFFECT_FAULTS = [
+    ("a branch moved and its publication never recorded",
+     ("PUBLICATION_SETTLED",), _plant_pe_unrecorded),
+    ("a publication whose permit use was not consumed",
+     ("PUBLICATION_SETTLED",), _plant_pe_use_left),
+    ("a publication nobody read the outcome of", ("PUBLICATION_SETTLED",),
+     _plant_pe_unread),
+    ("an interrupted publication nobody tried again",
+     ("PUBLICATION_SETTLED",), _plant_pe_untried),
+    ("a candidate published twice", ("PUBLICATION_SETTLED",),
+     _plant_pe_twice),
+]
+
+
+def run_effect_matrix(truth):
+    import copy
+    base = truth.get("publication.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no publication"
+                 " facts"} for title, kinds, _p in PUBLICATION_EFFECT_FAULTS]
+    before = _rz_failures(effect_checks(truth))
+    for title, kinds, plant in PUBLICATION_EFFECT_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(effect_checks(
+            dict(truth, **{"publication.json": planted})))
         new = sorted(after - before)
         rose = sorted(set(k for k, _s, _p in new))
         out.append({"fault": title, "expected": "/".join(kinds),
@@ -8815,8 +9142,9 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # what the runtime records rather than in the facts' wording; and (work
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
-        run_publication_matrix(truth) + run_engineering_matrix(truth) + \
-        run_self_update_matrix(truth) + run_change_matrix(truth)
+        run_publication_matrix(truth) + run_effect_matrix(truth) + \
+        run_engineering_matrix(truth) + run_self_update_matrix(truth) + \
+        run_change_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -8966,6 +9294,7 @@ def main(argv=None):
         launches=checks.get("launches") or [],
         environment=checks.get("environment") or [],
         publication=checks.get("publication") or [],
+        effects=checks.get("effects") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
         changes=checks.get("changes") or [],
@@ -8993,6 +9322,7 @@ def main(argv=None):
             + (checks.get("environment") or []) + (checks.get("mail") or []) \
             + (checks.get("realization") or []) \
             + (checks.get("publication") or []) \
+            + (checks.get("effects") or []) \
             + (checks.get("engineering") or []) \
             + (checks.get("self_update") or []) \
             + (checks.get("changes") or []):

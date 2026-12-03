@@ -2864,7 +2864,7 @@ class RequirementFileTests(unittest.TestCase):
              "OWN_GATE_IDS"} | set(verify.MAIL_KINDS) | set(
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
-        | set(verify.CH_KINDS)
+        | set(verify.CH_KINDS) | set(verify.PE_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -2932,7 +2932,11 @@ class RequirementFileTests(unittest.TestCase):
                         t.startswith(f) for f in doc["frozen_paths"])],
                     touched)
         # D-TF-99 (work order 5): the transport fills one more placeholder.
-        self.assertEqual(named, ["D-TF-82.json", "D-TF-83.json",
+        # D-TF-102 (its commit is D-TF-103's to D-TF-105's too): the Git
+        # adapter reads both paths of a renamed file.
+        self.assertEqual(named, ["D-TF-102.json", "D-TF-103.json",
+                                 "D-TF-104.json", "D-TF-105.json",
+                                 "D-TF-82.json", "D-TF-83.json",
                                  "D-TF-99.json"])
 
 
@@ -4088,7 +4092,10 @@ class PublicationTests(unittest.TestCase):
             " INTEGER, version INTEGER);"
             "CREATE TABLE effect_intents (intent_id TEXT PRIMARY KEY,"
             " sequence_id TEXT, attempt_id TEXT, target TEXT, expected_old"
-            " TEXT, new_value TEXT, state TEXT, created_utc TEXT);")
+            " TEXT, new_value TEXT, state TEXT, created_utc TEXT, effect_id"
+            " TEXT, reservation_id TEXT);"
+            "CREATE TABLE reservations (reservation_id TEXT PRIMARY KEY,"
+            " state TEXT);")
 
         def journal(seq, payload, at):
             auth.execute("INSERT INTO transition_journal VALUES (?, ?, NULL,"
@@ -4109,9 +4116,17 @@ class PublicationTests(unittest.TestCase):
                     self.T_PUBLISHED)
             auth.execute("INSERT INTO permit_state VALUES ('sq_1', 1, 1, 0,"
                          " 3)")
+            journal(4, {"machine": "effect_intent", "subject_id": "in_1",
+                        "rule": "t-i01", "from_state": "PENDING",
+                        "to_state": "HAPPENED", "facts": {
+                            "observation": "target_equals_new"}},
+                    self.T_PUBLISHED)
             auth.execute("INSERT INTO effect_intents VALUES ('in_1', 'sq_1',"
-                         " 'at_1', 'refs/heads/main', ?, ?, 'HAPPENED', ?)",
+                         " 'at_1', 'refs/heads/main', ?, ?, 'HAPPENED', ?,"
+                         " 'eff-local-canonical-cas', 'rv_1')",
                          (self.OLD, self.NEW, self.T_PUBLISHED))
+            auth.execute("INSERT INTO reservations VALUES ('rv_1',"
+                         " 'CONSUMED')")
             state = "COMPLETED"
         auth.execute("INSERT INTO sequences VALUES ('sq_1', ?, 'rh_1')",
                      (state,))
@@ -4257,9 +4272,9 @@ class PublicationTests(unittest.TestCase):
                     self.assertTrue(m["caught"], m)
 
     def test_each_planted_fact_fault_differs(self):
-        stated, derived = self._fixture()
+        stated, derived = self._fixture(resumed=True)
         plants = [f for f in verify.FAULTS if f[2] == "publication.json"]
-        self.assertEqual(len(plants), 5)
+        self.assertEqual(len(plants), 6)
         for title, expected, _doc, plant in plants:
             with self.subTest(title):
                 doc = json.loads(json.dumps(stated))
@@ -4288,6 +4303,111 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(verify.pw_effect(text)["new_value"],
                          outcomes.candidate_effect(text)["new_value"])
 
+    def test_a_recorded_publication_is_settled(self):
+        _stated, derived = self._fixture(resumed=True)
+        (item,) = verify.effect_checks({"publication.json": derived})
+        self.assertEqual(item["checks"], {"PUBLICATION_SETTLED": "PASS"},
+                         item["problems"])
+        self.assertEqual((item["subject"], item["when"]),
+                         ("sq_1", self.T_PUBLISHED))
+        _stated, derived = self._fixture()
+        self.assertEqual(verify.effect_checks(
+            {"publication.json": derived}), [])
+
+    def test_each_planted_publication_fault_is_caught(self):
+        _stated, derived = self._fixture(resumed=True)
+        results = verify.run_effect_matrix({"publication.json": derived})
+        self.assertEqual(len(results),
+                         len(verify.PUBLICATION_EFFECT_FAULTS))
+        for m in results:
+            with self.subTest(m["fault"]):
+                self.assertTrue(m["caught"], m)
+
+
+class PublicationEffectTests(unittest.TestCase):
+    """D-TF-104 (work order 5): the runtime's own interrupted and refused
+    publications (tests/autobot/test_publication_authority.py), read alike
+    by both tools."""
+
+    def _world(self, name):
+        sys.path.insert(0, os.path.join(ROOT, "tests", "autobot"))
+        try:
+            import test_publication_authority as worlds
+        finally:
+            sys.path.pop(0)
+        cases = {"interrupted": worlds.InterruptedPublicationTests,
+                 "refused": worlds.RefusedPublicationTests}
+        case = cases[name]
+        world = case([n for n in dir(case) if n.startswith("test_")][0])
+        world.setUp()
+        self.addCleanup(world.tearDown)
+        return world, worlds
+
+    def _read(self, world):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        paths = {}
+        for name in extract.DATABASES:
+            paths[name] = os.path.join(tmp, name)
+            source = sqlite3.connect(str(world.dir / name))
+            copy = sqlite3.connect(paths[name])
+            source.backup(copy)
+            copy.close()
+            source.close()
+        store = str(world.rt.store.root)
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            store), tmp, None, {}).publication()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(store), tmp, None,
+                                    {}).publication()
+        out = []
+        verify.diff(stated, derived, "publication.json", out)
+        self.assertEqual(out, [])
+        (item,) = verify.effect_checks({"publication.json": derived})
+        return item["checks"]["PUBLICATION_SETTLED"], item["problems"]
+
+    def test_a_publication_left_open_fails_until_it_is_resumed(self):
+        from unittest import mock
+        for moved in (False, True):
+            with self.subTest(moved=moved):
+                world, worlds = self._world("interrupted")
+                world._permitted()
+
+                def killed(_sequencer, _intent, repo, moved=moved):
+                    if moved:
+                        worlds._git(repo, "update-ref", worlds.MAIN,
+                                    world.sha_new, world.sha_old)
+                    raise RuntimeError("killed")
+                with mock.patch(worlds.CAS, side_effect=killed):
+                    with self.assertRaises(RuntimeError):
+                        world._sweep()
+                verdict, problems = self._read(world)
+                self.assertEqual(verdict, "FAIL")
+                self.assertIn("nobody read what happened", problems[0])
+                world._run_on()
+                self.assertEqual(self._read(world), ("PASS", []))
+
+    def test_a_refused_publication_is_settled(self):
+        import test_reviewed_publication as reviewed
+        world, _worlds = self._world("refused")
+        fix, _other = world._moved(reviewed._complete_when_done)
+        self.assertEqual(world._state(fix), "COMMITTING")
+        self.assertEqual(self._read(world), ("PASS", []))
+
+    def test_the_names_are_the_runtimes(self):
+        from autobot import git_executor
+        from intelligence import outcomes
+        self.assertEqual(verify.PE_EFFECT, git_executor.EFFECT_ID)
+        self.assertEqual(extract.PUBLICATION_EFFECT, git_executor.EFFECT_ID)
+        self.assertEqual(outcomes.PUBLICATION_EFFECT, git_executor.EFFECT_ID)
+        self.assertEqual(verify.PE_TRIES, outcomes.PUBLICATION_TRIES)
+
 
 class SelfUpdateTests(unittest.TestCase):
     """D-TF-96 and D-TF-97 (work order 5): the standing objective's scope
@@ -4297,6 +4417,8 @@ class SelfUpdateTests(unittest.TestCase):
     runtime's records, and each planted fault is caught."""
 
     T = ["2026-12-03T09:%02d:00.000Z" % k for k in range(60)]
+    CHANGED = ["src/intelligence/candidates.py",
+               "src/intelligence/test_candidate_recurrence.py"]
 
     def _git(self, root, *args):
         import subprocess
@@ -4322,7 +4444,14 @@ class SelfUpdateTests(unittest.TestCase):
         self._git(repo, "-c", "user.email=t@test.invalid", "-c",
                   "user.name=t", "commit", "-q", "-m", "a")
         old = self._git(repo, "rev-parse", "HEAD")
-        new = "b" * 40
+        os.makedirs(os.path.join(repo, "src", "intelligence"))
+        for name in self.CHANGED:
+            with open(os.path.join(repo, *name.split("/")), "w") as fh:
+                fh.write("x = 1\n")
+            self._git(repo, "add", name)
+        self._git(repo, "-c", "user.email=t@test.invalid", "-c",
+                  "user.name=t", "commit", "-q", "-m", "fix")
+        new = self._git(repo, "rev-parse", "HEAD")
         auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
         auth.executescript(
             "CREATE TABLE transition_journal (seq INTEGER PRIMARY KEY,"
@@ -4403,6 +4532,7 @@ class SelfUpdateTests(unittest.TestCase):
                  entry["standing_receipt"], "scope_sha256": digest,
                  "attempt_id": "at_fix", "target_ref": "refs/heads/main",
                  "expected_old": old, "new_value": new,
+                 "changed_paths": list(self.CHANGED),
                  "rule": "DEC-35/DEC-40; work order 5 standing scope"},
                 self.T[12])
             cur.execute(
@@ -4456,6 +4586,9 @@ class SelfUpdateTests(unittest.TestCase):
         (grant,) = stated["grants"]
         self.assertEqual(grant["permit"]["permitted_uses"], 1)
         self.assertEqual(len(grant["intents"]), 1)
+        # What Git says the granted commit changes (D-TF-102).
+        self.assertEqual(grant["changes"], self.CHANGED)
+        self.assertEqual(stated["refusals"], [])
         self.assertEqual([e["kind"] for e in stated["deployments"]],
                          ["self_update", "self_update_effective"])
 
@@ -4489,7 +4622,7 @@ class SelfUpdateTests(unittest.TestCase):
     def test_each_planted_fact_fault_differs(self):
         stated, truth = self._fixture()
         plants = [f for f in verify.FAULTS if f[2] == "self_update.json"]
-        self.assertEqual(len(plants), 2)
+        self.assertEqual(len(plants), 3)
         for title, expected, _doc, plant in plants:
             with self.subTest(title):
                 doc = json.loads(json.dumps(stated))
@@ -4499,6 +4632,49 @@ class SelfUpdateTests(unittest.TestCase):
                             "self_update.json", out)
                 self.assertTrue(out, title)
                 self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_a_grant_made_before_the_rule_is_read_from_git(self):
+        """It names no path; what its commit changes is read all the same."""
+        _stated, truth = self._fixture()
+        (grant,) = truth["self_update.json"]["grants"]
+        del grant["facts"]["changed_paths"]
+        (item,) = [i for i in verify.self_update_checks(truth)
+                   if i["kind"] == "grant"]
+        self.assertEqual(item["checks"], {"SELF_UPDATE_PUBLICATION": "PASS"})
+        grant["changes"] = ["src/autobot/sequencer.py"]
+        (item,) = [i for i in verify.self_update_checks(truth)
+                   if i["kind"] == "grant"]
+        self.assertEqual(item["checks"], {"SELF_UPDATE_PUBLICATION": "FAIL"})
+        self.assertIn("(I-33)", item["problems"][0])
+
+    def test_the_tools_read_changed_paths_as_the_runtime_does(self):
+        """A renamed file is both its paths, in all three."""
+        from autobot.git_adapter import changed_paths
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            os.makedirs(repo)
+            self._git(repo, "init", "-q", "-b", "main")
+            commits = []
+            for path in ("outside.txt", "inside.txt"):
+                if commits:
+                    self._git(repo, "mv", "outside.txt", path)
+                else:
+                    with open(os.path.join(repo, path), "w") as fh:
+                        fh.write("one line\n" * 40)
+                    self._git(repo, "add", path)
+                self._git(repo, "-c", "user.email=t@test.invalid", "-c",
+                          "user.name=t", "commit", "-q", "-m", path)
+                commits.append(self._git(repo, "rev-parse", "HEAD"))
+            old, new = commits
+            both = ["inside.txt", "outside.txt"]
+            self.assertEqual(changed_paths(repo, old, new), both)
+            self.assertEqual(extract.paths_changed([None, repo], old, new),
+                             both)
+            self.assertEqual(verify.su_paths(
+                [None, repo], {"expected_old": old, "new_value": new}), both)
+            self.assertIsNone(extract.paths_changed([tmp], old, new))
+            self.assertIsNone(verify.su_paths(
+                [repo], {"expected_old": old, "new_value": "c" * 40}))
 
     def test_without_a_standing_objective_nothing_is_read(self):
         self.assertEqual(verify.self_update_checks({}), [])

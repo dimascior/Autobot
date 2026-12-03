@@ -1,0 +1,37 @@
+{
+ "id": "D-TF-105",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 11 and 29: a received fix is put in effect only once its objective is FULFILLED (D-TF-97), by its own deployment or another's.",
+ "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, as for D-TF-82 (whose row states the basis). The same commit changes the Git adapter (src/autobot/git_adapter.py), for D-TF-102, which is no authority surface.",
+ "requirement": "A self-update moves the running code to the canonical ref's commit only when no published fix below it is one whose objective is not FULFILLED; otherwise to the newest fix that holds none, with what was held named in its record. When every fix to put in effect was made on one, nothing is put in effect and why is recorded.",
+ "mechanism": [
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "held = [e for e in received if not e[\"fulfilled\"]]"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "\"self_update_held\", target,"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_authority.py::DeploymentTests::test_two_fulfilled_fixes_are_both_put_in_effect",
+  "tests/autobot/test_publication_authority.py::DeploymentTests::test_an_unfulfilled_fix_above_is_left_out",
+  "tests/autobot/test_publication_authority.py::DeploymentTests::test_an_unfulfilled_fix_below_holds_the_one_made_on_it",
+  "tests/autobot/test_publication_authority.py::DeploymentTests::test_unfulfilled_fixes_alone_put_nothing_in_effect"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "SELF_UPDATE_DEPLOYMENT", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "driver.self_update moved the checkout to the canonical ref's head, whatever lay below it. No self-update had run.",
+  "after": "Every self-update's revision is the newest publication below which every received fix's objective was FULFILLED (SELF_UPDATE_DEPLOYMENT PASS). With one received fix in production the two readings agree; the passenger is deterministic: tests and a planted fault."
+ }
+}

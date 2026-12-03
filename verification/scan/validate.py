@@ -1316,6 +1316,7 @@ def change_truth(src):
     from the generation's copy."""
     d = object.__new__(V.Derivation)
     d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    d.repo = None
     return {"changes.json": changes_derived(src),
             "self_update.json": d.self_update(),
             "sequences.json": {"sequences": src.auth.rows(
@@ -1522,6 +1523,7 @@ def check_self_update(docs, src, fails):
         return {"subjects": 0}
     d = object.__new__(V.Derivation)
     d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    d.repo = None
     doc = d.self_update()
     derived = dict((i["subject"], i) for i in V.self_update_checks(
         {"self_update.json": doc, "launches.json": src.launches()}))

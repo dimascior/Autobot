@@ -417,3 +417,40 @@ run had replaced or retired, in any active objective. It no longer does. It
 still reaches every other VERIFIED sequence of every active objective, which
 is what the candidates oc_ff48e109… and oc_e2781e7b… found; that is the
 operator's own word and its scope is the operator's to change.
+
+## C20. What the final review found in the publication path (recorded 2026-12-03)
+
+Found by reading the code against its own rows while the self-repair proof
+ran on 0a20d83. No production record shows any of them: that proof's fix may
+change two files by its constraints, its publication was not interrupted, and
+it is the only received fix. Each is corrected in c321d8a.
+
+- **D-TF-96 says the allowance stays inside the standing scope.** The scope
+  excludes the frozen authority surfaces (I-33) from what a candidate may
+  *name* as its target. What a received fix's session may *change* is its
+  contract's scope, the delegation's, which covers src/autobot/sequencer.py
+  and the rest. Nothing compared the two. D-TF-102 does.
+- **The contract's scope check read a renamed file by its new path only**
+  (`git diff --name-only` with rename detection), so a file outside the scope
+  could be moved into it. D-TF-102.
+- **A result could name a ref as its candidate.** What was verified and
+  reviewed was the commit the ref named then; what would be published is the
+  one it names later. D-TF-102.
+- **A result naming a commit no repository holds stopped the driver** (an
+  error in the collection pass). It is now its own unit's O18. D-TF-102.
+- **D-TF-96's authority record could be lost.** The permit was granted before
+  the grant was recorded; a crash between the two left a permit nobody's
+  record explains. And the permit was the sequence's, not the candidate's the
+  review had accepted. D-TF-103.
+- **D-TF-92 says a permit publishes the same candidate.** Nothing resumed a
+  publication interrupted after it began: its unit was retired at the end
+  state, though the branch may have moved. D-TF-104.
+- **D-TF-97 says a received fix is put in effect only once its objective is
+  FULFILLED.** A deployment moved the code to the branch's head, so a fix
+  below it went into effect with it, fulfilled or not. D-TF-105.
+- **An engineering run's record named the Engineer's PROJECT_COMPLETE as what
+  ended it** also when the operator had closed the objective
+  (`driver._close_realized_runs`). It now says so.
+
+Rows D-TF-92, D-TF-96, D-TF-97 and D-TF-101 describe their own commits and
+are unchanged.

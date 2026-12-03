@@ -1,0 +1,48 @@
+{
+ "id": "D-TF-104",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), section 29 (the final adversarial review of O19, publication authority and CAS publication), on the registered re-entry of the local canonical CAS (git_executor: on restart, observation alone decides).",
+ "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, as for D-TF-82 (whose row states the basis). The same commit changes the Git adapter (src/autobot/git_adapter.py), for D-TF-102, which is no authority surface; the Sequencer's arcs and the Git executor are used as they were.",
+ "requirement": "A publication interrupted between its intent and its record is resumed by looking at the branch: at the new value the effect happened and is recorded once (t-s16); at the old one it did not, and the same verified candidate is published again (t-s19), at most three times. One whose branch had moved to another commit, or would not move, is an outcome of its unit (O20, publication refused) that permits REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT while the contract's frozen retry policy authorizes another attempt; the unit then runs again from the branch as it is, with the reviews its refused candidate had. Authority keeps the refused sequence, inert. A sequence its run replaced or retired is never published, whoever permitted it.",
+ "mechanism": [
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _resume_publications(self, report):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "def _refused_publication(plan, ro, store, node, seq):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "RERUN_WITH_CONSUMERS = RERUN_OUTCOMES + (\"O20\",)"},
+  {"path": "src/intelligence/orchestrator_policy.py",
+   "commit_contains": "A unit whose \"publication refused\" (O20) is stuck"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_a_crash_before_the_branch_moved_publishes_again",
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_a_crash_after_the_branch_moved_records_it",
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_a_crash_before_the_record_records_it",
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_a_crash_after_the_window_closed_records_it",
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_an_interrupted_publication_is_no_outcome",
+  "tests/autobot/test_publication_authority.py::InterruptedPublicationTests::test_a_permitted_candidate_its_run_replaced_is_not_published",
+  "tests/autobot/test_publication_authority.py::RefusedPublicationTests::test_a_moved_branch_is_o20_and_nothing_is_published",
+  "tests/autobot/test_publication_authority.py::RefusedPublicationTests::test_nobody_decides_and_the_run_says_the_unit_was_given_up",
+  "tests/autobot/test_publication_authority.py::RefusedPublicationTests::test_a_retry_runs_the_same_contract_from_the_branch_as_it_is",
+  "tests/autobot/test_publication_authority.py::RefusedPublicationTests::test_a_branch_that_will_not_move_is_tried_three_times",
+  "tests/autobot/test_publication_authority.py::RefusedPublicationTests::test_the_reviews_of_a_refused_candidate_run_again"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "PUBLICATION_SETTLED", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No arc of the Taskforce read a COMMITTING sequence: after a crash around the branch's move, or a publication the branch refused, the unit was retired at the end state, the commit on the branch notwithstanding. No production publication was interrupted: each is settled (PUBLICATION_SETTLED PASS).",
+  "after": "Every publication begun is settled: recorded once with its permit's use consumed, or refused with nothing published. The interruptions are deterministic: tests only."
+ }
+}
