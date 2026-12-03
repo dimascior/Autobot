@@ -132,6 +132,161 @@ def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
 
 GIVEN_UP_STATES = ("ABANDONED", "DELEGATION_REVOKED")
 
+# D-TF-94 (work order 5): an engineering objective's semantic completion.
+# The Engineer decides when its project closes (PROJECT_COMPLETE); whether
+# the objective is fulfilled follows its independent reviews. The
+# realization proof's design objective closed after three REJECT reviews
+# and was recorded FULFILLED: PROJECT_COMPLETE, review ACCEPT and
+# FULFILLED are three different facts.
+ENGINEERING_REVIEW_POLICY = "engineering-review/v1"
+DESIGN_ACCEPTED = "ACCEPTED"
+DESIGN_REJECTED = "REJECTED"
+DESIGN_UNREVIEWED = "UNREVIEWED"
+REVIEW_CLASS = "REQUEST_REVIEW"
+
+
+def _findings_of(plan, sequence_ids):
+    """The findings the sessions of ``sequence_ids`` reported, each with
+    the Engineer cycle that consumed it (None while none has)."""
+    ids = sorted(s for s in sequence_ids if s)
+    if not ids:
+        return {}
+    return {r["finding_id"]: r["consumed_in_cycle"] for r in plan.conn.execute(
+        "SELECT finding_id, consumed_in_cycle FROM findings WHERE"
+        " sequence_id IN (%s)" % ",".join("?" for _ in ids),
+        tuple(ids)).fetchall()}
+
+
+def _provenance_findings(work_row):
+    provenance = work_row.get("provenance") or {}
+    found = provenance.get("findings") if isinstance(provenance, dict) \
+        else None
+    return {f for f in (found or []) if isinstance(f, str)}
+
+
+def _answers(row, found, cycle):
+    """Whether design ``row`` answers a review whose findings are ``found``
+    ({finding_id: consuming cycle}): its proposal names one of them in its
+    provenance, or was made in the cycle that consumed one."""
+    if not found:
+        return False
+    if set(found) & _provenance_findings(row):
+        return True
+    return cycle is not None and cycle in {
+        c for c in found.values() if c is not None}
+
+
+def _review_identity(row):
+    attempts = row.get("attempts") or []
+    return {"sequence_id": row.get("sequence_id"),
+            "proposal_id": row.get("proposal_id"),
+            "attempt_id": attempts[-1]["attempt_id"] if attempts else None,
+            "verdict": row.get("review_verdict"),
+            "judgment": row.get("review_judgment"),
+            "reviews_record": row.get("reviews_record")}
+
+
+def engineering_review_state(plan, work):
+    """D-TF-94: the semantic completion of an objective's engineering work,
+    read from its admitted work alone (``query.tasks`` rows, in proposal
+    order), the same on every derivation.
+
+    A design is a non-review contract of the objective that froze a record;
+    a review is a REQUEST_REVIEW of a record. A review applies when it
+    finished (COMPLETED), examined the work (EXAMINED), stated a judgment,
+    and its frozen ``review_of`` names a design record of this objective.
+    Every other finished review is named as excluded, with why (it
+    reviewed no work of this objective, did not examine it, or stated no
+    judgment).
+
+    A design is superseded when a later design of the objective answers a
+    review of it: the later proposal names one of that review's findings in
+    its provenance, or was made in the Engineer cycle that consumed one
+    (findings.consumed_in_cycle; proposals.cycle_id). A review that
+    reported no finding cannot be answered. The current designs are those
+    that were reviewed or revise a reviewed design, and were not
+    superseded. Each current
+    design is governed by its newest applicable review: ACCEPTED (ACCEPT or
+    ACCEPT_WITH_NOTES), REJECTED (REJECT), or UNREVIEWED (none yet).
+
+    The policy applies (``required``) once the objective subjected one of
+    its designs to an independent review; it is ``satisfied`` when every
+    current design is ACCEPTED."""
+    designs, order = {}, {}
+    for index, row in enumerate(work):
+        if row.get("class") == REVIEW_CLASS or not row.get("record_hash") \
+                or not row.get("sequence_id"):
+            continue
+        designs[row["record_hash"]] = row
+        order[row["record_hash"]] = index
+    applicable, excluded, targeted = {}, [], set()
+    for index, row in enumerate(work):
+        if row.get("class") != REVIEW_CLASS or row.get("state") != "COMPLETED":
+            continue
+        target = row.get("reviews_record")
+        if target in designs:
+            targeted.add(target)
+        why = None
+        if target not in designs:
+            why = "it reviews no design record of this objective"
+        elif row.get("review_verdict") != "EXAMINED":
+            why = "it did not examine the work (%s)" % (
+                row.get("review_verdict") or "nothing stated")
+        elif row.get("review_judgment") is None:
+            why = "it stated no judgment"
+        if why is not None:
+            excluded.append(dict(_review_identity(row), reason=why))
+            continue
+        applicable.setdefault(target, []).append((index, row))
+    reviewed_findings = {
+        record: _findings_of(plan, [r.get("sequence_id") for _i, r in rows])
+        for record, rows in applicable.items()}
+    cycles = {}
+    for record, row in designs.items():
+        found = plan.conn.execute(
+            "SELECT cycle_id FROM proposals WHERE proposal_id = ?",
+            (row.get("proposal_id"),)).fetchone()
+        cycles[record] = found["cycle_id"] if found else None
+    superseded_by, revisions = {}, set()
+    for record, found in reviewed_findings.items():
+        for later in sorted(designs, key=lambda r: order[r]):
+            if order[later] > order[record] and _answers(
+                    designs[later], found, cycles[later]):
+                superseded_by.setdefault(record,
+                                         designs[later].get("sequence_id"))
+                revisions.add(later)
+    required = bool(targeted)
+    lineage = sorted(targeted | revisions | set(superseded_by),
+                     key=lambda record: order[record])
+    entries = []
+    for record in lineage:
+        row = designs[record]
+        reviews = applicable.get(record) or []
+        governing = max(reviews, key=lambda pair: pair[0])[1] \
+            if reviews else None
+        if governing is None:
+            state = DESIGN_UNREVIEWED
+        elif governing.get("review_judgment") in ACCEPTING_JUDGMENTS:
+            state = DESIGN_ACCEPTED
+        else:
+            state = DESIGN_REJECTED
+        entries.append({
+            "sequence_id": row.get("sequence_id"),
+            "proposal_id": row.get("proposal_id"),
+            "record_hash": record,
+            "current": record not in superseded_by,
+            "superseded_by": superseded_by.get(record),
+            "state": state,
+            "review": _review_identity(governing) if governing else None,
+            "reviews": [r.get("sequence_id") for _i, r in reviews]})
+    current = [e for e in entries if e["current"]]
+    return {"policy": ENGINEERING_REVIEW_POLICY,
+            "required": required,
+            "satisfied": bool(required and current and all(
+                e["state"] == DESIGN_ACCEPTED for e in current)),
+            "designs": entries,
+            "excluded_reviews": excluded}
+
 
 def engineer_run_outcome(plan, ro, run):
     """D-TF-75 for an ENGINEER_ELEVATED run, which completes with its
@@ -140,9 +295,17 @@ def engineer_run_outcome(plan, ro, run):
     work given up (ABANDONED, DELEGATION_REVOKED) as discharged, yet it was
     never done: it is the run's retired work, and the run is not FULFILLED
     (work order 2026-12-02, phase 20 review). Each reviewed record's latest
-    judgment is named in the basis; whether a rejecting review's work was
-    replaced is not read here. An objective the run's objective REQUIRES
-    holds it back (phase 11)."""
+    judgment is named in the basis. An objective the run's objective
+    REQUIRES holds it back (phase 11).
+
+    D-TF-94: once the objective subjected a design to an independent
+    review, its fulfillment follows ``engineering_review_state``. A current
+    design whose governing review judged REJECT is rejected work (the run is
+    COMPLETED_WITH_REJECTED_WORK, or LIMIT_EXHAUSTED when a budget refused
+    what it needed), one with no applicable review is unreviewed work; the
+    Engineer's PROJECT_COMPLETE still closes the organizational work. The
+    basis names the policy, the project, and each design with the review
+    that governs it."""
     from .query import tasks
     work = tasks(plan, ro, run["objective_id"]) if ro is not None else []
     given_up = [{"node_key": w["sequence_id"]} for w in work
@@ -151,9 +314,26 @@ def engineer_run_outcome(plan, ro, run):
     for w in work:
         if w.get("reviews_record") and w.get("review_judgment"):
             judged[w["reviews_record"]] = w["review_judgment"]
-    outcome = fulfillment_of(plan, run, given_up, [], [], [])
+    review = engineering_review_state(plan, work)
+    rejected, unreviewed = [], []
+    if review["required"]:
+        for entry in review["designs"]:
+            if not entry["current"]:
+                continue
+            if entry["state"] == DESIGN_REJECTED:
+                rejected.append({"node_key": entry["sequence_id"]})
+            elif entry["state"] == DESIGN_UNREVIEWED:
+                unreviewed.append(entry["sequence_id"])
+    outcome = fulfillment_of(plan, run, given_up, rejected, unreviewed, [])
     outcome["basis"]["review_judgments"] = sorted(
         [record, judgment] for record, judgment in judged.items())
+    if review["required"]:
+        projects = [r["project_id"] for r in plan.conn.execute(
+            "SELECT project_id FROM projects WHERE objective_id = ? ORDER BY"
+            " ordinal", (run["objective_id"],)).fetchall()]
+        outcome["basis"]["completion_policy"] = ENGINEERING_REVIEW_POLICY
+        outcome["basis"]["engineering_review"] = dict(
+            review, objective_id=run["objective_id"], projects=projects)
     return outcome
 
 

@@ -270,6 +270,15 @@ Completion
   membership persists.
 - When every workstream is COMPLETED and nothing more is needed, do not
   leave the project open: complete it.
+- Completing the project is not the objective fulfilled. Once a design
+  has an independent review, the objective is fulfilled only when the
+  newest examined review of each current design judged ACCEPT or
+  ACCEPT_WITH_NOTES. A design stops being current when a later design
+  answers its review: the later design's proposal carries that review's
+  findings in its provenance. You may still complete the project after a
+  REJECT, for instance when no budget is left for another revision; the
+  objective is then recorded COMPLETED_WITH_REJECTED_WORK (or
+  LIMIT_EXHAUSTED when a budget refused what it needed), never FULFILLED.
 - A review counts only when it examined the work. A review workstream
   shows "review_verdict": "EXAMINED" when the reviewer read the work and
   the source it must agree with, "NOT_EXAMINED" when the reviewer says it
