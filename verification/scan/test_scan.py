@@ -45,6 +45,7 @@ verify = _load("verify")
 runner = _load("run")
 producer = _load("package")
 validator = _load("validate")
+auditor = _load("audit")
 
 
 def _autobot_parts(name, data):
@@ -6282,6 +6283,198 @@ class RequirementBytesTests(unittest.TestCase):
                                              "sha256:" + "0" * 64]]
             with self.assertRaises(SystemExit):
                 producer.requirement_bytes(gen, repo, rel)
+
+
+class FulfillmentAuditTests(unittest.TestCase):
+    """audit.py (work order 5, section 24): what an objective's lifecycle
+    says and what its work came to are kept apart, objective by objective."""
+
+    def test_each_word_follows_the_evidence(self):
+        def word(status="COMPLETE", standing=False, waits=(),
+                 record="FULFILLED", derived=None, contradicted=False,
+                 children=()):
+            return auditor.semantic(status, standing, list(waits), record,
+                                    derived or record, contradicted,
+                                    list(children))
+        self.assertEqual(word(), "FULFILLED")
+        self.assertEqual(word("ACTIVE", standing=True), "STANDING")
+        self.assertEqual(word("ACTIVE"), "OPEN")
+        self.assertEqual(word("ACTIVE", waits=["w"]), "WAITING_AT_AUTHORITY")
+        # A completed lifecycle alone says nothing of the work.
+        self.assertEqual(word(record=None, derived="FULFILLED"),
+                         "NOT_RECORDED")
+        # The reviews that govern the work outrank a FULFILLED record; a
+        # record that already says what they say stands.
+        self.assertEqual(word(contradicted=True),
+                         "NOT_FULFILLED_BY_ITS_REVIEWS")
+        self.assertEqual(word(record="COMPLETED_WITH_REJECTED_WORK",
+                              contradicted=True), "REJECTED")
+        self.assertEqual(word(derived="LIMIT_EXHAUSTED"), "RECORD_DISPUTED")
+        for record, said in auditor.BY_RECORD.items():
+            self.assertEqual(word(record=record), said)
+        awaiting = "AWAITING_REQUIRED_OBJECTIVES"
+        self.assertEqual(word(record=awaiting, children=["OPEN"]),
+                         "AWAITING")
+        self.assertEqual(word(record=awaiting, children=[
+            "FULFILLED", "REJECTED"]), "AWAITING")
+        self.assertEqual(word(record=awaiting, children=[
+            "FULFILLED", "FULFILLED_SINCE"]), "FULFILLED_SINCE")
+        self.assertEqual(word(record=awaiting), "AWAITING")
+
+    def test_the_words_cover_the_runtimes_records(self):
+        for state in closure.FULFILLMENT_STATES:
+            said = auditor.semantic("COMPLETE", False, [], state, state,
+                                    False, [])
+            self.assertIn(said, auditor.SEMANTIC, state)
+
+    def _world(self, tmp, parent=("AWAITING_REQUIRED_OBJECTIVES", "FULFILLED"),
+               child="FULFILLED"):
+        """A scan's folder: a parent (run orch_1, reviewed unit u) that
+        requires a child (run orch_2) and an objective completed before
+        fulfillment was recorded (run orch_3), a standing objective and one
+        waiting at the authority (run orch_4)."""
+        facts = _review_truth([(1, "ACCEPT", "2026-11-30T01:30:00Z", [])])
+        facts["sequences.json"]["sequences"][0].update(
+            state="COMPLETED", unit=["node", "r"])
+        facts["sequences.json"]["sequences"].append({
+            "sequence_id": "sq_w", "attempts": [], "state": "VERIFIED",
+            "acceptance": None, "unit": ["node", "fix"]})
+
+        def run(rid, oid, status="COMPLETED"):
+            return {"orchestration_id": rid, "objective_id": oid,
+                    "status": status, "decisions": [], "nodes": []}
+        facts["orchestration.json"]["runs"] += [
+            run("orch_2", "obj_2"), run("orch_3", "obj_3"),
+            run("orch_4", "obj_4", "ACTIVE")]
+
+        def objective(oid, at, status="COMPLETE", sequences=()):
+            return {"objective_id": oid, "status": status, "created_utc": at,
+                    "completed_utc": at if status == "COMPLETE" else None,
+                    "authored_by": "operator",
+                    "sequences": [[s, ["binding"]] for s in sequences]}
+        facts["objectives.json"] = {"generation": "gen:sha256:1",
+                                    "objectives": [
+            objective("obj_1", "2026-11-30T00:00:00Z", sequences=["sq_r1"]),
+            objective("obj_2", "2026-11-30T00:30:00Z"),
+            objective("obj_3", "2026-11-29T00:00:00Z"),
+            objective("obj_4", "2026-11-30T02:00:00Z", "ACTIVE", ["sq_w"]),
+            objective("obj_s", "2026-11-28T00:00:00Z", "ACTIVE")]}
+        facts["realization.json"] = {
+            "standing_objective": "obj_s",
+            "objectives": [{"objective_id": "obj_1", "constraints": ["c"],
+                            "realization": "ENGINEER_ELEVATED"},
+                           {"objective_id": "obj_2", "constraints": [],
+                            "realization": "DIRECT"}],
+            "decisions": [{"objective_id": "obj_1", "policy_id": "p",
+                           "elevation_mode": "ENGINEER_ELEVATED"},
+                          {"objective_id": "obj_2", "policy_id": "p",
+                           "elevation_mode": "DIRECT"},
+                          {"objective_id": "obj_3", "policy_id": "p",
+                           "elevation_mode": "ORCHESTRATOR_ELEVATED"}],
+            "runs": [{"orchestration_id": "orch_1", "mode":
+                      "ENGINEER_ELEVATED",
+                      "created_utc": "2026-11-30T00:00:00Z"}],
+            "relations": [{"parent_objective_id": "obj_1",
+                           "child_objective_id": "obj_2",
+                           "kind": "REQUIRED_BY"}]}
+        facts["publication.json"] = {"waits": [
+            {"objective_id": "obj_4", "node_key": "fix",
+             "sequence_id": "sq_w", "run_status": "ACTIVE",
+             "binding_status": "ACTIVE", "sequence_state": "VERIFIED"}],
+            "effects": [{"sequence_id": "sq_r1", "state": "HAPPENED",
+                         "new_value": "a" * 40, "target": "refs/heads/main"}]}
+
+        def outcome(fulfillment, own=None, required=()):
+            basis = {"retired": [], "rejected": [], "unreviewed": [],
+                     "no_command_units": [], "refused_for_budget": []}
+            if own:
+                basis.update(own_fulfillment=own, required_objectives=[
+                    {"objective_id": r, "fulfillment": None}
+                    for r in required])
+            return json.dumps({"lifecycle": "COMPLETED", "basis": basis,
+                               "fulfillment": fulfillment})
+        rows = [("orchestration_runs", (r, "2026-11-30T00:00:00Z",
+                                        "2026-11-30T05:00:00Z"))
+                for r in ("orch_1", "orch_2", "orch_3")]
+        rows.append(("meta", ("outcome:orch_1", outcome(
+            parent[0], parent[1], ["obj_2"]))))
+        if child:
+            rows.append(("meta", ("outcome:orch_2", outcome(child))))
+        scan, copies = os.path.join(tmp, "scan-1"), os.path.join(tmp, "copy")
+        for folder in (os.path.join(scan, "facts"),
+                       os.path.join(scan, "verdicts"), copies):
+            os.makedirs(folder)
+        _FrozenPlan(copies, rows).close()
+        facts["scan.json"] = {"sources": {"intelligence.db": {
+            "path": os.path.join(copies, "intelligence.db")}}}
+        for name, doc in facts.items():
+            with open(os.path.join(scan, "facts", name), "w",
+                      encoding="utf-8") as fh:
+                json.dump(doc, fh)
+        with open(os.path.join(scan, "verdicts", "objectives.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"engineering": [], "changes": []}, fh)
+        return scan
+
+    def test_each_objective_is_stated_from_the_scan_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scan = self._world(tmp)
+            out = os.path.join(tmp, "out")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(auditor.main(
+                    ["--scan", scan, "--out", out]), 0)
+            with open(os.path.join(out, "fulfillment_audit.json"),
+                      encoding="utf-8") as fh:
+                doc = json.load(fh)
+            with open(os.path.join(out, "fulfillment_audit.md"),
+                      encoding="utf-8") as fh:
+                text = fh.read()
+        self.assertEqual([(e["objective_id"], e["lifecycle"], e["semantic"])
+                          for e in doc["objectives"]], [
+            ("obj_s", "ACTIVE", "STANDING"),
+            ("obj_3", "COMPLETE", "NOT_RECORDED"),
+            ("obj_1", "COMPLETE", "FULFILLED_SINCE"),
+            ("obj_2", "COMPLETE", "FULFILLED"),
+            ("obj_4", "ACTIVE", "WAITING_AT_AUTHORITY")])
+        by_id = {e["objective_id"]: e for e in doc["objectives"]}
+        one = by_id["obj_1"]
+        self.assertEqual((one["declared"], one["planned_by"], one["units"],
+                          one["reviews"], one["newest_review"],
+                          one["published"], one["relations"], one["own"]),
+                         ("ENGINEER_ELEVATED", "Engineer.Planning",
+                          {"r": ["COMPLETED"]}, [["r", "ACCEPT"]],
+                          ["r", "ACCEPT"],
+                          [["r", "HAPPENED", "a" * 40, "refs/heads/main"]],
+                          [["requires", "obj_2"]], "FULFILLED"))
+        self.assertEqual(by_id["obj_2"]["relations"],
+                         [["required by", "obj_1"]])
+        self.assertEqual((by_id["obj_3"]["declared"],
+                          by_id["obj_3"]["recorded"],
+                          by_id["obj_3"]["derived"]),
+                         (None, None, "FULFILLED"))
+        self.assertEqual(by_id["obj_4"]["waits"], [["fix", "sq_w"]])
+        self.assertEqual(doc["semantic"]["FULFILLED"], 1)
+        self.assertIn("| `obj_3` | undeclared; routed ORCHESTRATOR_ELEVATED"
+                      " | the Delegator |", text)
+        self.assertIn("none (derived FULFILLED; newest review none)", text)
+        for oid in by_id:
+            self.assertIn("`%s`" % oid, text)
+
+    def test_a_required_objective_not_fulfilled_leaves_it_awaiting(self):
+        for child in (None, "LIMIT_EXHAUSTED"):
+            with tempfile.TemporaryDirectory() as tmp:
+                doc = auditor.audit(self._world(tmp, child=child))
+            by_id = {e["objective_id"]: e for e in doc["objectives"]}
+            self.assertEqual(by_id["obj_1"]["semantic"], "AWAITING", child)
+
+    def test_a_record_the_verifier_does_not_derive_is_disputed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = auditor.audit(self._world(tmp, child="LIMIT_EXHAUSTED"))
+        by_id = {e["objective_id"]: e for e in doc["objectives"]}
+        # Nothing in the frozen plan store refused obj_2 a budget.
+        self.assertEqual(by_id["obj_2"]["semantic"], "RECORD_DISPUTED")
+        self.assertIn("stated LIMIT_EXHAUSTED, derived FULFILLED",
+                      by_id["obj_2"]["record_problems"])
 
 
 class SealedPackageTests(unittest.TestCase):
