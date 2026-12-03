@@ -241,6 +241,98 @@ class RouteIdentityTests(unittest.TestCase):
             {}, {"created_utc": "2026-12-02T10:00:00Z"}))
 
 
+class OwnGateIdTests(unittest.TestCase):
+    """D-TF-99: no id of a session's gates is another session's."""
+
+    USED = ("HELIOS/1 DENY GATE_REJECTED\n" + json.dumps({
+        "code": "GATE_REJECTED",
+        "message": "GATE REJECTED: closest gate x.gate.json matched sha256"
+                   " but failed validation:\n- correlation_id already used:"
+                   " '20261203-review-001' has evidence in"
+                   " 20261203-20261203-review-001.result.json.",
+        "reject_reasons": ["correlation_id already used:"
+                           " '20261203-review-001' has evidence in"
+                           " 20261203-20261203-review-001.result.json. Give"
+                           " this gate a new correlation_id.",
+                           "expires_utc is in the past"]}))
+    # As the gate wrote it: the quotes escaped inside the JSON.
+    ESCAPED = USED.replace("'", "\\u0027")
+    REASONS = (
+        (USED, {"20261203-review-001"}),
+        (ESCAPED, {"20261203-review-001"}),
+        ("GATE REJECTED: closest gate y matched sha256 but failed"
+         " validation:\n- correlation_id already used: '20261201-unit-004'"
+         " has evidence in 20261201-unit-004.result.json\n- expired",
+         {"20261201-unit-004"}),
+        ("GATE REQUIRED\n  Tier : 1", set()), ("", set()), (None, set()))
+
+    def test_both_tools_read_the_refused_ids_alike(self):
+        for reason, want in self.REASONS:
+            with self.subTest((reason or "")[:40]):
+                self.assertEqual(
+                    set(extract.REUSED_ID.findall(reason or "")), want)
+                self.assertEqual(verify.ids_refused_as_used(reason), want)
+
+    def _session(self, attempt, admitted=(), reused=(), decisions=1,
+                 fills=None):
+        return {"attempt_id": attempt, "gate": {
+            "admitted": [["t", "ALLOW", "sha256:a"]] * decisions,
+            "ids": {"admitted": list(admitted), "reused": list(reused)}},
+            "route_instructions": {"fills": fills}}
+
+    def _judge(self, *sessions):
+        owners = verify.gate_id_owners({"sessions.json": {
+            "sessions": list(sessions)}})
+        return [verify.own_gate_ids(s, owners)[0] for s in sessions]
+
+    def test_ids_of_its_own_pass(self):
+        self.assertEqual(self._judge(
+            self._session("at_1", ["autobot-wt-a-001"]),
+            self._session("at_2", ["autobot-wt-b-001"])), ["PASS", "PASS"])
+
+    def test_an_id_another_session_used_fails_the_later_session(self):
+        # The proof's reviewers: refused "20261203-review-001", which an
+        # earlier reviewer's gates had.
+        self.assertEqual(self._judge(
+            self._session("at_1", ["20261203-review-001"]),
+            self._session("at_2", [], ["20261203-review-001"])),
+            ["PASS", "FAIL"])
+
+    def test_an_id_two_sessions_had_admitted_fails_both(self):
+        self.assertEqual(self._judge(
+            self._session("at_1", ["x-001"]),
+            self._session("at_2", ["x-001"])), ["FAIL", "FAIL"])
+
+    def test_its_own_id_used_twice_is_no_collision(self):
+        self.assertEqual(self._judge(
+            self._session("at_1", ["x-001"], ["x-001"])), ["PASS"])
+
+    def test_a_session_with_no_decision_is_not_judged(self):
+        self.assertEqual(self._judge(self._session("at_1", decisions=0)),
+                         ["NOT_APPLICABLE"])
+
+    def test_the_filled_beginning_must_be_the_sessions_own_worktree(self):
+        workspace = "C:\\ws\\autobot-wt-own"
+        for given, want in (("autobot-wt-own", "PASS"),
+                            ("autobot-wt-other", "FAIL")):
+            self.assertEqual(self._judge(self._session(
+                "at_1", ["%s-001" % given],
+                fills={"{workspace}": workspace, "{gate_ids}": given})),
+                [want])
+
+    def test_the_transport_fills_the_worktrees_name(self):
+        from autobot.autoswarm_transport import AutoSwarmTransport
+        self.assertIn("{gate_ids}", AutoSwarmTransport.SESSION_PLACEHOLDERS)
+
+    def test_a_fault_feeds_the_check(self):
+        at = verify.FAULT_FEEDS.index("OWN_GATE_IDS")
+        _title, expected, doc, plant = verify.FAULTS[at]
+        facts = {"sessions": [self._session("at_1", [], ["x-001"])]}
+        plant(facts)
+        self.assertEqual((expected, doc), ("FACT_MISMATCH", "sessions.json"))
+        self.assertEqual(facts["sessions"][0]["gate"]["ids"]["reused"], [])
+
+
 class DeclaredPartsTests(unittest.TestCase):
     """PROP-36 (D-TF-78): both tools read a part's mark as Autobot does,
     state the same chain from the same records, and the verifier's
@@ -1815,7 +1907,7 @@ class PackageClaimTests(unittest.TestCase):
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
              "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94",
-             "D-TF-96", "D-TF-97"])
+             "D-TF-98", "D-TF-99", "D-TF-96", "D-TF-97"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2734,7 +2826,8 @@ class RequirementFileTests(unittest.TestCase):
              "FULFILLMENT_RECORDED", "SCAN_LIFECYCLE", "ROUTE_INSTRUCTIONS",
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
-             "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS) | set(
+             "ENVIRONMENT_DIAGNOSIS",
+             "OWN_GATE_IDS"} | set(verify.MAIL_KINDS) | set(
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS)
 
@@ -2803,7 +2896,9 @@ class RequirementFileTests(unittest.TestCase):
                     [t for t in touched if any(
                         t.startswith(f) for f in doc["frozen_paths"])],
                     touched)
-        self.assertEqual(named, ["D-TF-82.json", "D-TF-83.json"])
+        # D-TF-99 (work order 5): the transport fills one more placeholder.
+        self.assertEqual(named, ["D-TF-82.json", "D-TF-83.json",
+                                 "D-TF-99.json"])
 
 
 class LiveFolderTests(unittest.TestCase):
@@ -4620,7 +4715,8 @@ class EngineeringReviewTests(unittest.TestCase):
         item = self._checks(derived)
         self.assertEqual(item["checks"], {
             "ENGINEERING_REVIEW_CURRENT": "PASS",
-            "ENGINEERING_FULFILLMENT": "PASS"}, item["problems"])
+            "ENGINEERING_FULFILLMENT": "PASS",
+            "ENGINEERING_CLOSURE": "NOT_APPLICABLE"}, item["problems"])
         self.assertEqual(item["derived"]["fulfillment"], "FULFILLED")
 
     def test_a_rejected_design_recorded_under_the_policy_passes_both(self):
@@ -4628,7 +4724,8 @@ class EngineeringReviewTests(unittest.TestCase):
         item = self._checks(derived)
         self.assertEqual(item["checks"], {
             "ENGINEERING_REVIEW_CURRENT": "PASS",
-            "ENGINEERING_FULFILLMENT": "PASS"}, item["problems"])
+            "ENGINEERING_FULFILLMENT": "PASS",
+            "ENGINEERING_CLOSURE": "NOT_APPLICABLE"}, item["problems"])
         self.assertEqual(item["derived"]["fulfillment"],
                          "COMPLETED_WITH_REJECTED_WORK")
 
@@ -4638,7 +4735,8 @@ class EngineeringReviewTests(unittest.TestCase):
         item = self._checks(derived)
         self.assertEqual(item["checks"], {
             "ENGINEERING_REVIEW_CURRENT": "FAIL",
-            "ENGINEERING_FULFILLMENT": "FAIL"})
+            "ENGINEERING_FULFILLMENT": "FAIL",
+            "ENGINEERING_CLOSURE": "NOT_APPLICABLE"})
         self.assertTrue(any("recorded FULFILLED; the reviews give"
                             " COMPLETED_WITH_REJECTED_WORK" in p
                             for p in item["problems"]), item["problems"])
@@ -4652,11 +4750,14 @@ class EngineeringReviewTests(unittest.TestCase):
 
     def test_each_planted_semantic_fault_is_caught(self):
         caught = {}
-        for judgments in (["REJECT", "ACCEPT"], ["REJECT", "REJECT"]):
-            _stated, derived = self._fixture(judgments)
+        closed = self._closed()
+        closed["waits"] = []
+        for derived in (self._fixture(["REJECT", "ACCEPT"])[1],
+                        self._fixture(["REJECT", "REJECT"])[1],
+                        {"runs": [closed]}):
             for m in verify.run_engineering_matrix(
                     {"engineering.json": derived}):
-                with self.subTest(m["fault"], judgments=judgments):
+                with self.subTest(m["fault"]):
                     self.assertIn(m["caught"], (True, None), m)
                 if m["caught"]:
                     caught[m["fault"]] = True
@@ -4744,6 +4845,171 @@ class EngineeringReviewTests(unittest.TestCase):
                                         "judgment": "ACCEPT"}}]}}}
         self.assertEqual(verify.er_stated(sample),
                          extract.stated_engineering_outcome(sample))
+
+    # D-TF-98: the Engineer review proof's shape. Draft 1's review examined
+    # nothing and reported a finding; draft 2's proposal names it; draft 2
+    # is reviewed and rejected; draft 3 names that review's finding, and its
+    # reviews are NOT_EXAMINED, then REJECT.
+
+    def _proof(self, waits=(), status="ACTIVE", completed=None):
+        def design(n, cycle, named=()):
+            return {"proposal_id": "prop:d%d" % n, "class": "CREATE_TASK",
+                    "status": "ADMITTED", "cycle_id": cycle,
+                    "sequence_id": "sq_d%d" % n, "state": "COMPLETED",
+                    "record_hash": "rh_d%d" % n, "review_of": None,
+                    "provenance_findings": list(named), "review": None}
+
+        def review(n, of, cycle, verdict, judgment):
+            return {"proposal_id": "prop:r%d" % n, "class": "REQUEST_REVIEW",
+                    "status": "ADMITTED", "cycle_id": cycle,
+                    "sequence_id": "sq_r%d" % n, "state": "COMPLETED",
+                    "record_hash": "rh_r%d" % n, "review_of": "rh_d%d" % of,
+                    "provenance_findings": [],
+                    "review": {"verdict": verdict, "judgment": judgment,
+                               "attempt_id": "at_r%d" % n}}
+        return {"orchestration_id": "or_er", "objective_id": "obj-er",
+                "objective_status": status, "run_status": status,
+                "run_created_utc": self.T0, "run_completed_utc": completed,
+                "work": [design(1, 76),
+                         review(1, 1, 76, "NOT_EXAMINED", "REJECT"),
+                         design(2, 82, ["fnd_r1"]),
+                         review(2, 2, 82, "EXAMINED", "REJECT"),
+                         design(3, 88, ["fnd_r2"]),
+                         review(3, 3, 88, "NOT_EXAMINED", None),
+                         review(4, 3, 94, "NOT_EXAMINED", None),
+                         review(5, 3, 97, "EXAMINED", "REJECT")],
+                "review_findings": {"sq_r1": [["fnd_r1", 82]],
+                                    "sq_r2": [["fnd_r2", 88]],
+                                    "sq_r3": [["fnd_gate", 94]],
+                                    "sq_r4": [["fnd_gate2", 97]],
+                                    "sq_r5": [["fnd_r5", 100]]},
+                "waits": [list(w) for w in waits], "refused_for_budget": [],
+                "recorded": None, "recorded_source": None}
+
+    WAIT = ("prop:w1", 100, "2026-12-03T11:35:42Z", "WAITING")
+
+    def _rows(self, run):
+        """The run's work as the runtime reads it (query.tasks rows)."""
+        return [{"class": w["class"], "proposal_id": w["proposal_id"],
+                 "sequence_id": w["sequence_id"],
+                 "record_hash": w["record_hash"], "state": w["state"],
+                 "reviews_record": w["review_of"],
+                 "review_verdict": (w["review"] or {}).get("verdict"),
+                 "review_judgment": (w["review"] or {}).get("judgment"),
+                 "provenance": {"findings": w["provenance_findings"]},
+                 "attempts": []} for w in run["work"]]
+
+    def _runtime(self, run):
+        """What the runtime records for the run, over the same facts."""
+        from unittest import mock
+        from intelligence import closure
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        store = PlanStore(os.path.join(tmp, "p.db"))
+        for sid, found in run["review_findings"].items():
+            for fid, cycle in found:
+                store.conn.execute(
+                    "INSERT INTO findings (finding_id, attempt_id,"
+                    " sequence_id, role, finding_class, affected_component,"
+                    " evidence_refs, significance, confidence,"
+                    " relation_to_requirement, admitted_utc,"
+                    " consumed_in_cycle) VALUES (?, 'at', ?, 'r', 'c', 'a',"
+                    " '[]', 's', 'c', 'w', 't', ?)", (fid, sid, cycle))
+        for w in run["work"]:
+            store.conn.execute(
+                "INSERT OR IGNORE INTO cycles (cycle_id, started_utc,"
+                " snapshot_entries, status) VALUES (?, 't', 0, 'CLOSED')",
+                (w["cycle_id"],))
+            store.conn.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc) VALUES (?, ?, ?, 'obj-er', 'ADMITTED', 'r',"
+                " '{}', 0, 't')",
+                (w["proposal_id"], w["cycle_id"], w["class"]))
+        with mock.patch("intelligence.query.tasks",
+                        return_value=self._rows(run)):
+            value = closure.engineer_run_outcome(
+                store, object(), {"orchestration_id": "or_er",
+                                  "objective_id": "obj-er",
+                                  "created_utc": self.T0})
+        store.close()
+        return value
+
+    def test_a_replaced_design_is_replaced_for_both_readers(self):
+        run = self._proof()
+        _required, designs = verify.er_designs(run)
+        self.assertEqual(
+            [(d["sequence_id"], d["current"], d["state"], d["superseded_by"])
+             for d in designs],
+            [("sq_d1", False, "UNREVIEWED", "sq_d2"),
+             ("sq_d2", False, "REJECTED", "sq_d3"),
+             ("sq_d3", True, "REJECTED", None)])
+        theirs = [{"sequence_id": d["sequence_id"], "current": d["current"],
+                   "state": d["state"], "superseded_by": d["superseded_by"],
+                   "review_sequence_id": (d["review"] or {}).get(
+                       "sequence_id"),
+                   "judgment": (d["review"] or {}).get("judgment")}
+                  for d in self._runtime(run)["basis"]["engineering_review"][
+                      "designs"]]
+        self.assertEqual(designs, theirs)
+
+    def test_the_wait_a_replaced_design_held_open_fails_at_the_wait(self):
+        run = self._proof([self.WAIT])
+        (item,) = verify.engineering_checks({"engineering.json": {
+            "runs": [run]}})
+        self.assertEqual((item["subject"], item["when"], item["checks"]),
+                         ("prop:w1", "2026-12-03T11:35:42Z",
+                          {"ENGINEERING_CLOSURE": "FAIL"}))
+        self.assertIn("sq_d1", item["problems"][0])
+
+    def test_a_wait_the_work_still_needed_is_not_judged(self):
+        # A wait before more work, a project with work unfinished, and a
+        # current design nobody examined: the closure check held them for
+        # its own reasons.
+        early = self._proof([("prop:w0", 90, "2026-12-03T10:40:00Z",
+                              "CLOSED")])
+        unfinished = self._proof([self.WAIT])
+        unfinished["work"][-1]["state"] = "EXECUTING"
+        unexamined = self._proof([self.WAIT])
+        unexamined["work"][-1]["review"].update(verdict="NOT_EXAMINED",
+                                                judgment=None)
+        for run in (early, unfinished, unexamined):
+            self.assertEqual(verify.engineering_checks(
+                {"engineering.json": {"runs": [run]}}), [])
+
+    def _closed(self):
+        run = self._proof([self.WAIT[:3] + ("CLOSED",)], "COMPLETED",
+                          "2026-12-03T13:00:00Z")
+        run["recorded"] = verify.er_stated(self._runtime(run))
+        return run
+
+    def test_closing_the_project_afterwards_passes(self):
+        run = self._closed()
+        self.assertEqual(run["recorded"]["fulfillment"],
+                         "COMPLETED_WITH_REJECTED_WORK")
+        held, closed = verify.engineering_checks({"engineering.json": {
+            "runs": [run]}})
+        self.assertEqual(held["checks"], {"ENGINEERING_CLOSURE": "FAIL"})
+        self.assertEqual((closed["subject"], closed["checks"]), (
+            "or_er", {"ENGINEERING_REVIEW_CURRENT": "PASS",
+                      "ENGINEERING_FULFILLMENT": "PASS",
+                      "ENGINEERING_CLOSURE": "PASS"}), closed["problems"])
+        items = verify.engineering_items({"engineering": [held, closed]},
+                                         "ENGINEERING_CLOSURE")
+        self.assertEqual([(w, s, v) for w, s, v, _p in items],
+                         [("2026-12-03T11:35:42Z", "prop:w1", "FAIL"),
+                          ("2026-12-03T13:00:00Z", "or_er", "PASS")])
+
+    def test_the_held_open_fault_is_caught(self):
+        run = self._closed()
+        run["waits"] = []
+        for m in verify.run_engineering_matrix({"engineering.json": {
+                "runs": [run]}}):
+            if m["expected"] == "ENGINEERING_CLOSURE":
+                self.assertTrue(m["caught"], m)
+                self.assertEqual(m["feeds"], "ENGINEERING_CLOSURE")
 
 
 class RelationObservationTests(unittest.TestCase):

@@ -875,6 +875,28 @@ def gate_files(gate_root, session_id, as_of=None):
     return out
 
 
+USED_ID = "correlation_id already used: '"
+
+
+def ids_refused_as_used(reason):
+    """The correlation ids a decision's reason says the gate had evidence
+    for (D-TF-99): read from the refusal's own list (the HELIOS/1 JSON
+    after its first line), or, in the older form, from its lines."""
+    text = reason or ""
+    _head, _sep, body = text.partition("\n")
+    stated = parse(body, None)
+    said = stated.get("reject_reasons") or [] if isinstance(stated, dict) \
+        else text.splitlines()
+    out = set()
+    for line in said:
+        line = str(line).strip()
+        if line.startswith("- "):
+            line = line[2:]
+        if line.startswith(USED_ID):
+            out.add(line[len(USED_ID):].split("'", 1)[0])
+    return out
+
+
 # ------------------------------------------------------------ derivation
 
 class Derivation:
@@ -1074,7 +1096,7 @@ class Derivation:
                     "zstd-compressed: no standard-library reader"
         meta, calls, results, events = read_transcript(data) if data \
             else (None, [], {}, [])
-        decisions = []
+        decisions, allowed_ids, refused_ids = [], set(), set()
         for w in wits:
             if w["witness_kind"] != "obj-12":
                 continue
@@ -1082,6 +1104,9 @@ class Derivation:
             d = parse(raw.decode("utf-8-sig", "replace"), {}) if raw else {}
             decisions.append([d.get("tool_use_id"), d.get("verdict"),
                               w["content_sha256"]])
+            if d.get("verdict") == "ALLOW" and d.get("correlation_id"):
+                allowed_ids.add(d["correlation_id"])
+            refused_ids.update(ids_refused_as_used(d.get("reason")))
         native = (call or {}).get("native_session_id")
         cwd = (meta or {}).get("cwd") or ""
         lent = ex.get("terminal")
@@ -1155,6 +1180,8 @@ class Derivation:
             "gate": {"admitted": decisions,
                      "folder": gate_files(self.gate_root, native,
                                           self.as_of),
+                     "ids": {"admitted": sorted(allowed_ids),
+                             "reused": sorted(refused_ids)},
                      "refusals_shown": refusals},
             "terminal": {"lent": lent_t, "reported": rep_t,
                          "stated": terminal_of(rtext) if rtext is not None
@@ -2503,6 +2530,9 @@ class Derivation:
                 continue
             oid = run["objective_id"]
             work, findings = [], {}
+            waits = [[p["proposal_id"], p["cycle_id"], p["created_utc"],
+                      p["status"]] for p in proposals
+                     if p["objective_id"] == oid and p["class"] == ER_WAIT]
             for p in proposals:
                 if p["objective_id"] != oid or p["class"] not in ER_CLASSES \
                         or p["status"] not in ER_STATUSES:
@@ -2553,6 +2583,7 @@ class Derivation:
                 "run_created_utc": run["created_utc"],
                 "run_completed_utc": run.get("completed_utc"),
                 "work": work, "review_findings": findings,
+                "waits": waits,
                 "refused_for_budget": [p["proposal_id"] for p in refused],
                 "recorded": er_stated(parse(meta["value"], None))
                 if meta else None,
@@ -3640,14 +3671,25 @@ def publication_items(checks, kind):
 # examined the work, stated a judgment, and reviews a design record of the
 # objective; a design stops being current when a later design answers a
 # review of it (its proposal names one of that review's findings in its
-# provenance, or was made in the Engineer cycle that consumed one). The
-# Engineer's PROJECT_COMPLETE closes the organizational work either way.
+# provenance, or was made in the Engineer cycle that consumed one; a review
+# that examined nothing, or judged nothing, is answered only by naming its
+# findings, D-TF-98). The Engineer's PROJECT_COMPLETE closes the
+# organizational work either way.
+#
+# ENGINEERING_CLOSURE (D-TF-98): a design a later one replaced holds nothing
+# open. A project whose work is finished, whose current designs each have an
+# applicable review and which waited for authority all the same, because the
+# closure check wanted an examined review of a replaced design, FAILs at
+# that wait; a run that completed with such a replaced design recorded as
+# replaced PASSes.
 
-ENGINEERING_KINDS = ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT")
+ENGINEERING_KINDS = ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT",
+                     "ENGINEERING_CLOSURE")
 ER_MODE = "ENGINEER_ELEVATED"
 ER_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
 ER_STATUSES = ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")
 ER_POLICY = "engineering-review/v1"
+ER_WAIT = "WAIT_FOR_AUTHORITY"
 ER_ACCEPTING = ("ACCEPT", "ACCEPT_WITH_NOTES")
 ER_GIVEN_UP = ("ABANDONED", "DELEGATION_REVOKED")
 ER_REPAIRS_SPENT = "the objective's repairs budget is spent"
@@ -3695,7 +3737,7 @@ def er_designs(run):
             continue
         designs[w["record_hash"]] = w
         order[w["record_hash"]] = i
-    applicable, targeted = {}, set()
+    applicable, unjudged, targeted = {}, {}, set()
     for i, w in enumerate(work):
         if w.get("class") != "REQUEST_REVIEW" or \
                 w.get("state") != "COMPLETED":
@@ -3706,28 +3748,27 @@ def er_designs(run):
         targeted.add(target)
         said = w.get("review") or {}
         if said.get("verdict") != "EXAMINED" or said.get("judgment") is None:
+            unjudged.setdefault(target, []).append(w)
             continue
         applicable.setdefault(target, []).append((i, w))
     reported = run.get("review_findings") or {}
-    answered_by = {}
-    for target, rows in applicable.items():
-        answered_by[target] = {
-            f: c for _i, w in rows for f, c in reported.get(
-                w["sequence_id"]) or []}
 
-    def answers(w, found):
-        if not found:
-            return False
-        if set(found) & set(w.get("provenance_findings") or []):
-            return True
-        return w.get("cycle_id") in {c for c in found.values()
-                                     if c is not None}
+    def found_by(rows):
+        return {f: c for w in rows for f, c in reported.get(
+            w["sequence_id"]) or []}
     superseded, revisions = {}, set()
-    for target, found in answered_by.items():
+    for target in sorted(targeted, key=lambda r: order[r]):
+        judged = found_by([w for _i, w in applicable.get(target) or []])
+        unseen = found_by(unjudged.get(target) or [])
+        consumed = {c for c in judged.values() if c is not None}
         for later in sorted(designs, key=lambda r: order[r]):
-            if order[later] > order[target] and answers(designs[later],
-                                                        found):
-                superseded.setdefault(target, designs[later]["sequence_id"])
+            if order[later] <= order[target]:
+                continue
+            w = designs[later]
+            named = set(w.get("provenance_findings") or [])
+            if named & (set(judged) | set(unseen)) or \
+                    w.get("cycle_id") in consumed:
+                superseded.setdefault(target, w["sequence_id"])
                 revisions.add(later)
     out = []
     for target in sorted(targeted | revisions | set(superseded),
@@ -3754,21 +3795,61 @@ def _er_key(d):
                   d.get("judgment")])
 
 
+def er_replaced_unexamined(designs):
+    """The designs a later one replaced and no applicable review governs:
+    the closure check needs nothing more of them (D-TF-98)."""
+    return [d for d in designs if not d["current"]
+            and d["state"] == "UNREVIEWED"]
+
+
+def er_held_waits(run, designs):
+    """The objective's waits for authority made when its project could have
+    completed: no contract work after the wait, every contract finished,
+    every current design with an applicable review, and some replaced
+    design with none (the one thing left for the closure check to hold).
+    The facts state the work's final states, so a wait the objective's work
+    went on after is not judged."""
+    work = [w for w in run.get("work") or [] if w.get("sequence_id")]
+    if not er_replaced_unexamined(designs) or not work or any(
+            w.get("state") not in ("COMPLETED",) + ER_GIVEN_UP for w in work):
+        return []
+    if any(d["current"] and d["state"] == "UNREVIEWED" for d in designs):
+        return []
+    last = max(w.get("cycle_id") or 0 for w in work)
+    return [w for w in run.get("waits") or [] if (w[1] or 0) > last]
+
+
 def engineering_checks(truth):
-    """The two D-TF-94 readings, one item per completed ENGINEER_ELEVATED
-    run whose objective subjected a design to an independent review, dated
-    by the run's completion: ENGINEERING_REVIEW_CURRENT (the record names
-    the policy and exactly the designs, their currency and the reviews that
+    """The D-TF-94 readings, one item per completed ENGINEER_ELEVATED run
+    whose objective subjected a design to an independent review, dated by
+    the run's completion: ENGINEERING_REVIEW_CURRENT (the record names the
+    policy and exactly the designs, their currency and the reviews that
     govern them, as this reading derives them) and ENGINEERING_FULFILLMENT
-    (the recorded fulfillment is the one those reviews give)."""
+    (the recorded fulfillment is the one those reviews give); and D-TF-98's,
+    ENGINEERING_CLOSURE: per such run with a replaced, unexamined design
+    (PASS when the record says it was replaced), and per wait of a project
+    that could have completed (FAIL, dated by the wait)."""
     out = []
     for run in (truth.get("engineering.json") or {}).get("runs") or []:
+        required, designs = er_designs(run)
+        for wait in er_held_waits(run, designs):
+            out.append({
+                "subject": wait[0], "objective_id": run["objective_id"],
+                "when": wait[2],
+                "checks": {"ENGINEERING_CLOSURE": "FAIL"},
+                "problems": ["ENGINEERING_CLOSURE: the project waited for"
+                             " authority with its work finished and every"
+                             " current design reviewed; only replaced"
+                             " designs had no examined review (%s)"
+                             % ", ".join(d["sequence_id"] for d in
+                                         er_replaced_unexamined(designs))],
+                "derived": {"required": required, "designs": designs,
+                            "wait": wait}})
         if run.get("run_status") != "COMPLETED":
             continue
         subject = {"subject": run["orchestration_id"],
                    "objective_id": run["objective_id"],
                    "when": run.get("run_completed_utc")}
-        required, designs = er_designs(run)
         if not required:
             out.append(dict(subject, checks=dict(
                 (k, "NOT_APPLICABLE") for k in ENGINEERING_KINDS),
@@ -3807,6 +3888,18 @@ def engineering_checks(truth):
                          % (recorded, derived))
         checks["ENGINEERING_FULFILLMENT"] = "FAIL" if found else "PASS"
         problems += ["ENGINEERING_FULFILLMENT: " + p for p in found]
+
+        replaced = {d["sequence_id"] for d in er_replaced_unexamined(designs)}
+        said = {d.get("sequence_id") for d in stated.get("designs") or []
+                if d.get("current") is False}
+        if not replaced:
+            checks["ENGINEERING_CLOSURE"] = "NOT_APPLICABLE"
+        else:
+            missing = sorted(replaced - said)
+            checks["ENGINEERING_CLOSURE"] = "FAIL" if missing else "PASS"
+            if missing:
+                problems.append("ENGINEERING_CLOSURE: the record does not"
+                                " say %s was replaced" % ", ".join(missing))
         out.append(dict(subject, checks=checks, problems=problems,
                         derived={"required": True, "designs": designs,
                                  "fulfillment": derived}))
@@ -3814,8 +3907,10 @@ def engineering_checks(truth):
 
 
 def engineering_items(checks, kind):
-    """D-TF-94's production readings: one item per review-governed
-    engineering run, dated by its completion."""
+    """D-TF-94's and D-TF-98's production readings: one item per
+    review-governed engineering run, dated by its completion (and, for
+    ENGINEERING_CLOSURE, one per wait of a project that could have
+    completed)."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("engineering") or [] if kind in c["checks"]
             and c["checks"][kind] != "NOT_APPLICABLE"]
@@ -5917,6 +6012,40 @@ def part_chain_items(truth, checks):
     return items
 
 
+def gate_id_owners(truth):
+    """{correlation id: the attempts whose sessions' gates it admitted}."""
+    owners = {}
+    for s in truth["sessions.json"]["sessions"]:
+        for cid in (s["gate"].get("ids") or {}).get("admitted") or []:
+            owners.setdefault(cid, set()).add(s["attempt_id"])
+    return owners
+
+
+def own_gate_ids(s, owners):
+    """OWN_GATE_IDS (D-TF-99) for one session: FAIL when an id its gates
+    admitted was also another session's, when the gate refused it an id that
+    some other session had used, or when its route's gate ids were filled
+    with something other than its own worktree's name. A session with no
+    gate decision has none to judge."""
+    ids = s["gate"].get("ids") or {}
+    if not s["gate"]["admitted"]:
+        return "NOT_APPLICABLE", None
+    admitted = set(ids.get("admitted") or [])
+    shared = sorted(i for i in admitted
+                    if owners.get(i, set()) - {s["attempt_id"]})
+    taken = sorted(i for i in ids.get("reused") or [] if i not in admitted)
+    fills = (s.get("route_instructions") or {}).get("fills") or {}
+    given = fills.get("{gate_ids}")
+    name = (fills.get("{workspace}") or "").replace("/", "\\").rstrip(
+        "\\").rsplit("\\", 1)[-1]
+    misfilled = given is not None and given != name
+    if not shared and not taken and not misfilled:
+        return "PASS", None
+    return "FAIL", {"shared_with_another_session": shared[:12],
+                    "another_sessions_ids_refused": taken[:12],
+                    "gate_ids_filled": given if misfilled else None}
+
+
 def run_checks(truth, store):
     """The catalog over every session, unit, decision, reasoning record and
     the ledger as a whole. Each verdict is PASS, FAIL, OPEN or
@@ -5926,6 +6055,7 @@ def run_checks(truth, store):
                 truth["staging.json"]["stagings"]}
     accepted = accepted_attempts(truth)
     sess_out = []
+    id_owners = gate_id_owners(truth)
     for s in truth["sessions.json"]["sessions"]:
         seq = seqs.get(s["sequence_id"]) or {}
         record = seq.get("record") or {}
@@ -6080,6 +6210,11 @@ def run_checks(truth, store):
             s, ri, configured_routes(truth, s))
         if identity is not None:
             notes["route_identity"] = identity
+        # OWN_GATE_IDS (D-TF-99): no id of this session's gates is another
+        # session's.
+        checks["OWN_GATE_IDS"], own = own_gate_ids(s, id_owners)
+        if own is not None:
+            notes["own"] = own
         sess_out.append({"attempt_id": s["attempt_id"],
                          "sequence_id": s["sequence_id"],
                          "unit": seq.get("unit"),
@@ -7062,6 +7197,10 @@ FAULTS = [
     ("an admitted gate decision dropped", "FACT_MISMATCH", "sessions.json",
      lambda d: _first(d["sessions"], lambda s: s["gate"]["admitted"])[
          "gate"]["admitted"].pop()),
+    ("a refusal of another session's gate id dropped", "FACT_MISMATCH",
+     "sessions.json",
+     lambda d: _first(d["sessions"], lambda s: s["gate"]["ids"]["reused"])[
+         "gate"]["ids"]["reused"].pop()),
     ("a part the rule gives changed", "FACT_MISMATCH", "staging.json",
      lambda d: _first([f for s in d["stagings"] for f in s["files"]],
                       lambda f: f["parts_by_rule"])["parts_by_rule"][
@@ -7349,7 +7488,8 @@ FAULTS = [
 ]
 # The check each fault's facts feed (every check kind has one).
 FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
-               "GATE_COVERAGE", "STAGED_PARTS", "INPUTS_READ", "NOTE_MARK",
+               "GATE_COVERAGE", "OWN_GATE_IDS",
+               "STAGED_PARTS", "INPUTS_READ", "NOTE_MARK",
                "AUTHORITY_PATH", "CONTRACT_MARK", "ORPHAN_SEQUENCE",
                "UNIT_CHAIN", "CORRECTIONS_CARRIED", "REASONING_APPLIED",
                "JOURNAL_CHAIN", "CONTINUITY", "ARTIFACT_IN_STORE",
@@ -7856,7 +7996,22 @@ def _plant_er_rejected_accepted(d):
     run["recorded"]["rejected"] = []
 
 
+def _plant_er_held_open(d):
+    """The project waited for authority although its work was finished and
+    every current design reviewed: only a replaced design had no examined
+    review."""
+    run, _designs = _er_recorded(
+        d, lambda r, ds: bool(er_replaced_unexamined(ds)) and not any(
+            x["current"] and x["state"] == "UNREVIEWED" for x in ds))
+    last = max(w.get("cycle_id") or 0 for w in run["work"])
+    run["waits"] = list(run.get("waits") or []) + [
+        ["prop:" + "e" * 64, last + 1, run.get("run_completed_utc"),
+         "WAITING"]]
+
+
 ENGINEERING_FAULTS = [
+    ("a finished project held open by a replaced design",
+     ("ENGINEERING_CLOSURE",), _plant_er_held_open),
     ("completion record points to a wrong review",
      ("ENGINEERING_REVIEW_CURRENT",), _plant_er_wrong_review),
     ("review judgment record corrupted", ("ENGINEERING_REVIEW_CURRENT",),

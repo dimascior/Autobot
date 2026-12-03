@@ -219,3 +219,51 @@ adds this entry resolves them:
 The rows D-TF-69.json and D-TF-71.json changed. Each narrowed entry carries
 its `scope_basis`. Their commits, mechanisms, tests and eras are as they
 were.
+
+## C12. What the Engineer review proof's first run showed (recorded 2026-12-03)
+
+The proof (obj-eng-20261203081704, launch ln_2c3f4d48, code fdd8139) ended
+at 11:35:42Z with its project open: three drafts, the last one's examined
+review REJECT, and the Engineer waiting for authority. Scan
+drv-20261203T113543Z-end, gen e9f3e777, integrity 0, 92 of 92 faults caught.
+Three things it showed, each with its correction:
+
+- **A replaced design held the project open (D-TF-98, b80893a).** D-TF-94's
+  row and the code's own docstring say a design is superseded when a later
+  design "answers a review of it". The code read only reviews that examined
+  the work, and the closure check read no supersession at all. The first
+  draft's one review said NOT_EXAMINED, so nothing could ever discharge it.
+  - D-TF-94's row is unchanged: it describes its own commit, 13c0a1a.
+  - No record had been written under the narrower reading. In gen e9f3e777
+    ENGINEERING_FULFILLMENT and ENGINEERING_REVIEW_CURRENT have 0 items
+    after D-TF-94's era, so no recorded fulfillment changes meaning.
+- **Two reviewers' gate ids collided with an earlier reviewer's (D-TF-99,
+  926d37c).** Both reviews said NOT_EXAMINED. D-TF-77's ROUTE_IDENTITY reads
+  FAIL for both, and for the second mail proof's at_0b6b7ed2…. Those three
+  stay as they are: they are the defect, before the fix.
+- **The objective asked about code its sessions could not see. That was the
+  proof's own mistake, not the runtime's.** A session's checkout is the
+  configured repository's main, the live 3257db58: the code of 202d25f with
+  one published note. It holds no `outcomes.py`, no `publication_wait` and no
+  `_standing_permit`. Checklist items (a), (d) and (f) named exactly those,
+  so no draft could have met them, and the reviewers were right to reject.
+  The proof runs again with sessions in a repository whose main is the
+  series head.
+
+## C13. D-TF-90 has its production relation (recorded 2026-12-03)
+
+C8 left D-TF-90's production reading OPEN until a run on fixed code created
+a relation. The Engineer review proof did, on fdd8139 (which holds f0c3c6e):
+
+- relation or_71416892e0524c7e26b1f2704b6c2f66, DISCOVERED_BY, created at
+  08:44:16.415Z on 2026-12-03, after the era (2026-12-02T19:18:08Z);
+- parent obj-eng-20261203081704, child obj-cand-c237ab4d7da6e644 (DIRECT);
+- from candidate oc_ff48e109a933fff164a4c81760da796b, proposed by the
+  Engineer in cycle 79 from finding fnd:16ddda31… (the first draft's, "grants
+  one-use permits to every VERIFIED sequence of every active objective"),
+  admitted MINTED;
+- a DISCOVERED_BY child is not part of its parent's fulfillment, and the
+  parent's completion did not depend on it.
+
+Scan drv-20261203T113543Z-end reads OBJECTIVE_RELATION before PASS, after
+PASS (1/1), and D-TF-90 mechanism PASS, fix PASS, proof PASS.

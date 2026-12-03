@@ -1249,12 +1249,12 @@ def _verdict_of(values):
 
 
 def check_engineering(docs, src, fails):
-    """Work order 5 (D-TF-94): the package's engineering-review document,
-    derived again from the generation's copy: the facts by the verifier's
-    reader, the two readings by its checks, the runs that are the
+    """Work order 5 (D-TF-94, D-TF-98): the package's engineering-review
+    document, derived again from the generation's copy: the facts by the
+    verifier's reader, the readings by its checks, the runs that are the
     objective's, each run's recorded outcome, its designs and their
-    governing reviews, its verdicts (which must be the scan's), each
-    reading's verdict and the document's."""
+    governing reviews, the waits it was held open in, its verdicts (which
+    must be the scan's), each reading's verdict and the document's."""
     stated = docs.get("engineering_review.json")
     if stated is None:
         return {"runs": None}
@@ -1291,11 +1291,23 @@ def check_engineering(docs, src, fails):
                       "derived %s, the scan's %s" % (
                           item.get("checks"),
                           (scan.get(rid) or {}).get("checks")))
+        held = sorted([w[0], (derived[w[0]].get("checks") or {}), (
+            scan.get(w[0]) or {}).get("checks")]
+            for w in r.get("waits") or [] if w[0] in derived)
+        stated_held = sorted([h.get("subject"), h.get("checks") or {},
+                              h.get("checks") or {}]
+                             for h in u.get("held_waits") or [])
+        if V.canon(held) != V.canon(stated_held) or V.canon(
+                u.get("waits") or []) != V.canon(r.get("waits") or []):
+            fails.add("DERIVATION_MISMATCH",
+                      "engineering_review/runs[%s]/held_waits" % rid,
+                      "stated %s, derived %s" % (stated_held, held))
     own = {}
     for kind in V.ENGINEERING_KINDS:
-        own[kind] = _verdict_of([(derived.get(r["orchestration_id"]) or {}
-                                  ).get("checks", {}).get(kind)
-                                 for r in mine])
+        own[kind] = _verdict_of([
+            (derived.get(subject) or {}).get("checks", {}).get(kind)
+            for r in mine for subject in [r["orchestration_id"]] + [
+                w[0] for w in r.get("waits") or []]])
         said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
             "verdict")
         if said_kind != own[kind]:
@@ -1532,6 +1544,9 @@ FAULTS = [
      lambda d: (lambda c: c.update(ENGINEERING_FULFILLMENT="FAIL" if c.get(
          "ENGINEERING_FULFILLMENT") != "FAIL" else "PASS"))(_first(
              d["runs"], lambda r: r["checks"])["checks"])),
+    ("an engineering project's wait dropped", "DERIVATION_MISMATCH",
+     "engineering_review.json",
+     lambda d: _first(d["runs"], lambda r: r.get("waits"))["waits"].pop()),
     ("an engineering run's recorded fulfillment stated otherwise",
      "DERIVATION_MISMATCH", "engineering_review.json",
      lambda d: (lambda rec: rec.update(

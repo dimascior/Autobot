@@ -53,7 +53,10 @@ from urllib.request import pathname2url
 # source-modifying units of orchestrated runs and the runtime's records of
 # their waits at the publication boundary); environment.json carries the
 # runtime's own diagnosis of each piece of evidence.
-EXTRACTOR_ID = "scan-extractor/v10"
+# v11 (work order 5): engineering.json states the objective's waits for
+# authority (D-TF-98); sessions.json states the ids each session's gates used
+# and the ids its refusals call used (D-TF-99).
+EXTRACTOR_ID = "scan-extractor/v11"
 # D-TF-96, D-TF-97 (work order 5): the standing objective's records and the
 # self-update events (problems.py, driver.py).
 SU_STANDING_META = "standing_engineering_objective"
@@ -74,6 +77,7 @@ UNIT_DECISIONS = ("RETIRE_UNIT", "RETRY_UNIT", "REVISE_UNIT")
 ENGINEERING_MODE = "ENGINEER_ELEVATED"
 ENGINEERING_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
 ENGINEERING_STATUSES = ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")
+ENGINEERING_WAIT = "WAIT_FOR_AUTHORITY"
 REPAIRS_SPENT_NOTE = "the objective's repairs budget is spent"
 
 
@@ -1095,9 +1099,18 @@ def readable(data):
 
 # ------------------------------------------------------------- the gate
 
+# A refusal of an id the gate has evidence for (D-TF-99). The reason holds
+# the gate's message and, in the HELIOS/1 form, its JSON, where the quotes are
+# escaped.
+REUSED_ID = re.compile(r"correlation_id already used: (?:'|\\u0027)"
+                       r"([A-Za-z0-9._\-]+)(?:'|\\u0027)")
+
+
 def gate_admitted(store, auth, rows, attempt_id):
-    """The obj-12 decisions authority admitted, by tool_use_id."""
-    out = []
+    """The obj-12 decisions authority admitted, by tool_use_id; and the
+    correlation ids they state: those of the allowed commands, and those
+    the gate refused as already used."""
+    out, used, reused = [], set(), set()
     for w in fetch(auth, "SELECT * FROM attempt_witnesses WHERE attempt_id"
                          " = ? AND witness_kind = 'obj-12' ORDER BY"
                          " admitted_utc, admission_id", (attempt_id,)):
@@ -1106,7 +1119,11 @@ def gate_admitted(store, auth, rows, attempt_id):
             if data else {}
         out.append([decision.get("tool_use_id"), decision.get("verdict"),
                     w["content_sha256"]])
-    return out
+        if decision.get("verdict") == "ALLOW" and \
+                decision.get("correlation_id"):
+            used.add(decision["correlation_id"])
+        reused.update(REUSED_ID.findall(decision.get("reason") or ""))
+    return out, {"admitted": sorted(used), "reused": sorted(reused)}
 
 
 def now_exact():
@@ -1517,7 +1534,8 @@ class Ledger:
             None, "no transcript admitted")
         meta, calls, outputs, order = tool_events(data) if data else (
             None, [], {}, [])
-        decisions = gate_admitted(self.store, self.auth, self.rows, aid)
+        decisions, gate_ids = gate_admitted(self.store, self.auth, self.rows,
+                                            aid)
         native = (call or {}).get("native_session_id")
         cwd = (meta or {}).get("cwd") or ""
         lent = execution.get("terminal")
@@ -1596,6 +1614,7 @@ class Ledger:
             "gate": {"admitted": decisions,
                      "folder": gate_folder(self.gate_root, native,
                                            getattr(self, "as_of", None)),
+                     "ids": gate_ids,
                      "refusals_shown": refusals},
             "terminal": {"lent": lent_t, "reported": rep_t,
                          "stated": terminal_stated(result) if result
@@ -2192,8 +2211,8 @@ class Ledger:
         provenance names, and for a review what its latest collected attempt
         said of itself (with the sequence's last attempt); the findings each
         review's sessions reported, with the cycle that consumed each; the
-        proposals a budget refused since the run began; and the outcome the
-        runtime recorded for the run."""
+        objective's waits for authority; the proposals a budget refused since
+        the run began; and the outcome the runtime recorded for the run."""
         def has(conn, table):
             return first(conn, "SELECT name FROM sqlite_master WHERE type ="
                                " 'table' AND name = ?", (table,)) is not None
@@ -2268,6 +2287,12 @@ class Ledger:
                             " created_utc >= ? AND (note LIKE 'budget:%' OR"
                             " note LIKE ?) ORDER BY created_utc, proposal_id",
                 (oid, run["created_utc"] or "", REPAIRS_SPENT_NOTE + "%"))]
+            waits = [[r["proposal_id"], r["cycle_id"], r["created_utc"],
+                      r["status"]] for r in fetch(
+                self.intel, "SELECT proposal_id, cycle_id, created_utc,"
+                            " status FROM proposals WHERE objective_id = ?"
+                            " AND class = ? ORDER BY created_utc, rowid",
+                (oid, ENGINEERING_WAIT))]
             meta = first(self.intel, "SELECT * FROM meta WHERE key = ?",
                          ("outcome:" + run["orchestration_id"],))
             runs.append({
@@ -2278,6 +2303,7 @@ class Ledger:
                 "run_created_utc": run["created_utc"],
                 "run_completed_utc": run.get("completed_utc"),
                 "work": work, "review_findings": findings,
+                "waits": waits,
                 "refused_for_budget": refused,
                 "recorded": stated_engineering_outcome(
                     loads(meta["value"], None)) if meta else None,

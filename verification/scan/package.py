@@ -458,6 +458,13 @@ CLAIMS = (
      " independent review was recorded fulfilled only as the reviews that"
      " govern its current designs give it, each named in its record",
      "D-TF-94", "engineering_review.json", "/verdict"),
+    ("D-TF-98: a design a later one replaced held no project open: once its"
+     " work was finished and every current design reviewed, the project"
+     " could close",
+     "D-TF-98", "engineering_review.json",
+     "/readings/ENGINEERING_CLOSURE/verdict"),
+    ("D-TF-99: no id of a session's gates was another session's",
+     "D-TF-99", "requirement_results.json", "/rows[requirement=D-TF-99]"),
     ("D-TF-96: the standing engineering objective received exactly the"
      " self-repair objectives its rule receives, and its allowance granted"
      " publication only to that work, inside its scope, once, published as"
@@ -899,18 +906,20 @@ def publication_document(doc, items, objective_id):
 
 # --------------------- engineering semantic completion (work order 5)
 
-ENGINEERING_READINGS = ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT")
-ENGINEERING_REQUIREMENT = "D-TF-94"
+ENGINEERING_READINGS = (("ENGINEERING_REVIEW_CURRENT", "D-TF-94"),
+                        ("ENGINEERING_FULFILLMENT", "D-TF-94"),
+                        ("ENGINEERING_CLOSURE", "D-TF-98"))
 
 
 def engineering_document(doc, items, objective_id):
-    """D-TF-94 in a package, for one objective: each of its ENGINEER_ELEVATED
-    runs as the facts state it (its designs and reviews in proposal order,
-    the budget's refusals, the outcome the runtime recorded), with the
-    verifier's two readings and its derivation of each design's governing
-    review, located in the facts and the verdicts; each reading's verdict;
-    and the document's. Completing the project, an accepting review and the
-    objective fulfilled are three facts."""
+    """D-TF-94 and D-TF-98 in a package, for one objective: each of its
+    ENGINEER_ELEVATED runs as the facts state it (its designs and reviews in
+    proposal order, its waits for authority, the budget's refusals, the
+    outcome the runtime recorded), with the verifier's readings and its
+    derivation of each design's governing review, located in the facts and
+    the verdicts; the waits it reads as held open by a replaced design; each
+    reading's verdict; and the document's. Completing the project, an
+    accepting review and the objective fulfilled are three facts."""
     by_subject = dict((i.get("subject"), i) for i in items or [])
     runs = []
     for r in doc.get("runs") or []:
@@ -934,24 +943,33 @@ def engineering_document(doc, items, objective_id):
                          (w.get("review") or {}).get("verdict"),
                          (w.get("review") or {}).get("judgment")]
                         for w in work if w["class"] == "REQUEST_REVIEW"],
+            "waits": r.get("waits") or [],
             "refused_for_budget": r.get("refused_for_budget") or [],
             "recorded": r.get("recorded"),
             "derived": i.get("derived") or {},
             "checks": i.get("checks") or {},
             "problems": i.get("problems") or [],
+            "held_waits": [{
+                "subject": w[0], "when": w[2],
+                "checks": by_subject[w[0]].get("checks") or {},
+                "problems": by_subject[w[0]].get("problems") or [],
+                "located": {"verdict": verdict(
+                    "objectives.json", "/engineering[subject=%s]" % w[0])}}
+                for w in r.get("waits") or [] if w[0] in by_subject],
             "located": located})
     readings = {}
-    for kind in ENGINEERING_READINGS:
-        rows = [{"subject": x["orchestration_id"], "verdict": x["checks"][kind]}
-                for x in runs if x["checks"].get(kind) not in (
-                    None, "NOT_APPLICABLE")]
+    for kind, rid in ENGINEERING_READINGS:
+        rows = [{"subject": subject, "verdict": checks[kind]}
+                for x in runs for subject, checks in
+                [(x["orchestration_id"], x["checks"])] + [
+                    (h["subject"], h["checks"]) for h in x["held_waits"]]
+                if checks.get(kind) not in (None, "NOT_APPLICABLE")]
         readings[kind] = {
-            "requirement": ENGINEERING_REQUIREMENT,
+            "requirement": rid,
             "verdict": _reading_verdict([x["verdict"] for x in rows]),
             "items": rows,
             "requirement_row": verdict("reconciliation.json",
-                                       "/rows[requirement=%s]"
-                                       % ENGINEERING_REQUIREMENT)}
+                                       "/rows[requirement=%s]" % rid)}
     own = [x["verdict"] for x in readings.values()
            if x["verdict"] != "NOT_APPLICABLE"]
     return {"objective_id": objective_id, "runs": runs,
