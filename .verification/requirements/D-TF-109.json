@@ -1,0 +1,35 @@
+{
+ "id": "D-TF-109",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 29 and 30 (the final adversarial review: Orchestrator lifecycle), DEC-16 (a refused decision is told) and I-9 (the Delegator is asked once per organizational state).",
+ "commit": "0caf82954738c822c2076243b6aa951edffab661",
+ "requirement": "Nothing of the Delegator's answer disappears. A decision that is not well formed is returned to it once with the reason; still malformed, it stays in the recorded answer, marked, and the application refuses it with the reason. The run's view lists every decision that was not applied, with its reason. A malformed decision, a repair that names no unit of the run and a refused objective candidate each ask the Delegator once more, at most ten distinct ones per run.",
+ "mechanism": [
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "def mark_malformed(decisions):"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "def refused_decisions(plan, run, limit=REFUSALS_SHOWN):"},
+  {"path": "src/intelligence/orchestrator_policy.py",
+   "commit_contains": "problems.append(\"entry %d (%s) is not well formed: %s\""},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "for r in reversed(rows)][:limit] + refused_decisions("}
+ ],
+ "tests": [
+  "tests/autobot/test_readonly_orchestration.py::DelegatorPromptTests::test_a_malformed_decision_is_returned_once_with_its_reason",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_it_is_recorded_refused_shown_and_asked_about_once_more",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_a_replay_applies_the_same_refusal",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_the_same_refusal_again_is_the_same",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_a_repair_that_names_no_unit_asks_once_more",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_a_refused_completion_is_shown_and_asks_nobody",
+  "tests/autobot/test_readonly_orchestration.py::MalformedDecisionTests::test_a_model_that_keeps_writing_new_ones_is_not_asked_without_end",
+  "tests/autobot/test_orchestration_architecture.py::TestOpusOrchestratorPolicy::test_what_is_still_invalid_is_kept_to_be_refused"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "DECISIONS_ANSWERED", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "A malformed decision was dropped before the answer was recorded, so no record of the ledger can show one; DECISIONS_ANSWERED reads what was recorded and PASSES. The tests show the drop.",
+  "after": "Every decision of every recorded answer has one result, and every one marked malformed a refusal with its reason. PASS."
+ }
+}

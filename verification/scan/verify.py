@@ -1435,6 +1435,12 @@ class Derivation:
                 "applied_proposals": applied,
                 "applied_proposals_known": [p for p in applied or []
                                             if p in known],
+                "malformed": sum(1 for d in dec if isinstance(d, dict) and
+                                 d.get("malformed")) if is_dec else None,
+                "malformed_refused": sum(
+                    1 for a in app if isinstance(a, dict) and
+                    a.get("malformed") and a.get("status") == "REFUSED" and
+                    a.get("reason")) if is_app else None,
                 "source": self.pref("orchestration_reasoning", r)})
         coord = [{"decision_id": r["decision_id"],
                   "objective_id": r["objective_id"],
@@ -4070,6 +4076,50 @@ def seat_items(checks, kind):
     seat."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("seats") or [] if kind in c["checks"]]
+
+
+# --------------------- what became of each decision (D-TF-109; WO5)
+# Work order 5, section 29, on this verifier's own reading: the Delegator is
+# asked once per state and its answer is recorded, so each decision of a
+# recorded answer has one result, and one marked malformed has a refusal with
+# its reason. (A decision dropped before the record, as the rule before did,
+# is in no record; this reads every record there is.)
+
+DA_KINDS = ("DECISIONS_ANSWERED",)
+
+
+def answer_checks(truth):
+    """DECISIONS_ANSWERED, one item per recorded answer that decides
+    anything, dated by its record."""
+    out = []
+    for o in (truth.get("reasoning.json") or {}).get(
+            "orchestration_reasoning") or []:
+        if not o["decisions"]:
+            continue
+        found = []
+        if o["applied"] is None:
+            verdict = "OPEN"
+        else:
+            if o["applied"] != o["decisions"]:
+                found.append("%s decision(s) and %s result(s)"
+                             % (o["decisions"], o["applied"]))
+            if o.get("malformed") != o.get("malformed_refused"):
+                found.append("%s malformed decision(s), %s refused"
+                             % (o.get("malformed"),
+                                o.get("malformed_refused")))
+            verdict = "FAIL" if found else "PASS"
+        out.append({"subject": "orchestration_cycle:%s"
+                               % o["orchestration_cycle_id"],
+                    "kind": "answer", "when": o["recorded_utc"],
+                    "checks": {"DECISIONS_ANSWERED": verdict},
+                    "problems": ["DECISIONS_ANSWERED: " + p for p in found]})
+    return out
+
+
+def answer_items(checks, kind):
+    """D-TF-109's production reading: one item per recorded answer."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("answers") or [] if kind in c["checks"]]
 
 
 # ---------------------------- a publication begun (D-TF-104; WO5)
@@ -7106,6 +7156,7 @@ def run_checks(truth, store):
             "publication": publication_checks(truth),
             "effects": effect_checks(truth),
             "seats": seat_checks(truth),
+            "answers": answer_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
             "changes": change_checks(truth),
@@ -7767,6 +7818,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = effect_items(checks, kind)
         elif kind in SEAT_KINDS:
             items = seat_items(checks, kind)
+        elif kind in DA_KINDS:
+            items = answer_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
             items = engineering_items(checks, kind)
         elif kind in SU_KINDS:
@@ -8307,6 +8360,11 @@ FAULTS = [
          1, "ACCEPT" if j[1] != "ACCEPT" else "REJECT"))(
              _first(d["demonstrations"], lambda x: x["judgments"])[
                  "judgments"][-1])),
+    ("an answer's malformed decision unstated", "FACT_MISMATCH",
+     "reasoning.json",
+     lambda d: _first(d["orchestration_reasoning"],
+                      lambda o: o["malformed"] is not None).update(
+         malformed=-1)),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -8344,7 +8402,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "STANDING_RECEIPT", "SELF_UPDATE_DEPLOYMENT",
                "CHANGE_REVIEW", "CHANGE_REVIEW",
                "SELF_UPDATE_PUBLICATION", "PUBLICATION_SETTLED",
-               "SEAT_EVIDENCE", "SEAT_EVIDENCE",
+               "SEAT_EVIDENCE", "SEAT_EVIDENCE", "DECISIONS_ANSWERED",
                "GENERATION")
 
 
@@ -9233,6 +9291,66 @@ def run_seat_matrix(truth):
     return out
 
 
+# Work order 5 (D-TF-109), section 20: each fault planted into a copy of the
+# re-derived answers, as the plan store would hold them had a decision of one
+# disappeared, must make DECISIONS_ANSWERED FAIL on a problem the facts did
+# not already have.
+
+def _answered(d):
+    return _rz_pick(d.get("orchestration_reasoning"),
+                    lambda o: o["decisions"] and o["applied"] is not None)
+
+
+def _plant_answer_dropped(d):
+    o = _answered(d)
+    o["applied"] -= 1
+
+
+def _plant_answer_unrefused(d):
+    o = _answered(d)
+    o["malformed"] = (o.get("malformed") or 0) + 1
+
+
+ANSWER_FAULTS = [
+    ("a decision of an answer with no result", ("DECISIONS_ANSWERED",),
+     _plant_answer_dropped),
+    ("a malformed decision nobody refused", ("DECISIONS_ANSWERED",),
+     _plant_answer_unrefused),
+]
+
+
+def run_answer_matrix(truth):
+    import copy
+    base = truth.get("reasoning.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no reasoning facts"}
+                for title, kinds, _p in ANSWER_FAULTS]
+    before = _rz_failures(answer_checks(truth))
+    for title, kinds, plant in ANSWER_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(answer_checks(
+            dict(truth, **{"reasoning.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 # Work order 5 (D-TF-100, D-TF-101), section 20: each fault planted into a
 # copy of the re-derived facts, as the runtime would have recorded it had it
 # certified a change its review did not accept, or published one nobody
@@ -9422,8 +9540,9 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
         run_publication_matrix(truth) + run_effect_matrix(truth) + \
-        run_seat_matrix(truth) + run_engineering_matrix(truth) + \
-        run_self_update_matrix(truth) + run_change_matrix(truth)
+        run_seat_matrix(truth) + run_answer_matrix(truth) + \
+        run_engineering_matrix(truth) + run_self_update_matrix(truth) + \
+        run_change_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -9575,6 +9694,7 @@ def main(argv=None):
         publication=checks.get("publication") or [],
         effects=checks.get("effects") or [],
         seats=checks.get("seats") or [],
+        answers=checks.get("answers") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
         changes=checks.get("changes") or [],
@@ -9604,6 +9724,7 @@ def main(argv=None):
             + (checks.get("publication") or []) \
             + (checks.get("effects") or []) \
             + (checks.get("seats") or []) \
+            + (checks.get("answers") or []) \
             + (checks.get("engineering") or []) \
             + (checks.get("self_update") or []) \
             + (checks.get("changes") or []):

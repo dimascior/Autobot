@@ -2865,7 +2865,7 @@ class RequirementFileTests(unittest.TestCase):
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
         | set(verify.CH_KINDS) | set(verify.PE_KINDS) \
-        | set(verify.SEAT_KINDS)
+        | set(verify.SEAT_KINDS) | set(verify.DA_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -4591,6 +4591,79 @@ class SeatEvidenceTests(unittest.TestCase):
         source = open(runtime.__file__, encoding="utf-8").read()
         self.assertIn("established_threshold = %d" % verify.SEAT_THRESHOLD,
                       source)
+
+
+class AnswerTests(unittest.TestCase):
+    """D-TF-109 (work order 5): every decision of a recorded Delegator
+    answer has one result, and a malformed one a refusal with its reason;
+    written by the runtime's own functions and read alike by both tools."""
+
+    T = "2026-12-03T18:30:00.000Z"
+    BAD = {"class": "ADD_EDGE", "source_node": "a", "target_node": "b",
+           "dependency_kind": "AFTER"}
+
+    def _fixture(self, decisions):
+        from intelligence.orchestrator import (OrchestrationApplicator,
+                                               mark_malformed)
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        recorded = mark_malformed(decisions)
+        plan.record_orchestration_reasoning(
+            "digest", "opus-orchestrator/v1",
+            json.dumps(recorded, sort_keys=True), self.T, objectives=["obj"])
+        plan.persist_orchestration_application(
+            "digest", OrchestrationApplicator(plan).apply(recorded, self.T))
+        plan.close()
+        sqlite3.connect(os.path.join(tmp, "autobot.db")).close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).reasoning()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).reasoning()
+        out = []
+        verify.diff(stated, derived, "reasoning.json", out)
+        self.assertEqual(out, [])
+        return stated, {"reasoning.json": derived}
+
+    def _verdicts(self, truth):
+        return [c["checks"]["DECISIONS_ANSWERED"]
+                for c in verify.answer_checks(truth)]
+
+    def test_a_malformed_decision_is_refused_and_the_reading_passes(self):
+        stated, truth = self._fixture([self.BAD, {"class": "COMPLETE_RUN"}])
+        (answer,) = stated["orchestration_reasoning"]
+        self.assertEqual((answer["decisions"], answer["applied"],
+                          answer["malformed"], answer["malformed_refused"]),
+                         (2, 2, 1, 1))
+        self.assertEqual(self._verdicts(truth), ["PASS"])
+
+    def test_an_answer_that_decides_nothing_has_nothing_to_read(self):
+        _stated, truth = self._fixture([])
+        self.assertEqual(self._verdicts(truth), [])
+
+    def test_each_planted_fault_is_caught(self):
+        stated, truth = self._fixture([self.BAD])
+        results = verify.run_answer_matrix(truth)
+        self.assertEqual(len(results), len(verify.ANSWER_FAULTS))
+        for m in results:
+            with self.subTest(m["fault"]):
+                self.assertTrue(m["caught"], m)
+        (plant,) = [f for f in verify.FAULTS if f[0] ==
+                    "an answer's malformed decision unstated"]
+        doc = json.loads(json.dumps(stated))
+        plant[3](doc)
+        out = []
+        verify.diff(doc, truth["reasoning.json"], "reasoning.json", out)
+        self.assertTrue(out)
 
 
 class SelfUpdateTests(unittest.TestCase):

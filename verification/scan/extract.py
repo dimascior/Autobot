@@ -66,7 +66,9 @@ from urllib.request import pathname2url
 # v14 (work order 5): seats.json (D-TF-106: the Taskforce's seats, the
 # decisions that gave them, and the demonstrations those rest on with the
 # judgments stated on exactly their results).
-EXTRACTOR_ID = "scan-extractor/v14"
+# v15 (work order 5): reasoning.json states, per recorded Delegator answer,
+# its decisions marked malformed and the results that refuse one (D-TF-109).
+EXTRACTOR_ID = "scan-extractor/v15"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -3147,6 +3149,15 @@ class Ledger:
                 "applied_proposals": sorted(
                     a["proposal_id"] for a in applied
                     if isinstance(a, dict) and a.get("proposal_id"))
+                if isinstance(applied, list) else None,
+                "malformed": len([
+                    d for d in decisions
+                    if isinstance(d, dict) and d.get("malformed")])
+                if isinstance(decisions, list) else None,
+                "malformed_refused": len([
+                    a for a in applied
+                    if isinstance(a, dict) and a.get("malformed")
+                    and a.get("status") == "REFUSED" and a.get("reason")])
                 if isinstance(applied, list) else None,
                 "source": self.plan_ref("orchestration_reasoning", r)})
         for o in orch:
