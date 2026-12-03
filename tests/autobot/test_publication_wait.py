@@ -512,6 +512,20 @@ class PublicationWaitRunTests(_Case):
         self.assertIsNotNone(self.plan.orchestration_for_digest(
             shown["input_digest"]))
 
+    def test_the_closing_report_lists_the_wait(self):
+        """The launch's closing report, on the console and in its record,
+        names each unit waiting at the boundary (the O19 proof's first
+        closing record carried none: the driver's list never reached it)."""
+        from intelligence import cli
+        _delegator, closing = self._wait()
+        binding = self._sequence_of("implement")
+        (line,) = cli._authority_wait_lines(closing["authority_waits"])[1:]
+        self.assertIn("implement O19: sequence %s" % binding["sequence_id"],
+                      line)
+        self.assertIn("target refs/heads/main needs a PUBLICATION_PERMIT",
+                      line)
+        self.assertEqual(cli._authority_wait_lines([]), [])
+
     def test_a_second_end_state_changes_nothing(self):
         self._wait()
         before = self.plan.conn.execute(

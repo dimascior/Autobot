@@ -348,6 +348,32 @@ def _unended_run_lines(unended):
     return lines
 
 
+def _authority_wait_lines(waits):
+    """D-TF-92 (work order 4): each unit whose verified candidate waits at
+    the publication boundary, for the closing report: its objective, unit,
+    sequence, candidate, target and the authority it needs. Waiting is
+    neither stuck, complete nor fulfilled; the run stays ACTIVE."""
+    if not waits:
+        return []
+    lines = ["units waiting at the authority boundary:"]
+    for wait in waits:
+        candidate = wait.get("candidate") or {}
+        target = wait.get("target") or {}
+        line = "  %s · %s %s: sequence %s, candidate tree %s (commit %s)," \
+               " target %s needs a %s" % (
+                   wait.get("objective_id"), wait.get("node_key"),
+                   wait.get("outcome") or wait.get("mode") or "",
+                   wait.get("sequence_id"),
+                   (candidate.get("tree") or "?")[:12],
+                   (candidate.get("commit") or "?")[:12],
+                   target.get("target_ref") or "?",
+                   wait.get("authority_requirement"))
+        if wait.get("since"):
+            line += " since %s" % wait["since"]
+        lines.append(line)
+    return lines
+
+
 def _stewardship_lines(results):
     """DEC-22: the Engineer's retention decisions for orchestrated work,
     made at the driver's end state, for the closing report."""
@@ -1191,6 +1217,9 @@ def _engineer_run(args, box):
             print("attempts still in flight: %s" % result["in_flight"])
         for line in _stuck_unit_lines(result.get("stuck_units") or []):
             print(line)
+        for line in _authority_wait_lines(result.get("authority_waits")
+                                          or []):
+            print(line)
         for line in _unended_run_lines(result.get("unended_runs") or []):
             print(line)
         for line in _problem_lines(result.get("engineering_problems") or []):
@@ -1245,7 +1274,11 @@ def _engineer_run(args, box):
                             # The runs the end state could not end, each
                             # with the reason its completion was refused.
                             "unended_runs":
-                                result.get("unended_runs") or []},
+                                result.get("unended_runs") or [],
+                            # D-TF-92: the units whose verified candidate
+                            # waits at the publication boundary.
+                            "authority_waits":
+                                result.get("authority_waits") or []},
                     # --verify's status during the run, beside it; the end
                     # scan follows once the driver has released its lease.
                     "verification": result.get("verification"),
