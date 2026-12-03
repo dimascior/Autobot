@@ -453,6 +453,11 @@ CLAIMS = (
      " with no unit decision applied, and its run and objective stayed open"
      " while authority had not resolved the boundary",
      "D-TF-92", "publication_wait.json", "/verdict"),
+    # Work order 5 (2026-12-03).
+    ("D-TF-94: an engineering objective that subjected its design to an"
+     " independent review was recorded fulfilled only as the reviews that"
+     " govern its current designs give it, each named in its record",
+     "D-TF-94", "engineering_review.json", "/verdict"),
 )
 
 
@@ -879,6 +884,67 @@ def publication_document(doc, items, objective_id):
             "waiting_at_the_boundary": [u["sequence_id"] for u in units
                                         if u["waiting"]],
             "verdict": _reading_verdict(own)}
+
+
+# --------------------- engineering semantic completion (work order 5)
+
+ENGINEERING_READINGS = ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT")
+ENGINEERING_REQUIREMENT = "D-TF-94"
+
+
+def engineering_document(doc, items, objective_id):
+    """D-TF-94 in a package, for one objective: each of its ENGINEER_ELEVATED
+    runs as the facts state it (its designs and reviews in proposal order,
+    the budget's refusals, the outcome the runtime recorded), with the
+    verifier's two readings and its derivation of each design's governing
+    review, located in the facts and the verdicts; each reading's verdict;
+    and the document's. Completing the project, an accepting review and the
+    objective fulfilled are three facts."""
+    by_subject = dict((i.get("subject"), i) for i in items or [])
+    runs = []
+    for r in doc.get("runs") or []:
+        if r["objective_id"] != objective_id:
+            continue
+        rid = r["orchestration_id"]
+        i = by_subject.get(rid) or {}
+        work = r.get("work") or []
+        located = {"fact": fact("engineering.json",
+                                "/runs[orchestration_id=%s]" % rid),
+                   "verdict": verdict("objectives.json",
+                                      "/engineering[subject=%s]" % rid)}
+        if r.get("recorded_source"):
+            located["source"] = r["recorded_source"]
+        runs.append({
+            "orchestration_id": rid, "run_status": r["run_status"],
+            "run_completed_utc": r.get("run_completed_utc"),
+            "designs": [[w["sequence_id"], w["record_hash"], w["cycle_id"]]
+                        for w in work if w["class"] != "REQUEST_REVIEW"],
+            "reviews": [[w["sequence_id"], w["review_of"],
+                         (w.get("review") or {}).get("verdict"),
+                         (w.get("review") or {}).get("judgment")]
+                        for w in work if w["class"] == "REQUEST_REVIEW"],
+            "refused_for_budget": r.get("refused_for_budget") or [],
+            "recorded": r.get("recorded"),
+            "derived": i.get("derived") or {},
+            "checks": i.get("checks") or {},
+            "problems": i.get("problems") or [],
+            "located": located})
+    readings = {}
+    for kind in ENGINEERING_READINGS:
+        rows = [{"subject": x["orchestration_id"], "verdict": x["checks"][kind]}
+                for x in runs if x["checks"].get(kind) not in (
+                    None, "NOT_APPLICABLE")]
+        readings[kind] = {
+            "requirement": ENGINEERING_REQUIREMENT,
+            "verdict": _reading_verdict([x["verdict"] for x in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]"
+                                       % ENGINEERING_REQUIREMENT)}
+    own = [x["verdict"] for x in readings.values()
+           if x["verdict"] != "NOT_APPLICABLE"]
+    return {"objective_id": objective_id, "runs": runs,
+            "readings": readings, "verdict": _reading_verdict(own)}
 
 
 # ------------------------------------- objective realization (2026-12-02)
@@ -2031,6 +2097,25 @@ class Package:
                                                "/publication")}
         self.emit("publication_wait.json", body)
 
+    # -- engineering semantic completion (work order 5, D-TF-94) --------------
+    def engineering(self):
+        g = self.g
+        doc = g.facts.get("engineering.json")
+        if doc is None:
+            self.emit("engineering_review.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no engineering facts (its"
+                          " extractor is older than scan-extractor/v9)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "engineering") or []
+        body = engineering_document(doc, items, self.o.oid)
+        body["located"] = {"facts": fact("engineering.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/engineering")}
+        self.emit("engineering_review.json", body)
+
     # -- the work order's records, one document each (phase 18) --------------
     def realization_records(self):
         """The records the readings rest on, for the objective and those
@@ -2385,6 +2470,7 @@ def main(argv=None):
         pkg.realization()
         pkg.realization_records()
         pkg.publication()
+        pkg.engineering()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

@@ -53,11 +53,48 @@ from urllib.request import pathname2url
 # source-modifying units of orchestrated runs and the runtime's records of
 # their waits at the publication boundary); environment.json carries the
 # runtime's own diagnosis of each piece of evidence.
-EXTRACTOR_ID = "scan-extractor/v8"
+EXTRACTOR_ID = "scan-extractor/v9"
 # D-TF-92: the run modes whose end state keeps a publication wait, and the
 # Delegator's unit decisions.
 PUBLICATION_RUN_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
 UNIT_DECISIONS = ("RETIRE_UNIT", "RETRY_UNIT", "REVISE_UNIT")
+# D-TF-94 (work order 5): the engineering objectives' work and reviews.
+ENGINEERING_MODE = "ENGINEER_ELEVATED"
+ENGINEERING_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
+ENGINEERING_STATUSES = ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")
+REPAIRS_SPENT_NOTE = "the objective's repairs budget is spent"
+
+
+def stated_engineering_outcome(value):
+    """What a run's recorded outcome states of D-TF-94: its fulfillment
+    (and its own, apart from what it awaits), the completion policy it
+    names, the work it names retired, rejected and unreviewed, and each
+    design with the review that governs it, as stated; None when it is
+    not a record."""
+    if not isinstance(value, dict):
+        return None
+    basis = value.get("basis") if isinstance(value.get("basis"), dict) \
+        else {}
+    review = basis.get("engineering_review") \
+        if isinstance(basis.get("engineering_review"), dict) else {}
+    designs = []
+    for d in review.get("designs") or []:
+        if not isinstance(d, dict):
+            continue
+        r = d.get("review") if isinstance(d.get("review"), dict) else {}
+        designs.append({"sequence_id": d.get("sequence_id"),
+                        "current": d.get("current"),
+                        "state": d.get("state"),
+                        "superseded_by": d.get("superseded_by"),
+                        "review_sequence_id": r.get("sequence_id"),
+                        "judgment": r.get("judgment")})
+    return {"fulfillment": value.get("fulfillment"),
+            "own_fulfillment": basis.get("own_fulfillment"),
+            "completion_policy": basis.get("completion_policy"),
+            "retired": list(basis.get("retired") or []),
+            "rejected": list(basis.get("rejected") or []),
+            "unreviewed": list(basis.get("unreviewed") or []),
+            "designs": designs}
 # A source-modifying result states its effect as one JSON object naming the
 # ref and the value it proposes (C4-M1).
 EFFECT_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
@@ -2133,6 +2170,107 @@ class Ledger:
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records}
 
+    def engineering(self):
+        """D-TF-94 (work order 5): each ENGINEER_ELEVATED run with its
+        objective's contract work in proposal order: the class, the
+        Engineer cycle, the sequence and its state, the record it froze, the
+        record a review reviews (its frozen review_of), the findings its
+        provenance names, and for a review what its latest collected attempt
+        said of itself (with the sequence's last attempt); the findings each
+        review's sessions reported, with the cycle that consumed each; the
+        proposals a budget refused since the run began; and the outcome the
+        runtime recorded for the run."""
+        def has(conn, table):
+            return first(conn, "SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = ?", (table,)) is not None
+
+        if not has(self.intel, "orchestration_runs"):
+            return {"runs": []}
+        runs = []
+        for run in fetch(self.intel, "SELECT * FROM orchestration_runs WHERE"
+                                     " mode = ? ORDER BY created_utc,"
+                                     " orchestration_id",
+                         (ENGINEERING_MODE,)):
+            oid = run["objective_id"]
+            objective = first(self.intel, "SELECT status FROM objectives"
+                                          " WHERE objective_id = ?",
+                              (oid,)) or {}
+            work, findings = [], {}
+            for p in fetch(self.intel, "SELECT * FROM proposals WHERE"
+                                       " objective_id = ? AND class IN"
+                                       " (?, ?, ?) AND status IN (?, ?, ?)"
+                                       " ORDER BY created_utc, rowid",
+                           (oid,) + ENGINEERING_CLASSES
+                           + ENGINEERING_STATUSES):
+                body = loads(p["body"], {}) or {}
+                review_of = body.get("review_of")
+                prov = body.get("provenance")
+                sid = p["sequence_id"]
+                seq = first(self.auth, "SELECT state, record_hash FROM"
+                                       " sequences WHERE sequence_id = ?",
+                            (sid,)) if sid else None
+                review = None
+                if p["class"] == "REQUEST_REVIEW" and sid:
+                    for a in fetch(self.intel, "SELECT execution FROM"
+                                               " project_assignments WHERE"
+                                               " sequence_id = ? ORDER BY"
+                                               " attempt_ordinal", (sid,)):
+                        said = (loads(a["execution"], {}) or {}).get("review")
+                        if isinstance(said, dict):
+                            review = {"verdict": said.get("verdict")
+                                      or "NOT_STATED",
+                                      "judgment": said.get("judgment")}
+                    if review is not None:
+                        last = first(self.auth, "SELECT attempt_id FROM"
+                                                " attempts WHERE sequence_id"
+                                                " = ? ORDER BY rowid DESC"
+                                                " LIMIT 1", (sid,))
+                        review["attempt_id"] = last["attempt_id"] \
+                            if last else None
+                    findings[sid] = [
+                        [f["finding_id"], f["consumed_in_cycle"]]
+                        for f in fetch(self.intel, "SELECT finding_id,"
+                                                   " consumed_in_cycle FROM"
+                                                   " findings WHERE"
+                                                   " sequence_id = ? ORDER"
+                                                   " BY finding_id", (sid,))]
+                named = (prov.get("findings") or []) \
+                    if isinstance(prov, dict) else []
+                work.append({
+                    "proposal_id": p["proposal_id"], "class": p["class"],
+                    "status": p["status"], "cycle_id": p["cycle_id"],
+                    "sequence_id": sid,
+                    "state": seq["state"] if seq else None,
+                    "record_hash": seq["record_hash"] if seq else None,
+                    "review_of": review_of.get("record_hash")
+                    if isinstance(review_of, dict) else None,
+                    "provenance_findings": sorted(
+                        f for f in named if isinstance(f, str)),
+                    "review": review,
+                    "source": self.plan_ref("proposals", p)})
+            refused = [r["proposal_id"] for r in fetch(
+                self.intel, "SELECT proposal_id FROM proposals WHERE"
+                            " objective_id = ? AND status = 'REJECTED' AND"
+                            " created_utc >= ? AND (note LIKE 'budget:%' OR"
+                            " note LIKE ?) ORDER BY created_utc, proposal_id",
+                (oid, run["created_utc"] or "", REPAIRS_SPENT_NOTE + "%"))]
+            meta = first(self.intel, "SELECT * FROM meta WHERE key = ?",
+                         ("outcome:" + run["orchestration_id"],))
+            runs.append({
+                "orchestration_id": run["orchestration_id"],
+                "objective_id": oid,
+                "objective_status": objective.get("status"),
+                "run_status": run["status"],
+                "run_created_utc": run["created_utc"],
+                "run_completed_utc": run.get("completed_utc"),
+                "work": work, "review_findings": findings,
+                "refused_for_budget": refused,
+                "recorded": stated_engineering_outcome(
+                    loads(meta["value"], None)) if meta else None,
+                "recorded_source": self.plan_ref("meta", meta)
+                if meta else None})
+        return {"runs": runs}
+
     def mail(self):
         """D-TF-82: the organization's mail as the plan store records it.
         Each message with its events, whether its body hashes to its
@@ -2956,6 +3094,7 @@ def build(args):
     launches = ledger.launches()
     environment = ledger.environment()
     publication = ledger.publication()
+    engineering = ledger.engineering()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -3056,6 +3195,7 @@ def build(args):
     write("launches.json", launches)
     write("environment.json", environment)
     write("publication.json", publication)
+    write("engineering.json", engineering)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)

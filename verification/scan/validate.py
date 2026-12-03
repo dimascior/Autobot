@@ -161,6 +161,14 @@ class Sources:
             return []
         return V.read_json(path).get("publication") or []
 
+    def engineering_items(self):
+        """The verifier's D-TF-94 verdicts of this scan, one per
+        ENGINEER_ELEVATED run (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("engineering") or []
+
 
 def walk(value, path, out):
     if isinstance(value, dict):
@@ -1210,6 +1218,81 @@ def check_publication(docs, src, fails):
             "publication": whole}
 
 
+def engineering_derived(src):
+    """The engineering facts re-derived from the generation's copy by the
+    verifier's own reader."""
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    return d.engineering()
+
+
+def _verdict_of(values):
+    values = [v for v in values if v not in (None, "NOT_APPLICABLE")]
+    return "NOT_APPLICABLE" if not values else "FAIL" if "FAIL" in values \
+        else "OPEN" if "OPEN" in values else "PASS"
+
+
+def check_engineering(docs, src, fails):
+    """Work order 5 (D-TF-94): the package's engineering-review document,
+    derived again from the generation's copy: the facts by the verifier's
+    reader, the two readings by its checks, the runs that are the
+    objective's, each run's recorded outcome, its designs and their
+    governing reviews, its verdicts (which must be the scan's), each
+    reading's verdict and the document's."""
+    stated = docs.get("engineering_review.json")
+    if stated is None:
+        return {"runs": None}
+    if stated.get("runs") is None:
+        return {"runs": 0}
+    doc = engineering_derived(src)
+    oid = stated.get("objective_id")
+    derived = dict((i["subject"], i) for i in V.engineering_checks(
+        {"engineering.json": doc}))
+    scan = dict((i.get("subject"), i) for i in src.engineering_items())
+    mine = [r for r in doc.get("runs") or [] if r["objective_id"] == oid]
+    said = dict((r.get("orchestration_id"), r) for r in stated["runs"] or [])
+    if sorted(said) != sorted(r["orchestration_id"] for r in mine):
+        fails.add("DERIVATION_MISMATCH", "engineering_review/runs",
+                  "stated %s, derived %s" % (sorted(said), sorted(
+                      r["orchestration_id"] for r in mine)))
+    for r in mine:
+        rid = r["orchestration_id"]
+        item = derived.get(rid) or {}
+        u = said.get(rid) or {}
+        for key, theirs, ours in (
+                ("checks", u.get("checks"), item.get("checks")),
+                ("recorded", u.get("recorded"), r.get("recorded")),
+                ("designs", (u.get("derived") or {}).get("designs"),
+                 (item.get("derived") or {}).get("designs"))):
+            if V.canon(theirs) != V.canon(ours):
+                fails.add("DERIVATION_MISMATCH",
+                          "engineering_review/runs[%s]/%s" % (rid, key),
+                          "stated %s, derived %s" % (theirs, ours))
+        if V.canon((scan.get(rid) or {}).get("checks")) != \
+                V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "engineering_review/checks[%s]" % rid,
+                      "derived %s, the scan's %s" % (
+                          item.get("checks"),
+                          (scan.get(rid) or {}).get("checks")))
+    own = {}
+    for kind in V.ENGINEERING_KINDS:
+        own[kind] = _verdict_of([(derived.get(r["orchestration_id"]) or {}
+                                  ).get("checks", {}).get(kind)
+                                 for r in mine])
+        said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
+            "verdict")
+        if said_kind != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "engineering_review/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said_kind, own[kind]))
+    whole = _verdict_of(list(own.values()))
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "engineering_review/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"runs": len(mine), "readings": own, "engineering": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
@@ -1217,7 +1300,7 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("REGRESSION", check_regression), ("D-TF-82", check_mail),
           ("REALIZATION", check_realization),
           ("REALIZATION_RECORDS", check_realization_records),
-          ("D-TF-92", check_publication))
+          ("D-TF-92", check_publication), ("D-TF-94", check_engineering))
 
 
 def validate(folder, src):
@@ -1369,6 +1452,24 @@ FAULTS = [
      "publication_wait.json",
      lambda d: d.update(verdict="FAIL" if d["verdict"] != "FAIL"
                         else "PASS")),
+    # Work order 5 (D-TF-94): a package that overstates or loses any part of
+    # an engineering objective's semantic completion.
+    ("an engineering run's reading verdict flipped", "DERIVATION_MISMATCH",
+     "engineering_review.json",
+     lambda d: (lambda c: c.update(ENGINEERING_FULFILLMENT="FAIL" if c.get(
+         "ENGINEERING_FULFILLMENT") != "FAIL" else "PASS"))(_first(
+             d["runs"], lambda r: r["checks"])["checks"])),
+    ("an engineering run's recorded fulfillment stated otherwise",
+     "DERIVATION_MISMATCH", "engineering_review.json",
+     lambda d: (lambda rec: rec.update(
+         fulfillment="LIMIT_EXHAUSTED" if rec.get("fulfillment") !=
+         "LIMIT_EXHAUSTED" else "FULFILLED"))(_first(
+             d["runs"], lambda r: r.get("recorded"))["recorded"])),
+    ("an engineering run's governing review stated otherwise",
+     "DERIVATION_MISMATCH", "engineering_review.json",
+     lambda d: _first((d_ for r in d["runs"] for d_ in (
+         r.get("derived") or {}).get("designs") or []),
+         lambda d_: True).update(review_sequence_id="sq_" + "f" * 32)),
 ]
 
 

@@ -1574,7 +1574,7 @@ class PackageClaimTests(unittest.TestCase):
             ["D-TF-71", "D-TF-72", "D-TF-73", "D-TF-70", "D-TF-74",
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
-             "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92"])
+             "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2494,7 +2494,8 @@ class RequirementFileTests(unittest.TestCase):
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
              "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS) | set(
-                 verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS)
+                 verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
+        | set(verify.ENGINEERING_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -3899,6 +3900,296 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(verify.pw_effect(text), extract.stated_effect(text))
         self.assertEqual(verify.pw_effect(text)["new_value"],
                          outcomes.candidate_effect(text)["new_value"])
+
+
+class EngineeringReviewTests(unittest.TestCase):
+    """D-TF-94 (work order 5): an engineering objective's work and reviews,
+    read by both tools from the plan's and the authority's records, and the
+    two readings over its run. The record each run carries is the one the
+    runtime's engineer_run_outcome writes; the realization proof's shape
+    (three REJECT reviews, recorded FULFILLED with no review governing)
+    fails both; a record the runtime writes under engineering-review/v1
+    passes both; each planted fault is caught."""
+
+    T0 = "2026-12-03T08:00:00.000Z"
+    T_DONE = "2026-12-03T10:00:00.000Z"
+
+    def _at(self, k):
+        return "2026-12-03T08:%02d:00.000Z" % k
+
+    def _work(self, judgments):
+        """The query.tasks rows of the fixture's objective."""
+        rows = []
+        for i, judgment in enumerate(judgments, 1):
+            rows.append({"class": "CREATE_TASK", "proposal_id": "prop:d%d" % i,
+                         "sequence_id": "sq_d%d" % i,
+                         "record_hash": "rh_d%d" % i, "state": "COMPLETED",
+                         "provenance": {}, "attempts": [
+                             {"attempt_id": "at_d%d" % i,
+                              "state": "VERIFIED"}]})
+            rows.append({"class": "REQUEST_REVIEW",
+                         "proposal_id": "prop:r%d" % i,
+                         "sequence_id": "sq_r%d" % i,
+                         "record_hash": "rh_r%d" % i, "state": "COMPLETED",
+                         "reviews_record": "rh_d%d" % i,
+                         "review_verdict": "EXAMINED",
+                         "review_judgment": judgment, "provenance": {},
+                         "attempts": [{"attempt_id": "at_r%d" % i,
+                                       "state": "VERIFIED"}]})
+        return rows
+
+    def _fixture(self, judgments, recorded="policy"):
+        """One design per review, each later design proposed in the Engineer
+        cycle that consumed the previous review's finding. ``recorded``:
+        "policy" (the runtime's own record), "historical" (FULFILLED, no
+        policy: the realization proof's) or None."""
+        from unittest import mock
+        from intelligence import closure
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.executescript(
+            "CREATE TABLE sequences (sequence_id TEXT PRIMARY KEY, state"
+            " TEXT, record_hash TEXT);"
+            "CREATE TABLE attempts (attempt_id TEXT PRIMARY KEY,"
+            " sequence_id TEXT, state TEXT, created_utc TEXT);")
+        PlanStore(os.path.join(tmp, "intelligence.db")).close()
+        plan = sqlite3.connect(os.path.join(tmp, "intelligence.db"))
+        plan.execute("INSERT INTO objectives (objective_id, text,"
+                     " authored_by, status, created_utc, completed_utc)"
+                     " VALUES ('obj-er', 'Design it.', 'operator',"
+                     " 'COMPLETE', ?, ?)", (self.T0, self.T_DONE))
+        plan.execute("INSERT INTO orchestration_runs (orchestration_id,"
+                     " objective_id, mode, status, created_utc,"
+                     " completed_utc, created_by) VALUES ('or_er', 'obj-er',"
+                     " 'ENGINEER_ELEVATED', 'COMPLETED', ?, ?,"
+                     " 'coordinator')", (self.T0, self.T_DONE))
+        for i, judgment in enumerate(judgments, 1):
+            cycle = 10 * i
+            for kind, cls, body, k in (
+                    ("d", "CREATE_TASK", {}, 2 * i),
+                    ("r", "REQUEST_REVIEW",
+                     {"review_of": {"record_hash": "rh_d%d" % i}}, 2 * i + 1)):
+                plan.execute(
+                    "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                    " objective_id, status, rationale, body,"
+                    " snapshot_entries, created_utc, sequence_id) VALUES"
+                    " (?, ?, ?, 'obj-er', 'ADMITTED', 'r', ?, 0, ?, ?)",
+                    ("prop:%s%d" % (kind, i), cycle, cls, json.dumps(body),
+                     self._at(k), "sq_%s%d" % (kind, i)))
+                auth.execute("INSERT INTO sequences VALUES (?, 'COMPLETED',"
+                             " ?)", ("sq_%s%d" % (kind, i),
+                                     "rh_%s%d" % (kind, i)))
+                auth.execute("INSERT INTO attempts VALUES (?, ?, 'VERIFIED',"
+                             " ?)", ("at_%s%d" % (kind, i),
+                                     "sq_%s%d" % (kind, i), self._at(k)))
+            plan.execute(
+                "INSERT INTO project_assignments (assignment_id,"
+                " specialist_id, sequence_id, attempt_ordinal, attempt_id,"
+                " capability, role, provider, selection_path, decided_by,"
+                " selected_reason, standing_at_assignment, execution, status,"
+                " selected_utc) VALUES (?, 'sp_rev', ?, 1, ?, 'verification',"
+                " 'reviewer', 'codex', 'RETAINED_SEAT', 'TASKFORCE', 'r',"
+                " 'ESTABLISHED', ?, 'SETTLED', ?)",
+                ("asg_r%d" % i, "sq_r%d" % i, "at_r%d" % i, json.dumps(
+                    {"review": {"verdict": "EXAMINED",
+                                "judgment": judgment}}), self._at(2 * i + 1)))
+            if i < len(judgments):
+                plan.execute(
+                    "INSERT INTO findings (finding_id, attempt_id,"
+                    " sequence_id, role, finding_class, affected_component,"
+                    " evidence_refs, significance, confidence,"
+                    " relation_to_requirement, admitted_utc,"
+                    " consumed_in_cycle) VALUES (?, ?, ?, 'reviewer',"
+                    " 'design_gap', 'design', '[]', 'MATERIAL', 'HIGH',"
+                    " 'WITHIN_REQUIREMENT', ?, ?)",
+                    ("fnd_r%d" % i, "at_r%d" % i, "sq_r%d" % i,
+                     self._at(2 * i + 1), 10 * (i + 1)))
+        auth.commit()
+        auth.close()
+        plan.commit()
+        plan.close()
+        if recorded is not None:
+            store = PlanStore(os.path.join(tmp, "intelligence.db"))
+            run = {"orchestration_id": "or_er", "objective_id": "obj-er",
+                   "created_utc": self.T0}
+            if recorded == "policy":
+                with mock.patch("intelligence.query.tasks",
+                                return_value=self._work(judgments)):
+                    value = closure.engineer_run_outcome(store, object(), run)
+            else:
+                value = {"lifecycle": "COMPLETED", "fulfillment": "FULFILLED",
+                         "basis": {"retired": [], "rejected": [],
+                                   "unreviewed": [], "no_command_units": [],
+                                   "refused_for_budget": []}}
+            store.conn.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                               ("outcome:or_er", json.dumps(value)))
+            store.conn.commit()
+            store.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).engineering()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).engineering()
+        out = []
+        verify.diff(stated, derived, "engineering.json", out)
+        self.assertEqual(out, [])
+        return stated, derived
+
+    def _checks(self, derived):
+        (item,) = verify.engineering_checks({"engineering.json": derived})
+        return item
+
+    def test_both_tools_read_the_work_and_reviews_alike(self):
+        _stated, derived = self._fixture(["REJECT", "ACCEPT"])
+        (run,) = derived["runs"]
+        self.assertEqual([(w["class"], w["cycle_id"], w["record_hash"],
+                           w["review_of"], (w["review"] or {}).get(
+                               "judgment")) for w in run["work"]],
+                         [("CREATE_TASK", 10, "rh_d1", None, None),
+                          ("REQUEST_REVIEW", 10, "rh_r1", "rh_d1", "REJECT"),
+                          ("CREATE_TASK", 20, "rh_d2", None, None),
+                          ("REQUEST_REVIEW", 20, "rh_r2", "rh_d2", "ACCEPT")])
+        self.assertEqual(run["review_findings"],
+                         {"sq_r1": [["fnd_r1", 20]], "sq_r2": []})
+
+    def test_a_revision_accepted_under_the_policy_passes_both(self):
+        _stated, derived = self._fixture(["REJECT", "ACCEPT"])
+        item = self._checks(derived)
+        self.assertEqual(item["checks"], {
+            "ENGINEERING_REVIEW_CURRENT": "PASS",
+            "ENGINEERING_FULFILLMENT": "PASS"}, item["problems"])
+        self.assertEqual(item["derived"]["fulfillment"], "FULFILLED")
+
+    def test_a_rejected_design_recorded_under_the_policy_passes_both(self):
+        _stated, derived = self._fixture(["REJECT", "REJECT", "REJECT"])
+        item = self._checks(derived)
+        self.assertEqual(item["checks"], {
+            "ENGINEERING_REVIEW_CURRENT": "PASS",
+            "ENGINEERING_FULFILLMENT": "PASS"}, item["problems"])
+        self.assertEqual(item["derived"]["fulfillment"],
+                         "COMPLETED_WITH_REJECTED_WORK")
+
+    def test_the_realization_proofs_record_fails_both(self):
+        _stated, derived = self._fixture(["REJECT", "REJECT", "REJECT"],
+                                         recorded="historical")
+        item = self._checks(derived)
+        self.assertEqual(item["checks"], {
+            "ENGINEERING_REVIEW_CURRENT": "FAIL",
+            "ENGINEERING_FULFILLMENT": "FAIL"})
+        self.assertTrue(any("recorded FULFILLED; the reviews give"
+                            " COMPLETED_WITH_REJECTED_WORK" in p
+                            for p in item["problems"]), item["problems"])
+
+    def test_work_with_no_review_is_not_applicable(self):
+        _stated, derived = self._fixture([], recorded=None)
+        (run,) = derived["runs"]
+        self.assertEqual(run["work"], [])
+        self.assertEqual(set(self._checks(derived)["checks"].values()),
+                         {"NOT_APPLICABLE"})
+
+    def test_each_planted_semantic_fault_is_caught(self):
+        caught = {}
+        for judgments in (["REJECT", "ACCEPT"], ["REJECT", "REJECT"]):
+            _stated, derived = self._fixture(judgments)
+            for m in verify.run_engineering_matrix(
+                    {"engineering.json": derived}):
+                with self.subTest(m["fault"], judgments=judgments):
+                    self.assertIn(m["caught"], (True, None), m)
+                if m["caught"]:
+                    caught[m["fault"]] = True
+        self.assertEqual(sorted(caught),
+                         sorted(f[0] for f in verify.ENGINEERING_FAULTS))
+
+    def test_each_planted_fact_fault_differs(self):
+        stated, derived = self._fixture(["REJECT", "ACCEPT"])
+        plants = [f for f in verify.FAULTS if f[2] == "engineering.json"]
+        self.assertEqual(len(plants), 2)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, derived, "engineering.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_the_runtime_and_this_reading_derive_the_same_designs(self):
+        from intelligence import closure
+        from intelligence.planstore import PlanStore
+        for judgments in (["ACCEPT"], ["REJECT"], ["REJECT", "ACCEPT"],
+                          ["REJECT", "REJECT", "REJECT"]):
+            with self.subTest(judgments=judgments):
+                _stated, derived = self._fixture(judgments, recorded=None)
+                (run,) = derived["runs"]
+                _required, mine = verify.er_designs(run)
+                tmp = tempfile.mkdtemp()
+                self.addCleanup(lambda t=tmp: __import__("shutil").rmtree(
+                    t, ignore_errors=True))
+                # The runtime's derivation over the same facts, from the
+                # same plan rows the fixture wrote (findings, cycles).
+                store = PlanStore(os.path.join(tmp, "p.db"))
+                for f_sid, found in run["review_findings"].items():
+                    for fid, cycle in found:
+                        store.conn.execute(
+                            "INSERT INTO findings (finding_id, attempt_id,"
+                            " sequence_id, role, finding_class,"
+                            " affected_component, evidence_refs,"
+                            " significance, confidence,"
+                            " relation_to_requirement, admitted_utc,"
+                            " consumed_in_cycle) VALUES (?, 'at', ?, 'r',"
+                            " 'c', 'a', '[]', 's', 'c', 'w', 't', ?)",
+                            (fid, f_sid, cycle))
+                for w in run["work"]:
+                    store.conn.execute(
+                        "INSERT OR IGNORE INTO cycles (cycle_id, started_utc,"
+                        " snapshot_entries, status) VALUES (?, 't', 0,"
+                        " 'CLOSED')", (w["cycle_id"],))
+                    store.conn.execute(
+                        "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                        " objective_id, status, rationale, body,"
+                        " snapshot_entries, created_utc) VALUES (?, ?, ?,"
+                        " 'obj-er', 'ADMITTED', 'r', '{}', 0, 't')",
+                        (w["proposal_id"], w["cycle_id"], w["class"]))
+                state = closure.engineering_review_state(
+                    store, self._work(judgments))
+                store.close()
+                theirs = [{"sequence_id": d["sequence_id"],
+                           "current": d["current"], "state": d["state"],
+                           "superseded_by": d["superseded_by"],
+                           "review_sequence_id": (d["review"] or {}).get(
+                               "sequence_id"),
+                           "judgment": (d["review"] or {}).get("judgment")}
+                          for d in state["designs"]]
+                self.assertEqual(mine, theirs)
+
+    def test_the_names_are_the_runtimes(self):
+        from intelligence import closure, proposals
+        from intelligence.prompts import ACCEPTING_JUDGMENTS
+        self.assertEqual(verify.ER_POLICY, closure.ENGINEERING_REVIEW_POLICY)
+        self.assertEqual(verify.ER_ACCEPTING, tuple(ACCEPTING_JUDGMENTS))
+        self.assertEqual(verify.ER_GIVEN_UP, closure.GIVEN_UP_STATES)
+        self.assertEqual(verify.ER_CLASSES, proposals.CONTRACT_CLASSES)
+        self.assertEqual(extract.ENGINEERING_CLASSES,
+                         proposals.CONTRACT_CLASSES)
+        self.assertEqual(verify.ER_REPAIRS_SPENT, closure.REPAIRS_SPENT)
+        self.assertEqual(extract.REPAIRS_SPENT_NOTE, closure.REPAIRS_SPENT)
+        sample = {"fulfillment": "FULFILLED", "basis": {
+            "completion_policy": verify.ER_POLICY, "engineering_review": {
+                "designs": [{"sequence_id": "sq_d1", "current": True,
+                             "state": "ACCEPTED", "superseded_by": None,
+                             "review": {"sequence_id": "sq_r1",
+                                        "judgment": "ACCEPT"}}]}}}
+        self.assertEqual(verify.er_stated(sample),
+                         extract.stated_engineering_outcome(sample))
 
 
 class RelationObservationTests(unittest.TestCase):

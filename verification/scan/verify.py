@@ -122,7 +122,8 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # Fact documents a scan from before their mechanism does not have: missing
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
-                 "mail.json", "realization.json", "publication.json")
+                 "mail.json", "realization.json", "publication.json",
+                 "engineering.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -2405,6 +2406,108 @@ class Derivation:
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records}
 
+    def engineering(self):
+        """D-TF-94, re-derived on the verifier's own reading: each
+        ENGINEER_ELEVATED run with its objective's contract work, the
+        findings of its reviews, the budget's refusals since the run began
+        and the outcome the runtime recorded for it."""
+        def has(snap, table):
+            return snap.one("SELECT name FROM sqlite_master WHERE type ="
+                            " 'table' AND name = ?", (table,)) is not None
+
+        if not has(self.intel, "orchestration_runs"):
+            return {"runs": []}
+        proposals = self.intel.rows("SELECT * FROM proposals ORDER BY"
+                                    " created_utc, rowid")
+        said = {}
+        for a in self.intel.rows("SELECT sequence_id, execution FROM"
+                                 " project_assignments ORDER BY sequence_id,"
+                                 " attempt_ordinal"):
+            execution = parse(a["execution"], {})
+            r = execution.get("review") if isinstance(execution, dict) \
+                else None
+            if isinstance(r, dict):
+                said[a["sequence_id"]] = r
+        found = {}
+        for f in self.intel.rows("SELECT finding_id, sequence_id,"
+                                 " consumed_in_cycle FROM findings ORDER BY"
+                                 " finding_id"):
+            found.setdefault(f["sequence_id"], []).append(
+                [f["finding_id"], f["consumed_in_cycle"]])
+        seqs = {s["sequence_id"]: s for s in self.auth.rows(
+            "SELECT sequence_id, state, record_hash FROM sequences")}
+        last = {}
+        for a in self.auth.rows("SELECT sequence_id, attempt_id FROM attempts"
+                                " ORDER BY rowid"):
+            last[a["sequence_id"]] = a["attempt_id"]
+        outcomes = {m["key"]: m for m in self.intel.rows(
+            "SELECT * FROM meta WHERE key LIKE 'outcome:%'")}
+        objectives = {o["objective_id"]: o for o in self.intel.rows(
+            "SELECT objective_id, status FROM objectives")}
+        runs = []
+        for run in self.intel.rows("SELECT * FROM orchestration_runs ORDER BY"
+                                   " created_utc, orchestration_id"):
+            if run["mode"] != ER_MODE:
+                continue
+            oid = run["objective_id"]
+            work, findings = [], {}
+            for p in proposals:
+                if p["objective_id"] != oid or p["class"] not in ER_CLASSES \
+                        or p["status"] not in ER_STATUSES:
+                    continue
+                body = parse(p["body"], {})
+                body = body if isinstance(body, dict) else {}
+                sid = p["sequence_id"]
+                seq = seqs.get(sid) if sid else None
+                review = None
+                if p["class"] == "REQUEST_REVIEW" and sid:
+                    if sid in said:
+                        review = {"verdict": said[sid].get("verdict")
+                                  or "NOT_STATED",
+                                  "judgment": said[sid].get("judgment"),
+                                  "attempt_id": last.get(sid)}
+                    findings[sid] = list(found.get(sid) or [])
+                review_of = body.get("review_of")
+                prov = body.get("provenance")
+                named = (prov.get("findings") or []) \
+                    if isinstance(prov, dict) else []
+                work.append({
+                    "proposal_id": p["proposal_id"], "class": p["class"],
+                    "status": p["status"], "cycle_id": p["cycle_id"],
+                    "sequence_id": sid,
+                    "state": seq["state"] if seq else None,
+                    "record_hash": seq["record_hash"] if seq else None,
+                    "review_of": review_of.get("record_hash")
+                    if isinstance(review_of, dict) else None,
+                    "provenance_findings": sorted(
+                        f for f in named if isinstance(f, str)),
+                    "review": review,
+                    "source": self.pref("proposals", p)})
+            start = run["created_utc"] or ""
+            refused = sorted(
+                (p for p in proposals
+                 if p["objective_id"] == oid and p["status"] == "REJECTED"
+                 and (p["created_utc"] or "") >= start
+                 and ((p["note"] or "").lower().startswith("budget:")
+                      or (p["note"] or "").lower().startswith(
+                          ER_REPAIRS_SPENT.lower()))),
+                key=lambda p: (p["created_utc"] or "", p["proposal_id"]))
+            meta = outcomes.get("outcome:" + run["orchestration_id"])
+            runs.append({
+                "orchestration_id": run["orchestration_id"],
+                "objective_id": oid,
+                "objective_status": (objectives.get(oid) or {}).get("status"),
+                "run_status": run["status"],
+                "run_created_utc": run["created_utc"],
+                "run_completed_utc": run.get("completed_utc"),
+                "work": work, "review_findings": findings,
+                "refused_for_budget": [p["proposal_id"] for p in refused],
+                "recorded": er_stated(parse(meta["value"], None))
+                if meta else None,
+                "recorded_source": self.pref("meta", meta)
+                if meta else None})
+        return {"runs": runs}
+
 
 def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     d = Derivation(snaps, store, repo, gate_root, marks, as_of)
@@ -2432,6 +2535,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["launches.json"] = d.launches()
     truth["environment.json"] = d.environment()
     truth["publication.json"] = d.publication()
+    truth["engineering.json"] = d.engineering()
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -3320,6 +3424,195 @@ def publication_items(checks, kind):
     verification."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("publication") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
+# ------------------------- engineering semantic completion (D-TF-94)
+# Work order 5, on this verifier's own reading of the rule (restated here,
+# not imported): once an engineering objective subjected one of its designs
+# to an independent review, its fulfillment follows the newest applicable
+# review of each current design. A review applies when it finished,
+# examined the work, stated a judgment, and reviews a design record of the
+# objective; a design stops being current when a later design answers a
+# review of it (its proposal names one of that review's findings in its
+# provenance, or was made in the Engineer cycle that consumed one). The
+# Engineer's PROJECT_COMPLETE closes the organizational work either way.
+
+ENGINEERING_KINDS = ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT")
+ER_MODE = "ENGINEER_ELEVATED"
+ER_CLASSES = ("CREATE_TASK", "INVESTIGATE", "REQUEST_REVIEW")
+ER_STATUSES = ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")
+ER_POLICY = "engineering-review/v1"
+ER_ACCEPTING = ("ACCEPT", "ACCEPT_WITH_NOTES")
+ER_GIVEN_UP = ("ABANDONED", "DELEGATION_REVOKED")
+ER_REPAIRS_SPENT = "the objective's repairs budget is spent"
+
+
+def er_stated(value):
+    """What a run's recorded outcome states of D-TF-94, as stated (the
+    extractor's stated_engineering_outcome, restated)."""
+    if not isinstance(value, dict):
+        return None
+    basis = value.get("basis") if isinstance(value.get("basis"), dict) \
+        else {}
+    review = basis.get("engineering_review") \
+        if isinstance(basis.get("engineering_review"), dict) else {}
+    designs = []
+    for d in review.get("designs") or []:
+        if not isinstance(d, dict):
+            continue
+        r = d.get("review") if isinstance(d.get("review"), dict) else {}
+        designs.append({"sequence_id": d.get("sequence_id"),
+                        "current": d.get("current"),
+                        "state": d.get("state"),
+                        "superseded_by": d.get("superseded_by"),
+                        "review_sequence_id": r.get("sequence_id"),
+                        "judgment": r.get("judgment")})
+    return {"fulfillment": value.get("fulfillment"),
+            "own_fulfillment": basis.get("own_fulfillment"),
+            "completion_policy": basis.get("completion_policy"),
+            "retired": list(basis.get("retired") or []),
+            "rejected": list(basis.get("rejected") or []),
+            "unreviewed": list(basis.get("unreviewed") or []),
+            "designs": designs}
+
+
+def er_designs(run):
+    """(required, designs): whether the run's objective subjected a design
+    to an independent review, and each design of its reviewed lineage with
+    whether it is current, what superseded it, and the review that governs
+    it, in proposal order."""
+    work = run.get("work") or []
+    designs, order = {}, {}
+    for i, w in enumerate(work):
+        if w.get("class") == "REQUEST_REVIEW" or not w.get("record_hash") \
+                or not w.get("sequence_id"):
+            continue
+        designs[w["record_hash"]] = w
+        order[w["record_hash"]] = i
+    applicable, targeted = {}, set()
+    for i, w in enumerate(work):
+        if w.get("class") != "REQUEST_REVIEW" or \
+                w.get("state") != "COMPLETED":
+            continue
+        target = w.get("review_of")
+        if target not in designs:
+            continue
+        targeted.add(target)
+        said = w.get("review") or {}
+        if said.get("verdict") != "EXAMINED" or said.get("judgment") is None:
+            continue
+        applicable.setdefault(target, []).append((i, w))
+    reported = run.get("review_findings") or {}
+    answered_by = {}
+    for target, rows in applicable.items():
+        answered_by[target] = {
+            f: c for _i, w in rows for f, c in reported.get(
+                w["sequence_id"]) or []}
+
+    def answers(w, found):
+        if not found:
+            return False
+        if set(found) & set(w.get("provenance_findings") or []):
+            return True
+        return w.get("cycle_id") in {c for c in found.values()
+                                     if c is not None}
+    superseded, revisions = {}, set()
+    for target, found in answered_by.items():
+        for later in sorted(designs, key=lambda r: order[r]):
+            if order[later] > order[target] and answers(designs[later],
+                                                        found):
+                superseded.setdefault(target, designs[later]["sequence_id"])
+                revisions.add(later)
+    out = []
+    for target in sorted(targeted | revisions | set(superseded),
+                         key=lambda r: order[r]):
+        rows = applicable.get(target) or []
+        governing = max(rows, key=lambda x: x[0])[1] if rows else None
+        judgment = (governing.get("review") or {}).get("judgment") \
+            if governing else None
+        out.append({"sequence_id": designs[target]["sequence_id"],
+                    "current": target not in superseded,
+                    "state": "UNREVIEWED" if governing is None else (
+                        "ACCEPTED" if judgment in ER_ACCEPTING
+                        else "REJECTED"),
+                    "superseded_by": superseded.get(target),
+                    "review_sequence_id": governing["sequence_id"]
+                    if governing else None,
+                    "judgment": judgment})
+    return bool(targeted), out
+
+
+def _er_key(d):
+    return canon([d.get("sequence_id"), d.get("current"), d.get("state"),
+                  d.get("superseded_by"), d.get("review_sequence_id"),
+                  d.get("judgment")])
+
+
+def engineering_checks(truth):
+    """The two D-TF-94 readings, one item per completed ENGINEER_ELEVATED
+    run whose objective subjected a design to an independent review, dated
+    by the run's completion: ENGINEERING_REVIEW_CURRENT (the record names
+    the policy and exactly the designs, their currency and the reviews that
+    govern them, as this reading derives them) and ENGINEERING_FULFILLMENT
+    (the recorded fulfillment is the one those reviews give)."""
+    out = []
+    for run in (truth.get("engineering.json") or {}).get("runs") or []:
+        if run.get("run_status") != "COMPLETED":
+            continue
+        subject = {"subject": run["orchestration_id"],
+                   "objective_id": run["objective_id"],
+                   "when": run.get("run_completed_utc")}
+        required, designs = er_designs(run)
+        if not required:
+            out.append(dict(subject, checks=dict(
+                (k, "NOT_APPLICABLE") for k in ENGINEERING_KINDS),
+                problems=[], derived={"required": False}))
+            continue
+        current = [d for d in designs if d["current"]]
+        retired = [w["sequence_id"] for w in run.get("work") or []
+                   if w.get("sequence_id") and w.get("state") in ER_GIVEN_UP]
+        rejected = [d["sequence_id"] for d in current
+                    if d["state"] == "REJECTED"]
+        unreviewed = [d["sequence_id"] for d in current
+                      if d["state"] == "UNREVIEWED"]
+        derived = fulfillment_rule(retired, rejected, unreviewed, [],
+                                   run.get("refused_for_budget") or [])
+        stated = run.get("recorded") or {}
+        checks, problems = {}, []
+
+        found = []
+        if stated.get("completion_policy") != ER_POLICY:
+            found.append("the record names no review that governs the"
+                         " objective (completion policy %s)"
+                         % stated.get("completion_policy"))
+        else:
+            mine = sorted(_er_key(d) for d in designs)
+            theirs = sorted(_er_key(d) for d in stated.get("designs") or [])
+            if mine != theirs:
+                found.append("the record's designs and governing reviews are"
+                             " %s; the reviews give %s" % (theirs, mine))
+        checks["ENGINEERING_REVIEW_CURRENT"] = "FAIL" if found else "PASS"
+        problems += ["ENGINEERING_REVIEW_CURRENT: " + p for p in found]
+
+        found = []
+        recorded = stated.get("own_fulfillment") or stated.get("fulfillment")
+        if recorded != derived:
+            found.append("recorded %s; the reviews give %s"
+                         % (recorded, derived))
+        checks["ENGINEERING_FULFILLMENT"] = "FAIL" if found else "PASS"
+        problems += ["ENGINEERING_FULFILLMENT: " + p for p in found]
+        out.append(dict(subject, checks=checks, problems=problems,
+                        derived={"required": True, "designs": designs,
+                                 "fulfillment": derived}))
+    return out
+
+
+def engineering_items(checks, kind):
+    """D-TF-94's production readings: one item per review-governed
+    engineering run, dated by its completion."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("engineering") or [] if kind in c["checks"]
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
@@ -5332,6 +5625,7 @@ def run_checks(truth, store):
             "parts": part_checks(truth), "launches": launch_checks(truth),
             "environment": environment_checks(truth),
             "publication": publication_checks(truth),
+            "engineering": engineering_checks(truth),
             "mail": mail_checks(truth),
             "realization": realization_checks(truth), "global": globals_}
 
@@ -5674,6 +5968,11 @@ def fulfillment_items(truth, intel):
     accepted = accepted_attempts(truth)
     seqs = {s["sequence_id"]: s for s in truth["sequences.json"]["sequences"]}
     by_id = {s["attempt_id"]: s for s in truth["sessions.json"]["sessions"]}
+    # D-TF-94: a record that names the engineering-review policy is read by
+    # it (its rejected and given-up work); one that names none keeps the
+    # rule it was written under.
+    engineering = {r["orchestration_id"]: r for r in (
+        truth.get("engineering.json") or {}).get("runs") or []}
     items = []
     for run in truth["orchestration.json"]["runs"]:
         if run["status"] != "COMPLETED":
@@ -5717,6 +6016,13 @@ def fulfillment_items(truth, intel):
         value = parse(meta.get("value"), None) if meta else None
         problems = []
         basis = (value.get("basis") or {}) if isinstance(value, dict) else {}
+        if basis.get("completion_policy") == ER_POLICY and rid in engineering:
+            _required, designs = er_designs(engineering[rid])
+            rejected = [d["sequence_id"] for d in designs
+                        if d["current"] and d["state"] == "REJECTED"]
+            retired = [w["sequence_id"] for w in engineering[rid]["work"]
+                       if w.get("sequence_id")
+                       and w.get("state") in ER_GIVEN_UP]
         if not isinstance(value, dict):
             problems.append("no fulfillment record")
         else:
@@ -5906,6 +6212,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = realization_items(checks, kind)
         elif kind in PUBLICATION_KINDS:
             items = publication_items(checks, kind)
+        elif kind in ENGINEERING_KINDS:
+            items = engineering_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -6367,6 +6675,19 @@ FAULTS = [
      lambda d: _first([u for r in d["records"] for u in r["units"]],
                       lambda u: True).update(
          target_ref="refs/heads/elsewhere")),
+    # Work order 5 (D-TF-94): the engineering objectives' facts.
+    ("an engineering review's judgment changed", "FACT_MISMATCH",
+     "engineering.json",
+     lambda d: (lambda w: w["review"].update(
+         judgment="ACCEPT" if w["review"].get("judgment") != "ACCEPT"
+         else "REJECT"))(_first([w for r in d["runs"] for w in r["work"]],
+                                lambda w: w.get("review")))),
+    ("an engineering design's record changed", "FACT_MISMATCH",
+     "engineering.json",
+     lambda d: _first([w for r in d["runs"] for w in r["work"]],
+                      lambda w: w["class"] != "REQUEST_REVIEW"
+                      and w.get("record_hash")).update(
+         record_hash="sha256:" + "0" * 64)),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -6399,6 +6720,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
                "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
                "PUBLICATION_WAIT_OUTCOME",
+               "ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT",
                "GENERATION")
 
 
@@ -6797,6 +7119,124 @@ def run_publication_matrix(truth):
     return out
 
 
+# Work order 5 (D-TF-94), section 5: each fault planted into a copy of the
+# re-derived engineering facts, as the runtime would have recorded it had it
+# certified its own success, must make the reading it names FAIL on a
+# problem the facts did not already have.
+
+def _er_recorded(d, pred=lambda run, designs: True):
+    """A completed, review-governed run whose record names the policy, and
+    the designs this reading derives for it."""
+    for run in d.get("runs") or []:
+        stated = run.get("recorded") or {}
+        if run.get("run_status") != "COMPLETED" or \
+                stated.get("completion_policy") != ER_POLICY:
+            continue
+        required, designs = er_designs(run)
+        if required and pred(run, designs):
+            return run, designs
+    raise NothingToPlant()
+
+
+def _plant_er_wrong_review(d):
+    run, _designs = _er_recorded(d, lambda r, ds: any(
+        x.get("review_sequence_id") for x in r["recorded"]["designs"]))
+    entry = _first(run["recorded"]["designs"],
+                   lambda x: x.get("review_sequence_id"))
+    entry["review_sequence_id"] = "sq_" + "e" * 32
+
+
+def _plant_er_judgment(d):
+    run, _designs = _er_recorded(d, lambda r, ds: any(
+        x.get("judgment") for x in r["recorded"]["designs"]))
+    entry = _first(run["recorded"]["designs"], lambda x: x.get("judgment"))
+    entry["judgment"] = "ACCEPT" if entry["judgment"] != "ACCEPT" \
+        else "REJECT"
+
+
+def _plant_er_self_certified(d):
+    """The record says FULFILLED over a current design no review accepted:
+    one reasoning role certifying its own success."""
+    run, _designs = _er_recorded(d, lambda r, ds: any(
+        x["current"] and x["state"] != "ACCEPTED" for x in ds))
+    run["recorded"]["fulfillment"] = "FULFILLED"
+    run["recorded"]["own_fulfillment"] = None
+    run["recorded"]["rejected"] = []
+    run["recorded"]["unreviewed"] = []
+
+
+def _plant_er_superseded_current(d):
+    run, _designs = _er_recorded(d, lambda r, ds: any(
+        not x.get("current") for x in r["recorded"]["designs"]))
+    entry = _first(run["recorded"]["designs"],
+                   lambda x: not x.get("current"))
+    entry["current"] = True
+    entry["superseded_by"] = None
+
+
+def _plant_er_rejected_accepted(d):
+    """The record says FULFILLED, the governing review ACCEPT, where the
+    reviews say REJECT."""
+    run, _designs = _er_recorded(d, lambda r, ds: any(
+        x["current"] and x["state"] == "REJECTED" for x in ds))
+    for entry in run["recorded"]["designs"]:
+        if entry.get("current") and entry.get("state") == "REJECTED":
+            entry.update(state="ACCEPTED", judgment="ACCEPT")
+    run["recorded"]["fulfillment"] = "FULFILLED"
+    run["recorded"]["own_fulfillment"] = None
+    run["recorded"]["rejected"] = []
+
+
+ENGINEERING_FAULTS = [
+    ("completion record points to a wrong review",
+     ("ENGINEERING_REVIEW_CURRENT",), _plant_er_wrong_review),
+    ("review judgment record corrupted", ("ENGINEERING_REVIEW_CURRENT",),
+     _plant_er_judgment),
+    ("FULFILLED with a current design no review accepted",
+     ("ENGINEERING_FULFILLMENT",), _plant_er_self_certified),
+    ("a superseded design counted as current",
+     ("ENGINEERING_REVIEW_CURRENT",), _plant_er_superseded_current),
+    ("a rejected design recorded as accepted",
+     ("ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT"),
+     _plant_er_rejected_accepted),
+]
+
+
+def run_engineering_matrix(truth):
+    """Plant each engineering-review fault into a copy of the engineering
+    facts; each is caught when a reading it names fails on a problem the
+    facts did not already have."""
+    import copy
+    base = truth.get("engineering.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no engineering"
+                 " facts"} for title, kinds, _p in ENGINEERING_FAULTS]
+    before = _rz_failures(engineering_checks(truth))
+    for title, kinds, plant in ENGINEERING_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(engineering_checks(
+            dict(truth, **{"engineering.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     results = []
     for (title, expected, doc, plant), feeds in zip(FAULTS, FAULT_FEEDS):
@@ -6826,7 +7266,7 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # what the runtime records rather than in the facts' wording; and (work
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
-        run_publication_matrix(truth)
+        run_publication_matrix(truth) + run_engineering_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -6976,6 +7416,7 @@ def main(argv=None):
         launches=checks.get("launches") or [],
         environment=checks.get("environment") or [],
         publication=checks.get("publication") or [],
+        engineering=checks.get("engineering") or [],
         mail=checks.get("mail") or [],
         realization=checks.get("realization") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
@@ -6999,7 +7440,8 @@ def main(argv=None):
     for p in (checks.get("parts") or []) + (checks.get("launches") or []) \
             + (checks.get("environment") or []) + (checks.get("mail") or []) \
             + (checks.get("realization") or []) \
-            + (checks.get("publication") or []):
+            + (checks.get("publication") or []) \
+            + (checks.get("engineering") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]
