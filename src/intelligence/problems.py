@@ -967,3 +967,295 @@ def renew_standing_limits(plan, now):
         limits[key] = used[key[len("max_"):]] + allowance
     return plan.set_budget(objective_id, now, set_by="standing-rule/DEC-40",
                            **limits)
+
+
+# ------------------------------------ the standing scope (work order 5, §9)
+#
+# Work order 5 (2026-12-03), sections 9, 10, 11 and 23. The standing
+# engineering objective is bound to Autobot's own repository by a recorded
+# scope, and receives, besides the engineering problems its runs hit
+# (DEC-29 to DEC-34), the implementation defects in Autobot itself that the
+# Engineer proposes as objectives of their own:
+# - A self-repair goal still enters through an ObjectiveCandidate and the
+#   deterministic admission (candidates.admit_candidates): it is minted (or
+#   linked) as an objective of its own, with its own declared realization,
+#   budget and review, and its findings keep their owner.
+# - The standing objective then RECEIVES it: one receipt per candidate,
+#   under the rule below, recorded append-only (``standing_receipts``).
+# - Received work is eligible for the standing publication allowance
+#   (taskforce._standing_permit), bounded by the scope's repository and
+#   target ref, the allowance's count and the frozen configuration; nobody
+#   who reasons (Engineer, Delegator) can grant or widen it.
+# - A received fix is put in effect (DEC-38) only once its objective is
+#   FULFILLED: its independent review accepted it.
+
+STANDING_SCOPE_META = "standing_engineering_scope"
+STANDING_ADMISSION_RULE_ID = "standing-admission/v1"
+# The finding classes of a defect in Autobot itself (findings.py).
+STANDING_FINDING_CLASSES = ("implementation_defect", "verification_gap")
+# A fix plans its change and its independent review: never DIRECT, which is
+# read-only work with no planner.
+STANDING_FIX_REALIZATIONS = ("ORCHESTRATOR_ELEVATED", "ENGINEER_ELEVATED")
+STANDING_RECEIPTS_DDL = (
+    """CREATE TABLE IF NOT EXISTS standing_receipts (
+        receipt_id TEXT PRIMARY KEY,
+        standing_objective_id TEXT NOT NULL,
+        candidate_id TEXT NOT NULL UNIQUE,
+        objective_id TEXT NOT NULL,
+        finding_ids TEXT NOT NULL,
+        component TEXT NOT NULL,
+        rule TEXT NOT NULL,
+        scope_sha256 TEXT NOT NULL,
+        created_utc TEXT NOT NULL)""",
+)
+
+
+def repository_identity(repo, ref="refs/heads/main"):
+    """Autobot's repository identity, apart from any checkout's path: the
+    root commits of ``ref``'s history (every clone and worktree of the one
+    repository shares them), and the checkout's shared git directory."""
+    from . import deployment
+    code, out, _err = deployment._git(repo, ["rev-list", "--max-parents=0",
+                                             ref])
+    roots = sorted(out.split()) if code == 0 and out else []
+    common = deployment.common_dir(repo)
+    return {"root_commits": roots, "common_dir": str(common) if common
+            else None}
+
+
+def standing_scope_record(repo_path, canonical_ref="refs/heads/main",
+                          repository_id="autobot"):
+    """The standing objective's scope (work order 5, section 9): what it
+    is, what it receives, and what its work may publish and deploy."""
+    from .closure import ENGINEERING_REVIEW_POLICY
+    identity = repository_identity(repo_path, canonical_ref)
+    return {
+        "objective_id": STANDING_OBJECTIVE_ID,
+        "purpose": "receive Engineer-owned implementation defects and"
+                   " engineering problems involving Autobot itself; plan"
+                   " bounded corrective work under registered budgets and"
+                   " completion policies",
+        "repository": {"repository_id": repository_id,
+                       "root_commits": identity["root_commits"],
+                       "path": str(repo_path),
+                       "common_dir": identity["common_dir"],
+                       "canonical_ref": canonical_ref},
+        "admission": {"rule": STANDING_ADMISSION_RULE_ID,
+                      "engineering_problems": "DEC-29 to DEC-34: the"
+                                              " Engineer's FIX diagnosis,"
+                                              " its own finding",
+                      "candidates": {
+                          "proposers": ["ENGINEER"],
+                          "finding_classes": list(STANDING_FINDING_CLASSES),
+                          "realizations": list(STANDING_FIX_REALIZATIONS),
+                          "component": "a relative path in the repository,"
+                                       " outside every frozen authority"
+                                       " surface (I-33)",
+                          "excluded_paths": list(FROZEN_AUTHORITY_PATHS)}},
+        "budget": {"renewal": dict(STANDING_RENEWAL), "rule": "DEC-40"},
+        "review": {"engineering": ENGINEERING_REVIEW_POLICY,
+                   "received": "a received fix is put in effect only once"
+                               " its objective is FULFILLED"},
+        "fulfillment": "each received objective's own"
+                       " (closure.fulfillment_of, engineering-review/v1);"
+                       " the standing objective itself stays ACTIVE",
+        "deployment": {"publications_per_driver_start":
+                       STANDING_PUBLICATIONS,
+                       "requires": "[deployment] self_update and a"
+                                   " repository to publish to (DEC-35),"
+                                   " the scope's repository and target ref",
+                       "restart": "DEC-38: a checked restart of a clean"
+                                  " checkout of the canonical ref"}}
+
+
+def _scope_digest(scope):
+    return "sha256:" + canonical_json_digest(scope)
+
+
+def standing_scope(plan):
+    """The recorded scope of the standing objective, or None."""
+    row = plan.conn.execute("SELECT value FROM meta WHERE key = ?",
+                            (STANDING_SCOPE_META,)).fetchone()
+    if row is None:
+        return None
+    try:
+        return json.loads(row["value"])
+    except ValueError:
+        return None
+
+
+def record_standing_scope(plan, scope, now):
+    """Record the standing objective's scope (the operator's word, cap-01).
+    Each scope recorded is also a workforce event, so the scopes the
+    objective has had stay readable. Returns the scope's digest."""
+    digest = _scope_digest(scope)
+    with plan.transaction() as cur:
+        cur.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
+                    (STANDING_SCOPE_META,
+                     json.dumps(scope, sort_keys=True)))
+        plan.emit_workforce_event(
+            cur, "standing_scope:%s" % digest, "standing_scope",
+            scope.get("objective_id") or STANDING_OBJECTIVE_ID,
+            {"scope_sha256": digest, "scope": scope}, now)
+    return digest
+
+
+def _repository_path(component):
+    """Whether a candidate's component is a path inside the repository."""
+    if not component or ":" in component or component.startswith("/"):
+        return False
+    return ".." not in component.split("/")
+
+
+def _frozen_surface(component):
+    return any(component == p or component.startswith(p + "/")
+               for p in FROZEN_AUTHORITY_PATHS)
+
+
+def standing_receives(plan, row):
+    """Whether the standing objective receives one admitted candidate
+    (``standing-admission/v1``). Returns (scope, None) when it does, else
+    (None, why not)."""
+    standing = standing_objective(plan)
+    scope = standing_scope(plan)
+    if standing is None or not scope:
+        return None, "no standing objective with a recorded scope"
+    if row.get("status") not in ("MINTED", "LINKED") or \
+            not row.get("objective_id"):
+        return None, "the candidate was not admitted"
+    if row["objective_id"] == standing:
+        return None, "the candidate is the standing objective itself"
+    rule = ((scope.get("admission") or {}).get("candidates") or {})
+    if row.get("created_by_role") not in rule.get("proposers", ()):
+        return None, "proposed by %s" % row.get("created_by_role")
+    if row.get("proposed_realization") not in rule.get("realizations", ()):
+        return None, "declared %s, which plans no change and review" % (
+            row.get("proposed_realization"))
+    try:
+        target = json.loads(row.get("target") or "{}") or {}
+        finding_ids = json.loads(row.get("finding_ids") or "[]") or []
+    except ValueError:
+        return None, "the candidate's target or findings do not read"
+    component = target.get("component") or ""
+    if not _repository_path(component):
+        return None, "its component %r is not a path in the repository" % (
+            component)
+    if _frozen_surface(component):
+        return None, "its component %s is a frozen authority surface" % (
+            component)
+    classes = set()
+    for finding_id in finding_ids:
+        found = plan.conn.execute("SELECT finding_class FROM findings WHERE"
+                                  " finding_id = ?", (finding_id,)).fetchone()
+        if found is not None:
+            classes.add(found["finding_class"])
+    if not classes & set(rule.get("finding_classes", ())):
+        return None, "no finding of a class it receives (%s)" % ", ".join(
+            sorted(c or "none" for c in classes))
+    return scope, None
+
+
+def receive_candidate(plan, row, now):
+    """Record the standing objective's receipt of one admitted candidate,
+    once. Returns the receipt, or None when the rule does not receive it."""
+    scope, _why = standing_receives(plan, row)
+    if scope is None:
+        return None
+    standing = standing_objective(plan)
+    target = json.loads(row.get("target") or "{}") or {}
+    receipt = {
+        "receipt_id": "sr_" + canonical_json_digest(
+            {"candidate": row["candidate_id"],
+             "objective": row["objective_id"]})[:32],
+        "standing_objective_id": standing,
+        "candidate_id": row["candidate_id"],
+        "objective_id": row["objective_id"],
+        "finding_ids": sorted(json.loads(row.get("finding_ids") or "[]")),
+        "component": target.get("component") or "",
+        "rule": STANDING_ADMISSION_RULE_ID,
+        "scope_sha256": _scope_digest(scope),
+        "created_utc": now}
+    with plan.transaction() as cur:
+        for ddl in STANDING_RECEIPTS_DDL:
+            cur.execute(ddl)
+        cur.execute(
+            "INSERT OR IGNORE INTO standing_receipts (receipt_id,"
+            " standing_objective_id, candidate_id, objective_id,"
+            " finding_ids, component, rule, scope_sha256, created_utc)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (receipt["receipt_id"], standing, receipt["candidate_id"],
+             receipt["objective_id"], json.dumps(receipt["finding_ids"]),
+             receipt["component"], receipt["rule"], receipt["scope_sha256"],
+             now))
+        plan.emit_workforce_event(
+            cur, "standing_receipt:%s" % receipt["receipt_id"],
+            "standing_receipt", receipt["objective_id"],
+            dict(receipt), now)
+    return receipt
+
+
+def standing_receipts(plan, objective_id=None):
+    try:
+        if objective_id is None:
+            rows = plan.conn.execute("SELECT * FROM standing_receipts ORDER"
+                                     " BY created_utc, receipt_id")
+        else:
+            rows = plan.conn.execute("SELECT * FROM standing_receipts WHERE"
+                                     " objective_id = ? ORDER BY created_utc,"
+                                     " receipt_id", (objective_id,))
+        return [dict(r) for r in rows.fetchall()]
+    except Exception:
+        return []
+
+
+def standing_eligible(plan, objective_id):
+    """Why an objective's verified work may use the standing publication
+    allowance: "standing" for the standing objective's own work, the
+    receipt id for an objective it received, else None."""
+    if is_standing(plan, objective_id):
+        return "standing"
+    if standing_objective(plan) is None:
+        return None
+    receipts = standing_receipts(plan, objective_id)
+    return receipts[0]["receipt_id"] if receipts else None
+
+
+def scope_holds(scope, repo_path, target_ref):
+    """Whether a publication stays inside the standing scope: the
+    repository it goes to is the scope's (by its root commits) and its
+    target is the scope's canonical ref. Returns (ok, why)."""
+    repository = (scope or {}).get("repository") or {}
+    if not repository:
+        return False, "no recorded scope"
+    if target_ref != repository.get("canonical_ref"):
+        return False, "target %s is not the scope's %s" % (
+            target_ref, repository.get("canonical_ref"))
+    roots = repository_identity(repo_path, target_ref)["root_commits"]
+    if not roots or roots != repository.get("root_commits"):
+        return False, "the repository %s is not the scope's" % repo_path
+    return True, None
+
+
+def received_publications(plan, ro, context=None):
+    """Each commit the standing objective's received objectives published
+    that the running code does not hold yet, with whether its objective is
+    FULFILLED (its review accepted it): the fixes DEC-38 may put in effect.
+    """
+    from .candidates import objective_fulfillment
+    from .closure import FULFILLED
+    context = context or ProblemContext()
+    out = []
+    for receipt in standing_receipts(plan):
+        fulfilled = objective_fulfillment(
+            plan, receipt["objective_id"]).get("fulfillment") == FULFILLED
+        for row in plan.conn.execute(
+                "SELECT DISTINCT sequence_id FROM proposals WHERE"
+                " objective_id = ? AND sequence_id IS NOT NULL",
+                (receipt["objective_id"],)).fetchall():
+            commit = _published_commit(ro, row["sequence_id"])
+            if commit and not context.in_effect(commit):
+                out.append({"receipt_id": receipt["receipt_id"],
+                            "objective_id": receipt["objective_id"],
+                            "sequence_id": row["sequence_id"],
+                            "commit": commit, "fulfilled": fulfilled})
+    return out

@@ -450,22 +450,77 @@ class Taskforce:
         allowance = getattr(self, "standing_publication", None)
         if not allowance or allowance.get("left", 0) <= 0:
             return False
-        from .problems import is_standing
+        from .problems import scope_holds, standing_eligible, standing_scope
         origin = self._originating_proposal(sequence_id)
-        if origin is None or not is_standing(self.plan,
-                                             origin.get("objective_id")):
+        basis = standing_eligible(self.plan, (origin or {}).get(
+            "objective_id")) if origin is not None else None
+        if basis is None:
             return False
         if self.ro.execute("SELECT 1 FROM permit_state WHERE sequence_id"
                            " = ?", (sequence_id,)).fetchone() is not None:
             return False  # one standing grant per sequence, never renewed
+        # Work order 5, sections 10 and 23: with a recorded scope, the
+        # grant stays inside it. The effect the verified attempt proposes
+        # goes to the scope's repository (by its root commits) and target
+        # ref, from the ref's current value; anything else stays yours.
+        scope = standing_scope(self.plan)
+        att = self.ro.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
+            (sequence_id,)).fetchone()
+        effect = self._proposed_effect(att["attempt_id"]) if att else None
+        if scope or basis != "standing":
+            if effect is None or self.repo_path is None:
+                return False
+            ok, _why = scope_holds(scope, self.repo_path,
+                                   effect["target_ref"])
+            from . import deployment
+            if not ok or deployment.ref_commit(
+                    self.repo_path, effect["target_ref"]) != \
+                    effect["expected_old"]:
+                return False
         self.sequencer.grant_permit(sequence_id, permitted_uses=1)
         allowance["left"] -= 1
         stamp = now or instant(self.clock.now())
+        facts = {"objective_id": origin["objective_id"],
+                 "left": allowance["left"], "rule": "DEC-35/DEC-40",
+                 "basis": basis}
+        if scope:
+            from .problems import _scope_digest
+            facts["scope_sha256"] = _scope_digest(scope)
+            facts["rule"] = "DEC-35/DEC-40; work order 5 standing scope"
+        if effect is not None:
+            facts.update(attempt_id=att["attempt_id"],
+                         target_ref=effect["target_ref"],
+                         expected_old=effect["expected_old"],
+                         new_value=effect["new_value"])
         self._emit("standing_permit:%s" % sequence_id, "standing_permit",
-                   sequence_id, {"objective_id": origin["objective_id"],
-                                 "left": allowance["left"],
-                                 "rule": "DEC-35/DEC-40"}, stamp)
+                   sequence_id, facts, stamp)
         return True
+
+    def _proposed_effect(self, attempt_id):
+        """The publication effect a verified attempt proposed (its result's
+        target_ref, expected_old and new_value), or None."""
+        seat = self.plan.conn.execute(
+            "SELECT artifact_address FROM seats WHERE attempt_id = ?",
+            (attempt_id,)).fetchone()
+        if seat is None or not seat["artifact_address"]:
+            return None
+        try:
+            text = self.store.get(seat["artifact_address"]).decode("utf-8")
+        except Exception:
+            return None
+        effect = _loads(text, None)
+        if not isinstance(effect, dict):
+            import re
+            m = re.search(
+                r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
+                text, re.DOTALL)
+            effect = _loads(m.group(), {}) if m else {}
+        needed = ("target_ref", "expected_old", "new_value")
+        if not all(isinstance(effect.get(k), str) for k in needed):
+            return None
+        return {k: effect[k] for k in needed}
 
     def _originating_proposal(self, sequence_id):
         row = self.plan.conn.execute(

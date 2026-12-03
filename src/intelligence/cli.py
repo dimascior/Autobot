@@ -992,11 +992,16 @@ def cmd_engineer(args):
     if restart:
         import subprocess
         from . import deployment
-        argv = deployment.resume_argv(sys.argv[1:])
+        # Work order 5, section 11: the restarted run keeps its closing
+        # record (beside this one) and imports the deployed checkout's
+        # code, never another copy on the interpreter's path.
+        argv = deployment.resume_argv(
+            sys.argv[1:], report_suffix=str(restart.get("to"))[:12])
         print("restarting the driver into %s (it holds the published"
               " fix %s)" % (str(restart.get("to"))[:12], ", ".join(
                   str(c)[:12] for c in restart.get("commits") or [])))
-        return subprocess.call(argv)
+        return subprocess.call(argv, env=deployment.code_env(
+            deployment.code_root()))
     return code
 
 
@@ -1387,7 +1392,11 @@ def cmd_objectives(args):
             # problems the organization's runs hit that need engineering
             # are fixed under it, within limits renewed at each driver
             # start (DEC-40).
-            from .problems import ensure_standing_objective
+            from .problems import (
+                ensure_standing_objective,
+                record_standing_scope,
+                standing_scope_record,
+            )
             objective_id, created = ensure_standing_objective(plan, now)
             print("%s: %s" % ("standing engineering objective authored"
                               if created else
@@ -1396,6 +1405,35 @@ def cmd_objectives(args):
             limits = plan.budget_limits(objective_id)
             print("  limits now: %s (renewed at each driver start)" % ", ".join(
                 "%s=%d" % (key, limits[key]) for key in sorted(limits)))
+            # Work order 5, section 9: the objective is bound to Autobot's
+            # own repository by a recorded scope: the repository its fixes
+            # publish to (by its root commits), the canonical ref, what it
+            # receives, its budget, review, fulfillment and deployment.
+            authority = _load_seed_config(
+                args.root or _project_root()).get("authority", {})
+            repo = getattr(args, "standing_repo", None) or \
+                authority.get("repo_path")
+            if repo:
+                scope = standing_scope_record(
+                    repo, repository_id=authority.get("repository_id",
+                                                      "autobot"))
+                if not scope["repository"]["root_commits"]:
+                    print("  no scope recorded: %s has no history at %s"
+                          % (repo, scope["repository"]["canonical_ref"]),
+                          file=sys.stderr)
+                    return 1
+                digest = record_standing_scope(plan, scope, now)
+                print("  scope: repository %s (root %s), canonical ref %s,"
+                      " rule %s" % (
+                          repo, ", ".join(
+                              c[:12] for c in
+                              scope["repository"]["root_commits"]),
+                          scope["repository"]["canonical_ref"],
+                          scope["admission"]["rule"]))
+                print("  scope sha256: %s" % digest)
+            else:
+                print("  no scope recorded: no repository to bind (give"
+                      " --standing-repo, or [authority] repo_path)")
         if args.close:
             row = plan.objective(args.close)
             if row is None:
@@ -2654,6 +2692,11 @@ def main():
                        help="author the standing engineering objective"
                             " (DEC-32): the engineering problems the"
                             " organization's runs hit are fixed under it")
+    obj_p.add_argument("--standing-repo", default=None, metavar="PATH",
+                       help="with --standing: the repository the standing"
+                            " objective is bound to (work order 5); its"
+                            " root commits are its identity. Default:"
+                            " [authority] repo_path")
     obj_p.add_argument("--force", action="store_true",
                        help="operator override: close even when"
                             " organizational obligations remain")

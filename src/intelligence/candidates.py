@@ -366,8 +366,9 @@ def admit_candidates(plan, now):
                 continue
             _decide(plan, row, LINKED, objective_id, note, now)
             _relate(plan, row, objective_id, now)
-            out.append({"candidate_id": row["candidate_id"],
-                        "status": LINKED, "objective_id": objective_id})
+            out.append(_received(plan, {
+                "candidate_id": row["candidate_id"], "status": LINKED,
+                "objective_id": objective_id}, now))
             continue
         objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
         constraints = json.loads(row["design_constraints"])
@@ -387,9 +388,23 @@ def admit_candidates(plan, now):
             else ("objective %s already exists" % objective_id)
         _decide(plan, row, status, objective_id, note, now)
         _relate(plan, row, objective_id, now)
-        out.append({"candidate_id": row["candidate_id"], "status": status,
-                    "objective_id": objective_id})
+        out.append(_received(plan, {
+            "candidate_id": row["candidate_id"], "status": status,
+            "objective_id": objective_id}, now))
     return out
+
+
+def _received(plan, entry, now):
+    """Work order 5, section 9: an admitted candidate about Autobot itself
+    is received by the standing engineering objective (its receipt makes
+    the objective's verified fix work eligible for the standing publication
+    allowance). The admission itself is unchanged."""
+    from .problems import receive_candidate
+    row = candidate_row(plan, entry["candidate_id"])
+    receipt = receive_candidate(plan, row, now) if row else None
+    if receipt is not None:
+        entry = dict(entry, standing_receipt=receipt["receipt_id"])
+    return entry
 
 
 def _decide(plan, row, status, objective_id, note, now):

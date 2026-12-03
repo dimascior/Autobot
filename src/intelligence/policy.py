@@ -91,6 +91,10 @@ ROUTINE_WORKFORCE_EVENTS = frozenset((
     # reaches the Delegator through the problem's state, not the Engineer.
     "standing_permit", "self_update", "self_update_failed",
     "self_update_blocked",
+    # Work order 5: the standing scope, its receipts and a deployed fix's
+    # effect are records, not decisions anyone must take.
+    "standing_scope", "standing_receipt", "self_update_effective",
+    "self_update_effect_error",
 ))
 
 # The order a batch is applied in, whatever order the model wrote it in:

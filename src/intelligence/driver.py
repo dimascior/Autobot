@@ -75,6 +75,7 @@ from .problems import (
     open_problems,
     problem_of,
     problem_request,
+    received_publications,
     renew_standing_limits,
     run_problems,
     standing_diagnosis_rule,
@@ -289,6 +290,21 @@ class ContinuousDriver:
         self.taskforce.standing_publication = {
             "left": STANDING_PUBLICATIONS} \
             if self.problem_context.publication else None
+        # Work order 5, section 11: a start that follows a DEC-38 restart
+        # runs the deployed fixes' tests from its own code, once.
+        if self.problem_context.self_update and \
+                self.problem_context.repo_is_code:
+            try:
+                self.record_self_update_effect()
+            except Exception as exc:  # recorded, never fatal to the start
+                with self.plan.transaction() as cur:
+                    self.plan.emit_workforce_event(
+                        cur, "self_update_effect_error:%s" % (
+                            self.problem_context.code_revision),
+                        "self_update_effect_error",
+                        self.problem_context.code_revision,
+                        {"error": "%s: %s" % (type(exc).__name__, exc)},
+                        instant(self.clock.now()))
         # DEC-25: reviews collected before the judgment line existed are
         # read once for the judgment they stated (idempotent).
         from .facts import backfill_review_judgments
@@ -909,6 +925,17 @@ class ContinuousDriver:
                 for commit in problem.get("pending_commits") or []:
                     if commit not in pending:
                         pending.append(commit)
+        # Work order 5, section 11: a fix the standing objective received
+        # is put in effect once its objective is FULFILLED, that is once its
+        # independent review accepted it; never before.
+        received = []
+        try:
+            received = received_publications(self.plan, self.ro, ctx)
+        except Exception:
+            received = []
+        for entry in received:
+            if entry["fulfilled"] and entry["commit"] not in pending:
+                pending.append(entry["commit"])
         if not pending:
             return None
         now = now or instant(self.clock.now())
@@ -928,9 +955,13 @@ class ContinuousDriver:
                                " changes", "code_root": str(root)}, now)
             return None
         previous = ctx.code_revision
+        # The tests the published fixes carry: the start-up check runs them
+        # in the new checkout, and the restarted driver runs them again as
+        # its first act (SELF_UPDATE_EFFECTIVE).
+        tests = deployment.changed_tests(root, previous, target)
         ok, words = deployment.checkout_detached(root, target)
         if ok:
-            ok, words = deployment.self_check(root)
+            ok, words = deployment.self_check(root, tests=tests)
         if not ok:
             if previous:
                 deployment.checkout_detached(root, previous)
@@ -940,13 +971,58 @@ class ContinuousDriver:
                         cur, "self_update_failed:%s:%s" % (target, commit),
                         "self_update_failed", commit,
                         {"reason": (words or "")[-600:], "target": target,
-                         "from": previous}, now)
+                         "from": previous, "tests": tests}, now)
             return None
+        facts = {"from": previous, "to": target, "commits": pending,
+                 "tests": tests, "code_root": str(root),
+                 "canonical_ref": canonical,
+                 "received": [dict(e) for e in received
+                              if e["commit"] in pending]}
         with self.plan.transaction() as cur:
             self.plan.emit_workforce_event(
                 cur, "self_update:%s" % target, "self_update", target,
-                {"from": previous, "to": target, "commits": pending}, now)
-        return {"from": previous, "to": target, "commits": pending}
+                facts, now)
+        return {"from": previous, "to": target, "commits": pending,
+                "tests": tests}
+
+    def record_self_update_effect(self, now=None):
+        """Work order 5, section 11 (SELF_UPDATE_EFFECTIVE): a driver
+        started by a DEC-38 restart is the deployed version. Its first act
+        is to run, from its own code, the tests the fixes it deployed
+        carry, and to record what they showed, once per deployed revision.
+        Returns the record, or None when this start followed no restart."""
+        ctx = self.problem_context
+        revision = ctx.code_revision
+        if not revision:
+            return None
+        row = self.plan.conn.execute(
+            "SELECT facts FROM workforce_events WHERE event_kind ="
+            " 'self_update' AND subject_id = ? ORDER BY event_id DESC"
+            " LIMIT 1", (revision,)).fetchone()
+        if row is None:
+            return None
+        done = self.plan.conn.execute(
+            "SELECT 1 FROM workforce_events WHERE event_key = ?",
+            ("self_update_effective:%s" % revision,)).fetchone()
+        if done is not None:
+            return None
+        try:
+            deployed = json.loads(row["facts"] or "{}") or {}
+        except ValueError:
+            deployed = {}
+        tests = list(deployed.get("tests") or [])
+        ok, words, summary = deployment.run_tests(ctx.code_root, tests)
+        record = {"revision": revision, "from": deployed.get("from"),
+                  "commits": deployed.get("commits") or [],
+                  "code_root": str(ctx.code_root), "tests": tests,
+                  "passed": bool(ok and tests), "summary": summary,
+                  "output_tail": (words or "")[-1500:]}
+        now = now or instant(self.clock.now())
+        with self.plan.transaction() as cur:
+            self.plan.emit_workforce_event(
+                cur, "self_update_effective:%s" % revision,
+                "self_update_effective", revision, record, now)
+        return record
 
     # ------------------------------------- Taskforce stewardship (DEC-22)
 
