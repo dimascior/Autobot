@@ -6477,12 +6477,15 @@ class FulfillmentAuditTests(unittest.TestCase):
                                     False, [])
             self.assertIn(said, auditor.SEMANTIC, state)
 
+    ROW = ".verification/requirements/D-TF-70.json"
+
     def _world(self, tmp, parent=("AWAITING_REQUIRED_OBJECTIVES", "FULFILLED"),
-               child="FULFILLED"):
+               child="FULFILLED", row_sha=None, rows=()):
         """A scan's folder: a parent (run orch_1, reviewed unit u) that
         requires a child (run orch_2) and an objective completed before
         fulfillment was recorded (run orch_3), a standing objective and one
-        waiting at the authority (run orch_4)."""
+        waiting at the authority (run orch_4); and the reconciliation
+        ``rows`` of one requirement file, read at ``row_sha``."""
         facts = _review_truth([(1, "ACCEPT", "2026-11-30T01:30:00Z", [])])
         facts["sequences.json"]["sequences"][0].update(
             state="COMPLETED", unit=["node", "r"])
@@ -6543,28 +6546,135 @@ class FulfillmentAuditTests(unittest.TestCase):
                     for r in required])
             return json.dumps({"lifecycle": "COMPLETED", "basis": basis,
                                "fulfillment": fulfillment})
-        rows = [("orchestration_runs", (r, "2026-11-30T00:00:00Z",
+        held = [("orchestration_runs", (r, "2026-11-30T00:00:00Z",
                                         "2026-11-30T05:00:00Z"))
                 for r in ("orch_1", "orch_2", "orch_3")]
-        rows.append(("meta", ("outcome:orch_1", outcome(
+        held.append(("meta", ("outcome:orch_1", outcome(
             parent[0], parent[1], ["obj_2"]))))
         if child:
-            rows.append(("meta", ("outcome:orch_2", outcome(child))))
+            held.append(("meta", ("outcome:orch_2", outcome(child))))
         scan, copies = os.path.join(tmp, "scan-1"), os.path.join(tmp, "copy")
         for folder in (os.path.join(scan, "facts"),
                        os.path.join(scan, "verdicts"), copies):
             os.makedirs(folder)
-        _FrozenPlan(copies, rows).close()
-        facts["scan.json"] = {"sources": {"intelligence.db": {
-            "path": os.path.join(copies, "intelligence.db")}}}
+        _FrozenPlan(copies, held).close()
+        facts["scan.json"] = {
+            "sources": {"intelligence.db": {
+                "path": os.path.join(copies, "intelligence.db")}},
+            "requirements": [{"id": "D-TF-70", "file": self.ROW}]}
+        facts["generation.json"] = {"requirements": {"files": [
+            ["D-TF-70.json", row_sha or verify.hash_path(
+                os.path.join(ROOT, *self.ROW.split("/")))]]}}
         for name, doc in facts.items():
             with open(os.path.join(scan, "facts", name), "w",
                       encoding="utf-8") as fh:
                 json.dump(doc, fh)
-        with open(os.path.join(scan, "verdicts", "objectives.json"), "w",
-                  encoding="utf-8") as fh:
-            json.dump({"engineering": [], "changes": []}, fh)
+        for name, doc in (("objectives.json", {"engineering": [],
+                                               "changes": []}),
+                          ("reconciliation.json", {"rows": list(rows)})):
+            with open(os.path.join(scan, "verdicts", name), "w",
+                      encoding="utf-8") as fh:
+                json.dump(doc, fh)
         return scan
+
+    @staticmethod
+    def _row(rid="D-TF-70", mechanism="PASS", fix="PASS", proof="PASS",
+             evidence=()):
+        return {"requirement": rid, "mechanism": mechanism, "fix_shown": fix,
+                "independent_proof": proof, "commit": "a" * 40,
+                "era": {"start_utc": "2026-11-29T04:13:00Z", "basis": "b"},
+                "production_evidence": list(evidence)}
+
+    # A failure after the era that belongs to an objective begun before it.
+    CARRIED = {"check": "REVISION_SELECTION", "before": "FAIL",
+               "after": "FAIL", "items_before": 3, "items_after": 11,
+               "after_fresh": "PASS", "items_after_fresh": 8,
+               "after_carried": {"objectives": ["obj_old"], "items": 3,
+                                 "failing": [["at_old", None]]},
+               "failing_after": [["at_old", None]],
+               "failing_after_fresh": []}
+
+    def test_each_current_verdict_follows_the_scans_reading(self):
+        new = dict(self.CARRIED, after_fresh="FAIL",
+                   failing_after_fresh=[["at_new", None]])
+        plain = {"check": "X", "before": "OPEN", "after": "FAIL",
+                 "failing_after": [["at_new", None]]}
+        for want, row in (
+                ("PASS", self._row()),
+                ("PASS_FOR_NEW_WORK", self._row(fix="FAIL", evidence=[
+                    self.CARRIED])),
+                ("FAIL", self._row(fix="FAIL", evidence=[new])),
+                ("FAIL", self._row(fix="FAIL", evidence=[self.CARRIED,
+                                                         plain])),
+                ("FAIL", self._row(fix="FAIL", evidence=[
+                    {"check": "CONTRACT_MARK", "era_consistent": "FAIL"}])),
+                ("OPEN", self._row(fix="OPEN")),
+                ("FAIL", self._row(mechanism="FAIL")),
+                ("FAIL", self._row(proof="OPEN")),
+                ("FAIL", {"requirement": "D-TF-1", "missing": True})):
+            self.assertEqual(auditor.current_of(row), want, row)
+            self.assertIn(want, auditor.CURRENT)
+
+    def test_a_row_that_is_no_pass_needs_its_reason(self):
+        rows = {"rows": [
+            self._row("D-TF-109"),
+            self._row("D-TF-70", fix="FAIL", evidence=[self.CARRIED]),
+            self._row("D-TF-108", fix="OPEN")]}
+        docs = {"D-TF-70": {"requirement": "It asks.", "production": [
+            {"check": "REVISION_SELECTION", "applies_to": "revision"}]}}
+        with self.assertRaises(SystemExit) as raised:
+            auditor.requirement_rows(rows, docs, {"D-TF-70": "old work"})
+        self.assertEqual(str(raised.exception),
+                         "refused: no reason stated for D-TF-108")
+        out = auditor.requirement_rows(rows, docs, {
+            "D-TF-70": "old work", "D-TF-108": "none proposed",
+            "D-TF-109": "unused"})
+        self.assertEqual([(r["requirement"], r["current"], r["reason"])
+                          for r in out], [
+            ("D-TF-70", "PASS_FOR_NEW_WORK", "old work"),
+            ("D-TF-108", "OPEN", "none proposed"),
+            ("D-TF-109", "PASS", None)])
+        (check,) = out[0]["checks"]
+        self.assertEqual((check["scope"], check["before"], check["after"],
+                          check["after_for_new_work"],
+                          check["carried_objectives"], check["failing_now"]),
+                         ("revision", "FAIL", "FAIL", "PASS", ["obj_old"],
+                          []))
+        self.assertEqual(out[0]["asks"], "It asks.")
+        # With no reasons file, the rows are stated without them.
+        self.assertEqual(len(auditor.requirement_rows(rows, docs)), 3)
+
+    def test_the_reconciliation_is_written_beside_the_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scan = self._world(tmp, rows=[self._row(
+                fix="FAIL", evidence=[self.CARRIED])])
+            out = os.path.join(tmp, "out")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(auditor.main(
+                    ["--scan", scan, "--out", out]), 0)
+            with open(os.path.join(out, "requirement_reconciliation.json"),
+                      encoding="utf-8") as fh:
+                doc = json.load(fh)
+            with open(os.path.join(out, "requirement_reconciliation.md"),
+                      encoding="utf-8") as fh:
+                text = fh.read()
+        (row,) = doc["requirements"]
+        self.assertEqual((row["requirement"], row["current"],
+                          row["era_start_utc"]),
+                         ("D-TF-70", "PASS_FOR_NEW_WORK",
+                          "2026-11-29T04:13:00Z"))
+        self.assertTrue(row["asks"])
+        self.assertEqual(doc["current"], {"PASS_FOR_NEW_WORK": 1})
+        self.assertIn("REVISION_SELECTION: FAIL (3) then FAIL (11);"
+                      " new work PASS", text)
+
+    def test_a_requirement_file_changed_since_the_scan_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scan = self._world(tmp, row_sha="sha256:" + "0" * 64)
+            with self.assertRaises(SystemExit) as raised:
+                auditor.reconcile(scan)
+        self.assertEqual(str(raised.exception), "refused: %s is not the file"
+                         " the scan read" % self.ROW)
 
     def test_each_objective_is_stated_from_the_scan_alone(self):
         with tempfile.TemporaryDirectory() as tmp:

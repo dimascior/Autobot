@@ -12,12 +12,20 @@ other objectives, and two words that are kept apart:
   derivation of it, the reviews that govern the work and the objectives it
   requires (SEMANTIC below). A completed lifecycle never stands for it.
 
-    python audit.py --scan SCAN --out FOLDER
+And the requirement reconciliation (section 25): one entry per requirement
+row, from the scan's own reconciliation: mechanism, fix and proof; before and
+after by check; era and scope; its current verdict (CURRENT below); and, for
+each row that is not PASS, the reason stated in the file ``--reasons`` names.
+With that file given, a row that is not PASS and has no reason is refused.
 
-It reads the scan's facts, verdicts and copy of the plan store, derives each
-completed run's fulfillment with the verifier's rules (verify.py), and writes
-FOLDER/fulfillment_audit.json and FOLDER/fulfillment_audit.md. It reads no
-live database and writes nothing else.
+    python audit.py --scan SCAN --out FOLDER [--reasons FILE]
+
+It reads the scan's facts, verdicts and copy of the plan store and the
+requirement files the scan read (refused when they have changed since),
+derives each completed run's fulfillment with the verifier's rules
+(verify.py), and writes fulfillment_audit and requirement_reconciliation
+(.json and .md) into FOLDER. It reads no live database and writes nothing
+else.
 """
 import argparse
 import json
@@ -292,22 +300,167 @@ def markdown(doc):
     return "\n".join(lines) + "\n"
 
 
+# ------------------------------------------- the requirements (section 25)
+
+RECONCILIATION_ID = "requirement-reconciliation/v1"
+
+# What a requirement comes to in this generation.
+CURRENT = {
+    "PASS": "its mechanism, its fix and its proof read PASS",
+    "PASS_FOR_NEW_WORK": "its mechanism and proof read PASS, and so does"
+                         " every check over the objectives begun after its"
+                         " era; what fails after the era belongs to"
+                         " objectives begun before it, whose older work came"
+                         " across",
+    "OPEN": "nothing after its era to read; its tests stand for it",
+    "FAIL": "a check fails over work begun after its era, or its mechanism"
+            " or proof does not hold",
+}
+
+
+def current_of(row):
+    """One requirement row's current verdict (CURRENT)."""
+    if row.get("missing") or row.get("mechanism") != "PASS" or \
+            row.get("independent_proof") != "PASS":
+        return "FAIL"
+    if row.get("fix_shown") == "PASS":
+        return "PASS"
+    for e in row.get("production_evidence") or []:
+        after = e.get("after") or e.get("era_consistent")
+        if after == "FAIL" and e.get("after_fresh") != "PASS":
+            return "FAIL"
+    return "OPEN" if row.get("fix_shown") == "OPEN" else "PASS_FOR_NEW_WORK"
+
+
+def requirement_rows(reconciliation, requirements, reasons=None):
+    """One entry per requirement row, by its number. ``requirements`` are
+    the row files as the scan read them (verify.read_requirements);
+    ``reasons`` names why each row that is not PASS is not."""
+    out, unexplained = [], []
+    for r in sorted(reconciliation["rows"], key=lambda r: int(
+            r["requirement"].rsplit("-", 1)[1])):
+        rid, doc = r["requirement"], requirements.get(r["requirement"]) or {}
+        checks = []
+        for p, e in zip(doc.get("production") or [],
+                        r.get("production_evidence") or []):
+            apart = e.get("after_carried")
+            failing = e.get("failing_after_fresh") if apart else e.get(
+                "failing_after", e.get("inconsistent"))
+            checks.append({
+                "check": e["check"], "scope": p.get("applies_to", "any"),
+                "before": e.get("before"),
+                "after": e.get("after") or e.get("era_consistent"),
+                "after_for_new_work": e.get("after_fresh"),
+                "items_before": e.get("items_before"),
+                "items_after": e.get("items_after", e.get("items")),
+                "not_applicable": (e.get("not_applicable_before") or 0) +
+                (e.get("not_applicable_after") or 0),
+                "carried_objectives": (apart or {}).get("objectives") or [],
+                "failing_now": [f[0] if isinstance(f, list) else f
+                                for f in failing or []]})
+        current = current_of(r)
+        reason = (reasons or {}).get(rid)
+        if reasons is not None and current != "PASS" and not reason:
+            unexplained.append(rid)
+        out.append({
+            "requirement": rid, "asks": doc.get("requirement"),
+            "commit": r.get("commit"),
+            "era_start_utc": (r.get("era") or {}).get("start_utc"),
+            "era_basis": (r.get("era") or {}).get("basis"),
+            "mechanism": r.get("mechanism"), "fix": r.get("fix_shown"),
+            "proof": r.get("independent_proof"), "checks": checks,
+            "current": current,
+            "reason": reason if current != "PASS" else None})
+    if unexplained:
+        raise SystemExit("refused: no reason stated for %s"
+                         % ", ".join(unexplained))
+    return out
+
+
+def reconcile(scan, reasons=None):
+    facts, _verdicts = load(scan)
+    root = os.path.dirname(os.path.dirname(HERE))
+    requirements = V.read_requirements(root, facts["scan.json"])
+    read = dict((name, sha) for name, sha in (
+        facts["generation.json"].get("requirements") or {}).get("files")
+        or [])
+    for rid, doc in sorted(requirements.items()):
+        want = read.get(os.path.basename(doc.get("_file") or doc["file"]))
+        if want is not None and doc.get("_sha256") != want:
+            raise SystemExit("refused: %s is not the file the scan read"
+                             % (doc.get("_file") or doc["file"]))
+    rows = requirement_rows(V.read_json(os.path.join(
+        scan, "verdicts", "reconciliation.json")), requirements, reasons)
+    return {"reconciliation": RECONCILIATION_ID,
+            "scan": os.path.basename(os.path.normpath(scan)),
+            "generation": facts["objectives.json"].get("generation"),
+            "requirements": rows,
+            "current": {w: sum(1 for r in rows if r["current"] == w)
+                        for w in sorted({r["current"] for r in rows})},
+            "words": CURRENT}
+
+
+def reconciliation_markdown(doc):
+    """The reconciliation as a table, one row per requirement."""
+    lines = ["# Requirement reconciliation", "",
+             "Scan `%s`, generation `%s`. Before and after are each check's"
+             " readings before and after the row's era, with how many records"
+             " it read." % (doc["scan"], doc["generation"]), "",
+             "| Requirement | Commit | Era from | Scope | Mechanism | Fix |"
+             " Proof | Before and after, by check | Current | Reason |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in doc["requirements"]:
+        said = []
+        for c in r["checks"]:
+            text = "%s: %s" % (c["check"], c["after"] if c["before"] is None
+                               else "%s (%s) then %s (%s)" % (
+                                   c["before"], c["items_before"],
+                                   c["after"], c["items_after"]))
+            if c["after_for_new_work"]:
+                text += "; new work %s" % c["after_for_new_work"]
+            if c["not_applicable"]:
+                text += "; not applicable to %d" % c["not_applicable"]
+            said.append(text)
+        lines.append("| %s |" % " | ".join(_cell(v) for v in (
+            r["requirement"], "`%s`" % (r["commit"] or "")[:7],
+            r["era_start_utc"], ", ".join(sorted(set(
+                c["scope"] for c in r["checks"]))),
+            r["mechanism"], r["fix"], r["proof"], "; ".join(said),
+            r["current"], r["reason"])))
+    lines += ["", "What each current verdict means, with how many rows have"
+              " it:", ""]
+    lines += ["- %s (%d): %s" % (w, n, CURRENT.get(w, w))
+              for w, n in sorted(doc["current"].items())]
+    return "\n".join(lines) + "\n"
+
+
+def _write(folder, name, doc, text):
+    for suffix, body in ((".json", json.dumps(
+            doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n"),
+            (".md", text)):
+        with open(os.path.join(folder, name + suffix), "w",
+                  encoding="utf-8", newline="\n") as fh:
+            fh.write(body)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="the semantic fulfillment audit"
-                                            " of one scan")
+                                            " and the requirement"
+                                            " reconciliation of one scan")
     p.add_argument("--scan", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--reasons", help="a JSON object: why each requirement"
+                                     " that is not PASS is not")
     args = p.parse_args(argv)
     doc = audit(args.scan)
+    rows = reconcile(args.scan, V.read_json(args.reasons)
+                     if args.reasons else None)
     os.makedirs(args.out, exist_ok=True)
-    for name, text in (
-            ("fulfillment_audit.json", json.dumps(
-                doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n"),
-            ("fulfillment_audit.md", markdown(doc))):
-        with open(os.path.join(args.out, name), "w", encoding="utf-8",
-                  newline="\n") as fh:
-            fh.write(text)
+    _write(args.out, "fulfillment_audit", doc, markdown(doc))
+    _write(args.out, "requirement_reconciliation", rows,
+           reconciliation_markdown(rows))
     print(json.dumps(doc["semantic"], sort_keys=True))
+    print(json.dumps(rows["current"], sort_keys=True))
     return 0
 
 
