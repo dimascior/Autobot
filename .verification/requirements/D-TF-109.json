@@ -3,6 +3,8 @@
  "build": "B27-series",
  "decision": "The user's work order 5 (2026-12-03), sections 29 and 30 (the final adversarial review: Orchestrator lifecycle), DEC-16 (a refused decision is told) and I-9 (the Delegator is asked once per organizational state).",
  "commit": "0caf82954738c822c2076243b6aa951edffab661",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
  "requirement": "Nothing of the Delegator's answer disappears. A decision that is not well formed is returned to it once with the reason; still malformed, it stays in the recorded answer, marked, and the application refuses it with the reason. The run's view lists every decision that was not applied, with its reason. A malformed decision, a repair that names no unit of the run and a refused objective candidate each ask the Delegator once more, at most ten distinct ones per run.",
  "mechanism": [
   {"path": "src/intelligence/orchestrator.py",

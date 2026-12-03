@@ -3,6 +3,8 @@
  "build": "B27-series",
  "decision": "The user's work order 5 (2026-12-03), sections 29 and 30 (organizational learning: demonstrations, retention and release, established seats), and DEC-25: a demonstration whose result its review rejected does not count toward a seat.",
  "commit": "063f8ae4b7c560bc6fb16ddd8790b0bd38575ab1",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
  "requirement": "A demonstration does not count toward a seat while the newest finished, examined, judged review of exactly the result it demonstrates rejected it, whichever path the work came from: an orchestration unit's (as before), or the Engineer's own. It stays a recorded fact.",
  "mechanism": [
   {"path": "src/intelligence/closure.py",

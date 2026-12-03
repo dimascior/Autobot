@@ -515,3 +515,31 @@ only what its reviewer is given. It is one line of one session's summary; the
 reviewer judged the commit itself.
 
 The rows' files are unchanged.
+
+## C23. What C21 left is done by the second self-repair run; the rows D-TF-102 to D-TF-109 begin with it (recorded 2026-12-03)
+
+**C21's last paragraph** says the first fix kept no record of a recurrence and
+made a new objective for old evidence too. The second self-repair run
+(obj-sr-20261203201758, ln_3d52acfac14a7e14c612c584b60eefcd, code 074c6e1)
+stated its six rules in the fix objective's own text. Its session built the
+change once; its independent review checked each rule and accepted it
+(21:39:27Z, ACCEPT_WITH_NOTES); the standing allowance published exactly that
+commit (21:39:46Z, one use, two left); its objective was FULFILLED; and the
+restarted driver (ln_ae102e9dae31aa242c0001d467f0f3f7) ran the fix's five tests
+from its own code (21:57:51Z, 5 passed). The published commit is
+f4636aed3278f60d3612d64e11d2a78a1f54786b. Row D-TF-95 describes it; its era
+starts with that restart.
+
+**The rows D-TF-102 to D-TF-109** took their commits' own times as their eras.
+The first self-repair run was still going then, on code that holds none of
+those commits (0a20d83, and its own fix 5ba37a7 after the restart), so its
+events counted as made under rules that code did not have. They passed, so no
+reading was wrong, but the label was. Each of the eight rows now states the
+start of the first launch whose code holds its commit (2026-12-03T20:17:58.968Z)
+and why. The first run's events read as before it.
+
+**A package's self_deployment.json** named each standing grant by its sequence,
+objective, basis and time only; section 23 of work order 5 asks for the
+authority it was made under. The packager now states that record for each
+grant, and the validator derives it again (488b0ba). Packages sealed before it
+are unchanged: no standing grant existed when they were made.

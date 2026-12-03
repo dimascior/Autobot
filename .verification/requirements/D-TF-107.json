@@ -3,6 +3,8 @@
  "build": "B27-series",
  "decision": "The user's work order 5 (2026-12-03), sections 9, 10, 29 and 30 (objective relations and standing receipts that hold across a restart; the final adversarial review), and phases 10 and 11 of their work order of 2026-12-02 (a REQUIRED_BY child holds its parent back).",
  "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
  "requirement": "An admitted candidate's decision, its relation to its parent and the standing objective's receipt of it are one transaction: a process that ends during an admission leaves the candidate PROPOSED, and the next admission makes all three. An objective this very candidate had already added is the one it mints.",
  "mechanism": [
   {"path": "src/intelligence/candidates.py",

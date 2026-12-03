@@ -3,6 +3,8 @@
  "build": "B27-series",
  "decision": "The user's work order 5 (2026-12-03), sections 10, 23 and 29: the authority record of a standing grant is complete, and its permit is bound to the exact candidate.",
  "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
  "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
                   "src/autobot/models.py", "src/autobot/journal.py",
                   "src/autobot/registry.py", "src/autobot/principals.py",

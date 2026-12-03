@@ -3,6 +3,8 @@
  "build": "B27-series",
  "decision": "The user's routing design (their words of 2026-12-02 and work order 5: an objective with design constraints is the Engineer's; the Delegator alone plans one that needs no design), and work order 5 (2026-12-03), sections 4, 29 and 30.",
  "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
  "requirement": "A candidate states design constraints only with ENGINEER_ELEVATED, the one route whose planner reads them; any other is refused, and both planners' instructions say so. The Engineer is told why in the same cycle; the Delegator is by D-TF-109. A run of another route whose objective has design constraints completes with that in the record its fulfillment rests on.",
  "mechanism": [
   {"path": "src/intelligence/candidates.py",
