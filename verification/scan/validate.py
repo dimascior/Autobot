@@ -169,6 +169,14 @@ class Sources:
             return []
         return V.read_json(path).get("engineering") or []
 
+    def change_items(self):
+        """The verifier's D-TF-100 and D-TF-101 verdicts of this scan, one
+        per run, review and grant (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("changes") or []
+
     def self_update_items(self):
         """The verifier's D-TF-96 and D-TF-97 verdicts of this scan, one per
         subject (verdicts/objectives.json)."""
@@ -652,6 +660,12 @@ def check_closure(docs, src, fails):
     if left is not None:
         reject = bool(left["rejected"])
         unreviewed = left["unreviewed"]
+    # D-TF-100: an orchestrated run's source changes are governed by theirs.
+    changed = change_left_derived(src, oid) \
+        if taken.get("completion_policy") == V.CH_POLICY else None
+    if changed is not None:
+        reject = reject or bool(changed["rejected"])
+        unreviewed = sorted(set(unreviewed) | set(changed["unreviewed"]))
     own = fulfillment_derived(
         any(r["status"] == "ACTIVE" for r in run_rows),
         retired or (left or {}).get("given_up"), reject,
@@ -663,6 +677,12 @@ def check_closure(docs, src, fails):
         fails.add("DERIVATION_MISMATCH",
                   "fulfillment_status/basis/engineering_review",
                   "stated %s, derived %s" % (stated_left, left))
+    stated_changed = (stated_doc.get("basis") or {}).get("change_review")
+    if "change_review" in (stated_doc.get("basis") or {}) and \
+            V.canon(stated_changed) != V.canon(changed):
+        fails.add("DERIVATION_MISMATCH",
+                  "fulfillment_status/basis/change_review",
+                  "stated %s, derived %s" % (stated_changed, changed))
     status = stated_doc.get("fulfillment")
     if status != own:
         fails.add("DERIVATION_MISMATCH", "fulfillment_status/fulfillment",
@@ -1185,7 +1205,7 @@ def check_publication(docs, src, fails):
         return {"units": 0}
     oid = stated.get("objective_id")
     derived = dict((i["subject"], i) for i in V.publication_checks(
-        {"publication.json": doc}))
+        {"publication.json": doc, "changes.json": changes_derived(src)}))
     scan = dict((i.get("subject"), i) for i in src.publication_items())
     mine = [w for w in doc.get("waits") or [] if w["objective_id"] == oid]
     said = dict((u.get("sequence_id"), u) for u in stated["units"] or [])
@@ -1280,6 +1300,140 @@ def engineering_left_derived(src, oid):
             w["sequence_id"] for w in run.get("work") or []
             if w.get("sequence_id") and w.get("state") in V.ER_GIVEN_UP]
     return left
+
+
+def changes_derived(src):
+    """The facts of the source changes re-derived from the generation's copy
+    by the verifier's own reader (with the acceptances its journal holds)."""
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    d.journal()
+    return d.changes()
+
+
+def change_truth(src):
+    """What the verifier's D-TF-100 and D-TF-101 checks read, re-derived
+    from the generation's copy."""
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store = src.intel, src.auth, src.store
+    return {"changes.json": changes_derived(src),
+            "self_update.json": d.self_update(),
+            "sequences.json": {"sequences": src.auth.rows(
+                "SELECT sequence_id, record_hash FROM sequences")}}
+
+
+def change_left_derived(src, oid):
+    """What the reviews of an orchestrated objective's source changes leave
+    unaccepted, re-derived from the generation's own copy."""
+    truth = change_truth(src)
+    derived = dict((i["subject"], i) for i in V.change_checks(truth)
+                   if i["kind"] == "run")
+    left = {"policy": V.CH_POLICY, "rejected": [], "unreviewed": []}
+    for run in truth["changes.json"].get("runs") or []:
+        if run["objective_id"] != oid or (run.get("recorded") or {}).get(
+                "completion_policy") != V.CH_POLICY:
+            continue
+        item = derived.get(run["orchestration_id"]) or {}
+        for c in (item.get("derived") or {}).get("changes") or []:
+            if c[2] in ("REJECTED", "UNREVIEWED"):
+                left[c[2].lower()].append(c[0])
+    return left
+
+
+def check_changes(docs, src, fails):
+    """Work order 5 (D-TF-100, D-TF-101): the package's change-review
+    document, derived again from the generation's copy: the runs that are
+    the objective's, their changes and recorded outcome, the reviews made of
+    them, each run's, review's and grant's reading (which must be the
+    scan's), each reading's verdict and the document's."""
+    stated = docs.get("change_review.json")
+    if stated is None:
+        return {"runs": None}
+    if stated.get("runs") is None:
+        return {"runs": 0}
+    oid = stated.get("objective_id")
+    truth = change_truth(src)
+    doc = truth["changes.json"]
+    derived = dict(((i["kind"], i["subject"]), i)
+                   for i in V.change_checks(truth))
+    scan = dict(((i.get("kind"), i.get("subject")), i)
+                for i in src.change_items())
+    mine = [r for r in doc.get("runs") or [] if r["objective_id"] == oid]
+    said = dict((r.get("orchestration_id"), r) for r in stated["runs"] or [])
+    if sorted(said) != sorted(r["orchestration_id"] for r in mine):
+        fails.add("DERIVATION_MISMATCH", "change_review/runs",
+                  "stated %s, derived %s" % (sorted(said), sorted(
+                      r["orchestration_id"] for r in mine)))
+    keys = {("run", r["orchestration_id"]) for r in mine}
+    reviews = set()
+    for r in mine:
+        u = said.get(r["orchestration_id"]) or {}
+        ours = [[c["node_key"], c["status"], c["bindings"], c["reviews"]]
+                for c in r["changes"]]
+        for key, theirs, own in (
+                ("changes", u.get("changes"), ours),
+                ("recorded", u.get("recorded"), r.get("recorded"))):
+            if V.canon(theirs) != V.canon(own):
+                fails.add("DERIVATION_MISMATCH", "change_review/runs[%s]/%s"
+                          % (r["orchestration_id"], key),
+                          "stated %s, derived %s" % (theirs, own))
+        for c in r["changes"]:
+            keys |= {("grant", b[0]) for b in c["bindings"]}
+            reviews |= {x[2] for x in c["reviews"]}
+    keys |= {("review", s) for s in reviews}
+    told = dict((r.get("sequence_id"), r) for r in stated.get(
+        "reviews") or [])
+    for r in doc.get("reviews") or []:
+        if r["sequence_id"] not in reviews:
+            continue
+        theirs = told.pop(r["sequence_id"], {})
+        for key in ("reviews_record", "before_publication", "attempt_id",
+                    "specialist_id", "accepted_seq", "accepted_utc",
+                    "examined", "judgment", "source_revision", "candidate",
+                    "waits_for_acceptance", "prompt_names_record",
+                    "commit_shown"):
+            if V.canon(theirs.get(key)) != V.canon(r.get(key)):
+                fails.add("DERIVATION_MISMATCH", "change_review/reviews[%s]"
+                          "/%s" % (r["sequence_id"], key), "stated %s,"
+                          " derived %s" % (theirs.get(key), r.get(key)))
+    if told:
+        fails.add("DERIVATION_MISMATCH", "change_review/reviews",
+                  "stated %s, not of this objective" % sorted(told))
+    subjects = dict(((s.get("kind"), s.get("subject")), s)
+                    for s in stated.get("subjects") or [])
+    ours = {k: i for k, i in derived.items() if k in keys}
+    if sorted(subjects) != sorted(ours):
+        fails.add("DERIVATION_MISMATCH", "change_review/subjects",
+                  "stated %s, derived %s" % (sorted(subjects)[:6],
+                                             sorted(ours)[:6]))
+    for key, item in ours.items():
+        theirs = (subjects.get(key) or {}).get("checks")
+        if V.canon(theirs) != V.canon(item["checks"]):
+            fails.add("DERIVATION_MISMATCH",
+                      "change_review/subjects[%s]/checks" % key[1],
+                      "stated %s, derived %s" % (theirs, item["checks"]))
+        if V.canon((scan.get(key) or {}).get("checks")) != V.canon(
+                item["checks"]):
+            fails.add("DERIVATION_MISMATCH",
+                      "change_review/checks[%s]" % key[1],
+                      "derived %s, the scan's %s" % (
+                          item["checks"], (scan.get(key) or {}).get(
+                              "checks")))
+    own = {}
+    for kind in V.CH_KINDS:
+        own[kind] = _verdict_of([i["checks"].get(kind)
+                                 for i in ours.values()])
+        said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
+            "verdict")
+        if said_kind != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "change_review/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said_kind, own[kind]))
+    whole = _verdict_of(list(own.values()))
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "change_review/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"runs": len(mine), "readings": own, "changes": whole}
 
 
 def check_engineering(docs, src, fails):
@@ -1419,7 +1573,8 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("REALIZATION", check_realization),
           ("REALIZATION_RECORDS", check_realization_records),
           ("D-TF-92", check_publication), ("D-TF-94", check_engineering),
-          ("D-TF-96/97", check_self_update))
+          ("D-TF-96/97", check_self_update),
+          ("D-TF-100/101", check_changes))
 
 
 def validate(folder, src):
@@ -1597,6 +1752,26 @@ FAULTS = [
      lambda d: _first((d_ for r in d["runs"] for d_ in (
          r.get("derived") or {}).get("designs") or []),
          lambda d_: True).update(review_sequence_id="sq_" + "f" * 32)),
+    # Work order 5 (D-TF-100, D-TF-101): a package that overstates or loses
+    # any part of a source change's review.
+    ("a source change's reading verdict flipped", "DERIVATION_MISMATCH",
+     "change_review.json",
+     lambda d: (lambda s: s["checks"].update(
+         {k: "FAIL" if v != "FAIL" else "PASS"
+          for k, v in s["checks"].items()}))(_first(
+              d["subjects"], lambda s: s["checks"]))),
+    ("a source change's review judged otherwise", "DERIVATION_MISMATCH",
+     "change_review.json",
+     lambda d: (lambda r: r.update(
+         judgment="ACCEPT" if r.get("judgment") != "ACCEPT" else "REJECT"))(
+             _first(d["reviews"], lambda r: r.get("judgment")))),
+    ("a source change's review said to have read another commit",
+     "DERIVATION_MISMATCH", "change_review.json",
+     lambda d: _first(d["reviews"], lambda r: r.get("candidate")).update(
+         source_revision="0" * 40)),
+    ("a source change dropped from its run", "DERIVATION_MISMATCH",
+     "change_review.json",
+     lambda d: _first(d["runs"], lambda r: r["changes"])["changes"].pop()),
     # Work order 5 (D-TF-96, D-TF-97).
     ("a self-update subject's reading stated otherwise",
      "DERIVATION_MISMATCH", "self_deployment.json",

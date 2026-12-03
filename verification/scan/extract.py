@@ -56,7 +56,14 @@ from urllib.request import pathname2url
 # v11 (work order 5): engineering.json states the objective's waits for
 # authority (D-TF-98); sessions.json states the ids each session's gates used
 # and the ids its refusals call used (D-TF-99).
-EXTRACTOR_ID = "scan-extractor/v11"
+# v12 (work order 5): changes.json (D-TF-100: the orchestrated runs' source
+# changes with the reviews made of them; D-TF-101: the reviews that come
+# before publication, and the scopes that state the rule).
+EXTRACTOR_ID = "scan-extractor/v12"
+# D-TF-100: the path whose source changes it reads, and the work profiles
+# that make a unit a source change (autobot.work_profile).
+CHANGE_MODE = "ORCHESTRATOR_ELEVATED"
+CHANGE_PROFILES = ("ENGINEERING", "GENERAL_OPERATION")
 # D-TF-96, D-TF-97 (work order 5): the standing objective's records and the
 # self-update events (problems.py, driver.py).
 SU_STANDING_META = "standing_engineering_objective"
@@ -111,6 +118,29 @@ def stated_engineering_outcome(value):
             "rejected": list(basis.get("rejected") or []),
             "unreviewed": list(basis.get("unreviewed") or []),
             "designs": designs}
+
+
+def stated_change_outcome(value):
+    """What a run's recorded outcome states of D-TF-100: its fulfillment
+    (and its own, apart from what it awaits), the completion policy it
+    names, and each source change with the review that governs it, as
+    stated; None when it is not a record."""
+    if not isinstance(value, dict):
+        return None
+    basis = value.get("basis") if isinstance(value.get("basis"), dict) \
+        else {}
+    review = basis.get("change_review") \
+        if isinstance(basis.get("change_review"), dict) else {}
+    return {"fulfillment": value.get("fulfillment"),
+            "own_fulfillment": basis.get("own_fulfillment"),
+            "completion_policy": basis.get("completion_policy"),
+            "changes": [[c.get("node_key"), c.get("sequence_id"),
+                         c.get("state"), c.get("required"),
+                         c.get("review_sequence_id"), c.get("judgment")]
+                        for c in review.get("changes") or []
+                        if isinstance(c, dict)]}
+
+
 # A source-modifying result states its effect as one JSON object naming the
 # ref and the value it proposes (C4-M1).
 EFFECT_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
@@ -2311,6 +2341,198 @@ class Ledger:
                 if meta else None})
         return {"runs": runs}
 
+    def changes(self):
+        """D-TF-100, D-TF-101 (work order 5): each orchestrated run with
+        source changes (its contract units of a source-modifying profile,
+        reviews excepted), with each change's bindings and the bindings of
+        every review unit that reviews it directly, whether the standing
+        objective received the run's objective, and the outcome the runtime
+        recorded; every review so named and every review that comes before
+        publication, with what its own result says, the candidate its
+        assignment names, the revision it worked from, what its contract
+        waits for and names, and whether its transcript holds the
+        candidate's commit; the specialists of each change; and the scopes
+        the standing objective has had with the review rule each states."""
+        def has(conn, table):
+            return first(conn, "SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = ?", (table,)) is not None
+
+        if not has(self.intel, "orchestration_runs"):
+            return {"runs": [], "reviews": [], "authors": {}, "scopes": []}
+        scopes = []
+        if has(self.intel, "workforce_events"):
+            for e in fetch(self.intel, "SELECT facts, recorded_utc FROM"
+                                       " workforce_events WHERE event_kind ="
+                                       " 'standing_scope' ORDER BY event_id"):
+                scope = (loads(e["facts"], {}) or {}).get("scope") or {}
+                scopes.append([e["recorded_utc"], (scope.get(
+                    "review") or {}).get("publication")])
+        received = set(r["objective_id"] for r in fetch(
+            self.intel, "SELECT objective_id FROM standing_receipts"))
+        standing = first(self.intel, "SELECT value FROM meta WHERE key = ?",
+                         (SU_STANDING_META,))
+        if standing:
+            received.add(standing["value"])
+        about = {}
+        for p in fetch(self.intel, "SELECT sequence_id, body FROM proposals"
+                                   " WHERE class = 'REQUEST_REVIEW' AND"
+                                   " status = 'ADMITTED' AND sequence_id IS"
+                                   " NOT NULL ORDER BY created_utc, rowid"):
+            review_of = (loads(p["body"], {}) or {}).get("review_of")
+            if isinstance(review_of, dict):
+                about.setdefault(p["sequence_id"], [
+                    review_of.get("record_hash"),
+                    bool(review_of.get("before_publication"))])
+        used = set(sid for sid, entry in about.items() if entry[1])
+        runs, work = [], set()
+        for run in fetch(self.intel, "SELECT * FROM orchestration_runs WHERE"
+                                     " mode = ? ORDER BY created_utc,"
+                                     " orchestration_id", (CHANGE_MODE,)):
+            rid = run["orchestration_id"]
+            nodes = fetch(self.intel, "SELECT * FROM orchestration_nodes"
+                                      " WHERE orchestration_id = ? ORDER BY"
+                                      " created_utc, rowid", (rid,))
+            edges = fetch(self.intel, "SELECT * FROM orchestration_edges"
+                                      " WHERE orchestration_id = ? ORDER BY"
+                                      " rowid", (rid,))
+            reviewers = {}
+            for rv in nodes:
+                if (rv.get("organizational_role") or "").lower() != \
+                        "reviewer":
+                    continue
+                inbound = [e for e in edges
+                           if e["target_node_id"] == rv["node_id"]]
+                named = [e for e in inbound
+                         if e["dependency_kind"] == "REVIEW_OF"] \
+                    or inbound[:1]
+                for e in named:
+                    reviewers.setdefault(e["source_node_id"], []).append(rv)
+
+            def bound(node_id):
+                return fetch(self.intel, "SELECT * FROM"
+                                         " orchestration_authority_bindings"
+                                         " WHERE node_id = ? AND sequence_id"
+                                         " IS NOT NULL ORDER BY"
+                                         " binding_ordinal, rowid",
+                             (node_id,))
+            changes = []
+            for n in nodes:
+                if n.get("realization_kind") != "TASK_CONTRACT" or \
+                        n.get("work_profile") not in CHANGE_PROFILES or \
+                        (n.get("organizational_role") or "").lower() == \
+                        "reviewer":
+                    continue
+                mine, judged = [], []
+                for b in bound(n["node_id"]):
+                    seq = first(self.auth, "SELECT record_hash FROM sequences"
+                                           " WHERE sequence_id = ?",
+                                (b["sequence_id"],)) or {}
+                    mine.append([b["sequence_id"], seq.get("record_hash"),
+                                 b["binding_ordinal"], b["status"]])
+                    work.add(b["sequence_id"])
+                for rv in reviewers.get(n["node_id"]) or []:
+                    for b in bound(rv["node_id"]):
+                        judged.append([rv["node_key"], rv["status"],
+                                       b["sequence_id"],
+                                       b["binding_ordinal"], b["bound_utc"],
+                                       b["status"]])
+                        used.add(b["sequence_id"])
+                changes.append({"node_id": n["node_id"],
+                                "node_key": n["node_key"],
+                                "status": n["status"], "bindings": mine,
+                                "reviews": judged,
+                                "source": self.plan_ref(
+                                    "orchestration_nodes", n)})
+            if not changes:
+                continue
+            meta = first(self.intel, "SELECT * FROM meta WHERE key = ?",
+                         ("outcome:" + rid,))
+            runs.append({
+                "orchestration_id": rid, "objective_id": run["objective_id"],
+                "run_status": run["status"],
+                "run_completed_utc": run.get("completed_utc"),
+                "received": run["objective_id"] in received,
+                "changes": changes,
+                "recorded": stated_change_outcome(
+                    loads(meta["value"], None)) if meta else None,
+                "recorded_source": self.plan_ref("meta", meta)
+                if meta else None})
+        reviews = [self.change_review(sid, about) for sid in sorted(used)]
+        for r in reviews:
+            for seq in fetch(self.auth, "SELECT sequence_id FROM sequences"
+                                        " WHERE record_hash = ?",
+                             (r["reviews_record"],)):
+                work.add(seq["sequence_id"])
+        authors = {}
+        for sid in sorted(work):
+            authors[sid] = sorted(set(a["specialist_id"] for a in fetch(
+                self.intel, "SELECT specialist_id FROM project_assignments"
+                            " WHERE sequence_id = ? AND status !="
+                            " 'ABANDONED'", (sid,)) if a["specialist_id"]))
+        return {"runs": runs, "reviews": reviews, "authors": authors,
+                "scopes": scopes}
+
+    def change_review(self, sid, about):
+        """One review of a source change, from the authority's records, its
+        assignment, its contract, its result and its transcript."""
+        record, before = about.get(sid) or [None, False]
+        seq = first(self.auth, "SELECT state, record_hash FROM sequences"
+                               " WHERE sequence_id = ?", (sid,)) or {}
+        att = first(self.auth, "SELECT attempt_id FROM attempts WHERE"
+                               " sequence_id = ? AND state = 'VERIFIED' ORDER"
+                               " BY rowid DESC LIMIT 1", (sid,))
+        aid = att["attempt_id"] if att else None
+        assignment = first(self.intel, "SELECT * FROM project_assignments"
+                                       " WHERE attempt_id = ?", (aid,)) \
+            if aid else None
+        execution = loads((assignment or {}).get("execution"), {}) or {}
+        named = execution.get("candidate_review")
+        candidate = [named.get("sequence_id"), named.get("attempt_id"),
+                     named.get("commit"), bool(named.get("published"))] \
+            if isinstance(named, dict) else None
+        arts = fetch(self.auth, "SELECT * FROM attempt_artifacts WHERE"
+                                " attempt_id = ? ORDER BY admitted_utc,"
+                                " admission_id", (aid,)) if aid else []
+        result = self.store.read(arts[-1]["content_sha256"], "result") \
+            if arts else None
+        shown = [w for w in fetch(
+            self.auth, "SELECT * FROM attempt_witnesses WHERE attempt_id = ?"
+                       " ORDER BY admitted_utc, admission_id", (aid,))
+            if w["witness_kind"] == "obj-13"] if aid else []
+        data = readable(self.store.read(shown[-1]["content_sha256"],
+                                        "transcript"))[0] if shown else None
+        rec = first(self.auth, "SELECT content_address FROM records WHERE"
+                               " record_hash = ?", (seq.get("record_hash"),))
+        raw = self.store.read(rec["content_address"], "record") \
+            if rec else None
+        body = loads(raw.decode("utf-8"), {}) if raw else {}
+        prompt = ((body.get("specification_inputs") or {}).get(
+            "name_to_exact_byte_sha256") or {}).get("specialist_prompt")
+        pdata = self.store.read(prompt, "frozen prompt") if prompt else None
+        accepted = self.accepted.get(sid)
+        return {
+            "sequence_id": sid, "state": seq.get("state"),
+            "reviews_record": record, "before_publication": before,
+            "attempt_id": aid,
+            "specialist_id": (assignment or {}).get("specialist_id"),
+            "accepted_seq": accepted[0] if accepted else None,
+            "accepted_utc": accepted[3] if accepted else None,
+            "examined": single_word(_marked(result, EXAMINED_MARK),
+                                    EXAMINED_WORDS) if result else None,
+            "judgment": single_word(_marked(result, JUDGMENT_MARK),
+                                    JUDGMENTS) if result else None,
+            "source_revision": execution.get("source_revision"),
+            "candidate": candidate,
+            "waits_for_acceptance": any(
+                e.get("edge_id") == "review-of"
+                for e in body.get("predecessors") or []),
+            "prompt_names_record": bool(record and pdata and
+                                        record.encode("utf-8") in pdata),
+            "commit_shown": None if not (candidate and candidate[2]) or
+            data is None else candidate[2].encode("utf-8") in data,
+            "source": self.plan_ref("project_assignments", assignment)
+            if assignment else None}
+
     def self_update(self):
         """D-TF-96, D-TF-97 (work order 5): the standing engineering
         objective and its recorded scope; every scope it has had; its
@@ -2391,12 +2613,13 @@ class Ledger:
                         classes.get(f) or "" for f in found)),
                     "decided_utc": c["decided_utc"]})
         granted = {}
-        for e in fetch(self.auth, "SELECT payload, appended_utc FROM"
+        for e in fetch(self.auth, "SELECT seq, payload, appended_utc FROM"
                                   " transition_journal ORDER BY seq"):
             p = loads(e["payload"], {}) or {}
             if p.get("machine") == "standing_permit_state" and \
                     p.get("rule") == "ch2:grant-permit":
-                granted.setdefault(p.get("subject_id"), e["appended_utc"])
+                granted.setdefault(p.get("subject_id"),
+                                   [e["seq"], e["appended_utc"]])
         grants = []
         for e in events(("standing_permit",)):
             sid = e["subject_id"]
@@ -2413,7 +2636,10 @@ class Ledger:
                                    "permitted_uses": permit["permitted_uses"],
                                    "consumed_uses": permit["consumed_uses"],
                                    "reserved_uses": permit["reserved_uses"],
-                                   "granted_utc": granted.get(sid)},
+                                   "granted_seq": (granted.get(sid) or [
+                                       None, None])[0],
+                                   "granted_utc": (granted.get(sid) or [
+                                       None, None])[1]},
                                intents=[
                                    [i["intent_id"], i["attempt_id"],
                                     i.get("target"), i.get("expected_old"),
@@ -3295,6 +3521,7 @@ def build(args):
     publication = ledger.publication()
     engineering = ledger.engineering()
     self_update = ledger.self_update()
+    changes = ledger.changes()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -3397,6 +3624,7 @@ def build(args):
     write("publication.json", publication)
     write("engineering.json", engineering)
     write("self_update.json", self_update)
+    write("changes.json", changes)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)

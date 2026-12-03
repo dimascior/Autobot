@@ -125,7 +125,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
                  "mail.json", "realization.json", "publication.json",
-                 "engineering.json", "self_update.json")
+                 "engineering.json", "self_update.json", "changes.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -2672,14 +2672,15 @@ class Derivation:
                         classes.get(f) or "" for f in (
                             found if isinstance(found, list) else []))),
                     "decided_utc": c["decided_utc"]})
-        granted = {}
-        for e in self.auth.rows("SELECT payload, appended_utc FROM"
+        granted, granted_seq = {}, {}
+        for e in self.auth.rows("SELECT seq, payload, appended_utc FROM"
                                 " transition_journal ORDER BY seq"):
             p = parse(e["payload"], {})
             if isinstance(p, dict) and \
                     p.get("machine") == "standing_permit_state" and \
                     p.get("rule") == "ch2:grant-permit":
                 granted.setdefault(p.get("subject_id"), e["appended_utc"])
+                granted_seq.setdefault(p.get("subject_id"), e["seq"])
         admitted = {}
         for p in self.intel.rows("SELECT objective_id, sequence_id,"
                                  " created_utc, rowid AS r FROM proposals"
@@ -2709,6 +2710,7 @@ class Derivation:
                                    "permitted_uses": permit["permitted_uses"],
                                    "consumed_uses": permit["consumed_uses"],
                                    "reserved_uses": permit["reserved_uses"],
+                                   "granted_seq": granted_seq.get(sid),
                                    "granted_utc": granted.get(sid)},
                                intents=intents.get(sid) or []))
         metas = {m["key"]: m for m in self.intel.rows(
@@ -2743,6 +2745,198 @@ class Derivation:
                 "deployments": events(SU_DEPLOYMENT_KINDS),
                 "received": received}
 
+    def changes(self):
+        """D-TF-100, D-TF-101, re-derived on the verifier's own reading: the
+        orchestrated runs' source changes with the reviews made of them,
+        the reviews that come before publication, the specialists of the
+        changes, and the review rule of each scope."""
+        tables = {r["name"] for r in self.intel.rows(
+            "SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+        def rows(table, sql):
+            return self.intel.rows(sql) if table in tables else []
+        if "orchestration_runs" not in tables:
+            return {"runs": [], "reviews": [], "authors": {}, "scopes": []}
+        scopes = []
+        for e in rows("workforce_events", "SELECT event_kind, facts,"
+                                          " recorded_utc FROM"
+                                          " workforce_events ORDER BY"
+                                          " event_id"):
+            if e["event_kind"] != "standing_scope":
+                continue
+            facts = parse(e["facts"], {})
+            scope = (facts if isinstance(facts, dict) else {}).get("scope")
+            rule = (scope if isinstance(scope, dict) else {}).get("review")
+            scopes.append([e["recorded_utc"], (
+                rule if isinstance(rule, dict) else {}).get("publication")])
+        owned = {r["objective_id"] for r in rows(
+            "standing_receipts",
+            "SELECT objective_id FROM standing_receipts")}
+        metas = {m["key"]: m for m in rows("meta", "SELECT * FROM meta")}
+        if SU_STANDING_META in metas:
+            owned.add(metas[SU_STANDING_META]["value"])
+        about = {}
+        for p in self.intel.rows("SELECT sequence_id, class, status, body"
+                                 " FROM proposals ORDER BY created_utc,"
+                                 " rowid"):
+            if p["class"] != "REQUEST_REVIEW" or p["status"] != "ADMITTED" \
+                    or not p["sequence_id"] or p["sequence_id"] in about:
+                continue
+            body = parse(p["body"], {})
+            of = body.get("review_of") if isinstance(body, dict) else None
+            if isinstance(of, dict):
+                about[p["sequence_id"]] = (of.get("record_hash"), bool(
+                    of.get("before_publication")))
+        seqs = {s["sequence_id"]: s for s in self.auth.rows(
+            "SELECT sequence_id, state, record_hash FROM sequences")}
+        nodes, edges, bindings = {}, {}, {}
+        for n in self.intel.rows("SELECT * FROM orchestration_nodes ORDER BY"
+                                 " created_utc, rowid"):
+            nodes.setdefault(n["orchestration_id"], []).append(n)
+        for e in self.intel.rows("SELECT * FROM orchestration_edges ORDER BY"
+                                 " rowid"):
+            edges.setdefault(e["target_node_id"], []).append(e)
+        for b in self.intel.rows("SELECT * FROM"
+                                 " orchestration_authority_bindings ORDER BY"
+                                 " binding_ordinal, rowid"):
+            if b["sequence_id"]:
+                bindings.setdefault(b["node_id"], []).append(b)
+        wanted = {sid for sid, (_r, first_) in about.items() if first_}
+        runs, work = [], set()
+        for run in self.intel.rows("SELECT * FROM orchestration_runs ORDER BY"
+                                   " created_utc, orchestration_id"):
+            if run["mode"] != CH_MODE:
+                continue
+            mine = nodes.get(run["orchestration_id"]) or []
+
+            def is_review(n):
+                return (n.get("organizational_role") or "").lower() == \
+                    "reviewer"
+            changes = []
+            for n in mine:
+                if n.get("realization_kind") != "TASK_CONTRACT" or \
+                        is_review(n) or n.get("work_profile") not in \
+                        CH_PROFILES:
+                    continue
+                judged = []
+                for rv in mine:
+                    if not is_review(rv):
+                        continue
+                    inbound = edges.get(rv["node_id"]) or []
+                    of = [e for e in inbound if e["dependency_kind"] ==
+                          "REVIEW_OF"] or inbound[:1]
+                    for _e in [e for e in of
+                               if e["source_node_id"] == n["node_id"]]:
+                        for b in bindings.get(rv["node_id"]) or []:
+                            judged.append([rv["node_key"], rv["status"],
+                                           b["sequence_id"],
+                                           b["binding_ordinal"],
+                                           b["bound_utc"], b["status"]])
+                            wanted.add(b["sequence_id"])
+                own = []
+                for b in bindings.get(n["node_id"]) or []:
+                    own.append([b["sequence_id"], (seqs.get(
+                        b["sequence_id"]) or {}).get("record_hash"),
+                        b["binding_ordinal"], b["status"]])
+                    work.add(b["sequence_id"])
+                changes.append({
+                    "node_id": n["node_id"], "node_key": n["node_key"],
+                    "status": n["status"], "bindings": own,
+                    "reviews": judged,
+                    "source": self.pref("orchestration_nodes", n)})
+            if not changes:
+                continue
+            meta = metas.get("outcome:" + run["orchestration_id"])
+            runs.append({
+                "orchestration_id": run["orchestration_id"],
+                "objective_id": run["objective_id"],
+                "run_status": run["status"],
+                "run_completed_utc": run.get("completed_utc"),
+                "received": run["objective_id"] in owned,
+                "changes": changes,
+                "recorded": ch_stated(parse(meta["value"], None))
+                if meta else None,
+                "recorded_source": self.pref("meta", meta)
+                if meta else None})
+        reviews = [self.change_review(sid, about, seqs)
+                   for sid in sorted(wanted)]
+        of_record = {}
+        for sid, s in seqs.items():
+            of_record.setdefault(s["record_hash"], []).append(sid)
+        for r in reviews:
+            work.update(of_record.get(r["reviews_record"]) or [])
+        authors = {}
+        for a in self.intel.rows("SELECT sequence_id, specialist_id, status"
+                                 " FROM project_assignments"):
+            if a["status"] != "ABANDONED" and a["specialist_id"]:
+                authors.setdefault(a["sequence_id"], set()).add(
+                    a["specialist_id"])
+        return {"runs": runs, "reviews": reviews,
+                "authors": {sid: sorted(authors.get(sid) or ())
+                            for sid in sorted(work)},
+                "scopes": scopes}
+
+    def change_review(self, sid, about, seqs):
+        """One review of a source change, on the verifier's own reading."""
+        record, before = about.get(sid) or (None, False)
+        seq = seqs.get(sid) or {}
+        verified = [a["attempt_id"] for a in self.auth.rows(
+            "SELECT attempt_id, state FROM attempts WHERE sequence_id = ?"
+            " ORDER BY rowid", (sid,)) if a["state"] == "VERIFIED"]
+        aid = verified[-1] if verified else None
+        assignment, text, data = None, None, None
+        if aid:
+            assignment = self.intel.one("SELECT * FROM project_assignments"
+                                        " WHERE attempt_id = ?", (aid,))
+            arts = self.auth.rows("SELECT * FROM attempt_artifacts WHERE"
+                                  " attempt_id = ? ORDER BY admitted_utc,"
+                                  " admission_id", (aid,))
+            raw = self.store.get(arts[-1]["content_sha256"]) if arts else None
+            text = raw.decode("utf-8", "replace") if raw is not None else None
+            shown = [w for w in self.auth.rows(
+                "SELECT * FROM attempt_witnesses WHERE attempt_id = ? ORDER"
+                " BY admitted_utc, admission_id", (aid,))
+                if w["witness_kind"] == "obj-13"]
+            data = self.store.get(shown[-1]["content_sha256"]) \
+                if shown else None
+            if data is not None and data[:4] == ZSTD_MAGIC:
+                data = None
+        execution = parse((assignment or {}).get("execution"), {})
+        execution = execution if isinstance(execution, dict) else {}
+        named = execution.get("candidate_review")
+        candidate = [named.get("sequence_id"), named.get("attempt_id"),
+                     named.get("commit"), bool(named.get("published"))] \
+            if isinstance(named, dict) else None
+        rec = self.auth.one("SELECT content_address FROM records WHERE"
+                            " record_hash = ?", (seq.get("record_hash"),))
+        frozen = self.store.get(rec["content_address"]) if rec else None
+        body = parse(frozen.decode("utf-8"), {}) if frozen else {}
+        prompt = ((body.get("specification_inputs") or {}).get(
+            "name_to_exact_byte_sha256") or {}).get("specialist_prompt")
+        told = self.store.get(prompt) if prompt else None
+        accepted = self.accepted.get(sid)
+        commit = candidate[2] if candidate else None
+        return {
+            "sequence_id": sid, "state": seq.get("state"),
+            "reviews_record": record, "before_publication": before,
+            "attempt_id": aid,
+            "specialist_id": (assignment or {}).get("specialist_id"),
+            "accepted_seq": accepted[0] if accepted else None,
+            "accepted_utc": accepted[3] if accepted else None,
+            "examined": examined_of(text) if text else None,
+            "judgment": judgment_of(text) if text else None,
+            "source_revision": execution.get("source_revision"),
+            "candidate": candidate,
+            "waits_for_acceptance": any(
+                e.get("edge_id") == "review-of"
+                for e in body.get("predecessors") or []),
+            "prompt_names_record": bool(record and told and
+                                        record.encode("utf-8") in told),
+            "commit_shown": commit.encode("utf-8") in data
+            if commit and data is not None else None,
+            "source": self.pref("project_assignments", assignment)
+            if assignment else None}
+
 
 def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     d = Derivation(snaps, store, repo, gate_root, marks, as_of)
@@ -2772,6 +2966,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["publication.json"] = d.publication()
     truth["engineering.json"] = d.engineering()
     truth["self_update.json"] = d.self_update()
+    truth["changes.json"] = d.changes()
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -3466,13 +3661,16 @@ def pw_verification_sha(verifications):
                         ).encode("utf-8"))
 
 
-def pw_interval(w):
+def pw_interval(w, left=()):
     """(start, end, how) of one wait: from the instant the journal shows it
-    VERIFIED to the first permit granted after it (how PERMIT) or the
-    instant authority moved it on (how AUTHORITY); end None while it still
-    waits."""
+    VERIFIED to the first permit granted after it (how PERMIT), the instant
+    authority moved it on (how AUTHORITY), or the instant a review that
+    comes before publication finished without accepting it (how REVIEW,
+    D-TF-101: ``left``, after which it waits for a decision); end None while
+    it still waits."""
     start = w["verified_utc"]
-    ends = []
+    ends = [(instant_key(at), at, "REVIEW") for at in left
+            if instant_key(at) > instant_key(start)]
     granted = (w.get("permit") or {}).get("granted_utc")
     if granted and instant_key(granted) > instant_key(start):
         ends.append((instant_key(granted), granted, "PERMIT"))
@@ -3502,9 +3700,16 @@ def publication_checks(truth):
         for u in r.get("units") or []:
             recorded.setdefault((u.get("node_id"), u.get("sequence_id")),
                                 []).append((r, u))
+    left = {}
+    for r in (truth.get("changes.json") or {}).get("reviews") or []:
+        if r.get("before_publication") and r.get("accepted_utc") and \
+                r.get("candidate") and not (
+                    r.get("examined") == "EXAMINED"
+                    and r.get("judgment") in CH_ACCEPTING):
+            left.setdefault(r["candidate"][1], []).append(r["accepted_utc"])
     out = []
     for w in doc.get("waits") or []:
-        start, end, how = pw_interval(w)
+        start, end, how = pw_interval(w, left.get(w["attempt_id"]) or ())
         granted = (w.get("permit") or {}).get("granted_utc")
         subject = {"subject": w["sequence_id"], "node_key": w["node_key"],
                    "objective_id": w["objective_id"],
@@ -4186,6 +4391,216 @@ def self_update_items(checks, kind):
     subject's record."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("self_update") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
+# ------------- a source change and its review (D-TF-100, D-TF-101; WO5)
+#
+# Work order 5, sections 8, 11, 22 and 29, on this verifier's own reading of
+# the two rules (restated here, not imported):
+# - CHANGE_REVIEW, per completed orchestrated run with a governed source
+#   change: a change is governed when the run had it reviewed, or when the
+#   standing objective received its objective under a scope that states the
+#   review rule. Its newest review (by when its binding was made) of the
+#   record it is bound to, accepted before the run completed, EXAMINED and
+#   judged, makes it ACCEPTED or REJECTED; without one it is UNREVIEWED. The
+#   run's record names the policy and exactly those, and is not FULFILLED
+#   while one of them is not ACCEPTED.
+# - REVIEW_BEFORE_PUBLICATION, per finished review that comes first: its
+#   contract waits for no acceptance and its prompt names the reviewed
+#   record; it worked from the candidate's own commit, which its transcript
+#   shows, and the candidate was not published.
+# - SELF_UPDATE_REVIEWED, per standing grant made under a scope that states
+#   the rule: the review it names is the newest one accepted before the
+#   grant that examined exactly the granted attempt and commit; it judged
+#   ACCEPT or ACCEPT_WITH_NOTES; and its specialist did not make the change.
+
+CH_MODE = "ORCHESTRATOR_ELEVATED"
+CH_PROFILES = ("ENGINEERING", "GENERAL_OPERATION")
+CH_POLICY = "change-review/v1"
+CH_RULE = "review-before-publication/v1"
+CH_ACCEPTING = ("ACCEPT", "ACCEPT_WITH_NOTES")
+CH_KINDS = ("CHANGE_REVIEW", "REVIEW_BEFORE_PUBLICATION",
+            "SELF_UPDATE_REVIEWED")
+
+
+def ch_stated(value):
+    """What a run's recorded outcome states of D-TF-100, as stated (the
+    extractor's stated_change_outcome, restated)."""
+    if not isinstance(value, dict):
+        return None
+    basis = value.get("basis")
+    basis = basis if isinstance(basis, dict) else {}
+    review = basis.get("change_review")
+    review = review if isinstance(review, dict) else {}
+    return {"fulfillment": value.get("fulfillment"),
+            "own_fulfillment": basis.get("own_fulfillment"),
+            "completion_policy": basis.get("completion_policy"),
+            "changes": [[c.get("node_key"), c.get("sequence_id"),
+                         c.get("state"), c.get("required"),
+                         c.get("review_sequence_id"), c.get("judgment")]
+                        for c in review.get("changes") or []
+                        if isinstance(c, dict)]}
+
+
+def ch_rule_holds(doc, when):
+    """Whether the scope in force at ``when`` states the review rule."""
+    rule = None
+    for at, states in doc.get("scopes") or []:
+        if (at or "") <= (when or ""):
+            rule = states
+    return rule == CH_RULE
+
+
+def ch_states(run, said, required, before):
+    """Each governed change of one run: [node_key, sequence_id, state,
+    required, the governing review's sequence, its judgment]."""
+    out = []
+    for c in run.get("changes") or []:
+        if c["status"] == "CANCELLED":
+            continue
+        live = [r for r in c["reviews"] if r[1] != "CANCELLED"]
+        if not live and not required:
+            continue
+        sid, record = (c["bindings"][-1][0], c["bindings"][-1][1]) \
+            if c["bindings"] else (None, None)
+        judged = []
+        for key, status, rsid, _ordinal, at, _bstatus in live:
+            r = said.get(rsid) or {}
+            if r.get("reviews_record") != record or \
+                    r.get("examined") != "EXAMINED" or \
+                    not r.get("judgment") or not r.get("accepted_utc") or (
+                        before and r["accepted_utc"] > before):
+                continue
+            judged.append((at or "", r["accepted_utc"], rsid, r["judgment"]))
+        if not judged:
+            out.append([c["node_key"], sid, "UNREVIEWED", required, None,
+                        None])
+            continue
+        _at, _acc, rsid, judgment = max(judged)
+        out.append([c["node_key"], sid, "ACCEPTED" if judgment in
+                    CH_ACCEPTING else "REJECTED", required, rsid, judgment])
+    return out
+
+
+def change_checks(truth):
+    """The D-TF-100 and D-TF-101 readings."""
+    doc = truth.get("changes.json") or {}
+    said = {r["sequence_id"]: r for r in doc.get("reviews") or []}
+    out = []
+    for run in doc.get("runs") or []:
+        if run.get("run_status") != "COMPLETED":
+            continue
+        when = run.get("run_completed_utc")
+        required = bool(run.get("received")) and ch_rule_holds(doc, when)
+        derived = ch_states(run, said, required, when)
+        item = {"subject": run["orchestration_id"], "kind": "run",
+                "objective_id": run["objective_id"], "when": when}
+        if not derived:
+            out.append(dict(item, checks={"CHANGE_REVIEW": "NOT_APPLICABLE"},
+                            problems=[], derived={"changes": []}))
+            continue
+        stated = run.get("recorded") or {}
+        found = []
+        if stated.get("completion_policy") != CH_POLICY:
+            found.append("the record names no review that governs its source"
+                         " changes (completion policy %s)"
+                         % stated.get("completion_policy"))
+        elif sorted(map(canon, stated.get("changes") or [])) != sorted(
+                map(canon, derived)):
+            found.append("the record's changes are %s; the reviews give %s"
+                         % (stated.get("changes"), derived))
+        left = [c for c in derived if c[2] != "ACCEPTED"]
+        recorded = stated.get("own_fulfillment") or stated.get("fulfillment")
+        if left and recorded == "FULFILLED":
+            found.append("recorded FULFILLED over %s" % ", ".join(
+                "%s (%s)" % (c[0], c[2]) for c in left))
+        out.append(dict(item, checks={
+            "CHANGE_REVIEW": "FAIL" if found else "PASS"},
+            problems=["CHANGE_REVIEW: " + p for p in found],
+            derived={"changes": derived}))
+
+    for r in doc.get("reviews") or []:
+        if not r.get("before_publication") or not r.get("accepted_utc"):
+            continue
+        found = []
+        candidate = r.get("candidate") or [None, None, None, None]
+        if r.get("waits_for_acceptance"):
+            found.append("its contract waits for the change's acceptance")
+        if not r.get("prompt_names_record"):
+            found.append("its prompt does not name the record it reviews")
+        if not candidate[2]:
+            found.append("its assignment names no candidate")
+        elif r.get("source_revision") != candidate[2]:
+            found.append("it worked from %s; the candidate is %s" % (
+                r.get("source_revision"), candidate[2]))
+        if candidate[3]:
+            found.append("the candidate was already published")
+        if candidate[2] and r.get("commit_shown") is False:
+            found.append("its transcript never shows the candidate's commit")
+        out.append({"subject": r["sequence_id"], "kind": "review",
+                    "when": r["accepted_utc"],
+                    "checks": {"REVIEW_BEFORE_PUBLICATION": "FAIL" if found
+                               else "PASS"},
+                    "problems": ["REVIEW_BEFORE_PUBLICATION: " + p
+                                 for p in found],
+                    "derived": {"candidate": r.get("candidate"),
+                                "judgment": r.get("judgment")}})
+
+    records = {s["sequence_id"]: s.get("record_hash") for s in (
+        truth.get("sequences.json") or {}).get("sequences") or []}
+    for g in (truth.get("self_update.json") or {}).get("grants") or []:
+        if not ch_rule_holds(doc, g["recorded_utc"]):
+            continue
+        facts = g.get("facts") or {}
+        # Before: by the journal's own order, never by a clock reading.
+        granted = (g.get("permit") or {}).get("granted_seq")
+        record = records.get(g["sequence_id"])
+        mine = sorted(
+            (r["accepted_seq"], r["sequence_id"]) for r in said.values()
+            if r.get("before_publication") and r.get("accepted_seq")
+            and granted is not None and r["accepted_seq"] < granted
+            and r.get("reviews_record") == record
+            and r.get("examined") == "EXAMINED" and r.get("judgment")
+            and (r.get("candidate") or [None] * 3)[1] ==
+            facts.get("attempt_id")
+            and (r.get("candidate") or [None] * 3)[2] ==
+            facts.get("new_value"))
+        named = (facts.get("review") or {}).get("sequence_id")
+        found = []
+        if not named:
+            found.append("it names no review")
+        if not mine:
+            found.append("no review of the granted candidate (attempt %s,"
+                         " commit %s) was accepted before it" % (
+                             facts.get("attempt_id"),
+                             facts.get("new_value")))
+        else:
+            r = said[mine[-1][1]]
+            if named and named != r["sequence_id"]:
+                found.append("it names review %s; the newest is %s" % (
+                    named, r["sequence_id"]))
+            if r["judgment"] not in CH_ACCEPTING:
+                found.append("the newest review (%s) judged %s" % (
+                    r["sequence_id"], r["judgment"]))
+            if r.get("specialist_id") in (
+                    doc.get("authors") or {}).get(g["sequence_id"], []):
+                found.append("the review's specialist made the change")
+        out.append({"subject": g["sequence_id"], "kind": "grant",
+                    "when": g["recorded_utc"],
+                    "checks": {"SELF_UPDATE_REVIEWED": "FAIL" if found
+                               else "PASS"},
+                    "problems": ["SELF_UPDATE_REVIEWED: " + p
+                                 for p in found],
+                    "derived": {"review": mine[-1][1] if mine else None}})
+    return out
+
+
+def change_items(checks, kind):
+    """D-TF-100's and D-TF-101's production readings, each dated by its
+    subject's record."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("changes") or [] if kind in c["checks"]
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
@@ -4874,6 +5289,14 @@ def optional_doc_holds(name, truth):
     """Whether the snapshot holds what an optional fact document states: a
     scan from before the document's mechanism has nothing to state in it."""
     doc = truth.get(name) or {}
+    if name == "changes.json":
+        # A ledger holds source changes from before D-TF-100; what only a
+        # scan made since can state is the rule, a review made under it, or
+        # a record that names the policy.
+        return any(s[1] for s in doc.get("scopes") or []) or any(
+            r.get("before_publication") for r in doc.get("reviews") or []
+        ) or any((r.get("recorded") or {}).get("completion_policy") ==
+                 CH_POLICY for r in doc.get("runs") or [])
     if name != "realization.json":
         return any(doc.values())
     return bool(doc.get("held_inputs") or doc.get("admission_findings")
@@ -6339,6 +6762,7 @@ def run_checks(truth, store):
             "publication": publication_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
+            "changes": change_checks(truth),
             "mail": mail_checks(truth),
             "realization": realization_checks(truth), "global": globals_}
 
@@ -6686,6 +7110,10 @@ def fulfillment_items(truth, intel):
     # rule it was written under.
     engineering = {r["orchestration_id"]: r for r in (
         truth.get("engineering.json") or {}).get("runs") or []}
+    # D-TF-100: so is one that names the change-review policy (its rejected
+    # source changes).
+    changed = {c["subject"]: (c.get("derived") or {}).get("changes") or []
+               for c in change_checks(truth) if c["kind"] == "run"}
     items = []
     for run in truth["orchestration.json"]["runs"]:
         if run["status"] != "COMPLETED":
@@ -6736,6 +7164,9 @@ def fulfillment_items(truth, intel):
             retired = [w["sequence_id"] for w in engineering[rid]["work"]
                        if w.get("sequence_id")
                        and w.get("state") in ER_GIVEN_UP]
+        elif basis.get("completion_policy") == CH_POLICY:
+            rejected += [c[0] for c in changed.get(rid) or []
+                         if c[2] == "REJECTED"]
         if not isinstance(value, dict):
             problems.append("no fulfillment record")
         else:
@@ -6990,6 +7421,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = engineering_items(checks, kind)
         elif kind in SU_KINDS:
             items = self_update_items(checks, kind)
+        elif kind in CH_KINDS:
+            items = change_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -7496,6 +7929,15 @@ FAULTS = [
      lambda d: _first([e for e in d["deployments"]
                        if e["kind"] == "self_update"],
                       lambda e: True)["facts"].update(to="0" * 40)),
+    # Work order 5 (D-TF-100, D-TF-101): the changes' and the reviews' facts.
+    ("a source change's review dropped", "FACT_MISMATCH", "changes.json",
+     lambda d: _first([c for r in d["runs"] for c in r["changes"]],
+                      lambda c: c["reviews"])["reviews"].pop()),
+    ("a review of a source change judged otherwise", "FACT_MISMATCH",
+     "changes.json",
+     lambda d: (lambda r: r.update(
+         judgment="ACCEPT" if r["judgment"] != "ACCEPT" else "REJECT"))(
+             _first(d["reviews"], lambda r: r["judgment"]))),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -7531,6 +7973,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "PUBLICATION_WAIT_OUTCOME",
                "ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT",
                "STANDING_RECEIPT", "SELF_UPDATE_DEPLOYMENT",
+               "CHANGE_REVIEW", "CHANGE_REVIEW",
                "GENERATION")
 
 
@@ -8184,6 +8627,165 @@ def run_self_update_matrix(truth):
     return out
 
 
+# Work order 5 (D-TF-100, D-TF-101), section 20: each fault planted into a
+# copy of the re-derived facts, as the runtime would have recorded it had it
+# certified a change its review did not accept, or published one nobody
+# reviewed, must make the reading it names FAIL on a problem the facts did
+# not already have.
+
+def _ch_recorded(d, pred=lambda run, derived: True):
+    """A completed run whose record names the policy, and the changes this
+    reading derives for it."""
+    doc = d["changes.json"]
+    said = {r["sequence_id"]: r for r in doc.get("reviews") or []}
+    for run in doc.get("runs") or []:
+        if run.get("run_status") != "COMPLETED" or (
+                run.get("recorded") or {}).get(
+                    "completion_policy") != CH_POLICY:
+            continue
+        when = run.get("run_completed_utc")
+        derived = ch_states(run, said, bool(run.get("received"))
+                            and ch_rule_holds(doc, when), when)
+        if derived and pred(run, derived):
+            return run, derived, said
+    raise NothingToPlant()
+
+
+def _plant_ch_policy_dropped(d):
+    run, _derived, _said = _ch_recorded(d)
+    run["recorded"].update(completion_policy=None, changes=[])
+
+
+def _plant_ch_self_certified(d):
+    """The review rejects the change; the record still says it was accepted
+    and the run FULFILLED."""
+    run, derived, said = _ch_recorded(d, lambda r, ds: any(
+        c[2] == "ACCEPTED" for c in ds))
+    change = _first(derived, lambda c: c[2] == "ACCEPTED")
+    said[change[4]]["judgment"] = "REJECT"
+    run["recorded"].update(fulfillment="FULFILLED", own_fulfillment=None)
+
+
+def _plant_ch_wrong_review(d):
+    run, _derived, _said = _ch_recorded(d, lambda r, ds: any(
+        c[4] for c in r["recorded"]["changes"]))
+    _first(run["recorded"]["changes"], lambda c: c[4])[4] = "sq_" + "e" * 32
+
+
+def _ch_first_review(d):
+    for r in d["changes.json"].get("reviews") or []:
+        if r.get("before_publication") and r.get("accepted_utc") and \
+                r.get("candidate"):
+            return r
+    raise NothingToPlant()
+
+
+def _plant_ch_waits(d):
+    _ch_first_review(d)["waits_for_acceptance"] = True
+
+
+def _plant_ch_other_revision(d):
+    _ch_first_review(d)["source_revision"] = "0" * 40
+
+
+def _ch_reviewed_grant(d):
+    for g in (d.get("self_update.json") or {}).get("grants") or []:
+        if (g.get("facts") or {}).get("review"):
+            return g
+    raise NothingToPlant()
+
+
+def _plant_ch_grant_unreviewed(d):
+    g = _ch_reviewed_grant(d)
+    g["facts"] = {k: v for k, v in g["facts"].items() if k != "review"}
+
+
+def _ch_review_of_grant(d):
+    named = _ch_reviewed_grant(d)["facts"]["review"].get("sequence_id")
+    for r in d["changes.json"].get("reviews") or []:
+        if r["sequence_id"] == named:
+            return r
+    raise NothingToPlant()
+
+
+def _plant_ch_grant_rejected(d):
+    _ch_review_of_grant(d)["judgment"] = "REJECT"
+
+
+def _plant_ch_grant_other_candidate(d):
+    r = _ch_review_of_grant(d)
+    r["candidate"] = [r["candidate"][0], r["candidate"][1], "0" * 40,
+                      r["candidate"][3]]
+
+
+def _plant_ch_grant_before_review(d):
+    _ch_review_of_grant(d)["accepted_seq"] = 10 ** 9
+
+
+def _plant_ch_grant_own_author(d):
+    g, r = _ch_reviewed_grant(d), _ch_review_of_grant(d)
+    d["changes.json"].setdefault("authors", {}).setdefault(
+        g["sequence_id"], []).append(r["specialist_id"])
+
+
+CHANGE_FAULTS = [
+    ("a run's record names no review of its source change",
+     ("CHANGE_REVIEW",), _plant_ch_policy_dropped),
+    ("a run FULFILLED over a change its review rejected",
+     ("CHANGE_REVIEW",), _plant_ch_self_certified),
+    ("a run's record names another review of its source change",
+     ("CHANGE_REVIEW",), _plant_ch_wrong_review),
+    ("a review before publication waiting for the acceptance",
+     ("REVIEW_BEFORE_PUBLICATION",), _plant_ch_waits),
+    ("a review before publication made from another revision",
+     ("REVIEW_BEFORE_PUBLICATION",), _plant_ch_other_revision),
+    ("a standing grant with no review", ("SELF_UPDATE_REVIEWED",),
+     _plant_ch_grant_unreviewed),
+    ("a standing grant of a candidate its review rejected",
+     ("SELF_UPDATE_REVIEWED",), _plant_ch_grant_rejected),
+    ("a standing grant on the review of another candidate",
+     ("SELF_UPDATE_REVIEWED",), _plant_ch_grant_other_candidate),
+    ("a standing grant before its review", ("SELF_UPDATE_REVIEWED",),
+     _plant_ch_grant_before_review),
+    ("a standing grant on a review by the change's author",
+     ("SELF_UPDATE_REVIEWED",), _plant_ch_grant_own_author),
+]
+
+
+def run_change_matrix(truth):
+    """Plant each fault into a copy of the changes' and self-update facts;
+    each is caught when a reading it names fails on a problem the facts did
+    not already have."""
+    import copy
+    out = []
+    if not truth.get("changes.json"):
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no facts of source"
+                 " changes"} for title, kinds, _p in CHANGE_FAULTS]
+    before = _rz_failures(change_checks(truth))
+    for title, kinds, plant in CHANGE_FAULTS:
+        planted = {k: copy.deepcopy(truth.get(k) or {}) for k in (
+            "changes.json", "self_update.json")}
+        try:
+            plant(planted)
+        except (NothingToPlant, StopIteration):
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(change_checks(dict(truth, **planted)))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     results = []
     for (title, expected, doc, plant), feeds in zip(FAULTS, FAULT_FEEDS):
@@ -8214,7 +8816,7 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
         run_publication_matrix(truth) + run_engineering_matrix(truth) + \
-        run_self_update_matrix(truth)
+        run_self_update_matrix(truth) + run_change_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -8366,6 +8968,7 @@ def main(argv=None):
         publication=checks.get("publication") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
+        changes=checks.get("changes") or [],
         mail=checks.get("mail") or [],
         realization=checks.get("realization") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
@@ -8391,7 +8994,8 @@ def main(argv=None):
             + (checks.get("realization") or []) \
             + (checks.get("publication") or []) \
             + (checks.get("engineering") or []) \
-            + (checks.get("self_update") or []):
+            + (checks.get("self_update") or []) \
+            + (checks.get("changes") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]

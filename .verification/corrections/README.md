@@ -385,3 +385,35 @@ derivation, whenever the recorded outcome names `engineering-review/v1`
 objective's rejected design dropped"). Sealed packages are unaffected: the
 only earlier one of an engineering objective, realization-proof, records no
 such policy, which is the defect D-TF-94 names.
+
+## C19. What D-TF-96 and D-TF-97 left open before any self-update ran (recorded 2026-12-03)
+
+Found while the self-repair run was prepared. No standing grant and no
+self-update had been made, so no record is affected.
+
+- **D-TF-97 says a received fix is put in effect only once its objective is
+  FULFILLED, "its independent review accepted it".** The first half was
+  enforced (79b1ae1). The second half did not follow from it: a fix is a
+  source change of an orchestrated run, and on that path only research was
+  governed by its reviews. A run whose review rejected the fix would have
+  completed FULFILLED, and the fix would have been put in effect. D-TF-100
+  (0ad8794) closes it: the objective is FULFILLED only when the newest
+  examined review of the change accepted it.
+- **D-TF-96's allowance asked for no review.** Work order 5 (sections 8, 11
+  and 22) puts the review's ACCEPT before publication authority. A review of
+  a source change could not come first: its contract waited for the change's
+  acceptance, which follows the publication (the Sequencer's frozen edge,
+  ACCEPTANCE, unchanged). D-TF-101 (0ad8794): in the standing objective's
+  work the review's contract carries no such edge, names the change's record
+  in its frozen prompt, and is staffed on the verified candidate; the
+  allowance publishes only the candidate it accepted.
+
+Rows D-TF-96 and D-TF-97 describe their own commit (79b1ae1) and are
+unchanged. The standing scope now states the review rule, so a scope recorded
+before 0ad8794 (none was) would not have it.
+
+The operator's `--authorize-publication` also reached a VERIFIED sequence its
+run had replaced or retired, in any active objective. It no longer does. It
+still reaches every other VERIFIED sequence of every active objective, which
+is what the candidates oc_ff48e109… and oc_e2781e7b… found; that is the
+operator's own word and its scope is the operator's to change.

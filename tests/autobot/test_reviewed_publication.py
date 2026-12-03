@@ -53,7 +53,7 @@ from test_stuck_units import (
 class _Staging(_Transport):
     """The fake transport, keeping what each call was given. Each session
     says it was given its contract's frozen prompt, as authority checks
-    (INV-49)."""
+    (INV-49), and its transcript holds the inputs note it was given."""
 
     def __init__(self):
         _Transport.__init__(self)
@@ -69,8 +69,11 @@ class _Staging(_Transport):
             return None
         told = json.dumps({"prompt": self.prompt_of(call_id)},
                           sort_keys=True).encode("utf-8")
+        note = dict(self.staged.get(call_id) or []).get("README") or b""
+        says = {"obj-11": lambda data: told,
+                "obj-13": lambda data: data + note}
         return dict(result, witness_files=[
-            (kind, source, told if kind == "obj-11" else data)
+            (kind, source, says.get(kind, lambda data: data)(data))
             for kind, source, data in result["witness_files"]])
 
 

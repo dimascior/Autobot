@@ -20,6 +20,7 @@ import itertools
 import json
 import os
 import sqlite3
+import sys
 import tempfile
 import unittest
 
@@ -1907,7 +1908,8 @@ class PackageClaimTests(unittest.TestCase):
              "D-TF-75", "D-TF-76", "D-TF-79", "D-TF-77", "D-TF-80",
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
              "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94",
-             "D-TF-98", "D-TF-99", "D-TF-96", "D-TF-97"])
+             "D-TF-98", "D-TF-99", "D-TF-96", "D-TF-97", "D-TF-100",
+             "D-TF-101"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -2861,7 +2863,8 @@ class RequirementFileTests(unittest.TestCase):
              "ENVIRONMENT_DIAGNOSIS",
              "OWN_GATE_IDS"} | set(verify.MAIL_KINDS) | set(
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
-        | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS)
+        | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
+        | set(verify.CH_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -4504,6 +4507,245 @@ class SelfUpdateTests(unittest.TestCase):
                                   "scopes": [], "receipts": [],
                                   "candidates": [], "grants": [],
                                   "deployments": [], "received": []}}), [])
+
+
+class _ChangeSource:
+    """What the package validator's change check reads of a scan."""
+
+    def __init__(self, intel, auth, store, items):
+        self.intel, self.auth, self.store = intel, auth, store
+        self._items = items
+
+    def change_items(self):
+        return self._items
+
+
+class ChangeReviewTests(unittest.TestCase):
+    """D-TF-100 and D-TF-101 (work order 5): the runtime's own driven runs
+    (tests/autobot/test_reviewed_publication.py), read alike by both tools;
+    the three readings on the runtime's records; each planted fault caught;
+    and the package's document with its validation."""
+
+    def _world(self, received, scripts, left=3, permit=False):
+        sys.path.insert(0, os.path.join(ROOT, "tests", "autobot"))
+        try:
+            from test_reviewed_publication import _World
+        finally:
+            sys.path.pop(0)
+        world = _World()
+        world.setUp()
+        self.addCleanup(world.tearDown)
+        if received:
+            world._standing()
+        world._start(scripts(world), left=left)
+        if permit:
+            world.rt.sequencer.grant_permit(
+                world._binding("implement")["sequence_id"],
+                permitted_uses=1)
+            world.driver.run_until_stable(max_steps=64, end_state=True)
+        return world
+
+    @staticmethod
+    def _scripts(judgment, verdict="EXAMINED"):
+        def scripts(world):
+            from test_stuck_units import _result, _review
+            return {"builder": [_result(world._effect())],
+                    "reviewer": [_review(verdict, judgment)]}
+        return scripts
+
+    def _read(self, world):
+        """(facts, truth, snapshots, store): the copies of the world's two
+        databases read by each tool."""
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        paths = {}
+        for name in extract.DATABASES:
+            paths[name] = os.path.join(tmp, name)
+            source = sqlite3.connect(str(world.dir / name))
+            copy = sqlite3.connect(paths[name])
+            source.backup(copy)
+            copy.close()
+            source.close()
+        store = str(world.rt.store.root)
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        ledger = extract.Ledger(conns, extract.Rows(conns),
+                                extract.Store(store), tmp, None, {})
+        ledger.journal()
+        stated = ledger.changes()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        d = verify.Derivation(snaps, verify.Store(store), tmp, None, {})
+        d.journal()
+        truth = {"changes.json": d.changes(),
+                 "self_update.json": d.self_update(),
+                 "sequences.json": {"sequences": snaps["autobot.db"].rows(
+                     "SELECT sequence_id, record_hash FROM sequences")}}
+        out = []
+        verify.diff(stated, truth["changes.json"], "changes.json", out)
+        self.assertEqual(out, [])
+        return stated, truth, snaps, d.store
+
+    @staticmethod
+    def _values(truth):
+        return {(i["kind"], k): v for i in verify.change_checks(truth)
+                for k, v in i["checks"].items()}
+
+    ALL = {("run", "CHANGE_REVIEW"): "PASS",
+           ("review", "REVIEW_BEFORE_PUBLICATION"): "PASS",
+           ("grant", "SELF_UPDATE_REVIEWED"): "PASS"}
+
+    def test_the_runtimes_records_pass_every_reading(self):
+        world = self._world(True, self._scripts("ACCEPT"))
+        _stated, truth, _snaps, _store = self._read(world)
+        self.assertEqual(self._values(truth), self.ALL,
+                         verify.change_checks(truth))
+        (run,) = truth["changes.json"]["runs"]
+        (change,) = run["recorded"]["changes"]
+        self.assertEqual((change[0], change[2], change[3], change[5]),
+                         ("implement", "ACCEPTED", True, "ACCEPT"))
+        (review,) = truth["changes.json"]["reviews"]
+        self.assertEqual((review["before_publication"],
+                          review["waits_for_acceptance"],
+                          review["commit_shown"]), (True, False, True))
+
+    def test_a_rejected_candidate_leaves_no_grant_to_read(self):
+        world = self._world(True, self._scripts("REJECT"))
+        _stated, truth, _snaps, _store = self._read(world)
+        self.assertEqual(truth["self_update.json"]["grants"], [])
+        # The change was retired with the run's end, so none is governed.
+        self.assertEqual(self._values(truth), {
+            ("run", "CHANGE_REVIEW"): "NOT_APPLICABLE",
+            ("review", "REVIEW_BEFORE_PUBLICATION"): "PASS"})
+
+    def test_a_rejected_published_change_is_read_as_recorded(self):
+        world = self._world(False, self._scripts("REJECT"), left=None,
+                            permit=True)
+        _stated, truth, _snaps, _store = self._read(world)
+        self.assertEqual(self._values(truth),
+                         {("run", "CHANGE_REVIEW"): "PASS"})
+        (run,) = truth["changes.json"]["runs"]
+        self.assertEqual(run["recorded"]["fulfillment"],
+                         "COMPLETED_WITH_REJECTED_WORK")
+        # As every run was recorded before the rule: FULFILLED, no policy.
+        run["recorded"] = {"fulfillment": "FULFILLED",
+                           "own_fulfillment": None,
+                           "completion_policy": None, "changes": []}
+        (item,) = verify.change_checks(truth)
+        self.assertEqual(item["checks"], {"CHANGE_REVIEW": "FAIL"})
+        self.assertEqual(len(item["problems"]), 2)
+
+    def test_each_planted_semantic_fault_is_caught(self):
+        world = self._world(True, self._scripts("ACCEPT"))
+        _stated, truth, _snaps, _store = self._read(world)
+        results = verify.run_change_matrix(truth)
+        self.assertEqual(len(results), len(verify.CHANGE_FAULTS))
+        for m in results:
+            with self.subTest(m["fault"]):
+                self.assertTrue(m["caught"], m)
+
+    def test_each_planted_fact_fault_differs(self):
+        world = self._world(True, self._scripts("ACCEPT"))
+        stated, truth, _snaps, _store = self._read(world)
+        plants = [f for f in verify.FAULTS if f[2] == "changes.json"]
+        self.assertEqual(len(plants), 2)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, truth["changes.json"], "changes.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_a_wait_at_the_boundary_ends_at_the_review_that_rejects(self):
+        wait = {"verified_utc": "2026-12-03T10:00:00.000Z", "permit": None,
+                "left_verified_utc": None}
+        rejected = "2026-12-03T10:30:00.000Z"
+        self.assertEqual(verify.pw_interval(wait),
+                         (wait["verified_utc"], None, None))
+        self.assertEqual(verify.pw_interval(wait, (rejected,)),
+                         (wait["verified_utc"], rejected, "REVIEW"))
+
+    def test_a_scan_made_before_the_rule_lacks_nothing(self):
+        world = self._world(False, self._scripts("ACCEPT"), left=None,
+                            permit=True)
+        _stated, truth, _snaps, _store = self._read(world)
+        self.assertTrue(verify.optional_doc_holds("changes.json", truth))
+        for run in truth["changes.json"]["runs"]:
+            run["recorded"]["completion_policy"] = None
+        self.assertFalse(verify.optional_doc_holds("changes.json", truth))
+
+    def _package(self, world):
+        stated, truth, snaps, store = self._read(world)
+        items = verify.change_checks(truth)
+        from test_stuck_units import OBJECTIVE
+        doc = producer.change_document(stated, items, OBJECTIVE)
+        source = _ChangeSource(snaps["intelligence.db"], snaps["autobot.db"],
+                               store, items)
+        return doc, source, items, stated, OBJECTIVE
+
+    def test_the_package_states_the_readings_and_validates(self):
+        world = self._world(True, self._scripts("ACCEPT"))
+        doc, source, _items, _stated, _oid = self._package(world)
+        self.assertEqual({k: r["verdict"] for k, r in
+                          doc["readings"].items()},
+                         {k: "PASS" for k in verify.CH_KINDS})
+        fails = validator.Fails()
+        out = validator.check_changes({"change_review.json": doc}, source,
+                                      fails)
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["changes"], "PASS")
+        planted = [f for f in validator.FAULTS
+                   if f[2] == "change_review.json"]
+        self.assertEqual(len(planted), 4)
+        for title, expected, _doc, plant in planted:
+            with self.subTest(title):
+                bad = json.loads(json.dumps(doc))
+                plant(bad)
+                fails = validator.Fails()
+                validator.check_changes({"change_review.json": bad}, source,
+                                        fails)
+                self.assertIn(expected, fails.codes())
+
+    def test_the_package_reads_the_fulfillment_the_reviews_give(self):
+        world = self._world(False, self._scripts("REJECT"), left=None,
+                            permit=True)
+        _doc, source, items, stated, oid = self._package(world)
+        left = producer.change_left(stated, items, oid)
+        self.assertEqual(left, {"policy": "change-review/v1",
+                                "rejected": ["implement"],
+                                "unreviewed": []})
+        self.assertEqual(validator.change_left_derived(source, oid), left)
+        self.assertEqual(producer.fulfillment_status(
+            True, [], bool(left["rejected"]), [], left["unreviewed"], []),
+            "COMPLETED_WITH_REJECTED_WORK")
+        self.assertIsNone(producer.change_left(stated, items, "obj-other"))
+
+    def test_the_tools_name_the_runtimes_rules(self):
+        from autobot.work_profile import (
+            WORK_PROFILES, default_finalization_class)
+        from intelligence import closure, problems
+        self.assertEqual(verify.CH_POLICY, closure.CHANGE_REVIEW_POLICY)
+        self.assertEqual(producer.CHANGE_POLICY,
+                         closure.CHANGE_REVIEW_POLICY)
+        self.assertEqual(verify.CH_RULE, problems.REVIEW_BEFORE_PUBLICATION)
+        changing = sorted(p for p in WORK_PROFILES
+                          if default_finalization_class(p) ==
+                          "SOURCE_MODIFYING")
+        self.assertEqual(sorted(verify.CH_PROFILES), changing)
+        self.assertEqual(sorted(extract.CHANGE_PROFILES), changing)
+        sample = {"fulfillment": "FULFILLED", "basis": {
+            "completion_policy": verify.CH_POLICY, "change_review": {
+                "changes": [{"node_key": "n", "sequence_id": "sq_1",
+                             "state": "ACCEPTED", "required": True,
+                             "review_sequence_id": "sq_r",
+                             "judgment": "ACCEPT"}]}}}
+        self.assertEqual(verify.ch_stated(sample),
+                         extract.stated_change_outcome(sample))
 
 
 class RecurrenceReadingTests(unittest.TestCase):

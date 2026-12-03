@@ -476,6 +476,17 @@ CLAIMS = (
      " passed",
      "D-TF-97", "self_deployment.json",
      "/readings/SELF_UPDATE_EFFECTIVE/verdict"),
+    ("D-TF-100: a source change its run had reviewed was governed by the"
+     " newest review that examined it: the run's record names each change"
+     " and its review, and is not fulfilled over one its review did not"
+     " accept",
+     "D-TF-100", "change_review.json", "/readings/CHANGE_REVIEW/verdict"),
+    ("D-TF-101: a source change of the standing objective's work was"
+     " reviewed before it was published, from its own commit, and the"
+     " standing allowance published only the exact candidate an independent"
+     " review accepted",
+     "D-TF-101", "change_review.json",
+     "/readings/SELF_UPDATE_REVIEWED/verdict"),
 )
 
 
@@ -1000,6 +1011,97 @@ def engineering_document(doc, items, objective_id):
            if x["verdict"] != "NOT_APPLICABLE"]
     return {"objective_id": objective_id, "runs": runs,
             "readings": readings, "verdict": _reading_verdict(own)}
+
+
+# ------------------------ a source change and its review (work order 5)
+
+CHANGE_POLICY = "change-review/v1"
+CHANGE_READINGS = (("CHANGE_REVIEW", "D-TF-100"),
+                   ("REVIEW_BEFORE_PUBLICATION", "D-TF-101"),
+                   ("SELF_UPDATE_REVIEWED", "D-TF-101"))
+
+
+def change_left(doc, items, objective_id):
+    """What the reviews of an orchestrated objective's source changes leave
+    unaccepted (D-TF-100), or None when no run of it was recorded under the
+    change-review policy: the changes the verifier derives as REJECTED or
+    UNREVIEWED, each named by its unit."""
+    by_run = dict((i.get("subject"), i) for i in items or []
+                  if i.get("kind") == "run")
+    left = None
+    for r in (doc or {}).get("runs") or []:
+        if r["objective_id"] != objective_id or (r.get("recorded") or {}).get(
+                "completion_policy") != CHANGE_POLICY:
+            continue
+        left = left or {"policy": CHANGE_POLICY, "rejected": [],
+                        "unreviewed": []}
+        derived = (by_run.get(r["orchestration_id"]) or {}).get(
+            "derived") or {}
+        for c in derived.get("changes") or []:
+            if c[2] in ("REJECTED", "UNREVIEWED"):
+                left[c[2].lower()].append(c[0])
+    return left
+
+
+def change_document(doc, items, objective_id):
+    """D-TF-100 and D-TF-101 in a package, for one objective: each of its
+    orchestrated runs with source changes as the facts state it (the
+    changes, their bindings and the bindings of their reviews, the outcome
+    the runtime recorded), each of those reviews as the facts state it, and
+    the verifier's reading of each run, review and standing grant, located
+    in the verdicts; each reading's verdict and the document's. A change
+    verified, reviewed, published and fulfilled are four facts."""
+    runs, sequences, reviews = [], set(), set()
+    for r in doc.get("runs") or []:
+        if r["objective_id"] != objective_id:
+            continue
+        for c in r["changes"]:
+            sequences.update(b[0] for b in c["bindings"])
+            reviews.update(x[2] for x in c["reviews"])
+        runs.append(dict(
+            {k: r.get(k) for k in ("orchestration_id", "run_status",
+                                   "run_completed_utc", "received",
+                                   "recorded")},
+            changes=[[c["node_key"], c["status"], c["bindings"],
+                      c["reviews"]] for c in r["changes"]],
+            located={"fact": fact("changes.json",
+                                  "/runs[orchestration_id=%s]"
+                                  % r["orchestration_id"])}))
+    mine = {("run", r["orchestration_id"]) for r in runs} | {
+        ("review", s) for s in reviews} | {("grant", s) for s in sequences}
+    subjects = [{"subject": i.get("subject"), "kind": i.get("kind"),
+                 "when": i.get("when"), "checks": i.get("checks") or {},
+                 "problems": i.get("problems") or [],
+                 "derived": i.get("derived") or {},
+                 "located": {"verdict": verdict(
+                     "objectives.json", "/changes[kind=%s,subject=%s]"
+                     % (i.get("kind"), i.get("subject")))}}
+                for i in items or []
+                if (i.get("kind"), i.get("subject")) in mine]
+    readings = {}
+    for kind, rid in CHANGE_READINGS:
+        rows = [{"subject": s["subject"], "verdict": s["checks"][kind]}
+                for s in subjects if s["checks"].get(kind) not in (
+                    None, "NOT_APPLICABLE")]
+        readings[kind] = {
+            "requirement": rid,
+            "verdict": _reading_verdict([r["verdict"] for r in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]" % rid)}
+    own = [r["verdict"] for r in readings.values()
+           if r["verdict"] != "NOT_APPLICABLE"]
+    return {
+        "objective_id": objective_id, "runs": runs,
+        "reviews": [{k: r.get(k) for k in (
+            "sequence_id", "reviews_record", "before_publication",
+            "attempt_id", "specialist_id", "accepted_seq", "accepted_utc",
+            "examined", "judgment", "source_revision", "candidate",
+            "waits_for_acceptance", "prompt_names_record", "commit_shown")}
+            for r in doc.get("reviews") or []
+            if r["sequence_id"] in reviews],
+        "subjects": subjects, "readings": readings,
+        "verdict": _reading_verdict(own)}
 
 
 # ------------------- the standing scope and self-deployment (work order 5)
@@ -2131,6 +2233,16 @@ class Package:
             # unit is the Engineer's, which no review examines.
             reviewed_reject = bool(left["rejected"])
             unreviewed = list(left["unreviewed"])
+        # D-TF-100: so do the reviews of an orchestrated run's source
+        # changes, beside its research.
+        changes_left = change_left(
+            g.facts.get("changes.json"),
+            (g.verdicts.get("objectives.json") or {}).get("changes"), o.oid)
+        if changes_left is not None:
+            reviewed_reject = reviewed_reject or bool(
+                changes_left["rejected"])
+            unreviewed = sorted(set(unreviewed)
+                                | set(changes_left["unreviewed"]))
         status = fulfillment_status(
             runs_done, retired or (left or {}).get("given_up"),
             reviewed_reject, c["refused_for_budget"], unreviewed, blocked)
@@ -2144,6 +2256,7 @@ class Package:
                 "newest_review_of_the_revised_unit": c["last_review"],
                 "unresolved_reviewed_work": reviewed_reject,
                 "engineering_review": left,
+                "change_review": changes_left,
                 "retired_units": [r["proposal_id"] for r in retired],
                 "contracts_refused_for_budget": [
                     p["proposal_id"] for p in c["contract_refused_for_budget"]],
@@ -2238,6 +2351,25 @@ class Package:
                            "verdicts": verdict("objectives.json",
                                                "/engineering")}
         self.emit("engineering_review.json", body)
+
+    # -- a source change and its review (work order 5, D-TF-100, D-TF-101) ----
+    def changes(self):
+        g = self.g
+        doc = g.facts.get("changes.json")
+        if doc is None:
+            self.emit("change_review.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no facts of source changes"
+                          " (its extractor is older than scan-extractor/v12)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "changes") or []
+        body = change_document(doc, items, self.o.oid)
+        body["located"] = {"facts": fact("changes.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/changes")}
+        self.emit("change_review.json", body)
 
     # -- the standing scope and self-deployment (work order 5) -----------------
     def self_update(self):
@@ -2613,6 +2745,7 @@ def main(argv=None):
         pkg.realization_records()
         pkg.publication()
         pkg.engineering()
+        pkg.changes()
         pkg.self_update()
         regression = []
         for path in args.regression:
