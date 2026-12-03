@@ -1802,6 +1802,10 @@ class Taskforce:
         now = instant(self.clock.now()) if self.clock is not None else None
         eid = environment.record(self.plan, now, environment.HALT,
                                  att["attempt_id"], verdict, facts)
+        # Work order 4: the code's own diagnosis of the halt's evidence,
+        # recorded apart from it and from the Engineer's.
+        environment.record_diagnosis(self.plan, now, environment.HALT,
+                                     att["attempt_id"])
         tell = getattr(self, "_tell_engineer_environment", None)
         if tell is not None:
             tell(att, verdict, facts, eid, now)

@@ -917,8 +917,12 @@ def _environment_check(rt, objective_ids, launch_id):
             environment.unfinished_contracts(ro, rt.store, sequences))
     finally:
         ro.close()
-    environment.record(rt.plan, instant(rt.clock.now()), environment.LAUNCH,
-                       launch_id, verdict, facts)
+    now = instant(rt.clock.now())
+    environment.record(rt.plan, now, environment.LAUNCH, launch_id, verdict,
+                       facts)
+    # Work order 4: the code's own diagnosis of the launch's evidence,
+    # recorded apart from it.
+    environment.record_diagnosis(rt.plan, now, environment.LAUNCH, launch_id)
     return verdict, facts
 
 

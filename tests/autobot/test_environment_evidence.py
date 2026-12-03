@@ -297,5 +297,92 @@ class IncidentRegressionTests(_Case):
         self.assertNotIn("sandbox", words)
 
 
+class RuntimeDiagnosisTests(_Case):
+    """Work order 4: each piece of evidence gets the code's own diagnosis,
+    recorded once in its own table from the evidence's recorded facts. It
+    names the interpreter when the interpreter is the cause, and nothing
+    else when nothing differs; the Engineer's diagnosis stays its own."""
+
+    REFUSAL = IncidentRegressionTests.REFUSAL
+
+    def _launch(self, pin):
+        self._pin(pin)
+        rt = Namespace(plan=self.plan, store=self.store, clock=_Clock(),
+                       _authority_db_path=Path(self.auth_path))
+        cli._environment_check(rt, ["obj-none"], "ln_1")
+        return environment.diagnosis_of(self.plan, environment.LAUNCH,
+                                        "ln_1")
+
+    def _halt(self, versions):
+        capture = self.store.put(json.dumps({"interpreter": {
+            "implementation": "cpython", "version": "3.8.10"}}).encode(
+                "utf-8"))
+        self._auth("INSERT OR IGNORE INTO attempt_environments VALUES"
+                   " ('ad_1', 'at_1', ?, 't1')", (capture,))
+        fake = Namespace(ro=self._ro(), store=self.store, plan=self.plan,
+                         clock=_Clock())
+        Taskforce._record_environment_halt(
+            fake, {"attempt_id": "at_1", "sequence_id": "sq_1"},
+            _record(versions), self.REFUSAL)
+        return environment.diagnosis_of(self.plan, environment.HALT, "at_1")
+
+    def test_a_consistent_launch_is_diagnosed_nothing_differs(self):
+        d = self._launch(LIVE)
+        self.assertEqual(d["cause"], environment.CAUSE_NONE)
+        self.assertIn("nothing differs: the live interpreter %s" % LIVE,
+                      d["diagnosis"]["statement"])
+        self.assertEqual(d["diagnosis"]["differs"], [])
+        facts = self.plan.conn.execute(
+            "SELECT evidence_id, facts FROM environment_evidence").fetchone()
+        self.assertEqual(d["evidence_id"], facts["evidence_id"])
+        self.assertEqual(d["diagnosis"]["evidence_sha256"],
+                         environment.facts_digest(facts["facts"]))
+        self.assertEqual(d["diagnoser"], "environment-diagnosis/v1")
+
+    def test_a_launch_no_closure_accepts_is_diagnosed_the_interpreter(self):
+        d = self._launch(OTHER)
+        self.assertEqual(d["cause"], environment.CAUSE_INTERPRETER)
+        statement = d["diagnosis"]["statement"]
+        self.assertIn("the interpreter: the live interpreter %s" % LIVE,
+                      statement)
+        self.assertIn(OTHER, statement)
+        self.assertEqual(d["diagnosis"]["consequence"],
+                         "the launch is refused before its first step")
+
+    def test_a_halt_on_another_interpreter_is_diagnosed_the_interpreter(self):
+        self._pin("cpython-3.8.10-windows-x86_64")
+        d = self._halt(["3.12.11"])
+        self.assertEqual(d["cause"], environment.CAUSE_INTERPRETER)
+        self.assertIn("requires the interpreter cpython 3.12.11; its"
+                      " verification ran cpython 3.8.10",
+                      d["diagnosis"]["statement"])
+        self.assertEqual(d["diagnosis"]["differs"], [{
+            "assertion": "a1", "field": "version", "required": ["3.12.11"],
+            "captured": "3.8.10"}])
+
+    def test_a_halt_whose_interpreter_is_admitted_is_not_the_interpreter(
+            self):
+        d = self._halt(["3.8.10"])
+        self.assertEqual(d["cause"], environment.CAUSE_OTHER)
+        self.assertTrue(d["diagnosis"]["statement"].startswith(
+            "not the interpreter"))
+
+    def test_the_diagnosis_is_recorded_once_and_apart_from_the_evidence(self):
+        self._halt(["3.12.11"])
+        before = environment.evidence_of(self.plan, environment.HALT, "at_1")
+        self._halt(["3.12.11"])
+        self.assertEqual(self.plan.conn.execute(
+            "SELECT COUNT(*) FROM environment_diagnoses").fetchone()[0], 1)
+        self.assertEqual(environment.evidence_of(
+            self.plan, environment.HALT, "at_1"), before)
+        self.assertNotIn("diagnosis", before["facts"])
+
+    def test_a_subject_with_no_evidence_has_no_diagnosis(self):
+        self.assertIsNone(environment.record_diagnosis(
+            self.plan, None, environment.HALT, "none"))
+        self.assertIsNone(environment.diagnosis_of(
+            self.plan, environment.HALT, "none"))
+
+
 if __name__ == "__main__":
     unittest.main()

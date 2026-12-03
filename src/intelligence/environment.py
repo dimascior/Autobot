@@ -28,6 +28,17 @@ The Engineer is shown the evidence with the problem. Its diagnosis is its
 own record and never changes the evidence. The scan derives the same
 verdict from the authority's own records, and reads the diagnosis against
 it (ENVIRONMENT_EVIDENCE, ENVIRONMENT_DIAGNOSIS).
+
+**The runtime's own diagnosis (work order 4, 2026-12-03).** Production gave
+environment identity at every launch, yet ENVIRONMENT_DIAGNOSIS stayed OPEN:
+the only diagnosis was the Engineer's, asked only at an env_mismatch halt,
+and no launch since D-TF-81 has halted. Each piece of evidence the runtime
+records now gets the code's own diagnosis, a separate claim in its own table
+(``environment_diagnoses``): what differs, by cause (NONE, INTERPRETER,
+OTHER), in words that name the interpreter when it is the cause, what
+follows from it, and the digest of the evidence's exact recorded facts. It
+is derived from those facts alone, with no model, once per evidence. The
+Engineer's diagnosis of a halt stays its own record.
 """
 
 import hashlib
@@ -321,3 +332,152 @@ def halt_words(evidence):
                     f.get("live"), ", ".join(f.get("closure_pins") or [])
                     or "none"))
     return "the environment differs: %s" % f.get("refusal")
+
+
+# --------------------------------------------- the runtime's diagnosis
+
+DIAGNOSIS_DDL = """CREATE TABLE IF NOT EXISTS environment_diagnoses (
+    diagnosis_id TEXT PRIMARY KEY,
+    evidence_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    cause TEXT NOT NULL,
+    diagnosis TEXT NOT NULL,
+    diagnoser TEXT NOT NULL,
+    recorded_utc TEXT NOT NULL)"""
+DIAGNOSER = "environment-diagnosis/v1"
+CAUSE_NONE, CAUSE_INTERPRETER, CAUSE_OTHER = "NONE", "INTERPRETER", "OTHER"
+
+
+def facts_digest(facts_text):
+    """The digest of a piece of evidence's facts, as recorded (the
+    canonical text of its ``facts`` column)."""
+    return "sha256:" + hashlib.sha256(
+        (facts_text or "").encode("utf-8")).hexdigest()
+
+
+def _needs(required):
+    return "; ".join("%s %s" % ("/".join(c.get("implementations") or [])
+                                or "any",
+                                "/".join(c.get("versions") or []) or "any")
+                     for c in required or []) or "any"
+
+
+def diagnose(kind, verdict, facts):
+    """(cause, diagnosis) of one piece of evidence, from its facts alone.
+
+    LAUNCH: a closure that pins another interpreter than the live one, or
+    an unfinished contract frozen for another, is the interpreter (the
+    launch is refused, or those contracts would halt); else nothing
+    differs. HALT: INTERPRETER_MISMATCH is the interpreter, with what the
+    contract required and what its verification ran; any other halt is not
+    the interpreter. The words name the live interpreter, each closure or
+    contract concerned, and the versions."""
+    facts = facts or {}
+    if kind == LAUNCH:
+        live = facts.get("live")
+        refusing = sorted(facts.get("closures_refusing_live") or [])
+        excluded = sorted(facts.get(
+            "contracts_requiring_another_interpreter") or [])
+        if refusing:
+            cause = CAUSE_INTERPRETER
+            statement = ("the interpreter: the live interpreter %s is not the"
+                         " one the registered closures pin (%s), so no"
+                         " verification can run on this launch"
+                         % (live, ", ".join(refusing)))
+            consequence = "the launch is refused before its first step"
+            differs = [{"what": "interpreter", "expected": refusing,
+                        "found": live}]
+        elif excluded:
+            cause = CAUSE_INTERPRETER
+            statement = ("the interpreter: %d unfinished contract(s) were"
+                         " frozen for another interpreter than the live %s:"
+                         " %s" % (len(excluded), live, ", ".join(excluded)))
+            consequence = ("their verification would halt env_mismatch on"
+                           " this launch; the plan can replace them")
+            differs = [{"what": "interpreter", "contracts": excluded,
+                        "found": live}]
+        else:
+            cause = CAUSE_NONE
+            statement = ("nothing differs: the live interpreter %s is the one"
+                         " every registered closure pins, and the %d"
+                         " unfinished contract(s) checked admit it" % (
+                             live, facts.get("contracts_checked") or 0))
+            consequence = "the launch can verify every unfinished contract"
+            differs = []
+    else:
+        captured = facts.get("captured") or {}
+        if verdict == INTERPRETER_MISMATCH:
+            cause = CAUSE_INTERPRETER
+            statement = ("the interpreter: the contract requires the"
+                         " interpreter %s; its verification ran %s %s" % (
+                             _needs(facts.get("required")),
+                             captured.get("implementation"),
+                             captured.get("version")))
+            consequence = ("verification halted env_mismatch: run it on the"
+                           " required interpreter, or replace the contract")
+            differs = list(facts.get("mismatch") or [])
+        else:
+            cause = CAUSE_OTHER
+            statement = ("not the interpreter: the captured interpreter %s %s"
+                         " meets the contract; the refusal says: %s" % (
+                             captured.get("implementation"),
+                             captured.get("version"),
+                             str(facts.get("refusal") or "")[:400]))
+            consequence = ("verification halted env_mismatch for another"
+                           " reason than the interpreter")
+            differs = []
+    return cause, {"kind": kind, "verdict": verdict, "cause": cause,
+                   "statement": statement, "consequence": consequence,
+                   "differs": differs, "diagnoser": DIAGNOSER}
+
+
+def diagnosis_id(evidence_id):
+    return "dg_" + hashlib.sha256(_canonical(
+        {"evidence": evidence_id}).encode("utf-8")).hexdigest()[:32]
+
+
+def record_diagnosis(plan, now, kind, subject):
+    """Diagnose the evidence recorded for one subject, from its recorded
+    facts, and record the diagnosis once, apart from the evidence; returns
+    its id, or None when no evidence was recorded."""
+    evidence = evidence_of(plan, kind, subject)
+    if evidence is None:
+        return None
+    row = plan.conn.execute("SELECT facts FROM environment_evidence WHERE"
+                            " evidence_id = ?",
+                            (evidence["evidence_id"],)).fetchone()
+    cause, diagnosis = diagnose(kind, evidence["verdict"], evidence["facts"])
+    diagnosis["evidence_id"] = evidence["evidence_id"]
+    diagnosis["evidence_sha256"] = facts_digest(row["facts"])
+    if not now:
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[
+            :-3] + "Z"
+    did = diagnosis_id(evidence["evidence_id"])
+    with plan.transaction() as cur:
+        cur.execute(DIAGNOSIS_DDL)
+        cur.execute("INSERT OR IGNORE INTO environment_diagnoses"
+                    " (diagnosis_id, evidence_id, kind, subject, cause,"
+                    " diagnosis, diagnoser, recorded_utc) VALUES (?, ?, ?, ?,"
+                    " ?, ?, ?, ?)",
+                    (did, evidence["evidence_id"], kind, subject, cause,
+                     _canonical(diagnosis), DIAGNOSER, now))
+    return did
+
+
+def diagnosis_of(plan, kind, subject):
+    """The runtime's recorded diagnosis of one subject's evidence, parsed,
+    or None."""
+    if plan.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name ="
+            " 'environment_diagnoses'").fetchone() is None:
+        return None
+    row = plan.conn.execute(
+        "SELECT * FROM environment_diagnoses WHERE diagnosis_id = ?",
+        (diagnosis_id(evidence_id(kind, subject)),)).fetchone()
+    if row is None:
+        return None
+    out = dict(row)
+    out["diagnosis"] = json.loads(out["diagnosis"])
+    return out
