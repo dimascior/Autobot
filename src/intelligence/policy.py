@@ -374,6 +374,9 @@ Classes and their extra fields:
     "requirements": ["<requirement id>", ...]}, "scope_delta": "<why this
     is not work of the current objective>", "relation": "DISCOVERED_BY" |
     "REQUIRED_BY", "findings": [finding_id, ...]}
+    "constraints" only with ENGINEER_ELEVATED: you alone read them. The
+    planner, the builders and the reviewers of any other objective read its
+    text, so its rules go there, in full.
 
 Capabilities: %(capabilities)s
 Finding classes you may see: %(finding_classes)s

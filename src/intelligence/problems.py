@@ -1172,9 +1172,14 @@ def standing_receives(plan, row):
     return scope, None
 
 
-def receive_candidate(plan, row, now):
+def receive_candidate(plan, row, now, cur=None):
     """Record the standing objective's receipt of one admitted candidate,
-    once. Returns the receipt, or None when the rule does not receive it."""
+    once. Returns the receipt, or None when the rule does not receive it.
+    Given ``cur``, the receipt is part of that transaction (D-TF-107: the
+    one that decides the candidate); else it is one of its own."""
+    if cur is None:
+        with plan.transaction() as own:
+            return receive_candidate(plan, row, now, own)
     scope, _why = standing_receives(plan, row)
     if scope is None:
         return None
@@ -1192,22 +1197,21 @@ def receive_candidate(plan, row, now):
         "rule": STANDING_ADMISSION_RULE_ID,
         "scope_sha256": _scope_digest(scope),
         "created_utc": now}
-    with plan.transaction() as cur:
-        for ddl in STANDING_RECEIPTS_DDL:
-            cur.execute(ddl)
-        cur.execute(
-            "INSERT OR IGNORE INTO standing_receipts (receipt_id,"
-            " standing_objective_id, candidate_id, objective_id,"
-            " finding_ids, component, rule, scope_sha256, created_utc)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (receipt["receipt_id"], standing, receipt["candidate_id"],
-             receipt["objective_id"], json.dumps(receipt["finding_ids"]),
-             receipt["component"], receipt["rule"], receipt["scope_sha256"],
-             now))
-        plan.emit_workforce_event(
-            cur, "standing_receipt:%s" % receipt["receipt_id"],
-            "standing_receipt", receipt["objective_id"],
-            dict(receipt), now)
+    for ddl in STANDING_RECEIPTS_DDL:
+        cur.execute(ddl)
+    cur.execute(
+        "INSERT OR IGNORE INTO standing_receipts (receipt_id,"
+        " standing_objective_id, candidate_id, objective_id,"
+        " finding_ids, component, rule, scope_sha256, created_utc)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (receipt["receipt_id"], standing, receipt["candidate_id"],
+         receipt["objective_id"], json.dumps(receipt["finding_ids"]),
+         receipt["component"], receipt["rule"], receipt["scope_sha256"],
+         now))
+    plan.emit_workforce_event(
+        cur, "standing_receipt:%s" % receipt["receipt_id"],
+        "standing_receipt", receipt["objective_id"],
+        dict(receipt), now)
     return receipt
 
 

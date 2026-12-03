@@ -113,7 +113,7 @@ class _Case(unittest.TestCase):
             "parent_objective_id": parent, "finding_ids": findings,
             "evidence_refs": [], "proposed_text": "Fix the recurrence rule.",
             "proposed_realization": "ORCHESTRATOR_ELEVATED",
-            "design_constraints": ["Tests for each case."],
+            "design_constraints": [],
             "target": {"component": "src/intelligence/candidates.py",
                        "requirements": ["D-TF-95"]},
             "scope_delta": "a fix to Autobot's own code",
@@ -262,6 +262,27 @@ class ReceiptTests(_Case):
         self.assertEqual(again["receipt_id"], entry["standing_receipt"])
         self.assertEqual(len(problems.standing_receipts(self.plan)), 1)
         self.assertEqual(candidates.admit_candidates(self.plan, self.now), [])
+
+    def test_an_admission_that_ends_at_the_receipt_is_received_next_time(
+            self):
+        """D-TF-107: before, the candidate read decided and its fix work had
+        no receipt, so no standing allowance, for good."""
+        self._standing()
+        parent = self._parent()
+        self._propose(parent, [self._finding()])
+        with mock.patch.object(self.plan, "emit_workforce_event",
+                               side_effect=RuntimeError("it ended here")):
+            with self.assertRaises(RuntimeError):
+                candidates.admit_candidates(self.plan, self.now)
+        self.assertEqual(problems.standing_receipts(self.plan), [])
+        self.assertEqual(candidates.relations(self.plan), [])
+        (entry,) = candidates.admit_candidates(self.plan, self.now)
+        (receipt,) = problems.standing_receipts(self.plan)
+        self.assertEqual((entry["status"], entry["standing_receipt"]),
+                         (candidates.MINTED, receipt["receipt_id"]))
+        (relation,) = candidates.relations(self.plan, parent=parent)
+        self.assertEqual(relation["child_objective_id"],
+                         entry["objective_id"])
 
     def test_the_standing_objective_itself_stays_open_and_unrouted(self):
         standing, _scope, _digest = self._standing()

@@ -176,6 +176,13 @@ def validate(candidate):
     need(isinstance(constraints, list)
          and all(isinstance(c, str) and c for c in constraints),
          "design_constraints is a list of texts")
+    # D-TF-108: design constraints enable the Engineer; no other route's
+    # planner, builder or reviewer is shown them.
+    need(not constraints or candidate["proposed_realization"] ==
+         realization.ENGINEER_ELEVATED,
+         "design constraints are read by Engineer.Planning alone: a candidate"
+         " that states any is declared ENGINEER_ELEVATED, and one whose rules"
+         " need no design states them in its text")
     refs = candidate.get("evidence_refs") or []
     need(isinstance(refs, list) and all(isinstance(r, str) for r in refs),
          "evidence_refs is a list of addresses")
@@ -344,7 +351,7 @@ def admit_candidates(plan, now):
             problem = ("the parent is already %d follow-on links deep (at"
                        " most %d)" % (MAX_DEPTH, MAX_DEPTH))
         if problem is not None:
-            _decide(plan, row, REFUSED, None, problem, now)
+            _refuse(plan, row, problem, now)
             out.append({"candidate_id": row["candidate_id"],
                         "status": REFUSED, "reason": problem})
             continue
@@ -359,16 +366,12 @@ def admit_candidates(plan, now):
                     " %s" % (earlier[0]["candidate_id"], row["dedup_key"],
                              objective_id))
             if objective_id == row["parent_objective_id"]:
-                _decide(plan, row, REFUSED, None,
+                _refuse(plan, row,
                         "its problem is the parent objective itself", now)
                 out.append({"candidate_id": row["candidate_id"],
                             "status": REFUSED})
                 continue
-            _decide(plan, row, LINKED, objective_id, note, now)
-            _relate(plan, row, objective_id, now)
-            out.append(_received(plan, {
-                "candidate_id": row["candidate_id"], "status": LINKED,
-                "objective_id": objective_id}, now))
+            out.append(_admit(plan, row, LINKED, objective_id, note, now))
             continue
         objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
         constraints = json.loads(row["design_constraints"])
@@ -379,55 +382,65 @@ def admit_candidates(plan, now):
                                constraints=constraints or None,
                                realization=row["proposed_realization"])
         except ValueError as exc:
-            _decide(plan, row, REFUSED, None, str(exc), now)
+            _refuse(plan, row, str(exc), now)
             out.append({"candidate_id": row["candidate_id"],
                         "status": REFUSED, "reason": str(exc)})
             continue
-        status = LINKED if existing is not None else MINTED
+        # An objective this very candidate already added (a process that
+        # ended before the decision was recorded) is the one it mints.
+        status = MINTED if existing is None or existing["authored_by"] == \
+            "candidate:%s" % row["candidate_id"] else LINKED
         note = ("minted objective %s" % objective_id) if status == MINTED \
             else ("objective %s already exists" % objective_id)
-        _decide(plan, row, status, objective_id, note, now)
-        _relate(plan, row, objective_id, now)
-        out.append(_received(plan, {
-            "candidate_id": row["candidate_id"], "status": status,
-            "objective_id": objective_id}, now))
+        out.append(_admit(plan, row, status, objective_id, note, now))
     return out
 
 
-def _received(plan, entry, now):
-    """Work order 5, section 9: an admitted candidate about Autobot itself
-    is received by the standing engineering objective (its receipt makes
-    the objective's verified fix work eligible for the standing publication
-    allowance). The admission itself is unchanged."""
+def _admit(plan, row, status, objective_id, note, now):
+    """D-TF-107: an admitted candidate's decision, its relation to its
+    parent and the standing objective's receipt of it (work order 5, section
+    9: the receipt makes the objective's verified fix work eligible for the
+    standing publication allowance) are one transaction. Recorded apart, a
+    process that ended between them left a candidate that reads decided, so
+    nothing looked at it again: its REQUIRED_BY parent was never held back,
+    or its fix work had no allowance."""
     from .problems import receive_candidate
-    row = candidate_row(plan, entry["candidate_id"])
-    receipt = receive_candidate(plan, row, now) if row else None
+    entry = {"candidate_id": row["candidate_id"], "status": status,
+             "objective_id": objective_id}
+    with plan.transaction() as cur:
+        ensure(cur)
+        _decide(cur, row, status, objective_id, note, now)
+        _relate(cur, row, objective_id, now)
+        receipt = receive_candidate(
+            plan, candidate_row(plan, row["candidate_id"]), now, cur)
     if receipt is not None:
-        entry = dict(entry, standing_receipt=receipt["receipt_id"])
+        entry["standing_receipt"] = receipt["receipt_id"]
     return entry
 
 
-def _decide(plan, row, status, objective_id, note, now):
+def _refuse(plan, row, reason, now):
     with plan.transaction() as cur:
-        cur.execute(
-            "UPDATE objective_candidates SET status = ?, objective_id = ?,"
-            " decision_note = ?, decided_utc = ? WHERE candidate_id = ? AND"
-            " status = 'PROPOSED'",
-            (status, objective_id, note[:2000], now, row["candidate_id"]))
+        _decide(cur, row, REFUSED, None, reason, now)
 
 
-def _relate(plan, row, child, now):
+def _decide(cur, row, status, objective_id, note, now):
+    cur.execute(
+        "UPDATE objective_candidates SET status = ?, objective_id = ?,"
+        " decision_note = ?, decided_utc = ? WHERE candidate_id = ? AND"
+        " status = 'PROPOSED'",
+        (status, objective_id, note[:2000], now, row["candidate_id"]))
+
+
+def _relate(cur, row, child, now):
     relation_id = "or_" + _digest({"parent": row["parent_objective_id"],
                                    "child": child,
                                    "kind": row["relation"]})[:32]
-    with plan.transaction() as cur:
-        ensure(cur)
-        cur.execute(
-            "INSERT OR IGNORE INTO objective_relations (relation_id,"
-            " parent_objective_id, child_objective_id, kind, candidate_id,"
-            " created_utc) VALUES (?, ?, ?, ?, ?, ?)",
-            (relation_id, row["parent_objective_id"], child,
-             row["relation"], row["candidate_id"], now))
+    cur.execute(
+        "INSERT OR IGNORE INTO objective_relations (relation_id,"
+        " parent_objective_id, child_objective_id, kind, candidate_id,"
+        " created_utc) VALUES (?, ?, ?, ?, ?, ?)",
+        (relation_id, row["parent_objective_id"], child,
+         row["relation"], row["candidate_id"], now))
 
 
 # ----------------------------------------------------------- fulfillment

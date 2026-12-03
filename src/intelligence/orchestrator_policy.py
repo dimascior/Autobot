@@ -245,7 +245,9 @@ Rules:
    ["<finding id from the view>", ...]}}. Admission, not you, decides
    whether it becomes a new objective or joins an equivalent one; the view
    lists the candidates already proposed. REQUIRED_BY only when this
-   objective cannot be fulfilled without that work.
+   objective cannot be fulfilled without that work. Design constraints only
+   with ENGINEER_ELEVATED, whose planner reads them; every other objective's
+   rules go in its text, in full.
 """
 
 # The answer an unusable reply is returned with, once (the Engineer's rule

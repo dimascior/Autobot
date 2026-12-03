@@ -25,7 +25,7 @@ from intelligence import (
     PlanStore,
     SpecialistPool,
 )
-from intelligence import realization
+from intelligence import closure, realization
 from intelligence.cli import realization_problem
 from intelligence.closure import run_outcome
 from intelligence.coordinator import (
@@ -409,6 +409,28 @@ class RunClosureTests(_DriverCase):
                          "COMPLETE")
         outcome = run_outcome(self.plan, run["orchestration_id"])
         self.assertEqual(outcome["fulfillment"], "FULFILLED")
+
+    def test_a_run_whose_constraints_nobody_read_says_so(self):
+        """D-TF-108: what the admission found, that no planner on the route
+        reads the objective's design constraints, is in the record its
+        fulfillment rests on."""
+        for constraints in (["cite path:line"], None):
+            with self.subTest(constraints=constraints):
+                oid = "obj-read-%s" % bool(constraints)
+                self._objective(oid, "DIRECT", constraints=constraints)
+                now = instant(self.clock.now())
+                service = CoordinatorService(
+                    self.plan, DeclaredRealizationCoordinatorPolicy(),
+                    self.clock)
+                run = service.admit_objective(oid, now)["run"]
+                record = closure.fulfillment_of(
+                    self.plan, dict(run, objective_id=oid), [], [], [], [])
+                self.assertEqual(record["fulfillment"], "FULFILLED")
+                said = record["basis"].get("constraints_no_planner_read")
+                if constraints:
+                    self.assertIn("1 design constraint(s)", said[0])
+                else:
+                    self.assertIsNone(said)
 
     def test_a_direct_run_with_a_unit_not_done_stays_open(self):
         run, _node = self._admitted("obj-direct-open", "DIRECT")

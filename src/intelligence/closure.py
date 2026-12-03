@@ -37,6 +37,10 @@ from .query import (
     tasks,
     unexamined_reviews,
 )
+from .realization import (
+    CONSTRAINTS_WITHOUT_DESIGN_PLANNER,
+    admission_findings,
+)
 
 # A node that needs nothing more: done, or retired with a reason.
 DONE_NODE_STATES = ("COMPLETED", "CANCELLED")
@@ -114,6 +118,14 @@ def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
                  {"proposal_id": r["proposal_id"],
                   "class": r["class"], "note": r["note"]}
                  for r in refused]}
+    # D-TF-108: what the admission found of the objective's design
+    # constraints, that no planner on its route reads them, is part of what
+    # its fulfillment rests on.
+    unread = [f["statement"]
+              for f in admission_findings(plan, run["objective_id"])
+              if f["kind"] == CONSTRAINTS_WITHOUT_DESIGN_PLANNER]
+    if unread:
+        basis["constraints_no_planner_read"] = unread
     # OBJECTIVE_RELATION (phase 11): the objectives this one REQUIRES are
     # part of its fulfillment basis. While one is not fulfilled, work done
     # here is not the objective fulfilled. A DISCOVERED_BY child never

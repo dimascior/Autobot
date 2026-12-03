@@ -13,6 +13,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from autobot.models import instant
 
@@ -181,6 +182,35 @@ class CandidateTests(_Case):
         with self.assertRaises(candidates.CandidateError):
             candidates.validate(bad)
 
+    def test_design_constraints_are_the_engineers(self):
+        """D-TF-108: only Engineer.Planning reads them, so a candidate that
+        states any is ENGINEER_ELEVATED. The first self-repair run's fix was
+        proposed for the Delegator with its six rules as constraints, and
+        nobody who planned, built or reviewed it was shown one."""
+        for mode in ("DIRECT", "ORCHESTRATOR_ELEVATED"):
+            with self.subTest(mode=mode):
+                bad = self._candidate("obj-p", ["fnd:x"],
+                                      realization_mode=mode)
+                candidates.validate(bad)
+                bad["design_constraints"] = ["Keep the table append-only."]
+                with self.assertRaises(candidates.CandidateError) as caught:
+                    candidates.validate(bad)
+                self.assertIn("declared ENGINEER_ELEVATED",
+                              str(caught.exception))
+        good = self._candidate("obj-p", ["fnd:x"])
+        good["design_constraints"] = ["Keep the table append-only."]
+        candidates.validate(good)
+
+    def test_a_candidate_refused_for_its_constraints_is_not_recorded(self):
+        finding = self._owned()
+        bad = self._candidate("obj-p", [finding],
+                              realization_mode="ORCHESTRATOR_ELEVATED")
+        bad["design_constraints"] = ["Keep the table append-only."]
+        with self.assertRaises(candidates.CandidateError):
+            candidates.propose(self.plan, bad, "ENGINEER", "ENGINEER@obj-p",
+                               self.now)
+        self.assertEqual(candidates.candidates(self.plan), [])
+
     def test_only_the_engineer_and_the_delegator_propose(self):
         finding = self._owned()
         with self.assertRaises(candidates.CandidateError):
@@ -268,6 +298,56 @@ class CandidateTests(_Case):
                                "ENGINEER", "cycle:2", self.now)
         self.assertEqual(a["candidate_id"], b["candidate_id"])
         self.assertEqual(len(candidates.candidates(self.plan)), 1)
+
+    def _half_admitted(self, failing):
+        """Admission of a REQUIRED_BY candidate by a process that ends where
+        ``failing`` names. Returns the candidate's id."""
+        finding = self._owned()
+        row = candidates.propose(
+            self.plan, self._candidate("obj-p", [finding],
+                                       relation=candidates.REQUIRED_BY),
+            "ENGINEER", "cycle:1", self.now)
+        with mock.patch(failing, side_effect=RuntimeError("it ended here")):
+            with self.assertRaises(RuntimeError):
+                candidates.admit_candidates(self.plan, self.now)
+        return row["candidate_id"]
+
+    def test_an_admission_that_ends_midway_is_made_again_whole(self):
+        """D-TF-107: the decision, the relation and the standing receipt are
+        one transaction, so a process that ends between them leaves the
+        candidate as it was; before, the candidate read decided, nothing
+        looked at it again, and its REQUIRED_BY parent was never held."""
+        for failing in ("intelligence.candidates._relate",
+                        "intelligence.problems.receive_candidate"):
+            with self.subTest(failing=failing):
+                candidate = self._half_admitted(failing)
+                row = candidates.candidate_row(self.plan, candidate)
+                self.assertEqual(row["status"], candidates.PROPOSED)
+                self.assertIsNone(row["objective_id"])
+                self.assertEqual(candidates.relations(self.plan), [])
+                (entry,) = candidates.admit_candidates(self.plan, self.now)
+                # Its own objective, added before the process ended: minted.
+                self.assertEqual(entry["status"], candidates.MINTED)
+                (relation,) = candidates.relations(self.plan, parent="obj-p")
+                self.assertEqual(
+                    (relation["child_objective_id"], relation["kind"]),
+                    (entry["objective_id"], candidates.REQUIRED_BY))
+                self.assertEqual(candidates.admit_candidates(
+                    self.plan, self.now), [])
+                self.tearDown()
+                self.setUp()
+
+    def test_an_objective_another_author_added_is_joined_not_minted(self):
+        finding = self._owned()
+        row = candidates.propose(self.plan,
+                                 self._candidate("obj-p", [finding]),
+                                 "ENGINEER", "cycle:1", self.now)
+        taken = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
+        self.plan.add_objective(taken, row["proposed_text"], "operator",
+                                self.now, realization="ENGINEER_ELEVATED")
+        (entry,) = candidates.admit_candidates(self.plan, self.now)
+        self.assertEqual((entry["status"], entry["objective_id"]),
+                         (candidates.LINKED, taken))
 
     def test_follow_on_chains_are_bounded(self):
         parent = "obj-p"
