@@ -148,7 +148,7 @@ class RouteKeyTests(unittest.TestCase):
             self.assertIn(token, str(raised.exception))
             self.assertIn("{gate_pending}", str(raised.exception))
         allowed = ("{repo_git} {gate_pending} {gate_pending_real}"
-                   " {workspace}\nf({ cmd: cmd }); g({});\n"
+                   " {workspace} {gate_ids}\nf({ cmd: cmd }); g({});\n"
                    "function h(x) { return x; }\n@{\ndata='x'\n}")
         route = RoutingPolicy.from_config(told(allowed)["routing"]).route(
             "luna-6-max")
@@ -276,6 +276,41 @@ class TransportTests(unittest.TestCase):
         # part of it.
         self.assertTrue(recorder.inputs[-1].endswith("Read and report."))
         self.assertNotIn("Luna route", recorder.inputs[-1])
+
+    IDS = "Count up: {gate_ids}-001, {gate_ids}-002."
+
+    def test_a_sessions_gate_ids_begin_with_its_own_worktree(self):
+        """D-TF-99: each session's ids begin with the name of the worktree
+        made for it, so no two sessions begin one the same way."""
+        seen = []
+        for call in ("a", "b"):
+            self.call_id = "call_" + call * 32
+            _native, cwd, _recorder = self._native(
+                self._route_args(self.IDS))
+            layer = runtime_module.tomllib.loads(
+                self._layer(cwd).read_text(encoding="utf-8"))
+            own = Path(cwd).name
+            self.assertTrue(own.startswith(
+                AutoSwarmTransport.WORKTREE_PREFIX), own)
+            self.assertEqual(layer, {"developer_instructions":
+                                     "Count up: %s-001, %s-002."
+                                     % (own, own)})
+            seen.append(own)
+        self.assertEqual(len(set(seen)), 2)
+
+    def test_a_shared_workspace_begins_no_sessions_ids(self):
+        # Its name is every session's that runs in it: the launch stops
+        # rather than hand out ids two sessions would share.
+        shared = self._manifest()
+        shared["constraints"]["finalization_class"] = "READ_ONLY"
+        self.transport.stage_session(self.call_id, ["--note={gate_ids}"],
+                                     provider="codex")
+        recorder = _Recorder()
+        with patch("autobot.autoswarm_transport.subprocess.run", recorder):
+            with self.assertRaises(RuntimeError) as raised:
+                self.transport.launch_manifest("sha256:" + "0" * 64, shared)
+        self.assertIn("{gate_ids}", str(raised.exception))
+        self.assertEqual(recorder.cli(), [])
 
     def test_every_other_argument_is_filled_as_before(self):
         staged = ["-c", "roots=['{gate_pending}', '{workspace}']",
@@ -592,6 +627,26 @@ class ConfiguredTextTests(unittest.TestCase):
                        "enter=(1 -eq 1)",
                        "Never use a file name a refusal builds"):
             self.assertIn(phrase, self.text)
+
+    def test_it_gives_each_session_gate_ids_of_its_own(self):
+        """D-TF-99: two reviewers of the Engineer review proof took the id
+        an earlier reviewer had used, and every command of theirs was
+        refused. The text says how ids begin, filled for the session."""
+        self.assertIn("Count up: {gate_ids}-001, {gate_ids}-002", self.text)
+        self.assertNotIn("<your unit>", self.text)
+
+    def test_the_contract_says_it_to_every_provider(self):
+        from intelligence.prompts import compose_specialist_prompt
+        for finalization_class, governed in (
+                ("READ_ONLY", True), ("READ_ONLY", False),
+                ("SOURCE_MODIFYING", True)):
+            with self.subTest(finalization_class, governed=governed):
+                prompt = compose_specialist_prompt(
+                    "Read it.", finalization_class,
+                    allowed_paths=["docs/notes/a.md"], governed=governed)
+                self.assertIn("every id of yours begins with the name of the"
+                              " last folder of your working directory",
+                              prompt)
 
     def test_it_says_how_a_session_keeps_the_terminal_lent_to_it(self):
         """Three sessions of the B26 production run used the terminal lent

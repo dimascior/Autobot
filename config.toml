@@ -157,9 +157,11 @@ provider_args = [
 #     trusts (`[projects.'<path>'] trust_level = "trusted"` in
 #     ~/.codex/config.toml). In an untrusted one it is skipped without a
 #     word, so check a session's record after changing where runs work.
-#   - {gate_pending} and {workspace} are filled for each session at launch.
-#     Any other name in braces is refused when the driver starts, so write
-#     JavaScript here without forms like `${name}` or a regex `{3}`.
+#   - {gate_pending}, {workspace} and {gate_ids} are filled for each session
+#     at launch; {gate_ids} is the name of its own worktree, the beginning of
+#     its gate ids (D-TF-99). Any other name in braces is refused when the
+#     driver starts, so write JavaScript here without forms like `${name}` or
+#     a regex `{3}`.
 #   - Keep it a literal string ('''): backslashes are then themselves.
 #   - A start-up line names the text by its sha256 (`route luna-6-max:
 #     developer instructions sha256:...`), and the closing report carries
@@ -180,7 +182,7 @@ A command is admitted when a gate file for exactly its text is in the pending di
   {gate_pending}
 Name the file <correlation_id>.gate.json. A gate whose fields are right is admitted the first time, with no refusal. Its fields:
 - schema_version: command-gate.v1
-- correlation_id: yours, and used once. Letters, digits, dot, underscore and hyphen. Count up: <today as YYYYMMDD>-<your unit>-001, -002 and so on.
+- correlation_id: yours, and used once. Letters, digits, dot, underscore and hyphen. Count up: {gate_ids}-001, {gate_ids}-002 and so on. No other session's ids begin with {gate_ids}; the gate refuses an id any session has used before, so never begin one another way.
 - created_utc: now. expires_utc: a few hours ahead.
 - command: the exact text you will run. Keep it ASCII. command_sha256: the SHA-256 of that text's UTF-8 bytes, in lowercase hex.
 - working_directory: {workspace}

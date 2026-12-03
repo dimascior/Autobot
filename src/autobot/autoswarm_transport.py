@@ -405,9 +405,14 @@ class AutoSwarmTransport(Transport):
     # Placeholders a route's native arguments may carry. The command-gate
     # pending directory has two: the path as configured and the path it
     # resolves to (the gate root may sit behind a junction, and a sandbox
-    # compares resolved paths).
+    # compares resolved paths). ``{gate_ids}`` is the name of the session's
+    # own worktree: the beginning of its command-gate ids, which no other
+    # session's ids have (D-TF-99). On 2026-12-03 two reviewers took the id
+    # an earlier reviewer had used ("20261203-review-001"); the gate refused
+    # every command of both, and neither read the work under review.
     SESSION_PLACEHOLDERS = ("{repo_git}", "{gate_pending}",
-                            "{gate_pending_real}", "{workspace}")
+                            "{gate_pending_real}", "{workspace}",
+                            "{gate_ids}")
 
     def stage_session(self, call_id, provider_args=(), effort=None,
                       provider=None):
@@ -496,6 +501,10 @@ class AutoSwarmTransport(Transport):
             "{gate_pending_real}": os.path.realpath(
                 str(self._gate_root / "pending"))
             if self._gate_root is not None else None,
+            # A shared workspace's name is shared with other sessions, so
+            # it begins no session's own ids.
+            "{gate_ids}": Path(workspace).name
+            if self._is_own_worktree(Path(workspace)) else None,
         }
         out = []
         previous = None

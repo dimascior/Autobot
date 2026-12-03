@@ -78,13 +78,21 @@ SHELL_RULES = (
 # outside its sandbox ("writing outside of the project"). The refusal's own
 # Windows path lies inside it. The unit ended without one admitted command
 # (DEC-42, at your word, B21).
+#
+# A session's gate ids are its own (D-TF-99). 2026-12-03, the Engineer review
+# proof: two reviewers gave their first gate the id an earlier reviewer had
+# used, "20261203-review-001"; the gate refused every command of both, and
+# both reviews said NOT_EXAMINED.
 GATE_FILE_RULES = (
     " Write each gate file with your own file-writing tool, at the exact"
     " path the refusal gives: a full Windows path that begins with its"
     " drive letter, such as"
     " C:\\Users\\...\\.command-gate\\pending\\<name>.gate.json. Fill in the"
     " template the refusal prints, with its shell value exactly as"
-    " printed.")
+    " printed. The gate refuses a correlation id any session has used"
+    " before, so every id of yours begins with the name of the last folder"
+    " of your working directory, then a hyphen and a number you count up:"
+    " no other session has that beginning.")
 
 # One assignment is one specialist doing its own task in one session.
 # Production, 2026-11-19 (F-TF-31): a builder was shown its project's

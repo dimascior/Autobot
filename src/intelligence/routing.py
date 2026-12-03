@@ -85,12 +85,13 @@ ESCALATION_CLASSES = ("deep_reasoning", "high_context")
 
 # Placeholders a route's provider_args may carry; the transport fills them
 # for each session from the workspace it actually launches in
-# (AutoSwarmTransport.SESSION_PLACEHOLDERS is the same list).
+# (AutoSwarmTransport.SESSION_PLACEHOLDERS is the same list). ``{gate_ids}``
+# is the beginning of this session's own command-gate ids (D-TF-99).
 PLACEHOLDERS = ("{repo_git}", "{gate_pending}", "{gate_pending_real}",
-                "{workspace}")
+                "{workspace}", "{gate_ids}")
 # Anything that reads as a placeholder — a name in braces, however it is
 # cased, with digits or hyphens — must be one a session can fill. A token
-# that is none of the four would stay in the arguments as literal text
+# that is none of these would stay in the arguments as literal text
 # (F-TF-28). Braces around anything else (a provider's own inline table,
 # ``{a=1}``) are the provider's syntax and are left alone.
 _PLACEHOLDER = re.compile(r"\{[A-Za-z0-9_\-]+\}")
