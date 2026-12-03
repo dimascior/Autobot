@@ -52,9 +52,12 @@ from .engineer import (
     validate_assessment,
 )
 from .outcomes import (
+    AUTHORITY_RESOLUTION,
     UNIT_DECISION_CLASSES,
+    WAITING_RUN_MODES,
     derive_outcomes,
     live_edges,
+    publication_waits,
     unit_decisions,
 )
 from . import candidates as candidate_lib
@@ -90,6 +93,20 @@ from .stewardship import (
 
 # DEC-36: why the driver ends a run nobody can move.
 NO_MOVE_LEFT = "no move left within the run's limits"
+# D-TF-92: the record of a run the end state found waiting at the
+# publication boundary, one per waiting state: meta key
+# authority_wait:<run>:<digest of its units' identities>.
+AUTHORITY_WAIT_KEY = "authority_wait:"
+# D-TF-92: the record of the Delegator cycle that was first shown a waiting
+# state (O19): meta key authority_shown:<run>:<digest>, naming the
+# reasoning record's input digest.
+AUTHORITY_SHOWN_KEY = "authority_shown:"
+# The fields of one waiting unit the record keeps.
+_WAIT_FIELDS = ("outcome", "label", "mode", "node_id", "node_key",
+                "orchestration_id", "binding_id", "sequence_id",
+                "attempt_id", "candidate", "target", "verification",
+                "authority_requirement", "resolution_class", "permits",
+                "reason", "since", "basis")
 from .coordinator import (
     CoordinatorService,
     DeclaredRealizationCoordinatorPolicy,
@@ -117,12 +134,28 @@ def _moved(ended):
 def _unended(ended):
     """The runs an end-state pass could not end, each with the reason its
     completion was refused: named in the closing report, never tried again
-    in the same launch."""
+    in the same launch. A run waiting at the publication boundary is not
+    one of them: it is not to be ended (D-TF-92)."""
     return [{"orchestration_id": e.get("orchestration_id"),
              "objective_id": e.get("objective_id"),
              "reason": e.get("reason") or e.get("status") or "not ended"}
             for e in ended or []
-            if not e.get("asked") and e.get("status") != "APPLIED"]
+            if not e.get("asked") and e.get("status") != "APPLIED"
+            and not e.get("waiting")]
+
+
+def wait_identity(waits):
+    """The identity of a run's waiting state: each waiting unit's node,
+    sequence, attempt, candidate tree and verification identity, sorted."""
+    return sorted([w["node_id"], w["sequence_id"], w["attempt_id"],
+                   (w.get("candidate") or {}).get("tree") or "",
+                   (w.get("verification") or {}).get("sha256") or ""]
+                  for w in waits)
+
+
+def wait_record_fields(wait):
+    """One waiting unit as the authority-wait record keeps it."""
+    return {k: wait.get(k) for k in _WAIT_FIELDS}
 
 
 def _any_activity(planning, sweep, orchestration=None, coordinator=None):
@@ -654,7 +687,8 @@ class ContinuousDriver:
     def stuck_units(self):
         """Every unit of an active orchestrated run that cannot move on its
         own, with its run, objective and engineering problem: the closing
-        report's list (DEC-15, DEC-33)."""
+        report's list (DEC-15, DEC-33). A unit waiting at the publication
+        boundary (O19) is not stuck: ``authority_waits`` names it."""
         out = []
         for run in self.plan.active_orchestration_runs():
             if run["mode"] != "ORCHESTRATOR_ELEVATED":
@@ -663,8 +697,29 @@ class ContinuousDriver:
                     self.plan, self.ro,
                     self.plan.orchestration_nodes(run["orchestration_id"]),
                     self.problem_context):
+                if outcome.get("resolution_class") == AUTHORITY_RESOLUTION:
+                    continue
                 entry = dict(outcome)
                 entry["orchestration_id"] = run["orchestration_id"]
+                entry["objective_id"] = run["objective_id"]
+                out.append(entry)
+        return out
+
+    def authority_waits(self):
+        """Every unit of an active ORCHESTRATOR_ELEVATED or DIRECT run whose
+        verified candidate waits for a publication permit, with its run and
+        objective: the closing report's list of work waiting at the
+        authority boundary (D-TF-92), apart from stuck units, completed
+        runs and fulfillment."""
+        out = []
+        for run in self.plan.active_orchestration_runs():
+            if run["mode"] not in WAITING_RUN_MODES:
+                continue
+            for wait in publication_waits(
+                    self.plan, self.ro,
+                    self.plan.orchestration_nodes(run["orchestration_id"]),
+                    self.taskforce.store):
+                entry = dict(wait)
                 entry["objective_id"] = run["objective_id"]
                 out.append(entry)
         return out
@@ -715,14 +770,69 @@ class ContinuousDriver:
             "SELECT 1 FROM meta WHERE key = ?",
             (self._closing_key(run_id, nodes),)).fetchone() is not None
 
+    def _record_authority_shown(self, run, shown, input_digest, now):
+        """D-TF-92: the first Delegator cycle shown a waiting state, with
+        the reasoning record it produced (by input digest) and each O19 as
+        it was shown. Once per waiting state."""
+        from .proposals_util import canonical_json_digest
+        run_id = run["orchestration_id"]
+        key = "%s%s:%s" % (AUTHORITY_SHOWN_KEY, run_id, canonical_json_digest(
+            wait_identity(shown))[:32])
+        record = {"orchestration_id": run_id,
+                  "objective_id": run["objective_id"],
+                  "input_digest": input_digest, "recorded_utc": now,
+                  "rule": "D-TF-92 (O19)",
+                  "units": [wait_record_fields(o) for o in shown]}
+        with self.plan.transaction() as cur:
+            cur.execute("INSERT OR IGNORE INTO meta (key, value) VALUES"
+                        " (?, ?)", (key, json.dumps(record, sort_keys=True)))
+
+    def _authority_wait(self, run, waits, now):
+        """D-TF-92: a run with a unit whose verified candidate waits for a
+        publication permit is not stuck and is not ended. Its wait is
+        recorded once per waiting state (the units' identities), with each
+        unit's outcome as derived, so the scan can read it against the
+        authority's records; nothing of the run is retired, the run and
+        its objective stay ACTIVE, and the Delegator is not told the run
+        cannot move. Returns the end state's entry for the run."""
+        from .proposals_util import canonical_json_digest
+        run_id = run["orchestration_id"]
+        key = "%s%s:%s" % (AUTHORITY_WAIT_KEY, run_id, canonical_json_digest(
+            wait_identity(waits))[:32])
+        record = {"orchestration_id": run_id,
+                  "objective_id": run["objective_id"],
+                  "mode": run["mode"], "recorded_utc": now,
+                  "rule": "D-TF-92 (O19)",
+                  "units": [wait_record_fields(w) for w in waits]}
+        with self.plan.transaction() as cur:
+            cur.execute("INSERT OR IGNORE INTO meta (key, value) VALUES"
+                        " (?, ?)", (key, json.dumps(record, sort_keys=True)))
+            recorded = cur.rowcount == 1
+        t = self._tracer
+        if t and recorded:
+            say = getattr(t, "note", None) or t.result
+            say("run %s waits at the authority boundary: %s" % (
+                run_id[:24], "; ".join(
+                    "%s (sequence %s, candidate %s) needs a %s" % (
+                        w.get("node_key"), w["sequence_id"],
+                        ((w.get("candidate") or {}).get("tree") or "?")[:12],
+                        w.get("authority_requirement"))
+                    for w in waits)))
+        return {"orchestration_id": run_id,
+                "objective_id": run["objective_id"],
+                "waiting": True, "wait_key": key, "recorded": recorded,
+                "authority_waits": waits}
+
     def end_state(self, now=None):
         """DEC-36 (PROP-32): every run ends by itself. At the driver's end
         state (quiet, nothing in flight) an active orchestrated run is
         stuck. The first time in a given state the Delegator is told so,
         once (its view's ``closing``). If the next end state finds the
         same state, the driver retires each unit not done, with the reason,
-        and completes the run with its gaps named. Returns what it did, one
-        entry per run; empty when no run was left open."""
+        and completes the run with its gaps named. A run with a unit whose
+        verified candidate waits for a publication permit is neither:
+        it waits at the authority boundary, recorded (D-TF-92). Returns
+        what it did, one entry per run; empty when no run was left open."""
         now = now or instant(self.clock.now())
         acted = []
         for run in self.plan.active_orchestration_runs():
@@ -736,6 +846,11 @@ class ContinuousDriver:
             run_id = run["orchestration_id"]
             nodes = self.plan.orchestration_nodes(run_id)
             if not nodes:
+                continue
+            waits = publication_waits(self.plan, self.ro, nodes,
+                                      self.taskforce.store)
+            if waits:
+                acted.append(self._authority_wait(run, waits, now))
                 continue
             key = self._closing_key(run_id, nodes)
             if self.plan.conn.execute("SELECT 1 FROM meta WHERE key = ?",
@@ -1244,6 +1359,17 @@ class ContinuousDriver:
                         [f["finding_id"] for f in run_findings],
                         ownership.ORCHESTRATOR,
                         "orchestration:%s" % orch["input_digest"], now)
+            # D-TF-92: the Delegator was shown a unit waiting at the
+            # publication boundary (O19) in a cycle it reasoned over:
+            # recorded once per waiting state, naming that reasoning record.
+            shown = [o for o in run_outcomes
+                     if o.get("resolution_class") == AUTHORITY_RESOLUTION]
+            if shown and orch.get("input_digest") and \
+                    not orch.get("replayed") and \
+                    self.plan.orchestration_for_digest(
+                        orch["input_digest"]) is not None:
+                self._record_authority_shown(run, shown,
+                                             orch["input_digest"], now)
             if orch.get("decisions") and \
                     not orch.get("already_applied"):
                 if t:
@@ -2368,6 +2494,11 @@ class ContinuousDriver:
             # Delegator; and every engineering problem with its state.
             "stuck_units": self.stuck_units(),
             "engineering_problems": self.engineering_problems(),
+            # D-TF-92: each unit whose verified candidate waits at the
+            # publication boundary: node, sequence, candidate, target and
+            # the authority it needs. Waiting is not stuck, not complete
+            # and not fulfilled.
+            "authority_waits": self.authority_waits(),
         }
         report.update(extra)
         return report

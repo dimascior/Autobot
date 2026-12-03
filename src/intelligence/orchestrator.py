@@ -972,7 +972,9 @@ class OrchestrationApplicator:
         with its gaps named. A research unit no accepting review covers is
         named unreviewed instead of holding the run open (I-21, §22.10);
         one its review rejected, and a unit whose session admitted no
-        command, are named the same way (B21)."""
+        command, are named the same way (B21). A run with a unit verified
+        and awaiting publication authority is not ended: it waits
+        (status WAITING, D-TF-92)."""
         from . import outcomes as units
         from .closure import DONE_NODE_STATES
         from .problems import stuck_outcomes
@@ -981,6 +983,17 @@ class OrchestrationApplicator:
         if run is None or run.get("status") != "ACTIVE":
             return {"status": "SKIPPED", "reason": "the run is not active"}
         nodes = self.plan.orchestration_nodes(run_id)
+        # D-TF-92 (O19): a unit whose verified candidate waits for a
+        # publication permit is not stuck. The run waits at the authority
+        # boundary: nothing of it is retired and it does not complete.
+        waits = units.publication_waits(self.plan, self._ro, nodes,
+                                        self._store)
+        if waits:
+            return {"status": "WAITING", "authority_waits": waits,
+                    "reason": "%d unit(s) verified, awaiting publication"
+                              " authority: %s" % (len(waits), ", ".join(
+                                  w.get("node_key") or w["node_id"]
+                                  for w in waits))}
         stuck = {o["node_id"]: o for o in stuck_outcomes(
             self.plan, self._ro, nodes, self._context)}
         retired = []

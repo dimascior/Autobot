@@ -83,6 +83,34 @@ session's commands. Either decision replaces the binding; authority keeps
 the sequence EXECUTING, inert, and it is no longer in flight
 (``SESSION_ONLY_SEQUENCES``), so the run can end.
 
+**A retry of a unit that froze no candidate (work order 4, 2026-12-03).**
+O18 permits RETRY_UNIT too while the contract's frozen retry policy
+authorizes another attempt: authority cannot move the stranded sequence
+(t-s08 retries a FAILED or STALE attempt only), so the retry is the same
+contract admitted again as a new sequence (INV-54), as for O5 and O7. The
+frozen ``retry_policy.max_retries`` counts the attempts of every sequence
+the unit has had of that contract; the repairs budget and the objective's
+attempts budget refuse the decision as for any repair (``refusal``).
+
+**Verified work at the publication boundary (O19; work order 4,
+2026-12-03).** The O18 resume (``.verification/o18-proof``) verified a
+source-modifying candidate that only a publication permit could publish
+(cap-36). No outcome named it, so the driver's end state retired it and
+completed the run (COMPLETED_WITH_RETIRED_UNITS) with the verified
+candidate unpublished. O19, VERIFIED_AWAITING_PUBLICATION_AUTHORITY, is
+derived from authority state alone: an ORCHESTRATOR_ELEVATED run's
+source-modifying unit whose current binding names a sequence that is
+VERIFIED, with a frozen candidate, every verification PASS, no publication
+begun and no permit use available. It names the attempt, the candidate
+(tree and commit), the publication target, the verification identity and
+the authority it needs (PUBLICATION_PERMIT); it permits no decision, since
+only authority resolves it. The unit stays bound to its candidate, the run
+waits at the boundary instead of ending (``publication_waits``,
+``driver.end_state``), and once a permit is granted the Taskforce publishes
+that same candidate through the registered finalization arcs, and O19
+ceases. A DIRECT run has no Delegator and so no O19; its end state keeps
+the same wait (``publication_waits``).
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
@@ -116,7 +144,17 @@ LABELS = {
     "O16": "no command admitted",
     "O17": "waiting for staffing",
     "O18": "finished without a candidate",
+    "O19": "verified, awaiting publication authority",
 }
+# O19: what the outcome means, how it resolves and what resolves it.
+O19_SEMANTIC = "VERIFIED_AWAITING_PUBLICATION_AUTHORITY"
+AUTHORITY_RESOLUTION = "AUTHORITY"
+PUBLICATION_PERMIT = "PUBLICATION_PERMIT"
+# The run modes whose end state keeps a publication wait (the driver ends
+# both, DEC-36); O19 is the Delegator's, so ORCHESTRATOR_ELEVATED only.
+WAITING_RUN_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
+# A verification that let a sequence reach VERIFIED.
+PASSING_VERIFICATIONS = ("PASS", "ATTESTED")
 # PROP-46 (DEC-56): an O17 whose cause is a spent budget names it in these
 # words, so the run's closing names the dimension (closure.fulfillment_of).
 O17_BUDGET_WORDS = "the objective's %s budget is spent"
@@ -446,13 +484,45 @@ def _halted_outcome(plan, ro, node, seq, store):
                     sequence_id=sequence_id)
 
 
-def _stranded_outcome(ro, store, node, seq, attempt):
+def contract_attempts(plan, ro, node, seq):
+    """How many attempts the unit's contract has had: those of every
+    sequence the unit has been bound to that admits the same contract
+    (``contract_digest``), the current one included. A retry admits the
+    same contract again (INV-54), so the frozen retry policy bounds them
+    all; a revision is a new contract and starts again."""
+    sequence_ids = [seq["sequence_id"]]
+    every = getattr(plan, "authority_bindings_for_node", None)
+    if every is not None and seq.get("contract_digest"):
+        for binding in every(node["node_id"]):
+            other = _sequence(ro, binding.get("sequence_id"))
+            if other is not None and \
+                    other["sequence_id"] not in sequence_ids and \
+                    other.get("contract_digest") == seq["contract_digest"]:
+                sequence_ids.append(other["sequence_id"])
+    return sum(len(_attempts(ro, sid)) for sid in sequence_ids)
+
+
+def retry_authorized(plan, ro, node, seq, record):
+    """Whether the contract's frozen retry policy still authorizes another
+    attempt (``retry_policy.max_retries``: attempts beyond the first, as
+    t-s06 and t-s08 count them), over every sequence of the contract the
+    unit has had. Returns (authorized, facts); a record that cannot be read
+    authorizes nothing."""
+    retries = ((record or {}).get("retry_policy") or {}).get("max_retries")
+    if not isinstance(retries, int) or isinstance(retries, bool):
+        return False, {"max_retries": None, "attempts": None}
+    used = contract_attempts(plan, ro, node, seq)
+    return used < 1 + retries, {"max_retries": retries, "attempts": used}
+
+
+def _stranded_outcome(plan, ro, store, node, seq, attempt):
     """O18: the unit's attempt FINISHED, its sequence is still EXECUTING,
     and so no candidate froze. Its reason says why, read from the frozen
     record and the admitted result, and what the gate decided on the
     session's commands (its admitted obj-12 witnesses). It permits
-    REVISE_UNIT and RETIRE_UNIT: each replaces the binding, and authority
-    keeps the sequence, inert."""
+    REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT while the contract's
+    frozen retry policy authorizes another attempt: each replaces the
+    binding, and authority keeps the sequence, inert."""
     from .facts import artifact_text, commands_of, commands_words
     attempt_id = attempt["attempt_id"]
     record = _record_payload(ro, store, seq.get("record_hash")) or {}
@@ -474,10 +544,193 @@ def _stranded_outcome(ro, store, node, seq, attempt):
     commands = commands_of(ro, store, attempt_id)
     if commands and (commands.get("admitted") or commands.get("refused")):
         reason += "; the gate on its commands: " + commands_words(commands)
-    return _outcome(node, "O18", reason,
-                    since=attempt.get("updated_utc") or seq.get("updated_utc"),
-                    permits=(REVISE_UNIT, RETIRE_UNIT),
-                    sequence_id=seq["sequence_id"])
+    authorized, retry = retry_authorized(plan, ro, node, seq, record)
+    if retry["max_retries"] is not None:
+        reason += ("; its contract has had %d of %d attempt(s)"
+                   % (retry["attempts"], 1 + retry["max_retries"]))
+    outcome = _outcome(
+        node, "O18", reason,
+        since=attempt.get("updated_utc") or seq.get("updated_utc"),
+        permits=((RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT) if authorized
+                 else (REVISE_UNIT, RETIRE_UNIT)),
+        sequence_id=seq["sequence_id"])
+    outcome["attempt_id"] = attempt_id
+    outcome["retry"] = dict(retry, authorized=authorized)
+    return outcome
+
+
+# ------------------------------------------- the publication boundary (O19)
+
+def _verified_attempt(ro, sequence_id):
+    """A VERIFIED sequence's verified attempt: the newest VERIFIED one by
+    insertion order, as the Taskforce finalizes it."""
+    return _one(ro, "SELECT * FROM attempts WHERE sequence_id = ? AND state"
+                    " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
+                (sequence_id,))
+
+
+def frozen_candidate(ro, attempt_id):
+    """The attempt's admitted candidate receipt row (one per attempt), or
+    None."""
+    return _one(ro, "SELECT admission_id, content_sha256, finalization_class,"
+                    " candidate_tree, admitted_utc FROM attempt_candidates"
+                    " WHERE attempt_id = ?", (attempt_id,))
+
+
+def verification_identity(ro, attempt_id):
+    """The attempt's verification results as one identity: each assertion
+    with its outcome and receipt, sorted, and their digest."""
+    rows = _all(ro, "SELECT assertion_id, outcome, receipt_sha256 FROM"
+                    " attempt_verifications WHERE attempt_id = ? ORDER BY"
+                    " assertion_id", (attempt_id,))
+    entries = [[r["assertion_id"], r["outcome"], r["receipt_sha256"]]
+               for r in rows]
+    return {"assertions": entries,
+            "sha256": "sha256:" + canonical_json_digest(entries)}
+
+
+def permit_state(ro, sequence_id):
+    """The sequence's permit counters, or None when none was granted."""
+    return _one(ro, "SELECT permitted_uses, consumed_uses, reserved_uses"
+                    " FROM permit_state WHERE sequence_id = ?",
+                (sequence_id,))
+
+
+def permit_available(permit):
+    """Whether a permit use is available (INV-48), as the Taskforce reads
+    it before it finalizes."""
+    return permit is not None and \
+        permit["consumed_uses"] + permit["reserved_uses"] < \
+        permit["permitted_uses"]
+
+
+def _run_mode(plan, node):
+    read = getattr(plan, "orchestration_run", None)
+    run = read(node.get("orchestration_id")) \
+        if read is not None and node.get("orchestration_id") else None
+    return (run or {}).get("mode")
+
+
+def publication_wait(plan, ro, node, store=None):
+    """The facts of one unit waiting at the publication boundary, or None.
+
+    It waits when, from durable state alone: its node is a contract unit
+    not done; its current binding names a sequence; that sequence is
+    VERIFIED; its verified attempt froze a SOURCE_MODIFYING candidate;
+    every verification of that attempt passed; no publication began (no
+    effect intent of the sequence); and no permit use is available or
+    reserved. With a content store it also names the commit and the target
+    the result proposes; whether the unit waits never depends on them.
+    The run's mode is not read here: see ``unit_outcome`` (O19) and
+    ``publication_waits``."""
+    if node.get("realization_kind") != "TASK_CONTRACT" or \
+            node.get("status") in ("COMPLETED", "CANCELLED"):
+        return None
+    binding = plan.authority_binding_for_node(node["node_id"])
+    if binding is None or binding.get("status") == "COMPLETED" or \
+            not binding.get("sequence_id"):
+        return None
+    seq = _sequence(ro, binding["sequence_id"])
+    if seq is None or seq["state"] != "VERIFIED":
+        return None
+    sequence_id = seq["sequence_id"]
+    attempt = _verified_attempt(ro, sequence_id)
+    if attempt is None:
+        return None
+    candidate = frozen_candidate(ro, attempt["attempt_id"])
+    if candidate is None or \
+            candidate.get("finalization_class") != "SOURCE_MODIFYING":
+        return None
+    verification = verification_identity(ro, attempt["attempt_id"])
+    if any(entry[1] not in PASSING_VERIFICATIONS
+           for entry in verification["assertions"]):
+        return None
+    permit = permit_state(ro, sequence_id)
+    if permit_available(permit) or (permit or {}).get("reserved_uses"):
+        return None
+    if _one(ro, "SELECT intent_id FROM effect_intents WHERE sequence_id = ?"
+                " LIMIT 1", (sequence_id,)) is not None:
+        return None
+    effect = {}
+    if store is not None:
+        from .facts import artifact_text
+        effect = candidate_effect(artifact_text(ro, store,
+                                                attempt["attempt_id"]))
+    record = _record_payload(ro, store, seq.get("record_hash")) or {}
+    domain = record.get("source_domain") or {}
+    target = {"target_ref": effect.get("target_ref")
+              or domain.get("target_ref"),
+              "expected_old": effect.get("expected_old"),
+              "repository_id": domain.get("repository_id"),
+              "authority_location": domain.get("authority_location")}
+    return {"node_id": node["node_id"],
+            "node_key": node.get("node_key"),
+            "orchestration_id": node.get("orchestration_id"),
+            "binding_id": binding.get("binding_id"),
+            "sequence_id": sequence_id,
+            "attempt_id": attempt["attempt_id"],
+            "candidate": {"tree": candidate.get("candidate_tree"),
+                          "commit": effect.get("new_value"),
+                          "admission_id": candidate.get("admission_id"),
+                          "receipt_sha256": candidate.get("content_sha256")},
+            "target": target,
+            "verification": verification,
+            "authority_requirement": PUBLICATION_PERMIT,
+            "resolution_class": AUTHORITY_RESOLUTION,
+            "since": seq.get("updated_utc"),
+            "basis": {"sequence_state": seq["state"],
+                      "finalization_class": "SOURCE_MODIFYING",
+                      "binding_status": binding.get("status"),
+                      "candidate_admitted_utc": candidate.get("admitted_utc"),
+                      "permit": dict(permit) if permit else None,
+                      "publication_begun": False}}
+
+
+def _publication_outcome(plan, ro, node, store):
+    """O19 on an ORCHESTRATOR_ELEVATED run: the Delegator's view of a unit
+    waiting at the publication boundary. It permits nothing."""
+    if _run_mode(plan, node) != "ORCHESTRATOR_ELEVATED":
+        return None
+    wait = publication_wait(plan, ro, node, store)
+    if wait is None:
+        return None
+    target = wait["target"].get("target_ref") or "its target"
+    reason = ("its candidate (tree %s) is verified; publishing it to %s"
+              " needs a publication permit (cap-36), which is granted on"
+              " the authority plane, and sequence %s has none" % (
+                  (wait["candidate"]["tree"] or "?")[:12], target,
+                  wait["sequence_id"]))
+    outcome = _outcome(node, "O19", reason, since=wait["since"],
+                       permits=(), sequence_id=wait["sequence_id"])
+    outcome["semantic"] = O19_SEMANTIC
+    for key in ("attempt_id", "orchestration_id", "binding_id", "candidate",
+                "target", "verification", "authority_requirement",
+                "resolution_class", "basis"):
+        outcome[key] = wait[key]
+    return outcome
+
+
+def publication_waits(plan, ro, nodes, store=None):
+    """Every unit of one run waiting at the publication boundary, in node
+    order: on an ORCHESTRATOR_ELEVATED run its O19 outcome, on a DIRECT
+    run (no Delegator) the same facts. The driver's end state keeps such a
+    run open and retires none of its units (D-TF-92)."""
+    out = []
+    for node in nodes:
+        mode = _run_mode(plan, node)
+        if mode not in WAITING_RUN_MODES:
+            continue
+        if mode == "ORCHESTRATOR_ELEVATED":
+            entry = _publication_outcome(plan, ro, node, store)
+        else:
+            entry = publication_wait(plan, ro, node, store)
+            if entry is not None:
+                entry = dict(entry, label=LABELS["O19"], outcome=None,
+                             permits=[])
+        if entry is not None:
+            entry["mode"] = mode
+            out.append(entry)
+    return out
 
 
 def unit_outcome(plan, ro, node, store=None, waits=None):
@@ -535,8 +788,11 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
                             permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
                             sequence_id=sequence_id)
         if attempt is not None and attempt["state"] == "FINISHED":
-            return _stranded_outcome(ro, store, node, seq, attempt)
+            return _stranded_outcome(plan, ro, store, node, seq, attempt)
         return None
+    if state == "VERIFIED":
+        # O19: verified source-modifying work at the publication boundary.
+        return _publication_outcome(plan, ro, node, store)
     if state == "CANDIDATE_FROZEN":
         row, payload = _receipt(ro, store, seq.get("current_attempt_id"))
         if row is not None and row.get("completeness") == "INCOMPLETE":
@@ -738,10 +994,14 @@ def _problem_key(outcome):
 def digest_entries(outcomes):
     """The outcomes that permit a decision, as kind, reason and the state
     of their engineering problem only: what enters the Delegator's input
-    digest (I-16). A problem's change of state asks it once (DEC-33)."""
+    digest (I-16). A problem's change of state asks it once (DEC-33). A
+    unit waiting at the publication boundary (O19) permits nothing, yet
+    enters too, so the Delegator is shown it once (D-TF-92); its reason
+    names no clock reading, so a replay of the same state asks nobody."""
     return sorted((o["node_id"], o["outcome"], o["reason"],
                    tuple(o["permits"]), _problem_key(o))
-                  for o in outcomes if o["permits"])
+                  for o in outcomes if o["permits"] or
+                  o.get("resolution_class") == AUTHORITY_RESOLUTION)
 
 
 def refusal(cls, node, outcome, repairs_headroom=None):
@@ -759,6 +1019,12 @@ def refusal(cls, node, outcome, repairs_headroom=None):
                 problem["problem_id"], problem["words"])
         if outcome["permits"]:
             why += "; it permits %s" % ", ".join(outcome["permits"])
+        if outcome.get("resolution_class") == AUTHORITY_RESOLUTION:
+            # O19: the unit stays bound to its verified candidate until
+            # authority resolves the boundary; no decision moves it.
+            why += ("; it takes no decision: it waits for a %s, and the"
+                    " same verified candidate is published once one is"
+                    " granted" % outcome.get("authority_requirement"))
         return "%s does not permit %s" % (why, cls)
     if cls in REPAIR_CLASSES and repairs_headroom is not None and \
             repairs_headroom <= 0:
@@ -938,9 +1204,11 @@ def _rerun_completed(plan, ro, cur, node, outcome, now):
 
 def retry_unit(plan, ro, cur, node, outcome, decision_id, now):
     """DEC-17. O4: the AUTHORIZED seat for the same sequence's next attempt.
-    O5, O7: the binding FAILED and the node PENDING, so admission files a
-    new sequence of the same contract; its BLOCKED dependents re-bound.
-    O15, O16: the completed unit runs again (``_rerun_completed``)."""
+    O5, O7, O18: the binding FAILED and the node PENDING, so admission files
+    a new sequence of the same contract; its BLOCKED dependents re-bound
+    (O18's stranded sequence stays EXECUTING, inert, and is no longer in
+    flight). O15, O16: the completed unit runs again
+    (``_rerun_completed``)."""
     from . import query
     sequence_id = outcome.get("sequence_id")
     if outcome["outcome"] in RERUN_OUTCOMES:

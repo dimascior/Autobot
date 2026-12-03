@@ -157,6 +157,13 @@ unit's instruction caused it, or that it is outside what the organization
 may change, REVISE_UNIT or RETIRE_UNIT. "Open engineering problems" lists
 what a new unit on the same route would still hit.
 
+A unit "verified, awaiting publication authority" (O19) is not stuck: its
+change passed verification, and publishing it needs a publication permit,
+which is granted on the authority plane and never by a decision. It takes
+no decision of yours (a retry, revision or retirement of it is refused),
+and the run waits for it: once a permit is granted, the same verified
+change is published and the units after it proceed.
+
 When the view says "The run cannot move by itself", every remaining unit
 is stuck and nothing is coming: retire what the run can do without and
 complete the run, or give the decisions that move it. If you give none,
@@ -366,9 +373,18 @@ def _render_orchestrator_view(view):
                     earlier.get("judgment", "?"),
                     (" and found: %s" % _findings_words(earlier["findings"]))
                     if earlier.get("findings") else "")
-            line += "; you may decide: %s" % (
-                ", ".join(oc.get("permits") or []) or
-                "nothing (it follows the unit it waits on)")
+            if oc.get("resolution_class") == "AUTHORITY":
+                # O19 (D-TF-92): verified work at the publication boundary.
+                line += ("; you may decide: nothing (it waits for a %s on"
+                         " the authority plane; once one is granted, the"
+                         " same verified candidate is published and the"
+                         " units after it proceed)"
+                         % (oc.get("authority_requirement")
+                            or "publication permit"))
+            else:
+                line += "; you may decide: %s" % (
+                    ", ".join(oc.get("permits") or []) or
+                    "nothing (it follows the unit it waits on)")
             prompt_parts.append(line)
 
     open_problems = data.get("open_problems", []) or []
