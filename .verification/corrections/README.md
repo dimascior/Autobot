@@ -322,3 +322,18 @@ contracts are finished, and dates a run with no binding by its creation
 (`EndStateTests`, three tests). The sealed realization-proof package carries
 the first scan's summary as it was written
 (`scan-summary-drv-20261202T230815Z-end.txt`); it stays as it is.
+
+## C16. Where a fix's tests lie (recorded 2026-12-03)
+
+D-TF-97 says the start-up check and the deployed version run the tests a
+received fix carries. The code (79b1ae1) read only test files under `tests/`.
+The organization cannot put one there: the delegation it works under
+(`production_seed.pilot_delegation`, dg_…f10001) lets its work change `docs`,
+`src/autobot` and `src/intelligence`. The fix it made before, faf47972,
+carried its tests as `src/intelligence/test_coordinator_policy.py`. Such a
+fix would have been deployed with no test and recorded as not effective.
+
+`deployment.changed_tests` now reads every `test_*.py` a fix adds or changes,
+wherever it lies
+(`RestartTests.test_a_fix_carries_its_tests_beside_the_code`). The delegation
+is unchanged. Found before any self-update ran, so no record is affected.

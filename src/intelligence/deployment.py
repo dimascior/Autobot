@@ -157,11 +157,14 @@ def self_check(root, python=None, timeout=300, tests=None):
 
 def changed_tests(root, old, new):
     """The test files the commits from ``old`` to ``new`` add or change
-    (``tests/**/test_*.py``): what a published fix says it is checked by."""
+    (``test_*.py``, wherever they lie): what a published fix says it is
+    checked by. The organization's own delegation lets its work change
+    ``docs``, ``src/autobot`` and ``src/intelligence``, so a fix it makes
+    carries its tests beside the code (C16)."""
     if not (old and new):
         return []
     code, out, _err = _git(root, ["diff", "--name-only", "--diff-filter=AM",
-                                  old, new, "--", "tests"])
+                                  old, new])
     if code != 0:
         return []
     return sorted(p for p in out.splitlines()

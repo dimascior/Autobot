@@ -512,6 +512,33 @@ class RestartTests(unittest.TestCase):
             self.assertTrue(ok, _words)
             self.assertIn("1 passed", summary)
 
+    def test_a_fix_carries_its_tests_beside_the_code(self):
+        """C16: the delegation lets the organization change src/intelligence
+        and not tests/, so a fix's tests lie beside the code it changes
+        (faf47972's src/intelligence/test_coordinator_policy.py); they are
+        its tests all the same, and run from the deployed package."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            old, _new = support.init_git_repo(root)
+            package = root / "src" / "fixed"
+            package.mkdir(parents=True)
+            (package / "__init__.py").write_text("ANSWER = 2\n",
+                                                 encoding="utf-8")
+            (package / "test_answer.py").write_text(
+                "from fixed import ANSWER\n\n\n"
+                "def test_fixed():\n    assert ANSWER == 2\n",
+                encoding="utf-8")
+            _git(root, "add", "src")
+            _git(root, "-c", "user.email=a@test.invalid", "-c",
+                 "user.name=t", "commit", "-q", "-m", "fix")
+            head = _git(root, "rev-parse", "HEAD")
+            tests = deployment.changed_tests(root, old, head)
+            self.assertEqual(tests, ["src/fixed/test_answer.py"])
+            ok, words, summary = deployment.run_tests(
+                root, tests, python=sys.executable)
+            self.assertTrue(ok, words)
+            self.assertIn("1 passed", summary)
+
     def test_the_deployed_driver_records_its_effect_once(self):
         with tempfile.TemporaryDirectory() as tmp:
             plan = PlanStore(str(Path(tmp) / "intelligence.db"))
