@@ -510,7 +510,7 @@ def diagnosis_view(objective_text, orchestration_id, items, repository=None,
     }
 
 
-def touches_frozen_surface(paths):
+def touches_frozen_surface(paths, surfaces=FROZEN_AUTHORITY_PATHS):
     """The frozen authority surfaces a set of repository paths touches: a
     path that is one, lies inside one, or contains one."""
     hits = []
@@ -520,7 +520,7 @@ def touches_frozen_surface(paths):
             path = path[2:]
         if not path:
             continue
-        for frozen in FROZEN_AUTHORITY_PATHS:
+        for frozen in surfaces:
             if path == frozen or path.startswith(frozen + "/") or \
                     frozen.startswith(path + "/"):
                 if frozen not in hits:
@@ -994,6 +994,11 @@ def renew_standing_limits(plan, now):
 #   before it is published (``review_before_publication``); elsewhere a
 #   review follows its work's acceptance, which for a source change is its
 #   publication.
+# - D-TF-102 (work order 5, sections 10, 23 and 29): a received objective's
+#   unit may change whatever the delegation covers, and the delegation covers
+#   the frozen authority surfaces. The allowance therefore reads the paths
+#   the candidate itself changes and publishes none that is one
+#   (``standing_excluded_paths``): that publication is your own word's.
 
 STANDING_SCOPE_META = "standing_engineering_scope"
 STANDING_ADMISSION_RULE_ID = "standing-admission/v1"
@@ -1243,6 +1248,17 @@ def review_before_publication(plan, objective_id):
             REVIEW_BEFORE_PUBLICATION:
         return False
     return standing_eligible(plan, objective_id) is not None
+
+
+def standing_excluded_paths(scope):
+    """The paths the standing allowance never publishes (I-33): the frozen
+    authority surfaces as this code names them, and as the recorded scope
+    does, so neither list loses a surface the other names."""
+    named = ((((scope or {}).get("admission") or {}).get("candidates") or {})
+             .get("excluded_paths") or [])
+    out = list(FROZEN_AUTHORITY_PATHS)
+    out += [p for p in named if isinstance(p, str) and p not in out]
+    return out
 
 
 def scope_holds(scope, repo_path, target_ref):

@@ -447,9 +447,30 @@ class RunClosureTests(_DriverCase):
         closed = driver._close_realized_runs(now)
         self.assertEqual([(c["mode"], c["status"]) for c in closed],
                          [("ENGINEER_ELEVATED", "APPLIED")])
+        # Nothing of the Engineer's completed it: the record says so.
         outcome = run_outcome(self.plan, run["orchestration_id"])
-        self.assertEqual(outcome["ended_by"],
-                         "the Engineer's PROJECT_COMPLETE")
+        self.assertIsNone(outcome["basis"]["completed_by"])
+        self.assertEqual(outcome["ended_by"], "the objective's closure, with"
+                                              " no PROJECT_COMPLETE")
+
+    def test_an_engineer_run_names_the_completion_that_ended_it(self):
+        run, _node = self._admitted("obj-eng", "ENGINEER_ELEVATED")
+        now = instant(self.clock.now())
+        driver = self._driver(_RecordingPolicy(),
+                              PassthroughCoordinatorPolicy())
+        cycle = self.plan.open_cycle(now, 0, None)
+        with self.plan.transaction() as cur:
+            cur.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc) VALUES ('prop:done', ?, 'PROJECT_COMPLETE',"
+                " 'obj-eng', 'APPLIED', 'done', '{}', 0, ?)", (cycle, now))
+        self.plan.complete_objective("obj-eng", now)
+        driver._close_realized_runs(now)
+        outcome = run_outcome(self.plan, run["orchestration_id"])
+        self.assertEqual((outcome["ended_by"],
+                          outcome["basis"]["completed_by"]),
+                         ("the Engineer's PROJECT_COMPLETE", "prop:done"))
 
     def test_an_engineer_run_whose_work_was_given_up_is_not_fulfilled(self):
         """Work the closure check counts as discharged but that was never

@@ -677,7 +677,9 @@ class ContinuousDriver:
                                objective_id=run["objective_id"],
                                decision_id="engineer-complete:%s" % run_id,
                                recorded_utc=now,
-                               ended_by="the Engineer's PROJECT_COMPLETE")
+                               ended_by="the Engineer's PROJECT_COMPLETE"
+                               if closing else "the objective's closure,"
+                               " with no PROJECT_COMPLETE")
                 with self.plan.transaction() as cur:
                     self.plan.complete_orchestration_run(cur, run_id, now)
                     cur.execute(
@@ -911,7 +913,9 @@ class ContinuousDriver:
         """DEC-38: put a published fix to this repository's own code in
         effect. With ``[deployment] self_update`` and a clean checkout, the
         driver moves its checkout to the canonical ref's commit when that
-        commit holds every fix that is published but not yet run, checks
+        commit holds every fix that is published but not yet run (or to the
+        newest of those fixes that holds no published fix whose objective
+        is not FULFILLED, D-TF-105), checks
         that the new code starts, and asks to be restarted into it. A
         failed check moves the checkout back and is recorded, so the
         problem says the fix failed the start-up check. Returns the
@@ -946,6 +950,32 @@ class ContinuousDriver:
         if not target or not all(deployment.is_ancestor(c, target, root)
                                  for c in pending):
             return None
+        # D-TF-105: a published fix whose objective is not FULFILLED is put
+        # in effect by no other fix's deployment either.
+        held = [e for e in received if not e["fulfilled"]]
+        if any(deployment.is_ancestor(e["commit"], target, root)
+               for e in held):
+            clear = [c for c in pending if not any(
+                deployment.is_ancestor(e["commit"], c, root) for e in held)]
+            if not clear:
+                with self.plan.transaction() as cur:
+                    self.plan.emit_workforce_event(
+                        cur, "self_update_held:%s:%s" % (
+                            target, ",".join(sorted(
+                                e["commit"] for e in held))),
+                        "self_update_held", target,
+                        {"reason": "every fix to put in effect was made on a"
+                                   " published fix whose objective is not"
+                                   " fulfilled", "pending": pending,
+                         "held": [dict(e) for e in held]}, now)
+                return None
+            # The published commits follow one another on the one ref, so
+            # the newest clear one holds the others.
+            target = next((c for c in clear if all(
+                deployment.is_ancestor(other, c, root) for other in clear)),
+                clear[-1])
+            pending = [c for c in clear
+                       if deployment.is_ancestor(c, target, root)]
         if not deployment.clean(root):
             with self.plan.transaction() as cur:
                 self.plan.emit_workforce_event(
@@ -978,6 +1008,8 @@ class ContinuousDriver:
                  "canonical_ref": canonical,
                  "received": [dict(e) for e in received
                               if e["commit"] in pending]}
+        if held:
+            facts["held"] = [dict(e) for e in held]
         with self.plan.transaction() as cur:
             self.plan.emit_workforce_event(
                 cur, "self_update:%s" % target, "self_update", target,

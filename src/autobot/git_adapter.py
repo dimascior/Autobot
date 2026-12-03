@@ -41,9 +41,11 @@ _TREE_HEX_LENGTHS = (40, 64)  # sha1 and sha256 repository object names
 
 
 def changed_paths(repo_path, old_commit, new_commit):
-    """Derive the exact set of paths changed between two commits."""
+    """Derive the exact set of paths changed between two commits. Without
+    rename detection: a renamed file is its old path removed and its new
+    path added, so a scope check reads both (git names only the new one)."""
     proc = subprocess.run(
-        ["git", "-C", str(repo_path), "diff", "--name-only",
+        ["git", "-C", str(repo_path), "diff", "--name-only", "--no-renames",
          old_commit, new_commit],
         capture_output=True, text=True)
     if proc.returncode != 0:
@@ -53,6 +55,14 @@ def changed_paths(repo_path, old_commit, new_commit):
                             proc.stderr.strip()))
     return sorted(line.strip() for line in proc.stdout.strip().split("\n")
                   if line.strip())
+
+
+def is_object_name(value):
+    """Whether ``value`` is a full Git object name. A ref or a short name is
+    not one: what it names can change between the freeze, the verification
+    and the publication, so it identifies no candidate."""
+    return isinstance(value, str) and len(value) in _TREE_HEX_LENGTHS and \
+        all(c in "0123456789abcdef" for c in value)
 
 
 def candidate_parent(repo_path, commit):

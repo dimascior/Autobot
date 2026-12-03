@@ -165,6 +165,13 @@ no decision of yours (a retry, revision or retirement of it is refused),
 and the run waits for it: once a permit is granted, the same verified
 change is published and the units after it proceed.
 
+A unit whose "publication refused" (O20) is stuck: the branch had moved past
+the commit its verified change was made from (or would not move), so nothing
+was published and nobody can publish that change. RETRY_UNIT runs the same
+contract again from the branch as it is now, REVISE_UNIT gives it a new
+description, RETIRE_UNIT gives it up. What used its result, its reviews
+included, runs again with the new one.
+
 In work the standing engineering objective received (a fix of Autobot's own
 code), a source change must be reviewed, and its review comes first: it
 examines the verified change before it is published, and the organization's
@@ -174,7 +181,8 @@ waits ("waiting for staffing"), and while it runs the change shows as
 "verified, awaiting publication authority"; neither takes a decision. A
 change its review rejected is "review rejected" (O15) whether or not it is
 published: REVISE_UNIT, REQUEST_REVIEW for a second review when the first was
-mistaken, or RETIRE_UNIT.
+mistaken, or RETIRE_UNIT. A fix never changes a frozen authority surface: a
+session whose change does finishes without a candidate (O18).
 
 When the view says "The run cannot move by itself", every remaining unit
 is stuck and nothing is coming: retire what the run can do without and

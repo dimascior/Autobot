@@ -163,8 +163,8 @@ def changed_tests(root, old, new):
     carries its tests beside the code (C16)."""
     if not (old and new):
         return []
-    code, out, _err = _git(root, ["diff", "--name-only", "--diff-filter=AM",
-                                  old, new])
+    code, out, _err = _git(root, ["diff", "--name-only", "--no-renames",
+                                  "--diff-filter=AM", old, new])
     if code != 0:
         return []
     return sorted(p for p in out.splitlines()

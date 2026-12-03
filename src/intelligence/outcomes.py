@@ -123,6 +123,19 @@ it waits for the organization's decision, not for a permit. A revision runs
 the unit again as its next binding; the rejected candidate stays VERIFIED in
 the ledger, inert, and nothing publishes it (``taskforce._replaced``).
 
+**A publication interrupted or refused (O20; work order 5, 2026-12-03).** A
+publication that began and was not recorded left its sequence COMMITTING, and
+nothing moved it again: no arc of the Taskforce read that state, so after a
+crash between the branch's move and its record the unit was retired at the end
+state, the commit on the branch notwithstanding. The Taskforce now resumes it
+by observation (``taskforce._resume_publications``, the registered re-entry):
+the branch at the new value is recorded as published, at the old one the same
+verified candidate is published again. Where the branch had moved to another
+commit, or would not move in PUBLICATION_TRIES tries, the candidate can be
+published by nobody: the unit's outcome is O20, which permits REVISE_UNIT and
+RETIRE_UNIT, and RETRY_UNIT while the contract's frozen retry policy
+authorizes another attempt (D-TF-104).
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
@@ -157,6 +170,7 @@ LABELS = {
     "O17": "waiting for staffing",
     "O18": "finished without a candidate",
     "O19": "verified, awaiting publication authority",
+    "O20": "publication refused",
 }
 # O19: what the outcome means, how it resolves and what resolves it.
 O19_SEMANTIC = "VERIFIED_AWAITING_PUBLICATION_AUTHORITY"
@@ -172,6 +186,17 @@ PASSING_VERIFICATIONS = ("PASS", "ATTESTED")
 O17_BUDGET_WORDS = "the objective's %s budget is spent"
 # Outcomes of a COMPLETED unit: a retry or revision runs it again.
 RERUN_OUTCOMES = ("O15", "O16")
+# A retry or revision of these runs the unit again with everything that used
+# its result: a review that comes before publication has finished when the
+# candidate's publication is refused (O20).
+RERUN_WITH_CONSUMERS = RERUN_OUTCOMES + ("O20",)
+# D-TF-104: the effect a publication runs, and how often one verified
+# candidate whose branch did not move is tried.
+PUBLICATION_EFFECT = "eff-local-canonical-cas"
+PUBLICATION_TRIES = 3
+# D-TF-102: why the Taskforce froze no candidate of a finished attempt, when
+# it read the proposed commit in Git (plan store meta): O18's reason.
+CANDIDATE_BLOCKED_KEY = "candidate_blocked:"
 
 # The witness kinds a receipt can miss, in words (receipts.py:63-68).
 WITNESS_WORDS = {
@@ -182,7 +207,7 @@ WITNESS_WORDS = {
 }
 
 # A dependent BLOCKED behind a unit in one of these follows it (O11).
-STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10", "O18")
+STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10", "O18", "O20")
 # Sequence states authority never moves again by itself, and states it
 # reports for a contract that ended (models.SEQUENCE_TERMINAL).
 AUTHORITY_TERMINAL = ("COMPLETED", "SUPERSEDED", "ABANDONED",
@@ -527,6 +552,20 @@ def retry_authorized(plan, ro, node, seq, record):
     return used < 1 + retries, {"max_retries": retries, "attempts": used}
 
 
+def _blocked_words(plan, attempt_id):
+    """Why the Taskforce froze no candidate of an attempt, as it recorded it
+    when it read the proposed commit in Git (D-TF-102), or None."""
+    conn = getattr(plan, "conn", None)
+    if conn is None:
+        return None
+    row = conn.execute("SELECT value FROM meta WHERE key = ?",
+                       (CANDIDATE_BLOCKED_KEY + attempt_id,)).fetchone()
+    try:
+        return (json.loads(row["value"]) or {}).get("words") if row else None
+    except ValueError:
+        return None
+
+
 def _stranded_outcome(plan, ro, store, node, seq, attempt):
     """O18: the unit's attempt FINISHED, its sequence is still EXECUTING,
     and so no candidate froze. Its reason says why, read from the frozen
@@ -539,15 +578,23 @@ def _stranded_outcome(plan, ro, store, node, seq, attempt):
     attempt_id = attempt["attempt_id"]
     record = _record_payload(ro, store, seq.get("record_hash")) or {}
     if record.get("finalization_class") == "SOURCE_MODIFYING":
+        from autobot.git_adapter import is_object_name
         text = artifact_text(ro, store, attempt_id)
-        tree = candidate_effect(text).get("new_value") \
-            if text is not None else None
+        effect = candidate_effect(text) if text is not None else {}
+        tree = effect.get("new_value")
         if text is None:
             cause = "its result could not be read"
         elif isinstance(tree, str) and tree:
-            cause = ("its result names the tree %s, which was not frozen:"
-                     " it changes a path outside the contract's allowed"
-                     " scope, or no repository holds it" % tree[:12])
+            if not is_object_name(tree):
+                why = "it is not a commit's full name"
+            elif not is_object_name(effect.get("expected_old")):
+                why = "the result names no commit it was made from"
+            else:
+                why = _blocked_words(plan, attempt_id) or (
+                    "it changes a path outside the contract's allowed scope,"
+                    " or no repository holds it")
+            cause = ("its result names the tree %s, which was not frozen: %s"
+                     % (tree[:12], why))
         else:
             cause = "its result names no candidate tree"
     else:
@@ -568,6 +615,74 @@ def _stranded_outcome(plan, ro, store, node, seq, attempt):
         sequence_id=seq["sequence_id"])
     outcome["attempt_id"] = attempt_id
     outcome["retry"] = dict(retry, authorized=authorized)
+    return outcome
+
+
+# ------------------------------------------- a refused publication (O20)
+
+def _intent_observation(ro, intent_id):
+    """The observation that resolved a publication's intent, from its
+    journaled transition, or None."""
+    for row in _all(ro, "SELECT payload FROM transition_journal WHERE payload"
+                        " LIKE ? ORDER BY seq DESC",
+                    ('%"subject_id":"' + intent_id + '"%',)):
+        try:
+            entry = json.loads(row["payload"])
+        except (TypeError, ValueError):
+            continue
+        if entry.get("machine") == "effect_intent" and \
+                entry.get("subject_id") == intent_id:
+            observation = (entry.get("facts") or {}).get("observation")
+            if observation:
+                return observation
+    return None
+
+
+def _refused_publication(plan, ro, store, node, seq):
+    """O20 (D-TF-104): the unit's sequence is COMMITTING and its publication
+    did not happen: the branch had moved from the commit its candidate was
+    made from, or the branch did not move in PUBLICATION_TRIES tries. The
+    candidate can be published by nobody; the Taskforce resumes every other
+    COMMITTING sequence by observation, so it has no outcome. It permits
+    REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT while the contract's frozen
+    retry policy authorizes another attempt: the same contract again, from
+    the branch as it is now. Authority keeps the sequence, inert, and every
+    review of the replaced candidate runs again."""
+    intents = _all(ro, "SELECT * FROM effect_intents WHERE sequence_id = ?"
+                       " AND attempt_id = ? AND effect_id = ? ORDER BY rowid",
+                   (seq["sequence_id"], seq.get("current_attempt_id"),
+                    PUBLICATION_EFFECT))
+    if not intents or intents[-1]["state"] != "ABSENT":
+        return None
+    intent = intents[-1]
+    observation = _intent_observation(ro, intent["intent_id"])
+    if observation == "target_other":
+        reason = ("its verified candidate was made from %s, and %s had moved"
+                  " on when it was published: nothing was published"
+                  % ((intent["expected_old"] or "?")[:12], intent["target"]))
+    elif len(intents) >= PUBLICATION_TRIES:
+        reason = ("its publication to %s was tried %d times and the branch"
+                  " did not move" % (intent["target"], len(intents)))
+    else:
+        return None  # the Taskforce tries the same candidate again
+    authorized, retry = retry_authorized(
+        plan, ro, node, seq,
+        _record_payload(ro, store, seq.get("record_hash")) or {})
+    if retry["max_retries"] is not None:
+        reason += ("; its contract has had %d of %d attempt(s)"
+                   % (retry["attempts"], 1 + retry["max_retries"]))
+    outcome = _outcome(
+        node, "O20", reason, since=seq.get("updated_utc"),
+        permits=((RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT) if authorized
+                 else (REVISE_UNIT, RETIRE_UNIT)),
+        sequence_id=seq["sequence_id"])
+    outcome["attempt_id"] = seq.get("current_attempt_id")
+    outcome["retry"] = dict(retry, authorized=authorized)
+    outcome["publication"] = {
+        "intent_id": intent["intent_id"], "target": intent["target"],
+        "expected_old": intent["expected_old"],
+        "new_value": intent["new_value"], "observation": observation,
+        "tries": len(intents)}
     return outcome
 
 
@@ -811,6 +926,8 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
     if state == "VERIFIED":
         # O19: verified source-modifying work at the publication boundary.
         return _publication_outcome(plan, ro, node, store)
+    if state == "COMMITTING":
+        return _refused_publication(plan, ro, store, node, seq)
     if state == "CANDIDATE_FROZEN":
         row, payload = _receipt(ro, store, seq.get("current_attempt_id"))
         if row is not None and row.get("completeness") == "INCOMPLETE":
@@ -1276,10 +1393,11 @@ def retry_unit(plan, ro, cur, node, outcome, decision_id, now):
     a new sequence of the same contract; its BLOCKED dependents re-bound
     (O18's stranded sequence stays EXECUTING, inert, and is no longer in
     flight). O15, O16: the completed unit runs again
-    (``_rerun_completed``)."""
+    (``_rerun_completed``); O20 does too, with the reviews its refused
+    candidate had."""
     from . import query
     sequence_id = outcome.get("sequence_id")
-    if outcome["outcome"] in RERUN_OUTCOMES:
+    if outcome["outcome"] in RERUN_WITH_CONSUMERS:
         return _rerun_completed(plan, ro, cur, node, outcome, now)
     if outcome["outcome"] == "O4":
         work = query.work_requirement(plan, sequence_id) or {}
@@ -1392,7 +1510,7 @@ def revise_unit(plan, ro, cur, node, outcome, decision, now):
             plan.update_node_dimension(cur, node["node_id"], field,
                                        decision[field])
     provenance = ledger_provenance(ledger, words, instruction)
-    if (outcome or {}).get("outcome") in RERUN_OUTCOMES:
+    if (outcome or {}).get("outcome") in RERUN_WITH_CONSUMERS:
         effect = _rerun_completed(plan, ro, cur, node, outcome, now)
         effect["mode"] = "revised"
         effect["corrections"] = provenance
