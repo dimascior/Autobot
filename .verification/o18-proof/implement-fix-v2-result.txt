@@ -1,0 +1,62 @@
+No new messages. All verification is complete. Here is the summary:
+
+## Summary
+
+### Files modified
+- **`src/intelligence/coordinator.py`** (line 129): Added a guard to decode JSON-serialized constraint strings before the `len()` threshold check.
+
+### Files created
+- **`src/intelligence/test_coordinator_policy.py`**: Three regression tests exercising the constraint threshold with serialized JSON input.
+
+### Change detail
+
+**Fix** (`src/intelligence/coordinator.py:129`): After `constraints = objective.get("constraints") or []`, inserted:
+```python
+if isinstance(constraints, str):
+    constraints = json.loads(constraints)
+```
+This ensures `len(constraints)` on line 163 counts list entries, not serialized characters. The `json` module was already imported at line 26. No other behavioral changes.
+
+**Tests** (`src/intelligence/test_coordinator_policy.py`):
+1. `test_at_threshold_count_serialized` — 3 entries (at the `> 3` threshold), serialized as JSON → `deep_dependencies` NOT set.
+2. `test_below_threshold_long_text_serialized` — 2 entries with 500-char text each (serialized string >1000 chars, well above 3) → `deep_dependencies` NOT set, proving entry count not character count.
+3. `test_above_threshold_count_serialized` — 4 entries serialized as JSON → `deep_dependencies` IS set.
+
+### Test results
+- 3 new tests: all passed.
+- 8 existing `TestProductionCoordinatorPolicy` tests: all passed, no regressions.
+
+### Scope verification
+`git diff --name-only` between SOURCE_REVISION and HEAD shows only `src/intelligence/coordinator.py` and `src/intelligence/test_coordinator_policy.py` — both within the allowed `src/intelligence` scope. Worktree is clean.
+
+**Note**: The existing test file for this policy class is at `tests/autobot/test_orchestration_architecture.py`, which is outside the allowed write scope (`src/autobot`, `src/intelligence`, `docs`). The regression tests were placed in `src/intelligence/test_coordinator_policy.py` instead. If a future task has write access to `tests/autobot/`, the tests could be migrated into the existing `TestProductionCoordinatorPolicy` class there.
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "implementation_defect",
+    "affected_component": "src/intelligence/coordinator.py",
+    "statement": "ProductionCoordinatorPolicy.evaluate applied len() to the raw JSON text from PlanStore's objective row, so its greater-than-three branch fired based on serialized character count rather than constraint entry count. Fixed by decoding string values with json.loads() before len().",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "",
+    "evidence_refs": ["src/intelligence/coordinator.py:128-130", "src/intelligence/coordinator.py:163"]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "tests/autobot/test_orchestration_architecture.py",
+    "statement": "The canonical test file for ProductionCoordinatorPolicy is at tests/autobot/test_orchestration_architecture.py, outside the allowed write scope. Regression tests were placed in src/intelligence/test_coordinator_policy.py instead. The two test files should be consolidated when write access to tests/autobot/ is available.",
+    "significance": "low",
+    "confidence": "high",
+    "relation_to_requirement": "adjacent",
+    "suggested_follow_up": "Migrate the three regression tests from src/intelligence/test_coordinator_policy.py into tests/autobot/test_orchestration_architecture.py::TestProductionCoordinatorPolicy and remove the temporary file.",
+    "evidence_refs": ["src/intelligence/test_coordinator_policy.py:1-42", "tests/autobot/test_orchestration_architecture.py:1064-1125"]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_6c0c8f6b7ead548a90c31c28be8b6415 DONE
+AUTOBOT_PART pt_700b3d39173de045f3f35bd57fdd7992 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"202d25f9001335cfff369758cc86879fa18d9c80","new_value":"faf47972d31b00e3361e07585faaa7591c364074"}
