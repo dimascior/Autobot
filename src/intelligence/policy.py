@@ -293,7 +293,10 @@ Completion
   the same "review_of", under a new workstream key, with guidance that
   avoids what stopped the first one) before you complete the project.
   PROJECT_COMPLETE is refused while a reviewed workstream has only
-  NOT_EXAMINED reviews.
+  NOT_EXAMINED reviews and no later design has replaced it. A workstream
+  shows "superseded_by" when a later design answers a review of it: it
+  needs no review of its own any more. A later design answers a review by
+  carrying that review's findings in its provenance.
 - A workstream shown as REJECTED with no sequence_id was refused at
   admission and never became work: it is nothing to complete. Decide
   whether the objective still needs that work in another form (under a

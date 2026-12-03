@@ -29,7 +29,9 @@ import json
 
 from .prompts import ACCEPTING_JUDGMENTS, JUDGMENT_REJECT
 from .query import (
+    REVIEW_CLASS,
     completion_obligations_from_work,
+    design_answers,
     review_judgment_of_sequence,
     review_verdict_of_sequence,
     tasks,
@@ -142,38 +144,6 @@ ENGINEERING_REVIEW_POLICY = "engineering-review/v1"
 DESIGN_ACCEPTED = "ACCEPTED"
 DESIGN_REJECTED = "REJECTED"
 DESIGN_UNREVIEWED = "UNREVIEWED"
-REVIEW_CLASS = "REQUEST_REVIEW"
-
-
-def _findings_of(plan, sequence_ids):
-    """The findings the sessions of ``sequence_ids`` reported, each with
-    the Engineer cycle that consumed it (None while none has)."""
-    ids = sorted(s for s in sequence_ids if s)
-    if not ids:
-        return {}
-    return {r["finding_id"]: r["consumed_in_cycle"] for r in plan.conn.execute(
-        "SELECT finding_id, consumed_in_cycle FROM findings WHERE"
-        " sequence_id IN (%s)" % ",".join("?" for _ in ids),
-        tuple(ids)).fetchall()}
-
-
-def _provenance_findings(work_row):
-    provenance = work_row.get("provenance") or {}
-    found = provenance.get("findings") if isinstance(provenance, dict) \
-        else None
-    return {f for f in (found or []) if isinstance(f, str)}
-
-
-def _answers(row, found, cycle):
-    """Whether design ``row`` answers a review whose findings are ``found``
-    ({finding_id: consuming cycle}): its proposal names one of them in its
-    provenance, or was made in the cycle that consumed one."""
-    if not found:
-        return False
-    if set(found) & _provenance_findings(row):
-        return True
-    return cycle is not None and cycle in {
-        c for c in found.values() if c is not None}
 
 
 def _review_identity(row):
@@ -200,14 +170,16 @@ def engineering_review_state(plan, work):
     judgment).
 
     A design is superseded when a later design of the objective answers a
-    review of it: the later proposal names one of that review's findings in
-    its provenance, or was made in the Engineer cycle that consumed one
-    (findings.consumed_in_cycle; proposals.cycle_id). A review that
-    reported no finding cannot be answered. The current designs are those
-    that were reviewed or revise a reviewed design, and were not
-    superseded. Each current
-    design is governed by its newest applicable review: ACCEPTED (ACCEPT or
-    ACCEPT_WITH_NOTES), REJECTED (REJECT), or UNREVIEWED (none yet).
+    review of it (``query.design_answers``): the later proposal names one of
+    that review's findings in its provenance, or was made in the Engineer
+    cycle that consumed one (findings.consumed_in_cycle;
+    proposals.cycle_id). A review that did not examine the work, or judged
+    nothing, is answered only by naming its findings (D-TF-98). A review
+    that reported no finding cannot be answered. The current designs are
+    those that were reviewed or revise a reviewed design, and were not
+    superseded. Each current design is governed by its newest applicable
+    review: ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES), REJECTED (REJECT), or
+    UNREVIEWED (none yet).
 
     The policy applies (``required``) once the objective subjected one of
     its designs to an independent review; it is ``satisfied`` when every
@@ -238,23 +210,10 @@ def engineering_review_state(plan, work):
             excluded.append(dict(_review_identity(row), reason=why))
             continue
         applicable.setdefault(target, []).append((index, row))
-    reviewed_findings = {
-        record: _findings_of(plan, [r.get("sequence_id") for _i, r in rows])
-        for record, rows in applicable.items()}
-    cycles = {}
-    for record, row in designs.items():
-        found = plan.conn.execute(
-            "SELECT cycle_id FROM proposals WHERE proposal_id = ?",
-            (row.get("proposal_id"),)).fetchone()
-        cycles[record] = found["cycle_id"] if found else None
     superseded_by, revisions = {}, set()
-    for record, found in reviewed_findings.items():
-        for later in sorted(designs, key=lambda r: order[r]):
-            if order[later] > order[record] and _answers(
-                    designs[later], found, cycles[later]):
-                superseded_by.setdefault(record,
-                                         designs[later].get("sequence_id"))
-                revisions.add(later)
+    for record, answers in design_answers(plan, work).items():
+        superseded_by[record] = designs[answers[0]].get("sequence_id")
+        revisions.update(answers)
     required = bool(targeted)
     lineage = sorted(targeted | revisions | set(superseded_by),
                      key=lambda record: order[record])

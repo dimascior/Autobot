@@ -235,17 +235,112 @@ def review_judgment_of_sequence(plan, sequence_id):
               " ORDER BY attempt_ordinal", (sequence_id,))])
 
 
+REVIEW_CLASS = "REQUEST_REVIEW"
+
+
+def _findings_of(plan, sequence_ids):
+    """The findings the sessions of ``sequence_ids`` reported, each with
+    the Engineer cycle that consumed it (None while none has)."""
+    ids = sorted(s for s in sequence_ids if s)
+    if not ids:
+        return {}
+    return {r["finding_id"]: r["consumed_in_cycle"] for r in plan.conn.execute(
+        "SELECT finding_id, consumed_in_cycle FROM findings WHERE"
+        " sequence_id IN (%s)" % _marks(ids), tuple(ids)).fetchall()}
+
+
+def _names_one(row, found):
+    """Whether design ``row``'s proposal names one of ``found``'s findings
+    in its provenance."""
+    provenance = row.get("provenance") or {}
+    named = provenance.get("findings") if isinstance(provenance, dict) \
+        else None
+    return bool(set(found) & {f for f in (named or [])
+                              if isinstance(f, str)})
+
+
+def design_answers(plan, work):
+    """Which of an objective's designs later designs replaced, read from
+    its admitted work alone (``tasks`` rows, in proposal order):
+    {record_hash: the record hashes of the later designs that answer a
+    review of it, in order}.
+
+    A design is a non-review contract that froze a record. A later design
+    answers a review of it when its proposal names one of that review's
+    findings in its provenance, or when it was made in the Engineer cycle
+    that consumed one (findings.consumed_in_cycle; proposals.cycle_id) and
+    that review examined the work and judged it. A review that could not
+    examine the work is answered only by naming its findings: what stopped
+    it is often answered by another review and not by a design, so the
+    cycle alone says nothing (D-TF-98). A review that reported no finding
+    cannot be answered."""
+    designs, order = {}, {}
+    for index, row in enumerate(work):
+        if row.get("class") == REVIEW_CLASS or not row.get("record_hash") \
+                or not row.get("sequence_id"):
+            continue
+        designs[row["record_hash"]] = row
+        order[row["record_hash"]] = index
+    judged, unjudged = {}, {}
+    for row in work:
+        target = row.get("reviews_record")
+        if row.get("class") != REVIEW_CLASS or target not in designs \
+                or row.get("state") != "COMPLETED":
+            continue
+        kind = judged if row.get("review_verdict") == "EXAMINED" and \
+            row.get("review_judgment") is not None else unjudged
+        kind.setdefault(target, []).append(row.get("sequence_id"))
+    if not (judged or unjudged):
+        return {}
+    cycles = {}
+    for record, row in designs.items():
+        found = plan.conn.execute(
+            "SELECT cycle_id FROM proposals WHERE proposal_id = ?",
+            (row.get("proposal_id"),)).fetchone()
+        cycles[record] = found["cycle_id"] if found else None
+    out = {}
+    for record in sorted(set(judged) | set(unjudged),
+                         key=lambda r: order[r]):
+        examined = _findings_of(plan, judged.get(record) or [])
+        unexamined = _findings_of(plan, unjudged.get(record) or [])
+        consuming = {c for c in examined.values() if c is not None}
+        for later in sorted(designs, key=lambda r: order[r]):
+            if order[later] <= order[record]:
+                continue
+            row = designs[later]
+            if _names_one(row, examined) or _names_one(row, unexamined) \
+                    or (cycles[later] is not None
+                        and cycles[later] in consuming):
+                out.setdefault(record, []).append(later)
+    return out
+
+
+def superseded_by(plan, work):
+    """{record_hash: the sequence of the design that first replaced it}
+    for the replaced designs of ``work`` (``design_answers``)."""
+    sequences = {row.get("record_hash"): row.get("sequence_id")
+                 for row in work if row.get("class") != REVIEW_CLASS}
+    return {record: sequences.get(answers[0])
+            for record, answers in design_answers(plan, work).items()}
+
+
 def unexamined_reviews(workstreams):
     """The reviewed records whose reviews are finished and none of which
     examined the work: for each such record, the review workstreams that
     said NOT_EXAMINED. A record with any EXAMINED review is reviewed; a
     record whose reviews only say nothing is the Engineer's to judge and
-    is not listed. ``workstreams`` are task rows (``task`` /
+    is not listed. A design a later design replaced (``superseded_by``)
+    needs no examined review of its own (D-TF-98): the later design is the
+    one to review. ``workstreams`` are task rows (``task`` /
     ``engineering_view``)."""
+    replaced = {row.get("record_hash") for row in workstreams
+                if row.get("superseded_by")}
     by_record = {}
     for row in workstreams:
-        if row.get("class") != "REQUEST_REVIEW" or \
+        if row.get("class") != REVIEW_CLASS or \
                 row.get("state") != "COMPLETED":
+            continue
+        if row.get("reviews_record") in replaced:
             continue
         by_record.setdefault(row.get("reviews_record"), []).append(row)
     out = []
@@ -333,9 +428,16 @@ def task(plan, ro, proposal_row):
 
 
 def tasks(plan, ro, objective_id):
-    return [task(plan, ro, row) for row in contract_proposals(
+    """The objective's contract work in proposal order. Each row says which
+    later design replaced it, if one did (``superseded_by``)."""
+    rows = [task(plan, ro, row) for row in contract_proposals(
         plan, objective_id=objective_id)
         if row["status"] in ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")]
+    replaced = superseded_by(plan, rows)
+    for row in rows:
+        row["superseded_by"] = replaced.get(row["record_hash"]) \
+            if row["class"] != REVIEW_CLASS else None
+    return rows
 
 
 def completion_obligations_from_work(work):
@@ -622,6 +724,7 @@ def engineering_view(plan, ro, objectives):
                 "reviews_record": entry["reviews_record"],
                 "review_verdict": entry["review_verdict"],
                 "review_judgment": entry.get("review_judgment"),
+                "superseded_by": entry.get("superseded_by"),
                 "attempts": len(entry["attempts"]),
                 "repairs_used": entry["repairs_used"],
                 "staffing": [
@@ -1329,6 +1432,7 @@ def project_state(plan, ro, project_id, roster=None, store=None):
     key_of_record = {entry["record_hash"]: workstream["workstream_key"]
                      for workstream, entry in entries
                      if entry["record_hash"]}
+    replaced = superseded_by(plan, [entry for _w, entry in entries])
     workstreams = []
     for workstream, entry in entries:
         sequence_id = entry["sequence_id"]
@@ -1343,6 +1447,11 @@ def project_state(plan, ro, project_id, roster=None, store=None):
             if entry["reviews_record"] else None,
             "review_verdict": entry["review_verdict"],
             "review_judgment": entry.get("review_judgment"),
+            # The workstream whose design replaced this one, if one did:
+            # it answers a review of this one, so this one needs no more.
+            "superseded_by": key_of_sequence.get(
+                replaced.get(entry["record_hash"]))
+            if entry["class"] != REVIEW_CLASS else None,
             "capability": entry["capability"],
             "role": entry["roles"][0] if entry["roles"] else None,
             "finalization_class": entry["finalization_class"],

@@ -21,6 +21,7 @@ from unittest import mock
 import support  # noqa: F401  (puts src on the path, as every suite here)
 from intelligence import PlanStore
 from intelligence import closure
+from intelligence import query
 
 OBJ = "obj-eng-design"
 T0 = "2026-12-03T08:00:00.000Z"
@@ -227,6 +228,98 @@ class SemanticCompletionTests(_Case):
             _design(1), _review(1, "sha256:d1"), _design(2),
             _review(2, "sha256:d2"), _design(3), _review(3, "sha256:d3")])
         self.assertNotEqual(outcome["fulfillment"], "FULFILLED")
+
+
+class SupersededDesignTests(_Case):
+    """A design a later design replaced holds nothing open (D-TF-98). The
+    Engineer review proof (obj-eng-20261203081704, 2026-12-03): the first
+    draft's review said NOT_EXAMINED and reported eight findings; the second
+    draft's proposal named every one of them. The closure check still wanted
+    an examined review of the first draft, the contract budget was spent,
+    and the Engineer could only wait (WAIT_FOR_AUTHORITY, 11:35:42Z)."""
+
+    def _answered_unexamined(self, final="ACCEPT"):
+        self._designs(1, 2)
+        self._finding("fnd_r1", "sq_r1", 2)
+        return [_design(1), _review(1, "sha256:d1", verdict="NOT_EXAMINED"),
+                _design(2, provenance={"findings": ["fnd_r1"]}),
+                _review(2, "sha256:d2", judgment=final)]
+
+    def _annotated(self, work):
+        """``work`` as query.tasks returns it."""
+        rows = [dict(row) for row in work]
+        with mock.patch("intelligence.query.contract_proposals",
+                        return_value=[{"status": "ADMITTED"}] * len(rows)), \
+                mock.patch("intelligence.query.task", side_effect=rows):
+            return query.tasks(self.plan, object(), OBJ)
+
+    def test_naming_an_unexamined_reviews_findings_replaces_the_design(self):
+        outcome = self._completed(self._answered_unexamined("ACCEPT"))
+        self.assertEqual(outcome["fulfillment"], "FULFILLED")
+        self.assertEqual(
+            [(d["sequence_id"], d["current"], d["state"], d["superseded_by"])
+             for d in outcome["basis"]["engineering_review"]["designs"]],
+            [("sq_d1", False, "UNREVIEWED", "sq_d2"),
+             ("sq_d2", True, "ACCEPTED", None)])
+
+    def test_the_proofs_three_drafts_close_as_rejected_work(self):
+        """The production shape: two drafts replaced, the third reviewed
+        NOT_EXAMINED twice and then REJECT."""
+        self._designs(76, 82, 88)
+        self._finding("fnd_r1", "sq_r1", 82)
+        self._finding("fnd_r2", "sq_r2", 88)
+        self._finding("fnd_gate", "sq_r3", 94)
+        work = [_design(1), _review(1, "sha256:d1", verdict="NOT_EXAMINED"),
+                _design(2, provenance={"findings": ["fnd_r1"]}),
+                _review(2, "sha256:d2"),
+                _design(3, provenance={"findings": ["fnd_r2"]}),
+                _review(3, "sha256:d3", judgment=None,
+                        verdict="NOT_EXAMINED"),
+                _review(4, "sha256:d3", judgment=None,
+                        verdict="NOT_EXAMINED"),
+                _review(5, "sha256:d3")]
+        rows = self._annotated(work)
+        self.assertTrue(query.completion_obligations_from_work(rows)[
+            "eligible"])
+        outcome = self._completed(work)
+        self.assertEqual(outcome["fulfillment"],
+                         "COMPLETED_WITH_REJECTED_WORK")
+        self.assertEqual(outcome["basis"]["rejected"], ["sq_d3"])
+        self.assertEqual(outcome["basis"]["unreviewed"], [])
+
+    def test_the_closure_check_wants_no_review_of_a_replaced_design(self):
+        rows = self._annotated(self._answered_unexamined())
+        self.assertEqual([row["superseded_by"] for row in rows],
+                         ["sq_d2", None, None, None])
+        self.assertEqual(query.unexamined_reviews(rows), [])
+        self.assertTrue(query.completion_obligations_from_work(rows)[
+            "eligible"])
+
+    def test_the_engineer_is_told_which_designs_are_replaced(self):
+        from intelligence.policy import INSTRUCTIONS
+        text = " ".join(INSTRUCTIONS.split())
+        self.assertIn('shows "superseded_by" when a later design answers a'
+                      " review of it", text)
+
+    def test_the_cycle_alone_does_not_answer_an_unexamined_review(self):
+        # Design 2 was made in the cycle that consumed review 1's finding,
+        # and its provenance names nothing of it: what stopped review 1 is
+        # not answered by a design.
+        self._designs(1, 2)
+        self._finding("fnd_r1", "sq_r1", 2)
+        work = [_design(1), _review(1, "sha256:d1", verdict="NOT_EXAMINED"),
+                _design(2)]
+        outcome = self._completed(work)
+        self.assertEqual(outcome["fulfillment"],
+                         "COMPLETED_WITH_UNREVIEWED_WORK")
+        self.assertEqual(outcome["basis"]["unreviewed"], ["sq_d1"])
+
+    def test_a_design_nothing_replaced_still_needs_an_examined_review(self):
+        self._designs(1)
+        rows = [_design(1), _review(1, "sha256:d1", verdict="NOT_EXAMINED")]
+        (unexamined,) = query.unexamined_reviews(rows)
+        self.assertEqual(unexamined, {"reviews_record": "sha256:d1",
+                                      "reviews": ["sq_r1"]})
 
 
 class LifecycleGuardTests(_Case):
