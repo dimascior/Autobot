@@ -2735,7 +2735,7 @@ class RequirementFileTests(unittest.TestCase):
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
              "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS) | set(
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
-        | set(verify.ENGINEERING_KINDS)
+        | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -2767,7 +2767,10 @@ class RequirementFileTests(unittest.TestCase):
                         # Work order 4: a wait at the publication boundary
                         # is dated by the instant its sequence was
                         # VERIFIED.
-                        "sequence_verified"))
+                        "sequence_verified",
+                        # Work order 5: a standing grant or a self-update
+                        # is dated by its record.
+                        "event_recorded"))
 
     def test_a_row_naming_its_frozen_paths_keeps_every_authority_surface(
             self):
@@ -3697,15 +3700,24 @@ class RealizationVerificationTests(unittest.TestCase):
         self.assertEqual(failing, [])
         seen = set(k for i in items for k, v in i["checks"].items()
                    if v == "PASS")
-        self.assertEqual(seen, set(verify.REALIZATION_KINDS))
+        # No problem in this world recurs after its objective completed:
+        # OBJECTIVE_RECURRENCE (D-TF-95) has nothing to read here.
+        self.assertEqual(seen, set(verify.REALIZATION_KINDS) -
+                         {"OBJECTIVE_RECURRENCE"})
 
     def test_each_fault_of_the_work_orders_matrix_is_caught(self):
         results = verify.run_realization_matrix(
             {"realization.json": self.world.derived()})
-        self.assertEqual(len(results), 16)
+        self.assertEqual(len(results), len(verify.REALIZATION_FAULTS))
+        self.assertEqual(len(results), 17)
         for r in results:
             with self.subTest(r["fault"]):
-                self.assertIs(r["caught"], True, r)
+                if r["fault"] == "a recurrence hidden behind a COMPLETE" \
+                        " objective":
+                    # No recurrence in this world to plant it in.
+                    self.assertIsNone(r["caught"], r)
+                else:
+                    self.assertIs(r["caught"], True, r)
 
     def test_each_planted_facts_fault_differs_from_the_derivation(self):
         derived = self.world.derived()
@@ -4144,6 +4156,303 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(verify.pw_effect(text), extract.stated_effect(text))
         self.assertEqual(verify.pw_effect(text)["new_value"],
                          outcomes.candidate_effect(text)["new_value"])
+
+
+class SelfUpdateTests(unittest.TestCase):
+    """D-TF-96 and D-TF-97 (work order 5): the standing objective's scope
+    and receipts, a standing grant and its publication, a self-update and
+    the deployed version's effect record, written by the runtime's own
+    functions and read alike by both tools; the four readings pass on the
+    runtime's records, and each planted fault is caught."""
+
+    T = ["2026-12-03T09:%02d:00.000Z" % k for k in range(60)]
+
+    def _git(self, root, *args):
+        import subprocess
+        return subprocess.run(["git", "-C", root] + list(args),
+                              capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def _fixture(self):
+        from intelligence import candidates, ownership, problems
+        from intelligence.coordinator import (
+            CoordinatorService, DeclaredRealizationCoordinatorPolicy)
+        from intelligence.findings import admit_finding
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        repo = os.path.join(tmp, "repo")
+        os.makedirs(repo)
+        self._git(repo, "init", "-q", "-b", "main")
+        with open(os.path.join(repo, "a.txt"), "w") as fh:
+            fh.write("a\n")
+        self._git(repo, "add", "a.txt")
+        self._git(repo, "-c", "user.email=t@test.invalid", "-c",
+                  "user.name=t", "commit", "-q", "-m", "a")
+        old = self._git(repo, "rev-parse", "HEAD")
+        new = "b" * 40
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.executescript(
+            "CREATE TABLE transition_journal (seq INTEGER PRIMARY KEY,"
+            " payload TEXT, appended_utc TEXT);"
+            "CREATE TABLE permit_state (sequence_id TEXT PRIMARY KEY,"
+            " permitted_uses INTEGER, consumed_uses INTEGER, reserved_uses"
+            " INTEGER, version INTEGER);"
+            "CREATE TABLE effect_intents (intent_id TEXT PRIMARY KEY,"
+            " effect_id TEXT, intent_class TEXT, state TEXT, sequence_id"
+            " TEXT, attempt_id TEXT, created_utc TEXT, target TEXT,"
+            " expected_old TEXT, new_value TEXT, version INTEGER);")
+        auth.execute("INSERT INTO transition_journal VALUES (1, ?, ?)", (
+            json.dumps({"machine": "standing_permit_state",
+                        "rule": "ch2:grant-permit", "subject_id": "sq_fix"}),
+            self.T[12]))
+        auth.execute("INSERT INTO permit_state VALUES ('sq_fix', 1, 1, 0,"
+                     " 2)")
+        auth.execute("INSERT INTO effect_intents VALUES ('in_1', 'ef_1',"
+                     " 'LOCAL_CAS', 'HAPPENED', 'sq_fix', 'at_fix', ?,"
+                     " 'refs/heads/main', ?, ?, 2)", (self.T[13], old, new))
+        auth.commit()
+        auth.close()
+
+        class _Clock:
+            def now(self):
+                import datetime
+                return datetime.datetime(2026, 12, 3, 9, 1, 0)
+
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        problems.ensure_standing_objective(plan, self.T[1])
+        scope = problems.standing_scope_record(repo)
+        digest = problems.record_standing_scope(plan, scope, self.T[2])
+        plan.add_objective("obj-review", "Review it.", "operator", self.T[3],
+                           realization="ENGINEER_ELEVATED")
+        CoordinatorService(plan, DeclaredRealizationCoordinatorPolicy(),
+                           _Clock()).admit_objective("obj-review", self.T[3])
+        cycle = plan.open_cycle(self.T[4], 0, None)
+        with plan.transaction() as cur:
+            cur.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc, sequence_id) VALUES ('prop:sq_rv', ?,"
+                " 'INVESTIGATE', 'obj-review', 'ADMITTED', 'r', '{}', 0, ?,"
+                " 'sq_rv')", (cycle, self.T[4]))
+        finding = admit_finding(plan, {
+            "attempt_id": "at_rv", "sequence_id": "sq_rv",
+            "role": "investigator", "finding_class": "implementation_defect",
+            "affected_component": "src/intelligence/candidates.py",
+            "significance": "high", "confidence": "high",
+            "relation_to_requirement": "outside",
+            "statement": "a LINK to a COMPLETE objective hides a recurrence"},
+            self.T[5])
+        ownership.assign_owners(plan, self.T[5])
+        candidates.propose(plan, {
+            "parent_objective_id": "obj-review", "finding_ids": [finding],
+            "evidence_refs": [], "proposed_text": "Fix the recurrence rule.",
+            "proposed_realization": "ORCHESTRATOR_ELEVATED",
+            "design_constraints": [],
+            "target": {"component": "src/intelligence/candidates.py",
+                       "requirements": ["D-TF-95"]},
+            "scope_delta": "Autobot's own code",
+            "relation": candidates.REQUIRED_BY}, "ENGINEER",
+            "ENGINEER@obj-review", self.T[6])
+        (entry,) = candidates.admit_candidates(plan, self.T[7])
+        fix = entry["objective_id"]
+        self.assertTrue(entry.get("standing_receipt"))
+        cycle = plan.open_cycle(self.T[8], 0, None)
+        with plan.transaction() as cur:
+            cur.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc, sequence_id) VALUES ('prop:sq_fix', ?,"
+                " 'CREATE_TASK', ?, 'ADMITTED', 'f', '{}', 0, ?, 'sq_fix')",
+                (cycle, fix, self.T[8]))
+            plan.emit_workforce_event(
+                cur, "standing_permit:sq_fix", "standing_permit", "sq_fix",
+                {"objective_id": fix, "left": 2, "basis":
+                 entry["standing_receipt"], "scope_sha256": digest,
+                 "attempt_id": "at_fix", "target_ref": "refs/heads/main",
+                 "expected_old": old, "new_value": new,
+                 "rule": "DEC-35/DEC-40; work order 5 standing scope"},
+                self.T[12])
+            cur.execute(
+                "INSERT INTO orchestration_runs (orchestration_id,"
+                " objective_id, mode, status, created_utc, completed_utc,"
+                " created_by) VALUES ('or_fix', ?, 'ORCHESTRATOR_ELEVATED',"
+                " 'COMPLETED', ?, ?, 'coordinator')",
+                (fix, self.T[8], self.T[20]))
+            cur.execute("INSERT INTO meta (key, value) VALUES"
+                        " ('outcome:or_fix', ?)", (json.dumps(
+                            {"fulfillment": "FULFILLED"}),))
+            plan.emit_workforce_event(
+                cur, "self_update:" + new, "self_update", new,
+                {"from": old, "to": new, "commits": [new],
+                 "tests": ["tests/autobot/test_objective_candidates.py"],
+                 "received": []}, self.T[25])
+            plan.emit_workforce_event(
+                cur, "self_update_effective:" + new, "self_update_effective",
+                new, {"revision": new, "from": old, "commits": [new],
+                      "tests": ["tests/autobot/test_objective_candidates.py"],
+                      "passed": True, "summary": "12 passed"}, self.T[31])
+        plan.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).self_update()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        derived = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {}).self_update()
+        out = []
+        verify.diff(stated, derived, "self_update.json", out)
+        self.assertEqual(out, [])
+        launches = {"launches": [
+            {"launch_id": "ln_before", "started_utc": self.T[0],
+             "code": {"revision": old}},
+            {"launch_id": "ln_after", "started_utc": self.T[30],
+             "code": {"revision": new}}]}
+        return stated, {"self_update.json": derived,
+                        "launches.json": launches}
+
+    def test_both_tools_read_the_scope_receipts_grants_and_deployment(self):
+        stated, truth = self._fixture()
+        self.assertEqual(stated["standing"]["status"], "ACTIVE")
+        self.assertEqual(len(stated["receipts"]), 1)
+        self.assertEqual(stated["scope"]["scope_sha256"],
+                         stated["receipts"][0]["scope_sha256"])
+        (grant,) = stated["grants"]
+        self.assertEqual(grant["permit"]["permitted_uses"], 1)
+        self.assertEqual(len(grant["intents"]), 1)
+        self.assertEqual([e["kind"] for e in stated["deployments"]],
+                         ["self_update", "self_update_effective"])
+
+    def test_the_runtimes_records_pass_every_reading(self):
+        _stated, truth = self._fixture()
+        readings = {}
+        for item in verify.self_update_checks(truth):
+            for kind, value in item["checks"].items():
+                readings.setdefault(kind, []).append(value)
+                self.assertEqual(value, "PASS", item["problems"])
+        self.assertEqual(sorted(readings), sorted(verify.SU_KINDS))
+
+    def test_a_deployment_no_launch_ran_yet_is_open(self):
+        _stated, truth = self._fixture()
+        truth["launches.json"]["launches"].pop()
+        (deployment,) = [i for i in verify.self_update_checks(truth)
+                         if i["kind"] == "deployment"]
+        self.assertEqual(deployment["checks"]["SELF_UPDATE_DEPLOYMENT"],
+                         "OPEN")
+        self.assertEqual(deployment["checks"]["SELF_UPDATE_EFFECTIVE"],
+                         "FAIL")
+
+    def test_each_planted_semantic_fault_is_caught(self):
+        _stated, truth = self._fixture()
+        results = verify.run_self_update_matrix(truth)
+        self.assertEqual(len(results), len(verify.SELF_UPDATE_FAULTS))
+        for m in results:
+            with self.subTest(m["fault"]):
+                self.assertTrue(m["caught"], m)
+
+    def test_each_planted_fact_fault_differs(self):
+        stated, truth = self._fixture()
+        plants = [f for f in verify.FAULTS if f[2] == "self_update.json"]
+        self.assertEqual(len(plants), 2)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, truth["self_update.json"],
+                            "self_update.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_without_a_standing_objective_nothing_is_read(self):
+        self.assertEqual(verify.self_update_checks({}), [])
+        self.assertEqual(verify.self_update_checks(
+            {"self_update.json": {"standing": None, "scope": None,
+                                  "scopes": [], "receipts": [],
+                                  "candidates": [], "grants": [],
+                                  "deployments": [], "received": []}}), [])
+
+
+class RecurrenceReadingTests(unittest.TestCase):
+    """D-TF-95 (work order 5, section 14), the reading alone: a candidate
+    equal to a problem whose objective is COMPLETE recurs when one of its
+    findings came after the completion, and is then minted as the problem's
+    next objective with its record; a LINK there hides the recurrence;
+    findings that predate the completion reuse the completed result."""
+
+    KEY = "ock_" + "4" * 32
+
+    def _doc(self, status, objective_id, finding_at, records=()):
+        prior = "obj-cand-" + "4" * 16
+        return {
+            "objectives": [
+                {"objective_id": "obj-parent", "status": "ACTIVE",
+                 "completed_utc": None, "authored_by": "operator",
+                 "realization": "ENGINEER_ELEVATED", "constraints": []},
+                {"objective_id": prior, "status": "COMPLETE",
+                 "completed_utc": "2026-12-03T05:00:00.000Z",
+                 "authored_by": "candidate:oc_1",
+                 "realization": "ORCHESTRATOR_ELEVATED", "constraints": []}],
+            "findings": [
+                {"finding_id": "f1", "admitted_utc": "2026-12-03T01:00:00Z",
+                 "owner": {"owner_role": "ENGINEER", "owner": "ENGINEER@p",
+                           "objective_id": "obj-parent"}},
+                {"finding_id": "f2", "admitted_utc": finding_at,
+                 "owner": {"owner_role": "ENGINEER", "owner": "ENGINEER@p",
+                           "objective_id": "obj-parent"}}],
+            "candidates": [
+                {"candidate_id": "oc_1", "dedup_key": self.KEY,
+                 "status": "MINTED", "objective_id": prior,
+                 "parent_objective_id": "obj-parent", "finding_ids": ["f1"],
+                 "decided_utc": "2026-12-03T02:00:00.000Z",
+                 "created_utc": "2026-12-03T02:00:00.000Z",
+                 "relation": "DISCOVERED_BY"},
+                {"candidate_id": "oc_2", "dedup_key": self.KEY,
+                 "status": status, "objective_id": objective_id,
+                 "parent_objective_id": "obj-parent", "finding_ids": ["f2"],
+                 "decided_utc": "2026-12-03T07:00:00.000Z",
+                 "created_utc": "2026-12-03T07:00:00.000Z",
+                 "relation": "DISCOVERED_BY"}],
+            "relations": [], "recurrences": list(records)}
+
+    def _reading(self, doc):
+        promoted = [c for c in doc["candidates"]
+                    if c["status"] in ("MINTED", "LINKED")]
+        objectives = dict((o["objective_id"], o) for o in doc["objectives"])
+        findings = dict((f["finding_id"], f) for f in doc["findings"])
+        prior = "obj-cand-" + "4" * 16
+        out = {}
+        for c in promoted[1:]:
+            o = objectives[prior]
+            later = sorted((findings[f]["admitted_utc"], f)
+                           for f in c["finding_ids"]
+                           if findings[f]["admitted_utc"] > o["completed_utc"])
+            out[c["candidate_id"]] = later
+        return out
+
+    def test_the_reading_names_the_recurrence_and_its_objective(self):
+        """The rule's pieces, as the verifier states them: the earliest
+        finding after the completion, and the next objective's id."""
+        doc = self._doc("MINTED", "obj-cand-" + "4" * 16 + "-r2",
+                        "2026-12-03T06:00:00.000Z")
+        self.assertEqual(self._reading(doc)["oc_2"],
+                         [("2026-12-03T06:00:00.000Z", "f2")])
+        self.assertIn("OBJECTIVE_RECURRENCE", verify.REALIZATION_KINDS)
+        self.assertIn("a recurrence hidden behind a COMPLETE objective",
+                      [f[0] for f in verify.REALIZATION_FAULTS])
+
+    def test_recurrence_records_are_read_by_both_tools(self):
+        self.assertEqual(extract.RECURRENCE_COLUMNS,
+                         verify.RECURRENCE_COLUMNS)
+        self.assertIn("objective_recurrences",
+                      extract.STRICT_TABLES["intelligence.db"])
+        self.assertIn("objective_recurrences",
+                      verify.STRICT_TABLES["intelligence.db"])
 
 
 class EngineeringReviewTests(unittest.TestCase):

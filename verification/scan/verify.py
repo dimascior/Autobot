@@ -99,7 +99,9 @@ STRICT_TABLES = {
                         # Work order 2026-12-02: INSERT OR IGNORE only.
                         "coordinator_inputs", "admission_findings",
                         "planning_design_inputs", "finding_ownership",
-                        "finding_stimuli", "objective_relations")}
+                        "finding_stimuli", "objective_relations",
+                        # Work order 5: append-only by construction.
+                        "standing_receipts", "objective_recurrences")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -123,7 +125,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
                  "mail.json", "realization.json", "publication.json",
-                 "engineering.json")
+                 "engineering.json", "self_update.json")
 VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -1443,6 +1445,8 @@ class Derivation:
                     "utf-8")),
                 "text_sha256": sha_text(o["text"]),
                 "authored_by": o["authored_by"], "status": o["status"],
+                # D-TF-95: a recurrence is read against the completion.
+                "completed_utc": o.get("completed_utc"),
                 "source": self.pref("objectives", o)})
         by_decision, held = {}, []
         for r in I.rows("SELECT * FROM coordinator_inputs ORDER BY"
@@ -1708,7 +1712,17 @@ class Derivation:
                 "standing_objective": meta.get(
                     "standing_engineering_objective"),
                 "candidates": candidates, "relations": relations,
-                "outcomes": outcomes}
+                "outcomes": outcomes,
+                # D-TF-95 (work order 5, section 14).
+                "recurrences": [
+                    dict({k: r.get(k) for k in RECURRENCE_COLUMNS},
+                         source=self.pref("objective_recurrences", r))
+                    for r in (I.rows("SELECT * FROM objective_recurrences"
+                                     " ORDER BY rowid")
+                              if I.one("SELECT name FROM sqlite_master WHERE"
+                                       " type = 'table' AND name ="
+                                       " 'objective_recurrences'")
+                              else [])]}
 
     def continuity(self):
         out = {}
@@ -2546,6 +2560,158 @@ class Derivation:
                 if meta else None})
         return {"runs": runs}
 
+    def self_update(self):
+        """D-TF-96, D-TF-97, re-derived on the verifier's own reading: the
+        standing objective and its scope, its scopes, receipts, decided
+        candidates, standing grants with their permits and intents, the
+        self-update events, and the received objectives' fulfillments."""
+        def has(snap, table):
+            return snap.one("SELECT name FROM sqlite_master WHERE type ="
+                            " 'table' AND name = ?", (table,)) is not None
+
+        def events(kinds):
+            if not has(self.intel, "workforce_events"):
+                return []
+            return [{"event_key": e["event_key"], "kind": e["event_kind"],
+                     "subject_id": e["subject_id"],
+                     "recorded_utc": e["recorded_utc"],
+                     "facts": parse(e["facts"], None),
+                     "source": self.pref("workforce_events", e)}
+                    for e in self.intel.rows("SELECT * FROM workforce_events"
+                                             " ORDER BY event_id")
+                    if e["event_kind"] in kinds]
+
+        meta = {}
+        if has(self.intel, "meta"):
+            for m in self.intel.rows("SELECT * FROM meta"):
+                if m["key"] in (SU_STANDING_META, SU_SCOPE_META):
+                    meta[m["key"]] = m
+        objectives = {o["objective_id"]: o for o in self.intel.rows(
+            "SELECT objective_id, status, completed_utc FROM objectives")}
+        standing = None
+        if meta.get(SU_STANDING_META):
+            oid = meta[SU_STANDING_META]["value"]
+            standing = {"objective_id": oid,
+                        "status": (objectives.get(oid) or {}).get("status")}
+        scope = None
+        if meta.get(SU_SCOPE_META):
+            value = parse(meta[SU_SCOPE_META]["value"], None)
+            scope = {"scope": value,
+                     "scope_sha256": digest(canon(value).encode("utf-8"))
+                     if value is not None else None,
+                     "source": self.pref("meta", meta[SU_SCOPE_META])}
+        receipts = []
+        if has(self.intel, "standing_receipts"):
+            rows = sorted(self.intel.rows("SELECT * FROM standing_receipts"),
+                          key=lambda r: (r["created_utc"], r["receipt_id"]))
+            for r in rows:
+                found = parse(r["finding_ids"], [])
+                receipts.append({
+                    "receipt_id": r["receipt_id"],
+                    "standing_objective_id": r["standing_objective_id"],
+                    "candidate_id": r["candidate_id"],
+                    "objective_id": r["objective_id"],
+                    "finding_ids": found if isinstance(found, list) else [],
+                    "component": r["component"], "rule": r["rule"],
+                    "scope_sha256": r["scope_sha256"],
+                    "created_utc": r["created_utc"],
+                    "source": self.pref("standing_receipts", r)})
+        classes = {}
+        if has(self.intel, "findings"):
+            classes = {f["finding_id"]: f["finding_class"] for f in
+                       self.intel.rows("SELECT finding_id, finding_class FROM"
+                                       " findings")}
+        decided = []
+        if has(self.intel, "objective_candidates"):
+            rows = [c for c in self.intel.rows(
+                "SELECT * FROM objective_candidates")
+                if c["status"] != "PROPOSED"]
+            for c in sorted(rows, key=lambda c: (c["decided_utc"] or "",
+                                                 c["candidate_id"])):
+                found = parse(c["finding_ids"], [])
+                target = parse(c["target"], {})
+                decided.append({
+                    "candidate_id": c["candidate_id"], "status": c["status"],
+                    "objective_id": c["objective_id"],
+                    "created_by_role": c["created_by_role"],
+                    "proposed_realization": c["proposed_realization"],
+                    "component": (target if isinstance(target, dict)
+                                  else {}).get("component") or "",
+                    "finding_classes": sorted(set(
+                        classes.get(f) or "" for f in (
+                            found if isinstance(found, list) else []))),
+                    "decided_utc": c["decided_utc"]})
+        granted = {}
+        for e in self.auth.rows("SELECT payload, appended_utc FROM"
+                                " transition_journal ORDER BY seq"):
+            p = parse(e["payload"], {})
+            if isinstance(p, dict) and \
+                    p.get("machine") == "standing_permit_state" and \
+                    p.get("rule") == "ch2:grant-permit":
+                granted.setdefault(p.get("subject_id"), e["appended_utc"])
+        admitted = {}
+        for p in self.intel.rows("SELECT objective_id, sequence_id,"
+                                 " created_utc, rowid AS r FROM proposals"
+                                 " WHERE status = 'ADMITTED' AND sequence_id"
+                                 " IS NOT NULL"):
+            prior = admitted.get(p["sequence_id"])
+            if prior is None or (p["created_utc"], p["r"]) < (
+                    prior["created_utc"], prior["r"]):
+                admitted[p["sequence_id"]] = p
+        permits = {p["sequence_id"]: p for p in self.auth.rows(
+            "SELECT * FROM permit_state")}
+        intents = {}
+        for i in sorted(self.auth.rows("SELECT * FROM effect_intents"),
+                        key=lambda i: (i["created_utc"], i["intent_id"])):
+            intents.setdefault(i["sequence_id"], []).append(
+                [i["intent_id"], i["attempt_id"], i.get("target"),
+                 i.get("expected_old"), i.get("new_value"), i["state"],
+                 i["created_utc"]])
+        grants = []
+        for e in events(("standing_permit",)):
+            sid = e["subject_id"]
+            permit = permits.get(sid)
+            grants.append(dict(e, sequence_id=sid,
+                               origin_objective_id=(admitted.get(sid) or {}
+                                                    ).get("objective_id"),
+                               permit=None if permit is None else {
+                                   "permitted_uses": permit["permitted_uses"],
+                                   "consumed_uses": permit["consumed_uses"],
+                                   "reserved_uses": permit["reserved_uses"],
+                                   "granted_utc": granted.get(sid)},
+                               intents=intents.get(sid) or []))
+        metas = {m["key"]: m for m in self.intel.rows(
+            "SELECT * FROM meta WHERE key LIKE 'outcome:%'")}
+        runs = sorted(self.intel.rows("SELECT orchestration_id,"
+                                      " objective_id, status, completed_utc"
+                                      " FROM orchestration_runs"),
+                      key=lambda r: (r["completed_utc"] or "",
+                                     r["orchestration_id"]))
+        received = []
+        for oid in sorted(set(r["objective_id"] for r in receipts)):
+            o = objectives.get(oid) or {}
+            outcomes = []
+            for run in runs:
+                if run["objective_id"] != oid or run["status"] != "COMPLETED":
+                    continue
+                m = metas.get("outcome:" + run["orchestration_id"])
+                outcome = parse((m or {}).get("value"), None)
+                outcomes.append([run["orchestration_id"],
+                                 (outcome if isinstance(outcome, dict)
+                                  else {}).get("fulfillment"),
+                                 run["completed_utc"]])
+            received.append({"objective_id": oid, "status": o.get("status"),
+                             "completed_utc": o.get("completed_utc"),
+                             "outcomes": outcomes})
+        return {"standing": standing, "scope": scope,
+                "scopes": [[e["event_key"], e["recorded_utc"],
+                            (e["facts"] or {}).get("scope_sha256")]
+                           for e in events(("standing_scope",))],
+                "receipts": receipts, "candidates": decided,
+                "grants": grants,
+                "deployments": events(SU_DEPLOYMENT_KINDS),
+                "received": received}
+
 
 def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     d = Derivation(snaps, store, repo, gate_root, marks, as_of)
@@ -2574,6 +2740,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["environment.json"] = d.environment()
     truth["publication.json"] = d.publication()
     truth["engineering.json"] = d.engineering()
+    truth["self_update.json"] = d.self_update()
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -3654,6 +3821,279 @@ def engineering_items(checks, kind):
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
+# --------------------------- the standing scope and self-update (WO5)
+#
+# Work order 5, sections 9, 10, 11 and 23 (D-TF-96, D-TF-97). Each reading
+# is derived from the facts alone, never from the runtime's own verdicts:
+# - STANDING_RECEIPT, per candidate decided while a scope was recorded: a
+#   receipt exists exactly when standing-admission/v1 receives it, naming
+#   its objective, component, rule and a scope then in force.
+# - SELF_UPDATE_PUBLICATION, per standing grant: the work was the standing
+#   objective's or received before the grant; with a scope, the effect goes
+#   to the scope's canonical ref; one use; the CAS published exactly the
+#   effect granted; no launch spent more than the allowance.
+# - SELF_UPDATE_DEPLOYMENT, per self-update: every commit put in effect was
+#   published under a standing grant, a received one only after its
+#   objective was FULFILLED; the revision is the newest published one; and
+#   a launch ran that revision after the restart.
+# - SELF_UPDATE_EFFECTIVE, per self-update: the deployed version recorded,
+#   from its own code, that the fix's tests passed.
+
+SU_STANDING_META = "standing_engineering_objective"
+SU_SCOPE_META = "standing_engineering_scope"
+# D-TF-95 (work order 5, section 14): the admission's recurrence record.
+RECURRENCE_COLUMNS = ("recurrence_id", "candidate_id", "dedup_key",
+                      "prior_objective_id", "prior_completed_utc",
+                      "finding_id", "finding_admitted_utc", "objective_id",
+                      "created_utc")
+SU_DEPLOYMENT_KINDS = ("self_update", "self_update_failed",
+                       "self_update_blocked", "self_update_effective",
+                       "self_update_effect_error")
+SU_KINDS = ("STANDING_RECEIPT", "SELF_UPDATE_PUBLICATION",
+            "SELF_UPDATE_DEPLOYMENT", "SELF_UPDATE_EFFECTIVE")
+SU_ALLOWANCE = 3     # problems.STANDING_PUBLICATIONS, per driver start
+SU_FULFILLED = "FULFILLED"
+
+
+def _su_in_repository(component):
+    return bool(component) and ":" not in component and \
+        not component.startswith("/") and ".." not in component.split("/")
+
+
+def su_receives(doc, c):
+    """(expected, scope digests in force) for one decided candidate, by
+    standing-admission/v1 as the recorded scope states it; expected is None
+    when no scope was in force at its decision."""
+    scope = (doc.get("scope") or {}).get("scope") or {}
+    when = c.get("decided_utc") or ""
+    digests = [s[2] for s in doc.get("scopes") or []
+               if (s[1] or "") <= when and s[2]]
+    standing = (doc.get("standing") or {}).get("objective_id")
+    if not scope or not digests or not standing:
+        return None, digests
+    rule = ((scope.get("admission") or {}).get("candidates") or {})
+    excluded = rule.get("excluded_paths") or []
+    component = c.get("component") or ""
+    expected = (
+        c.get("status") in ("MINTED", "LINKED") and
+        bool(c.get("objective_id")) and c["objective_id"] != standing and
+        c.get("created_by_role") in (rule.get("proposers") or []) and
+        c.get("proposed_realization") in (rule.get("realizations") or []) and
+        _su_in_repository(component) and
+        not any(component == p or component.startswith(p + "/")
+                for p in excluded) and
+        bool(set(c.get("finding_classes") or []) &
+             set(rule.get("finding_classes") or [])))
+    return expected, digests
+
+
+def _su_launch_of(launches, when):
+    """The launch a record made at ``when`` belongs to: the newest one
+    started at or before it."""
+    best = None
+    for l in launches:
+        if (l.get("started_utc") or "") <= (when or "") and (
+                best is None or l["started_utc"] > best["started_utc"]):
+            best = l
+    return best
+
+
+def self_update_checks(truth):
+    doc = truth.get("self_update.json") or {}
+    if not doc:
+        return []
+    launches = [l for l in (truth.get("launches.json") or {}).get(
+        "launches") or [] if l.get("started_utc")]
+    scope = (doc.get("scope") or {}).get("scope") or {}
+    canonical = (scope.get("repository") or {}).get("canonical_ref")
+    standing = (doc.get("standing") or {}).get("objective_id")
+    receipts = doc.get("receipts") or []
+    out = []
+
+    # -- STANDING_RECEIPT --------------------------------------------------
+    by_candidate = {}
+    for r in receipts:
+        by_candidate.setdefault(r["candidate_id"], []).append(r)
+    known = set()
+    for c in doc.get("candidates") or []:
+        known.add(c["candidate_id"])
+        expected, digests = su_receives(doc, c)
+        if expected is None:
+            continue
+        mine = by_candidate.get(c["candidate_id"]) or []
+        bad = []
+        if expected and len(mine) != 1:
+            bad.append("the rule receives it; %d receipt(s)" % len(mine))
+        if not expected and mine:
+            bad.append("the rule does not receive it; it has a receipt")
+        for r in mine:
+            if r["objective_id"] != c.get("objective_id"):
+                bad.append("its receipt names objective %s, the admission %s"
+                           % (r["objective_id"], c.get("objective_id")))
+            if r["component"] != c.get("component"):
+                bad.append("its receipt names component %s" % r["component"])
+            if r["scope_sha256"] not in digests:
+                bad.append("its receipt names a scope not in force")
+            if r["standing_objective_id"] != standing:
+                bad.append("its receipt names standing objective %s"
+                           % r["standing_objective_id"])
+        out.append({"subject": c["candidate_id"], "kind": "receipt",
+                    "when": c.get("decided_utc"),
+                    "checks": {"STANDING_RECEIPT": "FAIL" if bad
+                               else "PASS"},
+                    "problems": bad, "derived": {"expected": expected}})
+    for r in receipts:
+        if r["candidate_id"] not in known:
+            out.append({"subject": r["receipt_id"], "kind": "receipt",
+                        "when": r["created_utc"],
+                        "checks": {"STANDING_RECEIPT": "FAIL"},
+                        "problems": ["a receipt for no decided candidate"],
+                        "derived": {}})
+
+    # -- SELF_UPDATE_PUBLICATION -------------------------------------------
+    received_at = {}
+    for r in receipts:
+        received_at.setdefault(r["objective_id"], r["created_utc"])
+    per_launch, per_sequence = {}, {}
+    for g in doc.get("grants") or []:
+        launch = _su_launch_of(launches, g["recorded_utc"])
+        key = (launch or {}).get("launch_id")
+        per_launch[key] = per_launch.get(key, 0) + 1
+        per_sequence[g["sequence_id"]] = per_sequence.get(
+            g["sequence_id"], 0) + 1
+    published = {}
+    for g in doc.get("grants") or []:
+        facts = g.get("facts") or {}
+        origin = g.get("origin_objective_id")
+        bad, open_ = [], False
+        if not origin:
+            bad.append("no admitted work names the sequence")
+        elif origin != standing and not (
+                origin in received_at and
+                received_at[origin] <= g["recorded_utc"]):
+            bad.append("granted to %s, which the standing objective did not"
+                       " receive before the grant" % origin)
+        if facts.get("scope_sha256") or origin != standing:
+            if facts.get("target_ref") != canonical:
+                bad.append("granted for %s, not the scope's %s"
+                           % (facts.get("target_ref"), canonical))
+            if not facts.get("expected_old") or not facts.get("new_value"):
+                bad.append("the grant names no effect")
+        if (g.get("permit") or {}).get("permitted_uses") != 1:
+            bad.append("the permit has %s use(s)" % (
+                (g.get("permit") or {}).get("permitted_uses")))
+        if per_sequence[g["sequence_id"]] > 1:
+            bad.append("granted %d times" % per_sequence[g["sequence_id"]])
+        launch = _su_launch_of(launches, g["recorded_utc"])
+        if per_launch.get((launch or {}).get("launch_id"), 0) > SU_ALLOWANCE:
+            bad.append("its launch made %d standing grants (at most %d)"
+                       % (per_launch[(launch or {}).get("launch_id")],
+                          SU_ALLOWANCE))
+        happened = [i for i in g.get("intents") or [] if i[5] == "HAPPENED"]
+        if not happened:
+            open_ = True
+        for i in happened:
+            if (i[2], i[3], i[4]) != (facts.get("target_ref"),
+                                      facts.get("expected_old"),
+                                      facts.get("new_value")):
+                bad.append("the publication %s is not the effect granted"
+                           % i[0])
+            else:
+                published[i[4]] = {"sequence_id": g["sequence_id"],
+                                   "objective_id": origin,
+                                   "target": i[2], "at": i[6]}
+        verdict = "FAIL" if bad else ("OPEN" if open_ else "PASS")
+        out.append({"subject": g["sequence_id"], "kind": "grant",
+                    "when": g["recorded_utc"],
+                    "checks": {"SELF_UPDATE_PUBLICATION": verdict},
+                    "problems": bad or (["not published yet"] if open_
+                                        else []),
+                    "derived": {"origin": origin}})
+
+    # -- SELF_UPDATE_DEPLOYMENT and SELF_UPDATE_EFFECTIVE ------------------
+    fulfilled_at = {}
+    for o in doc.get("received") or []:
+        for _run, fulfillment, at in o.get("outcomes") or []:
+            if fulfillment == SU_FULFILLED:
+                fulfilled_at.setdefault(o["objective_id"], at)
+    effects = [e for e in doc.get("deployments") or []
+               if e["kind"] == "self_update_effective"]
+    for e in doc.get("deployments") or []:
+        if e["kind"] != "self_update":
+            continue
+        facts = e.get("facts") or {}
+        to, when = facts.get("to") or e["subject_id"], e["recorded_utc"]
+        bad, open_ = [], False
+        commits = facts.get("commits") or []
+        if not commits:
+            bad.append("it names no commit")
+        for commit in commits:
+            p = published.get(commit)
+            if p is None or (p["at"] or "") > when:
+                bad.append("%s was not published under a standing grant"
+                           " before it" % commit[:12])
+                continue
+            if p["objective_id"] != standing:
+                at = fulfilled_at.get(p["objective_id"])
+                if at is None or at > when:
+                    bad.append("%s was put in effect before %s was"
+                               " FULFILLED" % (commit[:12],
+                                               p["objective_id"]))
+        newest = sorted([(v["at"] or "", c) for c, v in published.items()
+                         if v["target"] == canonical and
+                         (v["at"] or "") <= when])
+        if newest and newest[-1][1] != to:
+            bad.append("it deployed %s; the newest publication was %s"
+                       % (to[:12], newest[-1][1][:12]))
+        after = [l for l in launches if (l["started_utc"] or "") >= when and
+                 (l.get("code") or {}).get("revision") == to]
+        if not after:
+            open_ = True
+        checks = {"SELF_UPDATE_DEPLOYMENT": "FAIL" if bad
+                  else ("OPEN" if open_ else "PASS")}
+        problems = ["SELF_UPDATE_DEPLOYMENT: " + p for p in bad]
+        if open_ and not bad:
+            problems.append("SELF_UPDATE_DEPLOYMENT: no launch has run %s"
+                            " since" % to[:12])
+        mine = [x for x in effects if x["subject_id"] == to and
+                (x["recorded_utc"] or "") >= when]
+        found = []
+        if not mine:
+            checks["SELF_UPDATE_EFFECTIVE"] = "OPEN"
+            problems.append("SELF_UPDATE_EFFECTIVE: the deployed version"
+                            " recorded no effect")
+        else:
+            x = mine[0]
+            xf = x.get("facts") or {}
+            if not xf.get("tests"):
+                found.append("its record names no test")
+            elif sorted(xf.get("tests") or []) != sorted(
+                    facts.get("tests") or []):
+                found.append("its tests are not the deployed fix's")
+            if xf.get("passed") is not True:
+                found.append("the fix's tests did not pass from the deployed"
+                             " code (%s)" % xf.get("summary"))
+            if xf.get("revision") != to:
+                found.append("recorded by revision %s" % xf.get("revision"))
+            ran = _su_launch_of(launches, x["recorded_utc"])
+            if ((ran or {}).get("code") or {}).get("revision") != to:
+                found.append("no launch of %s recorded it" % to[:12])
+            checks["SELF_UPDATE_EFFECTIVE"] = "FAIL" if found else "PASS"
+            problems += ["SELF_UPDATE_EFFECTIVE: " + p for p in found]
+        out.append({"subject": e["event_key"], "kind": "deployment",
+                    "when": when, "checks": checks, "problems": problems,
+                    "derived": {"to": to, "commits": commits}})
+    return out
+
+
+def self_update_items(checks, kind):
+    """D-TF-96's and D-TF-97's production readings, each dated by its
+    subject's record."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("self_update") or [] if kind in c["checks"]
+            and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
 # -------------------------------------------------------- mail (D-TF-82)
 
 MAIL_KINDS = ("MAIL_CHAIN", "MAIL_BINDING", "MAIL_POLICY", "MAIL_LIFECYCLE",
@@ -4242,7 +4682,9 @@ REALIZATION_KINDS = ("OBJECTIVE_REALIZATION", "ENGINEERING_ROUTE",
                      "ORCHESTRATION_ROUTE", "DESIGN_CONSTRAINTS",
                      "ENGINEERING_REASONING_APPLIED", "FINDING_OWNERSHIP",
                      "OBJECTIVE_CANDIDATE", "OBJECTIVE_PROMOTION",
-                     "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION")
+                     "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION",
+                     # Work order 5, section 14 (D-TF-95).
+                     "OBJECTIVE_RECURRENCE")
 RZ_MODES = ("DIRECT", "ENGINEER_ELEVATED", "ORCHESTRATOR_ELEVATED")
 RZ_POLICY = "declared-realization/v1"
 RZ_INPUT_SHAPE = "coordinator-input/v1"
@@ -4938,6 +5380,28 @@ def realization_checks(truth):
                    r["child_objective_id"] == child and r["kind"] == kind
                    for r in relations)
 
+    def recurrence_of(c, prior):
+        """D-TF-95: (the prior objective's completion, (admitted, finding))
+        when ``c`` recurs after ``prior`` completed: the objective was
+        COMPLETE when ``c`` was decided and one of its findings was admitted
+        after that completion (the earliest such finding); else None."""
+        o = objectives.get(prior) or {}
+        done = o.get("completed_utc")
+        if o.get("status") != "COMPLETE" or not done or \
+                (c["decided_utc"] or "") < done:
+            return None
+        later = sorted(((findings_by_id[f].get("admitted_utc") or ""), f)
+                       for f in c["finding_ids"] if f in findings_by_id and
+                       (findings_by_id[f].get("admitted_utc") or "") > done)
+        return (done, later[0]) if later else None
+
+    def next_objective(c, earlier):
+        """The objective a recurrence mints: the problem's base objective
+        id with -r<n>, n one more than the objectives it has had."""
+        return "obj-cand-%s-r%d" % (
+            c["dedup_key"][len("ock_"):][:16],
+            1 + len(set(x["objective_id"] for x in earlier)))
+
     for c in candidates:
         if c["status"] == "PROPOSED":
             entry = _rz_item("OBJECTIVE_PROMOTION", c["candidate_id"],
@@ -4963,9 +5427,22 @@ def realization_checks(truth):
                              key=lambda x: (x["decided_utc"] or "",
                                             x["candidate_id"]))
             if earlier:
-                target = earlier[0]["objective_id"]
-                expect = "REFUSED" if target == c["parent_objective_id"] \
-                    else "LINKED"
+                # The objective the newest such decision named (D-TF-95:
+                # with recurrences a problem has had more than one).
+                target = earlier[-1]["objective_id"]
+                recurred = recurrence_of(c, target)
+                if target == c["parent_objective_id"]:
+                    expect = "REFUSED"
+                elif recurred is not None:
+                    # A recurrence after the objective completed: the rule
+                    # mints the problem's next objective (D-TF-95); the
+                    # rule before it linked it, which OBJECTIVE_RECURRENCE
+                    # reads as the defect.
+                    expect = ("MINTED", "LINKED")
+                    if c["status"] == "MINTED":
+                        target = next_objective(c, earlier)
+                else:
+                    expect = "LINKED"
             else:
                 target = "obj-cand-" + c["dedup_key"][len("ock_"):][:16]
                 minted = (objectives.get(target) or {}).get("authored_by") \
@@ -5017,15 +5494,19 @@ def realization_checks(truth):
 
     # -- OBJECTIVE_DEDUPLICATION ------------------------------------------
     promoted = [c for c in candidates if c["status"] in ("MINTED", "LINKED")]
+    recurrences = doc.get("recurrences") or []
     for c in promoted:
         bad = []
         same = [x for x in promoted if x["dedup_key"] == c["dedup_key"]]
         targets = sorted(set(x["objective_id"] for x in same))
-        if len(targets) > 1:
+        # D-TF-95: each recorded recurrence is one objective more.
+        allowed = 1 + len(set(r.get("objective_id") for r in recurrences
+                              if r.get("dedup_key") == c["dedup_key"]))
+        if len(targets) > allowed:
             bad.append("problem %s became %d objectives: %s" % (
                 c["dedup_key"], len(targets), ", ".join(targets)))
         minted = [x["candidate_id"] for x in same if x["status"] == "MINTED"]
-        if len(minted) > 1:
+        if len(minted) > allowed:
             bad.append("problem %s was minted %d times" % (
                 c["dedup_key"], len(minted)))
         keys = sorted(set(x["dedup_key"] for x in promoted
@@ -5035,6 +5516,74 @@ def realization_checks(truth):
                        % (c["objective_id"], len(keys)))
         items.append(_rz_item("OBJECTIVE_DEDUPLICATION", c["candidate_id"],
                               c["decided_utc"] or c["created_utc"], bad))
+
+    # -- OBJECTIVE_RECURRENCE (D-TF-95) -----------------------------------
+    # Per candidate equal to an earlier promoted problem whose objective
+    # was COMPLETE when it was decided: a finding admitted after that
+    # completion is a recurrence, minted as the problem's next objective
+    # with its record; findings that all predate it link to the completed
+    # objective, whose result is reused, with no record. And no record
+    # where the rule sees no recurrence.
+    by_candidate, judged = {}, set()
+    for r in recurrences:
+        by_candidate.setdefault(r.get("candidate_id"), []).append(r)
+    for c in promoted:
+        earlier = sorted([x for x in candidates
+                          if x["dedup_key"] == c["dedup_key"] and
+                          x["status"] in ("MINTED", "LINKED") and
+                          x["candidate_id"] != c["candidate_id"] and
+                          decided_before(x, c)],
+                         key=lambda x: (x["decided_utc"] or "",
+                                        x["candidate_id"]))
+        if not earlier:
+            continue
+        prior = earlier[-1]["objective_id"]
+        o = objectives.get(prior) or {}
+        if prior == c["parent_objective_id"] or \
+                o.get("status") != "COMPLETE" or not o.get(
+                    "completed_utc") or \
+                (c["decided_utc"] or "") < o["completed_utc"]:
+            continue
+        judged.add(c["candidate_id"])
+        mine = by_candidate.get(c["candidate_id"]) or []
+        recurred = recurrence_of(c, prior)
+        bad = []
+        if recurred is None:
+            if c["status"] != "LINKED" or c["objective_id"] != prior:
+                bad.append("its findings predate %s's completion; it is %s"
+                           " to %s, not linked to the completed objective"
+                           % (prior, c["status"], c["objective_id"]))
+            if mine:
+                bad.append("a recurrence recorded for findings that predate"
+                           " the completion")
+        else:
+            done, (at, fid) = recurred
+            fresh = next_objective(c, earlier)
+            if c["status"] != "MINTED" or c["objective_id"] != fresh:
+                bad.append("finding %s (%s) recurs after %s completed (%s);"
+                           " it is %s to %s, the rule mints %s"
+                           % (fid, at, prior, done, c["status"],
+                              c["objective_id"], fresh))
+            if len(mine) != 1:
+                bad.append("%d recurrence record(s)" % len(mine))
+            for r in mine:
+                if (r.get("prior_objective_id"), r.get("prior_completed_utc"),
+                        r.get("finding_id"), r.get("finding_admitted_utc"),
+                        r.get("objective_id"), r.get("dedup_key")) != (
+                            prior, done, fid, at, c["objective_id"],
+                            c["dedup_key"]):
+                    bad.append("its recurrence record states another"
+                               " recurrence")
+        items.append(_rz_item("OBJECTIVE_RECURRENCE", c["candidate_id"],
+                              c["decided_utc"] or c["created_utc"], bad))
+    for r in recurrences:
+        if r.get("candidate_id") not in judged:
+            items.append(_rz_item("OBJECTIVE_RECURRENCE",
+                                  r.get("recurrence_id") or
+                                  r.get("candidate_id"),
+                                  r.get("created_utc"),
+                                  ["a recurrence recorded where the rule"
+                                   " sees none"]))
 
     # -- OBJECTIVE_RELATION -----------------------------------------------
     def fulfillment_at(oid, at, seen):
@@ -5654,6 +6203,7 @@ def run_checks(truth, store):
             "environment": environment_checks(truth),
             "publication": publication_checks(truth),
             "engineering": engineering_checks(truth),
+            "self_update": self_update_checks(truth),
             "mail": mail_checks(truth),
             "realization": realization_checks(truth), "global": globals_}
 
@@ -6289,6 +6839,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = publication_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
             items = engineering_items(checks, kind)
+        elif kind in SU_KINDS:
+            items = self_update_items(checks, kind)
         else:
             for c in checks["sessions"]:
                 s = sess[c["attempt_id"]]
@@ -6780,6 +7332,17 @@ FAULTS = [
                       lambda w: w["class"] != "REQUEST_REVIEW"
                       and w.get("record_hash")).update(
          record_hash="sha256:" + "0" * 64)),
+    # Work order 5 (D-TF-96, D-TF-97): the standing scope's and the
+    # self-update's facts.
+    ("a standing receipt's objective changed", "FACT_MISMATCH",
+     "self_update.json",
+     lambda d: _first(d["receipts"], lambda r: True).update(
+         objective_id="obj-elsewhere")),
+    ("a self-update's deployed revision changed", "FACT_MISMATCH",
+     "self_update.json",
+     lambda d: _first([e for e in d["deployments"]
+                       if e["kind"] == "self_update"],
+                      lambda e: True)["facts"].update(to="0" * 40)),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -6813,6 +7376,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
                "PUBLICATION_WAIT_OUTCOME",
                "ENGINEERING_REVIEW_CURRENT", "ENGINEERING_FULFILLMENT",
+               "STANDING_RECEIPT", "SELF_UPDATE_DEPLOYMENT",
                "GENERATION")
 
 
@@ -7004,6 +7568,16 @@ def _plant_assessment_bypassed(d):
                                  if u.get("proposal_id") != p["proposal_id"]]
 
 
+def _plant_recurrence_hidden(d):
+    """D-TF-95: the admission recorded a recurrence as the rule before it
+    did, a LINK to the completed objective with no record."""
+    r = _rz_pick(d.get("recurrences"), lambda r: r.get("candidate_id"))
+    c = _rz_pick(d["candidates"],
+                 lambda c: c["candidate_id"] == r["candidate_id"])
+    c.update(status="LINKED", objective_id=r.get("prior_objective_id"))
+    d["recurrences"] = [x for x in d["recurrences"] if x is not r]
+
+
 def _plant_staffing_identity(d):
     decided = set(x["objective_id"] for x in d["decisions"])
     p = _rz_pick(d["proposals"], lambda p: p["objective_id"] in decided and
@@ -7046,6 +7620,9 @@ REALIZATION_FAULTS = [
      _plant_assessment_bypassed),
     ("Taskforce staffing identity enters frozen contract",
      ("ENGINEERING_ROUTE", "ORCHESTRATION_ROUTE"), _plant_staffing_identity),
+    # Work order 5, section 14 (D-TF-95).
+    ("a recurrence hidden behind a COMPLETE objective",
+     ("OBJECTIVE_RECURRENCE",), _plant_recurrence_hidden),
 ]
 
 
@@ -7329,6 +7906,115 @@ def run_engineering_matrix(truth):
     return out
 
 
+# Work order 5 (D-TF-96, D-TF-97), section 20: each fault planted into a
+# copy of the re-derived self-update facts, as the runtime would have
+# recorded it had it received, granted or deployed what its rules refuse,
+# must make the reading it names FAIL on a problem the facts did not
+# already have.
+
+def _su_pick(seq, pred):
+    for x in seq or []:
+        if pred(x):
+            return x
+    raise NothingToPlant()
+
+
+def _plant_su_receipt_unruled(d):
+    held = {r["candidate_id"] for r in d.get("receipts") or []}
+    _su_pick(d.get("candidates"), lambda c: c["candidate_id"] in held
+             ).update(proposed_realization="DIRECT")
+
+
+def _plant_su_grant_unreceived(d):
+    _su_pick(d.get("grants"), lambda g: True).update(
+        origin_objective_id="obj-elsewhere")
+
+
+def _plant_su_grant_other_ref(d):
+    g = _su_pick(d.get("grants"), lambda g: g.get("facts"))
+    g["facts"] = dict(g["facts"], target_ref="refs/heads/elsewhere")
+
+
+def _plant_su_deployed_unreviewed(d):
+    o = _su_pick(d.get("received"), lambda o: o.get("outcomes"))
+    o["outcomes"] = [[r, "COMPLETED_WITH_REJECTED_WORK", at]
+                     for r, _f, at in o["outcomes"]]
+
+
+def _plant_su_deployed_unpublished(d):
+    e = _su_pick(d.get("deployments"), lambda e: e["kind"] == "self_update"
+                 and e.get("facts"))
+    e["facts"] = dict(e["facts"], commits=list(
+        e["facts"].get("commits") or []) + ["f" * 40])
+
+
+def _plant_su_effect_untested(d):
+    e = _su_pick(d.get("deployments"),
+                 lambda e: e["kind"] == "self_update_effective"
+                 and e.get("facts"))
+    e["facts"] = dict(e["facts"], tests=[])
+
+
+def _plant_su_effect_failed(d):
+    e = _su_pick(d.get("deployments"),
+                 lambda e: e["kind"] == "self_update_effective"
+                 and e.get("facts"))
+    e["facts"] = dict(e["facts"], passed=False, summary="1 failed")
+
+
+SELF_UPDATE_FAULTS = [
+    ("a receipt for a candidate the rule does not receive",
+     ("STANDING_RECEIPT",), _plant_su_receipt_unruled),
+    ("a standing grant to work the standing objective did not receive",
+     ("SELF_UPDATE_PUBLICATION",), _plant_su_grant_unreceived),
+    ("a standing grant for another ref", ("SELF_UPDATE_PUBLICATION",),
+     _plant_su_grant_other_ref),
+    ("a fix put in effect before its review accepted it",
+     ("SELF_UPDATE_DEPLOYMENT",), _plant_su_deployed_unreviewed),
+    ("a deployment of a commit no standing grant published",
+     ("SELF_UPDATE_DEPLOYMENT",), _plant_su_deployed_unpublished),
+    ("an effect record with no test called effective",
+     ("SELF_UPDATE_EFFECTIVE",), _plant_su_effect_untested),
+    ("an effect whose tests failed called effective",
+     ("SELF_UPDATE_EFFECTIVE",), _plant_su_effect_failed),
+]
+
+
+def run_self_update_matrix(truth):
+    """Plant each self-update fault into a copy of the self-update facts;
+    each is caught when a reading it names fails on a problem the facts did
+    not already have."""
+    import copy
+    base = truth.get("self_update.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no self-update"
+                 " facts"} for title, kinds, _p in SELF_UPDATE_FAULTS]
+    before = _rz_failures(self_update_checks(truth))
+    for title, kinds, plant in SELF_UPDATE_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(self_update_checks(
+            dict(truth, **{"self_update.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     results = []
     for (title, expected, doc, plant), feeds in zip(FAULTS, FAULT_FEEDS):
@@ -7358,7 +8044,8 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # what the runtime records rather than in the facts' wording; and (work
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
-        run_publication_matrix(truth) + run_engineering_matrix(truth)
+        run_publication_matrix(truth) + run_engineering_matrix(truth) + \
+        run_self_update_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -7509,6 +8196,7 @@ def main(argv=None):
         environment=checks.get("environment") or [],
         publication=checks.get("publication") or [],
         engineering=checks.get("engineering") or [],
+        self_update=checks.get("self_update") or [],
         mail=checks.get("mail") or [],
         realization=checks.get("realization") or [], global_checks=globals_))
     write_json(os.path.join(vdir, "reconciliation.json"), dict(
@@ -7533,7 +8221,8 @@ def main(argv=None):
             + (checks.get("environment") or []) + (checks.get("mail") or []) \
             + (checks.get("realization") or []) \
             + (checks.get("publication") or []) \
-            + (checks.get("engineering") or []):
+            + (checks.get("engineering") or []) \
+            + (checks.get("self_update") or []):
         for c, v in p["checks"].items():
             by_check.setdefault(c, []).append(v)
     by_check["REVISION_SELECTION"] = [r["verdict"]

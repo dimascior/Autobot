@@ -962,6 +962,8 @@ REALIZATION_READINGS = (
     ("OBJECTIVE_PROMOTION", "D-TF-89"),
     ("OBJECTIVE_DEDUPLICATION", "D-TF-89"),
     ("OBJECTIVE_RELATION", "D-TF-89"),
+    # Work order 5, section 14.
+    ("OBJECTIVE_RECURRENCE", "D-TF-95"),
 )
 _REALIZATION_KEYS = (("decisions", "decision_id"),
                      ("held_inputs", "input_id"),

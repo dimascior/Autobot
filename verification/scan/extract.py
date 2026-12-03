@@ -53,7 +53,19 @@ from urllib.request import pathname2url
 # source-modifying units of orchestrated runs and the runtime's records of
 # their waits at the publication boundary); environment.json carries the
 # runtime's own diagnosis of each piece of evidence.
-EXTRACTOR_ID = "scan-extractor/v9"
+EXTRACTOR_ID = "scan-extractor/v10"
+# D-TF-96, D-TF-97 (work order 5): the standing objective's records and the
+# self-update events (problems.py, driver.py).
+SU_STANDING_META = "standing_engineering_objective"
+SU_SCOPE_META = "standing_engineering_scope"
+SU_DEPLOYMENT_KINDS = ("self_update", "self_update_failed",
+                       "self_update_blocked", "self_update_effective",
+                       "self_update_effect_error")
+# D-TF-95 (work order 5, section 14): the admission's recurrence record.
+RECURRENCE_COLUMNS = ("recurrence_id", "candidate_id", "dedup_key",
+                      "prior_objective_id", "prior_completed_utc",
+                      "finding_id", "finding_admitted_utc", "objective_id",
+                      "created_utc")
 # D-TF-92: the run modes whose end state keeps a publication wait, and the
 # Delegator's unit decisions.
 PUBLICATION_RUN_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
@@ -148,7 +160,9 @@ STRICT_TABLES = {
                         # Work order 2026-12-02: INSERT OR IGNORE only.
                         "coordinator_inputs", "admission_findings",
                         "planning_design_inputs", "finding_ownership",
-                        "finding_stimuli", "objective_relations")}
+                        "finding_stimuli", "objective_relations",
+                        # Work order 5: append-only by construction.
+                        "standing_receipts", "objective_recurrences")}
 SET_ONCE = {
     ("intelligence.db", "findings"): ("consumed_in_cycle",),
     ("intelligence.db", "planning_events"): ("consumed_in_cycle",),
@@ -2271,6 +2285,151 @@ class Ledger:
                 if meta else None})
         return {"runs": runs}
 
+    def self_update(self):
+        """D-TF-96, D-TF-97 (work order 5): the standing engineering
+        objective and its recorded scope; every scope it has had; its
+        receipts; every decided candidate with what the admission rule reads
+        of it; every standing grant with its sequence's permit and intents;
+        every self-update event with what followed it; and each received
+        objective's lifecycle and recorded fulfillments."""
+        def has(conn, table):
+            return first(conn, "SELECT name FROM sqlite_master WHERE type ="
+                               " 'table' AND name = ?", (table,)) is not None
+
+        def events(kinds):
+            if not has(self.intel, "workforce_events"):
+                return []
+            marks = ",".join("?" for _ in kinds)
+            return [{"event_key": e["event_key"], "kind": e["event_kind"],
+                     "subject_id": e["subject_id"],
+                     "recorded_utc": e["recorded_utc"],
+                     "facts": loads(e["facts"], None),
+                     "source": self.plan_ref("workforce_events", e)}
+                    for e in fetch(self.intel, "SELECT * FROM"
+                                               " workforce_events WHERE"
+                                               " event_kind IN (%s) ORDER BY"
+                                               " event_id" % marks,
+                                   tuple(kinds))]
+
+        meta = {}
+        if has(self.intel, "meta"):
+            for key in (SU_STANDING_META, SU_SCOPE_META):
+                meta[key] = first(self.intel, "SELECT * FROM meta WHERE key"
+                                              " = ?", (key,))
+        standing = None
+        if meta.get(SU_STANDING_META):
+            row = first(self.intel, "SELECT objective_id, status FROM"
+                                    " objectives WHERE objective_id = ?",
+                        (meta[SU_STANDING_META]["value"],))
+            standing = {"objective_id": meta[SU_STANDING_META]["value"],
+                        "status": (row or {}).get("status")}
+        scope = None
+        if meta.get(SU_SCOPE_META):
+            value = loads(meta[SU_SCOPE_META]["value"], None)
+            scope = {"scope": value,
+                     "scope_sha256": address_of(canonical(value).encode(
+                         "utf-8")) if value is not None else None,
+                     "source": self.plan_ref("meta", meta[SU_SCOPE_META])}
+        receipts = []
+        if has(self.intel, "standing_receipts"):
+            for r in fetch(self.intel, "SELECT * FROM standing_receipts ORDER"
+                                       " BY created_utc, receipt_id"):
+                receipts.append({
+                    "receipt_id": r["receipt_id"],
+                    "standing_objective_id": r["standing_objective_id"],
+                    "candidate_id": r["candidate_id"],
+                    "objective_id": r["objective_id"],
+                    "finding_ids": loads(r["finding_ids"], []) or [],
+                    "component": r["component"], "rule": r["rule"],
+                    "scope_sha256": r["scope_sha256"],
+                    "created_utc": r["created_utc"],
+                    "source": self.plan_ref("standing_receipts", r)})
+        classes = {}
+        if has(self.intel, "findings"):
+            classes = {f["finding_id"]: f["finding_class"] for f in fetch(
+                self.intel, "SELECT finding_id, finding_class FROM findings")}
+        decided = []
+        if has(self.intel, "objective_candidates"):
+            for c in fetch(self.intel, "SELECT * FROM objective_candidates"
+                                       " WHERE status != 'PROPOSED' ORDER BY"
+                                       " decided_utc, candidate_id"):
+                found = loads(c["finding_ids"], []) or []
+                decided.append({
+                    "candidate_id": c["candidate_id"], "status": c["status"],
+                    "objective_id": c["objective_id"],
+                    "created_by_role": c["created_by_role"],
+                    "proposed_realization": c["proposed_realization"],
+                    "component": (loads(c["target"], {}) or {}).get(
+                        "component") or "",
+                    "finding_classes": sorted(set(
+                        classes.get(f) or "" for f in found)),
+                    "decided_utc": c["decided_utc"]})
+        granted = {}
+        for e in fetch(self.auth, "SELECT payload, appended_utc FROM"
+                                  " transition_journal ORDER BY seq"):
+            p = loads(e["payload"], {}) or {}
+            if p.get("machine") == "standing_permit_state" and \
+                    p.get("rule") == "ch2:grant-permit":
+                granted.setdefault(p.get("subject_id"), e["appended_utc"])
+        grants = []
+        for e in events(("standing_permit",)):
+            sid = e["subject_id"]
+            origin = first(self.intel, "SELECT objective_id FROM proposals"
+                                       " WHERE sequence_id = ? AND status ="
+                                       " 'ADMITTED' ORDER BY created_utc"
+                                       " LIMIT 1", (sid,))
+            permit = first(self.auth, "SELECT * FROM permit_state WHERE"
+                                      " sequence_id = ?", (sid,))
+            grants.append(dict(e, sequence_id=sid,
+                               origin_objective_id=(origin or {}).get(
+                                   "objective_id"),
+                               permit=None if permit is None else {
+                                   "permitted_uses": permit["permitted_uses"],
+                                   "consumed_uses": permit["consumed_uses"],
+                                   "reserved_uses": permit["reserved_uses"],
+                                   "granted_utc": granted.get(sid)},
+                               intents=[
+                                   [i["intent_id"], i["attempt_id"],
+                                    i.get("target"), i.get("expected_old"),
+                                    i.get("new_value"), i["state"],
+                                    i["created_utc"]] for i in fetch(
+                                       self.auth, "SELECT * FROM"
+                                                  " effect_intents WHERE"
+                                                  " sequence_id = ? ORDER BY"
+                                                  " created_utc, intent_id",
+                                       (sid,))]))
+        received = []
+        for oid in sorted(set(r["objective_id"] for r in receipts)):
+            o = first(self.intel, "SELECT objective_id, status, completed_utc"
+                                  " FROM objectives WHERE objective_id = ?",
+                      (oid,)) or {}
+            outcomes = []
+            for run in fetch(self.intel, "SELECT orchestration_id,"
+                                         " completed_utc FROM"
+                                         " orchestration_runs WHERE"
+                                         " objective_id = ? AND status ="
+                                         " 'COMPLETED' ORDER BY"
+                                         " completed_utc, orchestration_id",
+                             (oid,)):
+                m = first(self.intel, "SELECT value FROM meta WHERE key = ?",
+                          ("outcome:" + run["orchestration_id"],))
+                outcome = loads((m or {}).get("value"), None) or {}
+                outcomes.append([run["orchestration_id"],
+                                 outcome.get("fulfillment"),
+                                 run["completed_utc"]])
+            received.append({"objective_id": oid,
+                             "status": o.get("status"),
+                             "completed_utc": o.get("completed_utc"),
+                             "outcomes": outcomes})
+        return {"standing": standing, "scope": scope,
+                "scopes": [[e["event_key"], e["recorded_utc"],
+                            (e["facts"] or {}).get("scope_sha256")]
+                           for e in events(("standing_scope",))],
+                "receipts": receipts, "candidates": decided,
+                "grants": grants,
+                "deployments": events(SU_DEPLOYMENT_KINDS),
+                "received": received}
+
     def mail(self):
         """D-TF-82: the organization's mail as the plan store records it.
         Each message with its events, whether its body hashes to its
@@ -2635,6 +2794,8 @@ class Ledger:
                     canonical(constraints).encode("utf-8")),
                 "text_sha256": address_of((o["text"] or "").encode("utf-8")),
                 "authored_by": o["authored_by"], "status": o["status"],
+                # D-TF-95: a recurrence is read against the completion.
+                "completed_utc": o.get("completed_utc"),
                 "source": self.plan_ref("objectives", o)})
         inputs = {}
         held = []
@@ -2926,7 +3087,19 @@ class Ledger:
                 "standing_objective": standing["value"] if standing
                 else None,
                 "candidates": candidates, "relations": relations,
-                "outcomes": outcomes}
+                "outcomes": outcomes,
+                # D-TF-95 (work order 5, section 14): each recurrence the
+                # admission recorded.
+                "recurrences": [
+                    dict({k: r.get(k) for k in RECURRENCE_COLUMNS},
+                         source=self.plan_ref("objective_recurrences", r))
+                    for r in (fetch(intel, "SELECT * FROM"
+                                           " objective_recurrences ORDER BY"
+                                           " rowid")
+                              if first(intel, "SELECT name FROM sqlite_master"
+                                              " WHERE type = 'table' AND name"
+                                              " = 'objective_recurrences'")
+                              else [])]}
 
     # -- continuity ------------------------------------------------------
     def continuity(self):
@@ -3095,6 +3268,7 @@ def build(args):
     environment = ledger.environment()
     publication = ledger.publication()
     engineering = ledger.engineering()
+    self_update = ledger.self_update()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -3196,6 +3370,7 @@ def build(args):
     write("environment.json", environment)
     write("publication.json", publication)
     write("engineering.json", engineering)
+    write("self_update.json", self_update)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)
