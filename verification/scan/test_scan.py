@@ -2494,7 +2494,7 @@ class RequirementFileTests(unittest.TestCase):
              "PART_CHAIN", "ROUTE_IDENTITY", "LAUNCH_IDENTITY",
              "END_STATE_CONVERGED", "ENVIRONMENT_EVIDENCE",
              "ENVIRONMENT_DIAGNOSIS"} | set(verify.MAIL_KINDS) | set(
-                 verify.REALIZATION_KINDS)
+                 verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -2518,7 +2518,11 @@ class RequirementFileTests(unittest.TestCase):
                         # dated by its own subject.
                         "run_created", "cycle_recorded", "request_filed",
                         "finding_admitted", "candidate_created",
-                        "candidate_decided", "relation_created"))
+                        "candidate_decided", "relation_created",
+                        # Work order 4: a wait at the publication boundary
+                        # is dated by the instant its sequence was
+                        # VERIFIED.
+                        "sequence_verified"))
 
     def test_a_row_naming_its_frozen_paths_keeps_every_authority_surface(
             self):

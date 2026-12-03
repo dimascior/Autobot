@@ -86,3 +86,74 @@ did stay ACTIVE. But the unit did not stay as it was:
 3c8f6ac (O18, D-TF-91) corrects both halves: the outcome the Delegator
 lacked, and the in-flight rule that held the run open after the end
 state's retirement.
+
+## C6. The O18 resume's end was a defect, not convergence (recorded 2026-12-03)
+
+`.verification/o18-proof/README.md` (4f504b9) and work order 3's final
+report say that the revised implement-fix VERIFIED a fix (faf47972), that
+the end state retired it, and that the run ended
+COMPLETED_WITH_RETIRED_UNITS. The facts stand. What the record did not say:
+the retired unit was verified source-modifying work waiting for a
+publication permit (cap-36), and retiring it threw away a verified candidate
+only the permit's holder could have published.
+
+- D-TF-92 (4dfc36c, O19) names it. The o18-proof package stays as it is, as
+  D-TF-92's BEFORE evidence.
+- D-TF-91's END_STATE_CONVERGED PASS for that run still stands: it reads
+  whether a run with nothing in flight ends, and that run did end. Under
+  D-TF-92 the same ending is a PUBLICATION_WAIT_CLOSURE FAIL: the run should
+  not have ended while a verified unit waited for authority. Both readings
+  describe the same event.
+
+## C7. O18 permits RETRY_UNIT (recorded 2026-12-03)
+
+D-TF-91's row says O18 "permits REVISE_UNIT and RETIRE_UNIT". 4dfc36c adds
+RETRY_UNIT while the contract's frozen retry policy authorizes another
+attempt (work order 4, section 6). D-TF-91's row is unchanged, since it
+describes its own commit, 3c8f6ac. The decision:
+- the retry is the same contract admitted again as a new sequence (INV-54),
+  as for O5 and O7;
+- it is bounded by `retry_policy.max_retries`, counted over every sequence
+  of that contract the unit has had;
+- the repairs budget refuses it as it refuses any repair;
+- the same-specialist rule stays DEC-37's (O8 only).
+
+Tests: `tests/autobot/test_publication_wait.py`, StrandedRetryTests and
+StrandedRetryRunTests. No production run has retried an O18 unit.
+
+## C8. Why D-TF-90 read fix OPEN (recorded 2026-12-03)
+
+Work order 3's final report and PR #48 say D-TF-90 is "fix OPEN". Traced:
+- Production's only relation is or_fc94c55f…, DISCOVERED_BY: parent
+  obj-eng-20261202180811, child obj-cand-48d747df2c7c1a21, from candidate
+  oc_99e7bdd3… (MINTED).
+- It was created at 19:03:55Z on 2026-12-02, 14 minutes before D-TF-90's
+  commit f0c3c6e (19:18:08Z), by the realization run on bb37901. That run
+  went on past the era start time on its older code.
+- No run on code holding f0c3c6e has created a relation since, so
+  OBJECTIVE_RELATION has no item after the era.
+
+No defect showed in the relation mechanism, so no runtime correction was
+made. The post-era observation is deterministic:
+`verification/scan/test_scan.py::RelationObservationTests` (513d2c9).
+- The runtime makes a REQUIRED_BY relation after the era, by candidate
+  admission.
+- The parent completes AWAITING_REQUIRED_OBJECTIVES, and the child then
+  completes FULFILLED.
+- Both scan tools read it alike, and D-TF-90's own production reading over
+  it is before OPEN, after PASS.
+
+The production reading stays OPEN until a run on fixed code creates a
+relation.
+
+## C9. D-TF-81's diagnosis is completed by D-TF-93 (recorded 2026-12-03)
+
+D-TF-81 reads "fix OPEN": its ENVIRONMENT_DIAGNOSIS had no item after its
+era. Its only diagnosis was the Engineer's, asked only at an env_mismatch
+halt, and no launch has halted since.
+- 06e9ac4 (D-TF-93) gives every recorded piece of environment evidence the
+  runtime's own deterministic diagnosis, in a table of its own.
+- The scan (513d2c9) reads each launch's diagnosis against the cause it
+  derives from the launch's facts. Launches recorded before 06e9ac4 have no
+  diagnosis and read OPEN.
+- D-TF-81's row is unchanged.
