@@ -62,3 +62,27 @@ driver step's decisions with the step's start time, and the decision
 itself landed about 24 s after the session finished. The description and
 `.verification/mail-proof-2/README.md` (b06acaa) now say "in its first
 cycle after that session had finished" and explain the stamping.
+
+## C5. How the realization proof's candidate run stayed open (recorded 2026-12-03)
+
+`.verification/realization-proof/README.md` (b8f45f3) says the stranded
+unit implement-fix finished with no candidate tree and that "Nothing moved
+it after that". Its finding 1 says every Delegator decision on the unit was
+refused and that the run cannot end.
+
+The refusals happened (00:30:21Z and 00:32:25Z on 2026-12-03), and the run
+did stay ACTIVE. But the unit did not stay as it was:
+- At 00:33:36.735Z the driver's end state (D-TF-79) retired implement-fix
+  and its review, review-fix. Both nodes are CANCELLED and both bindings
+  FAILED (the generation's `facts/orchestration.json`, run
+  `run_cb486ad6…`).
+- The run could not be ended even so ("1 unfinished"). The stranded
+  attempt, FINISHED beside its EXECUTING sequence, counted as in flight
+  (`closure.attempts_in_flight`), so the replaced contract was never
+  discharged.
+- That is why D-TF-79's END_STATE_CONVERGED read the run at all: it reads
+  only runs whose every unit is done or retired.
+
+3c8f6ac (O18, D-TF-91) corrects both halves: the outcome the Delegator
+lacked, and the in-flight rule that held the run open after the end
+state's retirement.
