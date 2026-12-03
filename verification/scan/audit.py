@@ -379,13 +379,15 @@ def requirement_rows(reconciliation, requirements, reasons=None):
 
 def reconcile(scan, reasons=None):
     facts, _verdicts = load(scan)
-    root = os.path.dirname(os.path.dirname(HERE))
-    requirements = V.read_requirements(root, facts["scan.json"])
-    read = dict((name, sha) for name, sha in (
-        facts["generation.json"].get("requirements") or {}).get("files")
-        or [])
+    # The files lie under the root the generation names: the checkout of the
+    # tools that made the scan, whose line endings may be its own.
+    read = facts["generation.json"].get("requirements") or {}
+    requirements = V.read_requirements(
+        read.get("root") or os.path.dirname(os.path.dirname(HERE)),
+        facts["scan.json"])
+    held = dict((name, sha) for name, sha in read.get("files") or [])
     for rid, doc in sorted(requirements.items()):
-        want = read.get(os.path.basename(doc.get("_file") or doc["file"]))
+        want = held.get(os.path.basename(doc.get("_file") or doc["file"]))
         if want is not None and doc.get("_sha256") != want:
             raise SystemExit("refused: %s is not the file the scan read"
                              % (doc.get("_file") or doc["file"]))

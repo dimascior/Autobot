@@ -6562,7 +6562,7 @@ class FulfillmentAuditTests(unittest.TestCase):
             "sources": {"intelligence.db": {
                 "path": os.path.join(copies, "intelligence.db")}},
             "requirements": [{"id": "D-TF-70", "file": self.ROW}]}
-        facts["generation.json"] = {"requirements": {"files": [
+        facts["generation.json"] = {"requirements": {"root": ROOT, "files": [
             ["D-TF-70.json", row_sha or verify.hash_path(
                 os.path.join(ROOT, *self.ROW.split("/")))]]}}
         for name, doc in facts.items():
