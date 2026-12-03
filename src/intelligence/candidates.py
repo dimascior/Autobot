@@ -337,11 +337,51 @@ def _provenance_problem(plan, row):
     return None
 
 
-def _objective_is_complete(plan, objective_id):
-    if not objective_id:
-        return False
-    obj = plan.objective(objective_id)
-    return obj is not None and obj.get("status") == "COMPLETE"
+RECURRENCE_DDL = """CREATE TABLE IF NOT EXISTS objective_recurrences (
+    recurrence_id TEXT PRIMARY KEY,
+    candidate_id TEXT NOT NULL,
+    dedup_key TEXT NOT NULL,
+    prior_objective_id TEXT NOT NULL,
+    prior_completed_utc TEXT NOT NULL,
+    finding_id TEXT NOT NULL,
+    finding_admitted_utc TEXT NOT NULL,
+    objective_id TEXT NOT NULL,
+    created_utc TEXT NOT NULL)"""
+
+
+def _findings_after(plan, finding_ids, completed_utc):
+    """The candidate's findings admitted after a timestamp, earliest first."""
+    if not finding_ids:
+        return []
+    marks = ",".join("?" for _ in finding_ids)
+    return _rows(plan,
+        "SELECT * FROM findings WHERE finding_id IN (%s)"
+        " AND admitted_utc > ? ORDER BY admitted_utc, finding_id" % marks,
+        list(finding_ids) + [completed_utc])
+
+
+def _distinct_promoted(plan, dedup_key):
+    """Distinct objective ids promoted for a dedup_key."""
+    return _rows(plan,
+        "SELECT DISTINCT objective_id FROM objective_candidates"
+        " WHERE dedup_key = ? AND status IN ('MINTED','LINKED')"
+        " AND objective_id IS NOT NULL", (dedup_key,))
+
+
+def _record_recurrence(cur, rec, now):
+    """Write one recurrence row (table created on first use)."""
+    cur.execute(RECURRENCE_DDL)
+    rc_id = "rc_" + hashlib.sha256(
+        rec["candidate_id"].encode("utf-8")).hexdigest()[:32]
+    cur.execute(
+        "INSERT OR IGNORE INTO objective_recurrences (recurrence_id,"
+        " candidate_id, dedup_key, prior_objective_id, prior_completed_utc,"
+        " finding_id, finding_admitted_utc, objective_id, created_utc)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (rc_id, rec["candidate_id"], rec["dedup_key"],
+         rec["prior_objective_id"], rec["prior_completed_utc"],
+         rec["finding_id"], rec["finding_admitted_utc"],
+         rec["objective_id"], now))
 
 
 def admit_candidates(plan, now):
@@ -366,34 +406,63 @@ def admit_candidates(plan, now):
             plan, "SELECT * FROM objective_candidates WHERE dedup_key = ?"
                   " AND status IN ('MINTED','LINKED') ORDER BY decided_utc,"
                   " candidate_id", (row["dedup_key"],))
-            if r["candidate_id"] != row["candidate_id"]
-            and not _objective_is_complete(plan, r.get("objective_id"))]
+            if r["candidate_id"] != row["candidate_id"]]
         if earlier:
-            objective_id = earlier[0]["objective_id"]
-            note = ("equivalent to candidate %s (key %s): linked to objective"
-                    " %s" % (earlier[0]["candidate_id"], row["dedup_key"],
-                             objective_id))
+            objective_id = earlier[-1]["objective_id"]
+            obj = plan.objective(objective_id)
+            if obj is not None and obj.get("status") == "COMPLETE" \
+                    and obj.get("completed_utc"):
+                finding_ids = json.loads(row["finding_ids"])
+                post = _findings_after(plan, finding_ids,
+                                       obj["completed_utc"])
+                if post:
+                    base = ("obj-cand-"
+                            + row["dedup_key"][len("ock_"):][:16])
+                    n = 1 + len(_distinct_promoted(plan,
+                                                   row["dedup_key"]))
+                    new_id = base + "-r%d" % n
+                    constraints = json.loads(row["design_constraints"])
+                    try:
+                        plan.add_objective(
+                            new_id, row["proposed_text"],
+                            "candidate:%s" % row["candidate_id"], now,
+                            constraints=constraints or None,
+                            realization=row["proposed_realization"])
+                    except ValueError as exc:
+                        _refuse(plan, row, str(exc), now)
+                        out.append({"candidate_id": row["candidate_id"],
+                                    "status": REFUSED,
+                                    "reason": str(exc)})
+                        continue
+                    recurrence = {
+                        "candidate_id": row["candidate_id"],
+                        "dedup_key": row["dedup_key"],
+                        "prior_objective_id": objective_id,
+                        "prior_completed_utc": obj["completed_utc"],
+                        "finding_id": post[0]["finding_id"],
+                        "finding_admitted_utc": post[0]["admitted_utc"],
+                        "objective_id": new_id,
+                    }
+                    note = "minted objective %s" % new_id
+                    out.append(_admit(plan, row, MINTED, new_id, note,
+                                     now, recurrence=recurrence))
+                    continue
             if objective_id == row["parent_objective_id"]:
                 _refuse(plan, row,
                         "its problem is the parent objective itself", now)
                 out.append({"candidate_id": row["candidate_id"],
                             "status": REFUSED})
                 continue
+            note = ("equivalent to candidate %s (key %s): linked to"
+                    " objective %s" % (earlier[-1]["candidate_id"],
+                                       row["dedup_key"], objective_id))
+            if obj is not None and obj.get("status") == "COMPLETE":
+                note += "; the completed objective's result is reused"
             out.append(_admit(plan, row, LINKED, objective_id, note, now))
             continue
         objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
         constraints = json.loads(row["design_constraints"])
         existing = plan.objective(objective_id)
-        if existing is not None and existing.get("status") == "COMPLETE":
-            counter = 1
-            while True:
-                recurrence_id = objective_id + "-%d" % counter
-                existing = plan.objective(recurrence_id)
-                if existing is None \
-                        or existing.get("status") != "COMPLETE":
-                    objective_id = recurrence_id
-                    break
-                counter += 1
         try:
             plan.add_objective(objective_id, row["proposed_text"],
                                "candidate:%s" % row["candidate_id"], now,
@@ -404,8 +473,6 @@ def admit_candidates(plan, now):
             out.append({"candidate_id": row["candidate_id"],
                         "status": REFUSED, "reason": str(exc)})
             continue
-        # An objective this very candidate already added (a process that
-        # ended before the decision was recorded) is the one it mints.
         status = MINTED if existing is None or existing["authored_by"] == \
             "candidate:%s" % row["candidate_id"] else LINKED
         note = ("minted objective %s" % objective_id) if status == MINTED \
@@ -414,7 +481,7 @@ def admit_candidates(plan, now):
     return out
 
 
-def _admit(plan, row, status, objective_id, note, now):
+def _admit(plan, row, status, objective_id, note, now, recurrence=None):
     """D-TF-107: an admitted candidate's decision, its relation to its
     parent and the standing objective's receipt of it (work order 5, section
     9: the receipt makes the objective's verified fix work eligible for the
@@ -429,6 +496,8 @@ def _admit(plan, row, status, objective_id, note, now):
         ensure(cur)
         _decide(cur, row, status, objective_id, note, now)
         _relate(cur, row, objective_id, now)
+        if recurrence is not None:
+            _record_recurrence(cur, recurrence, now)
         receipt = receive_candidate(
             plan, candidate_row(plan, row["candidate_id"]), now, cur)
     if receipt is not None:
