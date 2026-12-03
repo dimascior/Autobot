@@ -1,0 +1,149 @@
+{
+ "admission_findings": [
+  {
+   "admission_finding_id": "af_845e3d4cc1397e916766f1a1727b0f86",
+   "consequence": "ROUTED_AS_DECLARED",
+   "decision_id": "cd_b4e21de2493eb3d4ed739f0d706a36b9",
+   "input_digest": "77878d45779f8e75089bd4f362d6008df4857c033b7908530771a0f46a656187",
+   "kind": "DESIGN_CONSTRAINTS_WITHOUT_DESIGN_PLANNER",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "recorded_utc": "2026-12-02T19:04:56.492Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "admission_finding_id": "af_845e3d4cc1397e916766f1a1727b0f86"
+    },
+    "row_sha256": "sha256:d716465aebe00211419620962dcd8e08ed0e7bffc7ccfe8dd23b4376dc0d3d5f",
+    "table": "admission_findings"
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "decision_id": "cd_0c6ecf029d84b5a7b20d2190ef1d48d6",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 12,
+      "max_contracts": 8,
+      "max_outside_specialists": 8,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [
+      "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+      "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+      "Read-only research: no session edits a file; the design is the result."
+     ],
+     "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+     "objective_id": "obj-eng-20261202180811",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Design how the organization closes out admitted work that is still waiting\nwhen its objective ends (the production proof of the engineering-design\nroute, work order 2026-12-02, phases 13 and 14).\n\nToday an objective can end while one of its authority sequences is READY:\nadmitted, never staffed, and planned by nobody once its objective is gone.\nProduction holds one such sequence now. Design it; do not build it:\n- which role notices leftover READY work when an objective ends, and when;\n- the typed decision that retires it, and what that decision records\n  before it is applied;\n- which authority transition the retirement uses, or why none of the\n  existing ones fits;\n- how the organization's end state and the objective's fulfillment record\n  the retired work;\n- the tests that would prove the design.\n\nRead the code the design touches in your working directory:\nsrc/intelligence/closure.py, src/intelligence/taskforce.py,\nsrc/intelligence/driver.py, src/intelligence/planstore.py and\ndocs/architecture/orchestration/RUNBOOK.md. Read src/autobot/sequencer.py\nonly to learn which transitions exist. Cite path:line for every claim.\n\nReport as a finding anything the design depends on that the code you read\ndoes not settle: that is follow-up work inside this objective.\n\nThe first unit also reads ProductionCoordinatorPolicy in\nsrc/intelligence/coordinator.py and states, as a finding of its own, how\nit counts an objective's design constraints. That defect is outside this\nobjective: the Engineer proposes it as an objective candidate of its own\n(relation DISCOVERED_BY, declared ORCHESTRATOR_ELEVATED: research the\nDelegator decomposes) and does not plan it here.\n\nThe research is read-only: no session edits a file.\n"
+    },
+    "input_digest": "ee353189bdc82640048b370b1e7071bc4a892ae43f4ca496c9e82e9a5d695574",
+    "input_id": "cd_0c6ecf029d84b5a7b20d2190ef1d48d6",
+    "input_sha256": "ee353189bdc82640048b370b1e7071bc4a892ae43f4ca496c9e82e9a5d695574",
+    "objective_id": "obj-eng-20261202180811",
+    "recorded_utc": "2026-12-02T18:08:13.209Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_0c6ecf029d84b5a7b20d2190ef1d48d6"
+     },
+     "row_sha256": "sha256:582e495d5e54fa3f711407a02da0400cdcad7d181a89bd5cb4cd7600eb4f254e",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "ee353189bdc82640048b370b1e7071bc4a892ae43f4ca496c9e82e9a5d695574",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_0c6ecf029d84b5a7b20d2190ef1d48d6]"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_0c6ecf029d84b5a7b20d2190ef1d48d6"
+    },
+    "row_sha256": "sha256:9341f7be813407d0c8159657501cb53591b68011c36784dd23fd093d897bb783",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-02T19:04:56.492Z",
+   "decision_id": "cd_b4e21de2493eb3d4ed739f0d706a36b9",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 1,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "candidate:oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "budget": {
+      "max_attempts": 24,
+      "max_contracts": 12,
+      "max_outside_specialists": 6,
+      "max_repairs": 6,
+      "max_retention_decisions": 12
+     },
+     "constraints": [
+      "The fix must not change the PlanStore row schema in a backward-incompatible way; existing serialized rows must remain readable.",
+      "The coordinator policy threshold semantics must count constraint entries, not string length."
+     ],
+     "constraints_sha256": "sha256:53014eb71b1042c89eb20d1297b00991ac3dd5f8d6d430b760414fe8b30c6e89",
+     "objective_id": "obj-cand-48d747df2c7c1a21",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Fix ProductionCoordinatorPolicy.evaluate to count design-constraint entries rather than serialized JSON characters. PlanStore serializes constraint lists as JSON text and returns the raw row; the policy applies len() to that string, so its threshold counts serialized characters rather than constraint entries. Decode constraints before evaluation or persist and pass a typed list, and add tests that verify threshold behavior with varied constraint text lengths."
+    },
+    "input_digest": "77878d45779f8e75089bd4f362d6008df4857c033b7908530771a0f46a656187",
+    "input_id": "cd_b4e21de2493eb3d4ed739f0d706a36b9",
+    "input_sha256": "77878d45779f8e75089bd4f362d6008df4857c033b7908530771a0f46a656187",
+    "objective_id": "obj-cand-48d747df2c7c1a21",
+    "recorded_utc": "2026-12-02T19:04:56.492Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_b4e21de2493eb3d4ed739f0d706a36b9"
+     },
+     "row_sha256": "sha256:afe3d300d5dd6056f70f38f2723f4fabf62ad2afe7415e26d7c6539494c0bad0",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "77878d45779f8e75089bd4f362d6008df4857c033b7908530771a0f46a656187",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_b4e21de2493eb3d4ed739f0d706a36b9]"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_b4e21de2493eb3d4ed739f0d706a36b9"
+    },
+    "row_sha256": "sha256:6961e16aac43add9e5cf62c7fa341eafb9bfb57b93ff3f344cf75574b9201dfa",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:8451f592a66d9957b5087e6f78184f769e16b4c8a72c8ac8e6bdbe9cb4f149ac",
+ "held_inputs": [],
+ "objective_id": "obj-eng-20261202180811",
+ "package": "scan-package/v1"
+}
