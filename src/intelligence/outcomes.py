@@ -67,11 +67,28 @@ Delegator's words and of the whole instruction, so the review history
 offered as input, the Delegator's instruction, the material staged and
 what the session read stay four separate facts.
 
+**A finished session that froze no candidate (O18; the user's word,
+2026-12-03).** The production proof of the engineering-design route
+(``.verification/realization-proof``) stranded a source-modifying unit:
+its session finished, its result named no candidate tree, and the Taskforce
+left the attempt FINISHED, "a visible wait for the planner"
+(``taskforce.collect_running``). Nothing moved it again: the Taskforce
+collects RUNNING attempts only, t-a12 is RUNNING->STALE only, and no outcome
+was derived, so every decision on it was refused ("not stuck") and its run
+could not end. An attempt freezes its candidate in the pass that finishes
+it, so an attempt FINISHED while its sequence is still EXECUTING never froze
+one: its unit's outcome is O18, which permits REVISE_UNIT and RETIRE_UNIT.
+Its reason names why no candidate froze and what the gate decided on the
+session's commands. Either decision replaces the binding; authority keeps
+the sequence EXECUTING, inert, and it is no longer in flight
+(``SESSION_ONLY_SEQUENCES``), so the run can end.
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
 import hashlib
 import json
+import re
 
 from .proposals_util import canonical_json_digest
 
@@ -98,6 +115,7 @@ LABELS = {
     "O15": "review rejected",
     "O16": "no command admitted",
     "O17": "waiting for staffing",
+    "O18": "finished without a candidate",
 }
 # PROP-46 (DEC-56): an O17 whose cause is a spent budget names it in these
 # words, so the run's closing names the dimension (closure.fulfillment_of).
@@ -114,7 +132,7 @@ WITNESS_WORDS = {
 }
 
 # A dependent BLOCKED behind a unit in one of these follows it (O11).
-STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10")
+STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10", "O18")
 # Sequence states authority never moves again by itself, and states it
 # reports for a contract that ended (models.SEQUENCE_TERMINAL).
 AUTHORITY_TERMINAL = ("COMPLETED", "SUPERSEDED", "ABANDONED",
@@ -133,6 +151,13 @@ SESSION_ATTEMPTS = ("DISPATCHED", "RUNNING")
 # to wait for. A halt in verification (t-s12) leaves its attempt
 # EVIDENCE_COMPLETE for good.
 HALTED_SEQUENCES = ("HALTED", "HALTED_AFTER_VERIFICATION")
+# O18: the sequence states in which only a session launched or running is
+# still coming. A halted sequence moves nothing again by itself. A sequence
+# still EXECUTING has no attempt on its way through evidence: an attempt
+# freezes its candidate in the pass that finishes it (t-a05 with t-s07), so
+# one FINISHED beside an EXECUTING sequence never froze one, and nothing
+# moves it again.
+SESSION_ONLY_SEQUENCES = HALTED_SEQUENCES + ("EXECUTING",)
 # The bindings a plan replaced or retired.
 REPLACED_BINDINGS = ("FAILED", "SUPERSEDED")
 _VERIFICATION_HALTS = ("unknown", "env_mismatch",
@@ -237,6 +262,47 @@ def _integrity_words(payload):
            for entry in inputs.values()):
         rules.append("a declared input no longer re-hashes")
     return rules
+
+
+def _record_payload(ro, store, record_hash):
+    """A sequence's frozen record payload, or None without a store."""
+    row = _one(ro, "SELECT content_address FROM records WHERE record_hash"
+                   " = ?", (record_hash,)) if record_hash else None
+    if row is None or store is None:
+        return None
+    try:
+        return json.loads(store.get(row["content_address"]).decode("utf-8"))
+    except Exception:
+        return None
+
+
+# A source-modifying result states its effect as one JSON object naming the
+# ref and the tree it proposes (C4-M1).
+_EFFECT_OBJECT = re.compile(
+    r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}', re.DOTALL)
+
+
+def candidate_effect(text):
+    """The effect a source-modifying result states, as a dict ({} when it
+    states none): the whole result when it is one JSON object, else the
+    first ``{... "target_ref" ... "new_value" ...}`` object in it. The
+    Taskforce freezes the tree its ``new_value`` names
+    (``taskforce.collect_running``), and O18 reads it the same way."""
+    text = text or ""
+    try:
+        effect = json.loads(text) if text else None
+    except ValueError:
+        effect = None
+    if isinstance(effect, dict):
+        return effect
+    found = _EFFECT_OBJECT.search(text)
+    if not found:
+        return {}
+    try:
+        effect = json.loads(found.group())
+    except ValueError:
+        return {}
+    return effect if isinstance(effect, dict) else {}
 
 
 def _retry_exhausted(plan, sequence_id, attempt_id):
@@ -380,6 +446,40 @@ def _halted_outcome(plan, ro, node, seq, store):
                     sequence_id=sequence_id)
 
 
+def _stranded_outcome(ro, store, node, seq, attempt):
+    """O18: the unit's attempt FINISHED, its sequence is still EXECUTING,
+    and so no candidate froze. Its reason says why, read from the frozen
+    record and the admitted result, and what the gate decided on the
+    session's commands (its admitted obj-12 witnesses). It permits
+    REVISE_UNIT and RETIRE_UNIT: each replaces the binding, and authority
+    keeps the sequence, inert."""
+    from .facts import artifact_text, commands_of, commands_words
+    attempt_id = attempt["attempt_id"]
+    record = _record_payload(ro, store, seq.get("record_hash")) or {}
+    if record.get("finalization_class") == "SOURCE_MODIFYING":
+        text = artifact_text(ro, store, attempt_id)
+        tree = candidate_effect(text).get("new_value") \
+            if text is not None else None
+        if text is None:
+            cause = "its result could not be read"
+        elif isinstance(tree, str) and tree:
+            cause = ("its result names the tree %s, which was not frozen:"
+                     " it changes a path outside the contract's allowed"
+                     " scope, or no repository holds it" % tree[:12])
+        else:
+            cause = "its result names no candidate tree"
+    else:
+        cause = "its candidate was never frozen"
+    reason = "its session finished, but no candidate was frozen: " + cause
+    commands = commands_of(ro, store, attempt_id)
+    if commands and (commands.get("admitted") or commands.get("refused")):
+        reason += "; the gate on its commands: " + commands_words(commands)
+    return _outcome(node, "O18", reason,
+                    since=attempt.get("updated_utc") or seq.get("updated_utc"),
+                    permits=(REVISE_UNIT, RETIRE_UNIT),
+                    sequence_id=seq["sequence_id"])
+
+
 def unit_outcome(plan, ro, node, store=None, waits=None):
     """One unit's own outcome, or None while it can move (or is done).
     O11 and O12 depend on other units: ``derive_outcomes`` adds them.
@@ -434,6 +534,8 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
                             % attempt["state"], since=seq.get("updated_utc"),
                             permits=(RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT),
                             sequence_id=sequence_id)
+        if attempt is not None and attempt["state"] == "FINISHED":
+            return _stranded_outcome(ro, store, node, seq, attempt)
         return None
     if state == "CANDIDATE_FROZEN":
         row, payload = _receipt(ro, store, seq.get("current_attempt_id"))

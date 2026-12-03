@@ -561,10 +561,16 @@ def attempts_in_flight(item):
     an environment mismatch, an inconclusive assertion) leaves its attempt
     EVIDENCE_COMPLETE for good; counted as in flight, the sequence the plan
     replaced would never be discharged and its run could never complete
-    (the B26 production run, 2026-12-01: "3 unfinished")."""
+    (the B26 production run, 2026-12-01: "3 unfinished").
+
+    O18 (2026-12-03): an attempt FINISHED beside a sequence still EXECUTING
+    froze no candidate, and nothing moves it again; counted as in flight,
+    the unit the plan retired or revised would hold its run open (the
+    realization proof's implement-fix, "1 unfinished")."""
     from .outcomes import (
-        HALTED_SEQUENCES, IN_FLIGHT_ATTEMPTS, SESSION_ATTEMPTS)
-    coming = SESSION_ATTEMPTS if item.get("state") in HALTED_SEQUENCES \
+        IN_FLIGHT_ATTEMPTS, SESSION_ATTEMPTS, SESSION_ONLY_SEQUENCES)
+    coming = SESSION_ATTEMPTS \
+        if item.get("state") in SESSION_ONLY_SEQUENCES \
         else IN_FLIGHT_ATTEMPTS
     return [a for a in item.get("attempts") or []
             if a.get("state") in coming]

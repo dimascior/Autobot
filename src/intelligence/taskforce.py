@@ -84,6 +84,7 @@ from . import query, supervision, terminals
 from . import parts as part_lib
 from .demonstrations import DemonstrationRecorder
 from .facts import demonstration_hold
+from .outcomes import candidate_effect
 from .findings import (
     FindingError,
     admit_finding,
@@ -1656,7 +1657,8 @@ class Taskforce:
                 # READ_ONLY work is the artifact/observation set. An SM
                 # attempt with no capturable tree stays FINISHED, a
                 # visible wait for the planner, never a fabricated
-                # candidate.
+                # candidate: its unit's outcome is O18, which the
+                # Delegator revises or retires (outcomes.unit_outcome).
                 seq = self.ro.execute(
                     "SELECT fence, record_hash FROM sequences"
                     " WHERE sequence_id = ?",
@@ -1665,18 +1667,10 @@ class Taskforce:
                 if record["finalization_class"] == "SOURCE_MODIFYING":
                     text = artifact.decode("utf-8", "replace") \
                         if artifact is not None else ""
-                    effect = _loads(text, None)
-                    if not isinstance(effect, dict):
-                        import re
-                        m = re.search(
-                            r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
-                            text, re.DOTALL)
-                        if m:
-                            effect = _loads(m.group(), {})
-                        else:
-                            effect = {}
-                    treeish = effect.get("new_value") \
-                        if isinstance(effect, dict) else None
+                    # The one reading of a result's effect; O18 reads an
+                    # attempt left FINISHED here the same way.
+                    effect = candidate_effect(text)
+                    treeish = effect.get("new_value")
                     if self.repo_path is None or not isinstance(
                             treeish, str) or not treeish:
                         entry["candidate"] = "BLOCKED_NO_CANDIDATE_TREE"
