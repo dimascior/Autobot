@@ -6784,11 +6784,20 @@ def end_state_items(truth, snaps):
     it is still ACTIVE (the B26 production run's defect, 2026-12-01), and
     OPEN while a session is in flight or a driver holds the lease. Each
     item is dated by the run's completion, or by its units' last binding
-    change."""
+    change, or, for a run whose units have no binding, by the run's
+    creation: an undated item would count as before every era.
+
+    An engineering run's one node is the Engineer's, done once its design
+    was adopted; the run's work is its project's contracts (C15). While
+    one of them is unfinished, an open engineering run is not read: a
+    launch that timed out with the project in progress left it open
+    rightly."""
     lease = snaps["intelligence.db"].one(
         "SELECT * FROM driver_lease WHERE lease_key = 'driver'")
     flying = {s["sequence_id"] for s in truth["sessions.json"]["sessions"]
               if s.get("state") in END_STATE_IN_FLIGHT}
+    projects = {r["orchestration_id"]: r for r in (
+        truth.get("engineering.json") or {}).get("runs") or []}
     items = []
     for run in truth["orchestration.json"]["runs"]:
         nodes = run["nodes"]
@@ -6797,10 +6806,15 @@ def end_state_items(truth, snaps):
             continue
         row = snaps["intelligence.db"].by_key(
             "orchestration_runs", run["source"]["primary_key"]) or {}
+        if row.get("mode") == ER_MODE and run["status"] != "COMPLETED" and \
+                any(w.get("sequence_id") and w.get("state") not in (
+                    "COMPLETED",) + ER_GIVEN_UP for w in (projects.get(
+                        run["orchestration_id"]) or {}).get("work") or []):
+            continue
         changes = [b.get("superseded_utc") or b.get("bound_utc")
                    for n in nodes for b in n["bindings"]]
         when = row.get("completed_utc") or max(
-            [c for c in changes if c] or [""])
+            [c for c in changes if c] or [row.get("created_utc") or ""])
         in_flight = any(b["sequence_id"] in flying
                         for n in nodes for b in n["bindings"])
         if run["status"] == "COMPLETED":

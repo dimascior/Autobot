@@ -267,3 +267,58 @@ a relation. The Engineer review proof did, on fdd8139 (which holds f0c3c6e):
 
 Scan drv-20261203T113543Z-end reads OBJECTIVE_RELATION before PASS, after
 PASS (1/1), and D-TF-90 mechanism PASS, fix PASS, proof PASS.
+
+## C14. Gate clocks ran ahead again, and a time in C12 (recorded 2026-12-03)
+
+**The clocks.** Gates 20261127-roimpl-738 to -745 carry a `created_utc` later
+than the instant the hook executed them, against C1's rule. Each value was
+written without reading a clock first. The time of record is the hook's
+`executed_utc`:
+
+| Gate | created_utc | executed_utc | Lead |
+|---|---|---|---|
+| 738 | 11:40:00Z | 11:37:08Z | 2 min 52 s |
+| 739 | 11:55:00Z | 11:47:14Z | 7 min 46 s |
+| 740 | 12:15:00Z | 11:54:03Z | 20 min 57 s |
+| 741 | 12:20:00Z | 11:56:46Z | 23 min 14 s |
+| 742 | 12:30:00Z | 11:58:10Z | 31 min 50 s |
+| 743 | 12:40:00Z | 12:00:21Z | 39 min 39 s |
+| 744 | 12:46:00Z | 12:01:23Z | 44 min 37 s |
+| 745 | 13:00:00Z | 12:04:44Z | 55 min 16 s |
+
+From 746 on, every `created_utc` is an instant a tool output had already
+recorded.
+
+**The time.** C12, the row D-TF-98 and the commit messages of b80893a and
+29bf6db date the Engineer's wait 11:35:42Z. That is when cycle 100 ended and
+the driver found nothing in flight. The proposal's own recorded time is
+11:33:17.418Z, because a cycle's proposals are stamped with the start of its
+step (C4). ENGINEERING_CLOSURE dates its item by the recorded time. The row's
+text now gives both.
+
+## C15. Open engineering runs read wrongly by END_STATE_CONVERGED (recorded 2026-12-03)
+
+END_STATE_CONVERGED (D-TF-79, D-TF-91) reads a run whose units are all done,
+and dates an open one by its units' last binding change. An engineering run's
+one node is the Engineer's: it is done once the design is adopted, it has no
+binding, and the run's work is its project's contracts. Two scans were
+affected, both listing an ACTIVE engineering run under `failing_before`,
+because an item with no date sorts before every era:
+
+- **drv-20261202T230815Z-end**: run_5be50d0c… (obj-eng-20261202180811), FAIL.
+  That launch ended by timeout with the project still in progress, so the
+  run was rightly open and should not have been read. It completed at
+  00:29:09Z in the next launch.
+- **drv-20261203T113543Z-end** (gen e9f3e777): run_cb25d263…
+  (obj-eng-20261203081704), FAIL. Its contracts were all finished, so the
+  failure was real, and it came after both eras (the run began at 08:17:05Z
+  on 2026-12-03). The rows should have read after FAIL (1 of 10), not after
+  PASS (9). D-TF-98 (b80893a) names its cause. The run completed at
+  12:06:11Z on the resume, and scan drv-20261203T120653Z-end (gen 23524257)
+  reads the item after, PASS.
+
+`verify.end_state_items` now reads an open engineering run only once its
+contracts are finished, and dates a run with no binding by its creation
+(`EndStateTests`, three tests). The sealed realization-proof package carries
+the first scan's summary as it was written
+(`scan-summary-drv-20261202T230815Z-end.txt`); it stays as it is.

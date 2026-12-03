@@ -35,7 +35,7 @@
    "expect_before": "FAIL"}
  ],
  "expectations": {
-  "before": "The Engineer review proof (obj-eng-20261203081704, launch ln_2c3f4d48, fdd8139): at 11:35:42Z on 2026-12-03 its eight contracts were finished, the third draft had an examined review and the second draft had answered every finding of the first draft's review; the completion guard still wanted an examined review of the first draft, whose only review said NOT_EXAMINED, the contract budget was spent, and the Engineer's one proposal was WAIT_FOR_AUTHORITY (prop:d60a506494b7a7b6…). ENGINEERING_CLOSURE FAIL, dated by that wait.",
+  "before": "The Engineer review proof (obj-eng-20261203081704, launch ln_2c3f4d48, fdd8139), on 2026-12-03: its eight contracts were finished, the third draft had an examined review and the second draft had answered every finding of the first draft's review; the completion guard still wanted an examined review of the first draft, whose only review said NOT_EXAMINED, the contract budget was spent, and the Engineer's one proposal in cycle 100 (recorded 11:33:17Z, ended 11:35:42Z) was WAIT_FOR_AUTHORITY (prop:d60a506494b7a7b6…). ENGINEERING_CLOSURE FAIL, dated by that wait's recorded time.",
   "after": "A project in that state completes: ENGINEERING_CLOSURE PASS for each run completed with a replaced design whose only reviews examined nothing (the proof's own resume), and no wait held open that way."
  }
 }

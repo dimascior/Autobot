@@ -2365,6 +2365,38 @@ class EndStateTests(unittest.TestCase):
             "ACTIVE", ["COMPLETED"]), _EndStateSnap(lease={"holder": "x"}))[
                 0][2], "OPEN")
 
+    def _engineering(self, states, status="ACTIVE", completed=None):
+        truth = self._truth(status, ["COMPLETED"])
+        truth["orchestration.json"]["runs"][0]["nodes"][0]["bindings"] = []
+        truth["engineering.json"] = {"runs": [{
+            "orchestration_id": "run_1", "work": [
+                {"sequence_id": "sq_%d" % i, "state": s}
+                for i, s in enumerate(states)]}]}
+        return truth, _EndStateSnap(runs={"run_1": {
+            "mode": "ENGINEER_ELEVATED", "completed_utc": completed,
+            "created_utc": "2026-12-03T08:17:05Z"}})
+
+    def test_a_run_whose_units_have_no_binding_is_dated_by_its_creation(self):
+        """C15: the Engineer review proof's run, left ACTIVE at 11:35:42Z
+        with its contracts finished, was dated by nothing and counted before
+        D-TF-79's era; its failure came after it."""
+        truth, snap = self._engineering(["COMPLETED", "ABANDONED"])
+        (item,) = self._items(truth, snap)
+        self.assertEqual(item[:3],
+                         ("2026-12-03T08:17:05Z", "run_1", "FAIL"))
+
+    def test_an_engineering_run_with_work_unfinished_is_not_read(self):
+        """C15: the realization proof's design run, left ACTIVE by a launch
+        that timed out at 23:08:15Z with its project in progress."""
+        truth, snap = self._engineering(["COMPLETED", "EXECUTING"])
+        self.assertEqual(self._items(truth, snap), [])
+
+    def test_a_completed_engineering_run_passes(self):
+        truth, snap = self._engineering(["COMPLETED"], "COMPLETED",
+                                        "2026-12-03T12:06:11Z")
+        (item,) = self._items(truth, snap)
+        self.assertEqual(item[:3], ("2026-12-03T12:06:11Z", "run_1", "PASS"))
+
     def test_a_run_with_a_unit_still_to_do_is_not_read(self):
         self.assertEqual(self._items(self._truth(
             "ACTIVE", ["COMPLETED", "PENDING"])), [])
