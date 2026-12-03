@@ -487,6 +487,38 @@ CLAIMS = (
      " review accepted",
      "D-TF-101", "change_review.json",
      "/readings/SELF_UPDATE_REVIEWED/verdict"),
+    ("D-TF-95: a problem proposed again after the objective that answered it"
+     " completed became the problem's next objective, with a record of the"
+     " recurrence, when one of its findings came after the completion, and"
+     " was linked to the completed objective when none did",
+     "D-TF-95", "realization.json",
+     "/readings/OBJECTIVE_RECURRENCE/verdict"),
+    ("D-TF-102: no commit the standing allowance granted changes a path its"
+     " recorded scope excludes, as Git has the commit",
+     "D-TF-102", "requirement_results.json", "/rows[requirement=D-TF-102]"),
+    ("D-TF-103: each standing grant was recorded before its permit, for the"
+     " exact candidate, with the authority it was made under",
+     "D-TF-103", "self_deployment.json", "/authority"),
+    ("D-TF-104: every publication begun was settled by what the branch shows",
+     "D-TF-104", "requirement_results.json", "/rows[requirement=D-TF-104]"),
+    ("D-TF-105: no deployment carried a fix whose objective was not"
+     " fulfilled",
+     "D-TF-105", "self_deployment.json",
+     "/readings/SELF_UPDATE_DEPLOYMENT/verdict"),
+    ("D-TF-106: every decision that gave a seat rests on qualifying work no"
+     " review had rejected by then",
+     "D-TF-106", "requirement_results.json", "/rows[requirement=D-TF-106]"),
+    ("D-TF-107: every admitted candidate has its decision and its relation,"
+     " recorded together",
+     "D-TF-107", "realization.json",
+     "/readings/OBJECTIVE_PROMOTION/verdict"),
+    ("D-TF-108: no candidate states design constraints on a route whose"
+     " planner does not read them",
+     "D-TF-108", "realization.json",
+     "/readings/CANDIDATE_CONSTRAINTS/verdict"),
+    ("D-TF-109: every decision of every recorded answer of the Delegator has"
+     " one result, a malformed one a refusal with its reason",
+     "D-TF-109", "requirement_results.json", "/rows[requirement=D-TF-109]"),
 )
 
 
@@ -1139,12 +1171,117 @@ SELF_UPDATE_READINGS = (("STANDING_RECEIPT", "D-TF-96"),
                         ("SELF_UPDATE_EFFECTIVE", "D-TF-97"))
 
 
-def self_update_document(doc, items):
+# Work order 5, section 23: the authority each standing grant was made under.
+AUTHORITY_MACHINES = ("standing_permit_state", "permit_reservation",
+                      "effect_intent", "sequence")
+
+
+def scope_terms(scope):
+    """What a recorded standing scope allows: which repository and branch,
+    whose work and of what kind, which paths never, how many publications
+    per driver start, and which review comes first."""
+    admission = scope.get("admission") or {}
+    rule = admission.get("candidates") or {}
+    repository = scope.get("repository") or {}
+    return {
+        "eligible_repository": {k: repository.get(k) for k in (
+            "repository_id", "path", "common_dir", "root_commits")},
+        "eligible_refs": [repository.get("canonical_ref")],
+        "eligible_work": {
+            "rule": admission.get("rule"),
+            "proposers": rule.get("proposers"),
+            "realizations": rule.get("realizations"),
+            "finding_classes": rule.get("finding_classes"),
+            "component": rule.get("component")},
+        "excluded_paths": rule.get("excluded_paths"),
+        "publications_per_driver_start": (scope.get("deployment") or {}).get(
+            "publications_per_driver_start"),
+        "review": (scope.get("review") or {}).get("publication")}
+
+
+def launch_in_force(launches, when):
+    """The newest launch that had started by ``when``, or None."""
+    earlier = [l for l in launches if (l.get("started_utc") or "") <= when]
+    return max(earlier, key=lambda l: l["started_utc"]) if earlier else None
+
+
+def authority_records(doc, sources):
+    """Section 23: one record per standing grant, in the words of the
+    generation's own records. Who configured the authority (the standing
+    objective, its recorded scope, and the launch in force with the
+    configuration it froze); what it allows; the receipt that made the work
+    eligible; the review that accepted the candidate; the grant; the
+    permit's uses; the effect intents, with the branch's old and new values;
+    the candidate's and the acceptance's receipts; the journal's entries
+    from the grant on; and how many publications the launch had left."""
+    recorded = dict((s[2], s[1]) for s in doc.get("scopes") or [])
+    current = doc.get("scope") or {}
+    receipts = dict((r["receipt_id"], r) for r in doc.get("receipts") or [])
+    out = []
+    for grant in doc.get("grants") or []:
+        sid, said = grant["sequence_id"], grant.get("facts") or {}
+        launch = launch_in_force(sources["launches"], grant["recorded_utc"])
+        receipt = receipts.get(said.get("basis"))
+        permit = grant.get("permit") or {}
+        effects = sources["intents"].get(sid) or []
+        about = set([sid])
+        for e in effects:
+            about.update(x for x in (e["intent_id"], e["reservation_id"])
+                         if x)
+        out.append({
+            "sequence_id": sid,
+            "objective_id": grant.get("origin_objective_id"),
+            "configured_by": {
+                "standing_objective": sources["standing"],
+                "scope_sha256": said.get("scope_sha256"),
+                "scope_recorded_utc": recorded.get(said.get("scope_sha256")),
+                "launch": None if launch is None else {
+                    "launch_id": launch["launch_id"],
+                    "started_utc": launch["started_utc"],
+                    "revision": (launch.get("code") or {}).get("revision"),
+                    "configuration": launch.get("configuration_address"),
+                    "self_update": sources["self_update"](launch),
+                    "located": launch.get("source")}},
+            "scope": scope_terms(current.get("scope") or {})
+            if current.get("scope_sha256") == said.get("scope_sha256")
+            else None,
+            "received": None if receipt is None else {
+                "receipt_id": receipt["receipt_id"],
+                "candidate_id": receipt["candidate_id"],
+                "finding_ids": receipt["finding_ids"],
+                "rule": receipt["rule"],
+                "created_utc": receipt["created_utc"],
+                "located": receipt.get("source")},
+            "review": said.get("review"),
+            "grant": {
+                "event_key": grant["event_key"],
+                "recorded_utc": grant["recorded_utc"],
+                "rule": said.get("rule"), "basis": said.get("basis"),
+                "attempt_id": said.get("attempt_id"),
+                "target_ref": said.get("target_ref"),
+                "expected_old": said.get("expected_old"),
+                "new_value": said.get("new_value"),
+                "changes": grant.get("changes"),
+                "located": grant.get("source")},
+            "permit": grant.get("permit"),
+            "effects": effects,
+            "candidate": sources["candidates"].get(sid),
+            "acceptance": sources["acceptances"].get(sid),
+            "journal": [e for e in sources["journal"]
+                        if e["subject_id"] in about and
+                        permit.get("granted_seq") is not None and
+                        e["seq"] >= permit["granted_seq"]],
+            "remaining": said.get("left")})
+    return out
+
+
+def self_update_document(doc, items, authority=()):
     """D-TF-96 and D-TF-97 in a package: the standing objective and its
     scope; each receipt, standing grant and self-update as the facts state
     them, with the verifier's readings of each subject, located in the
     verdicts; each reading's verdict and the document's. Publication,
-    deployment and effectiveness are three facts."""
+    deployment and effectiveness are three facts. ``authority`` is each
+    grant's authority record (authority_records)."""
     subjects = []
     for i in items or []:
         subjects.append({
@@ -1180,6 +1317,7 @@ def self_update_document(doc, items):
                    for g in doc.get("grants") or []],
         "deployments": [[e["kind"], e["subject_id"], e["recorded_utc"]]
                         for e in doc.get("deployments") or []],
+        "authority": list(authority),
         "subjects": subjects, "readings": readings,
         "verdict": _reading_verdict(own)}
 
@@ -2407,6 +2545,79 @@ class Package:
         self.emit("change_review.json", body)
 
     # -- the standing scope and self-deployment (work order 5) -----------------
+    def authority_sources(self, doc):
+        """What the authority records are read from beside the self-update
+        facts: the copies' own rows, the launches with the configuration
+        each froze, the waits' candidates and the sequences' acceptances."""
+        g = self.g
+        oid = (doc.get("standing") or {}).get("objective_id")
+        row = g.one("intelligence.db", "SELECT * FROM objectives WHERE"
+                    " objective_id = ?", (oid,)) if oid else None
+        mine = set(x["sequence_id"] for x in doc.get("grants") or [])
+        intents, subjects = {}, set(mine)
+        for i in g.fetch("autobot.db", "SELECT * FROM effect_intents ORDER BY"
+                         " created_utc, intent_id") if mine else []:
+            if i["sequence_id"] not in mine:
+                continue
+            intents.setdefault(i["sequence_id"], []).append({
+                "intent_id": i["intent_id"], "effect_id": i["effect_id"],
+                "state": i["state"], "target": i.get("target"),
+                "expected_old": i.get("expected_old"),
+                "new_value": i.get("new_value"),
+                "created_utc": i["created_utc"],
+                "reservation_id": i.get("reservation_id"),
+                "located": g.row_ref("autobot.db", "effect_intents", i)})
+            subjects.update(x for x in (i["intent_id"],
+                                        i.get("reservation_id")) if x)
+        journal = []
+        for e in g.fetch("autobot.db", "SELECT * FROM transition_journal"
+                         " ORDER BY seq") if subjects else []:
+            if not any(s in (e["payload"] or "") for s in subjects):
+                continue
+            try:
+                p = json.loads(e["payload"])
+            except ValueError:
+                continue
+            if p.get("subject_id") in subjects and \
+                    p.get("machine") in AUTHORITY_MACHINES:
+                journal.append({
+                    "seq": e["seq"], "machine": p["machine"],
+                    "subject_id": p["subject_id"], "rule": p.get("rule"),
+                    "from_state": p.get("from_state"),
+                    "to_state": p.get("to_state"),
+                    "observation": (p.get("facts") or {}).get("observation"),
+                    "appended_utc": e.get("appended_utc"),
+                    "located": g.row_ref("autobot.db", "transition_journal",
+                                         e)})
+
+        def frozen_self_update(launch):
+            data = g.bytes_of(launch.get("configuration_address"),
+                              "launch configuration")
+            try:
+                config = json.loads(data.decode("utf-8")) if data else {}
+            except ValueError:
+                config = {}
+            return (config.get("deployment") or {}).get("self_update")
+
+        return {
+            "standing": None if row is None else {
+                "objective_id": row["objective_id"],
+                "authored_by": row["authored_by"],
+                "created_utc": row["created_utc"], "status": row["status"],
+                "located": g.row_ref("intelligence.db", "objectives", row)},
+            "launches": (g.facts.get("launches.json") or {}).get(
+                "launches") or [],
+            "self_update": frozen_self_update,
+            "intents": intents, "journal": journal,
+            "candidates": dict(
+                (w["sequence_id"], w.get("candidate")) for w in (
+                    g.facts.get("publication.json") or {}).get("waits") or []
+                if w["sequence_id"] in mine),
+            "acceptances": dict(
+                (s["sequence_id"], s.get("acceptance")) for s in (
+                    g.facts.get("sequences.json") or {}).get(
+                        "sequences") or [] if s["sequence_id"] in mine)}
+
     def self_update(self):
         g = self.g
         doc = g.facts.get("self_update.json")
@@ -2419,7 +2630,8 @@ class Package:
             return
         items = (g.verdicts.get("objectives.json") or {}).get(
             "self_update") or []
-        body = self_update_document(doc, items)
+        body = self_update_document(doc, items, authority_records(
+            doc, self.authority_sources(doc)))
         body["located"] = {"facts": fact("self_update.json", ""),
                            "verdicts": verdict("objectives.json",
                                                "/self_update")}

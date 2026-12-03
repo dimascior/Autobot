@@ -1592,7 +1592,157 @@ def check_self_update(docs, src, fails):
             "scope_sha256"):
         fails.add("DERIVATION_MISMATCH", "self_deployment/scope_sha256",
                   "stated %s" % stated.get("scope_sha256"))
-    return {"subjects": len(derived), "readings": own, "self_update": whole}
+    records = check_authority(stated, doc, d, src, fails)
+    return {"subjects": len(derived), "readings": own, "self_update": whole,
+            "authority_records": records}
+
+
+def unlocated(value):
+    """A stated value without its locators (which LOCATORS resolves)."""
+    if isinstance(value, dict):
+        return dict((k, unlocated(v)) for k, v in value.items()
+                    if k != "located")
+    if isinstance(value, list):
+        return [unlocated(v) for v in value]
+    return value
+
+
+def authority_derived(doc, d, src):
+    """Section 23, derived again from the generation's copy: each standing
+    grant's authority record, by sequence. The grants, scope and receipts
+    are the verifier's reading of the copy; the launches its own; the
+    intents, the journal and the standing objective are read here."""
+    d.journal()
+    launches = d.launches()["launches"]
+    candidates = dict((w["sequence_id"], w.get("candidate"))
+                      for w in d.publication().get("waits") or [])
+    scope = (doc.get("scope") or {}).get("scope") or {}
+    work = (scope.get("admission") or {}).get("candidates") or {}
+    place = scope.get("repository") or {}
+    terms = {
+        "eligible_repository": dict((k, place.get(k)) for k in (
+            "repository_id", "path", "common_dir", "root_commits")),
+        "eligible_refs": [place.get("canonical_ref")],
+        "eligible_work": dict(
+            [("rule", (scope.get("admission") or {}).get("rule"))] +
+            [(k, work.get(k)) for k in ("proposers", "realizations",
+                                        "finding_classes", "component")]),
+        "excluded_paths": work.get("excluded_paths"),
+        "publications_per_driver_start": (scope.get("deployment") or {}).get(
+            "publications_per_driver_start"),
+        "review": (scope.get("review") or {}).get("publication")}
+    standing = None
+    oid = (doc.get("standing") or {}).get("objective_id")
+    if oid:
+        row = src.intel.one("SELECT * FROM objectives WHERE objective_id = ?",
+                            (oid,))
+        if row is not None:
+            standing = dict((k, row[k]) for k in (
+                "objective_id", "authored_by", "created_utc", "status"))
+    entries = []
+    for e in src.auth.rows("SELECT * FROM transition_journal ORDER BY seq"):
+        p = V.parse(e["payload"], {})
+        if isinstance(p, dict) and p.get("machine") in (
+                "standing_permit_state", "permit_reservation",
+                "effect_intent", "sequence"):
+            entries.append({
+                "seq": e["seq"], "machine": p["machine"],
+                "subject_id": p.get("subject_id"), "rule": p.get("rule"),
+                "from_state": p.get("from_state"),
+                "to_state": p.get("to_state"),
+                "observation": (p.get("facts") or {}).get("observation"),
+                "appended_utc": e.get("appended_utc")})
+    out = {}
+    for grant in doc.get("grants") or []:
+        sid, said = grant["sequence_id"], grant.get("facts") or {}
+        effects = [{"intent_id": i["intent_id"], "effect_id": i["effect_id"],
+                    "state": i["state"], "target": i.get("target"),
+                    "expected_old": i.get("expected_old"),
+                    "new_value": i.get("new_value"),
+                    "created_utc": i["created_utc"],
+                    "reservation_id": i.get("reservation_id")}
+                   for i in sorted(src.auth.rows(
+                       "SELECT * FROM effect_intents WHERE sequence_id = ?",
+                       (sid,)), key=lambda i: (i["created_utc"],
+                                               i["intent_id"]))]
+        about = set([sid] + [x for e in effects for x in (
+            e["intent_id"], e["reservation_id"]) if x])
+        launch = None
+        for l in launches:
+            if (l["started_utc"] or "") <= grant["recorded_utc"] and (
+                    launch is None or l["started_utc"] >=
+                    launch["started_utc"]):
+                launch = l
+        config = None
+        if launch is not None:
+            data = src.store.get(launch["configuration_address"])
+            config = V.parse(data.decode("utf-8", "replace"), {}) \
+                if data is not None else {}
+        receipt = next((r for r in doc.get("receipts") or []
+                        if r["receipt_id"] == said.get("basis")), None)
+        since = (grant.get("permit") or {}).get("granted_seq")
+        digest = said.get("scope_sha256")
+        out[sid] = {
+            "sequence_id": sid,
+            "objective_id": grant.get("origin_objective_id"),
+            "configured_by": {
+                "standing_objective": standing,
+                "scope_sha256": digest,
+                "scope_recorded_utc": next(
+                    (s[1] for s in doc.get("scopes") or []
+                     if s[2] == digest), None),
+                "launch": None if launch is None else {
+                    "launch_id": launch["launch_id"],
+                    "started_utc": launch["started_utc"],
+                    "revision": (launch["code"] or {}).get("revision"),
+                    "configuration": launch["configuration_address"],
+                    "self_update": ((config or {}).get("deployment")
+                                    or {}).get("self_update")}},
+            "scope": terms if (doc.get("scope") or {}).get(
+                "scope_sha256") == digest else None,
+            "received": None if receipt is None else dict(
+                (k, receipt[k]) for k in ("receipt_id", "candidate_id",
+                                          "finding_ids", "rule",
+                                          "created_utc")),
+            "review": said.get("review"),
+            "grant": dict(
+                [("event_key", grant["event_key"]),
+                 ("recorded_utc", grant["recorded_utc"]),
+                 ("changes", grant.get("changes"))] +
+                [(k, said.get(k)) for k in (
+                    "rule", "basis", "attempt_id", "target_ref",
+                    "expected_old", "new_value")]),
+            "permit": grant.get("permit"),
+            "effects": effects,
+            "candidate": candidates.get(sid),
+            "acceptance": d.accepted.get(sid),
+            "journal": [e for e in entries if e["subject_id"] in about and
+                        since is not None and e["seq"] >= since],
+            "remaining": said.get("left")}
+    return out
+
+
+def check_authority(stated, doc, d, src, fails):
+    """Section 23: the package states one authority record per standing
+    grant, each as the generation's copy has it."""
+    derived = authority_derived(doc, d, src) if doc.get("grants") else {}
+    said = dict((r.get("sequence_id"), r)
+                for r in stated.get("authority") or [])
+    if sorted(said, key=str) != sorted(derived) or \
+            len(said) != len(stated.get("authority") or []):
+        fails.add("DERIVATION_MISMATCH", "self_deployment/authority",
+                  "stated %s, derived %s" % (sorted(said, key=str),
+                                             sorted(derived)))
+    for sid, record in derived.items():
+        theirs = unlocated(said.get(sid) or {})
+        for key in sorted(set(record) | set(theirs)):
+            if V.canon(theirs.get(key)) != V.canon(record.get(key)):
+                fails.add("DERIVATION_MISMATCH",
+                          "self_deployment/authority[%s]/%s" % (sid, key),
+                          "stated %s, derived %s" % (
+                              V.canon(theirs.get(key)),
+                              V.canon(record.get(key))))
+    return len(derived)
 
 
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
@@ -1812,6 +1962,21 @@ FAULTS = [
      "self_deployment.json",
      lambda d: d.update(verdict="FAIL" if d.get("verdict") != "FAIL"
                         else "PASS")),
+    # Section 23: an authority record that says another thing than the
+    # ledger, or one that is missing.
+    ("a standing grant's remaining allowance stated otherwise",
+     "DERIVATION_MISMATCH", "self_deployment.json",
+     lambda d: _first(d["authority"], lambda r: True).update(remaining=99)),
+    ("a standing grant's publication stated otherwise",
+     "DERIVATION_MISMATCH", "self_deployment.json",
+     lambda d: _first((e for r in d["authority"] for e in r["effects"]),
+                      lambda e: True).update(new_value="0" * 40)),
+    ("a standing grant's accepting review dropped", "DERIVATION_MISMATCH",
+     "self_deployment.json",
+     lambda d: _first(d["authority"], lambda r: r["review"]).update(
+         review=None)),
+    ("a standing grant's authority record dropped", "DERIVATION_MISMATCH",
+     "self_deployment.json", lambda d: d["authority"].pop()),
 ]
 
 

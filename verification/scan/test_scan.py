@@ -1910,7 +1910,8 @@ class PackageClaimTests(unittest.TestCase):
              "D-TF-82", "D-TF-83", "D-TF-84", "D-TF-85", "D-TF-86",
              "D-TF-87", "D-TF-88", "D-TF-89", "D-TF-92", "D-TF-94",
              "D-TF-98", "D-TF-99", "D-TF-96", "D-TF-97", "D-TF-100",
-             "D-TF-101"])
+             "D-TF-101", "D-TF-95", "D-TF-102", "D-TF-103", "D-TF-104",
+             "D-TF-105", "D-TF-106", "D-TF-107", "D-TF-108", "D-TF-109"])
         for text, rid, document, pointer in producer.CLAIMS:
             # C8 is the defect D-TF-70's row carries.
             self.assertTrue(text.startswith(
@@ -5098,6 +5099,21 @@ class _ChangeSource:
         return self._items
 
 
+class _AuthoritySource(_ChangeSource):
+    """What the package validator's self-deployment check reads of a
+    scan."""
+
+    def __init__(self, intel, auth, store, items, launches):
+        _ChangeSource.__init__(self, intel, auth, store, items)
+        self._launches = launches
+
+    def self_update_items(self):
+        return self._items
+
+    def launches(self):
+        return self._launches
+
+
 class ChangeReviewTests(unittest.TestCase):
     """D-TF-100 and D-TF-101 (work order 5): the runtime's own driven runs
     (tests/autobot/test_reviewed_publication.py), read alike by both tools;
@@ -5322,6 +5338,140 @@ class ChangeReviewTests(unittest.TestCase):
                 validator.check_changes({"change_review.json": bad}, source,
                                         fails)
                 self.assertIn(expected, fails.codes())
+
+    # -- the authority record (work order 5, section 23) --------------------
+
+    def _authority(self, world):
+        """The package's self-deployment document of a driven world whose
+        launch froze a configuration, and what the validator reads."""
+        from intelligence import launch_identity
+        identity, data = launch_identity.configuration(
+            str(world.dir), {"deployment": {"self_update": True},
+                             "routing": {"routes": {}}}, {})
+        launch_identity.record(
+            world.plan, world.rt.store, "2020-01-01T00:00:00Z",
+            {"root": ROOT, "revision": "a" * 40, "tree": "b" * 40,
+             "dirty": [], "diff_sha256": "sha256:" + "c" * 64},
+            launch_identity.data_root(
+                str(world.dir), str(world.dir / "autobot.db"),
+                str(world.dir / "intelligence.db"), str(world.rt.store.root)),
+            identity, data, launch_identity.requirement_set(ROOT),
+            command="engineer")
+        _stated, truth, snaps, store = self._read(world)
+        conns = {n: extract.open_snapshot(s.path) for n, s in snaps.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        ledger = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            str(world.rt.store.root)), str(world.dir), None,
+            {"prompt": [], "note": []})
+        ledger.journal()
+        ledger.objectives()
+        doc = ledger.self_update()
+        g = object.__new__(producer.Generation)
+        g.conns, g.rows = conns, producer.X.Rows(conns)
+        g.store = producer.X.Store(str(world.rt.store.root))
+        g.facts = {
+            "launches.json": ledger.launches(),
+            "publication.json": ledger.publication(),
+            "sequences.json": {"sequences": [
+                ledger.sequence(s, {})[0] for s in extract.fetch(
+                    conns["autobot.db"], "SELECT * FROM sequences")]}}
+        package = object.__new__(producer.Package)
+        package.g = g
+        items = verify.self_update_checks({
+            "self_update.json": truth["self_update.json"],
+            "launches.json": g.facts["launches.json"]})
+        body = producer.self_update_document(
+            doc, items, producer.authority_records(
+                doc, package.authority_sources(doc)))
+        return body, _AuthoritySource(
+            snaps["intelligence.db"], snaps["autobot.db"], store, items,
+            g.facts["launches.json"])
+
+    def test_the_package_states_each_grants_authority(self):
+        world = self._world(True, self._scripts("ACCEPT"))
+        body, source = self._authority(world)
+        (record,) = body["authority"]
+        by = record["configured_by"]
+        self.assertEqual((by["standing_objective"]["objective_id"],
+                          by["standing_objective"]["authored_by"]),
+                         ("obj-standing-engineering", "operator"))
+        self.assertEqual((by["launch"]["revision"],
+                          by["launch"]["self_update"]), ("a" * 40, True))
+        self.assertEqual(by["scope_sha256"], body["scope_sha256"])
+        self.assertTrue(by["scope_recorded_utc"])
+        terms = record["scope"]
+        self.assertEqual((terms["eligible_refs"],
+                          terms["publications_per_driver_start"],
+                          terms["review"]),
+                         (["refs/heads/main"], 3,
+                          "review-before-publication/v1"))
+        self.assertIn("src/autobot/sequencer.py", terms["excluded_paths"])
+        self.assertEqual(record["received"]["receipt_id"], "sr_1")
+        self.assertEqual(record["review"]["judgment"], "ACCEPT")
+        self.assertEqual((record["permit"]["permitted_uses"],
+                          record["permit"]["consumed_uses"],
+                          record["remaining"]), (1, 1, 2))
+        (effect,) = record["effects"]
+        self.assertEqual((effect["state"], effect["target"],
+                          effect["expected_old"], effect["new_value"]),
+                         ("HAPPENED", "refs/heads/main", world.sha_old,
+                          world.sha_new))
+        self.assertTrue(record["candidate"]["receipt_sha256"])
+        # The journal from the grant on: the permit, its one use, the
+        # publication, what the branch showed, and the acceptance after it
+        # (an intent is made inside the COMMITTING entry).
+        self.assertEqual(
+            [(e["machine"], e["to_state"]) for e in record["journal"]],
+            [("standing_permit_state", "GRANTED"),
+             ("permit_reservation", "RESERVED"),
+             ("sequence", "COMMITTING"), ("effect_intent", "HAPPENED"),
+             ("permit_reservation", "CONSUMED"), ("sequence", "COMMITTED"),
+             ("sequence", "ACCEPTED"),
+             ("sequence", "DEPENDENCIES_RELEASED"),
+             ("sequence", "COMPLETED")])
+        self.assertEqual([e["observation"] for e in record["journal"]
+                          if e["machine"] == "effect_intent"],
+                         ["target_equals_new"])
+        self.assertIn((record["acceptance"][0], "ACCEPTED"),
+                      [(e["seq"], e["to_state"]) for e in record["journal"]])
+        fails = validator.Fails()
+        out = validator.check_self_update({"self_deployment.json": body},
+                                          source, fails)
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["authority_records"], 1)
+        planted = [f for f in validator.FAULTS
+                   if f[2] == "self_deployment.json"]
+        self.assertEqual(len(planted), 6)
+        for title, expected, _doc, plant in planted:
+            with self.subTest(title):
+                bad = json.loads(json.dumps(body))
+                plant(bad)
+                fails = validator.Fails()
+                validator.check_self_update({"self_deployment.json": bad},
+                                            source, fails)
+                self.assertIn(expected, fails.codes())
+
+    def test_without_a_grant_there_is_no_authority_record(self):
+        world = self._world(True, self._scripts("REJECT"))
+        body, source = self._authority(world)
+        self.assertEqual(body["authority"], [])
+        fails = validator.Fails()
+        out = validator.check_self_update({"self_deployment.json": body},
+                                          source, fails)
+        self.assertEqual(fails.items, [])
+        self.assertEqual(out["authority_records"], 0)
+
+    def test_the_launch_in_force_is_the_newest_started_by_then(self):
+        rows = [{"launch_id": "a", "started_utc": "2026-12-03T01:00:00Z"},
+                {"launch_id": "b", "started_utc": "2026-12-03T03:00:00Z"}]
+        for when, want in (("2026-12-03T02:00:00Z", "a"),
+                           ("2026-12-03T03:00:00Z", "b"),
+                           ("2026-12-03T09:00:00Z", "b")):
+            self.assertEqual(producer.launch_in_force(rows, when)[
+                "launch_id"], want)
+        self.assertIsNone(producer.launch_in_force(
+            rows, "2026-12-03T00:00:00Z"))
 
     def test_the_package_reads_the_fulfillment_the_reviews_give(self):
         world = self._world(False, self._scripts("REJECT"), left=None,
