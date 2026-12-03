@@ -1,0 +1,72 @@
+{
+ "cycles": [],
+ "design_requests": [],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-o19-20261203043208"
+ ],
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "planning_inputs": [],
+ "proposals": [
+  {
+   "assessed": [
+    [
+     "er_f1fdce701f08720a0b5561247d266c5e",
+     "READY",
+     "2026-12-03T04:32:10.393Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T04:32:10.393Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-o19-20261203043208",
+   "origin_id": "nd_fa5c4b8764a30bcdf3a4e30c926a324a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:81dc0257c33ce4387da64a012554eb7fab0b8b998af89797284411bf77c3fa0d",
+   "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:81dc0257c33ce4387da64a012554eb7fab0b8b998af89797284411bf77c3fa0d"
+    },
+    "row_sha256": "sha256:c5733191166604b3c017af4071a5c0f1ec20b12dcacfb2529681cc252af6baeb",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_935265ffc37fb270da6c4eef17e49471",
+     "READY",
+     "2026-12-03T04:32:10.393Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T04:32:10.393Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-o19-20261203043208",
+   "origin_id": "nd_d663646d1cf38e464b1a27e11e1353be",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:fb94f9526ce2e191dcf3d68853da5cf47fbd3a4faf5b1b142e4eae78a83fcde0",
+   "sequence_id": "sq_f76143311e6a45619b0a8af339c73d36",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:fb94f9526ce2e191dcf3d68853da5cf47fbd3a4faf5b1b142e4eae78a83fcde0"
+    },
+    "row_sha256": "sha256:ba9f6f4dd98dae0510bc4bc56b955837e7fad339d68b2b41471d595c60c996ba",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  }
+ ]
+}

@@ -157,3 +157,20 @@ halt, and no launch has halted since.
   derives from the launch's facts. Launches recorded before 06e9ac4 have no
   diagnosis and read OPEN.
 - D-TF-81's row is unchanged.
+
+## C10. The O19 proof's first closing record named no wait (recorded 2026-12-03)
+
+The O19 proof's first launch (obj-o19-20261203043208, on 2d9d821) ended
+stable at 04:40:52Z, with its source-modifying unit write_pub_boundary
+VERIFIED and no permit. The driver recorded the wait (meta
+`authority_wait:run_bec990b6…`) and printed it ("waits at the authority
+boundary: write_pub_boundary … needs a PUBLICATION_PERMIT").
+
+The launch's closing record (`closing-20261203T043208Z.json`) does not list
+the wait, though work order 4 asks the closing report to show units waiting
+at the authority boundary. The driver put the waits in its closing result
+(`authority_waits`), but the CLI's report took only its own fields.
+
+4ad7b0d makes the CLI print each wait and carry `authority_waits` in the
+record. The objective was then resumed on 4ad7b0d, and that resume's closing
+record lists the wait.

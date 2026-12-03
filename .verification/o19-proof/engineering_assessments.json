@@ -1,0 +1,40 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-o19-20261203043208"
+ ],
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "unit_assessments": [],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_f1fdce701f08720a0b5561247d266c5e",
+     "READY",
+     "2026-12-03T04:32:10.393Z"
+    ]
+   ],
+   "objective_id": "obj-o19-20261203043208",
+   "origin_id": "nd_fa5c4b8764a30bcdf3a4e30c926a324a",
+   "proposal_id": "prop:sha256:81dc0257c33ce4387da64a012554eb7fab0b8b998af89797284411bf77c3fa0d"
+  },
+  {
+   "assessed": [
+    [
+     "er_935265ffc37fb270da6c4eef17e49471",
+     "READY",
+     "2026-12-03T04:32:10.393Z"
+    ]
+   ],
+   "objective_id": "obj-o19-20261203043208",
+   "origin_id": "nd_d663646d1cf38e464b1a27e11e1353be",
+   "proposal_id": "prop:sha256:fb94f9526ce2e191dcf3d68853da5cf47fbd3a4faf5b1b142e4eae78a83fcde0"
+  }
+ ]
+}

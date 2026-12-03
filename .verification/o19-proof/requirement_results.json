@@ -1,0 +1,5175 @@
+{
+ "document": "requirement_results.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "located": {
+  "document": "verdicts/reconciliation.json",
+  "pointer": "/rows"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "rows": [
+  {
+   "build": "B23",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": "the directory your session starts in"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": ".autobot/inputs/TERMINAL.md"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": ".autobot/inputs/TERMINAL.md"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "CONTRACT_MARK",
+     "era_consistent": "FAIL",
+     "inconsistent": [
+      "at_e0ecec266a34640345d0e566f8d4d48b",
+      "at_654499b0ebec3843c112e75c24017d6a",
+      "at_fd62b082035d5a3917a87d36c3ffe4ba",
+      "at_3c8566bc9cd9385f665710635a1552d4"
+     ],
+     "items": 90
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "TERMINAL_CLAIM",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 8,
+     "items_after": 39,
+     "items_before": 12,
+     "not_applicable": [
+      [
+       "at_c90a4e66d147aee123f2b736722a69e2",
+       {
+        "lent": [
+         47338,
+         "tmx5p0goqu"
+        ],
+        "lent_calls": 6,
+        "reported": [
+         47338,
+         "tmx6jyoagv"
+        ]
+       }
+      ],
+      [
+       "at_6ae12ada9d90eff09ed41a4b2f607439",
+       {
+        "lent": [
+         47338,
+         "tmx3fcesfo"
+        ],
+        "lent_calls": 109,
+        "reported": [
+         47338,
+         "tmx4wfzp1t"
+        ]
+       }
+      ],
+      [
+       "at_ffe8a274f5a56bfd21467695fafb0b05",
+       {
+        "lent": [
+         47338,
+         "tmx4tqe6rr"
+        ],
+        "lent_calls": 14,
+        "reported": [
+         47338,
+         "tmx5p0goqu"
+        ]
+       }
+      ],
+      [
+       "at_6a28f9667e6e710ae72b2a30cb75b594",
+       {
+        "lent": [
+         47338,
+         "tmx0umblsd"
+        ],
+        "lent_calls": 5,
+        "reported": [
+         47338,
+         "tmx4tqe6rr"
+        ]
+       }
+      ],
+      [
+       "at_e0dea26611106cfdcb6440f319171735",
+       {
+        "lent": [
+         47338,
+         "tmx0ukizec"
+        ],
+        "lent_calls": 42,
+        "reported": [
+         47338,
+         "tmx31lmx3n"
+        ]
+       }
+      ],
+      [
+       "at_ea75bbb23f8fcaba46efaffc06e77c53",
+       {
+        "lent": [
+         47338,
+         "tmx6jyoagv"
+        ],
+        "lent_calls": 4,
+        "reported": [
+         47338,
+         "tmx6t6i0sw"
+        ]
+       }
+      ],
+      [
+       "at_9bc4749134e44af8ec511ec173c55262",
+       {
+        "lent": [
+         47338,
+         "tmx0uog0de"
+        ],
+        "lent_calls": 46,
+        "reported": [
+         47338,
+         "tmx3hka3rq"
+        ]
+       }
+      ],
+      [
+       "at_11aef9ebff69b7845177bc9393b4e245",
+       {
+        "lent": [
+         47338,
+         "tmx31lmx3n"
+        ],
+        "lent_calls": 26,
+        "reported": [
+         47338,
+         "tmx3fcesfo"
+        ]
+       }
+      ]
+     ],
+     "not_applicable_after": 8,
+     "not_applicable_before": 0,
+     "open_after": [
+      "at_b94347d244b55a81e89c86ce6932377f",
+      "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+      "at_22ffb24c2d93c01fe3a60db655fe2537",
+      "at_fec40dec7a76feec5b7291c88e2c1565",
+      "at_c334ea1948c9164a1199ee7bc119f2ea",
+      "at_0b6b7ed2a2500719bd5b29e880b248a2"
+     ]
+    }
+   ],
+   "requirement": "D-TF-69"
+  },
+  {
+   "build": "B23",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def revision_inputs"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def review_history"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "review_history(plan, nodes, node)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator_policy.py",
+      "phrase": "the earlier reviews' included"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "REVISION_SELECTION",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+       null
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       null
+      ],
+      [
+       "at_4ba892bfc21c0261c829d517c2b980d0",
+       null
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 8,
+     "items_before": 3,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "INPUTS_AS_ACCEPTED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 8,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "OPEN",
+     "check": "INPUTS_READ",
+     "failing_after": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        [
+         "command_synthesis.previous.md",
+         13,
+         178
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ]
+       ]
+      ],
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        [
+         "command_synthesis.previous.md",
+         370,
+         370
+        ],
+        [
+         "review_command_synthesis.1.md",
+         30,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         21,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         27,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         28,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         29,
+         150
+        ],
+        [
+         "review_command_synthesis.6.md",
+         143,
+         143
+        ]
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        [
+         "command_synthesis.previous.md",
+         21,
+         396
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         150,
+         150
+        ]
+       ]
+      ]
+     ],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 8,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "CORRECTIONS_CARRIED",
+     "failing_after": [
+      [
+       "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+       [
+        "C8"
+       ]
+      ],
+      [
+       "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+       [
+        "C8"
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+       [
+        "C8",
+        "identity basis"
+       ]
+      ],
+      [
+       "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+       [
+        "2026-11-01",
+        "C8",
+        "metavariable",
+        "query text"
+       ]
+      ],
+      [
+       "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+       [
+        "C8",
+        "identity basis",
+        "metavariable"
+       ]
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 13,
+     "items_before": 3,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-70"
+  },
+  {
+   "build": "B24",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": ".autobot/inputs/\" + TERMINAL_NOTE + \".md, in your working directory"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_the_contract_names_the_lent_terminals_file_exactly"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_terminal_lease.py::ContractTests::test_governed_work_reports_its_terminal_and_reads_the_lent_one"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "CONTRACT_MARK",
+     "era_consistent": "FAIL",
+     "inconsistent": [
+      "at_e0ecec266a34640345d0e566f8d4d48b",
+      "at_654499b0ebec3843c112e75c24017d6a",
+      "at_fd62b082035d5a3917a87d36c3ffe4ba",
+      "at_3c8566bc9cd9385f665710635a1552d4"
+     ],
+     "items": 90
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "TERMINAL_CLAIM",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 10,
+     "items_after": 35,
+     "items_before": 16,
+     "not_applicable": [
+      [
+       "at_c90a4e66d147aee123f2b736722a69e2",
+       {
+        "lent": [
+         47338,
+         "tmx5p0goqu"
+        ],
+        "lent_calls": 6,
+        "reported": [
+         47338,
+         "tmx6jyoagv"
+        ]
+       }
+      ],
+      [
+       "at_6ae12ada9d90eff09ed41a4b2f607439",
+       {
+        "lent": [
+         47338,
+         "tmx3fcesfo"
+        ],
+        "lent_calls": 109,
+        "reported": [
+         47338,
+         "tmx4wfzp1t"
+        ]
+       }
+      ],
+      [
+       "at_ffe8a274f5a56bfd21467695fafb0b05",
+       {
+        "lent": [
+         47338,
+         "tmx4tqe6rr"
+        ],
+        "lent_calls": 14,
+        "reported": [
+         47338,
+         "tmx5p0goqu"
+        ]
+       }
+      ],
+      [
+       "at_6a28f9667e6e710ae72b2a30cb75b594",
+       {
+        "lent": [
+         47338,
+         "tmx0umblsd"
+        ],
+        "lent_calls": 5,
+        "reported": [
+         47338,
+         "tmx4tqe6rr"
+        ]
+       }
+      ],
+      [
+       "at_e0dea26611106cfdcb6440f319171735",
+       {
+        "lent": [
+         47338,
+         "tmx0ukizec"
+        ],
+        "lent_calls": 42,
+        "reported": [
+         47338,
+         "tmx31lmx3n"
+        ]
+       }
+      ],
+      [
+       "at_ea75bbb23f8fcaba46efaffc06e77c53",
+       {
+        "lent": [
+         47338,
+         "tmx6jyoagv"
+        ],
+        "lent_calls": 4,
+        "reported": [
+         47338,
+         "tmx6t6i0sw"
+        ]
+       }
+      ],
+      [
+       "at_9bc4749134e44af8ec511ec173c55262",
+       {
+        "lent": [
+         47338,
+         "tmx0uog0de"
+        ],
+        "lent_calls": 46,
+        "reported": [
+         47338,
+         "tmx3hka3rq"
+        ]
+       }
+      ],
+      [
+       "at_11aef9ebff69b7845177bc9393b4e245",
+       {
+        "lent": [
+         47338,
+         "tmx31lmx3n"
+        ],
+        "lent_calls": 26,
+        "reported": [
+         47338,
+         "tmx3fcesfo"
+        ]
+       }
+      ]
+     ],
+     "not_applicable_after": 8,
+     "not_applicable_before": 0,
+     "open_after": [
+      "at_b94347d244b55a81e89c86ce6932377f",
+      "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+      "at_22ffb24c2d93c01fe3a60db655fe2537",
+      "at_fec40dec7a76feec5b7291c88e2c1565",
+      "at_c334ea1948c9164a1199ee7bc119f2ea",
+      "at_0b6b7ed2a2500719bd5b29e880b248a2"
+     ]
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "TERMINAL_EXACT_PATH",
+     "failing_after": [
+      [
+       "at_b94347d244b55a81e89c86ce6932377f",
+       {
+        "lent": [
+         47338,
+         "tmx6jyoagv"
+        ],
+        "probed": [],
+        "reported": null
+       }
+      ],
+      [
+       "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+       {
+        "lent": [
+         47338,
+         "tmx5p0goqu"
+        ],
+        "probed": [],
+        "reported": null
+       }
+      ],
+      [
+       "at_22ffb24c2d93c01fe3a60db655fe2537",
+       {
+        "lent": [
+         47338,
+         "tmx4wfzp1t"
+        ],
+        "probed": [],
+        "reported": null
+       }
+      ],
+      [
+       "at_c334ea1948c9164a1199ee7bc119f2ea",
+       {
+        "lent": [
+         47338,
+         "tmx4tqe6rr"
+        ],
+        "probed": [],
+        "reported": null
+       }
+      ],
+      [
+       "at_0b6b7ed2a2500719bd5b29e880b248a2",
+       {
+        "lent": [
+         47338,
+         "tmx5p0goqu"
+        ],
+        "probed": [],
+        "reported": null
+       }
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_37b05fccb7a27572a835480e02090783",
+       {
+        "lent": [
+         47338,
+         "tmwzr6v4g2"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0umblsd"
+        ]
+       }
+      ],
+      [
+       "at_c95eddfc2e82cd0588d04e616f0cac2a",
+       {
+        "lent": [
+         47338,
+         "tmwzr7van3"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0ukizec"
+        ]
+       }
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       {
+        "lent": [
+         47338,
+         "tmx1bdnjrj"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1d3s7hk"
+        ]
+       }
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       {
+        "lent": [
+         47338,
+         "tmx18ulvgi"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1bdnjrj"
+        ]
+       }
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       {
+        "lent": [
+         47338,
+         "tmx1hnwrtl"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1l62hrm"
+        ]
+       }
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       {
+        "lent": [
+         47338,
+         "tmx0z7ry2g"
+        ],
+        "probed": [
+         ".autobot\\TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx15gi0hh"
+        ]
+       }
+      ],
+      [
+       "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+       {
+        "lent": [
+         47338,
+         "tmwzrjgip4"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+         "TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0uog0de"
+        ]
+       }
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       {
+        "lent": [
+         47338,
+         "tmx1d3s7hk"
+        ],
+        "probed": [
+         ".autobot/TERMINAL.md",
+         "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+        ],
+        "reported": [
+         47338,
+         "tmx1hnwrtl"
+        ]
+       }
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       {
+        "lent": [
+         47338,
+         "tmx15gi0hh"
+        ],
+        "probed": [],
+        "reported": [
+         47338,
+         "tmx18ulvgi"
+        ]
+       }
+      ],
+      [
+       "at_75f78135d72fc0f052470ba97819bcb5",
+       {
+        "lent": [
+         47338,
+         "tmwzt3gks5"
+        ],
+        "probed": [
+         "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+        ],
+        "reported": [
+         47338,
+         "tmx0z7ry2g"
+        ]
+       }
+      ]
+     ],
+     "failing_before_count": 10,
+     "items_after": 43,
+     "items_before": 16,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-71"
+  },
+  {
+   "build": "B24",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def staged_parts("
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "execution[\"staged_parts\"] = {"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": "longer than one tool output shows (16,000 bytes) is also there in parts,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "also there in parts (<name>.part1.md onward, named in"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_a_file_within_one_part_has_none"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_the_parts_rebuild_the_file_and_keep_its_lines_whole"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::PartsTests::test_a_line_longer_than_a_part_is_cut_between_characters"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_long_previous_result_is_staged_whole_and_in_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_inputs_note_says_to_read_the_parts_in_order"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_short_input_has_no_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_engineer_is_told_of_the_parts"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "STAGED_PARTS",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       null
+      ],
+      [
+       "at_41ff516b319a335b4cfadd6c1fa566fb",
+       null
+      ],
+      [
+       "at_ae021af8faa4ce9a00fb4079ecf84cec",
+       null
+      ],
+      [
+       "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+       null
+      ],
+      [
+       "at_6281461e97c7fedbf685b92846cfc73a",
+       null
+      ],
+      [
+       "at_455a21fd6e0de2e84f92690d10e9a5a6",
+       null
+      ],
+      [
+       "at_ae0362f07662772e7df72eacbbafbe84",
+       null
+      ],
+      [
+       "at_337f3c033fe7d3cdf719a5b04308567b",
+       null
+      ],
+      [
+       "at_0f31ccde7485638ade1b9530f53508b5",
+       null
+      ],
+      [
+       "at_4c37d5dd725983dc8752e7be9d4f2fef",
+       null
+      ],
+      [
+       "at_6e8ac82f3a35e1d428007c82398baf3b",
+       null
+      ],
+      [
+       "at_f999d72875cdf633691175cb76f996ae",
+       null
+      ],
+      [
+       "at_b769d910b70270a1d05b1449ad1f8a45",
+       null
+      ],
+      [
+       "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+       null
+      ],
+      [
+       "at_32c64f26d9cc5787536bce8e04f92212",
+       null
+      ],
+      [
+       "at_e73141b67685e188e4ef4e0867ec38e0",
+       null
+      ],
+      [
+       "at_1695ef48a3fdd5523d8fa14fa2e4da3a",
+       null
+      ],
+      [
+       "at_cf281d61c235bbb3a26ac16471dca863",
+       null
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       null
+      ],
+      [
+       "at_4ba892bfc21c0261c829d517c2b980d0",
+       null
+      ]
+     ],
+     "failing_before_count": 20,
+     "items_after": 31,
+     "items_before": 26,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "INPUTS_READ",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        [
+         "command_synthesis.previous.md",
+         370,
+         370
+        ],
+        [
+         "review_command_synthesis.1.md",
+         30,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         21,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         27,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         28,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         29,
+         150
+        ],
+        [
+         "review_command_synthesis.6.md",
+         143,
+         143
+        ]
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        [
+         "command_synthesis.previous.md",
+         13,
+         178
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ]
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        [
+         "command_synthesis.previous.md",
+         21,
+         396
+        ],
+        [
+         "review_command_synthesis.1.md",
+         137,
+         137
+        ],
+        [
+         "review_command_synthesis.2.md",
+         95,
+         95
+        ],
+        [
+         "review_command_synthesis.3.md",
+         175,
+         175
+        ],
+        [
+         "review_command_synthesis.4.md",
+         163,
+         163
+        ],
+        [
+         "review_command_synthesis.5.md",
+         150,
+         150
+        ]
+       ]
+      ]
+     ],
+     "failing_before_count": 2,
+     "items_after": 6,
+     "items_before": 2,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-72"
+  },
+  {
+   "build": "B25",
+   "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+    "committed_utc": "2026-11-29T15:51:55Z",
+    "parent": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "start_utc": "2026-11-29T15:51:55Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "\"Your result's reviewer is given your result and\""
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": "Its reviewer is given its result and those accepted results; the"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_cites_what_its_reviewer_is_given"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_engineer_is_told_to_cite_what_the_reviewer_is_given"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "check": "NOTE_MARK",
+     "era_consistent": "PASS",
+     "inconsistent": [],
+     "items": 11
+    },
+    {
+     "after": "FAIL",
+     "before": "FAIL",
+     "check": "RESULT_NAMES_NO_REVIEW",
+     "defect_shown": true,
+     "failing_after": [
+      [
+       "at_3622a9fdfd45415cb63fc86e3bac395b",
+       [
+        7,
+        21,
+        104,
+        106,
+        122,
+        127,
+        192,
+        203,
+        204,
+        213,
+        218,
+        232,
+        233,
+        237,
+        247,
+        276,
+        301,
+        352,
+        354,
+        355,
+        362,
+        426,
+        603,
+        608,
+        640,
+        644
+       ]
+      ]
+     ],
+     "failing_before": [
+      [
+       "at_74d0f23443e5f291abded53623f8c9f2",
+       [
+        7,
+        13,
+        57,
+        97,
+        99,
+        101,
+        156,
+        166,
+        167,
+        168,
+        171,
+        172,
+        214,
+        215,
+        326,
+        329,
+        345,
+        358,
+        361,
+        412,
+        437,
+        438,
+        441,
+        455,
+        477,
+        514,
+        519,
+        580
+       ]
+      ],
+      [
+       "at_a9c59772e2aa53dd572da893b9019660",
+       [
+        1,
+        7,
+        80,
+        157,
+        168,
+        169,
+        191,
+        192,
+        206,
+        232,
+        252,
+        256,
+        303,
+        371,
+        542,
+        583
+       ]
+      ]
+     ],
+     "failing_before_count": 2,
+     "items_after": 6,
+     "items_before": 5,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-73"
+  },
+  {
+   "build": "B26",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "committed_utc": "2026-11-30T00:38:26Z",
+    "parent": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "start_utc": "2026-11-30T00:38:26Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def correction_ledger(plan, node)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def ledger_provenance(ledger, delegator_text, instruction)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "\"rebound\": rebound, \"corrections\": provenance}"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_a_revision_is_told_every_correction_its_words_omit"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_revision_carries_every_rejecting_review_before_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_correction_names_the_review_that_raised_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_delegators_words_and_the_instruction_stay_apart"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_engineer_is_asked_about_the_whole_instruction"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_ledger_is_the_same_from_the_same_records"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_an_accepting_reviews_notes_are_no_corrections"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "CORRECTIONS_LEDGER",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+       {
+        "expected": 4,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+       {
+        "expected": 9,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+       {
+        "expected": 14,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+       {
+        "expected": 21,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+       {
+        "expected": 23,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:9dae4bbd8366cdc36ee5ee680d9918ee20d500dab55e3a7e52cf92d1b6186f12",
+       {
+        "expected": 27,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ],
+      [
+       "prop:185606387bc5209f72a51df55098f24dc8cc3c6233de718f8cd45804a2aae212",
+       {
+        "expected": 31,
+        "problems": [
+         "no ledger recorded"
+        ],
+        "recorded": null
+       }
+      ]
+     ],
+     "failing_before_count": 7,
+     "items_after": 5,
+     "items_before": 7,
+     "not_applicable": [
+      [
+       "prop:30e82e8704feae47ae5d8967861440ef540196fdc8479eb8a5c6887444749f74",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ],
+      [
+       "prop:6400d79666d4bd906c1d65e0f865d8fd534fd126cbfe6e91774964847df6bc39",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ],
+      [
+       "prop:e495e56dcfa3f72d5cc51a1f329de7282328f1de4f8ba59509e989492d7520b6",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ],
+      [
+       "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94",
+       {
+        "expected": 0,
+        "problems": [],
+        "recorded": 0
+       }
+      ]
+     ],
+     "not_applicable_after": 4,
+     "not_applicable_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-74"
+  },
+  {
+   "build": "B26",
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+    "committed_utc": "2026-11-30T00:39:17Z",
+    "parent": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "start_utc": "2026-11-30T00:39:17Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "def _run_outcome(self, run_id, objective_id, decision_id, now, end_state,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "INSERT OR IGNORE INTO meta (key, value)"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_accepted_run_is_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_with_budget_left_is_revised_then_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_at_the_contracts_limit_is_limit_exhausted"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_end_state_retirement_without_a_limit_is_named"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_closure_over_rejected_reviewed_work_is_not_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_fulfillment.py::FulfillmentTests::test_the_outcome_is_recorded_once"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "FULFILLMENT_RECORDED",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "run_6e9384fbee68791f2a3d48f25f532470",
+       {
+        "budget_exhaustion": [],
+        "derived": "COMPLETED_WITH_RETIRED_UNITS",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [
+         "stream7_synthesis",
+         "review_stream7"
+        ],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_8003263618edd6218d332b707c2125de",
+       {
+        "budget_exhaustion": [],
+        "derived": "FULFILLED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_c58100fe7e028fabb9d3d628f088e81a",
+       {
+        "budget_exhaustion": [],
+        "derived": "FULFILLED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [],
+        "rejected": [],
+        "retired": [],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ],
+      [
+       "run_f49825df5255662255a48bdc9a8a89af",
+       {
+        "budget_exhaustion": [
+         {
+          "causal_condition": "BUDGET_EXHAUSTED",
+          "class": "INVESTIGATE",
+          "form": "REFUSED_PROPOSAL",
+          "lifecycle_cleanup": null,
+          "proposal_id": "prop:eea5a63bf4bfa3b5c721621cd4734b67d4aaa2eadf4d7da8978335f623ce73fd"
+         }
+        ],
+        "derived": "LIMIT_EXHAUSTED",
+        "lifecycle": "COMPLETED",
+        "problems": [
+         "no fulfillment record"
+        ],
+        "recorded": null,
+        "refused_for_budget": [
+         "prop:eea5a63bf4bfa3b5c721621cd4734b67d4aaa2eadf4d7da8978335f623ce73fd"
+        ],
+        "rejected": [],
+        "retired": [
+         "command_synthesis",
+         "review_command_synthesis"
+        ],
+        "taken_as_recorded": {
+         "no_command_units": [],
+         "unreviewed": []
+        }
+       }
+      ]
+     ],
+     "failing_before_count": 4,
+     "items_after": 6,
+     "items_before": 4,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-75"
+  },
+  {
+   "build": "B26",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "committed_utc": "2026-11-30T00:37:32Z",
+    "parent": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+    "start_utc": "2026-11-30T00:37:32Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "def copy_pair(databases, snapshots)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "def previous_in_index(scans_dir)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/scan_supervisor.py",
+      "phrase": "\"ending\": self._ending if reason == \"end\" else None,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "supervisor.finish(ending=box.get(\"ending\"))"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_end_scan_records_how_the_run_ended"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_in_the_run_still_takes_the_end_scan"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_after_a_stable_round_is_the_ending"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_half_written_index_line_is_passed_over"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_restart_names_the_generation_it_follows"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_pair_is_bounded_before_and_after_its_copies"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "SCAN_LIFECYCLE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 121,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-76"
+  },
+  {
+   "build": "B27-series",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "committed_utc": "2026-12-01T06:26:05Z",
+    "parent": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+    "start_utc": "2026-12-01T06:26:05Z"
+   },
+   "fix_shown": "FAIL",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/routing.py",
+      "phrase": "def instructions_in_args(args):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "route[\"instructions\"] = instruction_identity(told)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def configured_routes(truth, session):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def route_identity(session, ri, configured):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_text_a_route_stages_is_read_back_from_its_arguments"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_route_record_names_the_instructions_it_carries"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_last_setting_counts_and_a_malformed_one_is_passed_over"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::RouteIdentityTests::test_one_text_and_an_admitted_first_command_pass"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::RouteIdentityTests::test_refusals_before_the_first_admitted_command_are_counted"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::RouteIdentityTests::test_a_configured_text_other_than_the_assigned_one_fails"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::RouteIdentityTests::test_the_launch_covering_the_session_is_the_newest_before_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_route_instructions.py::StagedSessionTests::test_the_contract_knows_nothing_of_the_text"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "ROUTE_INSTRUCTIONS",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 26,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "FAIL",
+     "before": "OPEN",
+     "check": "ROUTE_IDENTITY",
+     "failing_after": [
+      [
+       "at_0b6b7ed2a2500719bd5b29e880b248a2",
+       {
+        "delivered_at_lines": [
+         3
+        ],
+        "developer_messages": 3,
+        "fills": {
+         "{gate_pending}": "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending",
+         "{workspace}": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-0yyump4y"
+        },
+        "result": "DELIVERED",
+        "route": "luna-6-max",
+        "staged": [
+         "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6",
+         16142
+        ],
+        "transcript_cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-0yyump4y"
+       }
+      ]
+     ],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 26,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-77"
+  },
+  {
+   "build": "B27-series",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+    "committed_utc": "2026-12-01T05:15:14Z",
+    "parent": "1b50c156042662360a2dd3a1a987088114ad5d53",
+    "start_utc": "2026-12-01T05:15:14Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/parts.py",
+      "phrase": "def project_decomposition(plan, ro, run, batch, now, reasoning=None):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/parts.py",
+      "phrase": "def inputs_view(plan, inputs):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "def _declared_parts(self, decision, orch_id, node_id):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": "def parts_contract(declared_parts, before=\"\"):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "execution[\"declared_parts\"] = declared"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "part_lib.record_binding("
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def part_checks(truth):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_each_part_is_recorded_with_its_decision_and_reasoning"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_parts_are_bound_and_assigned_with_their_unit"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_session_is_given_exactly_its_units_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_consumer_is_given_what_became_of_its_inputs_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_review_is_given_the_parts_of_the_work_it_covers"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::ProjectionTests::test_a_plan_within_the_budget_is_admitted_on_its_projection"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_revision_keeps_named_parts_and_drops_the_others"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_retired_unit_retires_its_parts"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_replacement_names_the_part_it_takes_over"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::DeclaredPartsTests::test_both_tools_state_the_same_chain_and_it_holds"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "PART_CHAIN",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 60,
+     "items_before": 0,
+     "open_after": [
+      "pt_0842f37b69216d8769eb77bd9298d106",
+      "pt_19c86ddc1b6c64bb74cad739aa7f6d90",
+      "pt_a5c43cdfe2c95b29bf26d4712487ddd1"
+     ]
+    }
+   ],
+   "requirement": "D-TF-78"
+  },
+  {
+   "build": "B27-series",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+    "committed_utc": "2026-12-01T05:41:20Z",
+    "parent": "1b50c156042662360a2dd3a1a987088114ad5d53",
+    "start_utc": "2026-12-01T05:41:20Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def attempts_in_flight(item):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "HALTED_SEQUENCES = (\"HALTED\", \"HALTED_AFTER_VERIFICATION\")"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "def _unended(ended):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "def _launch_ending(result):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def end_state_items(truth, snaps):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_halted_in_verification_is_discharged"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_a_retired_unit_halted_in_verification_lets_the_run_complete"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_the_end_state_ends_a_run_halted_in_verification"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_refused_end_stops_the_production_loop_and_names_the_run"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_a_resumed_quiet_run_ends_at_once_and_asks_nobody_again"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_repeated_steps_over_an_unchanged_state_change_nothing"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_the_closure_is_asked_once_per_unchanged_state"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_a_launch_that_left_a_run_unended_says_so"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EndStateTests::test_a_done_run_left_active_with_nothing_in_flight_fails"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EndStateTests::test_a_completed_run_passes_dated_by_its_completion"
+     }
+    ],
+    "tests_run": true,
+    "tests_stopped": {
+     "parent": {
+      "files": [
+       "tests/autobot/test_unended_runs.py"
+      ],
+      "seconds": 180
+     }
+    }
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "PASS",
+     "check": "END_STATE_CONVERGED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 6,
+     "items_before": 4,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-79"
+  },
+  {
+   "build": "B27-series",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "committed_utc": "2026-12-01T06:26:05Z",
+    "parent": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+    "start_utc": "2026-12-01T06:26:05Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/launch_identity.py",
+      "phrase": "def record(plan, store, now, code, data, config_identity, config_bytes,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/launch_identity.py",
+      "phrase": "def use_effective(path):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "def _record_launch(args, rt, routes):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/runtime.py",
+      "phrase": "return launch_identity.load(project_root)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/extract.py",
+      "phrase": "write(\"launches.json\", launches)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def launch_checks(truth):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def check_generation_identities(gen, docs, truth, repo, fails):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_launch_identity.py::RecordTests::test_an_effective_launch_names_its_file_and_runs_on_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_launch_identity.py::ConfigurationTests::test_an_effective_file_replaces_the_roots_files"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_runtime_runs_on_the_effective_file"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_launch_identity.py::ConfigurationTests::test_a_missing_effective_file_stops_the_command"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::LaunchIdentityTests::test_both_tools_state_the_same_launch_and_it_holds"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::LaunchIdentityTests::test_the_route_instructions_are_read_again_from_the_stored_bytes"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_set_is_computed_alike_by_all_three"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::LaunchIdentityTests::test_the_generation_names_the_newest_launch_and_requirement_set"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "LAUNCH_IDENTITY",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 9,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-80"
+  },
+  {
+   "build": "B27-series",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+    "committed_utc": "2026-12-01T13:40:18Z",
+    "parent": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+    "start_utc": "2026-12-01T13:40:18Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/environment.py",
+      "phrase": "def launch_check(live, pins, contracts):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/environment.py",
+      "phrase": "def halt_evidence(record, capture, live, refusal, pins=()):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def _record_environment_halt(self, att, record, refusal):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "def _environment_check(rt, objective_ids, launch_id):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/problems.py",
+      "phrase": "facts[\"environment\"] = {"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/extract.py",
+      "phrase": "    def environment(self):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "verification/scan/verify.py",
+      "phrase": "def environment_checks(truth):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_no_closure_accepts_is_a_closure_mismatch"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::FactsTests::test_a_halt_on_another_interpreter_names_both_in_words"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RecordTests::test_the_problem_says_what_the_evidence_says"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EnvironmentTests::test_the_b26_case_fails_both_readings"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "verification/scan/test_scan.py::EnvironmentTests::test_recorded_evidence_and_a_diagnosis_naming_it_pass"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "ENVIRONMENT_EVIDENCE",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_fd50b4625466281f3add362f377d05c6",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 8,
+     "items_before": 3,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "ENVIRONMENT_DIAGNOSIS",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_fd50b4625466281f3add362f377d05c6",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 8,
+     "items_before": 3,
+     "open_after": [
+      "ln_aed58c934248afd47de254fbe83071e7",
+      "ln_b77dca110b0dc92c7bc8c0c9c1b608b9",
+      "ln_803ca65d559eeb424e48268cf266131c",
+      "ln_a9fd086bdef8b9bb09a901656e7c2642",
+      "ln_fb0927aad9d32097c3422894b754006b",
+      "ln_a65c4725a2aadc17c403cca282a747d3"
+     ]
+    }
+   ],
+   "requirement": "D-TF-81"
+  },
+  {
+   "build": "B27-series",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+    "committed_utc": "2026-12-01T21:43:32Z",
+    "parent": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+    "start_utc": "2026-12-01T21:43:32Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "def forward(self, now, forwarder, message_id, destination, reason,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "def project_inbox(self, now, attempt_id, call_id=None, mode=\"LAUNCH\"):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "def collect_outbox(self, now, attempt_id, call_id, files):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "def observe_session_reads(self, now, attempt_id, transcript,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer_mail.py",
+      "phrase": "def apply_action(router, plan, now, item, message, reasoning_id, objective,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def pump_mail(self, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "def _answer_engineer_mail(self, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "def _apply_forward(self, decision, decision_id, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/prompts.py",
+      "phrase": "MAIL_CLAUSE = ("
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::SystemPrincipalTests::test_each_system_principal_keeps_its_name_and_its_routes"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::SystemPrincipalTests::test_a_system_message_takes_no_reply"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::LifecycleTests::test_a_transition_the_lifecycle_does_not_allow_is_refused"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ForwardTests::test_a_forward_keeps_its_provenance_and_the_reply_reaches_the_asker"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ForwardTests::test_a_forward_goes_only_through_forward_to_the_other_role"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ReplyTests::test_a_session_answers_what_it_received_and_nothing_else"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::InboxTests::test_an_inbox_holds_each_message_and_an_index_of_their_bytes"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ReadTests::test_a_roles_reasoning_record_names_what_it_read"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ClosureTests::test_the_run_closes_its_own_mailboxes_with_each_disposition"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::EngineerMailTests::test_each_action_is_typed_recorded_and_carried_out"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_raised_problem_becomes_the_engineers_finding"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_spent_budget_asks_nobody_and_declines_questions"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::DelegatorMailTests::test_the_delegator_forwards_with_provenance_under_its_reasoning"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ContractClauseTests::test_the_clause_is_frozen_only_while_mail_is_on"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_CHAIN",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 58,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_BINDING",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 58,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_POLICY",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 41,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_LIFECYCLE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 58,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_NOTICE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 18,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_READ",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 35,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_REPLY",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 30,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "MAIL_FORWARD",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 4,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-82"
+  },
+  {
+   "build": "B27-series",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+    "committed_utc": "2026-12-02T04:18:17Z",
+    "parent": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+    "start_utc": "2026-12-02T04:18:17Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "def _observe_live_reads(self, router, att, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "self._observe_live_reads(router, att, now)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "if transcript else []\n        collected = self._collect_outbox(router, att, now)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "transcript_address=None, live=False):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/mail.py",
+      "phrase": "\"transcript_prefix\": prefix,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/autobot/autoswarm_transport.py",
+      "phrase": "def read_transcript(self, call_id):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::ReadTests::test_a_read_names_the_bytes_it_was_read_in"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::AnswerReadTests::test_a_running_sessions_answer_is_collected_after_its_read"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::AnswerReadTests::test_at_a_sessions_end_its_reads_come_before_its_outbox"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_mail_roles.py::TransportMailTests::test_a_running_sessions_transcript_is_read_as_it_stands"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_mail_roles.py::AnswerReadTests::test_without_a_transcript_to_read_the_answer_still_goes"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "MAIL_ANSWER_READ",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "mm_6b1a48da8b7c0e1d08817dd06ebd97e4",
+       [
+        "MAIL_ANSWER_READ: its session's transcript showed it read when its answer was collected (2026-12-02T00:39:54.661Z), and no read was recorded before the answer disposed of it"
+       ]
+      ],
+      [
+       "mm_fad16cf65b48adc0491a7f5a7583a68c",
+       [
+        "MAIL_ANSWER_READ: its session's transcript showed it read when its answer was collected (2026-12-02T01:25:24.443Z), and no read was recorded before the answer disposed of it"
+       ]
+      ],
+      [
+       "mm_20cf9cb63830e5724563731495c1d6ab",
+       [
+        "MAIL_ANSWER_READ: its session's transcript showed it read when its answer was collected (2026-12-01T23:36:07.448Z), and no read was recorded before the answer disposed of it"
+       ]
+      ],
+      [
+       "mm_47d3a41fd3ac72c232f5521f766cd84c",
+       [
+        "MAIL_ANSWER_READ: its session's transcript showed it read when its answer was collected (2026-12-01T22:51:41.085Z), and no read was recorded before the answer disposed of it"
+       ]
+      ]
+     ],
+     "failing_before_count": 4,
+     "items_after": 3,
+     "items_before": 4,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "PASS",
+     "check": "MAIL_READ",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 22,
+     "items_before": 13,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-83"
+  },
+  {
+   "build": "B27-series",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "committed_utc": "2026-12-02T16:46:05Z",
+    "parent": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+    "start_utc": "2026-12-02T16:46:05Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/realization.py",
+      "phrase": "def frozen_input(plan, objective):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/realization.py",
+      "phrase": "def validate(frozen):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/realization.py",
+      "phrase": "def record_admission(cur, objective_id, decision_id, policy_id, frozen,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/coordinator.py",
+      "phrase": "class DeclaredRealizationCoordinatorPolicy(CoordinatorPolicy):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/coordinator.py",
+      "phrase": "input_digest = realization.input_digest(frozen)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/runtime.py",
+      "phrase": "return DeclaredRealizationCoordinatorPolicy()"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_research_words_do_not_move_a_declared_engineer_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_ten_design_constraints_do_not_move_a_declared_engineer_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_simple_wording_does_not_move_a_declared_orchestrator_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_constraints_on_a_route_without_a_design_planner_are_found"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeterminismTests::test_the_same_frozen_objective_gets_the_same_decision"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeterminismTests::test_a_reachable_or_unreachable_model_changes_no_route"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DeterminismTests::test_the_decision_digest_is_the_objectives_exact_frozen_fields"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::HeldTests::test_an_undeclared_objective_is_held_with_no_decision_and_no_run"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::FrozenObjectiveTests::test_a_changed_declared_objective_is_refused_in_place"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DriverAdmissionTests::test_a_declaration_binds_whatever_policy_the_launch_was_given"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::DriverAdmissionTests::test_a_held_objective_is_planned_by_nobody"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "OBJECTIVE_REALIZATION",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "cd_8cc48df93def0bf7463369ee6ebe32ce",
+       [
+        "OBJECTIVE_REALIZATION: policy production-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_622ef3e6f47f91007205e40c30fe2145",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_0c861956653b060e9337fd52aee8de43",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_cbcbcbb05201e562db581b6be7be5cdc",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_6cd68811cb1a25462a7f151eb493f0be",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_a0b907745fa607856764dda9179ce098",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_d6811223cc688a5406bef470843f2371",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ],
+      [
+       "cd_82019eb3b6c481f8d9832009855402db",
+       [
+        "OBJECTIVE_REALIZATION: policy opus-coordinator/v1 routed it ORCHESTRATOR_ELEVATED from no declared realization"
+       ]
+      ]
+     ],
+     "failing_before_count": 8,
+     "items_after": 3,
+     "items_before": 8,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-84"
+  },
+  {
+   "build": "B27-series",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "committed_utc": "2026-12-02T16:46:05Z",
+    "parent": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+    "start_utc": "2026-12-02T16:46:05Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/design.py",
+      "phrase": "def design_request(run, node, objective):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/design.py",
+      "phrase": "def adopt_requests(plan, cur, cycle_id, input_digest, proposals, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "request = design.design_request(run, node, objective)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "design.adopt_requests(self.plan, cur, cycle_id, input_digest,"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignEntryTests::test_the_design_request_is_filed_and_no_separate_question_asked"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignEntryTests::test_the_planning_cycle_answers_the_request_and_completes_the_node"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignEntryTests::test_a_cycle_that_proposes_nothing_leaves_the_request_open"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::RunClosureTests::test_an_engineer_run_completes_with_its_objective"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "ENGINEERING_REASONING_APPLIED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "ENGINEERING_ROUTE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-85"
+  },
+  {
+   "build": "B27-series",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "committed_utc": "2026-12-02T16:46:05Z",
+    "parent": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+    "start_utc": "2026-12-02T16:46:05Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/design.py",
+      "phrase": "def record_planning_inputs(plan, cur, cycle_id, objectives, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "design.record_planning_inputs(self.plan, cur, cycle_id,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/policy.py",
+      "phrase": "entry[\"constraints_sha256\"] = objective.get(\"constraints_sha256\")"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_the_planner_is_shown_the_constraints_and_their_identity"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_each_cycle_records_the_constraint_identity_it_planned_from"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_the_assessment_is_given_the_constraints_too"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "DESIGN_CONSTRAINTS",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 24,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-86"
+  },
+  {
+   "build": "B27-series",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "committed_utc": "2026-12-02T16:46:05Z",
+    "parent": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+    "start_utc": "2026-12-02T16:46:05Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "def _assess_planned_units(self, proposals, cycle_id, objectives, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "proposals, refused, unit_map = self._assess_planned_units("
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/design.py",
+      "phrase": "def record_unit_assessment(plan, cur, row, now):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_a_ready_unit_is_admitted_seeded_with_its_assessment"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_an_infeasible_unit_is_refused_and_the_engineer_told"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_a_unit_awaiting_the_operator_is_not_admitted"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_the_assessment_names_no_execution_identity"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::OrchestrationRouteTests::test_the_engineer_never_plans_an_orchestrated_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_realization_routes.py::OrchestrationRouteTests::test_every_delegated_unit_is_assessed_before_admission"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "PASS",
+     "check": "ORCHESTRATION_ROUTE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 2,
+     "items_before": 8,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-87"
+  },
+  {
+   "build": "B27-series",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+    "committed_utc": "2026-12-02T17:07:35Z",
+    "parent": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "start_utc": "2026-12-02T17:07:35Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/ownership.py",
+      "phrase": "def owner_of(plan, finding):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/ownership.py",
+      "phrase": "def assign_owners(plan, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/ownership.py",
+      "phrase": "def record_stimuli(plan, cur, finding_ids, planner, reasoning_ref, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "owned = ownership.assign_owners(self.plan, now)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "ownership.ENGINEER, \"cycle:%s\" % cycle_id, now)"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_an_orchestrated_unit_is_the_delegators"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_engineer_planned_work_is_the_engineers"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_direct_units_finding_has_no_planner"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_no_known_work_is_named_ownerless"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_each_planner_is_stimulated_once_by_a_finding"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_consumed_finding_is_never_given_an_owner_later"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_finding_promotion.py::OwnerStimulusTests::test_a_design_routes_finding_stimulates_engineer_planning_once"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_finding_promotion.py::OwnerStimulusTests::test_an_orchestrated_finding_stimulates_the_delegator_once"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "FINDING_OWNERSHIP",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "fnd:c01600dbef6e7385de2c004779370d5c318a8afc49e410580e657349d10146d4",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c45a82515e81f52d2f06b1a8997d0878e3d5ad70804e657e6945fc5847bc3968",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c8287ea28033957f0ca1d7e56471e0facb764b083566d339febd1015042193b7",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:04700158b11e755a8957dfd5aa5c809c121ac2dc70070893ec912494750152d5",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:e617f29a9b1d7b8dfdbed0106127555f242a9792a98e36c9e4a43068c135c418",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:0d35071b19080376b2d5b7cfac47a777e9110922edd94c549b5e93c3062b7824",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:128a3f458f26180ed5bc3b04b9fad84c57a3aaae00422cc0fe8ac73ccf7e4c1a",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:67c0996a3e17b210aa7f25975fe26edd4a955f0302995647c9dc8eaa7255fbf0",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:54056ea6501cb4df7bd04b94084f95171e21f15dfff77d4426b7671d31775aa6",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c74342edbd1eb8303fe76f571b7c9eb032b37783ce490d07be615e2fc0aa3182",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:fef8531df1b024bede46c50f6b6158789a6c5cb24f03da23ef179c3780b128ce",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:22be794a8f1440ff4ce4a66de084b4b62ff5273f149754631333111b4ea9bf19",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:53bbb20be782d838b9baabbabd59aaf96aa04c155f10e55234553317c49e481d",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:a3822f8fae2af94f1d3aa2e50b661820b4cb5c8baf2e1d2e4330b16d84a1f450",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:b5b23be25bb142eacb3134a5119009c7da5b00e97e6362ef199a633bef716bb4",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:ada2fc3853bb54f351bb90d90eaa01329279f441412d202e769fb5ad22d1c26c",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d69d587a2113a984a16e8ce6d4c8c0a11747ca2b746fa11012529f33ef877784",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:1f76bd91b7de727b7c962192c21c945b165030ac03497826f944961ecb9e46fd",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:385c37fb3418a19a5a42624664b4f5c49a58ebd3631006e487ccc5e7e7275dca",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:4ff2ec63f7bba0b23d5ce0aa4e7985fa297279f010146ea36addcbe609127122",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:97e1d4a23cd0b96bd5921cfbc035f918555bf0e9611ea4448f97eb83216c259f",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d22ae516fc45aa1a2456b2675386c96611a1fbc616eb45cb06352de95e799880",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:fcfe91bb9cfb44b39df521380b9b95c983931b6eb0c98e5f83bf6c6af8f44392",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:902dbcbeeae434662cfd75f22288e1e4414cf886ca9e4afd44c9ea07908d28c8",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9b8822735722a72c7e85b6b202b35bc926df3f2fc62027ea1be8b9001141c567",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:a9540bd97a078f2fff966139b468e026725fbef6e5c46974988f62a5f964f27e",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:aebb1df98ca36d06466a426ff7f812b50ba8296ff7988d1c4c9778388a9f976d",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:ee48a8d15c1ccab9c94f34eea707fa5b3c42ad8733003f0420a9ab33cecc9c6b",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9d27ba8cf98712e6e51cfbd65a400e2853c04d2720a43c735d7ee7a4f04a41a3",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:3e2e06737d693fb3716456d4841957e89b4aa447da9b54a28541f9fb32f0d188",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:eff681b46c0863abd84da1200f4c0664d81109644eb648c5f04d566ac35286bf",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d10de465725f48efe3318b96174a26799b185dda44efd70d59b837a38e24e786",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:12d57327a02deed02e23c8b02be6248be5067a103281b32261ae8e2c06b21e86",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:7c9e24805bd66fdd51084979b66e45aabb5e802a3d2646de5c912a70898e6503",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:828bf53e9d6fc9a870fcd4fe89d6afdb9076cba252a6f5f3c5506c7834e312c7",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9f4dc5ff1da17f7596b62b3d10706cd0d709fbfb4ba6a357b12c7d1a3cf6e082",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d1f1da818e604ca3824bae3e51e36b98dbcc6c5fe92179a2034aacb7288faae6",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:f7db3625956c2e45cb55c48f57b1fa12809eb55771da53a45495a9ce26728c86",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:3acfcf2c917ac28223346c5883dd24b7491e3b232cd797ca9161a98af9759438",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:66511d30aab7a0d3664d21d90eb78023195c5834b3d83957f938a05836dbd403",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ]
+     ],
+     "failing_before_count": 229,
+     "items_after": 62,
+     "items_before": 229,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-88"
+  },
+  {
+   "build": "B27-series",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+    "committed_utc": "2026-12-02T17:07:35Z",
+    "parent": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+    "start_utc": "2026-12-02T17:07:35Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/candidates.py",
+      "phrase": "def dedup_key(candidate):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/candidates.py",
+      "phrase": "def admit_candidates(plan, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/candidates.py",
+      "phrase": "def objective_fulfillment(plan, objective_id, _seen=None):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "basis[\"required_objectives\"] = required"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "promoted = candidate_lib.admit_candidates(self.plan, now)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "def _apply_propose_objective(self, decision, decision_id, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/engineer.py",
+      "phrase": "def _dispose_candidate(self, proposal, cycle_id, now):"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_states_everything_admission_needs"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_only_the_engineer_and_the_delegator_propose"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_whose_findings_do_not_exist_is_refused"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_pointing_to_the_wrong_parent_is_refused"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_planner_cannot_promote_a_finding_it_does_not_own"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_two_findings_of_one_problem_converge_on_one_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::CandidateTests::test_follow_on_chains_are_bounded"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_discovered_child_never_holds_back_its_parent"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_required_child_holds_back_its_parent_until_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_finding_promotion.py::PromotionTests::test_the_engineer_promotes_a_finding_it_owns_into_an_objective"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_finding_promotion.py::PromotionTests::test_the_delegator_promotes_a_finding_of_its_run"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "OBJECTIVE_CANDIDATE",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "OBJECTIVE_PROMOTION",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "OBJECTIVE_DEDUPLICATION",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "OPEN",
+     "check": "OBJECTIVE_RELATION",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 0,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-89"
+  },
+  {
+   "build": "B27-series",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+    "committed_utc": "2026-12-02T19:18:08Z",
+    "parent": "bb379012be485d396d371addc36d0cd5146a1c2f",
+    "start_utc": "2026-12-02T19:18:08Z"
+   },
+   "fix_shown": "OPEN",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "basis[\"own_fulfillment\"] = status"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "def engineer_run_outcome(plan, ro, run):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/candidates.py",
+      "phrase": "\"own_fulfillment\") or FULFILLED"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/ownership.py",
+      "phrase": "def owned_elsewhere(plan, finding_ids, principal):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "elsewhere = _ownership.owned_elsewhere("
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "outcome = engineer_run_outcome(self.plan, self.ro, dict(run))"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_parent_completed_awaiting_is_fulfilled_once_its_child_is"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_finding_promotion.py::SharedSequenceTests::test_a_shared_units_finding_is_shown_only_to_its_owners_delegator"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_objective_realization.py::RunClosureTests::test_an_engineer_run_whose_work_was_given_up_is_not_fulfilled"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_parent_awaiting_and_short_of_its_own_work_stays_short"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_required_child_holds_back_its_parent_until_fulfilled"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "OPEN",
+     "before": "PASS",
+     "check": "OBJECTIVE_RELATION",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 0,
+     "items_before": 1,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "FINDING_OWNERSHIP",
+     "failing_after": [],
+     "failing_before": [
+      [
+       "fnd:c01600dbef6e7385de2c004779370d5c318a8afc49e410580e657349d10146d4",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c45a82515e81f52d2f06b1a8997d0878e3d5ad70804e657e6945fc5847bc3968",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c8287ea28033957f0ca1d7e56471e0facb764b083566d339febd1015042193b7",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:04700158b11e755a8957dfd5aa5c809c121ac2dc70070893ec912494750152d5",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:e617f29a9b1d7b8dfdbed0106127555f242a9792a98e36c9e4a43068c135c418",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:0d35071b19080376b2d5b7cfac47a777e9110922edd94c549b5e93c3062b7824",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:128a3f458f26180ed5bc3b04b9fad84c57a3aaae00422cc0fe8ac73ccf7e4c1a",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:67c0996a3e17b210aa7f25975fe26edd4a955f0302995647c9dc8eaa7255fbf0",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:54056ea6501cb4df7bd04b94084f95171e21f15dfff77d4426b7671d31775aa6",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:c74342edbd1eb8303fe76f571b7c9eb032b37783ce490d07be615e2fc0aa3182",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:fef8531df1b024bede46c50f6b6158789a6c5cb24f03da23ef179c3780b128ce",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:22be794a8f1440ff4ce4a66de084b4b62ff5273f149754631333111b4ea9bf19",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:53bbb20be782d838b9baabbabd59aaf96aa04c155f10e55234553317c49e481d",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:a3822f8fae2af94f1d3aa2e50b661820b4cb5c8baf2e1d2e4330b16d84a1f450",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:b5b23be25bb142eacb3134a5119009c7da5b00e97e6362ef199a633bef716bb4",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:ada2fc3853bb54f351bb90d90eaa01329279f441412d202e769fb5ad22d1c26c",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d69d587a2113a984a16e8ce6d4c8c0a11747ca2b746fa11012529f33ef877784",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:1f76bd91b7de727b7c962192c21c945b165030ac03497826f944961ecb9e46fd",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:385c37fb3418a19a5a42624664b4f5c49a58ebd3631006e487ccc5e7e7275dca",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:4ff2ec63f7bba0b23d5ce0aa4e7985fa297279f010146ea36addcbe609127122",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:97e1d4a23cd0b96bd5921cfbc035f918555bf0e9611ea4448f97eb83216c259f",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d22ae516fc45aa1a2456b2675386c96611a1fbc616eb45cb06352de95e799880",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:fcfe91bb9cfb44b39df521380b9b95c983931b6eb0c98e5f83bf6c6af8f44392",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:902dbcbeeae434662cfd75f22288e1e4414cf886ca9e4afd44c9ea07908d28c8",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9b8822735722a72c7e85b6b202b35bc926df3f2fc62027ea1be8b9001141c567",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:a9540bd97a078f2fff966139b468e026725fbef6e5c46974988f62a5f964f27e",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:aebb1df98ca36d06466a426ff7f812b50ba8296ff7988d1c4c9778388a9f976d",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:ee48a8d15c1ccab9c94f34eea707fa5b3c42ad8733003f0420a9ab33cecc9c6b",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9d27ba8cf98712e6e51cfbd65a400e2853c04d2720a43c735d7ee7a4f04a41a3",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:3e2e06737d693fb3716456d4841957e89b4aa447da9b54a28541f9fb32f0d188",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:eff681b46c0863abd84da1200f4c0664d81109644eb648c5f04d566ac35286bf",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d10de465725f48efe3318b96174a26799b185dda44efd70d59b837a38e24e786",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:12d57327a02deed02e23c8b02be6248be5067a103281b32261ae8e2c06b21e86",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:7c9e24805bd66fdd51084979b66e45aabb5e802a3d2646de5c912a70898e6503",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:828bf53e9d6fc9a870fcd4fe89d6afdb9076cba252a6f5f3c5506c7834e312c7",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:9f4dc5ff1da17f7596b62b3d10706cd0d709fbfb4ba6a357b12c7d1a3cf6e082",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:d1f1da818e604ca3824bae3e51e36b98dbcc6c5fe92179a2034aacb7288faae6",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:f7db3625956c2e45cb55c48f57b1fa12809eb55771da53a45495a9ce26728c86",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:3acfcf2c917ac28223346c5883dd24b7491e3b232cd797ca9161a98af9759438",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ],
+      [
+       "fnd:66511d30aab7a0d3664d21d90eb78023195c5834b3d83957f938a05836dbd403",
+       [
+        "FINDING_OWNERSHIP: consumed in cycle 1 with no recorded owner"
+       ]
+      ]
+     ],
+     "failing_before_count": 229,
+     "items_after": 56,
+     "items_before": 235,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-90"
+  },
+  {
+   "build": "B27-series",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+    "committed_utc": "2026-12-03T01:46:00Z",
+    "parent": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+    "start_utc": "2026-12-03T01:46:00Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "\"O18\": \"finished without a candidate\""
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def _stranded_outcome(ro, store, node, seq, attempt):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "SESSION_ONLY_SEQUENCES = HALTED_SEQUENCES + (\"EXECUTING\",)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/closure.py",
+      "phrase": "if item.get(\"state\") in SESSION_ONLY_SEQUENCES"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "effect = candidate_effect(text)"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_stranded_attempts.py::StrandedOutcomeTests::test_a_finished_attempt_of_an_executing_sequence_is_o18"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_stranded_attempts.py::StrandedDischargeTests::test_a_replaced_sequence_with_a_stranded_attempt_is_discharged"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_the_stranded_unit_is_o18_and_its_review_waits_behind_it"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_a_retired_stranded_unit_lets_the_run_complete"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_a_revised_stranded_unit_runs_again_and_the_run_completes"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "PASS",
+     "check": "END_STATE_CONVERGED",
+     "failing_after": [],
+     "failing_before": [],
+     "failing_before_count": 0,
+     "items_after": 1,
+     "items_before": 9,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-91"
+  },
+  {
+   "build": "B27-series",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+    "committed_utc": "2026-12-03T04:06:50Z",
+    "parent": "4f504b9e992278495fdf97b4542573ef376e6e25",
+    "start_utc": "2026-12-03T04:06:50Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "\"O19\": \"verified, awaiting publication authority\""
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def publication_wait(plan, ro, node, store=None):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/outcomes.py",
+      "phrase": "def _publication_outcome(plan, ro, node, store):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "def _authority_wait(self, run, waits, now):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/driver.py",
+      "phrase": "waits = publication_waits(self.plan, self.ro, nodes,"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/orchestrator.py",
+      "phrase": "return {\"status\": \"WAITING\", \"authority_waits\": waits,"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_verified_candidate_without_a_permit_is_o19"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_it_takes_no_decision"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_direct_run_waits_without_a_delegator_outcome"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_every_derivation_and_its_digest_are_the_same"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_the_verified_unit_is_o19_and_the_run_waits_active"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_second_end_state_changes_nothing"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_the_delegators_retry_revision_and_retirement_are_refused"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_permit_publishes_the_same_candidate_and_the_review_proceeds"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_restart_during_the_wait_derives_the_same_outcome"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_candidate_whose_verification_is_incomplete_is_another_state"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_an_attempt_that_froze_no_candidate_is_o18"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_permit_use_left_or_reserved_is_no_wait"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_publication_already_begun_is_no_wait"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_read_only_work_or_a_failed_verification_is_no_wait"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "PUBLICATION_WAIT_OUTCOME",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+       [
+        "PUBLICATION_WAIT_OUTCOME: it waited for publication authority and no wait was recorded: the end state retired it",
+        "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_BINDING: its unit was cancelled while it waited",
+        "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4 was applied while it waited (driver/end-state (DEC-36))",
+        "PUBLICATION_WAIT_CLOSURE: its run completed at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_CLOSURE: its objective completed at 2026-12-03T02:38:53.680Z while it waited"
+       ]
+      ]
+     ],
+     "failing_before_count": 1,
+     "items_after": 1,
+     "items_before": 1,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "PUBLICATION_WAIT_BINDING",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+       [
+        "PUBLICATION_WAIT_OUTCOME: it waited for publication authority and no wait was recorded: the end state retired it",
+        "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_BINDING: its unit was cancelled while it waited",
+        "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4 was applied while it waited (driver/end-state (DEC-36))",
+        "PUBLICATION_WAIT_CLOSURE: its run completed at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_CLOSURE: its objective completed at 2026-12-03T02:38:53.680Z while it waited"
+       ]
+      ]
+     ],
+     "failing_before_count": 1,
+     "items_after": 1,
+     "items_before": 1,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "PUBLICATION_WAIT_AUTHORITY",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+       [
+        "PUBLICATION_WAIT_OUTCOME: it waited for publication authority and no wait was recorded: the end state retired it",
+        "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_BINDING: its unit was cancelled while it waited",
+        "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4 was applied while it waited (driver/end-state (DEC-36))",
+        "PUBLICATION_WAIT_CLOSURE: its run completed at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_CLOSURE: its objective completed at 2026-12-03T02:38:53.680Z while it waited"
+       ]
+      ]
+     ],
+     "failing_before_count": 1,
+     "items_after": 1,
+     "items_before": 1,
+     "open_after": []
+    },
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "PUBLICATION_WAIT_CLOSURE",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+       [
+        "PUBLICATION_WAIT_OUTCOME: it waited for publication authority and no wait was recorded: the end state retired it",
+        "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_BINDING: its unit was cancelled while it waited",
+        "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4 was applied while it waited (driver/end-state (DEC-36))",
+        "PUBLICATION_WAIT_CLOSURE: its run completed at 2026-12-03T02:38:53.680Z while it waited",
+        "PUBLICATION_WAIT_CLOSURE: its objective completed at 2026-12-03T02:38:53.680Z while it waited"
+       ]
+      ]
+     ],
+     "failing_before_count": 1,
+     "items_after": 1,
+     "items_before": 1,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-92"
+  },
+  {
+   "build": "B27-series",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+    "committed_utc": "2026-12-03T04:07:46Z",
+    "parent": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+    "start_utc": "2026-12-03T04:07:46Z"
+   },
+   "fix_shown": "PASS",
+   "independent_proof": "PASS",
+   "mechanism": "PASS",
+   "mechanism_detail": {
+    "frozen_paths_touched": [],
+    "phrases": [
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/environment.py",
+      "phrase": "def diagnose(kind, verdict, facts):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/environment.py",
+      "phrase": "def record_diagnosis(plan, now, kind, subject):"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/environment.py",
+      "phrase": "DIAGNOSER = \"environment-diagnosis/v1\""
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/cli.py",
+      "phrase": "environment.record_diagnosis(rt.plan, now, environment.LAUNCH, launch_id)"
+     },
+     {
+      "in_commit": true,
+      "in_parent": false,
+      "path": "src/intelligence/taskforce.py",
+      "phrase": "environment.record_diagnosis(self.plan, now, environment.HALT,"
+     }
+    ],
+    "tests": [
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_consistent_launch_is_diagnosed_nothing_differs"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_launch_no_closure_accepts_is_diagnosed_the_interpreter"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_halt_on_another_interpreter_is_diagnosed_the_interpreter"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_halt_whose_interpreter_is_admitted_is_not_the_interpreter"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_the_diagnosis_is_recorded_once_and_apart_from_the_evidence"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "FAILED",
+      "test": "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_subject_with_no_evidence_has_no_diagnosis"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_on_the_pinned_interpreter_is_consistent"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once"
+     },
+     {
+      "commit": "PASSED",
+      "detects": true,
+      "parent": "PASSED",
+      "test": "tests/autobot/test_environment_evidence.py::IncidentRegressionTests::test_the_classification_stands_whatever_the_engineer_says"
+     }
+    ],
+    "tests_run": true
+   },
+   "production_evidence": [
+    {
+     "after": "PASS",
+     "before": "FAIL",
+     "check": "ENVIRONMENT_DIAGNOSIS",
+     "defect_shown": true,
+     "failing_after": [],
+     "failing_before": [
+      [
+       "sq_fd50b4625466281f3add362f377d05c6",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ],
+      [
+       "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+       [
+        "no environment evidence was recorded",
+        "a diagnosis names no interpreter: it contradicts the environment evidence"
+       ]
+      ]
+     ],
+     "failing_before_count": 3,
+     "items_after": 2,
+     "items_before": 9,
+     "open_after": []
+    }
+   ],
+   "requirement": "D-TF-93"
+  }
+ ]
+}

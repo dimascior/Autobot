@@ -1,0 +1,56 @@
+{
+ "budget": {
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "max_attempts",
+    "max_contracts",
+    "max_outside_specialists",
+    "max_repairs",
+    "max_retention_decisions",
+    "objective_id",
+    "set_by",
+    "set_utc"
+   ],
+   "primary_key": {
+    "objective_id": "obj-o19-20261203043208"
+   },
+   "row_sha256": "sha256:df6c2e074a9106dc6f0baf0f949aea1044711d8398a638596c7b27929662a618",
+   "table": "objective_budgets"
+  },
+  "max_attempts": 4,
+  "max_contracts": 3,
+  "max_outside_specialists": 3,
+  "max_repairs": 1,
+  "max_retention_decisions": 1
+ },
+ "document": "objective.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "objective": {
+  "completed_utc": null,
+  "created_utc": "2026-12-03T04:32:09.244Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "authored_by",
+    "completed_utc",
+    "constraints",
+    "consumed_in_cycle",
+    "created_utc",
+    "objective_id",
+    "realization",
+    "status",
+    "text"
+   ],
+   "primary_key": {
+    "objective_id": "obj-o19-20261203043208"
+   },
+   "row_sha256": "sha256:da9182d95325b1df27ddf02b1e59202c9d2dda0e18dd1bcc0e324ee62620dc88",
+   "table": "objectives"
+  },
+  "status": "ACTIVE",
+  "text_sha256": "sha256:7842ef453a2a200fec5c4822375247566f0e405015d7ee5dcdd182e4d4bb662b"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1"
+}

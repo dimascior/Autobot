@@ -1,0 +1,65 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4",
+   "binding": [
+    "write_pub_boundary",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-948egso9",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_3c8566bc9cd9385f665710635a1552d4]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 19,
+   "governed_calls": 21,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4"
+    },
+    "row_sha256": "sha256:310191361ed5b613cc9b31249a7d234ce39265a94537e106fd9374b154f0c107",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 1444,
+    "cas": "sha256:48fa156b971967c98852ee6d535875991fbd0c832622ff1f8e57949f7367c70e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4"
+    },
+    "sha256": "sha256:48fa156b971967c98852ee6d535875991fbd0c832622ff1f8e57949f7367c70e"
+   },
+   "role": "builder",
+   "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d",
+   "session_id": "d6ffe3d9-85ec-4d0b-8efa-7a28b3857233",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 787194,
+    "cas": "sha256:f8173b080bc0a70fff53010f8054f5e42ec95a3333fe2e42936cfdce2bd885dc",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4"
+    },
+    "sha256": "sha256:f8173b080bc0a70fff53010f8054f5e42ec95a3333fe2e42936cfdce2bd885dc"
+   },
+   "worktree": null
+  }
+ ]
+}
