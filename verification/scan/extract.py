@@ -63,7 +63,10 @@ from urllib.request import pathname2url
 # what became of it (D-TF-104); self_update.json states the paths each
 # standing grant's commit changes, as Git has them, and the refusals
 # (D-TF-102).
-EXTRACTOR_ID = "scan-extractor/v13"
+# v14 (work order 5): seats.json (D-TF-106: the Taskforce's seats, the
+# decisions that gave them, and the demonstrations those rest on with the
+# judgments stated on exactly their results).
+EXTRACTOR_ID = "scan-extractor/v14"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -2602,6 +2605,87 @@ class Ledger:
             "source": self.plan_ref("project_assignments", assignment)
             if assignment else None}
 
+    def seats(self):
+        """D-TF-106 (work order 5): the Taskforce's seats; every workforce
+        decision with the demonstrations it binds; and each of those
+        demonstrations, and every qualifying one: whose it is and of what,
+        the unit of work it is evidence of, and what the finished, examined
+        reviews of exactly its record judged, oldest first."""
+        def has(table):
+            return first(self.intel, "SELECT name FROM sqlite_master WHERE"
+                                     " type = 'table' AND name = ?",
+                         (table,)) is not None
+
+        if not (has("retention_decisions") and
+                has("capability_demonstrations") and has("taskforce_seats")):
+            return {"seats": [], "decisions": [], "demonstrations": []}
+        said = {}
+        for a in fetch(self.intel, "SELECT sequence_id, execution FROM"
+                                   " project_assignments ORDER BY"
+                                   " sequence_id, attempt_ordinal"):
+            review = (loads(a["execution"], {}) or {}).get("review")
+            if isinstance(review, dict):
+                said[a["sequence_id"]] = review
+        judged = {}
+        for p in fetch(self.intel, "SELECT sequence_id, body FROM proposals"
+                                   " WHERE class = 'REQUEST_REVIEW' AND"
+                                   " sequence_id IS NOT NULL ORDER BY"
+                                   " created_utc, rowid"):
+            of = (loads(p["body"], {}) or {}).get("review_of")
+            record = of.get("record_hash") if isinstance(of, dict) else of
+            review = said.get(p["sequence_id"]) or {}
+            accepted = self.accepted.get(p["sequence_id"])
+            if record and accepted and review.get("verdict") == "EXAMINED" \
+                    and review.get("judgment"):
+                entry = [p["sequence_id"], review["judgment"], accepted[3]]
+                if entry not in judged.setdefault(record, []):
+                    judged[record].append(entry)
+        decisions = [{
+            "decision_id": c["decision_id"], "kind": c["kind"],
+            "specialist_id": c["specialist_id"], "seat_id": c["seat_id"],
+            "capability": c["capability"], "role": c["role"],
+            "demonstration_ids": loads(c["demonstration_ids"], []) or [],
+            "decided_by": c["decided_by"], "decided_utc": c["decided_utc"],
+            "source": self.plan_ref("retention_decisions", c)}
+            for c in fetch(self.intel, "SELECT * FROM retention_decisions"
+                                       " ORDER BY decided_utc, rowid")]
+        bound = {d for c in decisions for d in c["demonstration_ids"]}
+        work = {a["assignment_id"]: a for a in fetch(
+            self.intel, "SELECT assignment_id, orchestration_node_id,"
+                        " workstream_id FROM project_assignments")}
+        demonstrations = []
+        for d in fetch(self.intel, "SELECT * FROM capability_demonstrations"
+                                   " ORDER BY recorded_utc, rowid"):
+            if d["outcome"] != "QUALIFYING" and \
+                    d["demonstration_id"] not in bound:
+                continue
+            a = work.get(d["assignment_id"]) or {}
+            unit = "node:" + a["orchestration_node_id"] \
+                if a.get("orchestration_node_id") else (
+                    "workstream:" + a["workstream_id"]
+                    if a.get("workstream_id")
+                    else "sequence:" + str(d["sequence_id"]))
+            demonstrations.append({
+                "demonstration_id": d["demonstration_id"],
+                "specialist_id": d["specialist_id"],
+                "capability": d["capability"], "role": d["role"],
+                "outcome": d["outcome"], "recorded_utc": d["recorded_utc"],
+                "sequence_id": d["sequence_id"],
+                "attempt_id": d["attempt_id"],
+                "record_hash": d["record_hash"], "unit": unit,
+                "judgments": sorted(judged.get(d["record_hash"]) or [],
+                                    key=lambda j: (instant_key(j[2]), j[0])),
+                "source": self.plan_ref("capability_demonstrations", d)})
+        return {"seats": [{
+            "seat_id": s["seat_id"], "specialist_id": s["specialist_id"],
+            "capability": s["capability"], "role": s["role"],
+            "status": s["status"],
+            "retained_since_utc": s["retained_since_utc"],
+            "source": self.plan_ref("taskforce_seats", s)}
+            for s in fetch(self.intel, "SELECT * FROM taskforce_seats ORDER"
+                                       " BY seat_id")],
+            "decisions": decisions, "demonstrations": demonstrations}
+
     def self_update(self):
         """D-TF-96, D-TF-97 (work order 5): the standing engineering
         objective and its recorded scope; every scope it has had; its
@@ -3599,6 +3683,7 @@ def build(args):
     engineering = ledger.engineering()
     self_update = ledger.self_update()
     changes = ledger.changes()
+    seats = ledger.seats()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -3702,6 +3787,7 @@ def build(args):
     write("engineering.json", engineering)
     write("self_update.json", self_update)
     write("changes.json", changes)
+    write("seats.json", seats)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)

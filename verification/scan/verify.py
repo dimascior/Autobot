@@ -125,8 +125,9 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 # is a failure only when the snapshot holds what they would state.
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
                  "mail.json", "realization.json", "publication.json",
-                 "engineering.json", "self_update.json", "changes.json")
-VERDICTS = ("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
+                 "engineering.json", "self_update.json", "changes.json",
+                 "seats.json")
+VERDICTS =("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
 # ------------------------------------------------------------------ basics
@@ -2636,6 +2637,90 @@ class Derivation:
                 if meta else None})
         return {"runs": runs}
 
+    def seats(self):
+        """D-TF-106, re-derived on the verifier's own reading: the seats,
+        the workforce decisions, and the demonstrations they rest on (and
+        every qualifying one) with the judgments of exactly their records."""
+        tables = {r["name"] for r in self.intel.rows(
+            "SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if not {"retention_decisions", "capability_demonstrations",
+                "taskforce_seats"} <= tables:
+            return {"seats": [], "decisions": [], "demonstrations": []}
+        stated, where = {}, {}
+        for a in self.intel.rows("SELECT * FROM project_assignments ORDER BY"
+                                 " sequence_id, attempt_ordinal"):
+            where[a["assignment_id"]] = a
+            execution = parse(a["execution"], {})
+            review = execution.get("review") if isinstance(
+                execution, dict) else None
+            if isinstance(review, dict):
+                stated[a["sequence_id"]] = review
+        of_record = {}
+        for p in self.intel.rows("SELECT * FROM proposals ORDER BY"
+                                 " created_utc, rowid"):
+            sid = p["sequence_id"]
+            if p["class"] != "REQUEST_REVIEW" or not sid or \
+                    sid not in self.accepted:
+                continue
+            body = parse(p["body"], {})
+            of = body.get("review_of") if isinstance(body, dict) else None
+            record = of.get("record_hash") if isinstance(of, dict) else of
+            review = stated.get(sid) or {}
+            if record and review.get("verdict") == "EXAMINED" and \
+                    review.get("judgment"):
+                of_record.setdefault(record, {})[sid] = [
+                    sid, review["judgment"], self.accepted[sid][3]]
+        decisions = []
+        for c in self.intel.rows("SELECT * FROM retention_decisions ORDER BY"
+                                 " decided_utc, rowid"):
+            ids = parse(c["demonstration_ids"], [])
+            decisions.append({
+                "decision_id": c["decision_id"], "kind": c["kind"],
+                "specialist_id": c["specialist_id"],
+                "seat_id": c["seat_id"], "capability": c["capability"],
+                "role": c["role"],
+                "demonstration_ids": ids if isinstance(ids, list) else [],
+                "decided_by": c["decided_by"],
+                "decided_utc": c["decided_utc"],
+                "source": self.pref("retention_decisions", c)})
+        named = set()
+        for c in decisions:
+            named.update(c["demonstration_ids"])
+        demonstrations = []
+        for d in self.intel.rows("SELECT * FROM capability_demonstrations"
+                                 " ORDER BY recorded_utc, rowid"):
+            if not (d["outcome"] == "QUALIFYING" or
+                    d["demonstration_id"] in named):
+                continue
+            a = where.get(d["assignment_id"]) or {}
+            if a.get("orchestration_node_id"):
+                unit = "node:" + a["orchestration_node_id"]
+            elif a.get("workstream_id"):
+                unit = "workstream:" + a["workstream_id"]
+            else:
+                unit = "sequence:" + str(d["sequence_id"])
+            demonstrations.append({
+                "demonstration_id": d["demonstration_id"],
+                "specialist_id": d["specialist_id"],
+                "capability": d["capability"], "role": d["role"],
+                "outcome": d["outcome"], "recorded_utc": d["recorded_utc"],
+                "sequence_id": d["sequence_id"],
+                "attempt_id": d["attempt_id"],
+                "record_hash": d["record_hash"], "unit": unit,
+                "judgments": sorted(
+                    (of_record.get(d["record_hash"]) or {}).values(),
+                    key=lambda j: (instant_key(j[2]), j[0])),
+                "source": self.pref("capability_demonstrations", d)})
+        return {"seats": [{
+            "seat_id": s["seat_id"], "specialist_id": s["specialist_id"],
+            "capability": s["capability"], "role": s["role"],
+            "status": s["status"],
+            "retained_since_utc": s["retained_since_utc"],
+            "source": self.pref("taskforce_seats", s)}
+            for s in self.intel.rows("SELECT * FROM taskforce_seats ORDER BY"
+                                     " seat_id")],
+            "decisions": decisions, "demonstrations": demonstrations}
+
     def self_update(self):
         """D-TF-96, D-TF-97, re-derived on the verifier's own reading: the
         standing objective and its scope, its scopes, receipts, decided
@@ -3016,6 +3101,7 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["engineering.json"] = d.engineering()
     truth["self_update.json"] = d.self_update()
     truth["changes.json"] = d.changes()
+    truth["seats.json"] = d.seats()
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -3915,6 +4001,75 @@ def publication_items(checks, kind):
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("publication") or [] if kind in c["checks"]
             and c["checks"][kind] != "NOT_APPLICABLE"]
+
+
+# ------------------------------ the seats' evidence (D-TF-106; WO5)
+# Work order 5, section 30, on this verifier's own reading of the rules that
+# give a seat (DEC-22, DEC-25, independence/v1): each decision that retains a
+# specialist or establishes a seat binds demonstrations that qualify, are that
+# specialist's own work of that capability and role, were recorded before it,
+# and are of results no review had rejected by then (the newest finished,
+# examined, judged review of exactly that record); a seat is established on at
+# least three of them, each of its own sequence and unit of work.
+
+SEAT_KINDS = ("SEAT_EVIDENCE",)
+SEAT_GIVING = ("RETAIN", "ESTABLISH")
+SEAT_THRESHOLD = 3     # workforce.established_threshold
+
+
+def seat_checks(truth):
+    """SEAT_EVIDENCE, one item per decision that gave a seat, dated by it."""
+    doc = truth.get("seats.json") or {}
+    known = {d["demonstration_id"]: d for d in doc.get("demonstrations")
+             or []}
+    out = []
+    for c in doc.get("decisions") or []:
+        if c["kind"] not in SEAT_GIVING:
+            continue
+        found, units, sequences = [], set(), set()
+        if not c["demonstration_ids"]:
+            found.append("it binds no demonstration")
+        for did in c["demonstration_ids"]:
+            d = known.get(did)
+            if d is None:
+                found.append("%s is not a recorded demonstration" % did)
+                continue
+            if (d["specialist_id"], d["capability"], d["role"]) != (
+                    c["specialist_id"], c["capability"], c["role"]):
+                found.append("%s is not this specialist's %s/%s work"
+                             % (did, c["capability"], c["role"]))
+            if d["outcome"] != "QUALIFYING":
+                found.append("%s does not qualify" % did)
+            if instant_key(d["recorded_utc"]) > instant_key(
+                    c["decided_utc"]):
+                found.append("%s was recorded after it" % did)
+            by_then = [j for j in d.get("judgments") or []
+                       if instant_key(j[2]) <= instant_key(c["decided_utc"])]
+            if by_then and by_then[-1][1] == "REJECT":
+                found.append("%s is of a result its review %s had rejected"
+                             % (did, by_then[-1][0]))
+            units.add(d["unit"])
+            sequences.add(d["sequence_id"])
+        if c["kind"] == "ESTABLISH" and \
+                min(len(units), len(sequences)) < SEAT_THRESHOLD:
+            found.append("it rests on %d unit(s) of work (at least %d)"
+                         % (min(len(units), len(sequences)),
+                            SEAT_THRESHOLD))
+        out.append({"subject": c["decision_id"], "kind": c["kind"],
+                    "when": c["decided_utc"],
+                    "checks": {"SEAT_EVIDENCE": "FAIL" if found
+                               else "PASS"},
+                    "problems": ["SEAT_EVIDENCE: " + p for p in found],
+                    "derived": {"seat_id": c["seat_id"],
+                                "units": len(units)}})
+    return out
+
+
+def seat_items(checks, kind):
+    """D-TF-106's production reading: one item per decision that gave a
+    seat."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("seats") or [] if kind in c["checks"]]
 
 
 # ---------------------------- a publication begun (D-TF-104; WO5)
@@ -5364,7 +5519,9 @@ REALIZATION_KINDS = ("OBJECTIVE_REALIZATION", "ENGINEERING_ROUTE",
                      "OBJECTIVE_CANDIDATE", "OBJECTIVE_PROMOTION",
                      "OBJECTIVE_DEDUPLICATION", "OBJECTIVE_RELATION",
                      # Work order 5, section 14 (D-TF-95).
-                     "OBJECTIVE_RECURRENCE")
+                     "OBJECTIVE_RECURRENCE",
+                     # Work order 5, section 29 (D-TF-108).
+                     "CANDIDATE_CONSTRAINTS")
 RZ_MODES = ("DIRECT", "ENGINEER_ELEVATED", "ORCHESTRATOR_ELEVATED")
 RZ_POLICY = "declared-realization/v1"
 RZ_INPUT_SHAPE = "coordinator-input/v1"
@@ -5459,6 +5616,10 @@ def optional_doc_holds(name, truth):
     """Whether the snapshot holds what an optional fact document states: a
     scan from before the document's mechanism has nothing to state in it."""
     doc = truth.get(name) or {}
+    if name == "seats.json":
+        # A ledger has had seats since long before the document; only a
+        # scan made since it has one.
+        return False
     if name == "changes.json":
         # A ledger holds source changes from before D-TF-100; what only a
         # scan made since can state is the rule, a review made under it, or
@@ -5518,6 +5679,8 @@ def realization_checks(truth):
     - OBJECTIVE_CANDIDATE, per candidate: its id is its content's digest,
       its key the problem's, its constraint identity its constraints', its
       origin its first finding's.
+    - CANDIDATE_CONSTRAINTS, per candidate that states design constraints:
+      it declares ENGINEER_ELEVATED, the one route whose planner reads them.
     - OBJECTIVE_PROMOTION, per decided candidate: the deterministic
       admission's outcome (refused without provenance or past the depth
       bound, linked to an earlier equal problem, else minted), and the
@@ -6023,6 +6186,17 @@ def realization_checks(truth):
                            " finding's sequence realizes")
         items.append(_rz_item("OBJECTIVE_CANDIDATE", c["candidate_id"],
                               c["created_utc"], bad))
+
+    # -- CANDIDATE_CONSTRAINTS (D-TF-108) ---------------------------------
+    for c in candidates:
+        stated = list(c["design_constraints"] or [])
+        if stated:
+            items.append(_rz_item(
+                "CANDIDATE_CONSTRAINTS", c["candidate_id"], c["created_utc"],
+                [] if c["proposed_realization"] == "ENGINEER_ELEVATED" else
+                ["it states %d design constraint(s) and declares %s: nobody"
+                 " who plans, builds or reviews its objective is shown them"
+                 % (len(stated), c["proposed_realization"])]))
 
     # -- OBJECTIVE_PROMOTION ----------------------------------------------
     def provenance_problem(c):
@@ -6931,6 +7105,7 @@ def run_checks(truth, store):
             "environment": environment_checks(truth),
             "publication": publication_checks(truth),
             "effects": effect_checks(truth),
+            "seats": seat_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
             "changes": change_checks(truth),
@@ -7590,6 +7765,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = publication_items(checks, kind)
         elif kind in PE_KINDS:
             items = effect_items(checks, kind)
+        elif kind in SEAT_KINDS:
+            items = seat_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
             items = engineering_items(checks, kind)
         elif kind in SU_KINDS:
@@ -8120,6 +8297,16 @@ FAULTS = [
     ("a publication's outcome changed", "FACT_MISMATCH", "publication.json",
      lambda d: _first(d.get("effects") or [], lambda e: True).update(
          state="ABSENT", observation="target_other")),
+    # Work order 5 (D-TF-106): what a seat rests on.
+    ("a seat decision's demonstration dropped", "FACT_MISMATCH",
+     "seats.json",
+     lambda d: _first(d["decisions"], lambda c: c["demonstration_ids"])[
+         "demonstration_ids"].pop()),
+    ("a demonstration's judgment changed", "FACT_MISMATCH", "seats.json",
+     lambda d: (lambda j: j.__setitem__(
+         1, "ACCEPT" if j[1] != "ACCEPT" else "REJECT"))(
+             _first(d["demonstrations"], lambda x: x["judgments"])[
+                 "judgments"][-1])),
     ("a requirement dropped from the scan's list", "GENERATION_MISMATCH",
      "scan.json",
      lambda d: d["requirements"].pop()),
@@ -8157,6 +8344,7 @@ FAULT_FEEDS = ("GATE_COVERAGE", "TERMINAL_CLAIM", "REVIEW_JUDGMENT",
                "STANDING_RECEIPT", "SELF_UPDATE_DEPLOYMENT",
                "CHANGE_REVIEW", "CHANGE_REVIEW",
                "SELF_UPDATE_PUBLICATION", "PUBLICATION_SETTLED",
+               "SEAT_EVIDENCE", "SEAT_EVIDENCE",
                "GENERATION")
 
 
@@ -8358,6 +8546,16 @@ def _plant_recurrence_hidden(d):
     d["recurrences"] = [x for x in d["recurrences"] if x is not r]
 
 
+def _plant_constraints_unread(d):
+    """D-TF-108: a candidate proposed for the Delegator with its rules as
+    design constraints, as the first self-repair run's was."""
+    c = _rz_pick(d["candidates"], lambda c: True)
+    c["proposed_realization"] = "ORCHESTRATOR_ELEVATED"
+    c["design_constraints"] = list(c["design_constraints"] or []) + [
+        "a rule nobody on this route is shown"]
+    c["constraints_sha256"] = rz_constraint_sha(c["design_constraints"])
+
+
 def _plant_staffing_identity(d):
     decided = set(x["objective_id"] for x in d["decisions"])
     p = _rz_pick(d["proposals"], lambda p: p["objective_id"] in decided and
@@ -8403,6 +8601,9 @@ REALIZATION_FAULTS = [
     # Work order 5, section 14 (D-TF-95).
     ("a recurrence hidden behind a COMPLETE objective",
      ("OBJECTIVE_RECURRENCE",), _plant_recurrence_hidden),
+    # Work order 5, section 29 (D-TF-108).
+    ("a candidate's design constraints on a route nobody reads them on",
+     ("CANDIDATE_CONSTRAINTS",), _plant_constraints_unread),
 ]
 
 
@@ -8954,6 +9155,84 @@ def run_effect_matrix(truth):
     return out
 
 
+# Work order 5 (D-TF-106), section 20: each fault planted into a copy of the
+# seats' facts, as the plan store would hold them had a seat been given on
+# work that does not earn one, must make SEAT_EVIDENCE FAIL on a problem the
+# facts did not already have.
+
+def _seat_bound(d, kind=None):
+    known = {x["demonstration_id"]: x for x in d.get("demonstrations") or []}
+    for c in d.get("decisions") or []:
+        if c["kind"] in (SEAT_GIVING if kind is None else (kind,)):
+            mine = [known[i] for i in c["demonstration_ids"] if i in known]
+            if mine:
+                return c, mine
+    raise NothingToPlant()
+
+
+def _plant_seat_other_specialist(d):
+    _seat_bound(d)[1][0].update(specialist_id="sp_" + "e" * 32)
+
+
+def _plant_seat_not_qualifying(d):
+    _seat_bound(d)[1][0].update(outcome="NOT_QUALIFYING")
+
+
+def _plant_seat_rejected(d):
+    c, mine = _seat_bound(d)
+    mine[0]["judgments"] = [["sq_" + "e" * 32, "REJECT", c["decided_utc"]]]
+
+
+def _plant_seat_one_unit(d):
+    _c, mine = _seat_bound(d, "ESTABLISH")
+    for x in mine:
+        x["unit"] = mine[0]["unit"]
+
+
+SEAT_FAULTS = [
+    ("a seat given on another specialist's work", ("SEAT_EVIDENCE",),
+     _plant_seat_other_specialist),
+    ("a seat given on work that does not qualify", ("SEAT_EVIDENCE",),
+     _plant_seat_not_qualifying),
+    ("a seat given on a result its review rejected", ("SEAT_EVIDENCE",),
+     _plant_seat_rejected),
+    ("a seat established on one unit of work", ("SEAT_EVIDENCE",),
+     _plant_seat_one_unit),
+]
+
+
+def run_seat_matrix(truth):
+    import copy
+    base = truth.get("seats.json")
+    out = []
+    if not base:
+        return [{"fault": title, "expected": "/".join(kinds),
+                 "feeds": kinds[0], "caught": None, "codes": [],
+                 "semantic": True, "note": "this scan has no facts of seats"}
+                for title, kinds, _p in SEAT_FAULTS]
+    before = _rz_failures(seat_checks(truth))
+    for title, kinds, plant in SEAT_FAULTS:
+        planted = copy.deepcopy(base)
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(seat_checks(
+            dict(truth, **{"seats.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 # Work order 5 (D-TF-100, D-TF-101), section 20: each fault planted into a
 # copy of the re-derived facts, as the runtime would have recorded it had it
 # certified a change its review did not accept, or published one nobody
@@ -9143,8 +9422,8 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
     # order 4) the publication boundary's.
     return results + run_realization_matrix(truth) + \
         run_publication_matrix(truth) + run_effect_matrix(truth) + \
-        run_engineering_matrix(truth) + run_self_update_matrix(truth) + \
-        run_change_matrix(truth)
+        run_seat_matrix(truth) + run_engineering_matrix(truth) + \
+        run_self_update_matrix(truth) + run_change_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -9295,6 +9574,7 @@ def main(argv=None):
         environment=checks.get("environment") or [],
         publication=checks.get("publication") or [],
         effects=checks.get("effects") or [],
+        seats=checks.get("seats") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
         changes=checks.get("changes") or [],
@@ -9323,6 +9603,7 @@ def main(argv=None):
             + (checks.get("realization") or []) \
             + (checks.get("publication") or []) \
             + (checks.get("effects") or []) \
+            + (checks.get("seats") or []) \
             + (checks.get("engineering") or []) \
             + (checks.get("self_update") or []) \
             + (checks.get("changes") or []):

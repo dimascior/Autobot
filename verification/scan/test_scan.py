@@ -2864,7 +2864,8 @@ class RequirementFileTests(unittest.TestCase):
              "OWN_GATE_IDS"} | set(verify.MAIL_KINDS) | set(
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
-        | set(verify.CH_KINDS) | set(verify.PE_KINDS)
+        | set(verify.CH_KINDS) | set(verify.PE_KINDS) \
+        | set(verify.SEAT_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -3636,7 +3637,8 @@ class _RealizationWorld:
                                                    " collision-free (%s)"
                                                    % f["statement"],
                                   "proposed_realization": "ENGINEER_ELEVATED",
-                                  "design_constraints": [],
+                                  "design_constraints": [
+                                      "Existing ids keep their values."],
                                   "target": {"component": "src/intelligence/"
                                                           "proposals_util.py",
                                              "requirements": ["D-TF-12"]},
@@ -3840,11 +3842,32 @@ class RealizationVerificationTests(unittest.TestCase):
         self.assertEqual(seen, set(verify.REALIZATION_KINDS) -
                          {"OBJECTIVE_RECURRENCE"})
 
+    def test_a_candidates_constraints_are_read_against_its_route(self):
+        """D-TF-108: the world's Engineer states one with ENGINEER_ELEVATED;
+        a candidate that states none has nothing to read."""
+        doc = self.world.derived()
+        items = [i for i in verify.realization_checks(
+            {"realization.json": doc})
+            if "CANDIDATE_CONSTRAINTS" in i["checks"]]
+        stating = [c["candidate_id"] for c in doc["candidates"]
+                   if c["design_constraints"]]
+        self.assertTrue(stating)
+        self.assertLess(len(stating), len(doc["candidates"]))
+        self.assertEqual(sorted(i["subject"] for i in items),
+                         sorted(stating))
+        verify._plant_constraints_unread(doc)
+        bad = [i for i in verify.realization_checks(
+            {"realization.json": doc})
+            if i["checks"].get("CANDIDATE_CONSTRAINTS") == "FAIL"]
+        self.assertEqual(len(bad), 1)
+        self.assertIn("declares ORCHESTRATOR_ELEVATED",
+                      bad[0]["problems"][0])
+
     def test_each_fault_of_the_work_orders_matrix_is_caught(self):
         results = verify.run_realization_matrix(
             {"realization.json": self.world.derived()})
         self.assertEqual(len(results), len(verify.REALIZATION_FAULTS))
-        self.assertEqual(len(results), 17)
+        self.assertEqual(len(results), 18)
         for r in results:
             with self.subTest(r["fault"]):
                 if r["fault"] == "a recurrence hidden behind a COMPLETE" \
@@ -4407,6 +4430,167 @@ class PublicationEffectTests(unittest.TestCase):
         self.assertEqual(extract.PUBLICATION_EFFECT, git_executor.EFFECT_ID)
         self.assertEqual(outcomes.PUBLICATION_EFFECT, git_executor.EFFECT_ID)
         self.assertEqual(verify.PE_TRIES, outcomes.PUBLICATION_TRIES)
+
+
+class SeatEvidenceTests(unittest.TestCase):
+    """D-TF-106 (work order 5): the Taskforce's seats and what each decision
+    that gave one rests on, read alike by both tools; a result its review had
+    rejected by then earns none."""
+
+    T = ["2026-12-03T09:%02d:00.000Z" % k for k in range(60)]
+
+    def _fixture(self, judgment="ACCEPT", reviewed_at=10):
+        """Three qualifying demonstrations of one specialist on three units;
+        the first one's result reviewed, accepted at T[reviewed_at]; its seat
+        retained on it at T[20] and established on all three at T[30]."""
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        auth = sqlite3.connect(os.path.join(tmp, "autobot.db"))
+        auth.execute("CREATE TABLE transition_journal (seq INTEGER PRIMARY"
+                     " KEY, entry_hash TEXT, previous_hash TEXT, payload"
+                     " TEXT, appended_utc TEXT)")
+        auth.execute("INSERT INTO transition_journal VALUES (1, 'h1', NULL,"
+                     " ?, ?)", (json.dumps({
+                         "machine": "sequence", "subject_id": "sq_r",
+                         "rule": sorted(extract.ACCEPTANCE_RULES)[0],
+                         "from_state": "VERIFIED", "to_state": "ACCEPTED"}),
+                         self.T[reviewed_at]))
+        auth.commit()
+        auth.close()
+        PlanStore(os.path.join(tmp, "intelligence.db")).close()
+        plan = sqlite3.connect(os.path.join(tmp, "intelligence.db"))
+
+        def assignment(aid, sid, node, role, execution):
+            plan.execute(
+                "INSERT INTO project_assignments (assignment_id,"
+                " specialist_id, sequence_id, attempt_ordinal, attempt_id,"
+                " capability, role, provider, selection_path, decided_by,"
+                " selected_reason, standing_at_assignment, execution, status,"
+                " selected_utc, orchestration_node_id) VALUES (?, 'sp_1', ?,"
+                " 1, ?, 'architecture', ?, 'codex', 'OUTSIDE_SPECIALIST',"
+                " 'TASKFORCE', '{}', 'OUTSIDE', ?, 'SETTLED', ?, ?)",
+                (aid, sid, "at" + sid[2:], role,
+                 json.dumps(execution) if execution else None, self.T[1],
+                 node))
+        for n in (1, 2, 3):
+            assignment("asg_%d" % n, "sq_%d" % n, "nd_%d" % n, "builder",
+                       None)
+            plan.execute(
+                "INSERT INTO capability_demonstrations (demonstration_id,"
+                " specialist_id, assignment_id, standing, capability, role,"
+                " environment, system_domains, sequence_id, attempt_id,"
+                " task_contract_id, record_hash, contract_digest,"
+                " verification_refs, evidence_refs, criteria, outcome,"
+                " observed_findings, recorded_utc) VALUES (?, 'sp_1', ?,"
+                " 'OUTSIDE', 'architecture', 'builder', 'e', '[]', ?, ?,"
+                " 'tc', ?, 'cd', '[]', '{}', '{}', 'QUALIFYING', '[]', ?)",
+                ("dem_%d" % n, "asg_%d" % n, "sq_%d" % n, "at_%d" % n,
+                 "sha256:rec%d" % n, self.T[2 + n]))
+        assignment("asg_r", "sq_r", "nd_r", "reviewer", {
+            "review": {"verdict": "EXAMINED", "judgment": judgment}})
+        plan.execute(
+            "INSERT INTO proposals (proposal_id, cycle_id, class,"
+            " objective_id, status, rationale, body, snapshot_entries,"
+            " created_utc, sequence_id) VALUES ('prop:r', 0,"
+            " 'REQUEST_REVIEW', 'obj', 'ADMITTED', 'r', ?, 0, ?, 'sq_r')",
+            (json.dumps({"review_of": {"record_hash": "sha256:rec1"}}),
+             self.T[6]))
+        plan.execute(
+            "INSERT INTO taskforce_seats (seat_id, membership_id,"
+            " specialist_id, capability, role, status, created_utc,"
+            " retained_since_utc, updated_utc) VALUES ('seat_1', 'mb_1',"
+            " 'sp_1', 'architecture', 'builder', 'ESTABLISHED', ?, ?, ?)",
+            (self.T[20], self.T[20], self.T[30]))
+        for did, kind, ids, at in (("rd_1", "RETAIN", ["dem_1"], 20),
+                                   ("rd_2", "ESTABLISH",
+                                    ["dem_1", "dem_2", "dem_3"], 30)):
+            plan.execute(
+                "INSERT INTO retention_decisions (decision_id, kind,"
+                " specialist_id, seat_id, capability, role,"
+                " demonstration_ids, rationale, decided_by, decided_utc)"
+                " VALUES (?, ?, 'sp_1', 'seat_1', 'architecture', 'builder',"
+                " ?, 'r', 'planner', ?)", (did, kind, json.dumps(ids),
+                                           self.T[at]))
+        plan.commit()
+        plan.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        ledger = extract.Ledger(conns, extract.Rows(conns), extract.Store(
+            os.path.join(tmp, "store")), tmp, None, {})
+        ledger.journal()
+        stated = ledger.seats()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        d = verify.Derivation(snaps, verify.Store(
+            os.path.join(tmp, "store")), tmp, None, {})
+        d.journal()
+        derived = d.seats()
+        out = []
+        verify.diff(stated, derived, "seats.json", out)
+        self.assertEqual(out, [])
+        return stated, {"seats.json": derived}
+
+    def _verdicts(self, truth):
+        return {c["kind"]: c["checks"]["SEAT_EVIDENCE"]
+                for c in verify.seat_checks(truth)}
+
+    def test_seats_given_on_accepted_work_pass(self):
+        stated, truth = self._fixture()
+        self.assertEqual(self._verdicts(truth), {"RETAIN": "PASS",
+                                                 "ESTABLISH": "PASS"})
+        self.assertEqual([s["status"] for s in stated["seats"]],
+                         ["ESTABLISHED"])
+        first = stated["demonstrations"][0]
+        self.assertEqual((first["unit"], first["judgments"]),
+                         ("node:nd_1", [["sq_r", "ACCEPT", self.T[10]]]))
+
+    def test_a_result_its_review_had_rejected_earns_no_seat(self):
+        _stated, truth = self._fixture("REJECT")
+        self.assertEqual(self._verdicts(truth), {"RETAIN": "FAIL",
+                                                 "ESTABLISH": "FAIL"})
+        self.assertIn("its review sq_r had rejected", verify.seat_checks(
+            truth)[0]["problems"][0])
+
+    def test_a_rejection_after_the_decision_is_not_held_against_it(self):
+        _stated, truth = self._fixture("REJECT", reviewed_at=25)
+        self.assertEqual(self._verdicts(truth), {"RETAIN": "PASS",
+                                                 "ESTABLISH": "FAIL"})
+
+    def test_each_planted_semantic_fault_is_caught(self):
+        _stated, truth = self._fixture()
+        results = verify.run_seat_matrix(truth)
+        self.assertEqual(len(results), len(verify.SEAT_FAULTS))
+        for m in results:
+            with self.subTest(m["fault"]):
+                self.assertTrue(m["caught"], m)
+
+    def test_each_planted_fact_fault_differs(self):
+        stated, truth = self._fixture()
+        plants = [f for f in verify.FAULTS if f[2] == "seats.json"]
+        self.assertEqual(len(plants), 2)
+        for title, expected, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(stated))
+                plant(doc)
+                out = []
+                verify.diff(doc, truth["seats.json"], "seats.json", out)
+                self.assertTrue(out, title)
+                self.assertEqual(expected, "FACT_MISMATCH")
+
+    def test_a_scan_made_before_the_document_lacks_nothing(self):
+        _stated, truth = self._fixture()
+        self.assertFalse(verify.optional_doc_holds("seats.json", truth))
+
+    def test_the_threshold_is_the_runtimes(self):
+        from intelligence import runtime
+        source = open(runtime.__file__, encoding="utf-8").read()
+        self.assertIn("established_threshold = %d" % verify.SEAT_THRESHOLD,
+                      source)
 
 
 class SelfUpdateTests(unittest.TestCase):
