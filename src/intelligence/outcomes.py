@@ -111,6 +111,18 @@ that same candidate through the registered finalization arcs, and O19
 ceases. A DIRECT run has no Delegator and so no O19; its end state keeps
 the same wait (``publication_waits``).
 
+**A source change its review rejected (O15; work order 5, 2026-12-03).** O15
+covered research alone, so on the orchestrated path a review of a source
+change decided nothing. It now covers the changes their reviews govern
+(``closure.reviewed_changes``, D-TF-100): a change its newest examined
+review rejected permits REVISE_UNIT, REQUEST_REVIEW and RETIRE_UNIT, and one
+whose reviews examined nothing is O12. In the standing objective's work the
+review comes before publication (D-TF-101): a verified candidate its review
+rejected, or did not examine, is then O15 or O12 and no longer O19, because
+it waits for the organization's decision, not for a permit. A revision runs
+the unit again as its next binding; the rejected candidate stays VERIFIED in
+the ledger, inert, and nothing publishes it (``taskforce._replaced``).
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
@@ -714,9 +726,15 @@ def publication_waits(plan, ro, nodes, store=None):
     """Every unit of one run waiting at the publication boundary, in node
     order: on an ORCHESTRATOR_ELEVATED run its O19 outcome, on a DIRECT
     run (no Delegator) the same facts. The driver's end state keeps such a
-    run open and retires none of its units (D-TF-92)."""
+    run open and retires none of its units (D-TF-92). A candidate its
+    review before publication did not accept is not among them (D-TF-101):
+    it waits for a decision, and the end state ends it as any stuck unit."""
+    nodes = list(nodes)
+    left = _unaccepted_candidates(plan, ro, nodes)
     out = []
     for node in nodes:
+        if node["node_id"] in left:
+            continue
         mode = _run_mode(plan, node)
         if mode not in WAITING_RUN_MODES:
             continue
@@ -810,18 +828,42 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
     return None
 
 
-def _uncovered_reviews(plan, nodes):
-    """O12: research units no examined review covers whose own reviews are
-    finished and examined nothing, with no review still pending that could
-    cover them (their own, or one of a unit that consumes them)."""
-    from .closure import unreviewed_research_units
+def _candidate_waits(plan, ro, node):
+    """Whether a source change is verified and not published: what its
+    review before publication examines (D-TF-101)."""
+    binding = plan.authority_binding_for_node(node["node_id"])
+    if binding is None or binding.get("status") in REPLACED_BINDINGS:
+        return False
+    seq = _sequence(ro, binding.get("sequence_id"))
+    return seq is not None and seq["state"] == "VERIFIED"
+
+
+def _reviewable_now(plan, ro, node):
+    """A unit its reviews have judged all there is to judge: done, or a
+    verified change waiting to be published."""
+    return node.get("status") == "COMPLETED" or _candidate_waits(
+        plan, ro, node)
+
+
+def _uncovered_reviews(plan, nodes, ro=None):
+    """O12: research units no examined review covers, and source changes
+    none governs, whose own reviews are finished and examined nothing, with
+    no review still pending that could cover them (their own, or one of a
+    unit that consumes them)."""
+    from .closure import (CHANGE_UNREVIEWED, reviewed_changes,
+                          unreviewed_research_units)
     from .query import review_verdict_of_sequence
     uncovered = {n["node_id"] for n in unreviewed_research_units(
         plan, nodes)}
+    changes = {c["node"]["node_id"] for c in reviewed_changes(plan, nodes)
+               if c["state"] == CHANGE_UNREVIEWED}
     by_id = {n["node_id"]: n for n in nodes}
     out = []
     for node in nodes:
-        if node["node_id"] not in uncovered or \
+        if node["node_id"] in changes:
+            if not _reviewable_now(plan, ro, node):
+                continue
+        elif node["node_id"] not in uncovered or \
                 node.get("status") != "COMPLETED":
             continue
         reviews, pending = [], False
@@ -890,26 +932,37 @@ def _pending_review(plan, node):
     return False
 
 
-def _rejected_outcomes(plan, nodes):
+def _rejected_outcomes(plan, nodes, ro=None):
     """O15 (DEC-25, I-26): a research unit its newest examined review
-    rejected, with no review of it still to finish. Nothing repairs it by
-    itself: the Delegator sees the review's findings and decides. B23: it
-    also sees every earlier judged review of the unit with its findings,
-    so a revision can carry all of their corrections."""
-    from .closure import rejected_research_units, review_history
+    rejected, with no review of it still to finish; and a source change its
+    newest examined review rejected (D-TF-100), published or, before
+    publication, verified (D-TF-101). Nothing repairs it by itself: the
+    Delegator sees the review's findings and decides. B23: it also sees
+    every earlier judged review of the unit with its findings, so a revision
+    can carry all of their corrections."""
+    from .closure import (CHANGE_REJECTED, rejected_research_units,
+                          review_history, reviewed_changes)
     out = []
-    for item in rejected_research_units(plan, nodes):
+    changes = [dict(c, change=True) for c in reviewed_changes(plan, nodes)
+               if c["state"] == CHANGE_REJECTED]
+    for item in rejected_research_units(plan, nodes) + changes:
         node = item["node"]
-        if node.get("status") != "COMPLETED" or _pending_review(plan, node):
+        if not (_reviewable_now(plan, ro, node) if item.get("change")
+                else node.get("status") == "COMPLETED") or \
+                _pending_review(plan, node):
             continue
         findings = _review_findings(plan, item["review_sequence_id"])
         reason = "%s rejected it" % item["review_key"]
         if findings:
             reason += ": " + "; ".join(f["statement"] for f in findings[:2])
         binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        # The same instruction again would build on the rejected change, or
+        # make it again: a source change takes no RETRY_UNIT here.
         outcome = _outcome(node, "O15", reason,
-                           permits=(REVISE_UNIT, RETRY_UNIT, REQUEST_REVIEW,
-                                    RETIRE_UNIT),
+                           permits=(REVISE_UNIT, REQUEST_REVIEW, RETIRE_UNIT)
+                           if item.get("change") else
+                           (REVISE_UNIT, RETRY_UNIT, REQUEST_REVIEW,
+                            RETIRE_UNIT),
                            sequence_id=binding.get("sequence_id"))
         outcome["review"] = {"node_key": item["review_key"],
                              "sequence_id": item["review_sequence_id"],
@@ -921,6 +974,14 @@ def _rejected_outcomes(plan, nodes):
             if entry["sequence_id"] != item["review_sequence_id"]]}
         out.append(outcome)
     return out
+
+
+def _unaccepted_candidates(plan, ro, nodes):
+    """The verified, unpublished changes their review before publication
+    rejected, or did not examine (D-TF-101): their node ids."""
+    return {o["node_id"] for o in _rejected_outcomes(plan, nodes, ro)
+            + _uncovered_reviews(plan, nodes, ro)
+            if _candidate_waits(plan, ro, o)}
 
 
 def _no_command_outcomes(plan, ro, nodes, store):
@@ -977,9 +1038,12 @@ def derive_outcomes(plan, ro, nodes, store=None, waits=None):
     # that examined nothing or stated no judgment (O12).
     for outcome in _no_command_outcomes(plan, ro, nodes, store):
         found.setdefault(outcome["node_id"], outcome)
-    for outcome in _rejected_outcomes(plan, nodes):
-        found.setdefault(outcome["node_id"], outcome)
-    for outcome in _uncovered_reviews(plan, nodes):
+    for outcome in _rejected_outcomes(plan, nodes, ro) + \
+            _uncovered_reviews(plan, nodes, ro):
+        # D-TF-101: a verified candidate its review did not accept waits for
+        # a decision, not for a permit.
+        if (found.get(outcome["node_id"]) or {}).get("outcome") == "O19":
+            del found[outcome["node_id"]]
         found.setdefault(outcome["node_id"], outcome)
     return [found[n["node_id"]] for n in nodes if n["node_id"] in found]
 
@@ -1113,9 +1177,10 @@ def _reviews_unit(plan, review, edge):
 
 def rebind_dependents(plan, ro, cur, node_id, now, seen=None):
     """DEC-18: every dependent admitted against a record the plan just
-    replaced. It has not started (BLOCKED), so its binding becomes
-    SUPERSEDED and its node PENDING, to be admitted again against the new
-    record. Transitive. Returns the re-bound node keys."""
+    replaced. It has not started (BLOCKED, or READY with no attempt: a
+    review before publication waits that way, D-TF-101), so its binding
+    becomes SUPERSEDED and its node PENDING, to be admitted again against
+    the new record. Transitive. Returns the re-bound node keys."""
     seen = set() if seen is None else seen
     out = []
     for edge in live_edges(plan, node_id, "outbound"):
@@ -1128,7 +1193,10 @@ def rebind_dependents(plan, ro, cur, node_id, now, seen=None):
         if binding is None:
             continue
         seq = _sequence(ro, binding.get("sequence_id"))
-        if seq is None or seq["state"] not in ("BLOCKED", "DECLARED"):
+        if seq is None or not (
+                seq["state"] in ("BLOCKED", "DECLARED") or (
+                    seq["state"] == "READY"
+                    and not _attempts(ro, seq["sequence_id"]))):
             continue
         plan.update_authority_binding(cur, binding["binding_id"],
                                       status="SUPERSEDED",

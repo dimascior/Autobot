@@ -273,8 +273,9 @@ class ReceiptTests(_Case):
 
 class PermitTests(_Case):
     """Sections 10 and 23: the standing allowance publishes only received
-    or standing fix work, inside the scope's repository and target ref,
-    from the ref's current value, once per sequence, within its count."""
+    or standing fix work an independent review accepted, inside the scope's
+    repository and target ref, from the ref's current value, once per
+    sequence, within its count."""
 
     def _taskforce(self, effect, objective_id, left=3, repo=None):
         from intelligence.taskforce import Taskforce
@@ -284,6 +285,10 @@ class PermitTests(_Case):
         ro.row_factory = sqlite3.Row
         ro.execute("CREATE TABLE attempts (attempt_id TEXT, sequence_id TEXT,"
                    " state TEXT)")
+        ro.execute("CREATE TABLE sequences (sequence_id TEXT, state TEXT,"
+                   " record_hash TEXT)")
+        ro.execute("INSERT INTO sequences VALUES ('sq_fix', 'VERIFIED',"
+                   " 'sha256:fix')")
         ro.execute("CREATE TABLE permit_state (sequence_id TEXT,"
                    " permitted_uses INTEGER, consumed_uses INTEGER,"
                    " reserved_uses INTEGER)")
@@ -319,23 +324,55 @@ class PermitTests(_Case):
         effect.update(over)
         return effect
 
+    REVIEW = {"sequence_id": "sq_review_of_fix", "judgment": "ACCEPT"}
+
+    def _accepted(self, review=REVIEW):
+        """An independent review of the candidate before publication
+        (D-TF-101; test_reviewed_publication drives the real one)."""
+        from intelligence.taskforce import Taskforce
+        patcher = mock.patch.object(Taskforce, "_accepting_review",
+                                    return_value=review)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
     def test_a_received_fix_is_granted_one_use_inside_the_scope(self):
         _standing, _scope, digest = self._standing()
         entry = self._admitted()
+        asked = self._accepted()
         tf = self._taskforce(self._effect(), entry["objective_id"])
         self.assertTrue(tf._standing_permit("sq_fix", self.now))
         tf.sequencer.grant_permit.assert_called_once_with(
             "sq_fix", permitted_uses=1)
         self.assertEqual(tf.standing_publication["left"], 2)
+        ((sequence_id, att, effect), _kw) = asked.call_args
+        self.assertEqual((sequence_id, att["attempt_id"], effect),
+                         ("sq_fix", "at_fix", self._effect()))
         facts = tf._emit.call_args[0][3]
+        self.assertEqual(facts["review"], self.REVIEW)
         self.assertEqual(facts["basis"], entry["standing_receipt"])
         self.assertEqual(facts["scope_sha256"], digest)
         self.assertEqual((facts["target_ref"], facts["expected_old"],
                           facts["new_value"]),
                          ("refs/heads/main", self.old, self.new))
 
+    def test_without_an_accepting_review_nothing_is_granted(self):
+        self._standing()
+        entry = self._admitted()
+        tf = self._taskforce(self._effect(), entry["objective_id"])
+        self.assertFalse(tf._standing_permit("sq_fix", self.now))
+        tf.sequencer.grant_permit.assert_not_called()
+        self.assertEqual(tf.standing_publication["left"], 3)
+
+    def test_the_standing_objectives_own_work_needs_one_too(self):
+        standing, _scope, _digest = self._standing()
+        tf = self._taskforce(self._effect(), standing)
+        self.assertFalse(tf._standing_permit("sq_fix", self.now))
+        self._accepted()
+        self.assertTrue(tf._standing_permit("sq_fix", self.now))
+
     def test_outside_the_scope_nothing_is_granted(self):
         self._standing()
+        self._accepted()
         entry = self._admitted()
         other = _other_repository(self.dir / "other")
         _git(other, "update-ref", "refs/heads/main",
@@ -359,6 +396,7 @@ class PermitTests(_Case):
 
     def test_work_the_standing_objective_did_not_receive_is_yours(self):
         self._standing()
+        self._accepted()
         self._parent("obj-other", "ORCHESTRATOR_ELEVATED")
         tf = self._taskforce(self._effect(), "obj-other")
         self.assertFalse(tf._standing_permit("sq_fix", self.now))
@@ -366,6 +404,7 @@ class PermitTests(_Case):
 
     def test_a_spent_allowance_or_an_existing_permit_grants_nothing(self):
         self._standing()
+        self._accepted()
         entry = self._admitted()
         tf = self._taskforce(self._effect(), entry["objective_id"], left=0)
         self.assertFalse(tf._standing_permit("sq_fix", self.now))
@@ -376,6 +415,7 @@ class PermitTests(_Case):
 
     def test_without_self_update_there_is_no_allowance(self):
         self._standing()
+        self._accepted()
         entry = self._admitted()
         tf = self._taskforce(self._effect(), entry["objective_id"])
         tf.standing_publication = None

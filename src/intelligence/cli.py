@@ -737,9 +737,18 @@ def _progress(report):
 def _grant_permits(rt, sequence_ids):
     """Your publication word, given on the command line
     (--authorize-publication): one use for each VERIFIED sequence that
-    has no permit yet."""
+    has no permit yet. A sequence the plan replaced or retired (its binding
+    SUPERSEDED or FAILED) is not work of the run any more: your word does
+    not reach it (work order 5)."""
     granted = []
+    read = getattr(rt.plan, "authority_binding_for_sequence", None)
     for sequence_id in sequence_ids:
+        binding = read(sequence_id) if read is not None else None
+        if binding is not None and binding.get("status") in (
+                "SUPERSEDED", "FAILED"):
+            print("no permit: %s was replaced or retired by its run"
+                  % sequence_id)
+            continue
         has_permit = rt.db.conn.execute(
             "SELECT 1 FROM permit_state WHERE sequence_id = ?",
             (sequence_id,)).fetchone()

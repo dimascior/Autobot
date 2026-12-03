@@ -387,9 +387,11 @@ def task(plan, ro, proposal_row):
         if sequence_id else []
     predecessors = list(requirement.get("predecessors", []))
     reviewed = (body.get("review_of") or {}).get("record_hash")
-    if proposal_row["class"] == "REQUEST_REVIEW" and reviewed:
+    if proposal_row["class"] == "REQUEST_REVIEW" and reviewed and \
+            not (body.get("review_of") or {}).get("before_publication"):
         # The edge the compiler adds for a review: it waits on the
-        # reviewed record's acceptance.
+        # reviewed record's acceptance. (A review before publication,
+        # D-TF-101, has none: it waits for the record's candidate.)
         predecessors.append({
             "edge_id": "review-of", "edge_kind": "RECORD",
             "target": reviewed, "observation_requirement": "ACCEPTANCE"})

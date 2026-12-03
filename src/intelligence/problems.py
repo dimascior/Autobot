@@ -988,9 +988,16 @@ def renew_standing_limits(plan, now):
 #   who reasons (Engineer, Delegator) can grant or widen it.
 # - A received fix is put in effect (DEC-38) only once its objective is
 #   FULFILLED: its independent review accepted it.
+# - D-TF-101 (work order 5, sections 8, 11 and 22): the standing allowance
+#   publishes only a candidate an independent review accepted. A review of a
+#   source change of this work therefore examines the verified candidate,
+#   before it is published (``review_before_publication``); elsewhere a
+#   review follows its work's acceptance, which for a source change is its
+#   publication.
 
 STANDING_SCOPE_META = "standing_engineering_scope"
 STANDING_ADMISSION_RULE_ID = "standing-admission/v1"
+REVIEW_BEFORE_PUBLICATION = "review-before-publication/v1"
 # The finding classes of a defect in Autobot itself (findings.py).
 STANDING_FINDING_CLASSES = ("implementation_defect", "verification_gap")
 # A fix plans its change and its independent review: never DIRECT, which is
@@ -1027,7 +1034,7 @@ def standing_scope_record(repo_path, canonical_ref="refs/heads/main",
                           repository_id="autobot"):
     """The standing objective's scope (work order 5, section 9): what it
     is, what it receives, and what its work may publish and deploy."""
-    from .closure import ENGINEERING_REVIEW_POLICY
+    from .closure import CHANGE_REVIEW_POLICY, ENGINEERING_REVIEW_POLICY
     identity = repository_identity(repo_path, canonical_ref)
     return {
         "objective_id": STANDING_OBJECTIVE_ID,
@@ -1054,10 +1061,15 @@ def standing_scope_record(repo_path, canonical_ref="refs/heads/main",
                           "excluded_paths": list(FROZEN_AUTHORITY_PATHS)}},
         "budget": {"renewal": dict(STANDING_RENEWAL), "rule": "DEC-40"},
         "review": {"engineering": ENGINEERING_REVIEW_POLICY,
-                   "received": "a received fix is put in effect only once"
-                               " its objective is FULFILLED"},
+                   "orchestrated": CHANGE_REVIEW_POLICY,
+                   "publication": REVIEW_BEFORE_PUBLICATION,
+                   "received": "a received fix is published only once an"
+                               " independent review of its verified"
+                               " candidate accepted it, and put in effect"
+                               " only once its objective is FULFILLED"},
         "fulfillment": "each received objective's own"
-                       " (closure.fulfillment_of, engineering-review/v1);"
+                       " (closure.fulfillment_of, engineering-review/v1 or"
+                       " change-review/v1);"
                        " the standing objective itself stays ACTIVE",
         "deployment": {"publications_per_driver_start":
                        STANDING_PUBLICATIONS,
@@ -1218,6 +1230,19 @@ def standing_eligible(plan, objective_id):
         return None
     receipts = standing_receipts(plan, objective_id)
     return receipts[0]["receipt_id"] if receipts else None
+
+
+def review_before_publication(plan, objective_id):
+    """D-TF-101: whether a review of a source change of this objective
+    examines the verified candidate before it is published. It does in the
+    standing objective's work and the work it received, under a recorded
+    scope that states the rule. Read from durable state alone, so a restart
+    and a replay answer the same."""
+    scope = standing_scope(plan) or {}
+    if (scope.get("review") or {}).get("publication") != \
+            REVIEW_BEFORE_PUBLICATION:
+        return False
+    return standing_eligible(plan, objective_id) is not None
 
 
 def scope_holds(scope, repo_path, target_ref):

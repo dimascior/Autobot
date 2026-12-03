@@ -1705,9 +1705,12 @@ class OrchestrationApplicator:
         unreviewed = []
         rejected = []
         blocked = []
+        unreviewed_changes = []
+        rejected_changes = []
         if run_id and self.plan and self._ro:
-            from .closure import (can_complete_run, no_command_units,
-                                  rejected_research_units,
+            from .closure import (CHANGE_REJECTED, CHANGE_UNREVIEWED,
+                                  can_complete_run, no_command_units,
+                                  rejected_research_units, reviewed_changes,
                                   unreviewed_research_units)
             eligible, reason, objective_id = can_complete_run(
                 self.plan, self._ro, run_id, end_state=end_state,
@@ -1731,6 +1734,15 @@ class OrchestrationApplicator:
                 blocked = [b["node"].get("node_key")
                            for b in no_command_units(
                                self.plan, self._ro, self._store, run_nodes)]
+                # D-TF-100: source changes, as research is.
+                changes = reviewed_changes(self.plan, run_nodes)
+                unreviewed_changes = [
+                    c["node"].get("node_key") or c["node"]["node_id"]
+                    for c in changes if c["state"] == CHANGE_UNREVIEWED]
+                rejected_changes = [
+                    {"node_key": c["node"].get("node_key"),
+                     "review": c["review_key"]}
+                    for c in changes if c["state"] == CHANGE_REJECTED]
         elif run_id and self.plan:
             objective_id = decision.get("objective_id")
             if self._ro is None:
@@ -1743,9 +1755,10 @@ class OrchestrationApplicator:
 
         project_id = decision.get("project_id")
         objective_status = objective_note = None
-        outcome = self._run_outcome(run_id, objective_id, decision_id, now,
-                                    end_state, rejected, unreviewed, blocked) \
-            if closure_checked else None
+        outcome = self._run_outcome(
+            run_id, objective_id, decision_id, now, end_state,
+            rejected + rejected_changes, unreviewed + unreviewed_changes,
+            blocked) if closure_checked else None
         if run_id and hasattr(self.plan, "complete_orchestration_run"):
             with self.plan.transaction() as cur:
                 self.plan.complete_orchestration_run(cur, run_id, now)
@@ -1803,6 +1816,10 @@ class OrchestrationApplicator:
                 result["unreviewed_research"] = unreviewed
             if rejected:
                 result["rejected_research"] = rejected
+            if unreviewed_changes:
+                result["unreviewed_changes"] = unreviewed_changes
+            if rejected_changes:
+                result["rejected_changes"] = rejected_changes
             if blocked:
                 result["no_command_units"] = blocked
         if objective_status is not None:
@@ -1820,12 +1837,17 @@ class OrchestrationApplicator:
         state named is used as it is; a Delegator's completion is read the
         same way, from the run's units."""
         from . import outcomes as units
-        from .closure import (fulfillment_of, no_command_units,
-                              rejected_research_units,
+        from .closure import (CHANGE_REJECTED, CHANGE_REVIEW_POLICY,
+                              CHANGE_UNREVIEWED, change_review_basis,
+                              fulfillment_of, no_command_units,
+                              rejected_research_units, reviewed_changes,
                               unreviewed_research_units)
         nodes = self.plan.orchestration_nodes(run_id)
         run = dict(self.plan.orchestration_run(run_id) or {})
         run.setdefault("objective_id", objective_id)
+        # D-TF-100: the run's source changes its reviews govern.
+        changes = reviewed_changes(self.plan, nodes) \
+            if run.get("mode") == "ORCHESTRATOR_ELEVATED" else []
         if not end_state:
             rejected = [{"node_key": r["node"].get("node_key"),
                          "review": r["review_key"]}
@@ -1835,9 +1857,18 @@ class OrchestrationApplicator:
                                                              nodes)]
             blocked = [b["node"].get("node_key") for b in no_command_units(
                 self.plan, self._ro, self._store, nodes)]
+            rejected += [{"node_key": c["node"].get("node_key"),
+                          "review": c["review_key"]} for c in changes
+                         if c["state"] == CHANGE_REJECTED]
+            unreviewed += [c["node"].get("node_key") or c["node"]["node_id"]
+                           for c in changes
+                           if c["state"] == CHANGE_UNREVIEWED]
         outcome = fulfillment_of(self.plan, run,
                                  units.retired_units(self.plan, run_id),
                                  rejected, unreviewed, blocked)
+        if changes:
+            outcome["basis"]["completion_policy"] = CHANGE_REVIEW_POLICY
+            outcome["basis"]["change_review"] = change_review_basis(changes)
         outcome.update(orchestration_id=run_id,
                        objective_id=run.get("objective_id"),
                        decision_id=decision_id, recorded_utc=now,

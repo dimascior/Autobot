@@ -334,7 +334,11 @@ Classes and their extra fields:
 - REQUEST_REVIEW (READ_ONLY review of other work): as INVESTIGATE, plus
     "review_of": {"workstream": "<key of the workstream to review>"}. The
     reviewed workstream must already be in the project; the review waits
-    for its acceptance automatically.
+    for its acceptance automatically. In work the standing engineering
+    objective received, and its own, a SOURCE_MODIFYING workstream must be
+    reviewed and its review comes first: it waits for the verified change,
+    examines it before it is published, and the organization's registered
+    allowance publishes only a change its review accepted.
 - DECOMPOSE_TASK (several workstreams at once, with dependencies BETWEEN
     them): "parts": [{"part_id": "<short-lowercase-key: it is the
     workstream key>", "requirement": {as CREATE_TASK},

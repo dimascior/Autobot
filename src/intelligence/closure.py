@@ -146,6 +146,16 @@ DESIGN_REJECTED = "REJECTED"
 DESIGN_UNREVIEWED = "UNREVIEWED"
 
 
+# D-TF-100 (work order 5): the same on the orchestrated path. A source
+# change its run had reviewed is governed by those reviews, as research is
+# (I-14, I-25). Until then only research was: a run whose review rejected a
+# change completed FULFILLED. A change of the standing objective's work must
+# have a review (D-TF-101).
+CHANGE_REVIEW_POLICY = "change-review/v1"
+CHANGE_ACCEPTED, CHANGE_REJECTED, CHANGE_UNREVIEWED = (
+    DESIGN_ACCEPTED, DESIGN_REJECTED, DESIGN_UNREVIEWED)
+
+
 def _review_identity(row):
     attempts = row.get("attempts") or []
     return {"sequence_id": row.get("sequence_id"),
@@ -434,6 +444,10 @@ def can_complete_run(plan, ro, orchestration_id, end_state=False,
                                             r["review_key"])
                             for r in rejected)),
                     objective_id)
+        left = [c for c in reviewed_changes(plan, nodes)
+                if c["state"] != CHANGE_ACCEPTED]
+        if left:
+            return False, left_changes_words(left), objective_id
         blocked = no_command_units(plan, ro, store, nodes)
         if blocked:
             return (False,
@@ -600,6 +614,103 @@ def rejected_research_units(plan, nodes):
     return out
 
 
+def _change_units(nodes):
+    """The source changes of a run: its contract units whose profile makes
+    them SOURCE_MODIFYING (workstream_bridge), reviews and units given up
+    excepted."""
+    from autobot.work_profile import default_finalization_class
+    return [n for n in nodes
+            if n.get("realization_kind") == "TASK_CONTRACT"
+            and n.get("status") != "CANCELLED"
+            and not _is_review_unit(n)
+            and n.get("work_profile")
+            and default_finalization_class(n["work_profile"]) ==
+            "SOURCE_MODIFYING"]
+
+
+def _live_reviews(plan, nodes, node):
+    """The review units of a run that review ``node`` directly and were not
+    retired."""
+    from .outcomes import _reviews_unit, live_edges
+    by_id = {n["node_id"]: n for n in nodes}
+    out = []
+    for edge in live_edges(plan, node["node_id"], "outbound"):
+        review = by_id.get(edge["target_node_id"])
+        if review is not None and review.get("status") != "CANCELLED" and \
+                _reviews_unit(plan, review, edge):
+            out.append(review)
+    return out
+
+
+def reviewed_changes(plan, nodes):
+    """D-TF-100: each source change of an orchestrated run that its reviews
+    govern, in node order: one the run had reviewed, and every one of the
+    standing objective's work, which must be (``required``). Its newest
+    finished review that examined it and stated a judgment makes it
+    ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES) or REJECTED; without one it is
+    UNREVIEWED. A change run again is reviewed again: its reviews' bindings
+    follow it, so an earlier result's judgment never counts for it."""
+    changes = _change_units(nodes)
+    if not changes:
+        return []
+    from .problems import review_before_publication
+    newest = _newest_judgments(_judged_reviews(plan, nodes))
+    out = []
+    for node in changes:
+        run = plan.orchestration_run(node.get("orchestration_id") or "") \
+            if hasattr(plan, "orchestration_run") else None
+        required = review_before_publication(
+            plan, (run or {}).get("objective_id"))
+        if not required and not _live_reviews(plan, nodes, node):
+            continue
+        review = newest.get(node["node_id"])
+        if review is None:
+            state = CHANGE_UNREVIEWED
+        elif review["judgment"] in ACCEPTING_JUDGMENTS:
+            state = CHANGE_ACCEPTED
+        else:
+            state = CHANGE_REJECTED
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        out.append({
+            "node": node, "state": state, "required": required,
+            "sequence_id": binding.get("sequence_id"),
+            "record_hash": binding.get("record_hash"),
+            "review": review["node"] if review else None,
+            "review_key": review["node"].get("node_key") if review else None,
+            "review_sequence_id": review["sequence_id"] if review else None,
+            "judgment": review["judgment"] if review else None})
+    return out
+
+
+def left_changes_words(changes):
+    """Why source changes hold a run open, in words."""
+    unreviewed = [c["node"].get("node_key") or c["node"]["node_id"]
+                  for c in changes if c["state"] == CHANGE_UNREVIEWED]
+    rejected = ["%s (by %s)" % (c["node"].get("node_key"), c["review_key"])
+                for c in changes if c["state"] == CHANGE_REJECTED]
+    words = []
+    if unreviewed:
+        words.append("%d source change(s) without an EXAMINED review that"
+                     " accepts it: %s" % (len(unreviewed),
+                                          ", ".join(unreviewed)))
+    if rejected:
+        words.append("%d source change(s) their review rejected: %s" % (
+            len(rejected), ", ".join(rejected)))
+    return "; ".join(words)
+
+
+def change_review_basis(changes):
+    """What a completed run records of its reviewed changes (D-TF-100): the
+    policy, and each change with the review that governs it."""
+    return {"policy": CHANGE_REVIEW_POLICY, "changes": [
+        {"node_key": c["node"].get("node_key"),
+         "sequence_id": c["sequence_id"], "record_hash": c["record_hash"],
+         "required": c["required"], "state": c["state"],
+         "review_key": c["review_key"],
+         "review_sequence_id": c["review_sequence_id"],
+         "judgment": c["judgment"]} for c in changes]}
+
+
 def no_command_units(plan, ro, store, nodes):
     """DEC-41: the completed contract units whose accepted attempt's
     session had every command it tried refused at the gate, each with the
@@ -754,6 +865,7 @@ def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
     unreviewed = []
     rejected = []
     blocked = []
+    changes = []
     if hasattr(plan, "active_orchestration_runs"):
         for run in plan.active_orchestration_runs(objective_id):
             nodes = plan.orchestration_nodes(run["orchestration_id"])
@@ -775,12 +887,17 @@ def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
                 blocked.extend(
                     b["node"].get("node_key") or b["node"]["node_id"]
                     for b in no_command_units(plan, ro, store, nodes))
+                for c in reviewed_changes(plan, nodes):
+                    if c["state"] != CHANGE_ACCEPTED:
+                        changes.append(c)
     if pending_nodes:
         result["pending_nodes"] = pending_nodes
         result["eligible"] = False
     named = False
     for key, units in (("unreviewed_research", unreviewed),
                        ("rejected_research", rejected),
+                       ("unaccepted_changes", [left_changes_words(changes)]
+                        if changes else []),
                        ("no_command_units", blocked)):
         if units:
             result[key] = units
@@ -813,6 +930,8 @@ def _format_reasons(obligations):
     if obligations.get("rejected_research"):
         reasons.append("research its review rejected: %s" % ", ".join(
             obligations["rejected_research"]))
+    if obligations.get("unaccepted_changes"):
+        reasons += obligations["unaccepted_changes"]
     if obligations.get("no_command_units"):
         reasons.append("units whose session admitted no command: %s"
                        % ", ".join(obligations["no_command_units"]))

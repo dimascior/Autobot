@@ -1215,9 +1215,14 @@ class EngineerService:
             # read, for the research verifier (DEC-6).
             research=work_profile == "RESEARCH",
             # Work with frozen predecessors (or a record it reviews) is
-            # told where their accepted results will be.
-            predecessor_inputs=bool(requirement.get("predecessors")
-                                    or proposal.get("review_of")),
+            # told where their accepted results will be. A review before
+            # publication (D-TF-101) is told of the candidate instead.
+            predecessor_inputs=bool(requirement.get("predecessors") or (
+                proposal.get("review_of")
+                and not proposal["review_of"].get("before_publication"))),
+            candidate_record=proposal["review_of"]["record_hash"]
+            if (proposal.get("review_of") or {}).get("before_publication")
+            else None,
             # A review says whether it examined the work (D-TF-32).
             review=proposal["class"] == "REQUEST_REVIEW",
             # PROP-36: the unit's declared parts, each to be marked.
@@ -1457,9 +1462,43 @@ class EngineerService:
             self.environment.defaults.get("allowed_scope") or {}
         return touches_frozen_surface(scope.get("paths") or [])
 
+    def _review_timing(self, proposal, ro_conn, classes=None):
+        """D-TF-101: a review of a source change of work the standing
+        objective received (or its own), under a scope that states the
+        rule, comes before the change is published: it examines the
+        verified candidate. Every other review waits for the reviewed
+        record's acceptance. Its frozen prompt is what names the record in
+        its contract, so a service that freezes none keeps the edge.
+        ``classes`` names the finalization class of records not admitted
+        yet (an earlier part of one decomposition)."""
+        review_of = proposal.get("review_of")
+        if proposal.get("class") != "REQUEST_REVIEW" or \
+                not isinstance(review_of, dict) or self.store is None:
+            return proposal
+        from .problems import review_before_publication
+        if not review_before_publication(self.plan,
+                                         proposal.get("objective_id")):
+            return proposal
+        record_hash = review_of.get("record_hash")
+        fin_class = (classes or {}).get(record_hash)
+        if fin_class is None:
+            row = ro_conn.execute(
+                "SELECT content_address FROM records WHERE record_hash = ?",
+                (record_hash,)).fetchone() if ro_conn is not None else None
+            if row is None:
+                return proposal
+            payload = json.loads(self.store.get(
+                row["content_address"]).decode("utf-8"))
+            fin_class = payload.get("finalization_class")
+        if fin_class != "SOURCE_MODIFYING":
+            return proposal
+        return dict(proposal, review_of=dict(review_of,
+                                             before_publication=True))
+
     def _dispose_contract(self, proposal, cycle_id, ro_conn, now,
                           candidate=None):
         if candidate is None:
+            proposal = self._review_timing(proposal, ro_conn)
             proposal = self._freeze_prompt(proposal)
             candidate = compile_proposal(proposal, self.environment,
                                          self.clock)
@@ -1558,7 +1597,7 @@ class EngineerService:
 
     def _dispose_decompose(self, proposal, cycle_id, ro_conn, now):
         results = []
-        digests = {}
+        digests, classes = {}, {}
         for part in proposal["parts"]:
             part_id = part["part_id"]
             if not NAME_ID_RE.match(part_id):
@@ -1595,11 +1634,13 @@ class EngineerService:
                 # The part is the workstream: its id is the key a project
                 # assignment in the same batch can name.
                 child["workstream"] = part_id
+            child = self._review_timing(child, ro_conn, classes)
             validate_proposal(child)
             child = self._freeze_prompt(child)
             candidate = compile_proposal(child, self.environment, self.clock)
             _rd, _cd, rh = compute_tiers(candidate)
             digests[part_id] = rh
+            classes[rh] = candidate["finalization_class"]
             results.append(self._dispose_contract(
                 child, cycle_id, ro_conn, now, candidate=candidate))
         marker_id = "prop:" + canonical_json_digest(
