@@ -516,6 +516,44 @@ def terminal_claim(terminal):
             "OPEN": "OPEN"}.get(result, "NOT_APPLICABLE"), None
 
 
+def terminal_used(terminal):
+    """Whether a session used a terminal at all (correction C11): it read a
+    TERMINAL.md (a probe), addressed the terminal lent to it, created one of
+    its own, or reported one. A lent session that did none of these never
+    looked for the lent terminal's note, so where it would have looked is
+    not in its record. One that did any of them is judged on the exact path:
+    a session that made a terminal of its own without reading the note is
+    the defect D-TF-69 and D-TF-71 were written against."""
+    return bool(terminal.get("probes") or terminal.get("lent_calls") or
+                terminal.get("created") or terminal.get("reported"))
+
+
+def terminal_exact_path(terminal, readable, cwd):
+    """TERMINAL_EXACT_PATH for one session, as (verdict, notes): whether a
+    session lent a terminal read the lent terminal's note at its exact path,
+    .autobot/inputs/TERMINAL.md under the directory it started in.
+
+    NOT_APPLICABLE when nothing was lent, and (work order 5, section 16,
+    correction C11) when the session was lent one and used no terminal at
+    all (``terminal_used``): its record holds no place it looked for the
+    note, so it is named beside the row (notes ``terminal_unused``). OPEN
+    when the transcript cannot be read."""
+    if not terminal["lent"]:
+        return "NOT_APPLICABLE", {}
+    if not readable:
+        return "OPEN", {}
+    if not terminal_used(terminal):
+        return "NOT_APPLICABLE", {"terminal_unused": {
+            "lent": terminal["lent"]}}
+    probed = sorted({p for pr in terminal["probes"] for p in pr[2]})
+    exact = any(p.replace("/", "\\").lower().endswith(
+        ".autobot\\inputs\\terminal.md") and under(p, cwd or "")
+        for p in probed)
+    return ("PASS" if exact else "FAIL"), {"terminal": {
+        "lent": terminal["lent"], "reported": terminal["reported"],
+        "probed": probed}}
+
+
 def terminals_created(events):
     created, pending = [], False
     for event in events:
@@ -5435,20 +5473,10 @@ def run_checks(truth, store):
         checks["TERMINAL_CLAIM"], replaced = terminal_claim(s["terminal"])
         if replaced:
             notes["terminal_replaced"] = replaced
-        if not s["terminal"]["lent"]:
-            checks["TERMINAL_EXACT_PATH"] = "NOT_APPLICABLE"
-        elif not t["readable"]:
-            checks["TERMINAL_EXACT_PATH"] = "OPEN"
-        else:
-            probed = sorted({p for pr in s["terminal"]["probes"]
-                             for p in pr[2]})
-            exact = any(p.replace("/", "\\").lower().endswith(
-                ".autobot\\inputs\\terminal.md") and under(p, t["cwd"] or "")
-                for p in probed)
-            checks["TERMINAL_EXACT_PATH"] = "PASS" if exact else "FAIL"
-            notes["terminal"] = {"lent": s["terminal"]["lent"],
-                                 "reported": s["terminal"]["reported"],
-                                 "probed": probed}
+        verdict, note = terminal_exact_path(s["terminal"], t["readable"],
+                                            t["cwd"])
+        checks["TERMINAL_EXACT_PATH"] = verdict
+        notes.update(note)
         # REVIEW_JUDGMENT: what the review stated, by Autobot's own rules
         # (the judgment line, else the first line), against what its
         # assignment recorded; the examined word likewise.
@@ -6149,6 +6177,38 @@ def scan_lifecycle_items(scans_root):
     return items
 
 
+def carried_apart(after, owners, begun, start):
+    """Work order 5, section 16: the items after an era whose every
+    objective began before the era's start, set beside the reading. Such an
+    objective carried its earlier work across the era: pilot 4
+    (obj-eng-20261128195156, begun 2026-11-28) was resumed on each new tree
+    from B23 to B25, and its later revisions carry what came before.
+
+    The items stay in ``after``: nothing is hidden. With any such item, the
+    entry also reads ``after_fresh`` over the items of objectives begun on or
+    after the era's start (an item whose objective is not known counts as
+    fresh), and names the carried objectives, items and failures. With none,
+    the entry is unchanged."""
+    def carried(item):
+        oids = owners(item[1])
+        return bool(oids) and all(o in begun and begun[o] < start
+                                  for o in oids)
+    held = [i for i in after if carried(i)]
+    if not held:
+        return {}
+    fresh = [i for i in after if not carried(i)]
+    return {
+        "after_carried": {
+            "objectives": sorted({o for i in held for o in owners(i[1])}),
+            "items": len(held),
+            "failing": [[i[1], i[3]] for i in held if i[2] == "FAIL"][:40]},
+        "after_fresh": status_of([i[2] == "PASS" for i in fresh
+                                  if i[2] != "OPEN"]) if fresh else "OPEN",
+        "items_after_fresh": len(fresh),
+        "failing_after_fresh": [[i[1], i[3]] for i in fresh
+                                if i[2] == "FAIL"]}
+
+
 def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
     """Each production check of a requirement, over the units its era
     covers and those before it."""
@@ -6158,6 +6218,21 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
     stagings = {s["attempt_id"]: s for s in
                 truth["staging.json"]["stagings"]}
     verdicts = {c["attempt_id"]: c for c in checks["sessions"]}
+    # Work order 5, section 16: the objective each item belongs to and when
+    # that objective began, so the items after an era can be told apart by
+    # whether their objective began before it (``carried_apart``).
+    begun = {o["objective_id"]: o.get("created_utc") or "" for o in
+             (truth.get("objectives.json") or {}).get("objectives", [])}
+    decided = {d.get("proposal_id"): [run.get("objective_id")]
+               for run in (truth.get("orchestration.json") or {}).get(
+                   "runs", []) for d in run.get("decisions", [])}
+
+    def owners(item_id):
+        s = sess.get(item_id)
+        if s is not None:
+            return (seqs.get(s["sequence_id"]) or {}).get(
+                "objective_ids") or []
+        return decided.get(item_id) or []
     out = []
     for p in doc.get("production", []):
         kind, basis = p["check"], p.get("era_basis", "attempt_created")
@@ -6224,9 +6299,18 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                 is_rev = bool(s["execution"]["revision_inputs"]) or any(
                     r["attempt_id"] == s["attempt_id"]
                     for r in checks["revisions"])
+                governed = "COMMAND_GOVERNANCE" in record.get(
+                    "evidence_requirements", [])
                 applies = {
-                    "governed": "COMMAND_GOVERNANCE" in record.get(
-                        "evidence_requirements", []),
+                    "governed": governed,
+                    # Correction C11: the contracts that carry the terminal
+                    # clause, prompts.READ_ONLY_GOVERNED_CONTRACT (rendered
+                    # for governed READ_ONLY work only, by
+                    # prompts.compose_specialist_prompt).
+                    # Source-modifying work is never lent a terminal, and its
+                    # contract (SHELL_NOTE) has no terminal clause.
+                    "governed_read_only": governed and record.get(
+                        "finalization_class") == "READ_ONLY",
                     "lent": bool(s["terminal"]["lent"]),
                     "revision": is_rev,
                     "staged": s["attempt_id"] in stagings,
@@ -6309,6 +6393,13 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                         items.append((when, c["attempt_id"], v,
                                       c["notes"]["terminal_replaced"]))
                         continue
+                    if kind == "TERMINAL_EXACT_PATH" and \
+                            v == "NOT_APPLICABLE" and \
+                            c["notes"].get("terminal_unused"):
+                        # C11: lent and never used, named beside the row.
+                        items.append((when, c["attempt_id"], v, {
+                            "unused": c["notes"]["terminal_unused"]}))
+                        continue
                     if v in (None, "NOT_APPLICABLE"):
                         continue
                     items.append((when, c["attempt_id"], v,
@@ -6341,6 +6432,7 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
                                                  if i[2] == "FAIL"),
                      "failing_before": [[i[1], i[3]] for i in before
                                         if i[2] == "FAIL"][:40]}
+            entry.update(carried_apart(after, owners, begun, start))
             if p.get("expect_before"):
                 entry["defect_shown"] = (entry["before"] == p[
                     "expect_before"]) if before else None
@@ -7503,6 +7595,16 @@ def main(argv=None):
                                     e["not_applicable_before"],
                                     e["not_applicable_after"])
                                 if e.get("not_applicable") else ""))
+                if e.get("after_carried"):
+                    # Work order 5, section 16: objectives begun before
+                    # the era, set beside the reading.
+                    lines.append("          after, objectives begun after"
+                                 " the era: %s (%d); carried: %s (%d)" % (
+                                     e["after_fresh"],
+                                     e["items_after_fresh"],
+                                     ", ".join(e["after_carried"][
+                                         "objectives"]),
+                                     e["after_carried"]["items"]))
     fail_items = [(s["attempt_id"], c) for s in checks["sessions"]
                   for c, v in s["checks"].items() if v == "FAIL"]
     if fail_items:

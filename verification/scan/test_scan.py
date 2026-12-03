@@ -1391,6 +1391,246 @@ class TerminalClaimTests(unittest.TestCase):
         self.assertEqual(entry["not_applicable_after"], 1)
 
 
+class TerminalScopeTests(unittest.TestCase):
+    """Work order 5, section 16 (correction C11): the scope of D-TF-69's and
+    D-TF-71's terminal readings.
+
+    CONTRACT_MARK applies to the contracts that carry the terminal clause,
+    governed READ_ONLY work (prompts.READ_ONLY_GOVERNED_CONTRACT). Source-
+    modifying governed work is never lent a terminal and its contract has
+    no terminal clause, so the four such units of 2026-12-02/03 read
+    inconsistent only because the entry applied to every governed contract.
+
+    TERMINAL_EXACT_PATH judges where a lent session looked for the lent
+    terminal's note. A lent session that used no terminal at all never
+    looked: it is named beside the row. Narrowing must hide no defect: a
+    wrong path, a terminal of the session's own making and an addressed
+    lent terminal without the note still fail."""
+
+    LENT = [47338, "tlent00001"]
+    EXACT = "C:\\w\\.autobot\\inputs\\TERMINAL.md"
+
+    def _terminal(self, probes=(), lent_calls=0, created=(), reported=None,
+                  lent=True):
+        return {"lent": self.LENT if lent else None, "reported": reported,
+                "lent_calls": lent_calls,
+                "created": [[t, 10, "sha256:x"] for t in created],
+                "probes": [[12, "sha256:p", [p], [p]] for p in probes]}
+
+    def test_a_lent_session_that_used_no_terminal_is_not_judged(self):
+        self.assertFalse(verify.terminal_used(self._terminal()))
+        self.assertEqual(
+            verify.terminal_exact_path(self._terminal(), True, "C:\\w"),
+            ("NOT_APPLICABLE", {"terminal_unused": {"lent": self.LENT}}))
+
+    def test_the_note_read_at_its_exact_path_passes(self):
+        verdict, notes = verify.terminal_exact_path(
+            self._terminal(probes=[self.EXACT], lent_calls=3,
+                           reported=self.LENT), True, "C:\\w")
+        self.assertEqual(verdict, "PASS")
+        self.assertEqual(notes["terminal"]["probed"], [self.EXACT])
+
+    def test_narrowing_hides_no_defect(self):
+        """Each use of a terminal makes the session judged: a wrong path, a
+        terminal it made itself, the lent one addressed, or a terminal
+        reported, each without the note read at the exact path, fails."""
+        for case in ({"probes": ["C:\\w\\.autobot\\TERMINAL.md"]},
+                     {"probes": ["D:\\x\\.autobot\\inputs\\TERMINAL.md"]},
+                     {"created": ["tmine00001"],
+                      "reported": [47338, "tmine00001"]},
+                     {"lent_calls": 4},
+                     {"reported": self.LENT}):
+            with self.subTest(case):
+                terminal = self._terminal(**case)
+                self.assertTrue(verify.terminal_used(terminal))
+                self.assertEqual(verify.terminal_exact_path(
+                    terminal, True, "C:\\w")[0], "FAIL")
+
+    def test_nothing_lent_does_not_apply_and_an_unread_transcript_is_open(
+            self):
+        self.assertEqual(verify.terminal_exact_path(
+            self._terminal(lent=False, probes=[self.EXACT]), True, "C:\\w"),
+            ("NOT_APPLICABLE", {}))
+        # An unreadable transcript cannot show the session unused.
+        self.assertEqual(verify.terminal_exact_path(
+            self._terminal(), False, "C:\\w"), ("OPEN", {}))
+
+    def _sessions(self, rows):
+        """(truth, checks) for sessions after the era: each row is (record
+        finalization class, governed, prompt carries the mark, the
+        session's TERMINAL_EXACT_PATH verdict, its notes)."""
+        sessions, sequences, verdicts = [], [], []
+        for n, (fclass, governed, marked, verdict, notes) in enumerate(
+                rows, 1):
+            sessions.append({
+                "attempt_id": "at_%d" % n, "sequence_id": "sq_%d" % n,
+                "created_utc": "2026-12-02T0%d:00:00Z" % n,
+                "execution": {"revision_inputs": []},
+                "terminal": {"lent": self.LENT if verdict else None}})
+            sequences.append({"sequence_id": "sq_%d" % n, "record": {
+                "frozen_utc": "2026-12-02T0%d:00:00Z" % n,
+                "finalization_class": fclass,
+                "evidence_requirements": ["COMMAND_GOVERNANCE"]
+                if governed else [],
+                "prompt_present": True,
+                "prompt_marks": {"the directory your session starts in":
+                                 marked}}})
+            verdicts.append({"attempt_id": "at_%d" % n,
+                             "checks": {"TERMINAL_EXACT_PATH":
+                                        verdict or "NOT_APPLICABLE"},
+                             "notes": notes or {}})
+        truth = {"sequences.json": {"sequences": sequences},
+                 "sessions.json": {"sessions": sessions},
+                 "staging.json": {"stagings": []}}
+        return truth, {"sessions": verdicts, "revisions": []}
+
+    def _entry(self, production, rows):
+        truth, checks = self._sessions(rows)
+        (entry,) = verify.production({"production": [production]},
+                                     {"start_utc": "2026-11-29T04:13:00Z"},
+                                     truth, checks, None)
+        return entry
+
+    MARK = {"check": "CONTRACT_MARK", "era_basis": "record_frozen",
+            "mark": "the directory your session starts in"}
+
+    def test_the_contract_mark_applies_to_governed_read_only_contracts(self):
+        rows = [("READ_ONLY", True, True, None, None),
+                # The O18 and O19 builders: governed, source-modifying.
+                ("SOURCE_MODIFYING", True, False, None, None),
+                # Ungoverned read-only work has no terminal clause either.
+                ("READ_ONLY", False, False, None, None)]
+        before = self._entry(dict(self.MARK, applies_to="governed"), rows)
+        self.assertEqual((before["era_consistent"], before["inconsistent"]),
+                         ("FAIL", ["at_2"]))
+        after = self._entry(dict(self.MARK, applies_to="governed_read_only"),
+                            rows)
+        self.assertEqual((after["era_consistent"], after["items"],
+                          after["inconsistent"]), ("PASS", 1, []))
+
+    def test_a_governed_read_only_contract_without_the_mark_still_fails(self):
+        entry = self._entry(dict(self.MARK, applies_to="governed_read_only"),
+                            [("READ_ONLY", True, True, None, None),
+                             ("READ_ONLY", True, False, None, None)])
+        self.assertEqual((entry["era_consistent"], entry["inconsistent"]),
+                         ("FAIL", ["at_2"]))
+
+    def test_an_unused_lent_terminal_is_named_beside_the_row(self):
+        unused = {"terminal_unused": {"lent": self.LENT}}
+        entry = self._entry(
+            {"check": "TERMINAL_EXACT_PATH", "era_basis": "record_frozen",
+             "applies_to": "lent"},
+            [("READ_ONLY", True, True, "PASS", None),
+             ("READ_ONLY", True, True, "NOT_APPLICABLE", unused)])
+        self.assertEqual((entry["after"], entry["items_after"]), ("PASS", 1))
+        self.assertEqual(entry["not_applicable_after"], 1)
+        self.assertEqual(entry["not_applicable"],
+                         [["at_2", {"unused": {"lent": self.LENT}}]])
+        failing = self._entry(
+            {"check": "TERMINAL_EXACT_PATH", "era_basis": "record_frozen",
+             "applies_to": "lent"},
+            [("READ_ONLY", True, True, "FAIL", None),
+             ("READ_ONLY", True, True, "NOT_APPLICABLE", unused)])
+        self.assertEqual(failing["after"], "FAIL")
+
+    def test_the_rows_carry_the_scope_and_its_basis(self):
+        folder = os.path.join(ROOT, ".verification", "requirements")
+        for rid in ("D-TF-69", "D-TF-71"):
+            with open(os.path.join(folder, rid + ".json"),
+                      encoding="utf-8") as fh:
+                doc = json.load(fh)
+            (mark,) = [p for p in doc["production"]
+                       if p["check"] == "CONTRACT_MARK"]
+            self.assertEqual(mark["applies_to"], "governed_read_only", rid)
+            self.assertIn("C11", mark["scope_basis"])
+        exact = [p for p in doc["production"]
+                 if p["check"] == "TERMINAL_EXACT_PATH"]
+        self.assertEqual(len(exact), 1)
+        self.assertIn("C11", exact[0]["scope_basis"])
+
+
+class CarriedObjectiveTests(unittest.TestCase):
+    """Work order 5, section 16: a row's items after its era, set apart by
+    whether their objective began before the era (pilot 4, begun
+    2026-11-28, was resumed on each tree from B23 to B25). The reading over
+    every item after the era is unchanged; the items of objectives begun
+    after it are read beside it."""
+
+    START = "2026-11-29T04:13:00Z"
+
+    def _entry(self, rows):
+        """rows: (objective, objective begun, session created, verdict)."""
+        sessions, sequences, verdicts, objectives = [], [], [], {}
+        for n, (oid, begun, created, verdict) in enumerate(rows, 1):
+            objectives[oid] = begun
+            sessions.append({
+                "attempt_id": "at_%d" % n, "sequence_id": "sq_%d" % n,
+                "created_utc": created, "execution": {"revision_inputs": []},
+                "terminal": {"lent": None}})
+            sequences.append({"sequence_id": "sq_%d" % n, "record": {},
+                              "objective_ids": [oid]})
+            verdicts.append({"attempt_id": "at_%d" % n,
+                             "checks": {"RESULT_NAMES_NO_REVIEW_X": verdict},
+                             "notes": {}})
+        truth = {"sequences.json": {"sequences": sequences},
+                 "sessions.json": {"sessions": sessions},
+                 "staging.json": {"stagings": []},
+                 "objectives.json": {"objectives": [
+                     {"objective_id": o, "created_utc": b}
+                     for o, b in sorted(objectives.items())]}}
+        (entry,) = verify.production(
+            {"production": [{"check": "RESULT_NAMES_NO_REVIEW_X"}]},
+            {"start_utc": self.START}, truth,
+            {"sessions": verdicts, "revisions": []}, None)
+        return entry
+
+    def test_an_objective_begun_before_the_era_is_set_beside_the_reading(
+            self):
+        entry = self._entry([
+            ("obj-pilot4", "2026-11-28T19:51:56Z", "2026-11-28T22:00:00Z",
+             "FAIL"),
+            ("obj-pilot4", "2026-11-28T19:51:56Z", "2026-11-29T16:00:00Z",
+             "FAIL"),
+            ("obj-later", "2026-12-01T05:00:00Z", "2026-12-01T06:00:00Z",
+             "PASS"),
+            ("obj-later", "2026-12-01T05:00:00Z", "2026-12-01T07:00:00Z",
+             "PASS")])
+        # Nothing hidden: the reading over every item after the era fails.
+        self.assertEqual((entry["before"], entry["after"],
+                          entry["items_after"]), ("FAIL", "FAIL", 3))
+        self.assertEqual(entry["after_carried"], {
+            "objectives": ["obj-pilot4"], "items": 1,
+            "failing": [["at_2", None]]})
+        self.assertEqual((entry["after_fresh"], entry["items_after_fresh"],
+                          entry["failing_after_fresh"]), ("PASS", 2, []))
+
+    def test_a_failure_in_a_fresh_objective_still_fails_beside_it(self):
+        entry = self._entry([
+            ("obj-pilot4", "2026-11-28T19:51:56Z", "2026-11-29T16:00:00Z",
+             "PASS"),
+            ("obj-later", "2026-12-01T05:00:00Z", "2026-12-01T06:00:00Z",
+             "FAIL")])
+        self.assertEqual((entry["after"], entry["after_fresh"]),
+                         ("FAIL", "FAIL"))
+        self.assertEqual(entry["failing_after_fresh"], [["at_2", None]])
+
+    def test_without_a_carried_objective_the_entry_is_unchanged(self):
+        entry = self._entry([
+            ("obj-later", "2026-12-01T05:00:00Z", "2026-12-01T06:00:00Z",
+             "PASS")])
+        for key in ("after_carried", "after_fresh", "items_after_fresh",
+                    "failing_after_fresh"):
+            self.assertNotIn(key, entry)
+
+    def test_an_item_of_no_known_objective_counts_as_fresh(self):
+        self.assertEqual(verify.carried_apart(
+            [("2026-12-01T00:00:00Z", "at_x", "FAIL", None)],
+            lambda item_id: [], {}, self.START), {})
+        self.assertEqual(verify.carried_apart(
+            [("2026-12-01T00:00:00Z", "at_x", "FAIL", None)],
+            lambda item_id: ["obj-unknown"], {}, self.START), {})
+
+
 class TerminalUsageTests(unittest.TestCase):
     """D-TF-71's document in the proof package (terminal_usage.json): the
     producer's verdict for a session and the validator's own, held to one
@@ -2510,6 +2750,10 @@ class RequirementFileTests(unittest.TestCase):
                 self.assertTrue(doc["mechanism"] and doc["tests"])
                 for p in doc["production"]:
                     self.assertIn(p["check"], self.KNOWN)
+                    self.assertIn(p.get("applies_to", "any"), (
+                        "any", "governed", "lent", "revision", "staged",
+                        # Correction C11 (work order 5, section 16).
+                        "governed_read_only"))
                     self.assertIn(p.get("era_basis", "attempt_created"), (
                         "attempt_created", "record_frozen",
                         "decision_created", "run_completed",

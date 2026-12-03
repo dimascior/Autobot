@@ -174,3 +174,48 @@ at the authority boundary. The driver put the waits in its closing result
 4ad7b0d makes the CLI print each wait and carry `authority_waits` in the
 record. The objective was then resumed on 4ad7b0d, and that resume's closing
 record lists the wait.
+
+## C11. The scope of D-TF-69's and D-TF-71's terminal readings (recorded 2026-12-03)
+
+Work order 4's reconciliation (`.verification/direct-proof/RECONCILIATION.md`,
+notes 1 and 2) left two scope questions open as the owner's. Work order 5,
+section 16, asks for them to be resolved in the verifier. The commit that
+adds this entry resolves them:
+
+- **CONTRACT_MARK (D-TF-69, D-TF-71).** Both entries applied to every
+  governed contract. The mark is in `prompts.TERMINAL_BRIDGE_RULES`, and
+  only the governed READ_ONLY contract carries it
+  (`prompts.READ_ONLY_GOVERNED_CONTRACT`, chosen by
+  `prompts.compose_specialist_prompt`). Source-modifying governed work gets
+  `SHELL_NOTE`, which has no terminal clause, and is never lent a terminal
+  (`intelligence/terminals.py`).
+  - The four units read inconsistent are exactly the ledger's four
+    SOURCE_MODIFYING records: at_e0ecec26… (sq_1f759054…), at_654499b0…
+    (sq_36d3f632…), at_fd62b082… (sq_aa79ac96…) and at_3c8566bc…
+    (sq_d6fd9660…). Source: generation 6cd7a2d9…, `facts/sequences.json` and
+    `facts/sessions.json` of scan wo5-check-1.
+  - Both entries now apply to `governed_read_only`.
+  - The reconciliation's note spoke of narrowing to `lent`. That is
+    narrower than the contracts that carry the clause: a governed read-only
+    unit lent no terminal carries it too. So a governed read-only contract
+    that loses the clause still fails, lent or not.
+- **TERMINAL_EXACT_PATH (D-TF-71).** The check failed every lent session
+  that never read `.autobot/inputs/TERMINAL.md`. That included five that
+  used no terminal at all: at_c334ea19…, at_0b6b7ed2…, at_b94347d2…,
+  at_cce10dbd… and at_22ffb24c…. Each read no TERMINAL.md, addressed no
+  terminal, and created and reported none, so it never looked for the note
+  and its record holds no place where it looked.
+  - Such a session is now NOT_APPLICABLE and named beside the row
+    (`verify.terminal_used`, `verify.terminal_exact_path`).
+  - Any use of a terminal still makes a session judged: a wrong path, a
+    terminal of its own, an addressed lent terminal, or a reported one, each
+    without the note read at the exact path, fails
+    (`TerminalScopeTests.test_narrowing_hides_no_defect`).
+- **Unchanged.**
+  - The package document `terminal_usage.json` already read those five as
+    not judged (OPEN, "no terminal reported").
+  - TERMINAL_CLAIM still reads them OPEN.
+
+The rows D-TF-69.json and D-TF-71.json changed. Each narrowed entry carries
+its `scope_basis`. Their commits, mechanisms, tests and eras are as they
+were.
