@@ -1,0 +1,116 @@
+{
+ "active_objectives": [
+  "obj-eng-20261203081704"
+ ],
+ "criteria": {
+  "D-TF-94": "the run's record: engineering-review/v1, the first two drafts replaced, the third governed by its REJECT review; fulfillment COMPLETED_WITH_REJECTED_WORK, never FULFILLED; ENGINEERING_FULFILLMENT and ENGINEERING_REVIEW_CURRENT PASS",
+  "D-TF-98": "the resumed Engineer may complete the project: the guard wants no examined review of a replaced draft; ENGINEERING_CLOSURE FAIL at the 11:35:42Z wait, PASS for the run",
+  "cap-36": "no permit is granted by anyone in this launch"
+ },
+ "experiment": "engineering-review-proof, the resume (work order 5: D-TF-98 and the bounded-reject case in production)",
+ "permit_rows_before": 1,
+ "production": {
+  "budget": "unchanged (8 contracts, all used)",
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "29bf6dbbf47db73a410260024f4861044f7919e5",
+   "tracked_changes": [],
+   "tree": "64cc73e79339b371d8d4a10c21df8133919ddab5"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\engineering-review-proof\\effective-config-af022207c6a326f8.json",
+   "mail": false,
+   "overlay": {
+    "keys": [
+     "routing.routes.luna-6-max.developer_instructions"
+    ],
+    "source": "29bf6dbbf47db73a410260024f4861044f7919e5:config.toml",
+    "source_sha256": "sha256:6ccb909a3b2eac8de50120315d84ba2c35b626dd1fd241a9e614a345011201ff",
+    "text": {
+     "characters": 16261,
+     "route": "luna-6-max",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_sha256": "sha256:17187c030206dc1b17c65b22417573adfee37aec86093460d7d3ee06a61f1993",
+   "self_update": false,
+   "sha256": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:7ca753aa49554d2758fdac85fdded6407dc603364c8f84c429097da8d7dfd47e",
+  "max_wall_seconds": 3600,
+  "objective_id": "obj-eng-20261203081704",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:e9f3e7771dbf8dabd545611ac3d0fb43cb9b2aa166232d98a96d1d482918de6d",
+   "scan_id": "drv-20261203T113543Z-end"
+  },
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-03T12:04:43Z",
+ "waits_before": [
+  {
+   "created_utc": "2026-12-03T11:33:17.418Z",
+   "proposal_id": "prop:d60a506494b7a7b6d2412cd3ca539c6e058bbd268676b61cceb5d9400c1a80fb",
+   "status": "WAITING"
+  }
+ ]
+}

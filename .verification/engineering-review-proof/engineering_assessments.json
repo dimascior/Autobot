@@ -1,0 +1,353 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1",
+ "unit_assessments": [
+  {
+   "cycle_id": 76,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "review-v1",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:a3c93b712d6a9f62d7bdba0aea62951cf5b33cb854d8b1bbcc76b9f7fa17898e",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T08:17:05.865Z",
+   "seeded_guidance_sha256": "sha256:1bded2ea34d71f9573fdebad308b82e89c6ec0bfe62cdf0b3036548b8aeaf829",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 76,
+     "unit_id": "eu_6b02194f2ce5402966eeb703c01b8a87"
+    },
+    "row_sha256": "sha256:70a2f3f13e8b7a88614218705736484bf87e4386259fc0c1043cfc0699d2df79",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_6b02194f2ce5402966eeb703c01b8a87",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 76,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "draft-v1",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:a117f78a4d242d8633fff3fdf3691b687f25f0448c7acf36fc634f94b94e6625",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T08:17:05.865Z",
+   "seeded_guidance_sha256": "sha256:a59422d7a0fe07bfc394724db26795302e8e2e4f33532a16a0bfcc5bcaa8cd66",
+   "sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 76,
+     "unit_id": "eu_7113fd0d99b9bfc50f6d69d508bf016e"
+    },
+    "row_sha256": "sha256:d8f642f5ea70e8cc962e6195c8319af88734bbeb48b5062f69558b685c13153f",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_7113fd0d99b9bfc50f6d69d508bf016e",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 82,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "draft-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:6dd41e97f6090fbcac66c82f3265d976d8e45014d436e09ff6ba16d4c9ad163f",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T09:19:08.288Z",
+   "seeded_guidance_sha256": "sha256:5252f5314ea2e5465f12e52ae14c75f7f0c07b73637b31d1c717f88df04014bd",
+   "sequence_id": "sq_10983f7fae66d4179b8a4e2a0478c752",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 82,
+     "unit_id": "eu_8409b74ec125197d6047e941dfc1b8ec"
+    },
+    "row_sha256": "sha256:60c6882c5061a504eae40570338e6bc6faaa9c331474a850fa9e81cb10b5cffb",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_8409b74ec125197d6047e941dfc1b8ec",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 82,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "review-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:81d5954979bd742a75f6ee510cbfaf0fb97d9a23d0c42b8df524b7c76b31f7a4",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T09:19:08.288Z",
+   "seeded_guidance_sha256": "sha256:7579743d3f76482a36c0b501928e694b0cd14412e54af58d3f1f90b9d28f35bd",
+   "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 82,
+     "unit_id": "eu_ce1c4ff15b82989b1412adcfcb913e6b"
+    },
+    "row_sha256": "sha256:7b51eb3b1a539ac0ec4f6cd1853b832c4a2d30d47b29b6bf4270012a14cd6e4d",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_ce1c4ff15b82989b1412adcfcb913e6b",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 88,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "draft-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:c37d91da33004fe40f6bef6558f1c673e0f59ea6850a43abfa6384ccff4afe8c",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T10:30:53.935Z",
+   "seeded_guidance_sha256": "sha256:0a341a190de2406409276d2634ec41f299f675ffcb20ab8921330cf1c5e9aa5a",
+   "sequence_id": "sq_29ab0a3e4b04157af88b24a8fdb11ccf",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 88,
+     "unit_id": "eu_6ba9547312f80383c5fccbbf3e190def"
+    },
+    "row_sha256": "sha256:a8e3cea712a029f25694cd8a7f268f51a185b40d00f8d211d69c278ab7e26de3",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_6ba9547312f80383c5fccbbf3e190def",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 88,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": "review-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:a1f260b6a9db37324a658e93d74d7b06600a06e41ebdf0973333ee1f3483ff2f",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T10:30:53.935Z",
+   "seeded_guidance_sha256": "sha256:9fe4f725283e514b18d221416fd045431e82cd80eb087341b353c9e2e9b52a77",
+   "sequence_id": "sq_98e8c6cecbf72ff7a56df33ad0a400b0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 88,
+     "unit_id": "eu_9ebb6709a8a1d2b3bf3397a78ecf8753"
+    },
+    "row_sha256": "sha256:fd4cd9c19a64e5fb5fb2d62753c0c2c3d1ff20a3f5e62fafb2affdc66f1c2dfa",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_9ebb6709a8a1d2b3bf3397a78ecf8753",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 94,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": null,
+   "proposal_class": "REQUEST_REVIEW",
+   "proposal_id": "prop:sha256:92b4fd247be5f60a5ca8a17f2b6da00342a377246c21cb49c7fad845d9e79a3f",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T10:59:37.361Z",
+   "seeded_guidance_sha256": "sha256:bd1b4058b59f918537d667b41d68ad1ecddb9797a02f74a380d5d168f41fc197",
+   "sequence_id": "sq_c86179aca61951eec3699ab560aab9c0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 94,
+     "unit_id": "eu_664bff2bc32348ebe2093542fc306d54"
+    },
+    "row_sha256": "sha256:d49baba94f48188bdf8d0c5bbcb919a537b0d4514d76577a90525c6fdf4c5b40",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_664bff2bc32348ebe2093542fc306d54",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 97,
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "part_id": null,
+   "proposal_class": "REQUEST_REVIEW",
+   "proposal_id": "prop:sha256:091cf4cd2fb0e22aa85bb988cac9feefb329062dd6713d67ddf2e284ed346968",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T11:03:49.157Z",
+   "seeded_guidance_sha256": "sha256:ca2577be2e0ef659204de7b873967e233e69e42db315374d55a9f5081485735b",
+   "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 97,
+     "unit_id": "eu_79743a6c42202dc81b3f92e8bcd9332d"
+    },
+    "row_sha256": "sha256:74e438b4cb7d05e673c0677bbc6a0f188ae57c2a18e844504e80bcb72986349f",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_79743a6c42202dc81b3f92e8bcd9332d",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 102,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "draft-v1",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:0a2f5694d3c67e5e9990700a7009b3e1008259bb5b52287e077d0ea19ef18cc2",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T12:32:17.245Z",
+   "seeded_guidance_sha256": "sha256:30fbd831451ae768028d1ea22cb0da4ef65e26addb7f345a7542b76dd7d33aa9",
+   "sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 102,
+     "unit_id": "eu_5eb89975c3e6ccd01640172b0a601578"
+    },
+    "row_sha256": "sha256:9d4b10779e175893b41b9556995ede3fb9f65cf1b24b98b7cf241a21b5387105",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_5eb89975c3e6ccd01640172b0a601578",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 102,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "review-v1",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:8edf2bbf23b69a6ed78940bde4c938a33c7795c0f720a9152f0728a1aee30fc1",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T12:32:17.245Z",
+   "seeded_guidance_sha256": "sha256:cfe1e02f60b70e6695ba10793f2d38b59e633ad0137d4e1addaea7a9fdcf0dac",
+   "sequence_id": "sq_16e909b435c8d8fd52a30ef30c8eb307",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 102,
+     "unit_id": "eu_793e537106cd8e7f416a39354f7c1c74"
+    },
+    "row_sha256": "sha256:20c241a86f71490063b445571dfd1283ea3965749c53d90dc8c62d185f44648e",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_793e537106cd8e7f416a39354f7c1c74",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 108,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "draft-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:bf7b4610b0e236b6a5c24377d124d772ff31a99d688dea699049b097e5a956b6",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T13:29:09.677Z",
+   "seeded_guidance_sha256": "sha256:1ee511e7377bc17f3d7b6a12822c02e5b53758655d8109fa439b9dae45b5c9a5",
+   "sequence_id": "sq_3ee43834ae8fba1c6d25f8909362e724",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 108,
+     "unit_id": "eu_91b7d7b0a9829f9621950ac94482bf80"
+    },
+    "row_sha256": "sha256:3c33c9bc29c5d8f2a6a1dfadd58ef5de8d3e34167d6144222dfe87e6e607375f",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_91b7d7b0a9829f9621950ac94482bf80",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 108,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "review-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:e07fe91e4f08e2fe50dbb05b9864d7fe511eb0d46b8ebc9c55648a4960e875ca",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T13:29:09.677Z",
+   "seeded_guidance_sha256": "sha256:7150eb6f9d9e11988f6b7a817ae7d6acb871a4a32ec0b477e2e2153eb83bcdf1",
+   "sequence_id": "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 108,
+     "unit_id": "eu_bee820e4c332ccf6c96e277e11d0c6e4"
+    },
+    "row_sha256": "sha256:778bf94becc9b47bdd5ff4394e3f8d74a50566f0992a1d254b0caf130c980a4e",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_bee820e4c332ccf6c96e277e11d0c6e4",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 114,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "review-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:b6666473ca55ec8a600f2f93226d8acbc8bef7dc1dc100e2c6ad16f7651791e7",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T14:22:17.358Z",
+   "seeded_guidance_sha256": "sha256:c9f7c5a4f211b4a600d36029a4cefad9c6a8fc633bb49466089d87d274f31f4d",
+   "sequence_id": "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 114,
+     "unit_id": "eu_185955affb66354e65eeda287b8bd633"
+    },
+    "row_sha256": "sha256:e66bea886b990e21788431f6338735c4d607fdef407051c5a932fe1644a4db76",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_185955affb66354e65eeda287b8bd633",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 114,
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "part_id": "draft-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:0a2a8b60e0dc5652fc03b8cce6228022dea1239bd168f1c1dbfe3c365224d0da",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-03T14:22:17.358Z",
+   "seeded_guidance_sha256": "sha256:a71c1db95ecade33b576a394e6702fac1ddde161663c944b2615356a27190008",
+   "sequence_id": "sq_d43a6bdaac647d7e39e044766ec43d03",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 114,
+     "unit_id": "eu_2070bd4ca807b2059e0373758994bdb8"
+    },
+    "row_sha256": "sha256:63b62d979fbb0f2f482b269f73b5c4f6c7c24c87874fa670db380f1d5417bebe",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_2070bd4ca807b2059e0373758994bdb8",
+   "verdict": "READY"
+  }
+ ],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_77becfd1d2c4359c49cc6392abe73309",
+     "READY",
+     "2026-12-03T08:45:18.416Z"
+    ]
+   ],
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "origin_id": "nd_801c234e76286c1215af2390dad695b5",
+   "proposal_id": "prop:sha256:542ca5b89cbf0d7757faf6430fe830943ff93546ef1787061299575541de32c6"
+  }
+ ]
+}

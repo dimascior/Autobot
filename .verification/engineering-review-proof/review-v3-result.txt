@@ -1,0 +1,24 @@
+## Verdict: ACCEPT_WITH_NOTES
+
+All code claims in the runbook section are **TRUE**; none is FALSE or UNCITED. The checkout revision is `f8abc6c7…` (`.autobot/inputs/README.md:3`). I applied the supplied rule: “REJECT when a checklist item is not met, or when a claim about the code is false or has no path:line citation.” Neither REJECT condition applies.
+
+- **(a) TRUE** — The draft identifies a VERIFIED sequence and O19, and separately checks for an absent permit row (`.autobot/inputs/draft-v3.md:5`). `publication_wait` describes the no-available-or-reserved-permit wait and checks for VERIFIED state; the O19 label and outcome mapping are present in `src/intelligence/outcomes.py:147`, `:614`, `:621`, `:634`, and `:703`. `_grant_permits` grants only when the permit row is absent (`src/intelligence/cli.py:742`, `:743`, `:746`, `:747`).
+
+- **(b) TRUE** — The command and operator check are stated with citations (`.autobot/inputs/draft-v3.md:9`). The console script entry is `pyproject.toml:12`; the option and engineer parser are at `src/intelligence/cli.py:2522`, `:2625`, `:2628`, and `:2630`; omitting `--objective` resumes active objectives at `:983` and `:984`. The CLI gathers contract proposals across active objectives, filters to VERIFIED sequences, and passes them to `_grant_permits` on a stable authorized round (`src/intelligence/cli.py:1106`, `:1209`, `:1212`, `:1213`, `:1217`, `:1220`, `:1221`). The helper grants one use only when no permit row exists (`:742`, `:743`, `:746`, `:747`). Checking that only the intended sequence is VERIFIED across those proposals, and that it has no permit row, matches this grant scope.
+
+- **(c) TRUE** — Taskforce iterates VERIFIED sequences, checks for an available permit or the standing-permit path, calls `execute_local_cas`, and commits and reports a HAPPENED result (`.autobot/inputs/draft-v3.md:13`; `src/intelligence/taskforce.py:2005`, `:2015`, `:2020`, `:2021`, `:2046`, `:2048`, `:2049`, `:2051`). The executor uses `git update-ref <target> <new_value> <expected_old>` and then observes the ref (`src/autobot/git_executor.py:9`, `:10`, `:11`, `:128`, `:133`, `:134`, `:137`); the operation changes the ref without a checkout or working-tree update.
+
+- **(d) TRUE** — The undo command reverses the original CAS argument order (`.autobot/inputs/draft-v3.md:17`; `src/autobot/git_executor.py:133`, `:134`). The ledger records the permit reservation as CONSUMED, increments consumed uses, and records the commit receipt address (`src/autobot/sequencer.py:4203`, `:4207`, `:4219`, `:4225`, `:4234`). The effect transition is recorded in the intent and journal (`:4902`, `:4906`, `:4908`); reversing the Git ref does not reverse those ledger entries.
+
+**Note:** The draft has a review-history and `Test-Path` preface before the runbook steps (`.autobot/inputs/draft-v3.md:1`), plus accurate supplementary detail about the standing-permit path and receipt address (`.autobot/inputs/draft-v3.md:13`, `:17`; `src/intelligence/taskforce.py:442`, `src/autobot/sequencer.py:4234`). This extra context does not affect checklist compliance.
+
+The fallback terminal was left at its prompt. The bridge created it as `cmd.exe` (CODEAPI command `autobot-wt-rrmftxdo-032`), so there was no PSReadLine module to remove; I kept repository reads in the gated default shell.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT_WITH_NOTES
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class":"documentation_mismatch","affected_component":".autobot/inputs/draft-v3.md","statement":"Line 1 includes review history and a Test-Path result before the operator procedure. The section also includes accurate supplementary detail about the standing-permit path and receipt address beyond the checklist minimum; none changes the checklist result.","significance":"low","confidence":"high","relation_to_requirement":"adjacent","suggested_follow_up":"If the file is intended for operators, remove the review-history preface and retain supplementary detail only if useful.","evidence_refs":[".autobot/inputs/draft-v3.md:1",".autobot/inputs/draft-v3.md:13",".autobot/inputs/draft-v3.md:17","src/intelligence/taskforce.py:442","src/autobot/sequencer.py:4234"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx7os89mx
