@@ -31,7 +31,7 @@
   {"check": "SEAT_CURRENT_SUPPORT", "era_basis": "event_recorded"}
  ],
  "expectations": {
-  "before": "No current support was derived: OPEN.",
+  "before": "DEMONSTRATION_CURRENT_SUPPORT: no support change was recorded before the era, so there is nothing to read: OPEN. SEAT_CURRENT_SUPPORT reads every established seat, dated by its establishment: the three established before the era (ts_6a26de82, ts_12f6e0b0, ts_2dc12c03) count 38, 27 and 3 supported demonstrations now, at or above the threshold of 3: PASS.",
   "after": "Every support change recorded since launch A (the architecture seat ts_b6f1c94d falling from 1 accepted and 2 rejected designs to 1 counted) recomputes from the reviews that govern each demonstration: both PASS."
  }
 }
