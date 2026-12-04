@@ -805,3 +805,95 @@ organization acted on it, but no owner was recorded.
 
 Fixed in ab83c06 (D-TF-122): both places give a new finding its owner as soon
 as they admit it. Two tests fail on 9090eec and pass on ab83c06 (gate -991).
+
+## C33. The operator runbook still described the old publication flag (recorded 2026-12-04)
+
+**Work order 7, Phase 1.2's preparation** read
+`docs/architecture/orchestration/RUNBOOK.md` against `src/intelligence/cli.py`
+at b628647. Several parts of the runbook still describe `--authorize-publication`
+as it was before work order 6: a switch that grants one publication permit to
+every VERIFIED sequence of every active objective after each stable round.
+They are step 4 of section 2.1, the engineer flags table's row, the section
+"Warnings about --authorize-publication", the line on verified work without a
+permit, the `--max-wall-seconds` bullet on continuation rounds, and the resume
+table's row for verified sequences.
+
+Since work order 6 (baefcd5, D-TF-113) the flag names exact sequences and needs
+`--operator-word`. It records one OperatorPublicationAuthorization with one
+entry per named sequence before the first step, grants no permit itself, and
+runs no grant loop. An operator reading the runbook would believe the flag
+reaches every verified sequence, the opposite of what the code enforces.
+
+Launch S gave this defect to Autobot itself. A read-only review found it (nine
+findings), the Engineer proposed the fix, and the fix was built and verified
+(candidate 8eda94e7, tree 87a97ec7, in the proof repository). It was not
+published, for the reason C35 gives. The runbook defect stays open until an
+authority object covers that fix; an operator authorization naming its
+sequence (sq_003d972f29fc9e35106445d64541c47f) is the user's word. The
+historical documents stay as they were.
+
+## C34. Autobot's own recurrence tests were outside the full regression (recorded 2026-12-04)
+
+D-TF-95's tests are in `src/intelligence/test_candidate_recurrence.py`, written
+by Autobot's own fix (f4636ae, work order 5), because the standing delegation
+reaches only docs, src/autobot and src/intelligence (C16). The full regression
+of every work order so far ran `tests/autobot` only. So the regression of
+record (2,044 passed at 66173a9) never ran those tests; only the deployed
+driver's start-up check ran them, once (SELF_UPDATE_EFFECTIVE, work order 5).
+Work order 7's second self-repair adds another such module,
+`src/intelligence/test_cli_objectives_args.py`.
+
+From work order 7 on, the full regression runs the `test_*.py` modules under
+`src/intelligence` beside `tests/autobot` and reports them on their own line.
+The delegation is the operator's to widen; nothing in it changes here.
+
+## C35. Launch S's fix went to an objective the standing allowance does not cover (recorded 2026-12-04)
+
+Launch S (obj-sr7-20261204175613) told its read-only review to report the
+runbook's errors as findings of class `documentation_mismatch`. The review
+found nine. The Engineer proposed the fix as an objective candidate, minted as
+obj-cand-b42c954667add949. Its build verified candidate 8eda94e7, and no
+permit was derived: the candidate waits at O19 (evaluation pe_1f1d88ac,
+19:16:37.352Z).
+
+The standing objective takes in ("receives") a fix objective only when its
+findings are `implementation_defect` or `verification_gap`
+(standing-admission/v1, `problems.standing_receives`). It did not receive this
+one, so there is no standing receipt. The standing allowance covers only the
+standing objective's own work and the objectives it received. The evaluation
+says so: "obj-cand-b42c954667add949 is not the standing objective's work", and
+no independent review had accepted the candidate before publication, which
+only received work gets. The authority plane did exactly what it says. The
+error was in launch S's objective, which picked a finding class the standing
+objective does not take.
+
+Launch S2 (obj-sr7b-20261204193714) ran Phase 1.2 again on a real
+implementation defect in Autobot's code: `cmd_objectives` read three optional
+arguments without a default. Its findings were `implementation_defect`; the
+standing objective received the fix (sr_bbb26877…); an independent review
+accepted the verified candidate before publication; the standing allowance's
+permit published it (b628647 → 0a09af6b); and the driver restarted into it.
+Launch S's records stay as they are, and its fix stays verified and
+unpublished (C33).
+
+## C36. The scan reads Git only from the live repository (recorded 2026-12-04)
+
+The scan reads every Git fact from one repository, the one `--repo` names
+(the live repository). The standing self-repair works in the dedicated proof
+repository, so its commits are not in the live repository until someone puts
+them there. Launch S2's two end scans (drv-20261204T203918Z-end and
+drv-20261204T205501Z-end) read three checks as FAIL for that reason alone:
+PUBLICATION_REQUEST for the requests of 8eda94e7 and 0a09af6b ("has tree
+None", "is not made from the expected old value"), and
+REVIEW_EVIDENCE_GROUNDING for the review of 0a09af6b (the review's quoted
+lines could not be found at a commit the scan could not read).
+
+Work order 5 never met this: its two published fixes were merged into the
+series, which shares the live repository's object store, before its scans
+read them. Here both commits were fetched into that store by id (gates -1064
+and -1066). A commit id is the hash of its content, so the facts read are the
+same wherever the object is kept. The next scan, wo7-phase1, reads all three
+as PASS. The FAIL readings of the two end scans stay as they are.
+
+The scan should read the repository a request names (the standing scope
+records its path). That change to the scan tools is left open here.

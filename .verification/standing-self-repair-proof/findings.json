@@ -1,0 +1,272 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:0200a0463a41832bb3587c97e068513c0a87df4e3e7bcd400b60cc3bd942e80e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0200a0463a41832bb3587c97e068513c0a87df4e3e7bcd400b60cc3bd942e80e"
+    },
+    "row_sha256": "sha256:f67373b430ea80044732bdf2b95e8f133ac9e4c4c2c3d2586a5c875d6d5bbbe6",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1545. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:0e1b76892f3c59041adc3a6c0eeb8ba50cf9c59d56595052585aca7f80e2c5e9",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0e1b76892f3c59041adc3a6c0eeb8ba50cf9c59d56595052585aca7f80e2c5e9"
+    },
+    "row_sha256": "sha256:41d0f5f9894f19b5fbca82196f3df5b12ea85a75342afa2face7c3e85b8062bc",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1554. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:1357b08e6414d4c540c838c6c34276ea930b9f0a75c10c9a8a5dec18f44d59ee",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1357b08e6414d4c540c838c6c34276ea930b9f0a75c10c9a8a5dec18f44d59ee"
+    },
+    "row_sha256": "sha256:03a82f8811af45e35cb6d86a701da970ef4b4266b2267b4b74ab285c5a32f971",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1430. Attribute: supersede_sequence; parser default: None. Both test methods omit this attribute, but raise at the earlier read on line 1429 before reaching this second unguarded read."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:1729ebcf1fa5ba366ecfcb81a48cb13e05b1c547f9ee8d942f6de37fe8668b96",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1729ebcf1fa5ba366ecfcb81a48cb13e05b1c547f9ee8d942f6de37fe8668b96"
+    },
+    "row_sha256": "sha256:5fb6f505e50584a2e3c0e4e06b1a080a4f72dae9708b84508a0fdc6382c1a395",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1536. Attribute: force; parser default: False from store_true. Broken test: test_an_objective_closes_only_when_its_work_is_completed. Its first close call is for an incomplete objective and omits force, so after the earlier supersede_sequence failure is accounted for, this read raises AttributeError."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:231678cc9515b43fc3b29415ec5913ef6b01ad7bd29733ddfa40ec6dc418e1aa",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:231678cc9515b43fc3b29415ec5913ef6b01ad7bd29733ddfa40ec6dc418e1aa"
+    },
+    "row_sha256": "sha256:37623ef5cbbdded4a3021d29dbd9ac6a598b14aaff0877d96fe0d8685ad275e4",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1546. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:2fec6900c100c7f92d9c2fbc54591a0551be5483561149eabfe255ed74c3afc3",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:2fec6900c100c7f92d9c2fbc54591a0551be5483561149eabfe255ed74c3afc3"
+    },
+    "row_sha256": "sha256:a19958c12e29ff0cc2335c19b205c576019a6512eb574f7f53de9c945aa599fb",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1524. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:8d453410f7e21b530e5bc1c81f9ed8b45f7e802bfa81fbc5dd3658cc0091096d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8d453410f7e21b530e5bc1c81f9ed8b45f7e802bfa81fbc5dd3658cc0091096d"
+    },
+    "row_sha256": "sha256:118b5c26ed8575a6770c30f5af43bfb85280fa1590efee54cc637cee6f28f508",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1535. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:8f98a681f8d71d6160f18ad2ecc8d07068fe1d4ac016205e30bb63e149708ae6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8f98a681f8d71d6160f18ad2ecc8d07068fe1d4ac016205e30bb63e149708ae6"
+    },
+    "row_sha256": "sha256:60a296beb404d193075c470810bba6b0ddbdf2ebcd81a4ff7e4d882583cb749f",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1540. Attribute: force; parser default: False from store_true. The same test method omits force, but it raises on the earlier force read at line 1536 and does not reach this second read while force remains absent."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:9aca1e183f091a37cf548e54f2fc3c14c0daf41053dd9f79999a6ba2d684e00d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:9aca1e183f091a37cf548e54f2fc3c14c0daf41053dd9f79999a6ba2d684e00d"
+    },
+    "row_sha256": "sha256:5c7968328fbb0ed7eab19c06a13881343d99abd275e644555927b308358c2e77",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1565. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:ac4f2e90b55a3a627684e27e5920ad694850222b4ed17b6eb910da9591b1399d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ac4f2e90b55a3a627684e27e5920ad694850222b4ed17b6eb910da9591b1399d"
+    },
+    "row_sha256": "sha256:7d0f4ef80c4feae64d5d0d200aa0471d67da8594225300ee479dcd96c9954f2c",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1522. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close; both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:ac70466c6c512c7a76b345cebb8fb1332fa87dd510188e0264d870e53702f551",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ac70466c6c512c7a76b345cebb8fb1332fa87dd510188e0264d870e53702f551"
+    },
+    "row_sha256": "sha256:d70216676af647d83442cfe519aeff236e84e99a976b753ba4694374768dd29d",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1521. Attribute: close; parser default: None. Broken tests: neither test fails from an omitted close attribute because each objectives call supplies close. Both currently fail earlier at line 1429 due to missing supersede_sequence."
+  },
+  {
+   "admitted_utc": "2026-12-04T19:56:22.635Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "consumed_in_cycle": 164,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:c1eab47451a41641afdd764e858e4a09f8a7c015c9c886b7a8c9a1eb562c6233",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c1eab47451a41641afdd764e858e4a09f8a7c015c9c886b7a8c9a1eb562c6233"
+    },
+    "row_sha256": "sha256:0ca8bfc23dd0707de00a1d37b58ba4dd07fb3fa1ea2e5566fca762b8c12cf606",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "role": "investigator",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "statement": "Citation: src/intelligence/cli.py:1429. Attribute: supersede_sequence; parser default: None. Broken tests: test_reports_and_queries_from_the_command_line and test_an_objective_closes_only_when_its_work_is_completed. Their _cli Namespaces pass root and close but omit supersede_sequence, so both raise AttributeError at this first read."
+  },
+  {
+   "admitted_utc": "2026-12-04T20:14:48.301Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_d98a2d81e148a3384feffb48e868c359",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:62dd4709cc451d73f54dc5e33f14784631c6ab5943b1820838ad69fce914f468",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:62dd4709cc451d73f54dc5e33f14784631c6ab5943b1820838ad69fce914f468"
+    },
+    "row_sha256": "sha256:6d39db40b2b3e31714df036286bb017819d6b658701a5c18b3e64417d373696e",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "role": "builder",
+   "sequence_id": "sq_922b96fc7ceeb80c33848ed7496dc823",
+   "statement": "Before this fix, calling cmd_objectives from any context that builds a minimal argparse.Namespace (without the objectives subparser's defaults) would raise AttributeError on args.supersede_sequence, args.close or args.force. The two new tests now guard against regression."
+  }
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1"
+}

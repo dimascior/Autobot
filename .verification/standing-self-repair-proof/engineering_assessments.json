@@ -1,0 +1,65 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "unit_assessments": [
+  {
+   "cycle_id": 161,
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "part_id": null,
+   "proposal_class": "INVESTIGATE",
+   "proposal_id": "prop:sha256:58e3f6f22c8d6a29f4ec360910850f25c786867dfaf956150cb723d23106a50b",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-04T19:37:18.097Z",
+   "seeded_guidance_sha256": "sha256:4e84bdded4dae3b50f949574e5991cd6e4d801c15cf93ac3c877ffca5af0b04d",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 161,
+     "unit_id": "eu_1053f0ce09c365b5a5acec3318424bb0"
+    },
+    "row_sha256": "sha256:c754c907f0ce8d3288c166506182fc6952a37794b57d20c7ecea7fc2b9097de1",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_1053f0ce09c365b5a5acec3318424bb0",
+   "verdict": "READY"
+  }
+ ],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_b9c3b83fcda72f5891e7ba91cd350eaf",
+     "READY",
+     "2026-12-04T19:58:27.666Z"
+    ]
+   ],
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "origin_id": "nd_08262c00f998ebbaa7a658bc56f1da1d",
+   "proposal_id": "prop:sha256:89a2769963426cbb3bae751464b613572f2e541aabda8f9f7614d97214fdce5a"
+  },
+  {
+   "assessed": [
+    [
+     "er_25339d868b5b1a4708f98195470ed265",
+     "READY",
+     "2026-12-04T19:58:27.666Z"
+    ]
+   ],
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "origin_id": "nd_5b9a9240224a4b8793a3073fe6c91827",
+   "proposal_id": "prop:sha256:ce3ea060d0f31169b7a00c4e51edbdadb9318cfd4812af2837bb9960378514b5"
+  }
+ ]
+}

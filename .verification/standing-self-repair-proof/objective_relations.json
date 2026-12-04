@@ -1,0 +1,49 @@
+{
+ "document": "objective_relations.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "outcomes": [
+  {
+   "completed_utc": "2026-12-04T19:58:27.666Z",
+   "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "required_objectives": [
+    {
+     "fulfillment": null,
+     "objective_id": "obj-cand-2baf8d64fb40686e"
+    }
+   ]
+  },
+  {
+   "completed_utc": "2026-12-04T20:38:37.346Z",
+   "fulfillment": "FULFILLED",
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "orchestration_id": "run_7aa7965bc706099dc86946211d32aa1a",
+   "required_objectives": []
+  }
+ ],
+ "package": "scan-package/v1",
+ "relations": [
+  {
+   "candidate_id": "oc_c2b436006b5aa36bedeadd6ccf5a9f1e",
+   "child_objective_id": "obj-cand-2baf8d64fb40686e",
+   "created_utc": "2026-12-04T19:56:30.851Z",
+   "kind": "REQUIRED_BY",
+   "parent_objective_id": "obj-sr7b-20261204193714",
+   "relation_id": "or_42d51b4da903202868d13bf28212298e",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "relation_id": "or_42d51b4da903202868d13bf28212298e"
+    },
+    "row_sha256": "sha256:13bc4442612c8803f8ebc25e874e495dd7af93e6e542f2e1b90c4ceabbce46e9",
+    "table": "objective_relations"
+   }
+  }
+ ]
+}

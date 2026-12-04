@@ -1,0 +1,10 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-rev2-20261204163508"
+ ],
+ "findings": [],
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1"
+}

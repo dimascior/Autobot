@@ -1,0 +1,181 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering"
+ ],
+ "authority_schema_before": "11",
+ "criteria": {
+  "D-TF-110": "the verified candidate's PublicationRequest is recorded by the Taskforce, bound to the exact work, with no power of its own",
+  "D-TF-111/113": "no authority object covers it yet: its evaluation names no matching source, no permit is derived, and the run waits at the authority boundary (O19)",
+  "D-TF-115/116": "the two review units of the change have the same words and distinct obligations (slots 1 and 2) under two-independent-reviews/v1",
+  "D-TF-121": "a reviewer is barred only by a review that counts",
+  "cap-36": "no permit is granted by anyone in this launch"
+ },
+ "experiment": "wo7-two-review-proof, launch C1 (work order 7, Phase 1.1: a harmless documentation candidate that waits at the authority boundary; two reviews in the same words under two-independent-reviews/v1)",
+ "live_main_before": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+ "permit_state_before": [
+  [
+   "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+   1,
+   1
+  ],
+  [
+   "sq_c61ae11933909df2b602e23a1dffe69a",
+   1,
+   1
+  ],
+  [
+   "sq_d04ade0323bde8c1e6f31e0b04ef5aca",
+   1,
+   1
+  ],
+  [
+   "sq_d4f1590b2c7109c80841d3bc3210e0d9",
+   1,
+   1
+  ],
+  [
+   "sq_d6fd966006ccd72c85efc90f8a72231d",
+   1,
+   1
+  ]
+ ],
+ "production": {
+  "budget": {
+   "max_attempts": 8,
+   "max_contracts": 6,
+   "max_outside_specialists": 2,
+   "max_repairs": 3,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "b628647c03abbd0175e500d069f30987c22bfd48",
+   "tracked_changes": [],
+   "tree": "94ec3c4339a27c3c41bdaddb186586e5b289c458"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-two-review-proof\\effective-config-f2f4c31829468723.json",
+   "mail": false,
+   "overlay": [
+    {
+     "keys": [
+      "routing.routes.luna-6-max.developer_instructions"
+     ],
+     "source": "b628647c03abbd0175e500d069f30987c22bfd48:config.toml",
+     "source_sha256": "sha256:6ccb909a3b2eac8de50120315d84ba2c35b626dd1fd241a9e614a345011201ff",
+     "text": {
+      "characters": 16261,
+      "route": "luna-6-max",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    {
+     "after": [
+      "research:investigator",
+      "research:builder",
+      "verification:investigator",
+      "verification:reviewer"
+     ],
+     "before": [
+      "research:investigator",
+      "research:builder",
+      "verification:investigator"
+     ],
+     "keys": [
+      "specialists.luna-investigator.offers"
+     ],
+     "source": "this launcher",
+     "why": "two independent reviews of one change need two reviewers who are neither its builder nor each other; the live catalog has one verification:reviewer"
+    }
+   ],
+   "routing_sha256": "sha256:17187c030206dc1b17c65b22417573adfee37aec86093460d7d3ee06a61f1993",
+   "self_update": false,
+   "sha256": "sha256:f2f4c318294687234aefc12a400b1fa79e95b058521c10d157e49695f8e1a41c",
+   "verification_reviewers": [
+    "luna-investigator",
+    "luna-reviewer"
+   ]
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:d0044c94d38483455bf0fd5cf73a8f54dc6279264247345931c6906d099011af",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-rev2-20261204163255",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:ef1add08d5fbc71577f603289e127b069faea5a99473224132e55fd9a6afbd70",
+   "scan_id": "wo7-start"
+  },
+  "python": "3.8.10",
+  "realization": "ORCHESTRATOR_ELEVATED",
+  "review_policy": "two-independent-reviews/v1",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-two-review-proof\\objective.md",
+   "text_sha256": "sha256:3dcd8c8296c659db55606023584825c327b31fdd5ff493397081cb8816847a52"
+  }
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-04T16:32:55Z",
+ "verified_sequences_before": [
+  "sq_1415819a28159002465b1c780a11f233",
+  "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+  "sq_5c21c034466544c22b61b5fe91475da6",
+  "sq_88f32bc38ce59c9a42fe15fca30f8bc0"
+ ]
+}
