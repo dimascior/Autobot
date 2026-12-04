@@ -6565,6 +6565,135 @@ class ConstraintObservationTests(_ObservationCase):
                             {"realization": items})
 
 
+class RecurrenceObservationTests(_ObservationCase):
+    """D-TF-95: a problem is reported, its objective completes, and it is
+    reported again. The admission makes the problem's next objective with a
+    record that it came back; both tools read that alike, and a package
+    states the record and loses it nowhere."""
+
+    ERA = "2026-12-03T21:57:49.845Z"
+
+    def setUp(self):
+        _ObservationCase.setUp(self)
+        from intelligence import candidates, ownership
+        from intelligence.coordinator import (
+            CoordinatorService, DeclaredRealizationCoordinatorPolicy)
+        from intelligence.findings import admit_finding
+        plan, now = self.plan, self.now
+        plan.add_objective("obj-parent", "Map the authority plane.",
+                           "operator", now(),
+                           realization="ORCHESTRATOR_ELEVATED")
+        run = CoordinatorService(
+            plan, DeclaredRealizationCoordinatorPolicy(),
+            self.clock).admit_objective("obj-parent", now())["run"]
+        with plan.transaction() as cur:
+            plan.create_orchestration_node(
+                cur, "nd_map", run["orchestration_id"], "map", now(),
+                realization_kind="TASK_CONTRACT", capability="research")
+            cur.execute("INSERT INTO orchestration_authority_bindings"
+                        " (binding_id, node_id, sequence_id, status,"
+                        " bound_utc) VALUES ('ab_map', 'nd_map', 'sq_map',"
+                        " 'COMPLETED', ?)", (now(),))
+
+        def report(statement):
+            finding = admit_finding(plan, {
+                "attempt_id": "at_map", "sequence_id": "sq_map",
+                "role": "investigator",
+                "finding_class": "implementation_defect",
+                "affected_component": "src/intelligence/cli.py",
+                "significance": "high", "confidence": "high",
+                "relation_to_requirement": "outside",
+                "statement": statement}, now())
+            ownership.assign_owners(plan, now())
+            candidates.propose(plan, {
+                "parent_objective_id": "obj-parent",
+                "finding_ids": [finding], "evidence_refs": [],
+                "proposed_text": "Narrow the flag.",
+                "proposed_realization": "DIRECT", "design_constraints": [],
+                "target": {"component": "src/intelligence/cli.py",
+                           "requirements": []},
+                "scope_delta": "the flag is outside the parent's scope",
+                "relation": candidates.DISCOVERED_BY}, "ORCHESTRATOR",
+                "ORCHESTRATOR@" + run["orchestration_id"], now())
+            (admitted,) = candidates.admit_candidates(plan, now())
+            return finding, admitted
+
+        _finding, self.first = report("the flag grants too much")
+        plan.complete_objective(self.first["objective_id"], now())
+        self.again, self.second = report("the flag still grants too much")
+        ledger, derivation = self._tools()
+        self.stated = ledger.realization()
+        self.derived = derivation.realization()
+        self.items = verify.realization_checks(
+            {"realization.json": self.derived})
+
+    def test_the_return_is_made_visible_and_read_alike(self):
+        self.assertEqual((self.second["status"], self.second["objective_id"]),
+                         ("MINTED", self.first["objective_id"] + "-r2"))
+        out = []
+        verify.diff(self.stated, self.derived, "realization.json", out)
+        self.assertEqual(out, [])
+        (record,) = self.derived["recurrences"]
+        self.assertEqual((record["prior_objective_id"], record["finding_id"],
+                          record["objective_id"], record["candidate_id"]),
+                         (self.first["objective_id"], self.again,
+                          self.second["objective_id"],
+                          self.second["candidate_id"]))
+        (reading,) = [i for i in self.items
+                      if "OBJECTIVE_RECURRENCE" in i["checks"]]
+        self.assertEqual(reading["checks"]["OBJECTIVE_RECURRENCE"], "PASS",
+                         reading["problems"])
+        self._after_the_era("D-TF-95", "OBJECTIVE_RECURRENCE",
+                            "candidate_decided",
+                            {"realization.json": self.derived},
+                            {"realization": self.items})
+
+    def test_a_hidden_return_is_caught(self):
+        (hidden,) = [m for m in verify.run_realization_matrix(
+            {"realization.json": self.derived}) if m["fault"] ==
+            "a recurrence hidden behind a COMPLETE objective"]
+        self.assertIs(hidden["caught"], True, hidden)
+
+    def test_a_return_recorded_wrongly_or_not_at_all_fails(self):
+        def failing(doc):
+            return [i["problems"] for i in verify.realization_checks(
+                {"realization.json": doc})
+                if i["checks"].get("OBJECTIVE_RECURRENCE") == "FAIL"]
+        doc = json.loads(json.dumps(self.derived))
+        doc["recurrences"] = []
+        self.assertEqual(len(failing(doc)), 1)
+        self.assertIn("0 recurrence record(s)", failing(doc)[0][0])
+        doc = json.loads(json.dumps(self.derived))
+        doc["recurrences"][0]["finding_id"] = "fnd:other"
+        self.assertEqual(len(failing(doc)), 1)
+
+    def test_the_package_states_the_return_and_loses_it_nowhere(self):
+        oid = self.second["objective_id"]
+        family = producer.objective_family(self.derived, oid)
+        doc = producer.candidate_records(self.derived, family)
+        self.assertEqual([r["candidate_id"] for r in doc["recurrences"]],
+                         [self.second["candidate_id"]])
+        src = _RealizationSource(self.tmp, self.items)
+        self.addCleanup(src.close)
+
+        def differing(stated):
+            fails = validator.Fails()
+            validator.check_realization_records({
+                "coordinator_decisions.json": {"objective_id": oid,
+                                               "family": family},
+                "objective_candidates.json": stated}, src, fails)
+            return [i["where"] for i in fails.items
+                    if i["where"].startswith("objective_candidates")]
+
+        self.assertEqual(differing(doc), [])
+        (plant,) = [f for f in validator.FAULTS
+                    if f[0] == "a recurrence's record dropped"]
+        dropped = json.loads(json.dumps(doc))
+        plant[3](dropped)
+        self.assertEqual(differing(dropped),
+                         ["objective_candidates.json/recurrences"])
+
+
 class SeatObservationTests(_ObservationCase):
     """D-TF-106: the Taskforce is asked to give a seat on a design its review
     rejected, and on one its review accepted. It refuses the first and

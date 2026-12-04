@@ -1197,6 +1197,19 @@ def assignments_of(g, sequence_ids):
     return out
 
 
+def candidate_records(doc, family):
+    """The candidates these objectives proposed or came from, and the record
+    of each that is a problem's return (D-TF-95)."""
+    mine = set(family)
+    candidates = [c for c in doc.get("candidates") or []
+                  if c["parent_objective_id"] in mine
+                  or c.get("objective_id") in mine]
+    named = set(c["candidate_id"] for c in candidates)
+    return {"candidates": candidates,
+            "recurrences": [r for r in doc.get("recurrences") or []
+                            if r.get("candidate_id") in named]}
+
+
 # Work order 5, section 23: the authority each standing grant was made under.
 AUTHORITY_MACHINES = ("standing_permit_state", "permit_reservation",
                       "effect_intent", "sequence")
@@ -2815,11 +2828,8 @@ class Package:
                               for f in doc.get("findings") or []
                               if f["finding_id"] in ids
                               and not f.get("owner"))})
-        self.emit("objective_candidates.json", {
-            "family": family,
-            "candidates": [c for c in doc.get("candidates") or []
-                           if c["parent_objective_id"] in mine
-                           or c.get("objective_id") in mine]})
+        self.emit("objective_candidates.json", dict(
+            candidate_records(doc, family), family=family))
         self.emit("objective_relations.json", {
             "family": family,
             "relations": [r for r in doc.get("relations") or []

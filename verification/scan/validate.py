@@ -1202,6 +1202,9 @@ def check_realization_records(docs, src, fails):
     def mine(name, key="objective_id"):
         return [r for r in doc.get(name) or [] if r.get(key) in family]
 
+    proposed = [c for c in doc.get("candidates") or []
+                if c["parent_objective_id"] in family or
+                c.get("objective_id") in family]
     want = {
         ("coordinator_decisions.json", "decisions"): mine("decisions"),
         ("coordinator_decisions.json", "held_inputs"): mine("held_inputs"),
@@ -1219,10 +1222,12 @@ def check_realization_records(docs, src, fails):
         ("finding_ownership.json", "owners"):
             [dict(f["owner"], finding_id=f["finding_id"],
                   stimuli=f["stimuli"]) for f in findings if f.get("owner")],
-        ("objective_candidates.json", "candidates"):
-            [c for c in doc.get("candidates") or []
-             if c["parent_objective_id"] in family or
-             c.get("objective_id") in family],
+        ("objective_candidates.json", "candidates"): proposed,
+        # D-TF-95: the record of each of them that is a problem's return.
+        ("objective_candidates.json", "recurrences"):
+            [r for r in doc.get("recurrences") or [] if any(
+                c["candidate_id"] == r.get("candidate_id")
+                for c in proposed)],
         ("objective_relations.json", "relations"):
             [r for r in doc.get("relations") or []
              if r["parent_objective_id"] in family or
@@ -1942,6 +1947,9 @@ FAULTS = [
      lambda d: _first(d["candidates"], lambda c: True).update(
          status="REFUSED" if _first(d["candidates"], lambda c: True)[
              "status"] != "REFUSED" else "MINTED")),
+    # Work order 5 (D-TF-95): a package that loses a problem's return.
+    ("a recurrence's record dropped", "DERIVATION_MISMATCH",
+     "objective_candidates.json", lambda d: d["recurrences"].pop()),
     # Work order 4 (D-TF-92): a package that overstates or loses any part of
     # the publication boundary.
     ("a waiting unit's reading verdict flipped", "DERIVATION_MISMATCH",
