@@ -1,0 +1,2976 @@
+{
+ "document": "source_identity.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/source"
+ },
+ "objective_id": "obj-standing-engineering",
+ "package": "scan-package/v1",
+ "requirement_sources": [
+  {
+   "blob": "18272b0ceed83c0d5934a21db90ddcc267acd50d",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-100",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "b1fa23a0fe277b75102428e7ce62c639b96f125b",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-100",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "18272b0ceed83c0d5934a21db90ddcc267acd50d",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-100",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "b1fa23a0fe277b75102428e7ce62c639b96f125b",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-100",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "92085d9bcc913a81364daae09d15999e874fd9f9",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-100",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "39221d1db674e2a0fa98a239ecc692f1892abfe6",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-100",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "9ca8d53c94d718f156da43fdc95175abb8cd2818",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-100",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "2f77346035d5e12773a956dbe146b775a9af7a44",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-100",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "4b20aaaea82b25339873d18ebc30b6b3a0369f06",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "43c453f2e5b05db4242b39bc287e4384e831ef59",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "6064a06843d39cada7b0b4cee874d285da69462b",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "f92ebf7bd246f191deb173a1b3c8c5845586b366",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "94e1b28a1e0301d9651e761d659e3770da54f1fa",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/compiler.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "f7594d155f20b7fc97c392997f067167edfeae1c",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/compiler.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "48332f3f96b7ac36c329a6f7e35b63b1a24e4a43",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "48332f3f96b7ac36c329a6f7e35b63b1a24e4a43",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "9ca8d53c94d718f156da43fdc95175abb8cd2818",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "2f77346035d5e12773a956dbe146b775a9af7a44",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "d67d4f0d1f35d5a387d21464ff8e667462b7bab9",
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-101",
+   "role": "commit",
+   "tree": "6b24bf1639244988e080b8c10399eb1dfffe02ef"
+  },
+  {
+   "blob": "b58cc8a2ae6f0a6a186ace586d94b82251c4ad77",
+   "commit": "80cf2b83d9c63a1c7f560a971a47644cefe86db2",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-101",
+   "role": "parent",
+   "tree": "42cb7f0a8ad16dd0f4f068b095e20eafaf6a3f16"
+  },
+  {
+   "blob": "07ec9063daa95d4d3dd70ee7931a0bcc38eef69c",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/autobot/git_adapter.py",
+   "requirement": "D-TF-102",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "3da17b1b2278264128e1a2d0dd012a58ca5df3a5",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/autobot/git_adapter.py",
+   "requirement": "D-TF-102",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "07ec9063daa95d4d3dd70ee7931a0bcc38eef69c",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/autobot/git_adapter.py",
+   "requirement": "D-TF-102",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "3da17b1b2278264128e1a2d0dd012a58ca5df3a5",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/autobot/git_adapter.py",
+   "requirement": "D-TF-102",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-102",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-102",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-102",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-102",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "359e44925315d1c137e5655479cc7f1d22459319",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-102",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "4b20aaaea82b25339873d18ebc30b6b3a0369f06",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-102",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-103",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "d5ac5d48f96e701e3622741d60d5b997d463b9aa",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-104",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "8ec2bef83a626df0f001a076dbaea69afe061c7c",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-104",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "a9f0485090370b36f30801bc25531617f8f98499",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-104",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "9ca8d53c94d718f156da43fdc95175abb8cd2818",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-104",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "a9f0485090370b36f30801bc25531617f8f98499",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-104",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "9ca8d53c94d718f156da43fdc95175abb8cd2818",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-104",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "ca1300cc3de6e3c664da0763fd7c8eedc77ef6cf",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-104",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "fff5681d36bef73665dbaeb9a855c8ecbb096c91",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-104",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "a4d772ac273f29a72b1edd239369138b6e845d36",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-105",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "a5aea1f9ee67c9a1bcf75594a1a77f0b9eaf168f",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-105",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "a4d772ac273f29a72b1edd239369138b6e845d36",
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-105",
+   "role": "commit",
+   "tree": "65b73f7dfc3f8f5da11b5addb08f9b184d578af6"
+  },
+  {
+   "blob": "a5aea1f9ee67c9a1bcf75594a1a77f0b9eaf168f",
+   "commit": "0a20d83cc0f8dbc834142f1812fe82424f48cd4c",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-105",
+   "role": "parent",
+   "tree": "db87dd2d67117830e2f62904ddccf90ce65ccb70"
+  },
+  {
+   "blob": "f07a0dc7ce6118c6c6924ae42be6bd6cfd79567f",
+   "commit": "063f8ae4b7c560bc6fb16ddd8790b0bd38575ab1",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-106",
+   "role": "commit",
+   "tree": "c515c778ff2917d7288cc5560d0138080f5e3a02"
+  },
+  {
+   "blob": "18272b0ceed83c0d5934a21db90ddcc267acd50d",
+   "commit": "e85203190cf028572080f040e4855afeb6f7dab8",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-106",
+   "role": "parent",
+   "tree": "714453ff6ac38db6c434c7748ff435228d37d5b5"
+  },
+  {
+   "blob": "9e469314429b869998ef4341adada8c9c4a75aa3",
+   "commit": "063f8ae4b7c560bc6fb16ddd8790b0bd38575ab1",
+   "path": "src/intelligence/facts.py",
+   "requirement": "D-TF-106",
+   "role": "commit",
+   "tree": "c515c778ff2917d7288cc5560d0138080f5e3a02"
+  },
+  {
+   "blob": "cc13ed266444225969b322ad1c429141a7b65e54",
+   "commit": "e85203190cf028572080f040e4855afeb6f7dab8",
+   "path": "src/intelligence/facts.py",
+   "requirement": "D-TF-106",
+   "role": "parent",
+   "tree": "714453ff6ac38db6c434c7748ff435228d37d5b5"
+  },
+  {
+   "blob": "b47dec9a282b2627b11f8bda41f0fa8b34003a2e",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-107",
+   "role": "commit",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "eb6e1fe4d4bfbaaf639839a140da33b6bfdad411",
+   "commit": "b0bde9bdf7574179e1a956c52a88fafa445e22dd",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-107",
+   "role": "parent",
+   "tree": "8c5910b9894cf415f173cdfa1aef67a6916bb725"
+  },
+  {
+   "blob": "b47dec9a282b2627b11f8bda41f0fa8b34003a2e",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-107",
+   "role": "commit",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "eb6e1fe4d4bfbaaf639839a140da33b6bfdad411",
+   "commit": "b0bde9bdf7574179e1a956c52a88fafa445e22dd",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-107",
+   "role": "parent",
+   "tree": "8c5910b9894cf415f173cdfa1aef67a6916bb725"
+  },
+  {
+   "blob": "6ff9007cd2adb774d7c2323baa9b0926bf02f011",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-107",
+   "role": "commit",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "359e44925315d1c137e5655479cc7f1d22459319",
+   "commit": "b0bde9bdf7574179e1a956c52a88fafa445e22dd",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-107",
+   "role": "parent",
+   "tree": "8c5910b9894cf415f173cdfa1aef67a6916bb725"
+  },
+  {
+   "blob": "b47dec9a282b2627b11f8bda41f0fa8b34003a2e",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-108",
+   "role": "commit",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "eb6e1fe4d4bfbaaf639839a140da33b6bfdad411",
+   "commit": "b0bde9bdf7574179e1a956c52a88fafa445e22dd",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-108",
+   "role": "parent",
+   "tree": "8c5910b9894cf415f173cdfa1aef67a6916bb725"
+  },
+  {
+   "blob": "dd0fd5ab457d30b176bc9e72d903b2817a49552f",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-108",
+   "role": "commit",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "f07a0dc7ce6118c6c6924ae42be6bd6cfd79567f",
+   "commit": "b0bde9bdf7574179e1a956c52a88fafa445e22dd",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-108",
+   "role": "parent",
+   "tree": "8c5910b9894cf415f173cdfa1aef67a6916bb725"
+  },
+  {
+   "blob": "8da40d3419ea4d7fd83ed580dfbe3b4b24b1b299",
+   "commit": "0caf82954738c822c2076243b6aa951edffab661",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-109",
+   "role": "commit",
+   "tree": "217e6234748533f4c2be946e7857b78cba2ad862"
+  },
+  {
+   "blob": "92085d9bcc913a81364daae09d15999e874fd9f9",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-109",
+   "role": "parent",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "8da40d3419ea4d7fd83ed580dfbe3b4b24b1b299",
+   "commit": "0caf82954738c822c2076243b6aa951edffab661",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-109",
+   "role": "commit",
+   "tree": "217e6234748533f4c2be946e7857b78cba2ad862"
+  },
+  {
+   "blob": "92085d9bcc913a81364daae09d15999e874fd9f9",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-109",
+   "role": "parent",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "7cb52364e417ad325729f795be06f39eb07b0a3c",
+   "commit": "0caf82954738c822c2076243b6aa951edffab661",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-109",
+   "role": "commit",
+   "tree": "217e6234748533f4c2be946e7857b78cba2ad862"
+  },
+  {
+   "blob": "659bc17c8b9b5922bb23aa56166e37d400fb9377",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-109",
+   "role": "parent",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "173d788c53e6c3d16e96f97ae68e04c52dda96ae",
+   "commit": "0caf82954738c822c2076243b6aa951edffab661",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-109",
+   "role": "commit",
+   "tree": "217e6234748533f4c2be946e7857b78cba2ad862"
+  },
+  {
+   "blob": "a4d772ac273f29a72b1edd239369138b6e845d36",
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-109",
+   "role": "parent",
+   "tree": "8de651725c8dd610d0ca6789fa932d54117c7e38"
+  },
+  {
+   "blob": "36135dcab7edec13c7aa4962ec39dc96d655cde8",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-69",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "0a7872af6f0d01ba89e0f1cf184aa6e82962b581",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-69",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "b89ffde3396c05f9a5a34b07d1469d82247751da",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-69",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "b3ca0b99b228fc61fb106d9cdcb6a2fc93c4b2a9",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-69",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "26b3acfe762aa433609b11b3430cd32acb4044fe",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-69",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "296efcd0cf93befe097a7d64abf702f3a324b353",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-69",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "424f29704a0ac48ffc637e1d1aa837f5804af5e7",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-70",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "5a64cc0cc97f6e16097a0114082fe9ee9b0ef4c5",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-70",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "45db2a25a345d0abca68ce7c631bbc7db351f42b",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-70",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "633efe66618fffae4519f108bd2d11a728864608",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-70",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "60fd388f50f20660f55a09ec7eb758ccce39aeb5",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-70",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "3a5fa41c6714f4787c9db2fbdc1d68c1eaa211cc",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-70",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "c09539e43b4170add410821df480e4dcd456ef64",
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-70",
+   "role": "commit",
+   "tree": "250baaefa7a659dc7de11ba0c517d9235c0872ae"
+  },
+  {
+   "blob": "bcc815882eb01cd85235a2bb1dc8e0b124a51621",
+   "commit": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+   "path": "src/intelligence/orchestrator_policy.py",
+   "requirement": "D-TF-70",
+   "role": "parent",
+   "tree": "b0e6ef1f574567d6daef7d58b346c9d5c3ff77ff"
+  },
+  {
+   "blob": "54a43c1f75e8b0828de2719a1b66c3fe9c6037b2",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-71",
+   "role": "commit",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "36135dcab7edec13c7aa4962ec39dc96d655cde8",
+   "commit": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-71",
+   "role": "parent",
+   "tree": "5d079c48ed7c332100c8c55c63c82b5fbef5407a"
+  },
+  {
+   "blob": "14f58dc4957279c1de4aa33c5a28119d2730d115",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-72",
+   "role": "commit",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "424f29704a0ac48ffc637e1d1aa837f5804af5e7",
+   "commit": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-72",
+   "role": "parent",
+   "tree": "5d079c48ed7c332100c8c55c63c82b5fbef5407a"
+  },
+  {
+   "blob": "14f58dc4957279c1de4aa33c5a28119d2730d115",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-72",
+   "role": "commit",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "424f29704a0ac48ffc637e1d1aa837f5804af5e7",
+   "commit": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-72",
+   "role": "parent",
+   "tree": "5d079c48ed7c332100c8c55c63c82b5fbef5407a"
+  },
+  {
+   "blob": "0452636c5ad053f2303d832e8862c19b18856e41",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-72",
+   "role": "commit",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "b89ffde3396c05f9a5a34b07d1469d82247751da",
+   "commit": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-72",
+   "role": "parent",
+   "tree": "5d079c48ed7c332100c8c55c63c82b5fbef5407a"
+  },
+  {
+   "blob": "921bfb114bd192e6ff1c5d0cfc901ec88b7e6511",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-72",
+   "role": "commit",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "26b3acfe762aa433609b11b3430cd32acb4044fe",
+   "commit": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-72",
+   "role": "parent",
+   "tree": "5d079c48ed7c332100c8c55c63c82b5fbef5407a"
+  },
+  {
+   "blob": "331f3931a23e2c175372ab0a77db9e3d9e22a066",
+   "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-73",
+   "role": "commit",
+   "tree": "e0492b2764c928209803a28227569f0d725e2578"
+  },
+  {
+   "blob": "14f58dc4957279c1de4aa33c5a28119d2730d115",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-73",
+   "role": "parent",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "d70f04e8acd9c15e536c4de343af426e6d5f2374",
+   "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-73",
+   "role": "commit",
+   "tree": "e0492b2764c928209803a28227569f0d725e2578"
+  },
+  {
+   "blob": "0452636c5ad053f2303d832e8862c19b18856e41",
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-73",
+   "role": "parent",
+   "tree": "fa980a8b068997a951620b2188c486d48d7ef98a"
+  },
+  {
+   "blob": "99941a8ff5737fb71a5046a6b26d3d3f1bcf40af",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "commit",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "60fd388f50f20660f55a09ec7eb758ccce39aeb5",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "parent",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "99941a8ff5737fb71a5046a6b26d3d3f1bcf40af",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "commit",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "60fd388f50f20660f55a09ec7eb758ccce39aeb5",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "parent",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "99941a8ff5737fb71a5046a6b26d3d3f1bcf40af",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "commit",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "60fd388f50f20660f55a09ec7eb758ccce39aeb5",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-74",
+   "role": "parent",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "5ac3d9f76431fe0332d4fbf1d14a62f3c40a3914",
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-75",
+   "role": "commit",
+   "tree": "6d451779e11cc07c6bfa4b4f5bc7a69f675fa5a3"
+  },
+  {
+   "blob": "45db2a25a345d0abca68ce7c631bbc7db351f42b",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-75",
+   "role": "parent",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "6733272c9630c5e12249a29e0b833eada85bcf71",
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-75",
+   "role": "commit",
+   "tree": "6d451779e11cc07c6bfa4b4f5bc7a69f675fa5a3"
+  },
+  {
+   "blob": "783547bc430e9e04f1a11466fd27b5865927a742",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-75",
+   "role": "parent",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "6733272c9630c5e12249a29e0b833eada85bcf71",
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-75",
+   "role": "commit",
+   "tree": "6d451779e11cc07c6bfa4b4f5bc7a69f675fa5a3"
+  },
+  {
+   "blob": "783547bc430e9e04f1a11466fd27b5865927a742",
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-75",
+   "role": "parent",
+   "tree": "90d799312e49f7efa4e2416b6fa5ef6b6fd87c31"
+  },
+  {
+   "blob": "e4caacae5fc1f791ac1a897bcb9a1a5dc8f848e3",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "commit",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "f43ae5967739aac0ef96265d290f482e8e754543",
+   "commit": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "parent",
+   "tree": "9bf0b64fff5bba61a5be313013d9d6902e274cae"
+  },
+  {
+   "blob": "e4caacae5fc1f791ac1a897bcb9a1a5dc8f848e3",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "commit",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "f43ae5967739aac0ef96265d290f482e8e754543",
+   "commit": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "parent",
+   "tree": "9bf0b64fff5bba61a5be313013d9d6902e274cae"
+  },
+  {
+   "blob": "e4caacae5fc1f791ac1a897bcb9a1a5dc8f848e3",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "commit",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "f43ae5967739aac0ef96265d290f482e8e754543",
+   "commit": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+   "path": "src/intelligence/scan_supervisor.py",
+   "requirement": "D-TF-76",
+   "role": "parent",
+   "tree": "9bf0b64fff5bba61a5be313013d9d6902e274cae"
+  },
+  {
+   "blob": "4c0dacb1cd151f8e8eebad6b96f2724a50e144ef",
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-76",
+   "role": "commit",
+   "tree": "63968ffa1775ccc877a8908836af7aadfc2e9d20"
+  },
+  {
+   "blob": "d219b7df7eaec4839e2373230149632ebf4c6a73",
+   "commit": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-76",
+   "role": "parent",
+   "tree": "9bf0b64fff5bba61a5be313013d9d6902e274cae"
+  },
+  {
+   "blob": "5e1b9057d28caba5408f60886c7b009a38bc7b79",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/routing.py",
+   "requirement": "D-TF-77",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "072028bc35219d3c65ca3844f4c79612e6898373",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/routing.py",
+   "requirement": "D-TF-77",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "c642c22e1eb33ab0d8d6f6aa5de8053d04e586bf",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-77",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "27d989ec205d633d70ee9bcf45157c81bd41c481",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-77",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "342a798ad87e01fe60b645b962adfc51acd9423e",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-77",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "30325b75fbf90baae813d16d369e82bee25c9570",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-77",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "342a798ad87e01fe60b645b962adfc51acd9423e",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-77",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "30325b75fbf90baae813d16d369e82bee25c9570",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-77",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "ff1c024317850cabddcb2ef825c130baa778060d",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/parts.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": null,
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/parts.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "ff1c024317850cabddcb2ef825c130baa778060d",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/parts.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": null,
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/parts.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "e5c77df876bc8477f292cff26f90fe042b3b272d",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": "6733272c9630c5e12249a29e0b833eada85bcf71",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "37b48c8d3e9a4967dd6d24d69f451fef31f40118",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": "54a43c1f75e8b0828de2719a1b66c3fe9c6037b2",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "27d989ec205d633d70ee9bcf45157c81bd41c481",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": "331f3931a23e2c175372ab0a77db9e3d9e22a066",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "604f20d0b974735d66b7dcb74da8157165525f5b",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": "e958cca30848cdec81076070b8dfc03cc8f716a9",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "c037f843d0e4c04851c2436040cca29b7cbc8314",
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-78",
+   "role": "commit",
+   "tree": "fc32a97db8024c1fa70ec4bea78babf62071ebb7"
+  },
+  {
+   "blob": "630a413ab15c1144b06ca7710e5fcbbed7e5da25",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-78",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "79182ad630f944c3adbfe53ee13a74a826f6991d",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-79",
+   "role": "commit",
+   "tree": "edfafabb9ed3a41d3f591b470ba462fff93bba53"
+  },
+  {
+   "blob": "5ac3d9f76431fe0332d4fbf1d14a62f3c40a3914",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-79",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "d1f55a76e04d6635e0ff3246cd77267e2cd4eb85",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-79",
+   "role": "commit",
+   "tree": "edfafabb9ed3a41d3f591b470ba462fff93bba53"
+  },
+  {
+   "blob": "99941a8ff5737fb71a5046a6b26d3d3f1bcf40af",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-79",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "ae0503d4bb024ce359d4bce43d386e55a05cf469",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-79",
+   "role": "commit",
+   "tree": "edfafabb9ed3a41d3f591b470ba462fff93bba53"
+  },
+  {
+   "blob": "e958cca30848cdec81076070b8dfc03cc8f716a9",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-79",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "cc4f21be80426692c61a1a91a1b0455e1e0ae4b3",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-79",
+   "role": "commit",
+   "tree": "edfafabb9ed3a41d3f591b470ba462fff93bba53"
+  },
+  {
+   "blob": "4c0dacb1cd151f8e8eebad6b96f2724a50e144ef",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-79",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "37746a470e3224286a132986b6dd9027726864e9",
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-79",
+   "role": "commit",
+   "tree": "edfafabb9ed3a41d3f591b470ba462fff93bba53"
+  },
+  {
+   "blob": "630a413ab15c1144b06ca7710e5fcbbed7e5da25",
+   "commit": "1b50c156042662360a2dd3a1a987088114ad5d53",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-79",
+   "role": "parent",
+   "tree": "b1ce1efdee2449a02b309b7029c626411e670dbd"
+  },
+  {
+   "blob": "b8f7fd50236dfa32f4a5b8a6fa2105b9dadf451b",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/launch_identity.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": null,
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/launch_identity.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "b8f7fd50236dfa32f4a5b8a6fa2105b9dadf451b",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/launch_identity.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": null,
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/launch_identity.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "d5b9606a65e5c8d5b9d85d61f1574ee869b0d1b4",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "c85fb3e93d62c8c50b4f89f68a898873f3fb1ae4",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "889a970a4fc32a34683a70d7bec9c48d3ff620fa",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "src/intelligence/runtime.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "f7a189e74ababd1173696b4dea932ddba9a6db05",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "src/intelligence/runtime.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "de7c28a1b8697d6475a170f2273f1cb22c2addaa",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "verification/scan/extract.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "2738fed577cfa64fd92707233c99e12819692643",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "verification/scan/extract.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "342a798ad87e01fe60b645b962adfc51acd9423e",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "30325b75fbf90baae813d16d369e82bee25c9570",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "342a798ad87e01fe60b645b962adfc51acd9423e",
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-80",
+   "role": "commit",
+   "tree": "00373ee454530017c791e518ae8372abf074a66a"
+  },
+  {
+   "blob": "30325b75fbf90baae813d16d369e82bee25c9570",
+   "commit": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-80",
+   "role": "parent",
+   "tree": "8f3fc0ac61e3289c12a9252b8dc85f009248d992"
+  },
+  {
+   "blob": "c8f7441b0a4622ed43571b1fae711b3395adeb31",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": null,
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "c8f7441b0a4622ed43571b1fae711b3395adeb31",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": null,
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "89a615d4c4aecee0dbad752a532844f79d62a9b7",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": "c642c22e1eb33ab0d8d6f6aa5de8053d04e586bf",
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "d515847bf0f2c3c33e0d98609b33f1e3eb8bca24",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": "be1bdc02c7cd26e8ab69166ba79b979056fee5e8",
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "34efb4ec248a9c1d707ad275dd711c99bf70d006",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": "32fb82ce8c482a5e4a718eaa29afd79299d65d8e",
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "7ea50298645b30946e842cf0fd0730b30c6dabab",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "verification/scan/extract.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": "491d3f8af9d200a523ec0df0a16f5446091f464c",
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "verification/scan/extract.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "b04fe235d932568dfb665386299d1fb23da4898e",
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-81",
+   "role": "commit",
+   "tree": "c70fc361b60dc51f9d0e4bf82944e29bdc502972"
+  },
+  {
+   "blob": "24e9e60d3376220c0520dc9c5202f19ead877896",
+   "commit": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+   "path": "verification/scan/verify.py",
+   "requirement": "D-TF-81",
+   "role": "parent",
+   "tree": "36807bd99aba4b4bc057920848870b1954d0fe69"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "d302eb31c44251f6115d284f352122d9c4e7d008",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "d302eb31c44251f6115d284f352122d9c4e7d008",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "d302eb31c44251f6115d284f352122d9c4e7d008",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "d302eb31c44251f6115d284f352122d9c4e7d008",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "cae5169f2ea7604492484482cded90fc0371b308",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/engineer_mail.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": null,
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/engineer_mail.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "e2fe9f9b258606cfece3d169fa5397db49f5dbd2",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "724e6dc61d3ffef2a830cc59009f0654d3811935",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "fd04d5ed571f4ec27a4b69ce12f6cc7a8d025632",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "9a29b5ff6b53ce2fe608d07516742205358babf9",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "680ee718c627e47fc1604a63a0b0db23ef3d6ba9",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "090320ded24f57cec3b9c830d92de84036b5edce",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "44f096b1a7ae070532643d339642c0186b67c15d",
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-82",
+   "role": "commit",
+   "tree": "0926524e7596910a13e997b97d780a7a5ee4869c"
+  },
+  {
+   "blob": "37b48c8d3e9a4967dd6d24d69f451fef31f40118",
+   "commit": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-82",
+   "role": "parent",
+   "tree": "3f37c201a53d7b9010f8345f2df00d3de486e532"
+  },
+  {
+   "blob": "6b5f048dd9ed3ecb26afc263ffa7850e2aa0fd0a",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "bd4f22ffd808c8355394b7cf1f3acf53ca181b57",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "6b5f048dd9ed3ecb26afc263ffa7850e2aa0fd0a",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "bd4f22ffd808c8355394b7cf1f3acf53ca181b57",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "6b5f048dd9ed3ecb26afc263ffa7850e2aa0fd0a",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "bd4f22ffd808c8355394b7cf1f3acf53ca181b57",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "f1e58f3973a2853b520e1458d7c6e8622418a496",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "f1e58f3973a2853b520e1458d7c6e8622418a496",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "4ba8fa1d05eafb4466d9b4cf34d205ef3eeeb7c1",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/intelligence/mail.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "19ab5bb8cf8cc08ec6c0cf6022f14a5aee719afd",
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "path": "src/autobot/autoswarm_transport.py",
+   "requirement": "D-TF-83",
+   "role": "commit",
+   "tree": "934a23737a7e7a564535e6e49f219dec3de2e33e"
+  },
+  {
+   "blob": "90db3a317f6bfe2a0032c433fdb91f62240734b5",
+   "commit": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+   "path": "src/autobot/autoswarm_transport.py",
+   "requirement": "D-TF-83",
+   "role": "parent",
+   "tree": "e70fb09008a68ee650c3667a2b3ac012986275e7"
+  },
+  {
+   "blob": "46a46a7719dad05332fbe5d5b9c0ab781e91f7b4",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "46a46a7719dad05332fbe5d5b9c0ab781e91f7b4",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "46a46a7719dad05332fbe5d5b9c0ab781e91f7b4",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/realization.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "680a16a74ff6d240c331a50220c8ba77a2a75375",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/coordinator.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "c5af5ddfe1b4b68ff081ee1d8228e3545df4a7b2",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/coordinator.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "680a16a74ff6d240c331a50220c8ba77a2a75375",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/coordinator.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "c5af5ddfe1b4b68ff081ee1d8228e3545df4a7b2",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/coordinator.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "1bc3b0e59855dfb4b4d655cc23c0d58381610677",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/runtime.py",
+   "requirement": "D-TF-84",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "8f1c6b3869bf8312bae5f8327e3118d30b45297d",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/runtime.py",
+   "requirement": "D-TF-84",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0449683d9394a062840537609e99ddb153b30c09",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-85",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-85",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0449683d9394a062840537609e99ddb153b30c09",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-85",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-85",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "8ce7e18175302b5a7d6a5687f7f139a1a61b7d03",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-85",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "fd04d5ed571f4ec27a4b69ce12f6cc7a8d025632",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-85",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-85",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e855113a84d476d9abdf3e2c817bac6525b3fc27",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-85",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0449683d9394a062840537609e99ddb153b30c09",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-86",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-86",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-86",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e855113a84d476d9abdf3e2c817bac6525b3fc27",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-86",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "45a1f329d7ed6ce250b713380de209bd8d220b12",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-86",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "0d5c0f0d2229e4b351db59a54ea4f9a3ef667219",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-86",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-87",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e855113a84d476d9abdf3e2c817bac6525b3fc27",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-87",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-87",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e855113a84d476d9abdf3e2c817bac6525b3fc27",
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-87",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "0449683d9394a062840537609e99ddb153b30c09",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-87",
+   "role": "commit",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": null,
+   "commit": "8d3cf5f825669f79d07f0db43e803d44b94b9803",
+   "path": "src/intelligence/design.py",
+   "requirement": "D-TF-87",
+   "role": "parent",
+   "tree": "df31ec9aacbb05db1596cb1cf37812cc3980ead9"
+  },
+  {
+   "blob": "e1687b01b331e1649a1fed422c2fc948cb572fcd",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e1687b01b331e1649a1fed422c2fc948cb572fcd",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "e1687b01b331e1649a1fed422c2fc948cb572fcd",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-88",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "158344cce05efa77f80c9ed75056c3c87ac70b46",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-88",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "8ce7e18175302b5a7d6a5687f7f139a1a61b7d03",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-88",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "f92ebf7bd246f191deb173a1b3c8c5845586b366",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-88",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-88",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "fb3383863f87ee8cb087af160625344157604140",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "fb3383863f87ee8cb087af160625344157604140",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "fb3383863f87ee8cb087af160625344157604140",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": null,
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "ef589dbd76966e0c4e5bf1050474b5461b0c506f",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "e1e98c62172d422dc3e7120ae1d80375752c9708",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "158344cce05efa77f80c9ed75056c3c87ac70b46",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "8ce7e18175302b5a7d6a5687f7f139a1a61b7d03",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "ac80caf0e7d986b36564d775543ad19a16c8a846",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "680ee718c627e47fc1604a63a0b0db23ef3d6ba9",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "f92ebf7bd246f191deb173a1b3c8c5845586b366",
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-89",
+   "role": "commit",
+   "tree": "aa562e71cf13cd28d17cc0158a7004b798c4c384"
+  },
+  {
+   "blob": "0ae7a3a048dec2b23c4aeb75454884a7df2892c7",
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "path": "src/intelligence/engineer.py",
+   "requirement": "D-TF-89",
+   "role": "parent",
+   "tree": "d250c3cab4b996fcad3fdac06809e6ac7c42ceed"
+  },
+  {
+   "blob": "d8bb08ad29ac125430b166e5273de73c490e53c3",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "ef589dbd76966e0c4e5bf1050474b5461b0c506f",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "d8bb08ad29ac125430b166e5273de73c490e53c3",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "ef589dbd76966e0c4e5bf1050474b5461b0c506f",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "c1059db0f6c5eb92bc7427ac71f6c9f14dc13d5c",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "fb3383863f87ee8cb087af160625344157604140",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "a5f55ecd7cfd3263890bcaf4fe223f9672a08eb5",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "e1687b01b331e1649a1fed422c2fc948cb572fcd",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/ownership.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "aa58b1c9435e1ac94a47dac52457fe874baacf43",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "5a32049c9d818a9a99f151555a75200461540a76",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "aa58b1c9435e1ac94a47dac52457fe874baacf43",
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-90",
+   "role": "commit",
+   "tree": "73ceae78b53b6d24556de3ff69ef244b91dd1112"
+  },
+  {
+   "blob": "5a32049c9d818a9a99f151555a75200461540a76",
+   "commit": "bb379012be485d396d371addc36d0cd5146a1c2f",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-90",
+   "role": "parent",
+   "tree": "2fc84617b9a6c761d1effa57fdf96af768c6c8ca"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "commit",
+   "tree": "704a2ba7d855df466ac374ebd2ce408fcfcf6ef5"
+  },
+  {
+   "blob": "47d18fe9c5ec1b5ac33c530536da41409cbca346",
+   "commit": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "parent",
+   "tree": "66c2e0a777cc513531aac43e4c4582836f5b4036"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "commit",
+   "tree": "704a2ba7d855df466ac374ebd2ce408fcfcf6ef5"
+  },
+  {
+   "blob": "47d18fe9c5ec1b5ac33c530536da41409cbca346",
+   "commit": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "parent",
+   "tree": "66c2e0a777cc513531aac43e4c4582836f5b4036"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "commit",
+   "tree": "704a2ba7d855df466ac374ebd2ce408fcfcf6ef5"
+  },
+  {
+   "blob": "47d18fe9c5ec1b5ac33c530536da41409cbca346",
+   "commit": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-91",
+   "role": "parent",
+   "tree": "66c2e0a777cc513531aac43e4c4582836f5b4036"
+  },
+  {
+   "blob": "f4bc2943c4531f28dbe256fefd4c84d74f4f274d",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-91",
+   "role": "commit",
+   "tree": "704a2ba7d855df466ac374ebd2ce408fcfcf6ef5"
+  },
+  {
+   "blob": "d8bb08ad29ac125430b166e5273de73c490e53c3",
+   "commit": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-91",
+   "role": "parent",
+   "tree": "66c2e0a777cc513531aac43e4c4582836f5b4036"
+  },
+  {
+   "blob": "59267511cb133da8dda99d4c6f118b9a00074e5d",
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-91",
+   "role": "commit",
+   "tree": "704a2ba7d855df466ac374ebd2ce408fcfcf6ef5"
+  },
+  {
+   "blob": "6b5f048dd9ed3ecb26afc263ffa7850e2aa0fd0a",
+   "commit": "b8f45f3d54ae50371ebf0452b1e1182132e4e5cd",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-91",
+   "role": "parent",
+   "tree": "66c2e0a777cc513531aac43e4c4582836f5b4036"
+  },
+  {
+   "blob": "2f77346035d5e12773a956dbe146b775a9af7a44",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "2f77346035d5e12773a956dbe146b775a9af7a44",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "2f77346035d5e12773a956dbe146b775a9af7a44",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "481c00ec03be02093cd0cf746faf0053f093b3da",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/outcomes.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "5a31425ce613e16031f57c4db870313e52278b7d",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "aa58b1c9435e1ac94a47dac52457fe874baacf43",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "5a31425ce613e16031f57c4db870313e52278b7d",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "aa58b1c9435e1ac94a47dac52457fe874baacf43",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "39221d1db674e2a0fa98a239ecc692f1892abfe6",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-92",
+   "role": "commit",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "ac80caf0e7d986b36564d775543ad19a16c8a846",
+   "commit": "4f504b9e992278495fdf97b4542573ef376e6e25",
+   "path": "src/intelligence/orchestrator.py",
+   "requirement": "D-TF-92",
+   "role": "parent",
+   "tree": "8c65a231b7d1c2cc4a429ae9704765303f3f1c15"
+  },
+  {
+   "blob": "f9d6aa9d03b9eb52b73a70e8ed1c4fa2a21ed0a1",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "commit",
+   "tree": "0ba8a87deb23bd03a1c066c50a7f5f379cf0a511"
+  },
+  {
+   "blob": "2ae6e9dc190da4f796a3e990df9cfbecc0a04dc3",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "parent",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "f9d6aa9d03b9eb52b73a70e8ed1c4fa2a21ed0a1",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "commit",
+   "tree": "0ba8a87deb23bd03a1c066c50a7f5f379cf0a511"
+  },
+  {
+   "blob": "2ae6e9dc190da4f796a3e990df9cfbecc0a04dc3",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "parent",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "f9d6aa9d03b9eb52b73a70e8ed1c4fa2a21ed0a1",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "commit",
+   "tree": "0ba8a87deb23bd03a1c066c50a7f5f379cf0a511"
+  },
+  {
+   "blob": "2ae6e9dc190da4f796a3e990df9cfbecc0a04dc3",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/environment.py",
+   "requirement": "D-TF-93",
+   "role": "parent",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "d88ff9c2b9adc116cf1162a89d1dcac98d1cae1f",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-93",
+   "role": "commit",
+   "tree": "0ba8a87deb23bd03a1c066c50a7f5f379cf0a511"
+  },
+  {
+   "blob": "a2d7b11f64e486bf2bf92f5d1b1e6bed3ab87d5f",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-93",
+   "role": "parent",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "1120eb1ea69c5c08fb0cb5fa328dfdbd935dd4e0",
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-93",
+   "role": "commit",
+   "tree": "0ba8a87deb23bd03a1c066c50a7f5f379cf0a511"
+  },
+  {
+   "blob": "59267511cb133da8dda99d4c6f118b9a00074e5d",
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-93",
+   "role": "parent",
+   "tree": "da743d6c8f27f8af54fed9c0308187ea0ac134fc"
+  },
+  {
+   "blob": "921b738368139586d9fbc92d5215b8297b4b1bfd",
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "commit",
+   "tree": "89f2df4538a7b044595e0dd1730666d07bcab187"
+  },
+  {
+   "blob": "f4bc2943c4531f28dbe256fefd4c84d74f4f274d",
+   "commit": "a5a94893812e758d3e4348d2a8ac8ff074482a87",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "parent",
+   "tree": "a4a2e6baec8174c2e91dfbe53e930330ada4723a"
+  },
+  {
+   "blob": "921b738368139586d9fbc92d5215b8297b4b1bfd",
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "commit",
+   "tree": "89f2df4538a7b044595e0dd1730666d07bcab187"
+  },
+  {
+   "blob": "f4bc2943c4531f28dbe256fefd4c84d74f4f274d",
+   "commit": "a5a94893812e758d3e4348d2a8ac8ff074482a87",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "parent",
+   "tree": "a4a2e6baec8174c2e91dfbe53e930330ada4723a"
+  },
+  {
+   "blob": "921b738368139586d9fbc92d5215b8297b4b1bfd",
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "commit",
+   "tree": "89f2df4538a7b044595e0dd1730666d07bcab187"
+  },
+  {
+   "blob": "f4bc2943c4531f28dbe256fefd4c84d74f4f274d",
+   "commit": "a5a94893812e758d3e4348d2a8ac8ff074482a87",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "parent",
+   "tree": "a4a2e6baec8174c2e91dfbe53e930330ada4723a"
+  },
+  {
+   "blob": "921b738368139586d9fbc92d5215b8297b4b1bfd",
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "commit",
+   "tree": "89f2df4538a7b044595e0dd1730666d07bcab187"
+  },
+  {
+   "blob": "f4bc2943c4531f28dbe256fefd4c84d74f4f274d",
+   "commit": "a5a94893812e758d3e4348d2a8ac8ff074482a87",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-94",
+   "role": "parent",
+   "tree": "a4a2e6baec8174c2e91dfbe53e930330ada4723a"
+  },
+  {
+   "blob": "4b54acc1a2d68be1e6ec60d2dcdf54966e36e50b",
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-94",
+   "role": "commit",
+   "tree": "89f2df4538a7b044595e0dd1730666d07bcab187"
+  },
+  {
+   "blob": "bf1ac16a0eae3597fc9dbe782643ced561691979",
+   "commit": "a5a94893812e758d3e4348d2a8ac8ff074482a87",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-94",
+   "role": "parent",
+   "tree": "a4a2e6baec8174c2e91dfbe53e930330ada4723a"
+  },
+  {
+   "blob": "5eceb5bc60958be6c64f851f4d0c4caabdea4e9c",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "commit",
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  {
+   "blob": "2667b7190c14cbca1aa7e1eded31b8230d1dbecf",
+   "commit": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "parent",
+   "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+  },
+  {
+   "blob": "5eceb5bc60958be6c64f851f4d0c4caabdea4e9c",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "commit",
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  {
+   "blob": "2667b7190c14cbca1aa7e1eded31b8230d1dbecf",
+   "commit": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "parent",
+   "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+  },
+  {
+   "blob": "5eceb5bc60958be6c64f851f4d0c4caabdea4e9c",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "commit",
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  {
+   "blob": "2667b7190c14cbca1aa7e1eded31b8230d1dbecf",
+   "commit": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "parent",
+   "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+  },
+  {
+   "blob": "5eceb5bc60958be6c64f851f4d0c4caabdea4e9c",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "commit",
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  {
+   "blob": "2667b7190c14cbca1aa7e1eded31b8230d1dbecf",
+   "commit": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "parent",
+   "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+  },
+  {
+   "blob": "5eceb5bc60958be6c64f851f4d0c4caabdea4e9c",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "commit",
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  {
+   "blob": "2667b7190c14cbca1aa7e1eded31b8230d1dbecf",
+   "commit": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-95",
+   "role": "parent",
+   "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+  },
+  {
+   "blob": "43c453f2e5b05db4242b39bc287e4384e831ef59",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-96",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "c594deee2326a75c6ea47dcda8393f300a62899a",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-96",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "43c453f2e5b05db4242b39bc287e4384e831ef59",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-96",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "c594deee2326a75c6ea47dcda8393f300a62899a",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/problems.py",
+   "requirement": "D-TF-96",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "eb6e1fe4d4bfbaaf639839a140da33b6bfdad411",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-96",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "c1059db0f6c5eb92bc7427ac71f6c9f14dc13d5c",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/candidates.py",
+   "requirement": "D-TF-96",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "48332f3f96b7ac36c329a6f7e35b63b1a24e4a43",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-96",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "1120eb1ea69c5c08fb0cb5fa328dfdbd935dd4e0",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/taskforce.py",
+   "requirement": "D-TF-96",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "d603baddcc516bbcdde0147ac6119159f3954b12",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-96",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "da2f7e76f0610aa25997005d8112798298b15c26",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-96",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "a5aea1f9ee67c9a1bcf75594a1a77f0b9eaf168f",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-97",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "5a31425ce613e16031f57c4db870313e52278b7d",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-97",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "a5aea1f9ee67c9a1bcf75594a1a77f0b9eaf168f",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-97",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "5a31425ce613e16031f57c4db870313e52278b7d",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/driver.py",
+   "requirement": "D-TF-97",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "1d82525009f817b808952ae46516038aa060036c",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/deployment.py",
+   "requirement": "D-TF-97",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "a6720cf4d7a338fc46328664507a0d98b8f95ed9",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/deployment.py",
+   "requirement": "D-TF-97",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "1d82525009f817b808952ae46516038aa060036c",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/deployment.py",
+   "requirement": "D-TF-97",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "a6720cf4d7a338fc46328664507a0d98b8f95ed9",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/deployment.py",
+   "requirement": "D-TF-97",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "d603baddcc516bbcdde0147ac6119159f3954b12",
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-97",
+   "role": "commit",
+   "tree": "769657f9055c0e566514f0c58baf80287fc2a362"
+  },
+  {
+   "blob": "da2f7e76f0610aa25997005d8112798298b15c26",
+   "commit": "266b78b2a7d60a5be31125b2328012861e5e90cc",
+   "path": "src/intelligence/cli.py",
+   "requirement": "D-TF-97",
+   "role": "parent",
+   "tree": "b4f53e529b4f0667bb78be8b2022fa7a9662dbe0"
+  },
+  {
+   "blob": "1f6dc43e4bbb47f0252906fbe8dc3680ef21fb57",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/query.py",
+   "requirement": "D-TF-98",
+   "role": "commit",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "abd4c804a30e1d225f5c3b5337d9ddb9d3f21bab",
+   "commit": "75f10ab18869955269995f5a0a486a17fa88d132",
+   "path": "src/intelligence/query.py",
+   "requirement": "D-TF-98",
+   "role": "parent",
+   "tree": "b343c746dee1b451b385d342639e0b4fa979ca09"
+  },
+  {
+   "blob": "1f6dc43e4bbb47f0252906fbe8dc3680ef21fb57",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/query.py",
+   "requirement": "D-TF-98",
+   "role": "commit",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "abd4c804a30e1d225f5c3b5337d9ddb9d3f21bab",
+   "commit": "75f10ab18869955269995f5a0a486a17fa88d132",
+   "path": "src/intelligence/query.py",
+   "requirement": "D-TF-98",
+   "role": "parent",
+   "tree": "b343c746dee1b451b385d342639e0b4fa979ca09"
+  },
+  {
+   "blob": "b1fa23a0fe277b75102428e7ce62c639b96f125b",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-98",
+   "role": "commit",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "921b738368139586d9fbc92d5215b8297b4b1bfd",
+   "commit": "75f10ab18869955269995f5a0a486a17fa88d132",
+   "path": "src/intelligence/closure.py",
+   "requirement": "D-TF-98",
+   "role": "parent",
+   "tree": "b343c746dee1b451b385d342639e0b4fa979ca09"
+  },
+  {
+   "blob": "1fe1cb3edb51128b460f6a3ce6a36b8d341f1f4d",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-98",
+   "role": "commit",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "7ab159a652c4d1ebd50f66ce5a3cd6d023c7c082",
+   "commit": "75f10ab18869955269995f5a0a486a17fa88d132",
+   "path": "src/intelligence/policy.py",
+   "requirement": "D-TF-98",
+   "role": "parent",
+   "tree": "b343c746dee1b451b385d342639e0b4fa979ca09"
+  },
+  {
+   "blob": "f70d4ee0b0a1b642e3fc5e6f5f26b1558053efb4",
+   "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+   "path": "config.toml",
+   "requirement": "D-TF-99",
+   "role": "commit",
+   "tree": "fcfa37ec1c00648dbb109cc03a05512f7dafaeed"
+  },
+  {
+   "blob": "fa269bbc6862eb7850acfba2d6ae48aadf7ba128",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "config.toml",
+   "requirement": "D-TF-99",
+   "role": "parent",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "00e2a3f130383bb6934802f8ce06be7bfbbe9e5f",
+   "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-99",
+   "role": "commit",
+   "tree": "fcfa37ec1c00648dbb109cc03a05512f7dafaeed"
+  },
+  {
+   "blob": "44f096b1a7ae070532643d339642c0186b67c15d",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/prompts.py",
+   "requirement": "D-TF-99",
+   "role": "parent",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "b66086cc1971e1b3be518a745ded4a588d34e83c",
+   "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+   "path": "src/intelligence/routing.py",
+   "requirement": "D-TF-99",
+   "role": "commit",
+   "tree": "fcfa37ec1c00648dbb109cc03a05512f7dafaeed"
+  },
+  {
+   "blob": "5e1b9057d28caba5408f60886c7b009a38bc7b79",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/intelligence/routing.py",
+   "requirement": "D-TF-99",
+   "role": "parent",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  },
+  {
+   "blob": "6d6c1571e57998980abaea0a785a99048e3df38c",
+   "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+   "path": "src/autobot/autoswarm_transport.py",
+   "requirement": "D-TF-99",
+   "role": "commit",
+   "tree": "fcfa37ec1c00648dbb109cc03a05512f7dafaeed"
+  },
+  {
+   "blob": "19ab5bb8cf8cc08ec6c0cf6022f14a5aee719afd",
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "path": "src/autobot/autoswarm_transport.py",
+   "requirement": "D-TF-99",
+   "role": "parent",
+   "tree": "d1b4093b596559a89b3b167fea9613b35ae9309c"
+  }
+ ],
+ "runtime_code": {
+  "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dirty": [],
+  "revision": "8392b3bfd4204866f85edba7a58490b826fc164a",
+  "root": "C:\\Users\\dimas\\autobot-o19-run",
+  "tree": "6a10f9206aeaf61a1d43cd7b57b47b5f73c4628e"
+ },
+ "scanned_repository": {
+  "branch": "autobot/research-org-b15-b22",
+  "commit": "90e9730495a9f139b0b4115cb21c6df0952bfac4",
+  "root": "C:\\Users\\dimas\\swarm-coordinator",
+  "tree": "ca568fd22c9aa6e4b4e48b7e22dfa7fe7f1f4a5c",
+  "working_tree": {
+   "clean": true,
+   "diff_sha256": null,
+   "dirty": []
+  }
+ },
+ "tools": {
+  "checkout": {
+   "branch": "HEAD",
+   "commit": "8392b3bfd4204866f85edba7a58490b826fc164a",
+   "root": "C:\\Users\\dimas\\autobot-o19-run",
+   "tree": "6a10f9206aeaf61a1d43cd7b57b47b5f73c4628e",
+   "working_tree": {
+    "clean": true,
+    "diff_sha256": null,
+    "dirty": []
+   }
+  },
+  "extractor": {
+   "id": "scan-extractor/v17",
+   "path": "C:\\Users\\dimas\\autobot-o19-run\\verification\\scan\\extract.py",
+   "sha256": "sha256:ad184154414828d11fe309bae9fdf5281ca2071b08926b3dd4ae5b7039cbe93e"
+  }
+ }
+}

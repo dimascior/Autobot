@@ -1,0 +1,66 @@
+earlier folders, the tree at a5a9489 then the tree at HEAD
+b23
+1644bf675fb04ebcb11531872d32d6a27b357235
+1644bf675fb04ebcb11531872d32d6a27b357235
+b26
+451e27634d9f238ae3bf3d4e74daea4275da6f44
+451e27634d9f238ae3bf3d4e74daea4275da6f44
+b26-production
+490c9f73a37017cf0d5ced78cec4d7bf5eb752ed
+490c9f73a37017cf0d5ced78cec4d7bf5eb752ed
+mail-proof
+8534e2d285f689f53ce88988cca5b4b0b577bff0
+8534e2d285f689f53ce88988cca5b4b0b577bff0
+mail-proof-2
+3c90a463a3609bae57a2caae97565503a712fe36
+3c90a463a3609bae57a2caae97565503a712fe36
+realization-proof
+eac6cea121080d461cfc8bd93a9ee5ccd2da1f09
+eac6cea121080d461cfc8bd93a9ee5ccd2da1f09
+o18-proof
+bc20ead716b19a857b05fa265332c627ff1866b6
+bc20ead716b19a857b05fa265332c627ff1866b6
+o19-proof
+d7288f272941d3d62ccbeeb82d73d94f7250721c
+d7288f272941d3d62ccbeeb82d73d94f7250721c
+direct-proof
+14ba184551f1f29939f9b28ffc42d5ea53477947
+14ba184551f1f29939f9b28ffc42d5ea53477947
+o19-publication
+ca269e19dc2f12e2b8b22c1808d553620ba61d29
+ca269e19dc2f12e2b8b22c1808d553620ba61d29
+b27-measurement
+f2faa75b8151e601c10ffb5d1fad5c0e1af3a4d7
+f2faa75b8151e601c10ffb5d1fad5c0e1af3a4d7
+series-seal
+eaa0c18e7d9367f25398ceba03744c00f1da3aef
+eaa0c18e7d9367f25398ceba03744c00f1da3aef
+the two packages of this work order, the tree at 80cf2b8 then the tree at HEAD
+engineering-review-proof
+8e999bfc4e4578035cf8bbd0b3d389cb14b4092d
+8e999bfc4e4578035cf8bbd0b3d389cb14b4092d
+objective-relation-proof
+6c1a6c517ccad56dec2e0cdac664edd49c67a9f1
+6c1a6c517ccad56dec2e0cdac664edd49c67a9f1
+the registers, changes from a5a9489 to HEAD
+M	.verification/corrections/README.md
+A	.verification/requirements/D-TF-100.json
+A	.verification/requirements/D-TF-101.json
+A	.verification/requirements/D-TF-102.json
+A	.verification/requirements/D-TF-103.json
+A	.verification/requirements/D-TF-104.json
+A	.verification/requirements/D-TF-105.json
+A	.verification/requirements/D-TF-106.json
+A	.verification/requirements/D-TF-107.json
+A	.verification/requirements/D-TF-108.json
+A	.verification/requirements/D-TF-109.json
+M	.verification/requirements/D-TF-69.json
+M	.verification/requirements/D-TF-71.json
+A	.verification/requirements/D-TF-94.json
+A	.verification/requirements/D-TF-95.json
+A	.verification/requirements/D-TF-96.json
+A	.verification/requirements/D-TF-97.json
+A	.verification/requirements/D-TF-98.json
+A	.verification/requirements/D-TF-99.json
+corrections register, lines added and removed from a5a9489 to HEAD
+424	0	.verification/corrections/README.md

@@ -1,0 +1,1013 @@
+{
+ "cycles": [
+  {
+   "cycle_id": 121,
+   "input_digest": "4061c45f3a164febc25ca619ad018f1df643caa4b57b81fe2c97dd7166778903",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-sr-20261203164817"
+    ],
+    [
+     "INVESTIGATE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:74c4e8d4438a26c1982924bdb90c3c3d04d3bd1b0816bf3514789b47685c74f9",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:48:19.474Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 121
+    },
+    "row_sha256": "sha256:5250fab6e14e85b018ad63995c0841e40ce6d886e3f3c674935883f461205f08",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 122,
+   "input_digest": "5ea863324bea4aa4244b0b88eafd85b539fd850e672271e4cc00880d42a14e8c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:49:35.748Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 122
+    },
+    "row_sha256": "sha256:dc90807d0d031fd1ad20932bef99d49ccfa680f9c0e3bf6da922b0d9ca65d7fd",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 123,
+   "input_digest": "0c405b6ee6ab0dbfee59c84885c156096feaee2cf64d988c8dc20466a8b34bfc",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:49:40.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 123
+    },
+    "row_sha256": "sha256:1cb82e2fc0a44eef1c27428c4b24bd8b0f75395f241c0261ffefdc3b5481d48e",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 124,
+   "input_digest": "3d4e6c457cb737070e1af964ad3978e0b3fc2914cc532361a0fd9c8e7e2b2994",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:b9a53eb2d09baf721d4f961781d37f1e5e41a48b50322a339dcfe30135e5d893",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:53:47.365Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 124
+    },
+    "row_sha256": "sha256:49cef4d86140fe5f7eb0a50369eb6ff256e1bda100c64a7611331ef5ae0be66c",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 125,
+   "input_digest": "bfaf0b0c77d46c590619faa6c4dbfaee40b7322a559215711418bdbfb24cd26e",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:2972b8af7055c385781560e65b6f8ea14297f9f3009f91ab8c36b7ca7c1217a8",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:55:55.830Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 125
+    },
+    "row_sha256": "sha256:eaeb64432d43582d24c8e5f8f2fb2b25e17d75d458835d8e910399f3eda47990",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 126,
+   "input_digest": "3376ab3439730607f158658167fdf9fb4f9d0120b6d77beb2478492e4de5f8c8",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T17:29:22.261Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 126
+    },
+    "row_sha256": "sha256:c9a69f83ba1e208f5fff01414fc4825c5444d6fd9857de33cde08a9d7422f062",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 127,
+   "input_digest": "2d454f3d9f62af80bcba96ba1d44a8fb791f6af273c064bd24919de281068658",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T18:10:58.093Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 127
+    },
+    "row_sha256": "sha256:bb95918a8ce886a5e5180348c40ad624b2ea0538a974e949338c1206bb9a3bf2",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 128,
+   "input_digest": "65f091363457e1bd2c79b5e4946e32503df14ef7d1e6a603a80e5cf0baca8013",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T18:55:24.410Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 128
+    },
+    "row_sha256": "sha256:b63b0f9badb07f7c951ee65158d8f9e4c148c20668f0a20df540497df0f88a1f",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 129,
+   "input_digest": "c5ce39c56931916ccb9986c07b76e15050e528ba8ace0f4f5ff1691173de7dfc",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T19:49:17.023Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 129
+    },
+    "row_sha256": "sha256:1f9446b104813dca56ece38aed12bd3955117d5f4f2d3b42118948bf55657eca",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 130,
+   "input_digest": "170b6ca35d1746aeb3b18861f62025f433c5eb2afa35b7309bf740deb71d615f",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-sr-20261203201758"
+    ],
+    [
+     "INVESTIGATE",
+     "obj-sr-20261203201758"
+    ]
+   ],
+   "proposals_sha256": "sha256:6b5310d52f77a454acdc840df672dc901d6d43e50ff88f0101b1ade267f14c73",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T20:18:00.480Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 130
+    },
+    "row_sha256": "sha256:83b6ff3115d2d2e41ccfcefa88480c140a66361b13af558daf48a480ce206f00",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 131,
+   "input_digest": "5cccfaeafad48ee1f5c00e47dda7a7566478603ea2762f97a1e25985ca527c11",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T20:19:30.270Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 131
+    },
+    "row_sha256": "sha256:2ddda24963f8ec86d88bfd0771f21e79551d1394df329d1fa8fa32caf22cf979",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 132,
+   "input_digest": "5b2cda98daa471c09e554c12f6cbbd6022d7e55e6f71af4371659bf73e64f979",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T20:19:45.858Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 132
+    },
+    "row_sha256": "sha256:c3d6266a28a9bb075894fd91eee862711fe06cccc527ce2a9e597f9a566a0505",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 133,
+   "input_digest": "02d98bbf00b8d52df2ef85ff031b2bd08c1c3eb9723d9b99f0b252014d8b1a30",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-sr-20261203201758"
+    ]
+   ],
+   "proposals_sha256": "sha256:7a5f4e6d27ea3c19417c72f232307e8c087f51c760aaa875b9fd1bfb3dc7c9a5",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T20:56:30.681Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 133
+    },
+    "row_sha256": "sha256:1f8199f367d1a653abc704fab9690ab77aefbf59651336774f57c3d90945cb8f",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 134,
+   "input_digest": "5c8ebfe3940f0f28d54cb23ada3fac39c1811d55c0f54c4198ef7770bc5c6454",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-sr-20261203201758"
+    ]
+   ],
+   "proposals_sha256": "sha256:0070d96bf93ffb79b4c42f342b774e6018eb70deb227e846019149e422bcfeea",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T20:58:44.821Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 134
+    },
+    "row_sha256": "sha256:2117329d619aceda006a1550132dee6f156c61998972d7c2a577c05bae00b88b",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 135,
+   "input_digest": "9ec16085cc9d11db4461b589a4980d5640ccdf25142e1527834aa5499e1d7b4f",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T21:57:51.647Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 135
+    },
+    "row_sha256": "sha256:33e191ab6a99def0d78c5dc30aa5746e303d8ef73d8a27ba029543b693a7ba79",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 136,
+   "input_digest": "b1476856be143a14805a9722fa593ca21671b386d0a2dfae7b91385323cf009e",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-rec-20261203222208"
+    ],
+    [
+     "INVESTIGATE",
+     "obj-rec-20261203222208"
+    ]
+   ],
+   "proposals_sha256": "sha256:8c2c9db9c4a340da23a987b9101e6361d4e8685cbb49607eef66a233b84a1f32",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T22:22:09.989Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 136
+    },
+    "row_sha256": "sha256:767486baa8ca4f9e2f5b87eb46e4495fead4d6e4cf9e9ae5ea7a4e8de4b5855c",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 137,
+   "input_digest": "1eadb22dfc724aa58a18c35044465506a40db2b8fdba5a659cd67b2df560d1e6",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T22:23:18.637Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 137
+    },
+    "row_sha256": "sha256:33271f8210816ba4cf206b503d15d6fbeae5ae49649740b53c868b2c55ec0c0f",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 138,
+   "input_digest": "b2f60605aaa2113b5e03f65d7dbe0d67dcb54581d46f5883370065079f9d55b9",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T22:23:22.779Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 138
+    },
+    "row_sha256": "sha256:cb5945be5b4907a1b207fd1ee3160d03af98bc2a402f32e88f38e1ebac005394",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 139,
+   "input_digest": "cc29f010768b47fc63454e4c9873cd928fc21ab2cba1778aafed21d740db3b6f",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-rec-20261203222208"
+    ]
+   ],
+   "proposals_sha256": "sha256:ab563ebd85aa6c2ea770af837792d60ee40ec4f8a3ca116359c7504843280ec6",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T22:38:33.459Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 139
+    },
+    "row_sha256": "sha256:66ae97cb06219655a010ad6991e2fae62b23e44e5709697083c70cf120ebeb57",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 140,
+   "input_digest": "ac8342ee3b57e0d4195aa59ffd2965c644d4243f89c1bcef31ced0dea1742b7d",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-rec-20261203222208"
+    ]
+   ],
+   "proposals_sha256": "sha256:fa07e057aa4e28a0b76f91ab38767d65621e20446c99cf732d8de3aa0e762db3",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T22:39:41.030Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 140
+    },
+    "row_sha256": "sha256:92c2c1142e5ad5ddb657ad251568d01b96e6be89cc7d389343545d0236a9e008",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 141,
+   "input_digest": "1f65643f9b8a43f49aba7d085249866481ce73ba2099868c30fe65bbbb40846a",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-rec-20261204001238"
+    ],
+    [
+     "INVESTIGATE",
+     "obj-rec-20261204001238"
+    ]
+   ],
+   "proposals_sha256": "sha256:0d01f22a48c46e83024eb724fa75f734359849262a43f8ddab5633a3f2729415",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T00:12:40.016Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 141
+    },
+    "row_sha256": "sha256:a0a3a66b617ba8d60e18d95d5dc1ea603a8a6a01c2f1bba294aa9fc22a9e53f8",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 142,
+   "input_digest": "977cbff39c62959b8ad9980f67ef0c5a6619030486840d0cb950beafbfcd594b",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T00:13:48.895Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 142
+    },
+    "row_sha256": "sha256:b53e9ce8f6306e89f5180826763504e40ef2047d1cdad196678bd88a33d372b0",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 143,
+   "input_digest": "51422326011143136884fe804a08bdcaac5355fbee8b1a53578a3ac675e38368",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T00:14:01.640Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 143
+    },
+    "row_sha256": "sha256:221ae45f8a3a3e4b9dc84bd725a7657b3c10e7842999e9a5db866569f4116944",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 144,
+   "input_digest": "d6896b2b6c6723699f94a080a50489921a67be433ebf7fd8662d7b6cfdab7fd7",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-rec-20261204001238"
+    ]
+   ],
+   "proposals_sha256": "sha256:5598540f93dbf2d169c695a1b6538deb2ad959d666f34b7b185732269ff003ec",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T00:33:57.578Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 144
+    },
+    "row_sha256": "sha256:22626e0030be1349c3f6b26d7e0dc931bd77713b2dd48f02680decb3d9fc77b3",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 145,
+   "input_digest": "955902956770139e8eb0fb795900d7c3ee378a26a870f572f513bb11faea16f9",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-rec-20261204001238"
+    ]
+   ],
+   "proposals_sha256": "sha256:22c42c1f1bc80bd08f0af8cc0f24c3bec12e495042f145160d0ce14062222c29",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T00:35:06.113Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 145
+    },
+    "row_sha256": "sha256:f96b5ed9a03824476b694d9dc23af0dc52ab056832adbb2b7784a72c20149e52",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 146,
+   "input_digest": "f72fe0610beaa18b85879c1453adcbfa592345394c2de06433a8d7ba65acf65c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T01:36:16.169Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 146
+    },
+    "row_sha256": "sha256:3794d2e95360c0567c71db5df921a98c03ec53123fd14ebc72b5a353cf8750f9",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 147,
+   "input_digest": "64cd967df95899eba35b1939773d86b8ffd116155180570d1525df45d283ce79",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-04T01:42:51.949Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 147
+    },
+    "row_sha256": "sha256:aa966f544f955cb66309da859d0b777237337deef7dfc1ff7bd7213ebca20ae8",
+    "table": "cycle_reasoning"
+   }
+  }
+ ],
+ "design_requests": [],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-standing-engineering"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-standing-engineering",
+ "package": "scan-package/v1",
+ "planning_inputs": [
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 121,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T16:48:19.474Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 121,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:991f216439cdada76e0961b6fc6bc25fa1975e85273c8e08b1c893fea2716bce",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 122,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T16:49:35.748Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 122,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:446729ecc29b5c27f603253e69e093b82ebf5db5a267401a5a7c3c1b4741a7e1",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 123,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T16:49:40.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 123,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:9c4416780b40649685694ebb64a64f3e0ff334b67fb2f36721f67caeb234e36e",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 124,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T16:53:47.365Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 124,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:88bd82e33e7f535d3e1f33b102a86edb0e2cac28bcc37859cf35a160430b9a14",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 125,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T16:55:55.830Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 125,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:b358cae084b1df228e40f882422585e2712060a881693c6eadb95790abad4d74",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 126,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T17:29:22.261Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 126,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:447524811ff9f389af66153a57dad60e8bf3d92cd147c2c36686014ec61bccac",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 127,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T18:10:58.093Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 127,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:ec40af4fa730fc6c74c177b44d823e1c6739694d279b8d24b7fae4e6814fe595",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 128,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T18:55:24.410Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 128,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:bd21880d6fafc5d69475f1b283bbaf06302683bd22dc9d8ca0dd9c4f91c856e9",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 129,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T19:49:17.023Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 129,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:a63b6805fdd82a92ec92674e5c1e24d818fa16b40e3ef8d8a82c31bee52ba03f",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 130,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T20:18:00.480Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 130,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:1b500de2febc3555194e733bc18e310e62edb3101303c3420d7f337a012977e5",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 131,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T20:19:30.270Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 131,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:cf9c97998f4cef8fe8075b70e3844fc1dbf9b4ae7b4d793ceaa3edce80f8a50a",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 132,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T20:19:45.858Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 132,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:b4e0852be3760530ceb1eb63dd86256ba510ed13895667d74057ba6c47bd6e9e",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 133,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T20:56:30.681Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 133,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:175e6be7dc1a08b70e2b20ff27fd129f6205fd37da26b242a20cc50e48c91e49",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 134,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T20:58:44.821Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 134,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:007a0d7fa21b9fe56e372446f8be45704f339d95948355f06b76ee8ef82c3733",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 135,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T21:57:51.647Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 135,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:e89d6331083cc22351eb0e334eb2b1958f1ea9707f28cdbf49a474c6f0cfd0bb",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 136,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T22:22:09.989Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 136,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:062edaacb48db9d404406077091194d0283f99ed9188a074bda372b96efbf742",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 137,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T22:23:18.637Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 137,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:f4ff97e2e45214709d5b9e7507b41c7d7ce52b37e9b74195c23184396d7a1010",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 138,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T22:23:22.779Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 138,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:0eb100679aee13476bef992d86c9cbc2093ca34b09c7a12d5b3070ae56582420",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 139,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T22:38:33.459Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 139,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:3dd831856c39adffde9a642e408d1a3c93a1ee9fa788ac568a2035bda0a24b24",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 140,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-03T22:39:41.030Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 140,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:8d65415750b5792cf61313a3849dba7f71d454288997f75de63bcfecb480da5a",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 141,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T00:12:40.016Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 141,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:8b9ba295a5b6877abc6578f3a0b98d85824bdeb2dce06f47533206e6ce14e590",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 142,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T00:13:48.895Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 142,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:fc6ddac3c1ec60f8dc89421cc84629a4b8c20746dcfd51fc808f74b29ced5ba7",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 143,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T00:14:01.640Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 143,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:27ef4a5f85dc6360d22810b5b8a712598585020997342eae757f13334a4c2bf8",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 144,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T00:33:57.578Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 144,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:ca9cb59c58bb20dda312cc84c9be8dc8b9226fa2a59bd07a1366679712bd52ac",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 145,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T00:35:06.113Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 145,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:db09773acbecd1b8c09d346efddf2e4ec42499b3bb857a14fcb5e35a16238762",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 146,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T01:36:16.169Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 146,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:5ea29ccbe241110c8e2e68ac900f85ab6a3bb2fc4b0c71e4f04d324010b882c0",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [],
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "cycle_id": 147,
+   "design_request_id": null,
+   "objective_id": "obj-standing-engineering",
+   "realization": null,
+   "recorded_utc": "2026-12-04T01:42:51.949Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 147,
+     "objective_id": "obj-standing-engineering"
+    },
+    "row_sha256": "sha256:bffe03114bf64e621892c20caa3245be7d308ed783660107acd8a1d626f424ec",
+    "table": "planning_design_inputs"
+   }
+  }
+ ],
+ "proposals": []
+}
