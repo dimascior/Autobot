@@ -1,0 +1,45 @@
+{
+ "id": "D-TF-114",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 12 to 16: a review's factual observations are grounded deterministically against the exact reviewed revision; the reviewer's findings and judgment stay its reasoning.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "A review may end with an evidence block of observations, each naming a place (git: a path at a revision and a line range; artifact: a JSON pointer in a stored object) and the quoted text or the sha256 of the exact bytes; findings name the observations they rest on. When the review is collected, its facts are checked against the revision it was given: the subject revision, each locator, the bytes, and each finding's observations. The result is REVIEW_EVIDENCE_VALID or a named mismatch. A review of a source change whose facts do not hold stays on record, governs nothing, and its mismatch is admitted as a finding for the Engineer and the Delegator. A review made before obligations existed governs as it did.",
+ "mechanism": [
+  {"path": "src/autobot/review_evidence.py",
+   "commit_contains": "def ground_review(text, revision, repo_path=None, store=None):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _ground_review(self, att, assignment, text, now):"}
+ ],
+ "tests": [
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_quoted_fact_at_the_reviewed_revision_is_valid",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_the_digest_is_of_the_exact_lines_each_ending_in_lf",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_the_review_says_x_and_the_revision_holds_y",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_wrong_path_is_unresolved",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_the_right_path_with_the_wrong_range",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_previous_candidate_revision_is_not_the_subject",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_later_candidate_revision_is_not_the_subject",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_an_abbreviated_revision_of_the_subject_is_the_subject",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_finding_rests_on_resolved_observations",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_no_block_is_absent_and_a_broken_one_malformed",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_an_artifact_locator_reads_a_json_pointer",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_a_domain_without_a_resolver_is_named",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_the_judgment_stays_the_reviewers_reasoning",
+  "tests/autobot/test_review_evidence.py::GroundingTests::test_the_same_review_grounds_the_same_twice",
+  "tests/autobot/test_review_evidence.py::GovernsTests::test_a_review_from_before_obligations_governs_as_it_did",
+  "tests/autobot/test_review_evidence.py::GovernsTests::test_a_change_review_governs_only_once_grounded",
+  "tests/autobot/test_review_evidence.py::GovernsTests::test_an_artifact_review_governs_unless_its_facts_fail",
+  "tests/autobot/test_review_evidence.py::GroundedReviewDrivenTests::test_a_grounded_accept_governs_publication_and_completion",
+  "tests/autobot/test_review_evidence.py::GroundedReviewDrivenTests::test_an_ungrounded_accept_governs_nothing_and_is_reported",
+  "tests/autobot/test_review_evidence.py::GroundedReviewDrivenTests::test_a_grounded_reject_governs_a_revision"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "REVIEW_EVIDENCE_GROUNDING", "era_basis": "attempt_created"}
+ ],
+ "expectations": {
+  "before": "No review had an obligation or a grounding: OPEN.",
+  "after": "Launch B's two reviews: each recorded grounding equals what the verifier reads from the bytes at the reviewed commit (review 1 REVIEW_EVIDENCE_VALID, review 2 REVIEW_EVIDENCE_MISMATCH): PASS."
+ }
+}

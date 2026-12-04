@@ -1,0 +1,35 @@
+{
+ "id": "D-TF-112",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 6 and 7: publication scope comes from the DelegationContract; the authority kernel and the publication policy's own code are delegation-excluded authority surfaces.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "The standing allowance covers a change only when every changed path is inside the work's delegation and none lies in a delegation-excluded authority surface: the frozen surfaces of I-33 and the publication policy's own code (publication_authority.py, review_evidence.py, git_adapter.py, git_executor.py, src/autobot/schemas, review_policy.py). A delegation reaches such a surface only by naming it or a path inside it. A change outside the scope is still verified, and its request is recorded; the allowance does not cover it, its evaluation names the surfaces, and an operator authorization (or a delegation written for that work) can.",
+ "mechanism": [
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "def delegation_scope(paths, delegation, excluded=None):"},
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "DELEGATION_EXCLUDED_AUTHORITY_SURFACES = ("}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_a_change_to_a_frozen_surface_is_not_covered",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_the_publication_policy_itself_is_not_covered",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_a_frozen_surface_renamed_away_is_not_covered",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_a_surface_the_recorded_scope_names_is_excluded_too",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_a_delegation_that_names_a_surface_reaches_it",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_a_path_outside_the_delegation_is_named",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_ordinary_self_repair_surfaces_are_covered",
+  "tests/autobot/test_publication_authority.py::DelegationScopeTests::test_the_dashboard_is_ordinary_work",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_received_fix_to_a_frozen_surface_waits_for_your_word",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_your_word_publishes_what_the_allowance_does_not_cover"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "DELEGATION_PUBLICATION_SCOPE", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No permit came from a standing allowance: OPEN.",
+  "after": "No production launch of this work order ran with self_update on, so no standing permit was derived and the scope reading has nothing to read: OPEN. The tests and the section 26 scenario show the scope deciding."
+ }
+}

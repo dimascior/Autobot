@@ -1,0 +1,41 @@
+{
+ "id": "D-TF-113",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 9 to 11: operator publication authority binds exact work; a batch is individually bound entries.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "engineer --authorize-publication SEQUENCE [SEQUENCE ...] with --operator-word records one OperatorPublicationAuthorization with your words and one entry per named sequence, each bound to its verified attempt, candidate commit and tree, repository, target ref and expected old value, with one use. The bare flag, missing words, a sequence named twice, one already permitted, one its run replaced or retired, and one with no verified commit are refused. Nothing else is reached: every other verified sequence keeps the authority it had. A restart never repeats the word. An entry covers only a request for exactly its work, and its permit names it.",
+ "mechanism": [
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "def record_operator_authorization(self, entries, operator_word):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "def _operator_authorization(rt, sequence_ids, words):"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_one_verified_sequence_is_published_on_your_word",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_the_selected_sequence_among_several_alone_is_published",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_a_batch_is_one_authorization_and_one_permit_per_sequence",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_a_sequence_with_a_permit_already_is_refused",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_a_sequence_named_twice_is_refused",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_an_authorization_without_words_is_refused",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_the_wrong_candidate_is_refused_at_authorization",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_an_entry_for_other_work_covers_nothing",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_restart_after_authorization_converges",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_restart_after_the_permit_and_after_the_intent_converges",
+  "tests/autobot/test_publication_requests.py::OperatorAuthorizationTests::test_one_permit_use_is_one_effect",
+  "tests/autobot/test_publication_requests.py::OperatorCommandTests::test_the_command_resolves_exact_work_from_the_sequence",
+  "tests/autobot/test_publication_requests.py::OperatorCommandTests::test_the_bare_flag_reaches_nothing",
+  "tests/autobot/test_publication_requests.py::OperatorCommandTests::test_the_command_records_your_words",
+  "tests/autobot/test_publication_requests.py::OperatorCommandTests::test_a_sequence_its_run_replaced_or_retired_is_refused",
+  "tests/autobot/test_publication_requests.py::OperatorCommandTests::test_a_restart_never_repeats_your_word"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "PUBLICATION_AUTHORIZATION_BINDING", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No OperatorPublicationAuthorization existed; the old flag granted every verified sequence of active objectives: OPEN.",
+  "after": "Launch B's authorization (oa_ed85b0728dd1ee2d5cc7b9491d9debcc) records the operator's words and one entry, for sq_d04ade03 only; its identity recomputes and the entry names its sequence's verified attempt: PASS."
+ }
+}

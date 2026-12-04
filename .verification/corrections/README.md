@@ -619,3 +619,166 @@ owner's word it was published on 2026-12-04: one permit use, for that unit
 alone, moved swarm-coordinator's `main` from 3257db58 to 2be7bbd at 04:03:29Z.
 The waiting unit's assignment then settled, so the report lists ten.
 `.verification/o18-retry-publication` holds the record.
+
+## C26. A permit was a counter, not a permit object (recorded 2026-12-04)
+
+**The Sequencer's own note** (`Sequencer.grant_permit`) said "the obj-22
+PublicationPermit object lands with the effect milestones", and Chapter 0
+registers obj-22 with the Sequencer as its maker. The records of work orders
+4 and 5 speak of "the permit" each publication used.
+
+Until work order 6 no PublicationPermit object existed. Each grant was one row
+of `permit_state`: a counter of uses that names no request and no authority
+source. The four grants made before this work order are such counters:
+sq_290bd26f… (the O18 retry, on the owner's word), sq_c61ae119…,
+sq_d4f1590b… and sq_d6fd9660…. The scan reads each as a grant with no permit
+(PUBLICATION_PERMIT_DERIVATION: 0 PASS, 4 FAIL in wo6-dry-1 and in
+drv-20261204T085603Z-end). All four come before D-TF-110's era.
+
+What depends on it: D-TF-92, D-TF-96 and the publication records of work
+orders 4 and 5 call the counter "the permit", and they stay true of the
+counter. Since D-TF-110 and D-TF-111 a permit is a PublicationPermit derived
+from a recorded request and a named authority source, written together with
+its counter.
+
+## C27. What launch A showed (recorded 2026-12-04)
+
+Launch A of work order 6 (obj-auth-20261204083628, launch
+ln_ebe731988a78bb010d2702315cef7f66, code dacc2f1) was to build one
+documentation file and wait at the authority boundary.
+
+**A Luna session could not commit its change.** The objective asked for a
+research:builder, which is a Luna session. Luna runs in Codex's
+workspace-write sandbox, where the session may write only its own worktree
+and the gate's pending folder. Committing in a Git worktree also writes the
+main repository's .git folder (the worktree's metadata and the shared
+objects), which is outside that sandbox. So `git add` was refused, and the
+session reported it (findings fnd:d6482fb9… and fnd:ea5fe709…). Every
+source change Autobot has published so far (3257db58, 5ba37a77, f4636ae,
+2be7bbd) was built by an Opus session, which does not run in Codex's
+sandbox. No earlier record says so, and nothing stops the organization from
+staffing a Luna session for a source change today. Launch A2 asked for
+documentation:builder, the seat opus-counsel holds.
+
+**A question to the Engineer rewrote the unit's role** (D-TF-120, fixed in
+e2610d6). When the build ended with no candidate (O18), the Delegator asked
+the Engineer about it three times (REQUEST_ENGINEERING_DECISION) and retried
+it (RETRY_UNIT). Each question set the unit's role to ENGINEER, so the retry
+was compiled as a different contract (sha256:ae71a5d1… instead of
+sha256:fe8eeb11…) that asked for research:engineer, which no worker offers.
+The Delegator retired it, the objective's contracts budget was then spent,
+and the run completed with the unit retired. C7 and D-TF-91 say a retry
+admits the same contract again; that held only when nobody had asked the
+Engineer about the unit first.
+
+**The architecture seat stood on rejected work.** Work order 5's final review
+left it to the owner that ts_b6f1c94d stood ESTABLISHED on one accepted and
+two rejected designs. Both rejections came before the seat was established
+(2026-11-28T17:05:16.757Z), so its ESTABLISHED status was never supported by
+the current rule. At launch A's start the roster moved it back to RETAINED
+(below the threshold of 3) and one StewardshipTrigger asked the planner; at
+its end the planner released it (RELEASE_SPECIALIST, applied). The seat's
+history keeps its establishment.
+
+## C28. Two tests of the ledger's schema were not run before commit A (recorded 2026-12-04)
+
+**Commit A's message (baefcd5)** says its touched modules ran with 673
+passed and only the two known CliReportingTests failing (gate -920). That
+run covered the 23 modules the change touched. It did not cover two tests
+that pin the authority ledger's schema, and the full regression of e2610d6
+(gate -949: 2038 passed, 36 failed) found both failing beside the known 34:
+
+- `test_intents.py::SchemaEvolutionTests::test_v2_columns_and_newer_db_refusal`
+  still expected schema version 10; work order 6's tables made it 11.
+- `test_independent_state.py::AuditorIsolationTests::test_every_ledger_column_has_a_role_or_holds_no_digest`
+  found eight columns of the new tables that can hold a digest and had no
+  role in the independent auditor's table.
+
+Neither found a fault in the product: the first pinned an old number, the
+second a table that did not yet name the new columns. Both tests now cover
+schema 11. The auditor's table classifies the new columns (each
+payload_sha256 is the store address of the object's bytes, so the auditor
+now also reads it back), and both files pass (gate -950: 43 passed). The
+regression of record is run again at the final head.
+
+## C29. Launch A2's end scan failed on the scan tools' own code (recorded 2026-12-04)
+
+**Commit B's message (dacc2f1)** says the new scan tools were checked by a dry
+run on the live ledger and by their own tests (283 passed). Neither read a
+real publication request: the live ledger had none until launch A2, and the
+tests built their facts by hand. Launch A2's end scan
+(drv-20261204T092358Z-end) then failed after 35 seconds ("runner exit 1"):
+to read each request's delegation, the extractor called `store.get`, and the
+extractor's store has only `read(address, role)`. No scan of launch A2's end
+state exists; the launches after it, and the final scan, cover its records.
+
+Fixed in 0d75b3a: the extractor reads the delegation with `read`, and a new
+test (AuthorityFactsReadTests) runs both tools over a real runtime's request,
+operator authorization, permit and publication, and requires the same facts
+and no failing reading (gate -954: 286 passed). Launch B runs on 0d75b3a.
+
+## C30. Launch B's two-review policy could never be satisfied (recorded 2026-12-04)
+
+Launch B (obj-auth-20261204091410, run_4fe038b9b0699f69d764de96dce7fa1a, code
+0d75b3a) published candidate 1a2688a8 on the operator's word at 10:38:41Z.
+Its objective declared two-independent-reviews/v1, with two reviews in the same
+words. Review 1 (luna-reviewer) judged ACCEPT and its evidence held
+(REVIEW_EVIDENCE_VALID). Review 2 (luna-investigator) judged ACCEPT, but three
+of its four observations were command output (`wc -l`, `git cat-file -s`,
+`git diff-tree`), which no resolver reads, so it counted for nothing
+(REVIEW_EVIDENCE_MISMATCH). The policy needed one more accepting review by a
+reviewer not yet counted. It never got one, for two reasons in the code:
+
+**The Delegator was told something false.** The O12 message read each
+review's verdict and never its judgment, so it said "review-pub-auth-1
+examined but stated no judgment" although that review had judged ACCEPT and
+counted. The Delegator then argued both ways: at 11:03:02Z it retired a third
+review because "the policy is satisfied", and at 11:10:10Z it retired the
+build because review 1 "stated no judgment".
+
+**Staffing barred the reviewer the policy needed** (D-TF-121). Under a policy
+whose reviews must be independent of each other, `query.review_authors`
+barred everyone who had reviewed the record before, including
+luna-investigator, whose review counted for nothing. Reviews 4 and 5 were
+refused (retained_seats_prohibited) and retired; reviews 6 to 8 were refused
+when the contracts budget (6) ran out.
+
+The build unit was retired at 11:10:10Z and the run completed as
+COMPLETED_WITH_RETIRED_UNITS, not FULFILLED. The published change stays on
+main (1a2688a8) with one grounded accepting review where its policy asked for
+two. What depends on it: the two-review production proof (work order 6
+section 29) shows the structure (one record, identical words, two
+obligations, two contracts, two assignments, two sessions, two reviewers, the
+policy reading both), not a satisfied policy. A satisfied policy is shown by
+the tests (TwoReviewDrivenTests), including the case launch B needed.
+
+Both defects are fixed in 4c0d838: the message names what each review said,
+judged and whether its evidence held, and a reviewer whose finished review
+counts for nothing may review again. Both new tests fail on a clean copy of
+0d75b3a and pass on 4c0d838 (gate -970).
+
+## C31. A review was asked for a fact its evidence cannot carry (recorded 2026-12-04)
+
+The review task of launches A2 and B (objective-2.md, written for this work
+order) asked each reviewer to check "that the commit changes no other file".
+The review evidence contract (review-evidence-grounding/v1) grounds only lines
+of a file at the reviewed commit (`git`) and JSON pointers into a stored
+artifact (`artifact`), as work order 6 section 16 set for a first version. A
+fact about the whole commit, such as the list of paths it changes, has no
+locator. Both reviewers ran commands to check it (`wc -l` and `git
+diff-tree`, among others). Review 1 put their output in an extra field
+("supporting_command_outputs") inside its one observation, whose locator is
+lines 1 to 8 of the file. The grounding checks a locator and its quote, so it
+found that observation VALID and never read the extra field. Review 2 made
+each command its own observation (domain "command"). No resolver reads that
+domain, so its evidence was REVIEW_EVIDENCE_MISMATCH. The contract text shows
+only the line form and does not say that other evidence cannot be checked.
+
+Current interpretation: the grounding did what its rule says, and a VALID
+result covers only what its locators name. Review 1's "the only path
+changed" rests on output nobody checked. The gap is in what the evidence
+vocabulary can carry. A commit-level locator (the commit's changed paths, its
+tree entries) is the natural next resolver. Until then a review task should
+ask only for facts that lines of files can show, the contract should say so,
+and the grounding could refuse fields it does not check. Recorded as an open
+finding; nothing is built for it in this work order.
