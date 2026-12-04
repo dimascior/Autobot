@@ -1,0 +1,132 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering"
+ ],
+ "allowed_beside": [
+  "obj-standing-engineering"
+ ],
+ "candidates_of_the_problem_before": [],
+ "criteria": {
+  "D-TF-108": "the candidate states no design constraints; its rules are in its text",
+  "D-TF-109": "every decision of every recorded answer has one result (DECISIONS_ANSWERED PASS)",
+  "D-TF-84/87": "both objectives routed from their declarations (ENGINEER_ELEVATED, DIRECT); every unit assessed READY",
+  "D-TF-89/90": "the new objective related DISCOVERED_BY to this one",
+  "D-TF-95": "first: the candidate is MINTED as obj-cand-<key> and its objective completes; recurrence: the candidate is admitted as a recurrence, MINTED as obj-cand-<key>-r2 with its objective_recurrences row; OBJECTIVE_RECURRENCE PASS after the fix's era",
+  "D-TF-97": "the launch identity names the deployed revision",
+  "D-TF-99": "every session's gate ids are its own",
+  "cap-36": "no permit is granted by anyone in this launch"
+ },
+ "experiment": "recurrence-proof, step first (work order 5, sections 11, 14 and 22: the deployed fix exercised in production)",
+ "permit_rows_before": 3,
+ "problem": {
+  "dedup_key": "ock_8ab197953290f8b7d1efb221d9db05fd",
+  "stated": {
+   "design_constraints": [],
+   "proposed_realization": "DIRECT",
+   "target": {
+    "component": "src/intelligence/cli.py",
+    "requirements": []
+   }
+  }
+ },
+ "production": {
+  "budget": {
+   "max_attempts": 4,
+   "max_contracts": 2,
+   "max_outside_specialists": 3,
+   "max_repairs": 1,
+   "max_retention_decisions": 1
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "tracked_changes": [],
+   "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\recurrence-proof\\effective-config-9583ca0677d4d880.json",
+   "mail": false,
+   "overlay": {
+    "authority.repo_path": {
+     "now": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+     "was": "C:\\Users\\dimas\\swarm-coordinator"
+    },
+    "authority.workspace": {
+     "now": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+     "was": "C:\\Users\\dimas\\swarm-coordinator"
+    },
+    "keys": [
+     "routing.routes.luna-6-max.developer_instructions",
+     "routing.routes.luna-6-max.provider_args",
+     "authority.repo_path",
+     "authority.workspace"
+    ],
+    "provider_args_added": [
+     "-c",
+     "projects={'c:\\users\\dimas\\autobot-selfdeploy-repo'={trust_level='trusted'}}"
+    ],
+    "source": "f4636aed3278f60d3612d64e11d2a78a1f54786b:config.toml",
+    "source_sha256": "sha256:6ccb909a3b2eac8de50120315d84ba2c35b626dd1fd241a9e614a345011201ff",
+    "text": {
+     "characters": 16261,
+     "route": "luna-6-max",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+   "self_update": false,
+   "sha256": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c"
+  },
+  "constraints": [
+   "Read-only investigation: no session of this objective edits a file.",
+   "Every claim about the code cites path:line in the working directory."
+  ],
+  "constraints_sha256": "sha256:f76f30c79d0b80578092edba0bf563e461de2f1ca94eeaeec6395caa067d3a0e",
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:b16c45850d171989b208dcb24c3b9d748c2a4d802b9414af9ed8d0ba86d8d45e",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-rec-20261203222208",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:306784831e6c6bba3a89c5e6000aebcc232cb1303c719bb24a36849cec36ca7a",
+   "scan_id": "drv-20261203T215752Z-end"
+  },
+  "python": "3.8.10",
+  "realization": "ENGINEER_ELEVATED",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\recurrence-proof\\objective.md",
+   "text_sha256": "sha256:1107430d8594542a6e5ec2016cdbcb7d41d9aa8175ebfa41f7a7c5fbe99623d1"
+  }
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-03T22:22:08Z",
+ "repositories": {
+  "proof": {
+   "main": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "path": "C:\\Users\\dimas\\autobot-selfdeploy-repo"
+  }
+ }
+}

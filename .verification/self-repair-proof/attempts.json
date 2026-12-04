@@ -1,0 +1,34 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "binding": null,
+   "created_utc": "2026-12-03T20:19:30.607Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "row_sha256": "sha256:3e921217bbf4612ed0b64639090b7522c52f3b381e4c5c2b781014de9e5b460d",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1"
+}

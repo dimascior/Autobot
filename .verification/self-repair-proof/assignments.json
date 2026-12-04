@@ -1,0 +1,64 @@
+{
+ "assignments": [
+  {
+   "assignment_id": "asg_7527ce9a3782ba5a5d9ff975ca3a6878",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "attempt_ordinal": 1,
+   "capability": "research",
+   "decided_by": "TASKFORCE",
+   "execution_sha256": "sha256:2b672bec9303347db9cd51ce1f56bd35e4946bbcf5c7de36e4a1908193ce809b",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "assignment_decision",
+     "assignment_id",
+     "attempt_id",
+     "attempt_ordinal",
+     "authorized_by_proposal",
+     "call_id",
+     "capability",
+     "decided_by",
+     "execution",
+     "model",
+     "objective_id",
+     "orchestration_node_id",
+     "outcome",
+     "project_id",
+     "provider",
+     "role",
+     "seat_id",
+     "selected_reason",
+     "selected_utc",
+     "selection_path",
+     "sequence_id",
+     "settled_utc",
+     "specialist_id",
+     "standing_at_assignment",
+     "status",
+     "workstream_id"
+    ],
+    "primary_key": {
+     "assignment_id": "asg_7527ce9a3782ba5a5d9ff975ca3a6878"
+    },
+    "row_sha256": "sha256:852eac4a3b55f80179eae64dfb2aca75f2b898c35348f01ecdafe9dca36ffdbd",
+    "table": "project_assignments"
+   },
+   "model": "gpt-6-luna",
+   "outcome": "VERIFIED_ACCEPTED",
+   "provider": "codex",
+   "role": "investigator",
+   "seat_id": "ts_6a26de82ae65ca53345727589e279ee4",
+   "selected_utc": "2026-12-03T20:19:30.270Z",
+   "selection_path": "RETAINED_SEAT",
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+   "settled_utc": "2026-12-03T20:56:23.717Z",
+   "specialist_id": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+   "standing_at_assignment": "ESTABLISHED",
+   "status": "SETTLED"
+  }
+ ],
+ "document": "assignments.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1"
+}

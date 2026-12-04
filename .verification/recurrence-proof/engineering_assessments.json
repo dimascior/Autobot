@@ -1,0 +1,53 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-cand-8ab197953290f8b7-r2",
+  "obj-rec-20261204001238"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1",
+ "unit_assessments": [
+  {
+   "cycle_id": 141,
+   "objective_id": "obj-rec-20261204001238",
+   "orchestration_id": "run_7bcb379930afc9f5c8211481ed12fb61",
+   "part_id": null,
+   "proposal_class": "INVESTIGATE",
+   "proposal_id": "prop:sha256:c7e437beb5ccab86d77d232f554e8657262e9dd9dbe4986e34f348d4b4bcfb33",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-04T00:12:40.016Z",
+   "seeded_guidance_sha256": "sha256:80e3c634ed021cdb0289bf91b27874783aa6711c49c0a3389b2bb8acbbd3e7f3",
+   "sequence_id": "sq_eeaae29048a89fe5612b9f9f9fc29f17",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 141,
+     "unit_id": "eu_1e4da87bb2fd48f81620b754219ec01c"
+    },
+    "row_sha256": "sha256:576b7770166fe47ad515c078a6e9d6c0b8dbf9c5481dc81176dcac9ed82f7be3",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_1e4da87bb2fd48f81620b754219ec01c",
+   "verdict": "READY"
+  }
+ ],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_7bc9fa20e1a2f8f7a3eb1f3f4cd082dc",
+     "READY",
+     "2026-12-04T00:35:06.113Z"
+    ]
+   ],
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "origin_id": "nd_a045514b294685384b38d46a63f85451",
+   "proposal_id": "prop:sha256:1af13cfb508055c82bf6ce29cc9c99d51c76cf2b414ff082aa2f52e81b5d0938"
+  }
+ ]
+}

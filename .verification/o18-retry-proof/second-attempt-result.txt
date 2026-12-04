@@ -1,0 +1,17 @@
+All verifications pass. Content confirmed: 10 non-blank prose lines under the required heading, covering all three points. No inbox messages. Worktree is clean.
+
+**Summary of work:**
+
+- **Precondition check**: Marker file at `E:\Users\dimas\autobot-proof-snapshots\o18-retry-proof\marker\first-attempt.txt` returned True — this is a retry, so work proceeded.
+- **File created**: `docs/notes/o18-retry.md` with heading `# A unit that froze no candidate` and 10 non-blank lines of prose covering: (a) the unit's sequence stays inert, (b) the Delegator may retry via a new sequence under the same contract, (c) retries count against the repairs budget and when spent only revision or retirement remain.
+- **Commit**: Single commit `2be7bbd` adding only `docs/notes/o18-retry.md`. Worktree is clean.
+
+AUTOBOT_PART pt_583c00ce5a07b6be9b5fd7e03c7cfeb6 DONE
+AUTOBOT_PART pt_e6d666e96ea4171c68b7d15fb79d393e DONE
+AUTOBOT_PART pt_d744f1a0fe8aa0e6cec992c4653d9578 DONE
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+{"target_ref":"refs/heads/main","expected_old":"3257db58c966419a7d2fe0ed62544102e3a02557","new_value":"2be7bbd1dfe83bccbaeacc6eef9393e613a76d53"}

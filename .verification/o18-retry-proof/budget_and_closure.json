@@ -1,0 +1,112 @@
+{
+ "assessment_of_the_revised_unit": null,
+ "bindings_of_the_revised_unit": [],
+ "contract_refused_for_budget": [],
+ "contracts_before_the_last_revision": 4,
+ "document": "budget_and_closure.json",
+ "end_state": {
+  "closing_asked": [
+   {
+    "key": "closing:run_f49825df5255662255a48bdc9a8a89af:b811ca05f715fb90aea175d6d7fb9211",
+    "value": "2026-11-29T21:35:27.512Z"
+   },
+   {
+    "key": "closing:run_3c5ebf0feda72889d2752de843c6f819:4f53cda18c2baa0c0354bb5f9a3ecbe5",
+    "value": "2026-12-01T03:11:42.973Z"
+   },
+   {
+    "key": "closing:run_145035a75b28e2e5abe6dcf91dc3cbc5:cc0a7f87dce91c95dfdb3afe3aab7516",
+    "value": "2026-12-01T16:30:25.133Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:7bac9c452fac3a1cf32f032687d029fc",
+    "value": "2026-12-03T00:30:03.457Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:023cd5ce500e8d8a5f87aff4a75729cf",
+    "value": "2026-12-03T02:37:36.033Z"
+   }
+  ],
+  "complete_run_refused": [],
+  "retired": []
+ },
+ "final": {
+  "objective": {
+   "completed_utc": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "status"
+    ],
+    "primary_key": {
+     "objective_id": "obj-o18r-20261204013615"
+    },
+    "row_sha256": "sha256:f19bfa1abdda8857aedb658a40f1fa39883b6011ae481987f2adf864e7138e02",
+    "table": "objectives"
+   },
+   "status": "ACTIVE"
+  },
+  "runs": [
+   {
+    "completed_utc": null,
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "completed_utc",
+      "status"
+     ],
+     "primary_key": {
+      "orchestration_id": "run_b9ab710b66f29cc5422e82b88a70f5de"
+     },
+     "row_sha256": "sha256:c962bf0e76dc0013ca341e5609ce714feb5f2ed754d2a2c83d9130d5b11b6a25",
+     "table": "orchestration_runs"
+    },
+    "orchestration_id": "run_b9ab710b66f29cc5422e82b88a70f5de",
+    "status": "ACTIVE"
+   }
+  ]
+ },
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "last_review": null,
+ "last_revision_decision": {
+  "class": "RETRY_UNIT",
+  "created_utc": "2026-12-04T01:42:51.949Z",
+  "decided_utc": "2026-12-04T01:42:51.949Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "class",
+    "created_utc",
+    "decided_utc",
+    "note",
+    "sequence_id",
+    "status"
+   ],
+   "primary_key": {
+    "proposal_id": "prop:1bfb00f3d587f4c98eeb8fb34f59ba5662ac459020a5abdebf2262c16b2e7303"
+   },
+   "row_sha256": "sha256:87f36ea15fc6ae71a8bc2a9765130ccbbe3094112281acd56b1ac5a39569987f",
+   "table": "proposals"
+  },
+  "note": null,
+  "proposal_id": "prop:1bfb00f3d587f4c98eeb8fb34f59ba5662ac459020a5abdebf2262c16b2e7303",
+  "sequence_id": "sq_26998aec7a175cd8f3834fd49d51b12f",
+  "status": "APPLIED"
+ },
+ "limits": {
+  "max_attempts": 6,
+  "max_contracts": 4,
+  "max_outside_specialists": 4,
+  "max_repairs": 3,
+  "max_retention_decisions": 1
+ },
+ "next_binding_admitted": false,
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "refused_for_budget": [],
+ "usage": {
+  "contracts": 4,
+  "repairs": 1
+ }
+}

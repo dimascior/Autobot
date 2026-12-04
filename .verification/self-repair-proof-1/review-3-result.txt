@@ -1,0 +1,90 @@
+## Overall verdict: **REJECT**
+
+### Criterion 1 — File scope: PASS
+
+`git diff --name-only 0a20d83cc0f8dbc834142f1812fe82424f48cd4c 78f1309678e753391cfa41aaa8cd2a236aaf6ee3` listed exactly:
+
+- `src/intelligence/candidates.py`
+- `src/intelligence/test_candidate_recurrence.py`
+
+`git status` reported “nothing to commit, working tree clean.”
+
+### Criterion 2 — Recurrence after COMPLETE is visible: PASS
+
+The source diff changes the `earlier` filter: it now excludes prior candidate rows whose objective is COMPLETE. The helper checks that status at [candidates.py:333](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/candidates.py:333), and the filter calls it at [candidates.py:363](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/candidates.py:363). The parent revision’s diff shows that the earlier filter excluded only the current candidate.
+
+When the deterministic objective ID already belongs to a COMPLETE objective, the new branch derives recurrence IDs until it finds one that is absent or non-COMPLETE at [candidates.py:384](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/candidates.py:384) and [candidates.py:385](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/candidates.py:385). A newly created recurrence is classified as MINTED at [candidates.py:404](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/candidates.py:404). The source diff shows the related changes are confined to this helper, filter, and recurrence-ID branch.
+
+### Criterion 3 — Existing paths unaffected: PASS
+
+The diff leaves the existing admission and early-link branches unchanged. With no prior candidate, the new completion filter has no row to remove, and the new ID branch is skipped when the deterministic ID is absent. With an ACTIVE prior objective, the helper returns false, so the earlier candidate remains eligible for the existing link path.
+
+The tests exercise first-time admission at [test_candidate_recurrence.py:107](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:107) and ACTIVE recurrence linking at [test_candidate_recurrence.py:158](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:158).
+
+### Criterion 4 — Test quality: FAIL
+
+The file contains all three named cases. The first-time test checks MINTED admission and an ACTIVE objective at [test_candidate_recurrence.py:112](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:112) and [test_candidate_recurrence.py:116](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:116). The ACTIVE recurrence test checks MINTED followed by LINKED and a shared objective ID at [test_candidate_recurrence.py:174](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:174) and [test_candidate_recurrence.py:176](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:176).
+
+The COMPLETE test directly seeds an objective and completes it at [test_candidate_recurrence.py:126](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:126) and [test_candidate_recurrence.py:129](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:129). It does not create a prior MINTED or LINKED candidate row for that objective, so it does not exercise the changed filter at `candidates.py:363`. It tests the recurrence-ID collision branch, but misses the prior-candidate suppression path that motivated the filter change.
+
+I could not run the requested `python -I -m pytest src/intelligence/test_candidate_recurrence.py -v`. The assigned terminal repeatedly returned a markerless `cmd.exe` prompt, and POST requests to `/term` and `/term/new` returned “Cannot POST.” The Engineer’s mailbox reply also identified a likely terminal-service or documentation mismatch and advised reporting the test run as blocked. The author’s input claims three tests passed, but I could not independently confirm that result.
+
+### Criterion 5 — Minimality: FAIL
+
+The new test file contains an unused `realization` import at [test_candidate_recurrence.py:16](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:16). It also defines `_unit` at [test_candidate_recurrence.py:53](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-qkiwgelo/src/intelligence/test_candidate_recurrence.py:53), with no call sites. Remove the unused import and uncalled helper.
+
+## Required follow-up
+
+Add a COMPLETE recurrence regression that admits an initial candidate, completes its objective, then submits another candidate with the same dedup key. This should exercise the changed prior-candidate filter and verify that the recurrence gets a visible objective. Remove the dead test code, then run the requested pytest command using a working terminal.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: REJECT
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "src/intelligence/test_candidate_recurrence.py",
+    "statement": "The COMPLETE recurrence test seeds a completed objective directly without a prior MINTED or LINKED candidate row, so it does not cover the changed filter that skips completed objectives during deduplication.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Admit an initial candidate, complete its objective, then admit a same-dedup-key recurrence and assert that a new visible objective is minted.",
+    "evidence_refs": [
+      "src/intelligence/test_candidate_recurrence.py:126",
+      "src/intelligence/test_candidate_recurrence.py:129",
+      "src/intelligence/candidates.py:363"
+    ]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "src/intelligence/test_candidate_recurrence.py",
+    "statement": "The requested pytest command was not run because the assigned terminal remained markerless and the local terminal creation routes returned Cannot POST. The author reports passing tests, but that result was not independently verified.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Run python -I -m pytest src/intelligence/test_candidate_recurrence.py -v using a working assigned terminal.",
+    "evidence_refs": [
+      "command: (Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/tmx7os89mx/read?tail=20000').buffer",
+      "command: Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term' -Method Post -ContentType 'application/json' -Body '{}'",
+      "command: Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/new' -Method Post -ContentType 'application/json' -Body '{}'"
+    ]
+  },
+  {
+    "finding_class": "implementation_defect",
+    "affected_component": "src/intelligence/test_candidate_recurrence.py",
+    "statement": "The new test module includes an unused realization import and an _unit helper with no call sites, adding dead code.",
+    "significance": "low",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Remove the unused import and uncalled helper.",
+    "evidence_refs": [
+      "src/intelligence/test_candidate_recurrence.py:16",
+      "src/intelligence/test_candidate_recurrence.py:53",
+      "command: rg -n _unit src/intelligence/test_candidate_recurrence.py"
+    ]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx7os89mx

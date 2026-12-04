@@ -1,0 +1,22 @@
+Review Autobot's objective admission against one requirement, and have the defect it finds fixed as an objective of its own.
+
+The requirement (D-TF-95): a completed objective must not hide a later recurrence of the problem it answered. When an admitted ObjectiveCandidate names the same problem (the same dedup key) as an earlier promoted candidate whose objective is now COMPLETE, and the candidate rests on a finding admitted after that completion, the admission must make the recurrence visible as new work instead of linking it to the completed objective. Deduplication of the same problem while its objective is still open stays as it is.
+
+Plan one read-only investigation unit, and nothing else in this objective. It reads src/intelligence/candidates.py (admit_candidates, dedup_key, _decide, _relate) and tests/autobot/test_objective_candidates.py in its working directory, and reports, as findings of class implementation_defect citing path:line, every way admit_candidates violates the requirement. Its instruction asks for those findings only; it proposes no change.
+
+When the unit's findings reach you, propose the fix as one objective candidate built from them, and plan nothing more in this objective:
+- relation REQUIRED_BY: this objective is fulfilled only once the fix is;
+- proposed realization ORCHESTRATOR_ELEVATED: the Delegator plans the change and its independent review;
+- target component src/intelligence/candidates.py, requirements ["D-TF-95"];
+- proposed text: "Fix the objective admission so that a recurrence after a COMPLETE objective is visible (D-TF-95). Plan exactly one source-modifying unit that changes src/intelligence/candidates.py and adds src/intelligence/test_candidate_recurrence.py, and no other file, as the design constraints state, and one independent review of that unit's change against the same constraints.";
+- design constraints: the six rules below, word for word, one constraint each.
+
+The rules:
+1. In admit_candidates, when earlier candidates with the same dedup_key were promoted (MINTED or LINKED), take the objective that the newest of them names (newest by decided_utc, then candidate_id).
+2. If that objective's status is COMPLETE, its completed_utc is set, and at least one of this candidate's findings was admitted (findings.admitted_utc) after that completed_utc, the candidate is a recurrence: mint a new objective whose id is "obj-cand-" followed by the first 16 hex characters of the dedup_key after "ock_", then "-r" and n, where n is 1 plus the number of distinct objectives already promoted for this dedup_key; give it the candidate's text, realization and design constraints; decide the candidate MINTED with that objective; and relate it to the parent as the candidate declares.
+3. Record each recurrence in a new append-only table objective_recurrences, created on first use, with the columns recurrence_id ("rc_" followed by the first 32 hex characters of the sha256 of the candidate id), candidate_id, dedup_key, prior_objective_id, prior_completed_utc, finding_id (the earliest of the candidate's findings admitted after the completion, by admitted_utc then finding_id), finding_admitted_utc, objective_id (the new objective) and created_utc.
+4. Otherwise decide as before: LINKED to that objective, or REFUSED when it is the candidate's parent. When that objective is COMPLETE and every finding of the candidate was admitted at or before its completion, the LINKED decision note says that the completed objective's result is reused.
+5. Add tests in the new file src/intelligence/test_candidate_recurrence.py, self-contained (the standard library, unittest, and modules of the intelligence package only; a temporary file for the plan store), one per case: the same problem while its objective is ACTIVE is LINKED; a recurrence after the objective is COMPLETE mints the "-r2" objective and records its recurrence row; a second recurrence after the "-r2" objective completes mints the "-r3" objective; findings that all predate the completion are LINKED with the reuse note and no recurrence row; admitting again changes nothing. Each test fails on the code before the change that concerns it.
+6. Change no other file.
+
+Complete this objective's project once the fix's objective is fulfilled.

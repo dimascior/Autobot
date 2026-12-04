@@ -1,0 +1,100 @@
+{
+ "document": "engineering_review.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "facts": {
+   "document": "facts/engineering.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/engineering"
+  }
+ },
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1",
+ "readings": {
+  "ENGINEERING_CLOSURE": {
+   "items": [],
+   "requirement": "D-TF-98",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-98]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_FULFILLMENT": {
+   "items": [],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_REVIEW_CURRENT": {
+   "items": [],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "runs": [
+  {
+   "checks": {
+    "ENGINEERING_CLOSURE": "NOT_APPLICABLE",
+    "ENGINEERING_FULFILLMENT": "NOT_APPLICABLE",
+    "ENGINEERING_REVIEW_CURRENT": "NOT_APPLICABLE"
+   },
+   "derived": {
+    "required": false
+   },
+   "designs": [
+    [
+     "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+     "sha256:ee39f3aeba5eaf847ee27998b2205965688ecfa109ec8023a445a87723079898",
+     130
+    ]
+   ],
+   "held_waits": [],
+   "located": {
+    "fact": {
+     "document": "facts/engineering.json",
+     "pointer": "/runs[orchestration_id=run_a1bd59e89e4034bedf627b8d5d55a729]"
+    },
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "key": "outcome:run_a1bd59e89e4034bedf627b8d5d55a729"
+     },
+     "row_sha256": "sha256:90aeb37a1db940125c847416047dae502324a45e7dd1c5d8c124698954d99d00",
+     "table": "meta"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/engineering[subject=run_a1bd59e89e4034bedf627b8d5d55a729]"
+    }
+   },
+   "orchestration_id": "run_a1bd59e89e4034bedf627b8d5d55a729",
+   "problems": [],
+   "recorded": {
+    "completion_policy": null,
+    "designs": [],
+    "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+    "own_fulfillment": "FULFILLED",
+    "rejected": [],
+    "retired": [],
+    "unreviewed": []
+   },
+   "refused_for_budget": [],
+   "reviews": [],
+   "run_completed_utc": "2026-12-03T20:58:44.821Z",
+   "run_status": "COMPLETED",
+   "waits": []
+  }
+ ],
+ "verdict": "NOT_APPLICABLE"
+}

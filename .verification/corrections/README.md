@@ -543,3 +543,58 @@ objective, basis and time only; section 23 of work order 5 asks for the
 authority it was made under. The packager now states that record for each
 grant, and the validator derives it again (488b0ba). Packages sealed before it
 are unchanged: no standing grant existed when they were made.
+
+## C24. What the last proofs show, a document that was empty in every package, and a reason in C21 (recorded 2026-12-04)
+
+**assignments.json is empty in eleven sealed packages** (b26, b26-production,
+mail-proof, mail-proof-2, realization-proof, o18-proof, o19-proof,
+direct-proof, o19-publication, engineering-review-proof and
+objective-relation-proof). Its query named a column `project_assignments` does
+not have, the reader took the database's error as "no rows", and nothing
+checked the document. Who was staffed in those runs is in each session's own
+record there (`sessions.json`), and in the generations they were made from.
+The packages are unchanged. 5854291 corrects the packager, the validator
+derives the document again, and both scan tools now take only a table that is
+not there as empty.
+
+**The same habit was in the runtime** (8b9547d). Four modules' readers, the
+Engineer's reader of routed work and the Delegator's of findings took any
+database error as nothing there. A demonstration whose hold could not be read
+counted toward a seat. A decision about a unit there is none of, or whose write
+failed, was recorded APPLIED. No production record shows any of the three. No
+requirement row was added for them: a run whose read fails now stops, so no
+record of a run can show the rule. The tests stand for it
+(`tests/autobot/test_strict_reads.py`: eight of ten fail on 28e4d12, two are
+guards).
+
+**C21** says the first self-repair's third review rejected the fix for unused
+imports (18:55:19Z). It had two reasons: its test of a completed objective had
+no earlier promoted candidate, so it did not cover the changed filter
+(fnd:ef64895b…), and the file had an unused import and a helper nothing calls
+(fnd:c2402ad7…). That reviewer could not run the tests and said so
+(fnd:fbc269f5…). The second review's reason (18:10:52Z) was the two unused
+imports alone, as C21 says.
+
+**D-TF-95 in production.** The recurrence proof ran on the revision Autobot
+deployed (f4636ae). The problem ock_8ab197953290f8b7d1efb221d9db05fd was
+reported and became obj-cand-8ab197953290f8b7, COMPLETE at 23:54:38.150Z on
+2026-12-03. It was reported again: fnd:4020d6be…, admitted after that; the
+candidate oc_f63f14a3f6409e26673ac78b8c92b63b, decided at 00:33:57.578Z on
+2026-12-04, is MINTED as obj-cand-8ab197953290f8b7-r2, with one row of
+objective_recurrences (rc_962aa0b4164903ea9365fe43c869bb5e).
+OBJECTIVE_RECURRENCE reads FAIL (1) before the rule's era and PASS (1) after
+it (`.verification/recurrence-proof`).
+
+**C7** says no production run has retried an O18 unit. One has now:
+obj-o18r-20261204013615. Its `write_doc` ended with no candidate at
+01:42:51.919Z on 2026-12-04, the Delegator's RETRY_UNIT was applied, the same
+contract was admitted as a new sequence (sq_290bd26f7111f6d933b4b9a8ddbd70c7),
+and that one's candidate verified and waits at the authority boundary
+(`.verification/o18-retry-proof`). The run's code is 8392b3b.
+
+**D-TF-106 and D-TF-108** read OPEN at the end of the work order. Production
+has had no occasion of either since its era: no decision has given a seat, and
+no candidate has stated design constraints. Their post-era observation is
+deterministic, made by the runtime's own code and read alike by both tools
+(28e4d12: `SeatObservationTests`, `ConstraintObservationTests`), as D-TF-90's
+was (C8).

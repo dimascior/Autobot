@@ -1,0 +1,112 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-cand-8ab197953290f8b7-r2",
+  "obj-rec-20261204001238"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-04T00:33:50.627Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_28f0b3fb3c266237d7eff5ab7ec14e08",
+   "consumed_in_cycle": 144,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:4020d6be7e18f9b96dec4c558b8f374ad046ba4167a348c8a95b63719b5caedd",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:4020d6be7e18f9b96dec4c558b8f374ad046ba4167a348c8a95b63719b5caedd"
+    },
+    "row_sha256": "sha256:a6168be0d1d189bfa5bd5d8c936110b9d3efce0cf17bce3312620bd0b7f1eea9",
+    "table": "findings"
+   },
+   "objective_id": "obj-rec-20261204001238",
+   "role": "investigator",
+   "sequence_id": "sq_eeaae29048a89fe5612b9f9f9fc29f17",
+   "statement": "For `engineer --authorize-publication`, after a stable round the CLI builds its `active` list from all objectives returned by `rt.plan.active_objectives()` (src/intelligence/cli.py:1115; src/intelligence/planstore.py:931; src/intelligence/planstore.py:933). It collects non-null sequence IDs from contract proposals for each objective in that list, then selects the linked sequences whose database state is VERIFIED (src/intelligence/cli.py:1221; src/intelligence/cli.py:1225; src/intelligence/cli.py:1226; src/intelligence/cli.py:1229; src/intelligence/query.py:95; src/intelligence/query.py:100; src/intelligence/query.py:105). `_grant_permits` grants one use to candidates without an existing permit, skipping those whose binding is SUPERSEDED or FAILED (src/intelligence/cli.py:745; src/intelligence/cli.py:747; src/intelligence/cli.py:752; src/intelligence/cli.py:756). Thus the flag’s scope spans VERIFIED proposal-linked sequences across every objective in the active list, rather than being restricted to one operator-selected objective (src/intelligence/cli.py:1230). The flag is defined in the shared run controls and added to the engineer parser (src/intelligence/cli.py:2531; src/intelligence/cli.py:2685); `main` dispatches the engineer command to `cmd_engineer` (src/intelligence/cli.py:2822; src/intelligence/cli.py:2831), which calls `_engineer_run` (src/intelligence/cli.py:983; src/intelligence/cli.py:1002). The other `_grant_permits` call is in `cmd_run` and selects VERIFIED rows directly from the sequences table; it is a separate call path (src/intelligence/cli.py:762; src/intelligence/cli.py:903; src/intelligence/cli.py:906)."
+  },
+  {
+   "admitted_utc": "2026-12-04T01:18:55.951Z",
+   "affected_component": "src/autobot/sequencer.py:grant_permit and src/autobot/db.py:permit_state",
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "consumed_in_cycle": 1,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:596948381fceca509be917228035a87400b19623a3c36bca5ac08ff942dfb204",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:596948381fceca509be917228035a87400b19623a3c36bca5ac08ff942dfb204"
+    },
+    "row_sha256": "sha256:7d2e62b7fc5328873b272a4e576a46ca1b2da49fec9413c9a80dc5f745dcd952",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "role": "investigator",
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "statement": "The executable permit state stores per-sequence counters but no command-level allowed sequence set. Auditing or rechecking an explicit operator scope therefore needs a persisted grant-scope record linked to the per-sequence rows."
+  },
+  {
+   "admitted_utc": "2026-12-04T01:18:55.951Z",
+   "affected_component": "src/autobot/db.py:sequences",
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "consumed_in_cycle": 1,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:7dff2ca945f55502d5a6513c9ddb85877d34e768b63c9d157a1676d9cd34a616",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:7dff2ca945f55502d5a6513c9ddb85877d34e768b63c9d157a1676d9cd34a616"
+    },
+    "row_sha256": "sha256:64660bd91ea195b2022cc277b8782ab13a7023e15c56ca749cf88865c78ac0b2",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "role": "investigator",
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "statement": "Sequences have generated IDs and no name column in the sequence table, so the scoped CLI needs to accept full sequence IDs or a separate alias model must be defined."
+  },
+  {
+   "admitted_utc": "2026-12-04T01:18:55.951Z",
+   "affected_component": "src/intelligence/cli.py:run --authorize-publication",
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "consumed_in_cycle": 1,
+   "finding_class": "security_issue",
+   "finding_id": "fnd:883032b38d8edd39f24a04a9a5254ad7b91c0b0703283bf96dbeb24f0c3777a9",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:883032b38d8edd39f24a04a9a5254ad7b91c0b0703283bf96dbeb24f0c3777a9"
+    },
+    "row_sha256": "sha256:62f657b16a8266f9e47bcf608b408b15bd50e224362426a0410d693365563034",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "role": "investigator",
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "statement": "The shared `run --authorize-publication` path grants permits to every VERIFIED sequence row after a SOURCE_MODIFYING one-task run; its grant condition does not require the run result to be stable. This differs from the engineer loop’s active-objective proposal filter."
+  },
+  {
+   "admitted_utc": "2026-12-04T01:18:55.951Z",
+   "affected_component": "src/autobot/schemas/delegation_contract.schema.json and src/intelligence/driver.py",
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:fb5d09a5511a91c3c65b3354bd1a14d688a5324a49a61b925268f6353b987f8d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fb5d09a5511a91c3c65b3354bd1a14d688a5324a49a61b925268f6353b987f8d"
+    },
+    "row_sha256": "sha256:04fbceda2dd27d33ac0de6930d79b49aadfb0c709169255de2a43b14a76519ce",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "role": "investigator",
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "statement": "The delegation schema accepts `policy_bounds.standing_publication_permits`, while the traced runtime standing allowance is initialized from the fixed `STANDING_PUBLICATIONS` constant. Whether the schema field is meant to configure that runtime allowance remains unclear."
+  }
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1"
+}

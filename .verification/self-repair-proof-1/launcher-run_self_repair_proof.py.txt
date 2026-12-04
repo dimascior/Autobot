@@ -1,0 +1,417 @@
+"""Launch the production proof of self-repair and self-deployment (work
+order 5, 2026-12-03, sections 8 to 12, 22 and 23).
+
+Before the first step, as the operator's one-time setup (DEC-32, DEC-35,
+DEC-38; work order 5, sections 9 and 10):
+- the standing engineering objective is authored with its scope bound to
+  Autobot's repository (``objectives --standing --standing-repo``), through
+  the CLI's own command;
+- the frozen configuration of this dedicated proof environment turns on
+  [deployment] self_update and publishes to the proof repository
+  (C:\\Users\\dimas\\autobot-selfdeploy-repo: Autobot's own history, its main
+  the series head; the live repository's main is not this work's to move).
+  Session worktrees are made in that repository too ([authority]
+  workspace), so supervision accepts them as its own.
+
+Then one objective, declared ENGINEER_ELEVATED: objective.md beside this
+file. What it must show, each with durable evidence:
+- Engineer.Planning plans one read-only review of the objective admission;
+  its findings (implementation_defect, src/intelligence/candidates.py) are
+  the Engineer's;
+- the Engineer proposes the fix as an ObjectiveCandidate (REQUIRED_BY,
+  ORCHESTRATOR_ELEVATED); the admission mints it and the standing objective
+  receives it (STANDING_RECEIPT);
+- the Coordinator routes the fix from its declaration; the Delegator plans
+  the change and its review; Engineer.Assessment judges each READY; the
+  Taskforce staffs the change; it verifies;
+- the review comes before publication (D-TF-101): it examines the verified
+  candidate from the candidate's own commit, and accepts it
+  (REVIEW_BEFORE_PUBLICATION);
+- the standing allowance grants its one use inside the scope, for exactly
+  the candidate that review accepted (SELF_UPDATE_REVIEWED); the effect
+  intent freezes candidate, expected old and target, the CAS publishes it
+  (SELF_UPDATE_PUBLICATION; the O19 wait resolved by the registered
+  allowance, never by a reasoning role);
+- the fix's objective is FULFILLED, its record naming the change and the
+  review that governs it (D-TF-100, CHANGE_REVIEW); the driver puts it in
+  effect: the checked restart into the published revision, its tests in the
+  start-up check (SELF_UPDATE_DEPLOYMENT);
+- the restarted driver, the deployed version, runs the fix's tests from its
+  own code and records them (SELF_UPDATE_EFFECTIVE), then resumes.
+
+    python run_self_repair_proof.py --check [--allow OBJECTIVE_ID ...]
+    python run_self_repair_proof.py [--allow OBJECTIVE_ID ...]
+
+CODE: the deployment checkout, C:\\Users\\dimas\\autobot-selfdeploy-code, a
+clean detached worktree of the proof repository at BASELINE (DEC-38 moves
+it to the published fix).
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: one frozen effective file, written before the first step:
+the live root's config.toml with config.local.toml merged one level deep,
+BASELINE's Luna route text and the proof repository's Codex trust on that
+route, [authority] repo_path and workspace = the proof repository, and
+[deployment] self_update = true. The live root's files are read, never
+written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: four hours per launch (the restarted launch has its own).
+
+A new objective is refused while an objective other than the standing one
+and those named by --allow is active.
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-selfdeploy-code"
+PROOF_REPO = r"C:\Users\dimas\autobot-selfdeploy-repo"
+LIVE_REPO = r"C:\Users\dimas\swarm-coordinator"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The series head: the standing scope and self-deployment (79b1ae1), scan
+# v10 (7a5f49c), the self-deployment document (34f13a4), the CLI's
+# standing-objective rule (75f10ab), a replaced design holds no project open
+# (b80893a), a session's gate ids are its own (926d37c), scan v11 (29bf6db),
+# an open engineering run read by its project's work (f8abc6c), a source
+# change governed by its review and a self-fix reviewed before it is published
+# (0ad8794), scan v12 (0a20d83).
+BASELINE = "0a20d83cc0f8dbc834142f1812fe82424f48cd4c"
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+# Codex reads a session's project settings (the route's text) only in a
+# project it trusts; the operator's own Codex configuration does not name the
+# proof repository, so this run's sessions are given its trust with their
+# launch (checked by run_engineering_review_proof_2.py --preflight).
+TRUST = ["-c", "projects={'%s'={trust_level='trusted'}}" % PROOF_REPO.lower()]
+OBJECTIVE_FILE = os.path.join(HERE, "objective.md")
+REALIZATION = "ENGINEER_ELEVATED"
+CONSTRAINTS = [
+    "Read-only review: no session of this objective edits a file; the fix"
+    " is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY,"
+    " ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py,"
+    " requirement D-TF-95) whose design constraints are the objective's six"
+    " rules, word for word.",
+]
+BUDGET = [("--max-contracts", 4), ("--max-attempts", 6),
+          ("--max-outside-specialists", 4),
+          ("--max-retention-decisions", 2), ("--max-repairs", 2)]
+WALL_SECONDS = 14400
+CRITERIA = {
+    "D-TF-96": "the standing objective authored with its scope; the fix's"
+               " candidate received (STANDING_RECEIPT PASS after 79b1ae1's"
+               " era); the standing grant inside the scope, published as"
+               " granted (SELF_UPDATE_PUBLICATION PASS)",
+    "D-TF-97": "the fix put in effect only once its objective is FULFILLED,"
+               " by the checked restart (SELF_UPDATE_DEPLOYMENT PASS); the"
+               " deployed version's record of the fix's tests"
+               " (SELF_UPDATE_EFFECTIVE PASS)",
+    "D-TF-95": "the fix (Autobot's own commit) and its tests; the deployed"
+               " revision runs them",
+    "D-TF-89/90": "the candidate admitted and related REQUIRED_BY after"
+                  " D-TF-90's era: OBJECTIVE_RELATION PASS after",
+    "D-TF-92": "the verified fix waits at the authority boundary (O19) only"
+               " until the registered standing allowance grants it",
+    "D-TF-100": "the fix's run names the change-review policy, the change"
+                " and the review that governs it (CHANGE_REVIEW PASS after)",
+    "D-TF-101": "the fix's review examined the verified candidate from its"
+                " own commit before it was published"
+                " (REVIEW_BEFORE_PUBLICATION PASS) and the standing grant"
+                " names it (SELF_UPDATE_REVIEWED PASS)",
+    "D-TF-84/85/87/88": "the Coordinator routes both objectives from their"
+                        " declarations; Engineer.Planning plans the review;"
+                        " the Delegator plans the fix; every unit assessed"
+                        " READY; every finding owned",
+    "cap-36": "no permit is granted by anyone; the only grant is the"
+              " standing allowance's, inside its scope",
+}
+
+
+def git(root, *args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", root] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), root,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="the production proof of"
+                                             " self-repair and self-deployment")
+parser.add_argument("--check", action="store_true")
+parser.add_argument("--allow", action="append", default=[],
+                    metavar="OBJECTIVE_ID",
+                    help="an active objective that may stay active beside"
+                         " this one (one waiting at the authority boundary)")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git(CODE, "rev-parse", "HEAD")
+changed = git(CODE, "status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the deployment checkout is at %s%s; the run uses only"
+             " %s as committed" % (head, " with tracked files changed"
+                                   if changed else "", BASELINE[:12]))
+tree = git(CODE, "rev-parse", "HEAD^{tree}")
+proof_main = git(PROOF_REPO, "rev-parse", "refs/heads/main")
+if proof_main != BASELINE:
+    sys.exit("refused: the proof repository's main is %s, not %s"
+             % (proof_main, BASELINE[:12]))
+roots = sorted(git(PROOF_REPO, "rev-list", "--max-parents=0",
+                   "refs/heads/main").split())
+live_roots = sorted(git(LIVE_REPO, "rev-list", "--max-parents=0",
+                        "refs/heads/main").split())
+if roots != live_roots:
+    sys.exit("refused: the proof repository is not Autobot's history")
+live_main = git(LIVE_REPO, "rev-parse", "refs/heads/main")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.realization import constraint_set_sha256  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+from intelligence import problems  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    """(path, sha256, record): the live root's configuration as the
+    runtime reads it, BASELINE's Luna route text over it, and this proof
+    environment's two keys: the proof repository to publish to and
+    self_update on. Written once as canonical JSON under its own hash."""
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    routes = (base.get("routing") or {}).get("routes") or {}
+    if ROUTE not in routes:
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    if (base.get("deployment") or {}).get("self_update"):
+        sys.exit("refused: the live root's own configuration turns"
+                 " self_update on; this proof sets it for itself only")
+    effective = copy.deepcopy(base)
+    route = effective["routing"]["routes"][ROUTE]
+    route["developer_instructions"] = text
+    route["provider_args"] = list(route.get("provider_args") or []) + TRUST
+    authority = dict(effective.get("authority") or {})
+    was = authority.get("repo_path")
+    was_workspace = authority.get("workspace")
+    if was_workspace != was:
+        sys.exit("refused: the live [authority] workspace is not its"
+                 " repo_path, so this proof cannot place both in the proof"
+                 " repository")
+    authority["repo_path"] = PROOF_REPO
+    authority["workspace"] = PROOF_REPO
+    effective["authority"] = authority
+    effective["deployment"] = dict(effective.get("deployment") or {},
+                                   self_update=True)
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": {
+            "source": "%s:config.toml" % BASELINE,
+            "source_sha256": sha256(git(CODE, "show", "HEAD:config.toml",
+                                        raw=True)),
+            "keys": ["routing.routes.%s.developer_instructions" % ROUTE,
+                     "routing.routes.%s.provider_args" % ROUTE,
+                     "authority.repo_path", "authority.workspace",
+                     "deployment.self_update"],
+            "provider_args_added": TRUST,
+            "text": dict(instruction_identity(
+                text.replace("\r\n", "\n").replace("\r", "\n").strip()),
+                route=ROUTE),
+            "authority.repo_path": {"was": was, "now": PROOF_REPO},
+            "authority.workspace": {"was": was_workspace,
+                                    "now": PROOF_REPO},
+            "deployment.self_update": {"was": bool((base.get(
+                "deployment") or {}).get("self_update")), "now": True}},
+        "mail": (effective.get("mail") or {}).get("enabled", False),
+        "self_update": True,
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+standing_meta = ledger(plan_db, "SELECT value FROM meta WHERE key = ?",
+                       (problems.STANDING_OBJECTIVE_META,))
+standing_before = standing_meta[0][0] if standing_meta else None
+allowed = set(opts.allow) | {problems.STANDING_OBJECTIVE_ID}
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+others = [o for o in active if o not in allowed]
+if others and not opts.check:
+    sys.exit("refused: %s is already active, so this would add a second"
+             " objective beside it" % ", ".join(others))
+permits = ledger(authority_db, "SELECT COUNT(*) FROM permit_state")[0][0]
+with open(OBJECTIVE_FILE, "r", encoding="utf-8") as fh:
+    objective = fh.read()
+objective_id = "obj-sr-%s" % now.strftime("%Y%m%d%H%M%S")
+if ledger(plan_db, "SELECT 1 FROM objectives WHERE objective_id = ?",
+          (objective_id,)):
+    sys.exit("refused: %s exists already; launch again" % objective_id)
+
+config_path, config_sha, config_record = effective_configuration()
+scope = problems.standing_scope_record(PROOF_REPO)
+record = {
+    "experiment": "self-repair-proof (work order 5, sections 8 to 12, 22"
+                  " and 23: self-repair and self-deployment)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active, "allowed_beside": sorted(allowed),
+    "permit_rows_before": permits,
+    "standing_authority": {
+        "configured_by": "the operator's launcher, on the user's word (work"
+                         " order 5, sections 9 and 10): `objectives"
+                         " --standing --standing-repo` and this frozen"
+                         " configuration",
+        "standing_objective_before": standing_before,
+        "objective_id": problems.STANDING_OBJECTIVE_ID,
+        "scope_sha256": "sha256:" + hashlib.sha256(json.dumps(
+            scope, sort_keys=True, ensure_ascii=False,
+            separators=(",", ":")).encode("utf-8")).hexdigest(),
+        "scope": scope,
+        "allowance": {"publications_per_driver_start":
+                      problems.STANDING_PUBLICATIONS,
+                      "eligible_repository": {"path": PROOF_REPO,
+                                              "root_commits": roots},
+                      "eligible_refs": ["refs/heads/main"],
+                      "eligible_work": "the standing objective's own, and"
+                                       " objectives it received"
+                                       " (standing-admission/v1)"},
+    },
+    "repositories": {"proof": {"path": PROOF_REPO, "main": proof_main,
+                               "root_commits": roots},
+                     "live": {"path": LIVE_REPO, "main": live_main,
+                              "root_commits": live_roots}},
+    "production": {
+        "objective_id": objective_id,
+        "realization": REALIZATION,
+        "constraints": CONSTRAINTS,
+        "constraints_sha256": constraint_set_sha256(CONSTRAINTS),
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "workload": {"file": OBJECTIVE_FILE,
+                     "text_sha256": sha256(objective.encode("utf-8"))},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": {flag[2:].replace("-", "_"): value
+                   for flag, value in BUDGET},
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-%s.json" % objective_id)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+# The operator's one-time setup, through the CLI's own command.
+sys.argv = ["intelligence.cli", "--root", DATA, "objectives", "--standing",
+            "--standing-repo", PROOF_REPO]
+code = main()
+if code:
+    sys.exit("refused: objectives --standing ended %s" % code)
+
+argv = ["intelligence.cli", "--root", DATA, "--config", config_path,
+        "engineer", "--coordinator", "--orchestrator", "--trace",
+        "--max-wall-seconds", str(WALL_SECONDS),
+        "--verify", "--verify-dir", SCANS,
+        "--report", os.path.join(
+            HERE, "closing-%s.json" % now.strftime("%Y%m%dT%H%M%SZ"))]
+for flag, value in BUDGET:
+    argv += [flag, str(value)]
+argv += ["--realization", REALIZATION]
+for constraint in CONSTRAINTS:
+    argv += ["--constraint", constraint]
+argv += ["--objective-id", objective_id, "--objective", objective]
+sys.argv = argv
+sys.exit(main())

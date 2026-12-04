@@ -1,0 +1,143 @@
+{
+ "document": "verification_receipts.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "receipts": [
+  {
+   "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1",
+   "completeness": "COMPLETE",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "admission_id",
+     "admitted_utc",
+     "attempt_id",
+     "call_id",
+     "completeness",
+     "content_sha256",
+     "evidence_complete_by_utc",
+     "minter"
+    ],
+    "primary_key": {
+     "admission_id": "rcp_92ff6046409c416790f1101abdd0cb36"
+    },
+    "row_sha256": "sha256:2571ad530972e5aa2d37dda49ad0573b773e0d3ec5e867078c629929f986c9b6",
+    "table": "attempt_receipts"
+   },
+   "receipt": {
+    "byte_count": 12720,
+    "cas": "sha256:21c086502a0d2fc54745977810f73178b3ec1e65f38572385d3e48a313c1b42d",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1"
+    },
+    "sha256": "sha256:21c086502a0d2fc54745977810f73178b3ec1e65f38572385d3e48a313c1b42d"
+   }
+  }
+ ],
+ "verifications": [
+  {
+   "assertion_id": "a1",
+   "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_68c34addf40e9348297962341af45d23"
+    },
+    "row_sha256": "sha256:88a05575cde64f5a44d185e8cad7a7d0e7b9f81914594ac89dbc5e8d6e8518ed",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:f1a20ca0352343a4a87d8fe6a4e304d1ab3f7ca7c720aa0c784aac883cf4ce76",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1"
+    },
+    "sha256": "sha256:f1a20ca0352343a4a87d8fe6a4e304d1ab3f7ca7c720aa0c784aac883cf4ce76"
+   }
+  },
+  {
+   "assertion_id": "a2",
+   "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_ca6da111a7ada3f65f4fb2aa765d10f5"
+    },
+    "row_sha256": "sha256:ed4f85dc0c1efe20ae7bb975cb385e5fd54c91565cb49f614d51f9408d0dc382",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1252,
+    "cas": "sha256:c215287fce0d86bde547cdee33f351b6a4271a0b3fe12fee85a837846570d4b6",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1"
+    },
+    "sha256": "sha256:c215287fce0d86bde547cdee33f351b6a4271a0b3fe12fee85a837846570d4b6"
+   }
+  },
+  {
+   "assertion_id": "role-transform/builder",
+   "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_706bd701304b1e3459743d338bce5f26"
+    },
+    "row_sha256": "sha256:4fcb070732e4718e94f53c3983d3cf7a27470cafc176dae27a383fd6217ed48d",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1596,
+    "cas": "sha256:07a3239f3e142e04cd9ead3577419ce061bc9072a973488279992d9af0d5f7ac",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffa774668c9bba2a0d733cbd8b8abde1"
+    },
+    "sha256": "sha256:07a3239f3e142e04cd9ead3577419ce061bc9072a973488279992d9af0d5f7ac"
+   }
+  }
+ ]
+}

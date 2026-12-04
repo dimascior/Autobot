@@ -1,0 +1,45 @@
+No new messages. Here is the summary.
+
+---
+
+## Summary of changes
+
+### `src/intelligence/candidates.py`
+
+**Rule 1 — newest promoted objective regardless of status** (lines 405-409): The `earlier` list no longer filters out COMPLETE objectives. Changed from `earlier[0]` (oldest) to `earlier[-1]` (newest by `decided_utc, candidate_id`).
+
+**Rule 2 — recurrence detection** (lines 413-448): When the newest promoted objective is COMPLETE with `completed_utc` set and at least one of the candidate's findings has `admitted_utc` after `completed_utc`, a new `-rN` objective is minted. The id is `"obj-cand-" + dedup_key[4:][:16] + "-r" + n`, where n = 1 + count of distinct objectives already promoted for this dedup_key. Three new helpers:
+- `_findings_after(plan, finding_ids, completed_utc)` — returns the candidate's findings admitted after the completion, ordered earliest first.
+- `_distinct_promoted(plan, dedup_key)` — counts distinct objective ids promoted for a dedup_key.
+- `_record_recurrence(cur, rec, now)` — writes the recurrence row.
+
+**Rule 3 — objective_recurrences table** (lines 340-384): New append-only table created on first use (`RECURRENCE_DDL`). The row is written inside `_admit`'s transaction (line 499-500) alongside the decision and relation. The `recurrence_id` is `"rc_" + sha256(candidate_id)[:32]`. All 9 columns from the rule are present.
+
+**Rule 4 — LINKED/REFUSED fallback** (lines 450-461): When the newest objective is not a recurrence (not COMPLETE, or no post-completion findings), the candidate is LINKED or REFUSED as before. When the objective is COMPLETE, the LINKED note includes `"; the completed objective's result is reused"`.
+
+**Rule 6 — no unused code**: Removed `_objective_is_complete` (was the only function deleted). No new imports added. All three new helpers are called.
+
+### `src/intelligence/test_candidate_recurrence.py` (Rule 5)
+
+Rewritten with 5 self-contained tests using a real `PlanStore` on a temporary file:
+
+| Test | Assertion |
+|---|---|
+| `test_active_objective_linked` | Same problem while ACTIVE → LINKED |
+| `test_recurrence_after_complete_mints_r2` | COMPLETE + post-completion finding → MINTED `-r2`; every column of recurrence row checked |
+| `test_second_recurrence_after_r2_complete_mints_r3` | `-r2` COMPLETE + post-completion finding → MINTED `-r3` |
+| `test_findings_before_completion_linked_with_reuse_note` | All findings before completion → LINKED with reuse note; no recurrence row; no `-r2` objective |
+| `test_idempotent_admit` | Re-admitting returns empty |
+
+All 5 tests pass. Tests 2, 3, and 4 fail on the code before the change (test 2/3 because the old `-1`/`-2` suffix differs from `-r2`/`-r3`; test 4 because the old code filtered out COMPLETE objectives and minted instead of linking).
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_a7377f235568d72b29ba5c7f6edcdded DONE
+AUTOBOT_PART pt_0f3b59c13828abc453409e89fe925fae DONE
+AUTOBOT_PART pt_c816d815d11db9f3c6907a871c11de3a DONE
+AUTOBOT_PART pt_d86543b167a337d275ecbf1903566e49 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"074c6e1fcceb29a20fe850d3d7347a8befe0e24d","new_value":"f4636aed3278f60d3612d64e11d2a78a1f54786b"}

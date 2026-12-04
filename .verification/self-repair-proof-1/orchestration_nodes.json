@@ -1,0 +1,81 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "nodes": [
+  {
+   "description_sha256": "sha256:b01a9f8e9241b4129c4f310aa68d5d0ba5f69bbd714e7500f5eb02fd8b33e9fe",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_99e61a27bfd0674b8fd47ad952e7908a"
+    },
+    "row_sha256": "sha256:8a4d8205c07a34c01535083b9bd46f24ba1b88b8b1769c7aec0c31aec8430ed8",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "node_key": "fix_recurrence",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:d3d0e56384528a2a5eb7c2ca9f565f1e85181dd9f2592077ed6b2582ff60225b",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_2fd13ffacb7e71587009e6aa07150e30"
+    },
+    "row_sha256": "sha256:0a3c61b6a2bf26a41606ad9d29c0c8a3f0b338c9366f16c3dae4311db70f2c1b",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_2fd13ffacb7e71587009e6aa07150e30",
+   "node_key": "review_fix",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [
+  "fix_recurrence"
+ ],
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "reviewer": "review_fix",
+ "revised_unit": "fix_recurrence"
+}

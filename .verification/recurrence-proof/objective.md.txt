@@ -1,0 +1,7 @@
+Read src/intelligence/cli.py in your working directory and report which sequences engineer --authorize-publication grants a publication permit to.
+
+Plan one read-only investigation unit, and nothing else in this objective. It reads cli._grant_permits and the code that calls it, and reports one finding of class implementation_defect, citing path:line, that says which sequences the flag grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. It proposes no change.
+
+When the finding reaches you, propose it as one objective candidate and plan nothing more in this objective: relation DISCOVERED_BY, declared DIRECT, target component src/intelligence/cli.py and no requirements, no design constraints, and this proposed text, word for word: "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names. Determine the design and modify no file. Every claim about the code cites path:line in the working directory. The design must not break the standing allowance or any other existing publication mechanism."
+
+Then complete this objective's project.

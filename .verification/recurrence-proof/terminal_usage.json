@@ -1,0 +1,85 @@
+{
+ "document": "terminal_usage.json",
+ "era_start_utc": "2026-11-29T14:09:52Z",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "not_judged": [],
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-71",
+ "sessions": [
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_3aa8c03cec4f76e3879c4cb927ca407a"
+     },
+     "row_sha256": "sha256:7f26381584b3f1f40ed565fe0413e179e37b71036b4e3daca3534e276b31c89a",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx7os89mx"
+   },
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "binding": [
+    "direct-work",
+    1
+   ],
+   "calls_using_the_lent_terminal": 5,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_65b71ccb8957ecba1e080f93537e509f]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 36,
+     "line_sha256": "sha256:02b9aa7b28c9afcbffb6ac6fd83881180ec7092b336dc0ecd2d02bd8d4d0c670"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx7os89mx"
+   },
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 36,
+      "line_sha256": "sha256:02b9aa7b28c9afcbffb6ac6fd83881180ec7092b336dc0ecd2d02bd8d4d0c670",
+      "output_line": 41,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 39,
+      "line_sha256": "sha256:510a49530b9f96d86da5c3c039870861ed07480742bebda459a66566e28aafb1",
+      "output_line": 39,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx7os89mx"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "verdict": "PASS"
+}

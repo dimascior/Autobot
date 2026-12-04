@@ -1,0 +1,193 @@
+commit 5ba37a77e1f151465b95b5080403ae786d6c42ae
+tree 4827be20f438db69e82067a95b11cbee40351ac6
+parent 0a20d83cc0f8dbc834142f1812fe82424f48cd4c
+date 2026-12-03T14:06:54-05:00
+
+fix: recurrence after COMPLETE mints a distinct objective ID
+
+The dedup filter now skips prior candidates whose objective is COMPLETE,
+and the mint path derives a new objective ID (with a monotonic counter
+suffix) when the base ID belongs to a completed objective. This ensures
+a recurrence after COMPLETE creates a new visible ACTIVE objective
+instead of linking back to the completed one.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+
+
+diff --git a/src/intelligence/candidates.py b/src/intelligence/candidates.py
+index eb6e1fe..e6ae44a 100644
+--- a/src/intelligence/candidates.py
++++ b/src/intelligence/candidates.py
+@@ -330,6 +330,13 @@ def _provenance_problem(plan, row):
+     return None
+ 
+ 
++def _objective_is_complete(plan, objective_id):
++    if not objective_id:
++        return False
++    obj = plan.objective(objective_id)
++    return obj is not None and obj.get("status") == "COMPLETE"
++
++
+ def admit_candidates(plan, now):
+     """The deterministic objective admission (phase 10): each PROPOSED
+     candidate is REFUSED with the reason, LINKED to the objective an
+@@ -352,7 +359,8 @@ def admit_candidates(plan, now):
+             plan, "SELECT * FROM objective_candidates WHERE dedup_key = ?"
+                   " AND status IN ('MINTED','LINKED') ORDER BY decided_utc,"
+                   " candidate_id", (row["dedup_key"],))
+-            if r["candidate_id"] != row["candidate_id"]]
++            if r["candidate_id"] != row["candidate_id"]
++            and not _objective_is_complete(plan, r.get("objective_id"))]
+         if earlier:
+             objective_id = earlier[0]["objective_id"]
+             note = ("equivalent to candidate %s (key %s): linked to objective"
+@@ -373,6 +381,16 @@ def admit_candidates(plan, now):
+         objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
+         constraints = json.loads(row["design_constraints"])
+         existing = plan.objective(objective_id)
++        if existing is not None and existing.get("status") == "COMPLETE":
++            counter = 1
++            while True:
++                recurrence_id = objective_id + "-%d" % counter
++                existing = plan.objective(recurrence_id)
++                if existing is None \
++                        or existing.get("status") != "COMPLETE":
++                    objective_id = recurrence_id
++                    break
++                counter += 1
+         try:
+             plan.add_objective(objective_id, row["proposed_text"],
+                                "candidate:%s" % row["candidate_id"], now,
+diff --git a/src/intelligence/test_candidate_recurrence.py b/src/intelligence/test_candidate_recurrence.py
+new file mode 100644
+index 0000000..3a7dcc3
+--- /dev/null
++++ b/src/intelligence/test_candidate_recurrence.py
+@@ -0,0 +1,126 @@
++import os
++import tempfile
++import unittest
++
++from intelligence.planstore import PlanStore
++from intelligence import candidates
++from intelligence import ownership
++
++
++class TestCandidateRecurrence(unittest.TestCase):
++
++    def setUp(self):
++        fd, self.db_path = tempfile.mkstemp(suffix=".db")
++        os.close(fd)
++        self.plan = PlanStore(self.db_path)
++        self.plan.add_objective("obj-parent", "parent objective",
++                                "test", "2026-01-01T00:00:00Z")
++
++    def tearDown(self):
++        self.plan.close()
++        os.unlink(self.db_path)
++
++    def _seed_finding(self, finding_id, objective_id):
++        with self.plan.transaction() as cur:
++            cur.execute(
++                "INSERT OR IGNORE INTO findings (finding_id, attempt_id,"
++                " sequence_id, role, finding_class, affected_component,"
++                " evidence_refs, significance, confidence,"
++                " relation_to_requirement, admitted_utc)"
++                " VALUES (?, 'at-test', 'sq-test', 'ENGINEER',"
++                " 'test_class', 'test_component', '[]', 'low', 'high',"
++                " 'within', '2026-01-01T00:00:00Z')",
++                (finding_id,))
++            ownership.ensure(cur)
++            cur.execute(
++                "INSERT OR IGNORE INTO finding_ownership (finding_id,"
++                " objective_id, sequence_id, orchestration_id, owner_role,"
++                " owner, route, basis, assigned_utc)"
++                " VALUES (?, ?, 'sq-test', 'run-test', 'ENGINEER',"
++                " 'test-proposer', 'test', 'test', '2026-01-01T00:00:00Z')",
++                (finding_id, objective_id))
++
++    def _make_candidate(self, finding_id):
++        return {
++            "parent_objective_id": "obj-parent",
++            "finding_ids": [finding_id],
++            "evidence_refs": ["test:1"],
++            "proposed_text": "test objective",
++            "proposed_realization": "DIRECT",
++            "design_constraints": [],
++            "target": {"component": "test/component",
++                       "requirements": ["REQ-1"]},
++            "scope_delta": "out of scope of parent",
++            "relation": "DISCOVERED_BY",
++        }
++
++    def test_first_time_candidate_admitted(self):
++        self._seed_finding("f-1", "obj-parent")
++        cand = self._make_candidate("f-1")
++        candidates.propose(self.plan, cand, "ENGINEER", "test",
++                           "2026-01-01T00:01:00Z")
++        results = candidates.admit_candidates(self.plan,
++                                              "2026-01-01T00:02:00Z")
++        self.assertEqual(len(results), 1)
++        self.assertEqual(results[0]["status"], "MINTED")
++        obj = self.plan.objective(results[0]["objective_id"])
++        self.assertIsNotNone(obj)
++        self.assertEqual(obj["status"], "ACTIVE")
++
++    def test_recurrence_after_complete_is_visible(self):
++        self._seed_finding("f-1", "obj-parent")
++        cand1 = self._make_candidate("f-1")
++        candidates.propose(self.plan, cand1, "ENGINEER", "test",
++                           "2026-01-01T00:01:00Z")
++        results1 = candidates.admit_candidates(self.plan,
++                                               "2026-01-01T00:02:00Z")
++        self.assertEqual(len(results1), 1)
++        self.assertEqual(results1[0]["status"], "MINTED")
++        first_obj_id = results1[0]["objective_id"]
++
++        key = candidates.dedup_key(cand1)
++        expected_id = "obj-cand-" + key[len("ock_"):][:16]
++        self.assertEqual(first_obj_id, expected_id,
++                         "first objective uses the production-formula ID")
++
++        self.plan.complete_objective(first_obj_id,
++                                     "2026-01-01T00:03:00Z")
++        obj = self.plan.objective(first_obj_id)
++        self.assertEqual(obj["status"], "COMPLETE")
++
++        self._seed_finding("f-2", "obj-parent")
++        cand2 = self._make_candidate("f-2")
++        self.assertEqual(candidates.dedup_key(cand2), key,
++                         "recurrence has the same dedup key")
++        candidates.propose(self.plan, cand2, "ENGINEER", "test",
++                           "2026-01-01T00:04:00Z")
++        results2 = candidates.admit_candidates(self.plan,
++                                               "2026-01-01T00:05:00Z")
++        self.assertEqual(len(results2), 1)
++        self.assertEqual(results2[0]["status"], "MINTED")
++        second_obj_id = results2[0]["objective_id"]
++        self.assertNotEqual(second_obj_id, first_obj_id,
++                            "recurrence gets a distinct objective ID")
++        new_obj = self.plan.objective(second_obj_id)
++        self.assertIsNotNone(new_obj)
++        self.assertEqual(new_obj["status"], "ACTIVE")
++
++    def test_recurrence_during_active_is_linked(self):
++        self._seed_finding("f-1", "obj-parent")
++        cand1 = self._make_candidate("f-1")
++        candidates.propose(self.plan, cand1, "ENGINEER", "test",
++                           "2026-01-01T00:01:00Z")
++        results1 = candidates.admit_candidates(self.plan,
++                                               "2026-01-01T00:02:00Z")
++        self.assertEqual(results1[0]["status"], "MINTED")
++        first_obj_id = results1[0]["objective_id"]
++
++        self._seed_finding("f-2", "obj-parent")
++        cand2 = self._make_candidate("f-2")
++        candidates.propose(self.plan, cand2, "ENGINEER", "test",
++                           "2026-01-01T00:03:00Z")
++        results2 = candidates.admit_candidates(self.plan,
++                                               "2026-01-01T00:04:00Z")
++        self.assertEqual(len(results2), 1)
++        self.assertEqual(results2[0]["status"], "LINKED")
++        self.assertEqual(results2[0]["objective_id"], first_obj_id)

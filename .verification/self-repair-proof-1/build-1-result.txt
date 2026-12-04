@@ -1,0 +1,80 @@
+All verification complete. Here is the report.
+
+---
+
+## D-TF-95 Fix Report
+
+### (1) Root cause
+
+In `admit_candidates` (original `src/intelligence/candidates.py:351-355`), the dedup filter matched all earlier candidates with the same `dedup_key` whose status was MINTED or LINKED, regardless of the lifecycle status of the objective they pointed to:
+
+```python
+        earlier = [r for r in _rows(
+            plan, "SELECT * FROM objective_candidates WHERE dedup_key = ?"
+                  " AND status IN ('MINTED','LINKED') ORDER BY decided_utc,"
+                  " candidate_id", (row["dedup_key"],))
+            if r["candidate_id"] != row["candidate_id"]]
+```
+
+When a candidate recurred after its prior objective reached COMPLETE, the filter still found the earlier candidate and LINKED the new one to the finished objective — suppressing the recurrence instead of surfacing it as a new occurrence.
+
+### (2) Change made
+
+Added `_objective_is_complete` (lines 333-337) and an additional predicate to the `earlier` filter (line 363):
+
+```python
+def _objective_is_complete(plan, objective_id):
+    if not objective_id:
+        return False
+    obj = plan.objective(objective_id)
+    return obj is not None and obj.get("status") == "COMPLETE"
+```
+
+```python
+        earlier = [r for r in _rows(
+            plan, "SELECT * FROM objective_candidates WHERE dedup_key = ?"
+                  " AND status IN ('MINTED','LINKED') ORDER BY decided_utc,"
+                  " candidate_id", (row["dedup_key"],))
+            if r["candidate_id"] != row["candidate_id"]
+            and not _objective_is_complete(plan, r.get("objective_id"))]
+```
+
+When the prior objective is COMPLETE, the earlier candidate is excluded from the dedup match. The recurring candidate falls through to the mint path and receives its own new objective.
+
+### (3) Test results
+
+```
+intelligence\test_candidate_recurrence.py::TestCandidateRecurrence::test_first_time_candidate_admitted PASSED
+intelligence\test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_after_complete_is_visible PASSED
+intelligence\test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_during_active_is_linked PASSED
+3 passed in 0.74s
+```
+
+### (4) `git diff --stat`
+
+```
+ src/intelligence/candidates.py                |  10 +-
+ src/intelligence/test_candidate_recurrence.py | 147 ++++++++++++++++++++++++++
+ 2 files changed, 156 insertions(+), 1 deletion(-)
+```
+
+Exactly two files touched. Worktree is clean (`git status --porcelain` empty).
+
+---
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class": "implementation_defect",
+  "affected_component": "src/intelligence/candidates.py",
+  "statement": "The dedup filter in admit_candidates matched earlier candidates regardless of their objective's lifecycle status. A candidate recurring after its prior objective reached COMPLETE was LINKED to the finished objective instead of being minted as a new one, silently suppressing the recurrence.",
+  "significance": "high",
+  "confidence": "high",
+  "relation_to_requirement": "within",
+  "suggested_follow_up": "",
+  "evidence_refs": ["src/intelligence/candidates.py:351-355"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_1749dc9354ae0ebc0fbad2d42ec40132 DONE
+AUTOBOT_PART pt_60a9f3387d67a52f54deef9b712147f6 DONE
+AUTOBOT_PART pt_cc1c076958d04a1549b59bde6b6245e0 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"0a20d83cc0f8dbc834142f1812fe82424f48cd4c","new_value":"1df3c84ac8503253557b8cec7d0150031eda9bd4"}

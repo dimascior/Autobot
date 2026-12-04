@@ -1,0 +1,44 @@
+{
+ "counts": {
+  "by_kind": {},
+  "by_mailbox": {},
+  "collected": 0,
+  "deliveries": 0,
+  "messages": 0,
+  "notices": 0,
+  "observed_reads": 0
+ },
+ "directions": {
+  "delegator_to_later_session": {
+   "missing": [
+    "a Delegator's run-scope NOTICE copied to a session"
+   ],
+   "shown": false
+  },
+  "session_to_engineer_to_delegator": {
+   "missing": [
+    "a session's QUESTION in the Engineer's mailbox"
+   ],
+   "shown": false
+  }
+ },
+ "document": "mail.json",
+ "failing": [],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "facts": {
+   "document": "facts/mail.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/mail"
+  }
+ },
+ "messages": [],
+ "notices": [],
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "unchecked": [],
+ "verdict": "NOT_APPLICABLE"
+}

@@ -1,0 +1,155 @@
+# Scoped publication permit investigation
+
+This read-only investigation found that the executable permit is currently a **one-use counter for one sequence**. `engineer --authorize-publication` selects which counters to create; the publication gate later checks the counter for the sequence being finalized. There is no executable, scope-bearing `PublicationPermit` object in this path, so recording an operator’s requested set would need a grant-level scope record in addition to the existing counters.
+
+## §1 Current Authorization Flow
+
+The `engineer` parser and the one-task `run` parser both receive `_add_run_controls`; that helper currently registers `--authorize-publication` as a Boolean flag with `store_true`. `main()` dispatches `engineer` to `cmd_engineer` and `run` to `cmd_run`. ([src/intelligence/cli.py:2531-2535](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2531), [src/intelligence/cli.py:2634-2711](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2634), [src/intelligence/cli.py:2815-2832](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2815))
+
+`cmd_engineer` calls `_engineer_run` and then finishes verification in its `finally` block. `_engineer_run` captures the active objective IDs before entering its run loop. After a stable round with the flag set, it collects sequence IDs from contract proposals for those objectives, filters to sequences whose state is `VERIFIED`, and calls `_grant_permits`; it continues the run if grants were made. ([src/intelligence/cli.py:983-1011](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:983), [src/intelligence/cli.py:1115-1124](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:1115), [src/intelligence/cli.py:1198-1232](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:1198))
+
+`_grant_permits` skips sequences whose authority binding is `SUPERSEDED` or `FAILED`, then skips any sequence that already has a `permit_state` row. For a remaining sequence it calls `rt.sequencer.grant_permit(sequence_id, permitted_uses=1)`. ([src/intelligence/cli.py:737-759](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:737))
+
+The runtime grant is persisted in the SQLite `permit_state` table, keyed by `sequence_id`, with `permitted_uses`, `consumed_uses`, `reserved_uses`, and `version` counters. `grant_permit` inserts the row and journals a `ch2:grant-permit` transition. The code comment says the separate `obj-22 PublicationPermit` object “lands with the effect milestones”; that object is listed in the architecture registry, but the executable grant path inspected here uses the counter row. ([src/autobot/db.py:103-110](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/db.py:103), [src/autobot/sequencer.py:474-493](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:474), [docs/architecture/chapter1/phase-a/registries/inventory.json:226-227](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/docs/architecture/chapter1/phase-a/registries/inventory.json:226))
+
+At scheduling time, the policy reports `WAIT_FOR_AUTHORITY` for `SOURCE_MODIFYING` work with no available permit headroom. The Taskforce accepts `READ_ONLY` sequences without a publication permit; for source-modifying work it checks for an available permit or a qualifying standing permit before attempting finalization. ([src/intelligence/policy.py:999-1025](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/policy.py:999), [src/intelligence/taskforce.py:452-458](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:452), [src/intelligence/taskforce.py:2443-2466](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2443))
+
+The hard permit-use check is in `Sequencer.begin_commit`: for the local source-modifying path it atomically increments `reserved_uses` only when `consumed_uses + reserved_uses < permitted_uses`, otherwise it raises `PermitExhaustedError`. The effect checks require a reservation or `permit_reserved` condition before the effect proceeds. ([src/autobot/sequencer.py:4070-4079](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4070), [src/autobot/sequencer.py:4107-4123](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4107), [src/autobot/effects.py:82-90](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/effects.py:82))
+
+## §2 Standing Allowance
+
+The concrete standing allowance is initialized by the driver from `STANDING_PUBLICATIONS`, which is `3`. It is set to `{"left": 3}` when `ProblemContext.publication` is true; that property is true when a repository to publish to is configured and self update is on. The counter is initialized in the running Taskforce at driver startup. ([src/intelligence/problems.py:74-86](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:74), [src/intelligence/problems.py:181-183](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:181), [src/intelligence/driver.py:288-293](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/driver.py:288))
+
+It does **not** grant to every sequence. `standing_eligible` admits work for the standing objective itself or an objective it received, and returns no eligibility otherwise. The standing scope also bounds eligible work by the repository, target ref, allowance count, and frozen configuration; the Taskforce performs review and scope checks before granting. ([src/intelligence/problems.py:985-1001](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:985), [src/intelligence/problems.py:1232-1254](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:1232), [src/intelligence/taskforce.py:460-480](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:460))
+
+A successful standing grant creates a one-use `permit_state` row through the Sequencer and decrements the in-memory `left` count. The Taskforce first records grant intent in `meta`, emits a `standing_permit` workforce event after the grant, and clears the intent record. ([src/intelligence/taskforce.py:524-546](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:524), [src/intelligence/taskforce.py:707-716](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:707))
+
+This is distinct from the CLI path: the CLI helper lives in `cli.py`, while the standing grant is in Taskforce and is tried only when no per-sequence permit is available. A similar `policy_bounds.standing_publication_permits` field appears in the delegation-contract schema; the concrete driver path traced here instead initializes its quota from the fixed constant above. Whether the schema field is intended to configure that runtime quota remains unclear. ([src/autobot/schemas/delegation_contract.schema.json:34-43](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/schemas/delegation_contract.schema.json:34), [src/intelligence/driver.py:291-293](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/driver.py:291), [src/intelligence/taskforce.py:2450-2452](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2450))
+
+## §3 Other Publication Mechanisms
+
+| Mechanism | Scope and enforcement |
+|---|---|
+| `run --authorize-publication` | `run` shares the Boolean control flag, but its handler has a separate path: for `SOURCE_MODIFYING` work it queries **all** `VERIFIED` sequence rows and grants through `_grant_permits`, then runs again if a grant was made. This branch does not test `result["stable"]`. Keep this behavior separate from a scoped `engineer` option. ([src/intelligence/cli.py:762-774](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:762), [src/intelligence/cli.py:901-915](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:901), [src/intelligence/cli.py:2687-2711](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2687)) |
+| Standing self-update allowance | The separate Taskforce mechanism described in §2; it has its own eligibility, quota, review, scope, and grant accounting. ([src/intelligence/taskforce.py:460-480](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:460), [src/intelligence/taskforce.py:2448-2462](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2448)) |
+| Read-only finalization | `READ_ONLY` sequences are accepted directly by the Taskforce and do not enter the source-publication permit gate. ([src/intelligence/taskforce.py:2443-2446](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2443)) |
+| Repository publication mode and effect conditions | The repository authority declaration selects `DIRECT_REF_CAS` or `MEDIATED`; this selects the publication route, not a per-sequence permit. The implemented local `begin_commit` path separately requires `SOURCE_MODIFYING`, local authority, active delegation, and an available permit reservation. ([src/autobot/schemas/repository_authority_declaration.schema.json:6-16](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/schemas/repository_authority_declaration.schema.json:6), [src/autobot/sequencer.py:4070-4079](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4070), [src/autobot/sequencer.py:4107-4123](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4107)) |
+
+The direct grant operations found in the source are the CLI helper and the standing Taskforce path; both use `Sequencer.grant_permit`. The latter remains separate from the engineer selection logic. ([src/intelligence/cli.py:756](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:756), [src/intelligence/taskforce.py:542](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:542), [src/autobot/sequencer.py:474-493](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:474))
+
+## §4 Sequence Model
+
+A sequence’s primary key is `sequence_id`; the table has fields for its record, digests, state, version, fence, current attempt, and timestamps, but no human-readable name column. The registry generates IDs with `mint_id("sq")`, and the execution-manifest schema constrains `seq_id` to `sq_` plus 32 lowercase hex digits. ([src/autobot/db.py:63-74](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/db.py:63), [src/autobot/registry.py:292-305](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/registry.py:292), [src/autobot/execution_boundary/schemas/execution_manifest.schema.json:113](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/execution_boundary/schemas/execution_manifest.schema.json:113))
+
+The operator-facing status output lists sequence IDs, states, and contract digests. Contract proposals can be enumerated by objective ID or sequence ID. There is no sequence-name resolver in this model, so the CLI should accept full `sequence_id` values unless a separate alias feature is designed. ([src/intelligence/cli.py:665-674](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:665), [src/intelligence/query.py:95-114](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/query.py:95))
+
+## §5 Proposed Design
+
+### CLI surface
+
+Use `engineer --authorize-publication [SEQUENCE_ID ...]`. Register the optional sequence operands on the `engineer` parser only; retain the current Boolean flag on `run` so its separate handler does not interpret an ID list as a truthy flag. The current shared registration points are in `_add_run_controls` and the `engineer`/`run` parser setup. ([src/intelligence/cli.py:2531-2535](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2531), [src/intelligence/cli.py:2634-2685](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2634), [src/intelligence/cli.py:2687-2711](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2687))
+
+- No flag: do not grant.
+- Flag with no operands: preserve today’s engineer behavior, meaning all currently eligible sequence IDs under the existing active-objective, proposal, and `VERIFIED` filters.
+- Flag with IDs: grant only the named IDs from that eligible set.
+
+### Permit model
+
+The current executable model is a per-sequence counter row, not a scope-bearing permit object. Add a command-level publication authorization record with a `scope_kind` and `allowed_sequence_ids` field, and link each per-sequence grant to its authorization ID. Keep the existing counter row as the one-use runtime permit. ([src/autobot/db.py:103-110](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/db.py:103), [src/autobot/sequencer.py:474-493](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:474))
+
+- `scope_kind = "ALL_ELIGIBLE"` with `allowed_sequence_ids = null` represents the legacy bare flag. “All” means the current engineer eligibility set at grant time, **not every sequence row in the database**.
+- `scope_kind = "EXPLICIT"` with a sorted, de-duplicated, non-empty ID list represents the named scope.
+- Store the materialized eligible/granted IDs with the authorization record for audit. A missing authorization link on an existing counter row must continue to mean that row’s own `sequence_id` only; it must not mean global permission.
+
+### Publish-time gate
+
+For an explicit authorization, require the candidate `sequence_id` to be a member of the linked `allowed_sequence_ids` before Taskforce finalization. Keep the existing atomic `begin_commit` reservation predicate as the final counter check; it already updates only the row for the requested `sequence_id` and refuses exhausted or missing permission. ([src/intelligence/taskforce.py:2448-2462](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2448), [src/autobot/sequencer.py:4115-4123](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4115))
+
+Before minting any permits, intersect the explicit list with the current engineer candidate set: proposals belonging to objectives captured active at launch, and sequences currently `VERIFIED`. Reject the entire request without partial grants if any supplied ID is unknown or outside that set; do not silently widen the request. This preserves the current selection constraints while narrowing them by operator choice. ([src/intelligence/cli.py:1115-1124](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:1115), [src/intelligence/cli.py:1220-1230](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:1220))
+
+## §6 Preservation Proof
+
+**Standing allowance:** Keep the Taskforce condition intact: it attempts the standing path only when a sequence lacks an available per-sequence permit. The standing grant also refuses a sequence that already has a `permit_state` row. The scoped engineer change should affect only its CLI candidate set and grant record; it should not change driver initialization or the standing grant code. ([src/intelligence/taskforce.py:478-480](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:478), [src/intelligence/taskforce.py:2450-2452](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2450), [src/intelligence/driver.py:288-293](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/driver.py:288))
+
+**Other mechanisms:**
+
+- Keep `run --authorize-publication` on its current Boolean parser and separate `_run_task` branch. Do not pass engineer’s sequence operands into that path. ([src/intelligence/cli.py:901-915](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:901), [src/intelligence/cli.py:2687-2711](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:2687))
+- Keep `READ_ONLY` auto-acceptance unchanged; it does not use publication permits. ([src/intelligence/taskforce.py:2443-2446](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2443))
+- Keep the per-sequence counters, reservation checks, delegation checks, and effect conditions unchanged; they remain the final enforcement boundary for source-modifying publication. ([src/autobot/db.py:103-110](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/db.py:103), [src/autobot/sequencer.py:4107-4123](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/sequencer.py:4107), [src/autobot/effects.py:84-90](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/effects.py:84))
+- Leave repository publication mode and standing scope rules unchanged. The mode selects the effect route; it does not replace the per-sequence permit check. ([src/autobot/schemas/repository_authority_declaration.schema.json:6-16](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/schemas/repository_authority_declaration.schema.json:6), [src/intelligence/problems.py:985-1001](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:985))
+
+## §7 Edge Cases and Open Questions
+
+- **No IDs supplied:** map a bare engineer flag to `ALL_ELIGIBLE` for backward compatibility; an omitted flag means no grant. An empty explicit ID array should not be persisted as a permit scope.
+- **Duplicates:** de-duplicate IDs before validation and grant.
+- **Unknown or ineligible IDs:** reject the request before any grant. For a known ID that is not yet `VERIFIED`, report it as not currently grantable and require a later invocation.
+- **Standing permit already exists:** do not overwrite or add uses. `_grant_permits` skips any existing row, and the standing path also refuses any existing row. ([src/intelligence/cli.py:752-756](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:752), [src/intelligence/taskforce.py:478-480](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:478))
+- **Both paths enabled:** preserve current arbitration. An available explicit permit means the Taskforce does not try the standing path; a standing-created row means the CLI helper does not add another grant. ([src/intelligence/taskforce.py:2450-2452](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/taskforce.py:2450), [src/intelligence/cli.py:752-756](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/cli.py:752))
+- **Human-readable sequence names:** none exist in the sequence table; the CLI should use full generated IDs unless an alias model is added. ([src/autobot/db.py:63-74](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/db.py:63), [src/autobot/registry.py:292-300](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/registry.py:292))
+- **Standing schema field:** clarify whether `policy_bounds.standing_publication_permits` is intended to configure the fixed runtime quota; the traced driver initializes its counter from `STANDING_PUBLICATIONS`. ([src/autobot/schemas/delegation_contract.schema.json:34-43](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/autobot/schemas/delegation_contract.schema.json:34), [src/intelligence/problems.py:86](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/problems.py:86), [src/intelligence/driver.py:291-293](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-hscaqy3a/src/intelligence/driver.py:291))
+
+No repository files were modified, and no tests were run.
+
+The assigned terminal `tmx7os89mx` on port `47338` remained busy at an earlier `git diff` pager output through subsequent reads. I did not write into the busy terminal. The available interface exposed its read/write routes but no terminal-creation tool, so I could not create a separate visible terminal or leave one at a prompt.
+
+AUTOBOT_TERMINAL: 47338 tmx7os89mx
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "security_issue",
+    "affected_component": "src/intelligence/cli.py:run --authorize-publication",
+    "statement": "The shared `run --authorize-publication` path grants permits to every VERIFIED sequence row after a SOURCE_MODIFYING one-task run; its grant condition does not require the run result to be stable. This differs from the engineer loop’s active-objective proposal filter.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Keep this path isolated from engineer’s new sequence operands and decide whether the broad legacy run behavior should be documented or narrowed separately.",
+    "evidence_refs": [
+      "src/intelligence/cli.py:901-915",
+      "src/intelligence/cli.py:1218-1230"
+    ]
+  },
+  {
+    "finding_class": "missing_requirement",
+    "affected_component": "src/autobot/db.py:sequences",
+    "statement": "Sequences have generated IDs and no name column in the sequence table, so the scoped CLI needs to accept full sequence IDs or a separate alias model must be defined.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Use full `sq_…` IDs in the CLI and document how operators find them; add aliases only if human-readable names are required.",
+    "evidence_refs": [
+      "src/autobot/db.py:63-74",
+      "src/autobot/registry.py:292-300",
+      "src/intelligence/cli.py:665-674"
+    ]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "src/autobot/schemas/delegation_contract.schema.json and src/intelligence/driver.py",
+    "statement": "The delegation schema accepts `policy_bounds.standing_publication_permits`, while the traced runtime standing allowance is initialized from the fixed `STANDING_PUBLICATIONS` constant. Whether the schema field is meant to configure that runtime allowance remains unclear.",
+    "significance": "medium",
+    "confidence": "medium",
+    "relation_to_requirement": "adjacent",
+    "suggested_follow_up": "Confirm whether the schema field is intentionally unused or should be wired into runtime configuration.",
+    "evidence_refs": [
+      "src/autobot/schemas/delegation_contract.schema.json:34-43",
+      "src/intelligence/problems.py:86",
+      "src/intelligence/driver.py:291-293"
+    ]
+  },
+  {
+    "finding_class": "missing_requirement",
+    "affected_component": "src/autobot/sequencer.py:grant_permit and src/autobot/db.py:permit_state",
+    "statement": "The executable permit state stores per-sequence counters but no command-level allowed sequence set. Auditing or rechecking an explicit operator scope therefore needs a persisted grant-scope record linked to the per-sequence rows.",
+    "significance": "medium",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Add a grant-level authorization scope record and link it to each per-sequence grant while preserving existing unlinked counters as per-sequence-only permits.",
+    "evidence_refs": [
+      "src/autobot/db.py:103-110",
+      "src/autobot/sequencer.py:474-493",
+      "src/intelligence/cli.py:737-759"
+    ]
+  }
+]
+AUTOBOT_FINDINGS_END
