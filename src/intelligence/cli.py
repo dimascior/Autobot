@@ -1342,10 +1342,18 @@ def _engineer_run(args, box):
             print(line)
         for line in _taskforce_lines(rt.taskforce_report()):
             print(line)
+        # Work order 7 (phase 25): research beside the rest.
+        from . import research_fabric as rf
+        research = rf.report(rt.plan, rt._driver.taskforce.roster
+                             if rt._driver is not None else None,
+                             objective_ids=sorted(set(active)))
+        for line in rf.report_lines(research):
+            print(line)
         if args.report:
             ro = readonly_view(rt._authority_db_path)
             try:
                 payload = {
+                    "research": research,
                     "objectives": {
                         oid: query.objective_state(rt.plan, ro, oid)
                         for oid in active},
@@ -1772,6 +1780,52 @@ def cmd_verify(args):
     finally:
         plan_ro.close()
         ro.close()
+
+
+def cmd_research(args):
+    """Work order 7: what was researched before, read only (phase 19):
+    each question with its newest view's states, the streams that agreed,
+    what was contested and which external sources to refresh. With
+    --packet, one ReviewPacket whole (phase 16's drill-down)."""
+    from . import research_fabric as rf
+    try:
+        plan, ro = _open_read_only(args)
+    except ConfigError as exc:
+        print("cannot read state: %s" % exc, file=sys.stderr)
+        return 1
+    try:
+        if args.packet:
+            rows = rf._rows(plan, "SELECT * FROM review_packets WHERE"
+                                  " packet_id = ?", (args.packet,))
+            if not rows:
+                print("no packet %s" % args.packet, file=sys.stderr)
+                return 1
+            out = {k: (rf._loads(v, v) if k in ("payload", "grounding",
+                                                "telemetry") else v)
+                   for k, v in rows[0].items()}
+            print(json.dumps(out, indent=1, sort_keys=True, default=str))
+            return 0
+        past = rf.history(plan, objective_id=args.objective)
+        if args.json:
+            print(json.dumps(past, indent=1, sort_keys=True, default=str))
+            return 0
+        for entry in past:
+            print("%s  %s  %s" % (entry["question_id"], entry["asked_utc"],
+                                  entry["objective_id"]))
+            print("  %s" % entry["question"])
+            print("  view %s; %s; contested: %s; refresh: %s; read by: %s"
+                  % (entry["view_id"] or "none", ", ".join(
+                      "%s %d" % kv for kv in sorted(entry["states"].items())
+                      if kv[1]) or "no states", ", ".join(
+                      entry["contested"]) or "none", ", ".join(
+                      entry["refresh"]) or "none", ", ".join(
+                      entry["consumed_by"]) or "nobody"))
+        if not past:
+            print("no research questions")
+        return 0
+    finally:
+        ro.close()
+        plan.close()
 
 
 def cmd_taskforce(args):
@@ -2823,6 +2877,18 @@ def main():
                            " example 47338:tmx0ddv1o9 (repeatable); it is"
                            " lent from then on, and never closed")
 
+    research_p = sub.add_parser(
+        "research",
+        help="what was researched before: each research question, its"
+             " corroboration view's states, what was contested and what"
+             " to refresh (work order 7); read only")
+    research_p.add_argument("--objective", default=None, metavar="ID",
+                            help="only this objective's questions")
+    research_p.add_argument("--packet", default=None, metavar="PACKET_ID",
+                            help="print one research packet whole")
+    research_p.add_argument("--json", action="store_true",
+                            help="print the history as JSON")
+
     coord_p = sub.add_parser(
         "coordinator",
         help="the Coordinator report: admission decisions and"
@@ -2892,6 +2958,7 @@ def main():
         "run": cmd_run,
         "objectives": cmd_objectives,
         "taskforce": cmd_taskforce,
+        "research": cmd_research,
         "coordinator": cmd_coordinator_report,
         "orchestrator": cmd_orchestrator_report,
         "engineer-report": cmd_engineer_report,

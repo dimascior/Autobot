@@ -606,7 +606,16 @@ class ConfiguredTextTests(unittest.TestCase):
 
     def test_the_luna_route_tells_its_sessions_and_no_other_route_does(self):
         self.assertTrue(self.text)
-        self.assertEqual(list(self.policy.instructions()), ["luna-6-max"])
+        # Work order 7: the browser research route extends the Luna route,
+        # so it carries the same text with its external research rules
+        # added; the Opus route still carries none.
+        self.assertEqual(list(self.policy.instructions()),
+                         ["luna-6-max", "luna-6-max-browser"])
+        browser = self.policy.route("luna-6-max-browser")[
+            INSTRUCTIONS_SETTING]
+        self.assertTrue(browser.startswith(self.text.rstrip("\n")))
+        self.assertIn("EXTERNAL RESEARCH", browser)
+        self.assertNotIn("EXTERNAL RESEARCH", self.text)
         self.assertEqual(self.route["provider"], "codex")
         self.assertEqual(self.route["provider_args"][-2:],
                          instruction_arguments(self.text))

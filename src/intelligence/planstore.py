@@ -1419,21 +1419,25 @@ class PlanStore:
         authorizations, planner retention decisions) — never a counter
         that could drift from them."""
         conn = self.conn
-        contracts = conn.execute(
-            "SELECT COUNT(DISTINCT sequence_id) AS n FROM proposals"
+        # Work order 7 (phase 7): research units spend the objective's
+        # research budget, never its engineering budget.
+        from .research_fabric import research_sequences
+        research = research_sequences(self)
+        contracts = len({r["sequence_id"] for r in conn.execute(
+            "SELECT DISTINCT sequence_id FROM proposals"
             " WHERE objective_id = ? AND status = 'ADMITTED'"
             " AND sequence_id IS NOT NULL"
             " AND class IN ('CREATE_TASK','INVESTIGATE','REQUEST_REVIEW')",
-            (objective_id,)).fetchone()["n"]
-        attempts = conn.execute(
-            "SELECT COUNT(*) AS n FROM project_assignments"
+            (objective_id,)).fetchall()} - research)
+        attempts = sum(1 for r in conn.execute(
+            "SELECT sequence_id FROM project_assignments"
             " WHERE objective_id = ? AND status != 'ABANDONED'",
-            (objective_id,)).fetchone()["n"]
-        outside = conn.execute(
-            "SELECT COUNT(*) AS n FROM project_assignments"
+            (objective_id,)).fetchall() if r["sequence_id"] not in research)
+        outside = sum(1 for r in conn.execute(
+            "SELECT sequence_id FROM project_assignments"
             " WHERE objective_id = ? AND status != 'ABANDONED'"
             " AND selection_path = 'OUTSIDE_SPECIALIST'",
-            (objective_id,)).fetchone()["n"]
+            (objective_id,)).fetchall() if r["sequence_id"] not in research)
         # The Engineer's REPAIR_TASK and the Delegator's RETRY_UNIT and
         # REVISE_UNIT are repairs alike (design addendum I-24, DEC-16).
         repairs = conn.execute(

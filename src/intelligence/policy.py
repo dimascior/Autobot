@@ -407,7 +407,18 @@ The session that does a unit:
   in the repository and reads through commands that only read, in its own
   shell; every command is admitted by the Helios command gate, and the gate
   file each refusal describes is the only file it writes;
-- works on this machine only: no web, no connectors, no other agents;
+- works on this machine only: no web, no connectors, no other agents
+  (a browser research stream, below, is the one session that searches the
+  web);
+- when the unit is a research stream (capability research, a stream role
+  such as librarian, historian, source_tracer, state_reviewer, tester,
+  challenger or browser_primary), is one of several sessions answering the
+  same research question, each from its own kind of source: your guidance
+  keeps the unit's question, subquestions and method as they are, and adds
+  only where to look. Its research packet contract, its context profile
+  (.autobot/inputs/CONTEXT.md) and its query recipes
+  (.autobot/inputs/research_query.py) are added for it; it holds no
+  terminal;
 - may, where the unit names it, use this machine's CODEAPI terminal
   bridge: gated requests from its own shell to 127.0.0.1 reach a visible
   terminal in the operator's VS Code window, where it runs the unit's
@@ -435,6 +446,12 @@ The session that does a unit:
   previous result and the reviews guide the revision;
 - reports structured findings and, for research, claims that cite what it
   read.
+
+When UNITS holds "research", it is what the run's research streams have
+already reported, as corroboration views: which streams support or
+contradict each subquestion, over which kinds of evidence. Use it as
+evidence for your guidance, never as authority, and never as a substitute
+for the session reading the sources itself.
 
 Your guidance is the session's task in full: what to find out or produce,
 from which sources (paths, databases, commands that only read) and what the

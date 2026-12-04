@@ -202,6 +202,14 @@ class Sources:
             return []
         return V.read_json(path).get("authority") or []
 
+    def research_items(self):
+        """The verifier's work order 7 research readings of this scan, one
+        per subject and reading (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("research") or []
+
     def facts_doc(self, name):
         """One of the scan's facts documents, which the verifier holds to
         the generation's copy (FACT_MISMATCH), or {}."""
@@ -1966,6 +1974,138 @@ def check_authority_plane(docs, src, fails):
     return {"subjects": len(derived), "readings": own, "authority": whole}
 
 
+RESEARCH_COLLECTIONS = ("questions", "budgets", "units", "catalogs",
+                        "snapshots", "profiles", "launches", "packets",
+                        "views", "consumption", "terminals")
+
+
+def research_part(doc, oid):
+    """(scope, facts): an objective's part of the research facts, by the
+    rule the package states them by: its questions, their launches, and the
+    snapshots, profiles and catalogs those launches name."""
+    mine = sorted(q["question_id"] for q in doc.get("questions") or []
+                  if q["objective_id"] == oid)
+    qs = set(mine)
+    launches = [x for x in doc.get("launches") or []
+                if x["question_id"] in qs]
+    scope = {"objective_id": oid, "questions": mine,
+             "attempts": sorted(x["attempt_id"] for x in launches),
+             "snapshots": sorted({x["snapshot_id"] for x in launches
+                                  if x.get("snapshot_id")}),
+             "profiles": sorted({x["profile_id"] for x in launches
+                                 if x.get("profile_id")}),
+             "catalogs": sorted({x["catalog_id"] for x in launches
+                                 if x.get("catalog_id")})}
+    atts = set(scope["attempts"])
+    facts = {
+        "questions": [q for q in doc.get("questions") or []
+                      if q["question_id"] in qs],
+        "budgets": [b for b in doc.get("budgets") or []
+                    if b["objective_id"] == oid],
+        "units": [u for u in doc.get("units") or []
+                  if u["question_id"] in qs],
+        "catalogs": [c for c in doc.get("catalogs") or []
+                     if c["catalog_id"] in set(scope["catalogs"])],
+        "snapshots": [s for s in doc.get("snapshots") or []
+                      if s["snapshot_id"] in set(scope["snapshots"])],
+        "profiles": [p for p in doc.get("profiles") or []
+                     if p["profile_id"] in set(scope["profiles"])],
+        "launches": [x for x in doc.get("launches") or []
+                     if x["attempt_id"] in atts],
+        "packets": [p for p in doc.get("packets") or []
+                    if p["question_id"] in qs],
+        "views": [v for v in doc.get("views") or []
+                  if v["question_id"] in qs],
+        "consumption": [c for c in doc.get("consumption") or []
+                        if c["question_id"] in qs],
+        "terminals": [t for t in doc.get("terminals") or []
+                      if t["holder_attempt"] in atts]}
+    return scope, facts
+
+
+def check_research_plane(docs, src, fails):
+    """Work order 7: the package's research document, derived again from
+    the generation's copy. The facts by the verifier's reader; the
+    objective's part of them; the sixteen research readings by the
+    verifier's checks over them (its own grounding of every evidence
+    reference); each subject's verdicts, which must also be the scan's;
+    each reading's verdict and the document's. A package of work that asked
+    no research question has no research document."""
+    stated = docs.get("research.json")
+    if stated is None:
+        return {"subjects": None}
+    oid = stated.get("objective_id")
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store, d.repo = src.intel, src.auth, src.store, \
+        src.repo
+    doc = d.research()
+    scope, part = research_part(doc, oid)
+    if V.canon(stated.get("scope")) != V.canon(scope):
+        fails.add("DERIVATION_MISMATCH", "research/scope",
+                  "stated %s, derived %s" % (V.canon(stated.get("scope")),
+                                             V.canon(scope)))
+    for name in RESEARCH_COLLECTIONS:
+        theirs = (stated.get("facts") or {}).get(name)
+        if V.canon(theirs) != V.canon(part[name]):
+            fails.add("DERIVATION_MISMATCH", "research/facts/%s" % name,
+                      "the package states other %s than the copy holds"
+                      % name)
+    subjects = set()
+    for q in part["questions"]:
+        subjects.update((q["question_id"], q["objective_id"]))
+    subjects.update(b["budget_id"] for b in part["budgets"])
+    subjects.update(c["catalog_id"] for c in part["catalogs"])
+    subjects.update(s["snapshot_id"] for s in part["snapshots"])
+    subjects.update(p["profile_id"] for p in part["profiles"])
+    subjects.update(x["attempt_id"] for x in part["launches"])
+    subjects.update(p["packet_id"] for p in part["packets"])
+    subjects.update(v["view_id"] for v in part["views"])
+    subjects.update(c["consumption_id"] for c in part["consumption"])
+    truth = {"research.json": doc,
+             "research_reground": V.rs_reground(doc, src.repo)}
+    derived = {}
+    for i in V.research_checks(truth):
+        if i["subject"] in subjects:
+            derived[(_authority_kind(i), str(i["subject"]))] = i
+    said = dict(((s.get("kind"), str(s.get("subject"))), s)
+                for s in stated.get("subjects") or [])
+    scan = dict(((_authority_kind(i), str(i.get("subject"))), i)
+                for i in src.research_items())
+    if sorted(said) != sorted(derived):
+        fails.add("DERIVATION_MISMATCH", "research/subjects",
+                  "stated %s, derived %s" % (sorted(said)[:6],
+                                             sorted(derived)[:6]))
+    for key, item in derived.items():
+        theirs = (said.get(key) or {}).get("checks")
+        if V.canon(theirs) != V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "research/subjects[%s:%s]/checks" % key,
+                      "stated %s, derived %s" % (theirs, item.get("checks")))
+        if V.canon((scan.get(key) or {}).get("checks")) != \
+                V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "research/checks[%s:%s]" % key,
+                      "derived %s, the scan's %s" % (
+                          item.get("checks"),
+                          (scan.get(key) or {}).get("checks")))
+    own = {}
+    for kind in V.RS_KINDS:
+        own[kind] = _verdict_of([i["checks"].get(kind)
+                                 for (k, _s), i in derived.items()
+                                 if k == kind])
+        said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
+            "verdict")
+        if said_kind != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "research/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said_kind, own[kind]))
+    whole = _verdict_of(list(own.values()))
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "research/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"subjects": len(derived), "readings": own, "research": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("ASSIGNMENTS", check_assignments),
           ("D-TF-71", check_terminal_usage),
@@ -1977,7 +2117,8 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("D-TF-92", check_publication), ("D-TF-94", check_engineering),
           ("D-TF-96/97", check_self_update),
           ("D-TF-100/101", check_changes),
-          ("D-TF-110/119", check_authority_plane))
+          ("D-TF-110/119", check_authority_plane),
+          ("D-TF-123/140", check_research_plane))
 
 
 def validate(folder, src):
@@ -2239,6 +2380,29 @@ FAULTS = [
              d["facts"]["reviews"], lambda r: r.get("grounding")))),
     ("a publication request dropped", "DERIVATION_MISMATCH",
      "authority.json", lambda d: d["facts"]["requests"].pop()),
+    # Work order 7: a package that says another thing than the ledger about
+    # what research was asked, what a stream reported or what its evidence
+    # grounded, or what a research reading found.
+    ("a research reading stated otherwise", "DERIVATION_MISMATCH",
+     "research.json",
+     lambda d: (lambda c: c.update({k: "FAIL" if v != "FAIL" else "PASS"
+                                    for k, v in c.items()}))(_first(
+         d["subjects"], lambda s: s["checks"])["checks"])),
+    ("the research document's verdict stated otherwise",
+     "DERIVATION_MISMATCH", "research.json",
+     lambda d: d.update(verdict="FAIL" if d.get("verdict") != "FAIL"
+                        else "PASS")),
+    ("a research packet's claim stated otherwise", "DERIVATION_MISMATCH",
+     "research.json",
+     lambda d: _first(d["facts"]["packets"], lambda p: p["payload"].get(
+         "responses"))["payload"]["responses"][0].update(
+         claim="another claim")),
+    ("a research packet dropped", "DERIVATION_MISMATCH", "research.json",
+     lambda d: d["facts"]["packets"].pop()),
+    ("a reading of a research view said to be another's",
+     "DERIVATION_MISMATCH", "research.json",
+     lambda d: _first(d["facts"]["consumption"], lambda c: True).update(
+         consumer="SOMEONE")),
 ]
 
 

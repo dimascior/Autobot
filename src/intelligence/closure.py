@@ -485,13 +485,21 @@ def _is_review_unit(node):
     return (node.get("organizational_role") or "").lower() == "reviewer"
 
 
-def _research_units(nodes):
+def _research_units(nodes, plan=None):
     # A retired unit needs no review: it was given up, with its reason.
+    # Work order 7: a research-fabric stream's unit is evidence for the
+    # Engineer and the Delegator, read through its question's
+    # CorroborationView, never an accepted result a review must cover.
+    fabric = set()
+    if plan is not None:
+        from .research_fabric import research_node_ids
+        fabric = research_node_ids(plan)
     return [n for n in nodes
             if n.get("realization_kind") == "TASK_CONTRACT"
             and n.get("work_profile") == "RESEARCH"
             and n.get("status") != "CANCELLED"
-            and not _is_review_unit(n)]
+            and not _is_review_unit(n)
+            and n["node_id"] not in fabric]
 
 
 def _judged_reviews(plan, nodes):
@@ -599,7 +607,7 @@ def unreviewed_research_units(plan, nodes):
     granularities of OPEN-8 cover every unit. A review that said
     NOT_EXAMINED, nothing, or no judgment covers none. A unit its review
     rejected is not listed here: ``rejected_research_units`` names it."""
-    research = _research_units(nodes)
+    research = _research_units(nodes, plan)
     if not research:
         return []
     judged = _judged_reviews(plan, nodes)
@@ -620,7 +628,7 @@ def rejected_research_units(plan, nodes):
     """DEC-25 (I-25, I-26): the research units whose newest examined review
     of them judged REJECT, each with that review: ``{"node", "review",
     "review_key", "review_sequence_id"}``, in node order."""
-    research = _research_units(nodes)
+    research = _research_units(nodes, plan)
     if not research:
         return []
     newest = _newest_judgments(_judged_reviews(plan, nodes))

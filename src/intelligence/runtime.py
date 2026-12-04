@@ -328,8 +328,12 @@ class AuthorityRuntime:
                  lease_seconds=3600, established_threshold=3,
                  engineer_model=None, repository_context=None,
                  isolate_read_only=True, chief_engineer_model=None,
-                 self_update=False, mail_settings=None):
+                 self_update=False, mail_settings=None,
+                 research_settings=None):
         self.isolate_read_only = isolate_read_only
+        # Work order 7: the [research] section, with the databases a
+        # research snapshot copies and where the copies go.
+        self.research_settings = dict(research_settings or {})
         # PROP-33, PROP-37 (I-48): the [mail] and [support] sections; an
         # objective keeps the values recorded at its first contract.
         self.mail_settings = dict(mail_settings or {})
@@ -481,6 +485,14 @@ class AuthorityRuntime:
                 "self_update", False)),
             mail_settings=dict(file_config.get("mail") or {},
                                **(file_config.get("support") or {})),
+            research_settings=dict(
+                file_config.get("research") or {},
+                databases={"intelligence.db": str(intelligence_db_path),
+                           "autobot.db": str(authority_db_path)},
+                snapshot_dir=str(data_dir / (file_config.get(
+                    "research") or {}).get("snapshot_dir",
+                                           "research-snapshots")),
+                project_root=str(project_root)),
             repository_context=authority_section.get(
                 "repository_context",
                 "repository %s, canonical ref %s"
@@ -619,7 +631,27 @@ class AuthorityRuntime:
             launch=getattr(self, "launch", None),
             # D-TF-114, D-TF-115: the production setting.
             review_obligations=True)
+        if self.research_settings:
+            self._start_research(self._driver)
         return self._driver
+
+    def _start_research(self, driver):
+        """Work order 7: research sessions read frozen copies of the
+        databases (the Taskforce takes one per question), and the
+        ResearchCatalog is recorded at the driver's start from stable local
+        sources."""
+        from . import deployment
+        from . import research_fabric as rf
+        settings = dict(self.research_settings)
+        driver.taskforce.research = {
+            "databases": settings.get("databases") or {},
+            "snapshot_dir": settings.get("snapshot_dir"),
+            "lease": "held by the driver that took it (%s)" % self._holder}
+        entries = rf.gather_catalog(
+            repo_path=self._repo_path, code_root=str(deployment.code_root()),
+            databases=settings.get("databases"), settings=settings)
+        rf.record_catalog(self.plan, rf.catalog_payload(entries),
+                          instant(self.clock.now()))
 
     # -------------------------------------------------------------- public
 

@@ -189,6 +189,42 @@ def _instructions(name, provider, value, args):
     return text
 
 
+EXTRA_INSTRUCTIONS = "developer_instructions_extra"
+
+
+def _extended(name, spec, routes):
+    """Work order 7: a route may name another it ``extends``: it takes that
+    route's agent, model, effort, provider_args and developer_instructions,
+    replaces whatever it states itself, and appends its own
+    ``developer_instructions_extra`` to the instructions. The browser
+    research route is the Luna route with web search on and the external
+    research rules added: one model, its own route identity."""
+    if not isinstance(spec, dict) or "extends" not in spec:
+        return spec
+    base_name = spec.get("extends")
+    base = routes.get(base_name) if isinstance(base_name, str) else None
+    if not isinstance(base, dict):
+        raise RoutingError("[routing.routes.%s] extends %r, which is not"
+                           " declared" % (name, base_name))
+    if "extends" in base:
+        raise RoutingError("[routing.routes.%s] extends %s, which extends"
+                           " another route; one level only" % (name,
+                                                               base_name))
+    merged = dict(base)
+    for key, value in spec.items():
+        if key not in ("extends", EXTRA_INSTRUCTIONS):
+            merged[key] = value
+    extra = spec.get(EXTRA_INSTRUCTIONS)
+    if extra is not None:
+        if not (isinstance(extra, str) and extra.strip()):
+            raise RoutingError("[routing.routes.%s] %s must be text"
+                               % (name, EXTRA_INSTRUCTIONS))
+        merged[INSTRUCTIONS_SETTING] = (
+            (merged.get(INSTRUCTIONS_SETTING) or "").rstrip("\n")
+            + "\n\n" + extra.strip("\n") + "\n")
+    return merged
+
+
 def _route(name, spec):
     if not isinstance(spec, dict):
         raise RoutingError("[routing.routes.%s] must be a table" % name)
@@ -241,6 +277,7 @@ class RoutingPolicy:
                  utility=None, escalate=()):
         self._routes = {}
         for name, spec in routes.items():
+            spec = _extended(name, spec, routes)
             self._routes[_text(name, "a route name")] = _route(name, spec)
         self.default = self._known(default, "default")
         self.escalation = self._known(escalation, "escalation") \

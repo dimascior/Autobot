@@ -247,6 +247,16 @@ def row_sha256(row):
     return address_of(canonical(row).encode("utf-8"))
 
 
+def file_sha256(path):
+    """A file's bytes as a sha256 address, read in pieces (work order 7: a
+    research snapshot's copy, as it is on disk now)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return "sha256:" + h.hexdigest()
+
+
 def now_utc():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -3126,6 +3136,142 @@ class Ledger:
                 "deployments": events(SU_DEPLOYMENT_KINDS),
                 "received": received}
 
+    def research(self):
+        """Work order 7: the Research Fabric's records as written (budgets,
+        questions, units with their nodes and sequences, catalogs,
+        snapshots with their copies as they are on disk now, profiles,
+        launches with the attempt, session and assignment each names,
+        packets with their grounding, corroboration views, consumption
+        records with whether the reasoning record they name exists) and
+        any CODEAPI terminal a research attempt held. A table the plan
+        store does not have (one written before work order 7) reads as
+        empty."""
+        names = {id(conn): {r["name"] for r in fetch(
+            conn, "SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for conn in (self.auth, self.intel)}
+
+        def rows(conn, sql, args=()):
+            table = re.search(r"\bFROM\s+(\w+)", sql).group(1)
+            if table not in names[id(conn)]:
+                return []
+            return [dict(r) for r in fetch(conn, sql, args)]
+
+        def parsed(row, keys, table):
+            out = dict(row)
+            for k, default in keys:
+                value = loads(row.get(k), default)
+                out[k] = default if value is None else value
+            out["source"] = self.plan_ref(table, row)
+            return out
+
+        questions = [parsed(r, (("payload", {}), ("request", {})),
+                            "research_questions")
+                     for r in rows(self.intel, "SELECT * FROM"
+                                   " research_questions ORDER BY rowid")]
+        budgets = [parsed(r, (("payload", {}),), "research_budgets")
+                   for r in rows(self.intel, "SELECT * FROM research_budgets"
+                                 " ORDER BY rowid")]
+        units = []
+        for r in rows(self.intel, "SELECT * FROM research_units ORDER BY"
+                                  " rowid"):
+            node = first(self.intel, "SELECT status, capability,"
+                                     " organizational_role, work_profile,"
+                                     " realization_kind FROM"
+                                     " orchestration_nodes WHERE node_id = ?",
+                         (r["node_id"],))
+            seqs = [b["sequence_id"] for b in rows(
+                self.intel, "SELECT sequence_id FROM"
+                            " orchestration_authority_bindings WHERE"
+                            " node_id = ? ORDER BY binding_ordinal, rowid",
+                (r["node_id"],)) if b["sequence_id"]]
+            units.append(dict(r, node=dict(node) if node else None,
+                              sequences=seqs,
+                              source=self.plan_ref("research_units", r)))
+        catalogs = [parsed(r, (("payload", {}),), "research_catalogs")
+                    for r in rows(self.intel, "SELECT * FROM"
+                                  " research_catalogs ORDER BY rowid")]
+        snapshots = []
+        for r in rows(self.intel, "SELECT * FROM research_snapshots ORDER BY"
+                                  " rowid"):
+            out = parsed(r, (("payload", {}),), "research_snapshots")
+            now = []
+            for c in out["payload"].get("copies") or []:
+                path = c.get("path")
+                ok = bool(path) and os.path.isfile(path)
+                now.append({"database": c.get("database"), "exists": ok,
+                            "sha256": file_sha256(path) if ok else None})
+            out["copies_now"] = now
+            snapshots.append(out)
+        profiles = [parsed(r, (("payload", {}),), "research_profiles")
+                    for r in rows(self.intel, "SELECT * FROM"
+                                  " research_profiles ORDER BY rowid")]
+        launches = []
+        for r in rows(self.intel, "SELECT * FROM research_launches ORDER BY"
+                                  " rowid"):
+            out = parsed(r, (("staged", {}),), "research_launches")
+            att = first(self.auth, "SELECT sequence_id, state FROM attempts"
+                                   " WHERE attempt_id = ?",
+                        (r["attempt_id"],))
+            call = first(self.auth, "SELECT call_id, native_session_id FROM"
+                                    " attempt_calls WHERE attempt_id = ?",
+                         (r["attempt_id"],))
+            asg = first(self.intel, "SELECT assignment_id, sequence_id,"
+                                    " specialist_id, call_id, execution FROM"
+                                    " project_assignments WHERE"
+                                    " assignment_id = ?",
+                        (r["assignment_id"],)) if r["assignment_id"] else None
+            sp = first(self.intel, "SELECT handle, route, offers FROM"
+                                   " specialists WHERE specialist_id = ?",
+                       (asg["specialist_id"],)) if asg else None
+            asg = dict(asg) if asg else None
+            execution = loads(asg.pop("execution"), {}) if asg else None
+            out["attempt"] = dict(att) if att else None
+            out["call"] = dict(call) if call else None
+            out["assignment"] = asg
+            out["source_revision"] = (execution or {}).get("source_revision")
+            out["specialist"] = {"handle": sp["handle"],
+                                 "route": loads(sp["route"], {}) or {},
+                                 "offers": loads(sp["offers"], []) or []} \
+                if sp else None
+            launches.append(out)
+        packets = [parsed(r, (("payload", {}), ("grounding", []),
+                              ("telemetry", {})), "review_packets")
+                   for r in rows(self.intel, "SELECT * FROM review_packets"
+                                 " ORDER BY rowid")]
+        views = [parsed(r, (("payload", {}), ("packet_ids", [])),
+                        "corroboration_views")
+                 for r in rows(self.intel, "SELECT * FROM corroboration_views"
+                               " ORDER BY rowid")]
+        consumption = []
+        for r in rows(self.intel, "SELECT * FROM research_consumption ORDER"
+                                  " BY rowid"):
+            out = parsed(r, (("packet_ids", []),), "research_consumption")
+            kind, _sep, digest_ = str(r["reasoning_record"]).partition(":")
+            if kind == "orchestration":
+                found = first(self.intel, "SELECT 1 FROM"
+                                          " orchestration_reasoning WHERE"
+                                          " input_digest = ?", (digest_,))
+            elif kind == "assessment":
+                found = first(self.intel, "SELECT 1 FROM meta WHERE key = ?",
+                              (r["reasoning_record"],))
+            else:
+                found = None
+            out["record_found"] = found is not None
+            consumption.append(out)
+        research_attempts = {x["attempt_id"] for x in launches}
+        terminals = [{"port": t["port"], "terminal_id": t["terminal_id"],
+                      "holder_attempt": t["holder_attempt"],
+                      "lent_utc": t["lent_utc"]}
+                     for t in rows(self.intel, "SELECT * FROM"
+                                   " codeapi_terminals ORDER BY port,"
+                                   " terminal_id")
+                     if t["holder_attempt"] in research_attempts]
+        return {"questions": questions, "budgets": budgets, "units": units,
+                "catalogs": catalogs, "snapshots": snapshots,
+                "profiles": profiles, "launches": launches,
+                "packets": packets, "views": views,
+                "consumption": consumption, "terminals": terminals}
+
     def mail(self):
         """D-TF-82: the organization's mail as the plan store records it.
         Each message with its events, whether its body hashes to its
@@ -3979,6 +4125,7 @@ def build(args):
     changes = ledger.changes()
     seats = ledger.seats()
     authority = ledger.authority()
+    research = ledger.research()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -4084,6 +4231,7 @@ def build(args):
     write("changes.json", changes)
     write("seats.json", seats)
     write("authority.json", authority)
+    write("research.json", research)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)

@@ -1506,6 +1506,123 @@ def authority_document(objective_id, facts, items):
             "verdict": _reading_verdict(own)}
 
 
+# --------------------------------------- the Research Fabric (work order 7)
+
+# Each research reading and the requirement row it is the production
+# evidence of.
+RESEARCH_READINGS = (("RESEARCH_QUESTION", "D-TF-123"),
+                     ("RESEARCH_FANOUT", "D-TF-123"),
+                     ("RESEARCH_BUDGET", "D-TF-124"),
+                     ("SESSION_CONTEXT_PROFILE", "D-TF-125"),
+                     ("RESEARCH_CATALOG", "D-TF-126"),
+                     ("REVIEW_PACKET", "D-TF-127"),
+                     ("EVIDENCE_REFERENCE", "D-TF-128"),
+                     ("RESEARCH_DATABASE_SNAPSHOT", "D-TF-129"),
+                     ("RESEARCH_TERMINAL_ISOLATION", "D-TF-130"),
+                     ("RESEARCH_ROUTE", "D-TF-131"),
+                     ("EXTERNAL_EVIDENCE", "D-TF-132"),
+                     ("CORROBORATION", "D-TF-134"),
+                     ("RESEARCH_STREAM_INDEPENDENCE", "D-TF-137"),
+                     ("RESEARCH_CONSUMPTION", "D-TF-138"),
+                     ("RESEARCH_CONTEXT_EFFECTIVENESS", "D-TF-139"),
+                     ("RESEARCH_PACKET_FRESHNESS", "D-TF-140"))
+
+
+def research_scope(doc, objective_id):
+    """An objective's part of the research facts, by one rule the validator
+    applies too: its questions, their launches' attempts, and the
+    snapshots, profiles and catalogs those launches name."""
+    mine = sorted(q["question_id"] for q in doc.get("questions") or []
+                  if q["objective_id"] == objective_id)
+    launches = [x for x in doc.get("launches") or []
+                if x["question_id"] in set(mine)]
+    return {"objective_id": objective_id, "questions": mine,
+            "attempts": sorted(x["attempt_id"] for x in launches),
+            "snapshots": sorted({x["snapshot_id"] for x in launches
+                                 if x.get("snapshot_id")}),
+            "profiles": sorted({x["profile_id"] for x in launches
+                                if x.get("profile_id")}),
+            "catalogs": sorted({x["catalog_id"] for x in launches
+                                if x.get("catalog_id")})}
+
+
+def research_facts(doc, scope):
+    """The research facts of one objective's scope."""
+    qs = set(scope["questions"])
+    atts = set(scope["attempts"])
+    packets = [p for p in doc.get("packets") or [] if p["question_id"] in qs]
+    views = [v for v in doc.get("views") or [] if v["question_id"] in qs]
+    return {
+        "questions": [q for q in doc.get("questions") or []
+                      if q["question_id"] in qs],
+        "budgets": [b for b in doc.get("budgets") or []
+                    if b["objective_id"] == scope["objective_id"]],
+        "units": [u for u in doc.get("units") or []
+                  if u["question_id"] in qs],
+        "catalogs": [c for c in doc.get("catalogs") or []
+                     if c["catalog_id"] in set(scope["catalogs"])],
+        "snapshots": [s for s in doc.get("snapshots") or []
+                      if s["snapshot_id"] in set(scope["snapshots"])],
+        "profiles": [p for p in doc.get("profiles") or []
+                     if p["profile_id"] in set(scope["profiles"])],
+        "launches": [x for x in doc.get("launches") or []
+                     if x["attempt_id"] in atts],
+        "packets": packets, "views": views,
+        "consumption": [c for c in doc.get("consumption") or []
+                        if c["question_id"] in qs],
+        "terminals": [t for t in doc.get("terminals") or []
+                      if t["holder_attempt"] in atts]}
+
+
+def research_subjects(facts):
+    """The subjects the verifier names for one objective's research."""
+    out = set()
+    for q in facts["questions"]:
+        out.update((q["question_id"], q["objective_id"]))
+    out.update(b["budget_id"] for b in facts["budgets"])
+    out.update(c["catalog_id"] for c in facts["catalogs"])
+    out.update(s["snapshot_id"] for s in facts["snapshots"])
+    out.update(p["profile_id"] for p in facts["profiles"])
+    out.update(x["attempt_id"] for x in facts["launches"])
+    out.update(p["packet_id"] for p in facts["packets"])
+    out.update(v["view_id"] for v in facts["views"])
+    out.update(c["consumption_id"] for c in facts["consumption"])
+    return out
+
+
+def research_document(objective_id, facts, items):
+    """Work order 7 in a package: one objective's research facts (its
+    questions, units, launches, packets, views, consumption, and the
+    snapshots, profiles and catalogs they name), each verifier reading of
+    them, each reading's verdict with its requirement row, and the
+    document's verdict."""
+    subjects = research_subjects(facts)
+    kept = [i for i in items or [] if i.get("subject") in subjects]
+    stated = [{"kind": authority_kind(i), "subject": i.get("subject"),
+               "when": i.get("when"), "checks": i.get("checks") or {},
+               "problems": i.get("problems") or [],
+               "located": {"verdict": verdict(
+                   "objectives.json", "/research[subject=%s]"
+                   % i.get("subject"))}}
+              for i in sorted(kept, key=lambda i: (
+                  authority_kind(i), str(i.get("subject"))))]
+    readings = {}
+    for kind, rid in RESEARCH_READINGS:
+        rows = [{"subject": s["subject"], "verdict": s["checks"][kind]}
+                for s in stated if s["kind"] == kind]
+        readings[kind] = {
+            "requirement": rid,
+            "verdict": _reading_verdict([r["verdict"] for r in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]" % rid)}
+    own = [r["verdict"] for r in readings.values()
+           if r["verdict"] != "NOT_APPLICABLE"]
+    return {"objective_id": objective_id, "facts": facts,
+            "subjects": stated, "readings": readings,
+            "verdict": _reading_verdict(own)}
+
+
 # ------------------------------------- objective realization (2026-12-02)
 
 # Each reading, the requirement row it is the production evidence of, and
@@ -2833,6 +2950,27 @@ class Package:
                                                "/authority")}
         self.emit("authority.json", body)
 
+    # -- the Research Fabric (work order 7) ----------------------------------
+    def research(self):
+        """The objective's research, when it asked any: emitted only then,
+        so a package of other work keeps the documents it always had."""
+        g = self.g
+        doc = g.facts.get("research.json")
+        if doc is None:
+            return
+        scope = research_scope(doc, self.o.oid)
+        if not scope["questions"]:
+            return
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "research") or []
+        body = research_document(self.o.oid, research_facts(doc, scope),
+                                 items)
+        body["scope"] = scope
+        body["located"] = {"facts": fact("research.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/research")}
+        self.emit("research.json", body)
+
     # -- the work order's records, one document each (phase 18) --------------
     def realization_records(self):
         """The records the readings rest on, for the objective and those
@@ -3188,6 +3326,7 @@ def main(argv=None):
         pkg.changes()
         pkg.self_update()
         pkg.authority()
+        pkg.research()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

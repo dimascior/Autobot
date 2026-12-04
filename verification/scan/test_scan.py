@@ -3012,7 +3012,7 @@ class RequirementFileTests(unittest.TestCase):
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
         | set(verify.CH_KINDS) | set(verify.PE_KINDS) \
         | set(verify.SEAT_KINDS) | set(verify.DA_KINDS) \
-        | set(verify.AU_KINDS)
+        | set(verify.AU_KINDS) | set(verify.RS_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -7627,6 +7627,219 @@ class AuthorityFactsReadTests(unittest.TestCase):
                    for i in verify.authority_checks(truth)
                    if "FAIL" in i["checks"].values()]
         self.assertEqual(failing, [])
+
+
+class ResearchReadingTests(unittest.TestCase):
+    """Work order 7, phase 24: a research question's real records, made by
+    the research fabric in a driven world, are read alike by the extractor
+    and the verifier; every research reading passes on them; and every
+    research fault planted into a copy is caught."""
+
+    def _world(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests", "autobot"))
+        try:
+            import test_research_fabric as rfw
+        finally:
+            sys.path.pop(0)
+        world = rfw._ResearchCase()
+        world.setUp()
+        self.addCleanup(world.tearDown)
+        world._good("librarian")
+        world._git_answer("historian")
+        world._drive(rfw._Delegator([rfw._request()],
+                                    rfw._after_research()), {}, halt=False)
+        return world
+
+    def _read(self, world):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        paths = {}
+        for name in extract.DATABASES:
+            paths[name] = os.path.join(tmp, name)
+            source = sqlite3.connect(str(world.dir / name))
+            copy = sqlite3.connect(paths[name])
+            source.backup(copy)
+            copy.close()
+            source.close()
+        store, repo = str(world.rt.store.root), str(world.repo)
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns),
+                                extract.Store(store), repo, None,
+                                {}).research()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        d = verify.Derivation(snaps, verify.Store(store), repo, None, {})
+        derived = d.research()
+        return stated, derived, {
+            "research.json": derived,
+            "research_reground": verify.rs_reground(derived, repo)}
+
+    def test_a_question_reads_alike_and_every_reading_passes(self):
+        stated, derived, truth = self._read(self._world())
+        out = []
+        verify.diff(stated, derived, "research.json", out)
+        self.assertEqual(out, [])
+        items = verify.research_checks(truth)
+        failing = [(i["subject"], i["problems"]) for i in items
+                   if "FAIL" in i["checks"].values()]
+        self.assertEqual(failing, [])
+        kinds = {k for i in items for k in i["checks"]}
+        for kind in ("RESEARCH_QUESTION", "RESEARCH_BUDGET",
+                     "SESSION_CONTEXT_PROFILE", "REVIEW_PACKET",
+                     "EVIDENCE_REFERENCE", "RESEARCH_STREAM_INDEPENDENCE",
+                     "RESEARCH_ROUTE", "CORROBORATION",
+                     "RESEARCH_PACKET_FRESHNESS", "RESEARCH_FANOUT",
+                     "RESEARCH_CONSUMPTION",
+                     "RESEARCH_CONTEXT_EFFECTIVENESS",
+                     "RESEARCH_TERMINAL_ISOLATION"):
+            self.assertIn(kind, kinds)
+        self.assertEqual(sorted(verify.RS_KINDS), sorted(
+            k for _t, ks, _p in verify.RS_FAULTS for k in ks))
+
+    def test_every_planted_research_fault_is_caught(self):
+        _stated, _derived, truth = self._read(self._world())
+        matrix = verify.run_research_matrix(truth)
+        self.assertEqual(len(matrix), len(verify.RS_FAULTS))
+        self.assertEqual([m["fault"] for m in matrix
+                          if m["caught"] is False], [])
+        planted = {m["expected"] for m in matrix if m["caught"]}
+        for kind in ("RESEARCH_QUESTION", "RESEARCH_BUDGET",
+                     "REVIEW_PACKET", "EVIDENCE_REFERENCE",
+                     "RESEARCH_STREAM_INDEPENDENCE", "CORROBORATION",
+                     "RESEARCH_FANOUT", "RESEARCH_CONSUMPTION",
+                     "RESEARCH_TERMINAL_ISOLATION"):
+            self.assertIn(kind, planted)
+
+    def test_a_snapshot_and_web_evidence_are_read_and_checked(self):
+        """The world above has no snapshot and no web evidence: here they
+        are made by hand on the verifier's own facts."""
+        sys.path.insert(0, os.path.join(ROOT, "src"))
+        try:
+            from intelligence import research_fabric as rf
+        finally:
+            sys.path.pop(0)
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        live = os.path.join(tmp, "intelligence.db")
+        db = sqlite3.connect(live)
+        db.execute("CREATE TABLE objectives (objective_id TEXT, status"
+                   " TEXT)")
+        db.execute("INSERT INTO objectives VALUES ('o1', 'ACTIVE')")
+        db.commit()
+        db.close()
+        sources = [{"database": "intelligence.db", "path": live,
+                    "sha256_before": verify.hash_path(live),
+                    "sha256_after": verify.hash_path(live),
+                    "stable": True}]
+        copies = [{"database": "intelligence.db",
+                   "sha256": verify.hash_path(live),
+                   "bytes": os.path.getsize(live)}]
+        payload = {"kind": "ResearchSnapshot", "rule": rf.RULE,
+                   "sources": sources, "copies": copies,
+                   "taken_from_utc": "t", "taken_until_utc": "t",
+                   "lease": "x", "generation": "g"}
+        sid = rf.snapshot_id_of(payload)
+        stored = dict(payload, directory=tmp, copies=[dict(
+            copies[0], path=live)])
+        doc = {"snapshots": [{"snapshot_id": sid, "payload": stored,
+                              "created_utc": "t",
+                              "copies_now": [{"database": "intelligence.db",
+                                              "exists": True,
+                                              "sha256": verify.hash_path(
+                                                  live)}]}]}
+        items = verify.research_checks({"research.json": doc})
+        self.assertEqual([(i["subject"], i["checks"]) for i in items],
+                         [(sid, {"RESEARCH_DATABASE_SNAPSHOT": "PASS"})])
+        self.assertEqual(verify.rs_ground(
+            {"surface": "DATABASE", "evidence_id": "e1",
+             "locator": {"snapshot_id": sid, "database": "intelligence.db",
+                         "table": "objectives", "key": {"objective_id": "o1"},
+                         "field": "status"}, "quote": "ACTIVE"},
+            tmp, None, {sid: stored}, None), "VALID")
+        web = {"surface": "WEB", "evidence_id": "e1",
+               "locator": {"url": "https://example.org/a",
+                           "retrieved_utc": "2026-12-04T00:00Z",
+                           "category": "primary"}, "quote": "a statement"}
+        self.assertEqual(verify.rs_ground(web, tmp, None, {}, None),
+                         "EXTERNAL")
+        self.assertEqual(verify._rs_quality(web), "EXTERNAL_PRIMARY")
+        self.assertEqual(verify._rs_freshness(web, None, None,
+                                              "2026-12-20T00:00Z")["state"],
+                         "FRESH")
+        self.assertEqual(verify._rs_freshness(web, None, None,
+                                              "2027-02-20T00:00Z")["state"],
+                         "STALE")
+        changed = dict(doc["snapshots"][0], copies_now=[{
+            "database": "intelligence.db", "exists": True,
+            "sha256": "sha256:" + "e" * 64}])
+        items = verify.research_checks({"research.json": {
+            "snapshots": [changed]}})
+        self.assertEqual(items[0]["checks"],
+                         {"RESEARCH_DATABASE_SNAPSHOT": "FAIL"})
+        # Written by another connection during the copy: in WAL mode the
+        # main file's bytes may not move, its data_version does.
+        written = dict(doc["snapshots"][0], payload=dict(stored, sources=[
+            dict(sources[0], data_version=[1, 2])]))
+        items = verify.research_checks({"research.json": {
+            "snapshots": [written]}})
+        self.assertEqual(items[0]["checks"],
+                         {"RESEARCH_DATABASE_SNAPSHOT": "FAIL"})
+        self.assertTrue(any("another connection" in p
+                            for p in items[0]["problems"]))
+
+    def test_a_file_changed_since_it_was_cited_reads_alike(self):
+        """Both tools say whether a cited file is still the same at the
+        revision the session was given, with the same blob id."""
+        import subprocess
+        sys.path.insert(0, os.path.join(ROOT, "src"))
+        try:
+            from intelligence import research_fabric as rf
+        finally:
+            sys.path.pop(0)
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+
+        def git(*args):
+            return subprocess.run(
+                ["git", "-C", tmp, "-c", "user.email=t@test.invalid", "-c",
+                 "user.name=t"] + list(args), capture_output=True,
+                text=True, check=True).stdout.strip()
+        git("init", "-q")
+        with open(os.path.join(tmp, "a.txt"), "w", newline="\n") as fh:
+            fh.write("one\n")
+        git("add", "a.txt")
+        git("commit", "-q", "-m", "A")
+        first = git("rev-parse", "HEAD")
+        with open(os.path.join(tmp, "a.txt"), "w", newline="\n") as fh:
+            fh.write("two\n")
+        git("commit", "-q", "-am", "B")
+        second = git("rev-parse", "HEAD")
+        git("rm", "-q", "a.txt")
+        git("commit", "-q", "-m", "C")
+        third = git("rev-parse", "HEAD")
+        ev = {"surface": "SOURCE", "evidence_id": "e1",
+              "locator": {"commit": first, "path": "a.txt", "lines": "L1"},
+              "quote": "one"}
+        for revision, state in ((first, "CURRENT"), (second, "CHANGED_SINCE"),
+                                (third, "REMOVED_SINCE")):
+            mine = verify._rs_freshness(ev, revision, None, "t", tmp)
+            theirs = rf.freshness(ev, {"repo_path": tmp,
+                                       "revision": revision})
+            self.assertEqual(mine["state"], state)
+            self.assertEqual(mine, theirs)
+        # Cited at a commit the session's revision does not descend from.
+        newer = dict(ev, locator=dict(ev["locator"], commit=second),
+                     quote="two")
+        mine = verify._rs_freshness(newer, first, None, "t", tmp)
+        self.assertEqual(mine["state"], "IMMUTABLE")
+        self.assertEqual(mine, rf.freshness(newer, {"repo_path": tmp,
+                                                    "revision": first}))
 
 
 class AuthorityPackageTests(unittest.TestCase):

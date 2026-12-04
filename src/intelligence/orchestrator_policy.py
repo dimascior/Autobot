@@ -93,6 +93,30 @@ REQUEST_ENGINEERING_DECISION: a technical question for the Engineer.
   node_id (required): the key of the unit it concerns.
   question (required).
 
+REQUEST_RESEARCH: a research question for the research streams. Each stream
+  is its own read-only session that collects evidence from one kind of
+  source. What they report comes back to you, and to the Engineer, under
+  "## Research" as a corroboration view: which streams support or
+  contradict each subquestion, over how many kinds of evidence and how many
+  distinct sources. It is evidence for your reasoning, never authority.
+  question_key (required): a short lowercase key, unique in the run.
+  question (required): what the run needs to know.
+  subquestions (required): 1 to 8 questions, as {"key": "q1", "text":
+    "..."}; each is answered by every stream.
+  streams (required): "all", "internal", "browser", or a list of names.
+    Internal: documentation, history, source, state, evidence, runtime,
+    resources, requirements, tester, challenge. Browser (web): web_primary,
+    web_technical, web_field. Pick the streams the question needs.
+  question_type (optional): CURRENT_BEHAVIOR (default),
+    INTENDED_REQUIREMENT, PRODUCTION_HISTORY or EXTERNAL_PROMISE: which
+    evidence counts most.
+  evidence_priorities (optional): a list of what evidence you value most.
+  Research spends its own budget, shown under "## Research", never the
+  objective's contracts or attempts. A research stream's unit needs no
+  review and does not hold the run open: retire a stuck one when the run
+  can do without it. A finding that rests only on web sources needs local
+  evidence before it changes code.
+
 COMPLETE_RUN: the objective is achieved; every unit is complete or retired,
   and every research result that was not retired, and every source change
   you had reviewed, has a review that examined it and accepts it (ACCEPT or
@@ -488,6 +512,31 @@ def _render_orchestrator_view(view):
                 c.get("candidate_id"), c.get("relation"), c.get("status"),
                 " -> %s" % c["objective_id"] if c.get("objective_id")
                 else "", (c.get("objective") or "")[:200]))
+
+    # Work order 7: what the run's research streams reported, as compact
+    # corroboration views, and the research capacity and budget.
+    research = data.get("research") or {}
+    if research:
+        prompt_parts.append("\n## Research\n")
+        cap = research.get("capacity") or {}
+        lines = []
+        for kind in ("INTERNAL", "BROWSER"):
+            c = cap.get(kind) or {}
+            if c.get("capacity"):
+                lines.append("%s streams: %d of %d sessions free" % (
+                    kind.lower(), c.get("free", 0), c["capacity"]))
+        budget = research.get("budget") or {}
+        limits, used = budget.get("limits") or {}, budget.get("used") or {}
+        if limits:
+            lines.append(
+                "Research budget (apart from the engineering budget):"
+                " %d of %d questions asked; %d of %d packets"
+                % (used.get("questions", 0), limits.get("max_questions", 0),
+                   used.get("packets", 0), limits.get("max_packets", 0)))
+        prompt_parts += lines
+        for v in research.get("views") or []:
+            prompt_parts.append("")
+            prompt_parts.append(v.get("text") or "")
 
     taskforce = data.get("taskforce", {})
     if taskforce:

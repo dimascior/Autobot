@@ -126,7 +126,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
                  "mail.json", "realization.json", "publication.json",
                  "engineering.json", "self_update.json", "changes.json",
-                 "seats.json", "authority.json")
+                 "seats.json", "authority.json", "research.json")
 VERDICTS =("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -3003,6 +3003,140 @@ class Derivation:
                 "support_demotions": demotions, "occupancy": occupancy,
                 "retries": retries}
 
+    def research(self):
+        """Work order 7, re-derived on the verifier's own reading of the
+        snapshots: the Research Fabric's rows (budgets, questions, units with
+        their nodes and sequences, catalogs, snapshots with their copies as
+        they are on disk now, profiles, launches with the attempt, call and
+        assignment each names, packets, views, consumption records with
+        whether their reasoning record exists) and the CODEAPI terminals a
+        research attempt held. A table the plan store does not have reads as
+        empty."""
+        names = {
+            snap: {r["name"] for r in getattr(self, snap).rows(
+                "SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for snap in ("auth", "intel")}
+
+        def read(snap, sql, args=()):
+            if re.search(r"\bFROM\s+(\w+)", sql).group(1) not in names[snap]:
+                return []
+            return [dict(r) for r in getattr(self, snap).rows(sql, args)]
+
+        def one(snap, sql, args=()):
+            found = read(snap, sql, args)
+            return found[0] if found else None
+
+        def fields(row, keys, table):
+            out = dict(row)
+            for name, default in keys:
+                value = parse(row.get(name), default)
+                out[name] = default if value is None else value
+            out["source"] = self.pref(table, row)
+            return out
+
+        questions = [fields(r, (("payload", {}), ("request", {})),
+                            "research_questions")
+                     for r in read("intel", "SELECT * FROM research_questions"
+                                            " ORDER BY rowid")]
+        budgets = [fields(r, (("payload", {}),), "research_budgets")
+                   for r in read("intel", "SELECT * FROM research_budgets"
+                                          " ORDER BY rowid")]
+        units = []
+        for r in read("intel", "SELECT * FROM research_units ORDER BY rowid"):
+            node = one("intel", "SELECT status, capability,"
+                                " organizational_role, work_profile,"
+                                " realization_kind FROM orchestration_nodes"
+                                " WHERE node_id = ?", (r["node_id"],))
+            seqs = [b["sequence_id"] for b in read(
+                "intel", "SELECT sequence_id FROM"
+                         " orchestration_authority_bindings WHERE node_id = ?"
+                         " ORDER BY binding_ordinal, rowid", (r["node_id"],))
+                if b["sequence_id"]]
+            units.append(dict(r, node=node, sequences=seqs,
+                              source=self.pref("research_units", r)))
+        catalogs = [fields(r, (("payload", {}),), "research_catalogs")
+                    for r in read("intel", "SELECT * FROM research_catalogs"
+                                           " ORDER BY rowid")]
+        snapshots = []
+        for r in read("intel", "SELECT * FROM research_snapshots ORDER BY"
+                               " rowid"):
+            out = fields(r, (("payload", {}),), "research_snapshots")
+            now = []
+            for c in out["payload"].get("copies") or []:
+                path = c.get("path")
+                ok = bool(path) and os.path.isfile(path)
+                now.append({"database": c.get("database"), "exists": ok,
+                            "sha256": hash_path(path) if ok else None})
+            out["copies_now"] = now
+            snapshots.append(out)
+        profiles = [fields(r, (("payload", {}),), "research_profiles")
+                    for r in read("intel", "SELECT * FROM research_profiles"
+                                           " ORDER BY rowid")]
+        launches = []
+        for r in read("intel", "SELECT * FROM research_launches ORDER BY"
+                               " rowid"):
+            out = fields(r, (("staged", {}),), "research_launches")
+            att = one("auth", "SELECT sequence_id, state FROM attempts WHERE"
+                              " attempt_id = ?", (r["attempt_id"],))
+            call = one("auth", "SELECT call_id, native_session_id FROM"
+                               " attempt_calls WHERE attempt_id = ?",
+                       (r["attempt_id"],))
+            asg = one("intel", "SELECT assignment_id, sequence_id,"
+                               " specialist_id, call_id, execution FROM"
+                               " project_assignments WHERE assignment_id = ?",
+                      (r["assignment_id"],)) if r["assignment_id"] else None
+            sp = one("intel", "SELECT handle, route, offers FROM specialists"
+                              " WHERE specialist_id = ?",
+                     (asg["specialist_id"],)) if asg else None
+            asg = dict(asg) if asg else None
+            execution = parse(asg.pop("execution"), {}) if asg else None
+            out["attempt"] = att
+            out["call"] = call
+            out["assignment"] = asg
+            out["source_revision"] = (execution or {}).get("source_revision")
+            out["specialist"] = {"handle": sp["handle"],
+                                 "route": parse(sp["route"], {}) or {},
+                                 "offers": parse(sp["offers"], []) or []} \
+                if sp else None
+            launches.append(out)
+        packets = [fields(r, (("payload", {}), ("grounding", []),
+                              ("telemetry", {})), "review_packets")
+                   for r in read("intel", "SELECT * FROM review_packets"
+                                          " ORDER BY rowid")]
+        views = [fields(r, (("payload", {}), ("packet_ids", [])),
+                        "corroboration_views")
+                 for r in read("intel", "SELECT * FROM corroboration_views"
+                                        " ORDER BY rowid")]
+        consumption = []
+        for r in read("intel", "SELECT * FROM research_consumption ORDER BY"
+                               " rowid"):
+            out = fields(r, (("packet_ids", []),), "research_consumption")
+            kind, _sep, found_digest = str(r["reasoning_record"]).partition(
+                ":")
+            if kind == "orchestration":
+                found = one("intel", "SELECT 1 FROM orchestration_reasoning"
+                                     " WHERE input_digest = ?",
+                            (found_digest,))
+            elif kind == "assessment":
+                found = one("intel", "SELECT 1 FROM meta WHERE key = ?",
+                            (r["reasoning_record"],))
+            else:
+                found = None
+            out["record_found"] = found is not None
+            consumption.append(out)
+        held = {x["attempt_id"] for x in launches}
+        terminals = [{"port": t["port"], "terminal_id": t["terminal_id"],
+                      "holder_attempt": t["holder_attempt"],
+                      "lent_utc": t["lent_utc"]}
+                     for t in read("intel", "SELECT * FROM codeapi_terminals"
+                                            " ORDER BY port, terminal_id")
+                     if t["holder_attempt"] in held]
+        return {"questions": questions, "budgets": budgets, "units": units,
+                "catalogs": catalogs, "snapshots": snapshots,
+                "profiles": profiles, "launches": launches,
+                "packets": packets, "views": views,
+                "consumption": consumption, "terminals": terminals}
+
     def reground(self, authority):
         """The verifier's own grounding of each review bound to an
         obligation, from its result's admitted bytes, against the revision
@@ -3405,6 +3539,11 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     # The verifier's own grounding of each review's facts: never stated in
     # the facts, so never compared there; the checks read it.
     truth["authority_reground"] = d.reground(truth["authority.json"])
+    truth["research.json"] = d.research()
+    # The verifier's own grounding of each research packet's evidence (work
+    # order 7): never stated in the facts, so never compared there.
+    truth["research_reground"] = rs_reground(truth["research.json"], d.repo)
+    truth["research_refresh"] = rs_refresh(truth["research.json"], d.repo)
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -4973,6 +5112,952 @@ def authority_items(checks, kind):
     """Work order 6's production readings: one item per subject."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("authority") or [] if kind in c["checks"]]
+
+
+# ------------------------------------------------ the Research Fabric (WO7)
+# Work order 7, phase 24, on this verifier's own reading: every identity the
+# fabric derives (budget, question, catalog, profile, snapshot, packet, view,
+# consumption) is re-derived here; each packet's evidence is grounded again
+# against Git and the research snapshots; each view is built again from its
+# packets; and the bindings (unit, sequence, attempt, assignment, session,
+# profile, route, terminal) are read from the ledgers. The rules are this
+# verifier's own copy of research_fabric's.
+
+RS_KINDS = ("RESEARCH_QUESTION", "RESEARCH_BUDGET", "SESSION_CONTEXT_PROFILE",
+            "RESEARCH_CATALOG", "REVIEW_PACKET", "EVIDENCE_REFERENCE",
+            "RESEARCH_STREAM_INDEPENDENCE", "RESEARCH_DATABASE_SNAPSHOT",
+            "RESEARCH_ROUTE", "EXTERNAL_EVIDENCE", "CORROBORATION",
+            "RESEARCH_PACKET_FRESHNESS", "RESEARCH_FANOUT",
+            "RESEARCH_CONSUMPTION", "RESEARCH_CONTEXT_EFFECTIVENESS",
+            "RESEARCH_TERMINAL_ISOLATION")
+RS_STREAMS = {
+    # stream id: (role, kind, framing)
+    "rs-documentation": ("librarian", "INTERNAL", "FULL"),
+    "rs-history": ("historian", "INTERNAL", "FULL"),
+    "rs-source": ("source_tracer", "INTERNAL", "FULL"),
+    "rs-state": ("state_reviewer", "INTERNAL", "FULL"),
+    "rs-evidence": ("evidence_reviewer", "INTERNAL", "FULL"),
+    "rs-runtime": ("runtime_reconstructor", "INTERNAL", "FULL"),
+    "rs-resources": ("resource_mapper", "INTERNAL", "FULL"),
+    "rs-requirements": ("requirements_reconciler", "INTERNAL", "FULL"),
+    "rs-tester": ("tester", "INTERNAL", "FULL"),
+    "rs-challenge": ("challenger", "INTERNAL", "REDUCED"),
+    "rs-web_primary": ("browser_primary", "BROWSER", "FULL"),
+    "rs-web_technical": ("browser_technical", "BROWSER", "FULL"),
+    "rs-web_field": ("browser_field", "BROWSER", "FULL"),
+}
+RS_BROWSER_ROUTE = "luna-6-max-browser"
+RS_VIEW_RULE = "corroboration-view/v1"
+RS_POSITIONS = ("SUPPORTS", "CONTRADICTS", "INCONCLUSIVE", "NOT_APPLICABLE")
+RS_GROUNDED = ("VALID", "EXTERNAL")
+RS_STATES = ("MULTI_SURFACE_CORROBORATED", "CORROBORATED", "SINGLE_STREAM",
+             "CONTESTED", "INSUFFICIENT_EVIDENCE")
+RS_QUALITY = {
+    "CURRENT_BEHAVIOR": (
+        "REPRODUCIBLE_TEST", "DURABLE_STATE", "CURRENT_SOURCE",
+        "SEALED_PRODUCTION", "GIT_HISTORY", "REQUIREMENT_SPECIFICATION",
+        "SECONDARY_DOCUMENTATION", "EXTERNAL_PRIMARY", "EXTERNAL_SECONDARY",
+        "COMMUNITY_FIELD"),
+    "INTENDED_REQUIREMENT": (
+        "REQUIREMENT_SPECIFICATION", "SECONDARY_DOCUMENTATION",
+        "SEALED_PRODUCTION", "GIT_HISTORY", "CURRENT_SOURCE",
+        "REPRODUCIBLE_TEST", "DURABLE_STATE", "EXTERNAL_PRIMARY",
+        "EXTERNAL_SECONDARY", "COMMUNITY_FIELD"),
+    "PRODUCTION_HISTORY": (
+        "DURABLE_STATE", "SEALED_PRODUCTION", "REPRODUCIBLE_TEST",
+        "GIT_HISTORY", "CURRENT_SOURCE", "REQUIREMENT_SPECIFICATION",
+        "SECONDARY_DOCUMENTATION", "EXTERNAL_PRIMARY", "EXTERNAL_SECONDARY",
+        "COMMUNITY_FIELD"),
+    "EXTERNAL_PROMISE": (
+        "EXTERNAL_PRIMARY", "REPRODUCIBLE_TEST", "CURRENT_SOURCE",
+        "EXTERNAL_SECONDARY", "SECONDARY_DOCUMENTATION", "COMMUNITY_FIELD",
+        "DURABLE_STATE", "SEALED_PRODUCTION", "GIT_HISTORY",
+        "REQUIREMENT_SPECIFICATION"),
+}
+RS_RUNTIME = {
+    "objective": ("intelligence.db", "objectives", "objective_id"),
+    "run": ("intelligence.db", "orchestration_runs", "orchestration_id"),
+    "node": ("intelligence.db", "orchestration_nodes", "node_id"),
+    "assignment": ("intelligence.db", "project_assignments",
+                   "assignment_id"),
+    "finding": ("intelligence.db", "findings", "finding_id"),
+    "sequence": ("autobot.db", "sequences", "sequence_id"),
+    "attempt": ("autobot.db", "attempts", "attempt_id"),
+}
+RS_WEB_FRESH_DAYS = 30
+
+
+def rs_digest(value):
+    return hashlib.sha256(json.dumps(
+        value, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _rs_norm(text):
+    return " ".join(str(text or "").split())
+
+
+def _rs_quality(ev):
+    surface = ev.get("surface")
+    loc = ev.get("locator") or {}
+    path = str(loc.get("path") or "")
+    if surface == "TEST":
+        return "REPRODUCIBLE_TEST"
+    if surface in ("DATABASE", "RUNTIME"):
+        return "DURABLE_STATE"
+    if surface == "SOURCE":
+        return "CURRENT_SOURCE"
+    if surface == "VERIFICATION":
+        return "SEALED_PRODUCTION"
+    if surface == "GIT":
+        return "GIT_HISTORY"
+    if surface == "DOCUMENT":
+        if path.startswith(".verification/requirements") or \
+                path.startswith(".verification/corrections") or \
+                "/architecture/" in path:
+            return "REQUIREMENT_SPECIFICATION"
+        return "SECONDARY_DOCUMENTATION"
+    if surface == "WEB":
+        return {"primary": "EXTERNAL_PRIMARY",
+                "secondary": "EXTERNAL_SECONDARY",
+                "field": "COMMUNITY_FIELD"}.get(
+            str(loc.get("category") or "").lower(), "EXTERNAL_SECONDARY")
+    return "SECONDARY_DOCUMENTATION"
+
+
+def _rs_object(ev):
+    loc = ev.get("locator") or {}
+    surface = ev.get("surface")
+    if surface in ("SOURCE", "DOCUMENT", "TEST"):
+        return "%s:%s" % (surface.lower(), str(loc.get("path") or "")
+                          .replace("\\", "/").strip("/"))
+    if surface == "GIT":
+        return "git:%s" % str(loc.get("commit") or "")[:12]
+    if surface == "DATABASE":
+        key = loc.get("key") if isinstance(loc.get("key"), dict) else {}
+        return "db:%s:%s:%s" % (loc.get("database"), loc.get("table"),
+                                json.dumps(key, sort_keys=True,
+                                           ensure_ascii=False,
+                                           separators=(",", ":")))
+    if surface == "VERIFICATION":
+        return "pkg:%s/%s" % (str(loc.get("package") or "").strip("/"),
+                              str(loc.get("document") or "").strip("/"))
+    if surface == "RUNTIME":
+        return "rt:%s:%s" % (loc.get("kind"), loc.get("id"))
+    if surface == "WEB":
+        return "web:%s" % str(loc.get("url") or "").split("#")[0]
+    return "%s:%s" % (surface, json.dumps(loc, sort_keys=True,
+                                          ensure_ascii=False,
+                                          separators=(",", ":")))
+
+
+RS_FILE_SURFACES = ("SOURCE", "DOCUMENT", "TEST")
+RS_CHANGED = ("CHANGED_SINCE", "REMOVED_SINCE")
+
+
+def _rs_blob(repo, commit, path):
+    out = git_out(repo, "rev-parse", "--verify", "-q",
+                  "%s:%s" % (commit, path))
+    return (out or "").strip() or None
+
+
+def _rs_freshness(ev, revision, snapshot_id, now, repo=None):
+    """research-fabric/v1's freshness of one evidence reference. A file
+    cited at a commit is compared with the revision the session was given
+    when that revision descends from the commit (needs ``repo``): CURRENT,
+    CHANGED_SINCE or REMOVED_SINCE; IMMUTABLE otherwise. The cited blob id
+    is kept either way."""
+    surface = ev.get("surface")
+    loc = ev.get("locator") or {}
+    if surface in RS_FILE_SURFACES:
+        commit = str(loc.get("commit") or revision or "").strip()
+        out = {"state": "IMMUTABLE", "commit": commit or None}
+        rev = str(revision or "").strip()
+        path = str(loc.get("path") or "").replace("\\", "/").strip("/")
+        if repo and commit and rev and path:
+            cited = _rs_blob(repo, commit, path)
+            if cited is not None:
+                out["blob"] = cited
+                if git_out(repo, "merge-base", "--is-ancestor", commit,
+                           rev) is not None:
+                    current = _rs_blob(repo, rev, path)
+                    out.update(revision=rev, state=(
+                        "CURRENT" if current == cited else
+                        "REMOVED_SINCE" if current is None else
+                        "CHANGED_SINCE"))
+        return out
+    if surface in ("GIT", "VERIFICATION"):
+        return {"state": "IMMUTABLE", "commit": loc.get("commit") or revision}
+    if surface in ("DATABASE", "RUNTIME"):
+        return {"state": "SNAPSHOT",
+                "snapshot_id": loc.get("snapshot_id") or snapshot_id}
+    if surface == "WEB":
+        retrieved = str(loc.get("retrieved_utc") or "")
+        state = "FRESH"
+        if retrieved[:10] and str(now or "")[:10]:
+            try:
+                age = (datetime.strptime(str(now)[:10], "%Y-%m-%d")
+                       - datetime.strptime(retrieved[:10], "%Y-%m-%d")).days
+                state = "STALE" if age > RS_WEB_FRESH_DAYS else "FRESH"
+            except ValueError:
+                state = "UNKNOWN"
+        return {"state": state, "retrieved_utc": retrieved or None}
+    return {"state": "UNKNOWN"}
+
+
+def _rs_lines(data, location):
+    location = str(location or "").strip()
+    if not location:
+        return data
+    m = re.match(r"^L?(\d+)(?:\s*-\s*L?(\d+))?$", location)
+    if m is None:
+        raise ValueError("lines %r is not a line range" % location)
+    first, last = int(m.group(1)), int(m.group(2) or m.group(1))
+    lines = data.split(b"\n")
+    if lines and lines[-1] == b"":
+        lines = lines[:-1]
+    if first < 1 or last < first or last > len(lines):
+        raise LookupError("lines %d-%d are not there" % (first, last))
+    return b"".join(line + b"\n" for line in lines[first - 1:last])
+
+
+def _rs_holds(quote, data):
+    if not (isinstance(quote, str) and quote.strip()):
+        return None
+    return _rs_norm(quote) in _rs_norm(data.decode("utf-8", "replace"))
+
+
+def _rs_db_value(snapshot, database, table, key, field):
+    copies = {c.get("database"): c for c in snapshot.get("copies") or []}
+    copy = copies.get(database)
+    names = [table, field] + list(key or {})
+    if not copy or not all(re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", str(n))
+                           for n in names):
+        return "MALFORMED", None
+    path = copy.get("path")
+    if not path or not os.path.isfile(path):
+        return "MISSING", None
+    if hash_path(path) != copy.get("sha256"):
+        return "MISMATCH", None
+    conn = sqlite3.connect("file:" + pathname2url(os.path.abspath(path))
+                           + "?mode=ro", uri=True)
+    try:
+        order = sorted(key)
+        try:
+            row = conn.execute("SELECT %s FROM %s WHERE %s" % (
+                field, table, " AND ".join("%s = ?" % c for c in order)),
+                [key[c] for c in order]).fetchone()
+        except sqlite3.Error:
+            return "MISSING", None
+    finally:
+        conn.close()
+    if row is None:
+        return "MISSING", None
+    return "FOUND", "" if row[0] is None else str(row[0])
+
+
+def rs_ground(ev, repo, revision, snapshots, default_snapshot):
+    """One evidence reference grounded on this verifier's reading: VALID,
+    MISMATCH, MISSING, MALFORMED, or EXTERNAL for a well-formed web
+    reference."""
+    surface = ev.get("surface")
+    loc = ev.get("locator") or {}
+    quote = ev.get("quote")
+    if surface in ("SOURCE", "DOCUMENT", "TEST", "VERIFICATION"):
+        commit = str(loc.get("commit") or revision or "").strip()
+        if surface == "VERIFICATION":
+            package = str(loc.get("package") or "").replace(
+                "\\", "/").strip("/")
+            document = str(loc.get("document") or "").replace(
+                "\\", "/").strip("/")
+            if not (commit and package and document):
+                return "MALFORMED"
+            if not package.startswith(".verification/"):
+                package = ".verification/" + package
+            path = "%s/%s" % (package, document)
+        else:
+            path = str(loc.get("path") or "").replace("\\", "/").strip("/")
+            if not (commit and path):
+                return "MALFORMED"
+        data = git_out(repo, "show", "%s:%s" % (commit, path), binary=True)
+        if data is None:
+            return "MISSING"
+        if surface != "VERIFICATION":
+            try:
+                data = _rs_lines(data, loc.get("lines"))
+            except ValueError:
+                return "MALFORMED"
+            except LookupError:
+                return "MISSING"
+        holds = _rs_holds(quote, data)
+        if holds is None:
+            return "MALFORMED"
+        return "VALID" if holds else "MISMATCH"
+    if surface == "GIT":
+        commit = str(loc.get("commit") or "").strip()
+        if not commit:
+            return "MALFORMED"
+        out = git_out(repo, "show", "-s", "--format=%H%n%P%n%s", commit)
+        if out is None:
+            return "MISSING"
+        lines = out.splitlines()
+        parent = str(loc.get("parent") or "").strip()
+        if parent and not any(p.startswith(parent) for p in (
+                lines[1].split() if len(lines) > 1 else [])):
+            return "MISMATCH"
+        path = str(loc.get("path") or "").replace("\\", "/").strip("/")
+        if path:
+            changed = git_out(repo, "diff-tree", "--no-commit-id",
+                              "--name-only", "-r", "--root", commit)
+            if changed is None or path not in changed.splitlines():
+                return "MISMATCH"
+        if isinstance(quote, str) and quote.strip():
+            message = git_out(repo, "show", "-s", "--format=%B", commit,
+                              binary=True)
+            if message is None or not _rs_holds(quote, message):
+                return "MISMATCH"
+        return "VALID"
+    if surface in ("DATABASE", "RUNTIME"):
+        snap = snapshots.get(loc.get("snapshot_id")) or default_snapshot \
+            or {}
+        if surface == "RUNTIME":
+            spec = RS_RUNTIME.get(str(loc.get("kind") or ""))
+            ident = str(loc.get("id") or "")
+            if spec is None or not ident:
+                return "MALFORMED"
+            database, table, column = spec
+            key, field, quote = {column: ident}, column, ident
+        else:
+            database, table = loc.get("database"), loc.get("table")
+            key, field = loc.get("key"), loc.get("field")
+            if not (isinstance(key, dict) and key and table and field):
+                return "MALFORMED"
+        found, value = _rs_db_value(snap, database, table, key, field)
+        if found != "FOUND":
+            return found
+        if not (isinstance(quote, str) and quote.strip()):
+            return "MALFORMED"
+        return "VALID" if _rs_norm(quote) in _rs_norm(value) else "MISMATCH"
+    if surface == "WEB":
+        if not re.match(r"^https?://", str(loc.get("url") or "")):
+            return "MALFORMED"
+        if not (isinstance(quote, str) and quote.strip()):
+            return "MALFORMED"
+        if not loc.get("retrieved_utc"):
+            return "MALFORMED"
+        return "EXTERNAL"
+    return "MALFORMED"
+
+
+def rs_reground(doc, repo):
+    """{packet_id: {evidence_id: result}}: each packet's evidence grounded
+    again here, against the revision its session was given and the
+    snapshots the research records name."""
+    snapshots = {s["snapshot_id"]: s["payload"]
+                 for s in doc.get("snapshots") or []}
+    launches = {x["attempt_id"]: x for x in doc.get("launches") or []}
+    out = {}
+    for p in doc.get("packets") or []:
+        launch = launches.get(p["attempt_id"]) or {}
+        default = snapshots.get(launch.get("snapshot_id"))
+        out[p["packet_id"]] = {
+            ev.get("evidence_id"): rs_ground(
+                ev, repo, launch.get("source_revision"), snapshots, default)
+            for ev in (p["payload"].get("evidence") or [])}
+    return out
+
+
+def rs_refresh(doc, repo):
+    """{packet_id: {evidence_id: freshness}} for each packet's file
+    evidence, read again here against the revision its session was given:
+    is the cited file still the same there."""
+    launches = {x["attempt_id"]: x for x in doc.get("launches") or []}
+    out = {}
+    for p in doc.get("packets") or []:
+        launch = launches.get(p["attempt_id"]) or {}
+        out[p["packet_id"]] = {
+            ev.get("evidence_id"): _rs_freshness(
+                ev, launch.get("source_revision"), launch.get("snapshot_id"),
+                p["collected_utc"], repo)
+            for ev in (p["payload"].get("evidence") or [])
+            if ev.get("surface") in RS_FILE_SURFACES}
+    return out
+
+
+def _rs_weight(quality, qtype):
+    order = RS_QUALITY.get(qtype, RS_QUALITY["CURRENT_BEHAVIOR"])
+    return len(order) - order.index(quality) if quality in order else 0
+
+
+def rs_view(question, packet_rows, missing, shared_model):
+    """The CorroborationView of one question over the packets given, built
+    on this verifier's copy of corroboration-view/v1."""
+    request = question["request"]
+    qid = question["question_id"]
+    qtype = request.get("question_type", "CURRENT_BEHAVIOR")
+    order = RS_QUALITY.get(qtype, RS_QUALITY["CURRENT_BEHAVIOR"])
+    rows = sorted(packet_rows, key=lambda r: (r["stream_id"], r["packet_id"]))
+    entries = []
+    for sub in request.get("subquestions") or []:
+        sid = "%s:%s" % (qid, sub["key"])
+        positions = {p: [] for p in RS_POSITIONS}
+        by_position = {p: [] for p in RS_POSITIONS}
+        ungrounded = []
+        for row in rows:
+            packet = row["payload"]
+            results = {g["evidence_id"]: g for g in row["grounding"]}
+            ev = {e["evidence_id"]: e for e in packet.get("evidence") or []}
+            for resp in packet.get("responses") or []:
+                if resp["subquestion_id"] != sid:
+                    continue
+                good = [results[r] for r in resp["evidence_refs"]
+                        if r in results and results[r]["result"]
+                        in RS_GROUNDED]
+                item = {"stream_id": row["stream_id"],
+                        "packet_id": row["packet_id"],
+                        "claim": resp["claim"],
+                        "claim_kind": resp["claim_kind"],
+                        "confidence": resp["confidence"],
+                        "evidence": [dict(g, quote=_rs_norm(
+                            ev.get(g["evidence_id"], {}).get("quote"))[:300],
+                            locator=ev.get(g["evidence_id"], {}).get(
+                                "locator")) for g in good]}
+                if resp["position"] in ("SUPPORTS", "CONTRADICTS") and \
+                        not good:
+                    ungrounded.append(dict(item, position=resp["position"]))
+                    continue
+                positions[resp["position"]].append(item)
+                by_position[resp["position"]].extend(good)
+        support = by_position["SUPPORTS"]
+        surfaces = sorted({g["surface"] for g in support})
+        objects = sorted({g["object"] for g in support})
+        streams_for = sorted({i["stream_id"] for i in positions["SUPPORTS"]})
+        streams_against = sorted({i["stream_id"]
+                                  for i in positions["CONTRADICTS"]})
+        counts = {}
+        for g in support:
+            counts[g["quality"]] = counts.get(g["quality"], 0) + 1
+
+        def score(items):
+            best = {}
+            for g in items:
+                w = _rs_weight(g["quality"], qtype)
+                best[g["object"]] = max(best.get(g["object"], 0), w)
+            return sum(best.values())
+
+        def best(items):
+            ranked = sorted({g["quality"] for g in items},
+                            key=lambda q: order.index(q) if q in order
+                            else len(order))
+            return ranked[0] if ranked else None
+        support_score = score(support)
+        against_score = score(by_position["CONTRADICTS"])
+        if streams_for and streams_against:
+            state = "CONTESTED"
+        elif not streams_for and not streams_against:
+            state = "INSUFFICIENT_EVIDENCE"
+        elif not streams_for:
+            state = "CONTESTED" if len(streams_against) > 1 \
+                else "SINGLE_STREAM"
+        elif len(streams_for) >= 2 and len(surfaces) >= 2 and \
+                len(objects) >= 2:
+            state = "MULTI_SURFACE_CORROBORATED"
+        elif len(streams_for) >= 2:
+            state = "CORROBORATED"
+        else:
+            state = "SINGLE_STREAM"
+        if streams_for and (support_score >= against_score
+                            or not streams_against):
+            dominant, other = "SUPPORTS", "CONTRADICTS"
+        else:
+            dominant, other = "CONTRADICTS", "SUPPORTS"
+        entries.append({
+            "subquestion_id": sid, "text": sub["text"], "state": state,
+            "supporting_streams": streams_for,
+            "contradicting_streams": streams_against,
+            "inconclusive_streams": sorted({i["stream_id"] for i in
+                                            positions["INCONCLUSIVE"]}),
+            "not_applicable_streams": sorted({i["stream_id"] for i in
+                                              positions["NOT_APPLICABLE"]}),
+            "ungrounded": [{"stream_id": u["stream_id"],
+                            "position": u["position"],
+                            "claim": u["claim"]} for u in ungrounded],
+            "distinct_evidence_surfaces": surfaces,
+            "distinct_source_objects": objects,
+            "quality_counts": {
+                "primary_source_count": sum(1 for g in support if g[
+                    "quality"] in ("CURRENT_SOURCE", "REPRODUCIBLE_TEST",
+                                   "DURABLE_STATE", "EXTERNAL_PRIMARY")),
+                "current_source_count": counts.get("CURRENT_SOURCE", 0),
+                "durable_database_count": counts.get("DURABLE_STATE", 0),
+                "reproducible_test_count": counts.get("REPRODUCIBLE_TEST",
+                                                      0),
+                "production_evidence_count": counts.get(
+                    "SEALED_PRODUCTION", 0),
+                "documentation_count": counts.get(
+                    "SECONDARY_DOCUMENTATION", 0) + counts.get(
+                    "REQUIREMENT_SPECIFICATION", 0),
+                "git_history_count": counts.get("GIT_HISTORY", 0),
+                "external_source_count": sum(counts.get(q, 0) for q in (
+                    "EXTERNAL_PRIMARY", "EXTERNAL_SECONDARY",
+                    "COMMUNITY_FIELD"))},
+            "support_quality_score": support_score,
+            "contradiction_quality_score": against_score,
+            "support_best_quality": best(support),
+            "contradiction_best_quality": best(by_position["CONTRADICTS"]),
+            "external_only": bool(support) and all(
+                g["surface"] == "WEB" for g in support),
+            "dominant": {"position": dominant,
+                         "claims": [i["claim"] for i in positions[dominant]
+                                    ][:4],
+                         "streams": sorted({i["stream_id"] for i in
+                                            positions[dominant]})},
+            "contradicting": {"position": other,
+                              "claims": [i["claim"] for i in
+                                         positions[other]][:4],
+                              "streams": sorted({i["stream_id"] for i in
+                                                 positions[other]})},
+            "responses": {p: positions[p] for p in RS_POSITIONS},
+        })
+    unknowns, follow_ups, contradictions = [], [], []
+    for row in rows:
+        packet = row["payload"]
+        unknowns += [{"stream_id": row["stream_id"], "unknown": u}
+                     for u in packet.get("unknowns") or []]
+        follow_ups += [{"stream_id": row["stream_id"], "query": q}
+                       for q in packet.get("follow_up_queries") or []]
+        contradictions += [{"stream_id": row["stream_id"],
+                            "contradiction": c}
+                           for c in packet.get("contradictions") or []]
+    stale = sorted({g["object"] for row in rows for g in row["grounding"]
+                    if (g.get("freshness") or {}).get("state") == "STALE"})
+    changed = sorted({g["object"] for row in rows for g in row["grounding"]
+                      if (g.get("freshness") or {}).get("state")
+                      in RS_CHANGED})
+    blobs = {}
+    for row in rows:
+        for g in row["grounding"]:
+            blob = (g.get("freshness") or {}).get("blob")
+            if blob and g.get("result") in RS_GROUNDED:
+                blobs.setdefault(g["object"], set()).add(blob)
+    differ = sorted(o for o, b in blobs.items() if len(b) > 1)
+    packet_ids = sorted(r["packet_id"] for r in rows)
+    view = {"kind": "CorroborationView", "rule": RS_VIEW_RULE,
+            "question_id": qid, "question": request["question"],
+            "question_type": qtype, "packet_ids": packet_ids,
+            "streams_reporting": sorted({r["stream_id"] for r in rows}),
+            "streams_missing": missing or [],
+            "shared_model": shared_model or {},
+            "subquestions": entries, "unknowns": unknowns,
+            "follow_up_queries": follow_ups,
+            "contradictions": contradictions, "stale_sources": stale,
+            "changed_sources": changed, "versions_differ": differ,
+            "states": {s: sum(1 for e in entries if e["state"] == s)
+                       for s in RS_STATES}}
+    view_id = "cv_" + rs_digest({"question": qid, "packets": packet_ids,
+                                 "rule": RS_VIEW_RULE})[:32]
+    return view_id, view
+
+
+def _rs_item(kind, subject, when, problems):
+    return {"subject": subject, "when": when,
+            "checks": {kind: "FAIL" if problems else "PASS"},
+            "problems": ["%s: %s" % (kind, p) for p in problems]}
+
+
+def research_checks(truth):
+    """One item per research question, budget, profile, catalog, snapshot,
+    launch, packet, view and consumption record (work order 7)."""
+    doc = truth.get("research.json") or {}
+    if not any(doc.get(k) for k in ("questions", "catalogs", "snapshots",
+                                    "packets", "views")):
+        return []
+    regrounded = truth.get("research_reground") or {}
+    refreshed = truth.get("research_refresh") or {}
+    out = []
+    questions = {q["question_id"]: q for q in doc.get("questions") or []}
+    budgets = {b["budget_id"]: b for b in doc.get("budgets") or []}
+    catalogs = {c["catalog_id"]: c for c in doc.get("catalogs") or []}
+    profiles = {p["profile_id"]: p for p in doc.get("profiles") or []}
+    snapshots = {s["snapshot_id"]: s for s in doc.get("snapshots") or []}
+    launches = {x["attempt_id"]: x for x in doc.get("launches") or []}
+    packets = {p["packet_id"]: p for p in doc.get("packets") or []}
+    views = {v["view_id"]: v for v in doc.get("views") or []}
+    units_by_q = {}
+    for u in doc.get("units") or []:
+        units_by_q.setdefault(u["question_id"], []).append(u)
+    # RESEARCH_BUDGET (identity) and RESEARCH_QUESTION
+    for b in doc.get("budgets") or []:
+        found = []
+        if "rb_" + rs_digest(b["payload"])[:32] != b["budget_id"]:
+            found.append("its identity does not recompute")
+        out.append(_rs_item("RESEARCH_BUDGET", b["budget_id"],
+                            b["created_utc"], found))
+    for q in doc.get("questions") or []:
+        found = []
+        payload, request = q["payload"], q["request"]
+        if "rq_" + rs_digest(payload)[:32] != q["question_id"]:
+            found.append("its identity does not recompute from its intent")
+        if payload.get("question") != _rs_norm(
+                request.get("question")).casefold():
+            found.append("its recorded intent is not its request's question")
+        if sorted(payload.get("streams") or []) != sorted(
+                request.get("streams") or []):
+            found.append("its streams are not its request's")
+        if q["budget_id"] not in budgets:
+            found.append("its budget %s is not recorded" % q["budget_id"])
+        out.append(_rs_item("RESEARCH_QUESTION", q["question_id"],
+                            q["created_utc"], found))
+        # RESEARCH_FANOUT
+        fan = []
+        units = units_by_q.get(q["question_id"]) or []
+        if sorted(u["stream_id"] for u in units) != sorted(
+                request.get("streams") or []):
+            fan.append("its units are for %s, not the streams it asked"
+                       % ", ".join(sorted(u["stream_id"] for u in units)))
+        for u in units:
+            role = (RS_STREAMS.get(u["stream_id"]) or (None,))[0]
+            node = u.get("node") or {}
+            if (node.get("capability"), node.get("organizational_role"),
+                    node.get("work_profile")) != ("research", role,
+                                                  "RESEARCH"):
+                fan.append("unit %s is not a research unit of its stream"
+                           % u["node_key"])
+        out.append(_rs_item("RESEARCH_FANOUT", q["question_id"],
+                            q["created_utc"], fan))
+    # RESEARCH_BUDGET (spending), per objective
+    by_objective = {}
+    for q in doc.get("questions") or []:
+        by_objective.setdefault(q["objective_id"], []).append(q)
+    for objective_id, qs in sorted(by_objective.items()):
+        found = []
+        newest = [b for b in doc.get("budgets") or []
+                  if b["objective_id"] == objective_id]
+        limits = (newest[-1]["payload"].get("limits") if newest else {}) \
+            or {}
+        if limits:
+            if len(qs) > limits.get("max_questions", 0):
+                found.append("%d questions, %d allowed" % (
+                    len(qs), limits.get("max_questions", 0)))
+            count = sum(1 for p in doc.get("packets") or []
+                        if p["question_id"] in {q["question_id"]
+                                                for q in qs})
+            if count > limits.get("max_packets", 0):
+                found.append("%d packets, %d allowed" % (
+                    count, limits.get("max_packets", 0)))
+            for q in qs:
+                kinds = [RS_STREAMS.get(s, (None, None))[1]
+                         for s in q["payload"].get("streams") or []]
+                if kinds.count("INTERNAL") > limits.get(
+                        "max_internal_streams", 0) or kinds.count(
+                        "BROWSER") > limits.get("max_browser_streams", 0):
+                    found.append("question %s asks more streams than"
+                                 " allowed" % q["question_id"])
+            tries = {}
+            for x in doc.get("launches") or []:
+                if x["question_id"] in {q["question_id"] for q in qs}:
+                    key = (x["question_id"], x["stream_id"])
+                    tries[key] = tries.get(key, 0) + 1
+            for key, n in sorted(tries.items()):
+                if n > limits.get("max_research_attempts", 0):
+                    found.append("stream %s of %s took %d attempts" % (
+                        key[1], key[0], n))
+        out.append(_rs_item("RESEARCH_BUDGET", objective_id,
+                            qs[-1]["created_utc"], found))
+    # RESEARCH_CATALOG
+    for c in doc.get("catalogs") or []:
+        found = []
+        if "rc_" + rs_digest(c["payload"])[:32] != c["catalog_id"]:
+            found.append("its identity does not recompute")
+        if not c["payload"].get("query_recipes"):
+            found.append("it names no query recipe")
+        if not (c["payload"].get("running_code") or {}).get("commit"):
+            found.append("it names no running code")
+        out.append(_rs_item("RESEARCH_CATALOG", c["catalog_id"],
+                            c["created_utc"], found))
+    # SESSION_CONTEXT_PROFILE
+    for p in doc.get("profiles") or []:
+        found = []
+        payload = p["payload"]
+        if "cp_" + rs_digest(payload)[:32] != p["profile_id"]:
+            found.append("its identity does not recompute")
+        stream = RS_STREAMS.get(p["stream_id"])
+        if stream is None:
+            found.append("stream %s is no research stream" % p["stream_id"])
+        elif payload.get("framing") != stream[2]:
+            found.append("its framing is %s, its stream's %s" % (
+                payload.get("framing"), stream[2]))
+        if payload.get("catalog_id") and payload["catalog_id"] not in \
+                catalogs:
+            found.append("its catalog %s is not recorded"
+                         % payload["catalog_id"])
+        out.append(_rs_item("SESSION_CONTEXT_PROFILE", p["profile_id"],
+                            p["created_utc"], found))
+    # RESEARCH_DATABASE_SNAPSHOT
+    for s in doc.get("snapshots") or []:
+        found = []
+        payload = s["payload"]
+        material = {"sources": payload.get("sources"),
+                    "copies": [{k: v for k, v in c.items() if k != "path"}
+                               for c in payload.get("copies") or []]}
+        if "snap_" + rs_digest(material)[:32] != s["snapshot_id"]:
+            found.append("its identity does not recompute")
+        recorded = {c.get("database"): c.get("sha256")
+                    for c in payload.get("copies") or []}
+        for c in s.get("copies_now") or []:
+            if not c.get("exists"):
+                found.append("its copy of %s is gone" % c.get("database"))
+            elif c.get("sha256") != recorded.get(c.get("database")):
+                found.append("its copy of %s changed after it was taken"
+                             % c.get("database"))
+        for src in payload.get("sources") or []:
+            if src.get("sha256_before") != src.get("sha256_after"):
+                found.append("%s changed while it was copied"
+                             % src.get("database"))
+            versions = src.get("data_version") or []
+            if len(versions) == 2 and versions[0] != versions[1]:
+                found.append("%s was written by another connection while"
+                             " it was copied" % src.get("database"))
+            if not src.get("missing") and src.get("stable") is not (
+                    src.get("sha256_before") == src.get("sha256_after")
+                    and (len(versions) != 2 or versions[0] == versions[1])):
+                found.append("%s's stable flag is not what its readings"
+                             " show" % src.get("database"))
+        out.append(_rs_item("RESEARCH_DATABASE_SNAPSHOT", s["snapshot_id"],
+                            s["created_utc"], found))
+    # RESEARCH_ROUTE and RESEARCH_TERMINAL_ISOLATION, per launch
+    held = {t["holder_attempt"] for t in doc.get("terminals") or []}
+    for x in doc.get("launches") or []:
+        found = []
+        stream = RS_STREAMS.get(x["stream_id"]) or (None, None, None)
+        sp = x.get("specialist") or {}
+        route = sp.get("route") or {}
+        args = route.get("provider_args") or []
+        if not sp:
+            found.append("its specialist is not recorded")
+        else:
+            offers = sorted("%s:%s" % (c, r) for c, r in sp.get("offers")
+                            or [])
+            if offers != ["research:%s" % stream[0]]:
+                found.append("its specialist offers %s, not only research:%s"
+                             % (", ".join(offers), stream[0]))
+            browser = route.get("route_name") == RS_BROWSER_ROUTE
+            if stream[1] == "BROWSER" and (
+                    not browser or 'web_search="live"' not in args):
+                found.append("a browser stream ran off the browser route")
+            if stream[1] == "INTERNAL" and (
+                    browser or 'web_search="live"' in args):
+                found.append("an internal stream ran with web search")
+        out.append(_rs_item("RESEARCH_ROUTE", x["attempt_id"],
+                            x["launched_utc"], found))
+        iso = []
+        if (x.get("staged") or {}).get("terminal") is not None:
+            iso.append("it was lent a terminal")
+        if x["attempt_id"] in held:
+            iso.append("it holds a CODEAPI terminal")
+        out.append(_rs_item("RESEARCH_TERMINAL_ISOLATION", x["attempt_id"],
+                            x["launched_utc"], iso))
+    # RESEARCH_STREAM_INDEPENDENCE, per question
+    for qid, units in sorted(units_by_q.items()):
+        found = []
+        mine = [x for x in doc.get("launches") or []
+                if x["question_id"] == qid]
+        for key, label in (("assignment_id", "assignment"),
+                           ("call_id", "call")):
+            values = [x.get(key) for x in mine if x.get(key)]
+            if len(values) != len(set(values)):
+                found.append("two of its streams share one %s" % label)
+        sessions = [(x.get("call") or {}).get("native_session_id")
+                    for x in mine]
+        sessions = [s for s in sessions if s]
+        if len(sessions) != len(set(sessions)):
+            found.append("two of its streams share one session")
+        by_stream = {}
+        for x in mine:
+            spec = ((x.get("assignment") or {}).get("specialist_id"))
+            if spec:
+                by_stream.setdefault(spec, set()).add(x["stream_id"])
+        if any(len(s) > 1 for s in by_stream.values()):
+            found.append("one specialist worked two of its streams")
+        q = questions.get(qid) or {}
+        out.append(_rs_item("RESEARCH_STREAM_INDEPENDENCE", qid,
+                            q.get("created_utc") or "", found))
+    # REVIEW_PACKET, EVIDENCE_REFERENCE, EXTERNAL_EVIDENCE,
+    # RESEARCH_PACKET_FRESHNESS and RESEARCH_CONTEXT_EFFECTIVENESS
+    units_by_node = {u["node_id"]: u for u in doc.get("units") or []}
+    for p in doc.get("packets") or []:
+        payload = p["payload"]
+        found = []
+        content = {k: payload.get(k) for k in (
+            "responses", "evidence", "contradictions", "unknowns",
+            "follow_up_queries")}
+        if "rp_" + rs_digest({"question": p["question_id"],
+                              "stream": p["stream_id"],
+                              "attempt": p["attempt_id"],
+                              "content": rs_digest(content)})[:32] != \
+                p["packet_id"]:
+            found.append("its identity does not recompute")
+        launch = launches.get(p["attempt_id"])
+        if launch is None:
+            found.append("no launch of attempt %s is recorded"
+                         % p["attempt_id"])
+        else:
+            unit = units_by_node.get(launch["node_id"]) or {}
+            if p["sequence_id"] not in (unit.get("sequences") or []):
+                found.append("its sequence is not its unit's")
+            if (launch.get("attempt") or {}).get("sequence_id") != \
+                    p["sequence_id"]:
+                found.append("its attempt is not of its sequence")
+            if launch.get("stream_id") != p["stream_id"] or \
+                    launch.get("question_id") != p["question_id"]:
+                found.append("its stream or question is not its launch's")
+            if (launch.get("assignment") or {}).get("assignment_id") != \
+                    p["assignment_id"]:
+                found.append("its assignment is not its launch's")
+            if (launch.get("call") or {}).get("native_session_id") != \
+                    p["session_id"]:
+                found.append("its session is not its attempt's")
+            if launch.get("profile_id") != p["profile_id"]:
+                found.append("its profile is not the one its session was"
+                             " given")
+        out.append(_rs_item("REVIEW_PACKET", p["packet_id"],
+                            p["collected_utc"], found))
+        mine = regrounded.get(p["packet_id"]) or {}
+        evid = []
+        recorded = {g.get("evidence_id"): g for g in p["grounding"]}
+        for ev in payload.get("evidence") or []:
+            g = recorded.get(ev.get("evidence_id")) or {}
+            if g.get("result") != mine.get(ev.get("evidence_id")):
+                evid.append("%s is recorded %s and grounds %s here" % (
+                    ev.get("evidence_id"), g.get("result"),
+                    mine.get(ev.get("evidence_id"))))
+            if g.get("object") != _rs_object(ev) or \
+                    g.get("quality") != _rs_quality(ev):
+                evid.append("%s's object or quality is not its locator's"
+                            % ev.get("evidence_id"))
+        out.append(_rs_item("EVIDENCE_REFERENCE", p["packet_id"],
+                            p["collected_utc"], evid))
+        web = [ev for ev in payload.get("evidence") or []
+               if ev.get("surface") == "WEB"]
+        if web:
+            ext = []
+            for ev in web:
+                g = recorded.get(ev.get("evidence_id")) or {}
+                prov = g.get("provenance") or {}
+                loc = ev.get("locator") or {}
+                if g.get("result") == "EXTERNAL" and not (
+                        prov.get("url") and prov.get("retrieved_utc")):
+                    ext.append("%s keeps no URL or retrieval date"
+                               % ev.get("evidence_id"))
+                if prov.get("url") != loc.get("url"):
+                    ext.append("%s's provenance is not its locator's"
+                               % ev.get("evidence_id"))
+                excerpt = "sha256:" + hashlib.sha256(_rs_norm(ev.get(
+                    "quote")).encode("utf-8")).hexdigest()
+                if g.get("excerpt_sha256") != excerpt:
+                    ext.append("%s's excerpt digest does not recompute"
+                               % ev.get("evidence_id"))
+            out.append(_rs_item("EXTERNAL_EVIDENCE", p["packet_id"],
+                                p["collected_utc"], ext))
+        fresh = []
+        for ev in payload.get("evidence") or []:
+            g = recorded.get(ev.get("evidence_id")) or {}
+            if ev.get("surface") in RS_FILE_SURFACES and \
+                    p["packet_id"] in refreshed:
+                want = refreshed[p["packet_id"]].get(
+                    ev.get("evidence_id")) or {}
+            else:
+                want = _rs_freshness(ev, (launch or {}).get(
+                    "source_revision"), (launch or {}).get("snapshot_id"),
+                    p["collected_utc"])
+            have = g.get("freshness") or {}
+            if have.get("state") != want.get("state"):
+                fresh.append("%s is recorded %s and reads %s here" % (
+                    ev.get("evidence_id"), have.get("state"),
+                    want.get("state")))
+            elif have.get("blob") != want.get("blob"):
+                fresh.append("%s names another version of its file than"
+                             " the one it cites" % ev.get("evidence_id"))
+        out.append(_rs_item("RESEARCH_PACKET_FRESHNESS", p["packet_id"],
+                            p["collected_utc"], fresh))
+        eff = []
+        tele = p.get("telemetry") or {}
+        q = questions.get(p["question_id"])
+        if tele.get("profile_id") != p["profile_id"]:
+            eff.append("its telemetry names another profile")
+        if q is not None:
+            subs = ["%s:%s" % (q["question_id"], s["key"])
+                    for s in q["request"].get("subquestions") or []]
+            answered = {r["subquestion_id"] for r in
+                        payload.get("responses") or []}
+            results = {g.get("evidence_id"): g.get("result")
+                       for g in p["grounding"]}
+            grounded = {r["subquestion_id"] for r in
+                        payload.get("responses") or []
+                        if any(results.get(ref) in RS_GROUNDED
+                               for ref in r["evidence_refs"])}
+            want = {"subquestions": len(subs),
+                    "answered": len([s for s in subs if s in answered]),
+                    "answered_with_grounded_evidence": len(
+                        [s for s in subs if s in grounded]),
+                    "evidence": len(payload.get("evidence") or [])}
+            have = tele.get("completeness") or {}
+            for k, v in sorted(want.items()):
+                if have.get(k) != v:
+                    eff.append("completeness %s is recorded %s, %s here"
+                               % (k, have.get(k), v))
+        out.append(_rs_item("RESEARCH_CONTEXT_EFFECTIVENESS",
+                            p["packet_id"], p["collected_utc"], eff))
+    # CORROBORATION
+    for v in doc.get("views") or []:
+        found = []
+        q = questions.get(v["question_id"])
+        rows = [packets[i] for i in v["packet_ids"] if i in packets]
+        if len(rows) != len(v["packet_ids"]):
+            found.append("it names packets that are not recorded")
+        if q is None:
+            found.append("its question is not recorded")
+        else:
+            stored = v["payload"]
+            view_id, view = rs_view(q, rows, stored.get("streams_missing"),
+                                    stored.get("shared_model"))
+            if view_id != v["view_id"]:
+                found.append("its identity does not recompute")
+            if "sha256:" + rs_digest(view) != v["view_digest"]:
+                found.append("it is not the view its packets build")
+            if "sha256:" + rs_digest(stored) != v["view_digest"]:
+                found.append("its digest is not its payload's")
+        out.append(_rs_item("CORROBORATION", v["view_id"], v["built_utc"],
+                            found))
+    # RESEARCH_CONSUMPTION
+    for c in doc.get("consumption") or []:
+        found = []
+        if "ru_" + rs_digest({"view": c["view_id"], "consumer": c["consumer"],
+                              "reasoning": c["reasoning_record"]})[:32] != \
+                c["consumption_id"]:
+            found.append("its identity does not recompute")
+        v = views.get(c["view_id"])
+        if v is None:
+            found.append("its view %s is not recorded" % c["view_id"])
+        else:
+            if v["view_digest"] != c["view_digest"]:
+                found.append("it names another digest than its view's")
+            if sorted(v["packet_ids"]) != sorted(c["packet_ids"]):
+                found.append("it names other packets than its view's")
+        if c["consumer"] not in ("ENGINEER", "ORCHESTRATOR"):
+            found.append("consumer %s is no reasoning role" % c["consumer"])
+        if not c.get("record_found"):
+            found.append("its reasoning record %s is not recorded"
+                         % c["reasoning_record"])
+        out.append(_rs_item("RESEARCH_CONSUMPTION", c["consumption_id"],
+                            c["observed_utc"], found))
+    return out
+
+
+def research_items(checks, kind):
+    """Work order 7's research readings: one item per subject."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("research") or [] if kind in c["checks"]]
 
 
 # --------------------- what became of each decision (D-TF-109; WO5)
@@ -6573,6 +7658,11 @@ def optional_doc_holds(name, truth):
         return any(doc.get(k) for k in (
             "allowances", "authorizations", "requests", "permits",
             "evaluations", "reviews", "support_changes"))
+    if name == "research.json":
+        # Work order 7: what only a scan made since can state is a research
+        # record.
+        return any(doc.get(k) for k in (
+            "questions", "catalogs", "snapshots", "packets", "views"))
     if name == "changes.json":
         # A ledger holds source changes from before D-TF-100; what only a
         # scan made since can state is the rule, a review made under it, or
@@ -8060,6 +9150,7 @@ def run_checks(truth, store):
             "effects": effect_checks(truth),
             "seats": seat_checks(truth),
             "authority": authority_checks(truth),
+            "research": research_checks(truth),
             "answers": answer_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
@@ -8744,6 +9835,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = seat_items(checks, kind)
         elif kind in AU_KINDS:
             items = authority_items(checks, kind)
+        elif kind in RS_KINDS:
+            items = research_items(checks, kind)
         elif kind in DA_KINDS:
             items = answer_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
@@ -10416,6 +11509,187 @@ def run_authority_matrix(truth):
     return out
 
 
+# Work order 7, phase 24: each fault planted into a copy of the research
+# facts, as the plan store would hold them had the fabric got it wrong, must
+# make its reading FAIL on a problem the facts did not already have.
+
+def _rs_pick(seq, pred=lambda x: True):
+    for x in seq or []:
+        if pred(x):
+            return x
+    raise NothingToPlant()
+
+
+def _plant_rs_question(d):
+    q = _rs_pick(d.get("questions"))
+    q["payload"]["question"] = q["payload"]["question"] + " (changed)"
+
+
+def _plant_rs_budget(d):
+    b = _rs_pick(d.get("budgets"))
+    _rs_pick(d.get("packets"))
+    for other in d.get("budgets") or []:
+        if other["objective_id"] == b["objective_id"]:
+            other["payload"]["limits"]["max_packets"] = 0
+
+
+def _plant_rs_profile(d):
+    p = _rs_pick(d.get("profiles"))
+    p["payload"]["framing"] = "REDUCED" if p["payload"].get(
+        "framing") != "REDUCED" else "FULL"
+
+
+def _plant_rs_catalog(d):
+    _rs_pick(d.get("catalogs"))["payload"]["query_recipes"] = []
+
+
+def _plant_rs_packet_attempt(d):
+    _rs_pick(d.get("packets"))["attempt_id"] = "at_" + "0" * 32
+
+
+def _plant_rs_grounding_flip(d):
+    p = _rs_pick(d.get("packets"), lambda x: x["grounding"])
+    g = p["grounding"][0]
+    g["result"] = "MISMATCH" if g["result"] in ("VALID", "EXTERNAL") \
+        else "VALID"
+
+
+def _plant_rs_shared_session(d):
+    by_q = {}
+    for x in d.get("launches") or []:
+        by_q.setdefault(x["question_id"], []).append(x)
+    pair = _rs_pick(list(by_q.values()), lambda xs: len(xs) >= 2)
+    if pair[0].get("call") is None or pair[1].get("call") is None:
+        raise NothingToPlant()
+    pair[1]["call"]["native_session_id"] = \
+        pair[0]["call"]["native_session_id"]
+
+
+def _plant_rs_snapshot_changed(d):
+    s = _rs_pick(d.get("snapshots"), lambda x: x.get("copies_now"))
+    s["copies_now"][0]["sha256"] = "sha256:" + "e" * 64
+
+
+def _plant_rs_route(d):
+    x = _rs_pick(d.get("launches"), lambda y: y.get("specialist"))
+    route = x["specialist"].setdefault("route", {})
+    if x["stream_id"].startswith("rs-web_"):
+        route["route_name"] = "luna-6-max"
+    else:
+        route["route_name"] = RS_BROWSER_ROUTE
+        route["provider_args"] = list(route.get("provider_args") or []) + [
+            'web_search="live"']
+
+
+def _plant_rs_web_provenance(d):
+    p = _rs_pick(d.get("packets"), lambda x: any(
+        g.get("result") == "EXTERNAL" for g in x["grounding"]))
+    g = _rs_pick(p["grounding"], lambda x: x.get("result") == "EXTERNAL")
+    g["provenance"] = {}
+
+
+def _plant_rs_view(d):
+    v = _rs_pick(d.get("views"), lambda x: x["payload"].get("subquestions"))
+    entry = v["payload"]["subquestions"][0]
+    entry["state"] = "MULTI_SURFACE_CORROBORATED" if entry["state"] != \
+        "MULTI_SURFACE_CORROBORATED" else "CONTESTED"
+
+
+def _plant_rs_freshness(d):
+    p = _rs_pick(d.get("packets"), lambda x: x["grounding"])
+    g = p["grounding"][0]
+    g["freshness"] = dict(g.get("freshness") or {}, state="STALE"
+                          if (g.get("freshness") or {}).get("state")
+                          != "STALE" else "FRESH")
+
+
+def _plant_rs_fanout(d):
+    q = _rs_pick(d.get("questions"), lambda x: any(
+        u["question_id"] == x["question_id"] for u in d.get("units") or []))
+    u = _rs_pick(d.get("units"), lambda x: x["question_id"] ==
+                 q["question_id"])
+    d["units"] = [x for x in d["units"] if x is not u]
+
+
+def _plant_rs_consumption(d):
+    _rs_pick(d.get("consumption"))["view_digest"] = "sha256:" + "d" * 64
+
+
+def _plant_rs_telemetry(d):
+    p = _rs_pick(d.get("packets"))
+    p["telemetry"] = dict(p.get("telemetry") or {},
+                          profile_id="cp_" + "0" * 32)
+
+
+def _plant_rs_terminal(d):
+    x = _rs_pick(d.get("launches"))
+    d.setdefault("terminals", []).append({
+        "port": 47338, "terminal_id": "tzzzzzz", "holder_attempt":
+        x["attempt_id"], "lent_utc": x["launched_utc"]})
+
+
+RS_FAULTS = [
+    ("a research question whose identity is not its intent",
+     ("RESEARCH_QUESTION",), _plant_rs_question),
+    ("research spending past its budget",
+     ("RESEARCH_BUDGET",), _plant_rs_budget),
+    ("a context profile whose identity does not recompute",
+     ("SESSION_CONTEXT_PROFILE",), _plant_rs_profile),
+    ("a research catalog with no query recipes",
+     ("RESEARCH_CATALOG",), _plant_rs_catalog),
+    ("a packet bound to another attempt than its session's",
+     ("REVIEW_PACKET",), _plant_rs_packet_attempt),
+    ("evidence recorded with the opposite of what it grounds",
+     ("EVIDENCE_REFERENCE",), _plant_rs_grounding_flip),
+    ("two streams of one question in one session",
+     ("RESEARCH_STREAM_INDEPENDENCE",), _plant_rs_shared_session),
+    ("a research snapshot copy changed after it was taken",
+     ("RESEARCH_DATABASE_SNAPSHOT",), _plant_rs_snapshot_changed),
+    ("a stream on the other kind's route",
+     ("RESEARCH_ROUTE",), _plant_rs_route),
+    ("web evidence that keeps no provenance",
+     ("EXTERNAL_EVIDENCE",), _plant_rs_web_provenance),
+    ("a corroboration view its packets do not build",
+     ("CORROBORATION",), _plant_rs_view),
+    ("evidence recorded with another freshness than it has",
+     ("RESEARCH_PACKET_FRESHNESS",), _plant_rs_freshness),
+    ("a requested stream with no unit",
+     ("RESEARCH_FANOUT",), _plant_rs_fanout),
+    ("a reasoning role recorded reading a view it was not shown",
+     ("RESEARCH_CONSUMPTION",), _plant_rs_consumption),
+    ("telemetry naming another profile than the session was given",
+     ("RESEARCH_CONTEXT_EFFECTIVENESS",), _plant_rs_telemetry),
+    ("a research session holding a CODEAPI terminal",
+     ("RESEARCH_TERMINAL_ISOLATION",), _plant_rs_terminal),
+]
+
+
+def run_research_matrix(truth):
+    import copy
+    out = []
+    before = _rz_failures(research_checks(truth))
+    for title, kinds, plant in RS_FAULTS:
+        planted = copy.deepcopy(truth.get("research.json") or {})
+        try:
+            plant(planted)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(research_checks(dict(
+            truth, **{"research.json": planted})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 # Work order 5 (D-TF-109), section 20: each fault planted into a copy of the
 # re-derived answers, as the plan store would hold them had a decision of one
 # disappeared, must make DECISIONS_ANSWERED FAIL on a problem the facts did
@@ -10667,7 +11941,8 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
         run_publication_matrix(truth) + run_effect_matrix(truth) + \
         run_seat_matrix(truth) + run_answer_matrix(truth) + \
         run_engineering_matrix(truth) + run_self_update_matrix(truth) + \
-        run_change_matrix(truth) + run_authority_matrix(truth)
+        run_change_matrix(truth) + run_authority_matrix(truth) + \
+        run_research_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -10820,6 +12095,7 @@ def main(argv=None):
         effects=checks.get("effects") or [],
         seats=checks.get("seats") or [],
         authority=checks.get("authority") or [],
+        research=checks.get("research") or [],
         answers=checks.get("answers") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
@@ -10851,6 +12127,7 @@ def main(argv=None):
             + (checks.get("effects") or []) \
             + (checks.get("seats") or []) \
             + (checks.get("authority") or []) \
+            + (checks.get("research") or []) \
             + (checks.get("answers") or []) \
             + (checks.get("engineering") or []) \
             + (checks.get("self_update") or []) \

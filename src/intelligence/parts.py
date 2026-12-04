@@ -648,9 +648,14 @@ def project_decomposition(plan, ro, run, batch, now, reasoning=None):
     if not new:
         return None
     unadmitted = unattempted = 0
+    # Work order 7 (phase 7): research units are counted against the
+    # research budget, not the engineering budget this projection guards.
+    from .research_fabric import research_node_ids
+    research = research_node_ids(plan)
     for node in nodes:
         if node.get("realization_kind") != "TASK_CONTRACT" or \
-                node.get("status") in _DONE_NODES:
+                node.get("status") in _DONE_NODES or \
+                node["node_id"] in research:
             continue
         binding = plan.authority_binding_for_node(node["node_id"])
         if binding is None:

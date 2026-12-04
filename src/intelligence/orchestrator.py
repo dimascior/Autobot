@@ -82,6 +82,11 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     # outside its objective. The decision proposes an ObjectiveCandidate
     # (candidates.py); deterministic admission decides what becomes of it.
     "PROPOSE_OBJECTIVE",
+    # Work order 7: a research question fanned out to research streams. It
+    # records a ResearchQuestion and one research unit per stream; what
+    # they report reaches the Delegator and the Engineer as a
+    # CorroborationView (research_fabric). It authorizes nothing.
+    "REQUEST_RESEARCH",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -445,6 +450,12 @@ def validate_orchestration_decision(decision):
                 or candidate.get("parent_objective_id") or "unbound"))
         except CandidateError as exc:
             raise OrchestrationDecisionError("PROPOSE_OBJECTIVE: %s" % exc)
+    elif cls == "REQUEST_RESEARCH":
+        from .research_fabric import ResearchError, validate_request
+        try:
+            validate_request(decision)
+        except ResearchError as exc:
+            raise OrchestrationDecisionError("REQUEST_RESEARCH: %s" % exc)
     return decision
 
 
@@ -621,7 +632,10 @@ class OrchestratorPlanningView:
                  authority_bindings=None, engineering_bindings=None,
                  project_bindings=None, node_outputs=None,
                  unit_outcomes=None, refusals=None, open_problems=None,
-                 closing=False, mail=None, follow_on=None):
+                 closing=False, mail=None, follow_on=None, research=None):
+        # Work order 7: the run's research questions as compact
+        # corroboration views, with research capacity and budget.
+        self.research = dict(research or {})
         # PROP-34, PROP-40: the run's mailbox (each open message) and the
         # notices the Delegator has in effect, with the time each has left.
         self.mail = dict(mail or {})
@@ -701,6 +715,7 @@ class OrchestratorPlanningView:
             closing=self.closing,
             mail=self.mail,
             follow_on=self.follow_on,
+            research=self.research,
         )
 
     def to_dict(self):
@@ -735,6 +750,10 @@ class OrchestratorPlanningView:
         # digested, exactly as before.
         if self.follow_on:
             data["follow_on"] = self.follow_on
+        if self.research.get("views") or any(
+                (self.research.get("capacity") or {}).get(k, {}).get(
+                    "capacity") for k in ("INTERNAL", "BROWSER")):
+            data["research"] = self.research
         return data
 
 
@@ -815,6 +834,13 @@ class OrchestratorService:
                            if isinstance(c, dict))
         if follow_on:
             state["follow_on"] = follow_on
+        # Work order 7: a new corroboration view (a packet arrived) asks the
+        # Delegator once. Only when present.
+        research = sorted(v.get("view_id", "") for v in (
+            getattr(view, "research", {}) or {}).get("views") or []
+            if isinstance(v, dict))
+        if research:
+            state["research"] = research
         return _decision_digest(state)
 
     def _digest_state(self, view):
@@ -1191,6 +1217,27 @@ class OrchestrationApplicator:
         from .engineer import (
             assessment_request, file_assessment_request, unit_inputs)
         for result in results:
+            # Work order 7: each research unit a REQUEST_RESEARCH created is
+            # a contract unit too, assessed like any other.
+            if result.get("class") == "REQUEST_RESEARCH" and \
+                    result.get("status") in ("CREATED", "EXISTS"):
+                fresh = set(result.get("units_created") or [])
+                filed = []
+                for node_id, key in zip(result.get("node_ids") or [],
+                                        result.get("node_keys") or []):
+                    if key not in fresh:
+                        continue
+                    node = self.plan.orchestration_node(node_id)
+                    if node is None:
+                        continue
+                    request = assessment_request(
+                        node, unit_inputs(self.plan, node))
+                    with self.plan.transaction() as cur:
+                        file_assessment_request(self.plan, cur, request, now)
+                    filed.append(request["request_id"])
+                if filed:
+                    result["engineering_request_ids"] = filed
+                continue
             if result.get("class") not in ("CREATE_NODE", "REQUEST_REVIEW") \
                     or result.get("status") != "CREATED":
                 continue
@@ -1324,8 +1371,86 @@ class OrchestrationApplicator:
             return self._apply_forward(decision, decision_id, now)
         elif cls == "PROPOSE_OBJECTIVE":
             return self._apply_propose_objective(decision, decision_id, now)
+        elif cls == "REQUEST_RESEARCH":
+            return self._apply_research_request(decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
+
+    def _apply_research_request(self, decision, decision_id, now,
+                                created_by="ORCHESTRATOR"):
+        """REQUEST_RESEARCH (work order 7): record one ResearchQuestion and
+        create one research unit per requested stream. Each unit is an
+        ordinary TASK_CONTRACT unit (work profile RESEARCH, capability
+        research, the stream's role), so its stream session runs on the
+        authority path like any other. The question's identity is a digest
+        of the objective, the run, the question, its subquestions and its
+        streams: the same request again (a replay, or the same intent after
+        a restart) converges on the same question and the same units. The
+        research budget decides whether a new question fits; the
+        engineering budget is never spent on research."""
+        from . import research_fabric as rf
+        from .proposals_util import canonical_json_digest
+        orch_id = self.orchestration_id or decision.get("orchestration_id")
+        refusal = {"decision_id": decision_id, "class": "REQUEST_RESEARCH",
+                   "status": "REFUSED"}
+        run = self.plan.orchestration_run(orch_id) \
+            if orch_id and hasattr(self.plan, "orchestration_run") else None
+        if run is None or not run.get("objective_id"):
+            refusal["reason"] = "REQUEST_RESEARCH needs a run to research in"
+            return refusal
+        try:
+            request = rf.validate_request(decision)
+        except rf.ResearchError as exc:
+            refusal["reason"] = str(exc)
+            return refusal
+        objective_id = run["objective_id"]
+        _bid, budget = rf.budget(self.plan, objective_id)
+        qid = rf.question_id_of(rf.question_payload(
+            objective_id, orch_id, request, _bid))
+        existing = rf.question(self.plan, qid)
+        if existing is None:
+            why = rf.budget_refusal(self.plan, objective_id, request)
+            if why:
+                refusal["reason"] = "the research budget refused it: %s" % why
+                refusal["question_key"] = request["question_key"]
+                return refusal
+        created, keys, ids = [], [], []
+        with self.plan.transaction() as cur:
+            question_id, fresh = rf.record_question(
+                self.plan, cur, objective_id, orch_id, request, created_by,
+                decision_id, now)
+        row = rf.question(self.plan, question_id)
+        with self.plan.transaction() as cur:
+            for stream_id in request["streams"]:
+                stream = rf.STREAMS_BY_ID[stream_id]
+                key = rf.unit_key(request["question_key"], stream_id)
+                node_id = "nd_" + canonical_json_digest({
+                    "run": orch_id, "key": key})[:32]
+                if self.plan.orchestration_node(node_id) is None:
+                    created.append(key)
+                self.plan.create_orchestration_node(
+                    cur, node_id, orch_id, key, now,
+                    title="%s: %s" % (stream["theme"],
+                                      request["question"][:80]),
+                    description=rf.unit_description(row, stream_id),
+                    work_profile="RESEARCH",
+                    organizational_role=stream["role"],
+                    realization_kind="TASK_CONTRACT",
+                    capability=rf.CAPABILITY,
+                    created_by_decision=decision_id)
+                rf.record_unit(cur, node_id, question_id, stream_id, key,
+                               now)
+                keys.append(key)
+                ids.append(node_id)
+        return {"decision_id": decision_id, "class": "REQUEST_RESEARCH",
+                "status": "CREATED" if fresh else "EXISTS",
+                "question_id": question_id,
+                "question_key": request["question_key"],
+                "budget_id": _bid, "node_keys": keys, "node_ids": ids,
+                "units_created": created,
+                "note": "research budget %s: %s" % (
+                    _bid, ", ".join("%s %s" % (k, v) for k, v in sorted(
+                        budget["limits"].items())))}
 
     def _apply_propose_objective(self, decision, decision_id, now):
         """PROPOSE_OBJECTIVE (work order 2026-12-02, phase 10): the

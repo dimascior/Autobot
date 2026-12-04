@@ -508,7 +508,7 @@ def compose_specialist_prompt(guidance, finalization_class,
                               predecessor_inputs=False, review=False,
                               research=False, declared_parts=None,
                               mail=False, candidate_record=None,
-                              obligation=None):
+                              obligation=None, research_packet=None):
     """The complete prompt for one contract, deterministically.
 
     ``guidance`` is the Engineer's engineering guidance (the task's
@@ -589,7 +589,12 @@ def compose_specialist_prompt(guidance, finalization_class,
                     "git-revision":
                 parts.append(REVIEW_EVIDENCE_CONTRACT)
         parts.append(FINDINGS_CONTRACT % "")
-        if research:
+        if research_packet:
+            # Work order 7: a research stream's packet contract carries the
+            # claims block the research verifier reads, with the packet's
+            # own fields (research_fabric.packet_contract).
+            parts.append(research_packet)
+        elif research:
             parts.append(CLAIMS_CONTRACT)
         if declared_parts:
             parts.append(parts_contract(declared_parts))

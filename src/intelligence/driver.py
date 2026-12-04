@@ -64,6 +64,7 @@ from .outcomes import (
 from . import candidates as candidate_lib
 from . import deployment
 from . import parts as part_lib
+from . import research_fabric as rf
 from .problems import (
     DIAGNOSIS_SHAPE,
     FIX_PUBLISHED,
@@ -1482,6 +1483,22 @@ class ContinuousDriver:
                         "COMPLETED", "CANCELLED", "SUPERSEDED")})),
                 outside_specialists_headroom=self.plan.budget_headroom(
                     run["objective_id"], "outside_specialists"))
+            # Work order 7 (phases 7, 8, 16): research capacity by kind, the
+            # research budget beside the engineering one, and each research
+            # question's newest corroboration view.
+            research_rows = rf.views_for_reasoning(
+                self.plan, orchestration_id=run_id)
+            _rbid, rbudget = rf.budget(self.plan, run["objective_id"])
+            research_state = {
+                "views": [{"question_id": row["question_id"],
+                           "view_id": row["view_id"],
+                           "view_digest": row["view_digest"],
+                           "text": text} for row, text in research_rows],
+                "capacity": rf.capacity(self.taskforce.roster),
+                "budget": {"budget_id": _rbid,
+                           "limits": rbudget["limits"],
+                           "used": rf.budget_usage(self.plan,
+                                                   run["objective_id"])}}
             orch = self.orchestrator.run_cycle(
                 objectives=[obj],
                 projects=self.plan.projects(run["objective_id"]),
@@ -1497,7 +1514,18 @@ class ContinuousDriver:
                 closing=closing,
                 mail=mail_view,
                 follow_on=candidate_lib.follow_on(
-                    self.plan, run["objective_id"]))
+                    self.plan, run["objective_id"]),
+                research=research_state)
+            # Work order 7 (phase 17): a Delegator cycle that reasoned over
+            # research views records each reading against its record.
+            if research_rows and orch.get("input_digest") and \
+                    not orch.get("replayed") and \
+                    self.plan.orchestration_for_digest(
+                        orch["input_digest"]) is not None:
+                for row, _text in research_rows:
+                    rf.record_consumption(
+                        self.plan, row, "ORCHESTRATOR",
+                        "orchestration:%s" % orch["input_digest"], now)
             # The messages the Delegator was shown: its reasoning record
             # names each one (DELIVERED, then OBSERVED_READ), and the
             # decisions it gave act on them under that record.
@@ -1720,6 +1748,13 @@ class ContinuousDriver:
             view = assessment_view(
                 objective["text"], run_id, batch,
                 repository=self.engineer.repository_context)
+            # Work order 7 (phase 16): what the run's research streams have
+            # reported, as compact corroboration views. Only when there are
+            # any, so a view without research is digested as before.
+            research_rows = rf.views_for_reasoning(
+                self.plan, orchestration_id=run_id)
+            if research_rows:
+                view["research"] = [text for _row, text in research_rows]
             digest = canonical_json_digest(
                 {"policy_id": policy_id, "view": view})
             address = self.plan.assessment_for_digest(digest)
@@ -1756,6 +1791,11 @@ class ContinuousDriver:
                     record, sort_keys=True, default=str).encode("utf-8"))
                 with self.plan.transaction() as cur:
                     self.plan.record_assessment(cur, digest, address)
+            # Work order 7 (phase 17): the Engineer's assessment was shown
+            # these views; each reading is recorded against its record.
+            for row, _text in research_rows:
+                rf.record_consumption(self.plan, row, "ENGINEER",
+                                      "assessment:%s" % digest, now)
             unit_ids = set(node["node_id"] for node, _r, _i in batch)
             answered = {}
             for raw in record.get("assessments") or []:

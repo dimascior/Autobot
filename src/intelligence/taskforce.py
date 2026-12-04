@@ -68,6 +68,7 @@ a second assignment or a second launch.
 
 import hashlib
 import json
+import os
 import subprocess
 
 from autobot.collector import Collector
@@ -144,6 +145,15 @@ def _loads(text, default):
 CLAUDE_CODE_PROVIDER = "claude-code"
 UNGOVERNED_READ_TOOLS = ("Read", "Glob", "Grep")
 _DISALLOWED_TOOLS_OPTIONS = ("--disallowedTools", "--disallowed-tools")
+
+
+def _research_recipes():
+    """The query recipes a research session is given: this package's own
+    research_query.py, byte for byte (work order 7, phase 6)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "research_query.py")
+    with open(path, "rb") as fh:
+        return fh.read()
 
 
 def _governed_read_only(record):
@@ -335,6 +345,10 @@ class Taskforce:
         # mail.Router), set by the driver. Without it, or for an objective
         # whose mail settings were not fixed on, no session gets mail.
         self.mail_router = None
+        # Work order 7: what research sessions are given (set by the
+        # driver): {"databases": {name: path}, "snapshot_dir": path}. Without
+        # it a research session gets its profile and recipes and no snapshot.
+        self.research = None
 
     # -------------------------------------------------------------- mail
 
@@ -1574,11 +1588,16 @@ class Taskforce:
         # B23: a unit run again after its reviews judged it is given its
         # previous result and those reviews.
         earlier = self.revision_inputs(assignment)
+        # Work order 7: a research stream's session is given its context
+        # profile and the query recipes, and holds no terminal.
+        research_files, research = self._research_inputs(
+            assignment, attempt_id, call_id, now)
         # DEC-43: governed read-only work is lent a CODEAPI terminal, named
         # in its working directory beside its inputs.
         lent = terminals.lend(self.plan, self.ro, attempt_id, now) \
-            if _governed_read_only(record) else None
-        if not inputs and not earlier and lent is None:
+            if _governed_read_only(record) and research is None else None
+        if not inputs and not earlier and lent is None and \
+                not research_files:
             return
         files, execution = [], {}
         if inputs or earlier:
@@ -1649,10 +1668,152 @@ class Taskforce:
             files.append((TERMINAL_NOTE, terminals.note(lent)))
             execution["terminal"] = {"port": lent["port"],
                                      "terminal_id": lent["terminal_id"]}
+        if research is not None:
+            files += research_files
+            execution["research"] = research
         stage(call_id, files)
         self.roster.bind_execution(
             assignment["assignment_id"], attempt_id, call_id, now,
             execution=execution)
+
+    # ------------------------------------------- research (work order 7)
+
+    def _research_inputs(self, assignment, attempt_id, call_id, now):
+        """``(files, record)`` for a research stream's session: its
+        SessionContextProfile (CONTEXT.md, recorded) and the query recipes,
+        with the research snapshot its question reads; ``([], None)`` for
+        any other work. The launch is recorded (research_launches): the
+        attempt, its unit, profile, snapshot and catalog, and that no
+        terminal was lent."""
+        from . import research_fabric as rf
+        unit = rf.unit_of_sequence(self.plan, assignment.get("sequence_id"))
+        if unit is None:
+            return [], None
+        catalog_row = rf.latest_catalog(self.plan) or {}
+        catalog = catalog_row.get("payload") or {}
+        catalog_id = catalog_row.get("catalog_id")
+        snapshot_id, snap = self._research_snapshot(unit, now)
+        payload = rf.profile_payload(unit["stream_id"], catalog_id, catalog,
+                                     snapshot_id)
+        rendered = rf.render_profile(payload, catalog, snap)
+        profile_id = rf.record_profile(self.plan, payload, rendered, now)
+        recipes = _research_recipes()
+        staged = {"files": [rf.CONTEXT_FILE, rf.RECIPES_FILE],
+                  "context_sha256": "sha256:" + hashlib.sha256(
+                      rendered).hexdigest(),
+                  "recipes_sha256": "sha256:" + hashlib.sha256(
+                      recipes).hexdigest(),
+                  "terminal": None}
+        rf.record_launch(self.plan, attempt_id, unit,
+                         assignment["sequence_id"],
+                         assignment.get("assignment_id"), call_id,
+                         profile_id, snapshot_id, catalog_id, staged, now)
+        return ([(rf.CONTEXT_FILE, rendered), (rf.RECIPES_FILE, recipes)],
+                {"question_id": unit["question_id"],
+                 "stream_id": unit["stream_id"], "profile_id": profile_id,
+                 "snapshot_id": snapshot_id, "catalog_id": catalog_id,
+                 "terminal": None})
+
+    def _research_snapshot(self, unit, now):
+        """The research snapshot a question's streams read: the one an
+        earlier stream of the same question was given, else a new frozen
+        copy of the databases (the driver, the only writer, takes it between
+        its steps). ``(None, None)`` when no databases are configured."""
+        from . import research_fabric as rf
+        for row in rf._rows(self.plan, "SELECT snapshot_id FROM"
+                                       " research_launches WHERE question_id"
+                                       " = ? AND snapshot_id IS NOT NULL"
+                                       " ORDER BY launched_utc LIMIT 1",
+                            (unit["question_id"],)):
+            snap = rf.snapshot(self.plan, row["snapshot_id"])
+            if snap is not None:
+                return row["snapshot_id"], snap
+        settings = self.research or {}
+        databases = settings.get("databases") or {}
+        directory = settings.get("snapshot_dir")
+        if not databases or not directory:
+            return None, None
+        return rf.take_snapshot(self.plan, databases, directory, now,
+                                lease=settings.get("lease", "held by this"
+                                                   " driver"))
+
+    def _record_research_packet(self, att, result, now):
+        """Work order 7: a research stream's result is its ReviewPacket.
+        It is parsed, every evidence reference is grounded here against the
+        repository and the question's snapshot, and the packet is recorded
+        with its grounding and telemetry; the question's CorroborationView
+        is then built again over every packet it has. A result that is not
+        a well-formed packet is still recorded, with its problems, so a
+        failed stream is visible. None for any other work."""
+        from . import research_fabric as rf
+        unit = rf.unit_of_sequence(self.plan, att["sequence_id"])
+        if unit is None:
+            return None
+        row = rf.question(self.plan, unit["question_id"])
+        if row is None:
+            return None
+        # A session that did not finish its work reports no packet: its
+        # stream is missing from the view, with its unit's state.
+        if normalize_outcome(result.get("outcome") or "") != "success":
+            return None
+        artifact = result.get("artifact_bytes")
+        text = artifact.decode("utf-8", "replace") \
+            if isinstance(artifact, bytes) else ""
+        packet, problems = rf.parse_packet(text, row, unit["stream_id"])
+        launch = rf.launch_of(self.plan, att["attempt_id"]) or {}
+        assignment = self.roster.assignment_by_call(att["call_id"]) or {}
+        execution = _loads(assignment.get("execution"), {}) or {}
+        wanted = {launch.get("snapshot_id")} | {
+            (e.get("locator") or {}).get("snapshot_id")
+            for e in packet["evidence"]}
+        snaps = {}
+        for sid in wanted:
+            snap = rf.snapshot(self.plan, sid) if sid else None
+            if snap is not None:
+                snaps[sid] = snap
+        context = {"repo_path": self.repo_path,
+                   "revision": execution.get("source_revision"),
+                   "snapshots": snaps,
+                   "default_snapshot": snaps.get(launch.get("snapshot_id")),
+                   "default_snapshot_id": launch.get("snapshot_id"),
+                   "now": now}
+        grounding = rf.ground_packet(packet, context)
+        session_id = None
+        if self.ro is not None:
+            found = self.ro.execute(
+                "SELECT native_session_id FROM attempt_calls WHERE"
+                " attempt_id = ?", (att["attempt_id"],)).fetchone()
+            session_id = found[0] if found else None
+        route = execution.get("route") or {}
+        telemetry = {"problems": problems,
+                     "completeness": rf.completeness(packet, row,
+                                                     grounding),
+                     "profile_id": launch.get("profile_id"),
+                     "launched_utc": launch.get("launched_utc"),
+                     "collected_utc": now,
+                     "outcome": result.get("outcome"),
+                     "route": {k: route.get(k) for k in (
+                         "route", "provider", "model", "effort")
+                         if route.get(k)}}
+        packet_id = rf.record_packet(
+            self.plan, packet, grounding, row, launch, att,
+            assignment.get("assignment_id"), session_id, telemetry, now)
+        shared = {"model": route.get("model"),
+                  "provider": route.get("provider"),
+                  "rule": "same-model provenance: agreement counts distinct"
+                          " evidence surfaces and source objects"} \
+            if route.get("model") else {}
+        view_id, view, digest = rf.rebuild_view(
+            self.plan, self.ro, unit["question_id"], now,
+            shared_model=shared)
+        self._emit("research_packet:%s" % att["attempt_id"],
+                   "research_packet", att["sequence_id"],
+                   {"attempt_id": att["attempt_id"],
+                    "question_id": unit["question_id"],
+                    "stream_id": unit["stream_id"], "packet_id": packet_id,
+                    "view_id": view_id, "view_digest": digest,
+                    "problems": problems[:5]}, now)
+        return packet_id
 
     def _record_review_verdict(self, att, result, now):
         """A review says whether it examined the work
@@ -2129,6 +2290,7 @@ class Taskforce:
                 admitted[kind] = entry["content_address"]
             self._admit_findings(att, result, now)
             self._record_review_verdict(att, result, now)
+            self._record_research_packet(att, result, now)
             self._record_terminal(att, result, now)
             mail_seen = self._mail_at_collect(att, result, admitted, now)
             finish_witness = self._witness_address_for_finish(admitted)

@@ -1199,6 +1199,16 @@ class EngineerService:
             mail_on = mail_lib.enabled_for(
                 self.plan, proposal["objective_id"], self.mail_settings,
                 instant(self.clock.now()))
+        # Work order 7: a research stream's unit carries its question's
+        # packet contract, derived from the question and the stream alone.
+        research_packet = None
+        if work_profile == "RESEARCH" and proposal.get("origin_id"):
+            from . import research_fabric as rf
+            unit = rf.unit_of_node(self.plan, proposal["origin_id"])
+            row = rf.question(self.plan, unit["question_id"]) \
+                if unit else None
+            if row is not None:
+                research_packet = rf.packet_contract(row, unit["stream_id"])
         prompt = compose_specialist_prompt(
             requirement["guidance"], fin_class,
             allowed_paths=scope.get("paths", []),
@@ -1231,7 +1241,8 @@ class EngineerService:
             # two contracts; a review of a change carries the evidence
             # contract (D-TF-114).
             obligation=(proposal.get("review_of") or {}).get("obligation")
-            if proposal["class"] == "REQUEST_REVIEW" else None)
+            if proposal["class"] == "REQUEST_REVIEW" else None,
+            research_packet=research_packet)
         address = self.store.put(prompt.encode("utf-8"))
         bound = dict(proposal)
         bound["requirement"] = dict(requirement)
