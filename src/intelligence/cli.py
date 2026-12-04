@@ -1426,8 +1426,8 @@ def cmd_objectives(args):
         return 1
     try:
         now = instant(SystemClock().now())
-        if args.supersede_sequence:
-            seq_id = args.supersede_sequence
+        if getattr(args, "supersede_sequence", None):
+            seq_id = getattr(args, "supersede_sequence", None)
             from autobot import Database
             authority_db_path, _ = _data_paths(args)
             db = Database(str(authority_db_path))
@@ -1518,10 +1518,10 @@ def cmd_objectives(args):
             else:
                 print("  no scope recorded: no repository to bind (give"
                       " --standing-repo, or [authority] repo_path)")
-        if args.close:
-            row = plan.objective(args.close)
+        if getattr(args, "close", None):
+            row = plan.objective(getattr(args, "close", None))
             if row is None:
-                print("no objective %r" % args.close, file=sys.stderr)
+                print("no objective %r" % getattr(args, "close", None), file=sys.stderr)
                 return 1
             lease = plan.conn.execute(
                 "SELECT holder, expires_utc FROM driver_lease").fetchone()
@@ -1532,18 +1532,18 @@ def cmd_objectives(args):
                       file=sys.stderr)
                 return 1
             from .closure import can_complete_objective
-            eligible, reason = can_complete_objective(plan, ro, args.close)
-            if not eligible and not args.force:
+            eligible, reason = can_complete_objective(plan, ro, getattr(args, "close", None))
+            if not eligible and not getattr(args, "force", False):
                 print("refused: %s (use --force to override)"
                       % reason, file=sys.stderr)
                 return 1
-            if not eligible and args.force:
+            if not eligible and getattr(args, "force", False):
                 print("warning: closing with unmet obligations"
                       " (operator override: %s)" % reason,
                       file=sys.stderr)
             if row["status"] == "ACTIVE":
-                plan.complete_objective(args.close, now)
-                print("closed: %s" % args.close)
+                plan.complete_objective(getattr(args, "close", None), now)
+                print("closed: %s" % getattr(args, "close", None))
                 # DEC-28: the completion names the sequences its units
                 # replaced that the ledger still holds (OPEN-12 closes
                 # them), and DEC-27 the units its runs gave up.
@@ -1551,7 +1551,7 @@ def cmd_objectives(args):
                 for run in plan.conn.execute(
                         "SELECT orchestration_id FROM orchestration_runs"
                         " WHERE objective_id = ? ORDER BY created_utc",
-                        (args.close,)).fetchall():
+                        (getattr(args, "close", None),)).fetchall():
                     run_id = run["orchestration_id"]
                     for unit in retired_units(plan, run_id):
                         print("  retired: %s (%s)" % (unit["node_key"],
@@ -1562,7 +1562,7 @@ def cmd_objectives(args):
                               % (left["node_key"], left["sequence_id"],
                                  left["state"], left["binding"]))
             else:
-                print("already %s: %s" % (row["status"], args.close))
+                print("already %s: %s" % (row["status"], getattr(args, "close", None)))
         for row in plan.conn.execute(
                 "SELECT objective_id, status, authored_by, created_utc,"
                 " completed_utc, text FROM objectives ORDER BY"
