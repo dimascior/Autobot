@@ -1,0 +1,308 @@
+"""Resume the O18 retry proof's objective with the user's publication word
+(work order 5, the candidate that section 17's proof left at the authority
+boundary).
+
+The user's words in chat: "Yes, publish it", to the question whether the
+waiting O18 note (2be7bbd) should be published to the live main. This launcher
+carries that word to the authority plane the one way the runtime provides:
+--authorize-publication on a resume (cli._grant_permits), which grants one use
+to each VERIFIED sequence of the active objectives that has no permit and that
+its run did not replace or retire. The guards below compute that set the same
+way and refuse unless it is exactly one sequence: the retried unit's.
+
+What it must show (D-TF-92, PUBLICATION_WAIT_RESUME, for a unit that O18's
+RETRY_UNIT had brought back):
+- the permit is granted on the authority plane (Sequencer.grant_permit), for
+  that sequence alone;
+- the same verified candidate is published: the retry's attempt, no new
+  attempt, an effect intent naming that attempt, the candidate commit and
+  refs/heads/main; the CAS moves main from EXPECTED_OLD to CANDIDATE;
+- the stranded first sequence stays as it is;
+- O19 ceases to derive; the review behind it proceeds; the run ends by its
+  Delegator's decision.
+
+    python publish_o18_retry_proof.py --check
+    python publish_o18_retry_proof.py
+
+CODE: C:\\Users\\dimas\\autobot-o19-run, accepted only at BASELINE with no
+tracked file changed (the proof's own code, whose regression is of record).
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: the proof's effective file, its hash checked; self_update is
+off in it, so no standing permit can publish.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator. Its refs/heads/main
+is the publication target ([authority] repo_path).
+
+WALL: two hours (the review's session).
+
+It refuses unless: the active objectives are the proof's and the standing one
+(ACTIVE by design, never signalled by a resume: I-29); the unit's sequence is
+VERIFIED with no permit row; the word reaches that sequence and no other;
+refs/heads/main is EXPECTED_OLD; the candidate is that commit, tree and parent
+and changes exactly one path; and no working tree has main checked out (the
+CAS moves the ref only, never a checkout).
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASELINE = "8392b3bfd4204866f85edba7a58490b826fc164a"
+INTERPRETER = (3, 8, 10)
+OBJECTIVE = "obj-o18r-20261204013615"
+STANDING = "obj-standing-engineering"
+SEQUENCE = "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+ATTEMPT = "at_ffa774668c9bba2a0d733cbd8b8abde1"
+STRANDED = "sq_26998aec7a175cd8f3834fd49d51b12f"
+TARGET = "refs/heads/main"
+EXPECTED_OLD = "3257db58c966419a7d2fe0ed62544102e3a02557"
+CANDIDATE = "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53"
+CANDIDATE_TREE = "4cde7e171cfd042842d51aad463858a4432e22ca"
+CHANGE = "A\tdocs/notes/o18-retry.md"
+PERMIT_ROWS_BEFORE = 3
+CONFIG = os.path.join(HERE, "effective-config-af022207c6a326f8.json")
+CONFIG_SHA256 = ("sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9c"
+                 "b2bab4330fe5ae6e")
+WALL_SECONDS = 7200
+OPERATOR_WORD = {
+    "words": "Yes, publish it",
+    "given": "2026-12-03 (local), in chat, to the question whether the"
+             " waiting O18 note (2be7bbd) should be published to the live"
+             " main, with the choices \"Yes, publish it\" and \"Leave it"
+             " waiting\"; the report it answered named the commit as one"
+             " documentation file on 3257db58, and said that publishing it"
+             " would let the run finish and close that objective",
+}
+CRITERIA = {
+    "D-TF-92": "PUBLICATION_WAIT_RESUME: the permit granted on the user's"
+               " word publishes the same verified candidate (the retry's"
+               " attempt, no new attempt; the effect intent names that"
+               " attempt, the candidate commit and refs/heads/main); main"
+               " moves from EXPECTED_OLD to CANDIDATE by CAS; O19 ceases; the"
+               " review proceeds; the run ends by its Delegator's decision",
+    "D-TF-91": "the stranded first sequence stays EXECUTING and inert",
+    "cap-36": "the only permit granted is the one the user's word names; no"
+              " checkout is touched",
+}
+
+
+def run(*args):
+    proc = subprocess.run(list(args), stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: %s failed: %s" % (
+            " ".join(args), proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def git(root, *args):
+    return run("git", "-c", "safe.directory=*", "-C", root, *args)
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+parser = argparse.ArgumentParser(description="publish the O18 retry proof's"
+                                             " verified candidate")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git(CODE, "rev-parse", "HEAD")
+changed = git(CODE, "status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git(CODE, "rev-parse", "HEAD^{tree}")
+if not os.path.isfile(CONFIG) or file_sha256(CONFIG) != CONFIG_SHA256:
+    sys.exit("refused: %s does not have the recorded bytes %s"
+             % (CONFIG, CONFIG_SHA256))
+with open(CONFIG, "r", encoding="utf-8") as fh:
+    if (json.load(fh).get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on in %s, so a"
+                 " standing permit could publish too" % CONFIG)
+
+# The target, in the live repository.
+main_now = git(DATA, "rev-parse", TARGET)
+if main_now != EXPECTED_OLD:
+    sys.exit("refused: %s is %s, not %s: the candidate's expected old value"
+             % (TARGET, main_now, EXPECTED_OLD))
+if git(DATA, "rev-parse", CANDIDATE + "^{tree}") != CANDIDATE_TREE or \
+        git(DATA, "rev-parse", CANDIDATE + "^") != EXPECTED_OLD:
+    sys.exit("refused: %s is not the verified candidate (tree %s on %s)"
+             % (CANDIDATE, CANDIDATE_TREE[:12], EXPECTED_OLD[:12]))
+change = git(DATA, "diff", "--name-status", "--no-renames", EXPECTED_OLD,
+             CANDIDATE)
+if change != CHANGE:
+    sys.exit("refused: the candidate changes %r, not %r" % (change, CHANGE))
+holders = []
+worktree = None
+for line in git(DATA, "worktree", "list", "--porcelain").splitlines():
+    if line.startswith("worktree "):
+        worktree = line[len("worktree "):]
+    elif line.strip() == "branch " + TARGET:
+        holders.append(worktree)
+if holders:
+    sys.exit("refused: %s is checked out in %s; the CAS would leave that"
+             " checkout behind" % (TARGET, ", ".join(holders)))
+live_head = git(DATA, "rev-parse", "--symbolic-full-name", "HEAD")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.proposals import CONTRACT_CLASSES  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+active = sorted(row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'"))
+if active != sorted([OBJECTIVE, STANDING]):
+    sys.exit("refused: the ledger's active objectives are %s; this resumes"
+             " only %s beside %s" % (", ".join(active) or "none", OBJECTIVE,
+                                     STANDING))
+state = ledger(authority_db, "SELECT state FROM sequences WHERE sequence_id"
+               " = ?", (SEQUENCE,))
+if [tuple(r) for r in state] != [("VERIFIED",)]:
+    sys.exit("refused: %s is %s, not VERIFIED" % (SEQUENCE, state))
+permitted = {row[0] for row in ledger(
+    authority_db, "SELECT sequence_id FROM permit_state")}
+if SEQUENCE in permitted or len(permitted) != PERMIT_ROWS_BEFORE:
+    sys.exit("refused: the permit rows are %s; %d are expected and none for"
+             " %s" % (", ".join(sorted(permitted)) or "none",
+                      PERMIT_ROWS_BEFORE, SEQUENCE))
+# What the word reaches, as engineer --authorize-publication computes it:
+# the contract proposals of the active objectives, the VERIFIED among their
+# sequences, none of them replaced or retired by its run, none with a permit.
+ours = {row[0] for row in ledger(
+    plan_db,
+    "SELECT sequence_id FROM proposals WHERE class IN (%s) AND objective_id"
+    " IN (%s) AND sequence_id IS NOT NULL" % (
+        ", ".join("?" * len(CONTRACT_CLASSES)),
+        ", ".join("?" * len(active))),
+    tuple(CONTRACT_CLASSES) + tuple(active))}
+verified = sorted(row[0] for row in ledger(
+    authority_db, "SELECT sequence_id FROM sequences WHERE state ="
+                  " 'VERIFIED'"))
+bindings = dict(ledger(
+    plan_db, "SELECT sequence_id, status FROM"
+             " orchestration_authority_bindings WHERE sequence_id IS NOT"
+             " NULL"))
+reached = [s for s in verified if s in ours and s not in permitted and
+           bindings.get(s) not in ("SUPERSEDED", "FAILED")]
+if reached != [SEQUENCE]:
+    sys.exit("refused: the word would reach %s, not only %s"
+             % (", ".join(reached) or "nothing", SEQUENCE))
+attempts = [tuple(row) for row in ledger(
+    authority_db, "SELECT attempt_id, state FROM attempts WHERE sequence_id"
+                  " = ? ORDER BY attempt_id", (SEQUENCE,))]
+if [a[0] for a in attempts] != [ATTEMPT]:
+    sys.exit("refused: the attempts of %s are %s, not only %s"
+             % (SEQUENCE, attempts, ATTEMPT))
+stranded = [tuple(row) for row in ledger(
+    authority_db, "SELECT state FROM sequences WHERE sequence_id = ?",
+    (STRANDED,))]
+waits = [row[0] for row in ledger(
+    plan_db, "SELECT key FROM meta WHERE key LIKE 'authority_wait:%'"
+             " ORDER BY key")]
+
+now = datetime.datetime.utcnow()
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+record = {
+    "experiment": "o18-retry-proof, published on the user's word (work order"
+                  " 5: the candidate its section 17 left at the authority"
+                  " boundary)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "operator_word": OPERATOR_WORD,
+    "active_objectives": active,
+    "permit_rows_before": sorted(permitted),
+    "verified_sequences_ledger_wide": verified,
+    "the_word_reaches": reached,
+    "authority_wait_records_before": waits,
+    "publication": {
+        "sequence_id": SEQUENCE,
+        "attempts": [list(a) for a in attempts],
+        "repository": DATA,
+        "target": TARGET,
+        "expected_old": EXPECTED_OLD,
+        "candidate_commit": CANDIDATE,
+        "candidate_tree": CANDIDATE_TREE,
+        "candidate_change": change,
+        "target_now": main_now,
+        "checkouts_holding_target": holders,
+        "live_root_head": live_head,
+    },
+    "stranded_sequence": {"sequence_id": STRANDED,
+                          "state": [s[0] for s in stranded],
+                          "binding": bindings.get(STRANDED)},
+    "resume": {
+        "objective_id": OBJECTIVE,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": {"file": CONFIG, "sha256": CONFIG_SHA256,
+                          "self_update": False},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "authorize_publication": True,
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "publish-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("publication record: %s" % path)
+
+sys.argv = ["intelligence.cli", "--root", DATA, "--config", CONFIG,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--authorize-publication",
+            "--report", os.path.join(HERE, "closing-%s.json" % stamp)]
+sys.exit(main())

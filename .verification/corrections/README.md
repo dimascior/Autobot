@@ -598,3 +598,24 @@ no candidate has stated design constraints. Their post-era observation is
 deterministic, made by the runtime's own code and read alike by both tools
 (28e4d12: `SeatObservationTests`, `ConstraintObservationTests`), as D-TF-90's
 was (C8).
+
+## C25. A count in the final review, and the O18 retry candidate published (recorded 2026-12-04)
+
+**The final review** (`.verification/final-proof/ADVERSARIAL-REVIEW.md`) says
+the taskforce report still lists two old COLLECTED assignments as active,
+asg_18572fc5… and asg_65bcb839…. The count is wrong. The report in the O18
+retry proof's closing record (`.verification/o18-retry-proof/closing.txt`)
+lists eleven, all COLLECTED:
+- nine from earlier runs, whose objectives are all closed. The two named are
+  the oldest;
+- the proof's first attempt (asg_9b5dc16b…), whose sequence stays EXECUTING
+  by design;
+- the waiting unit's (asg_529f68a8…).
+
+The rest of the note stands: it is a line of a report, and no rule reads it.
+
+**C24 says the O18 retry candidate waits** at the authority boundary. On the
+owner's word it was published on 2026-12-04: one permit use, for that unit
+alone, moved swarm-coordinator's `main` from 3257db58 to 2be7bbd at 04:03:29Z.
+The waiting unit's assignment then settled, so the report lists ten.
+`.verification/o18-retry-publication` holds the record.

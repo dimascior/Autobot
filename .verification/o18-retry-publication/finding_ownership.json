@@ -1,0 +1,11 @@
+{
+ "document": "finding_ownership.json",
+ "family": [
+  "obj-o18r-20261204013615"
+ ],
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "objective_id": "obj-o18r-20261204013615",
+ "owners": [],
+ "package": "scan-package/v1",
+ "unowned": []
+}

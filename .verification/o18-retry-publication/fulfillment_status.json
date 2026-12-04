@@ -1,0 +1,90 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": {
+   "policy": "change-review/v1",
+   "rejected": [],
+   "unreviewed": []
+  },
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 4,
+   "max_repairs": 3,
+   "max_retention_decisions": 1
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 4,
+   "repairs": 1
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-o18r-20261204013615",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "change_review": {
+    "changes": [
+     {
+      "judgment": "ACCEPT",
+      "node_key": "write_doc",
+      "record_hash": "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+      "required": false,
+      "review_key": "review_doc",
+      "review_sequence_id": "sq_1413b1da1495a56066b4bfa902d1571e",
+      "sequence_id": "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+      "state": "ACCEPTED"
+     }
+    ],
+    "policy": "change-review/v1"
+   },
+   "completion_policy": "change-review/v1",
+   "no_command_units": [],
+   "refused_for_budget": [],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_b9ab710b66f29cc5422e82b88a70f5de"
+   },
+   "row_sha256": "sha256:d739f656f23a5c241d8fbc8b4541d8cc68a23e6b6da27a86e8ef364f521bd064",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}
