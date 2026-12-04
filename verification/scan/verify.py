@@ -48,7 +48,7 @@ from urllib.request import pathname2url
 # ENVIRONMENT_DIAGNOSIS.
 # v7 (work order 2026-12-02): realization.json re-derived; the readings
 # OBJECTIVE_REALIZATION to OBJECTIVE_RELATION.
-VERIFIER_ID = "scan-verifier/v7"
+VERIFIER_ID = "scan-verifier/v8"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -126,7 +126,7 @@ FACT_DOCS = ("scan.json", "objectives.json", "sequences.json",
 OPTIONAL_DOCS = ("parts.json", "launches.json", "environment.json",
                  "mail.json", "realization.json", "publication.json",
                  "engineering.json", "self_update.json", "changes.json",
-                 "seats.json")
+                 "seats.json", "authority.json")
 VERDICTS =("PASS", "FAIL", "OPEN", "NOT_APPLICABLE")
 
 
@@ -2743,6 +2743,254 @@ class Derivation:
                                      " seat_id")],
             "decisions": decisions, "demonstrations": demonstrations}
 
+    def authority(self):
+        """Work order 6 (D-TF-110 to D-TF-119), re-derived on the verifier's
+        own reading of the snapshots, the store and Git: the publication
+        authority's rows, the permit counters and publication intents, the
+        delegations requests and allowances bind, each review bound to an
+        obligation, each completed run's recorded policy results, each
+        seat-support change with its trigger and demotion, and each
+        assignment's place. A table a ledger does not have (one written
+        before work order 6's schema 11) reads as empty."""
+        names = {
+            snap: {r["name"] for r in getattr(self, snap).rows(
+                "SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for snap in ("auth", "intel")}
+
+        def read(snap, sql):
+            if re.search(r"\bFROM\s+(\w+)", sql).group(1) not in names[snap]:
+                return []
+            return [dict(r) for r in getattr(self, snap).rows(sql)]
+
+        def table(sql):
+            return read("auth", sql)
+
+        def plan(sql):
+            return read("intel", sql)
+
+        def json_fields(row, names, ref):
+            out = dict(row)
+            for name, default in names:
+                value = parse(row.get(name), default)
+                out[name] = default if value is None else value
+            out["source"] = ref
+            return out
+
+        def line(*args):
+            text = git_out(self.repo, *args)
+            return text.strip() if text is not None else None
+
+        allowances = [json_fields(r, (("root_commits", []), ("validity", {}),
+                                      ("configuration", {}),
+                                      ("established_by", {})),
+                                  self.aref("publication_allowances", r))
+                      for r in table("SELECT * FROM publication_allowances"
+                                     " ORDER BY established_utc,"
+                                     " allowance_id")]
+        by_auth = {}
+        for r in table("SELECT * FROM operator_authorization_entries ORDER"
+                       " BY entry_id"):
+            by_auth.setdefault(r["authorization_id"], []).append(json_fields(
+                r, (("root_commits", []),),
+                self.aref("operator_authorization_entries", r)))
+        authorizations = []
+        for r in table("SELECT * FROM operator_authorizations ORDER BY"
+                       " recorded_utc, authorization_id"):
+            a = json_fields(r, (("operator_word", {}),),
+                            self.aref("operator_authorizations", r))
+            a["entries"] = by_auth.get(r["authorization_id"], [])
+            authorizations.append(a)
+        requests = []
+        for r in table("SELECT * FROM publication_requests ORDER BY"
+                       " recorded_utc, request_id"):
+            q = json_fields(r, (("root_commits", []), ("changed_paths", []),
+                                ("review", None), ("requested_by", {})),
+                            self.aref("publication_requests", r))
+            if q["review"] == []:
+                q["review"] = None
+            diff = git_out(self.repo, "diff", "--name-only", "--no-renames",
+                           q["expected_old"], q["candidate_commit"])
+            q["git"] = {"tree": line("rev-parse",
+                                     q["candidate_commit"] + "^{tree}"),
+                        "parent": line("rev-parse",
+                                       q["candidate_commit"] + "^"),
+                        "changed_paths": None if diff is None else sorted(
+                            x.strip() for x in diff.splitlines()
+                            if x.strip())}
+            requests.append(q)
+        permits = [json_fields(r, (("derivation", {}),),
+                               self.aref("publication_permits", r))
+                   for r in table("SELECT * FROM publication_permits ORDER BY"
+                                  " derived_utc, permit_id")]
+        evaluations = [json_fields(r, (("reasons", []),),
+                                   self.aref("publication_evaluations", r))
+                       for r in table("SELECT * FROM publication_evaluations"
+                                      " ORDER BY evaluated_utc,"
+                                      " evaluation_id")]
+        first_grant = {}
+        for e in table("SELECT seq, payload FROM transition_journal ORDER BY"
+                       " seq"):
+            p = parse(e["payload"], {}) or {}
+            if p.get("rule") == "ch2:grant-permit" and \
+                    p.get("subject_id") not in first_grant:
+                first_grant[p.get("subject_id")] = [e["seq"],
+                                                    p.get("recorded_utc")]
+        counters = []
+        for r in table("SELECT * FROM permit_state ORDER BY sequence_id"):
+            c = dict(r, source=self.aref("permit_state", r))
+            c["granted_seq"], c["granted_utc"] = first_grant.get(
+                r["sequence_id"]) or [None, None]
+            counters.append(c)
+        intents = [{k: r.get(k) for k in (
+            "intent_id", "sequence_id", "attempt_id", "state", "target",
+            "expected_old", "new_value", "reservation_id", "created_utc")}
+            for r in table("SELECT * FROM effect_intents WHERE effect_id ="
+                           " 'eff-local-canonical-cas' ORDER BY rowid")]
+        hashes = {q["delegation_hash"] for q in requests} | {
+            a["delegation_hash"] for a in allowances}
+        delegations = {}
+        for h in sorted(hashes):
+            row = self.auth.one("SELECT content_address FROM objects WHERE"
+                                " object_hash = ?", (h,))
+            data = self.store.get(row["content_address"]) if row else None
+            payload = parse(data.decode("utf-8"), {}) if data else {}
+            payload = payload or {}
+            delegations[h] = {"delegation_id": payload.get("delegation_id"),
+                              "allowed_paths": sorted(
+                                  (payload.get("allowed_scope") or {}).get(
+                                      "paths") or [])}
+        results = {}
+        for r in table("SELECT attempt_id, content_sha256 FROM"
+                       " attempt_artifacts ORDER BY rowid"):
+            results.setdefault(r["attempt_id"], []).append(
+                r["content_sha256"])
+        review_of = {}
+        for p in plan("SELECT sequence_id, body FROM proposals WHERE class ="
+                      " 'REQUEST_REVIEW' AND status = 'ADMITTED' AND"
+                      " sequence_id IS NOT NULL ORDER BY created_utc,"
+                      " rowid"):
+            body = parse(p["body"], {}) or {}
+            review_of[p["sequence_id"]] = body.get("review_of") or {}
+        reviews = []
+        for a in plan("SELECT * FROM project_assignments ORDER BY rowid"):
+            execution = parse(a["execution"], {}) or {}
+            if not isinstance(execution, dict) or \
+                    not execution.get("review_obligation"):
+                continue
+            of = review_of.get(a["sequence_id"]) or {}
+            reviews.append({
+                "assignment_id": a["assignment_id"],
+                "sequence_id": a["sequence_id"],
+                "attempt_id": a["attempt_id"],
+                "specialist_id": a["specialist_id"],
+                "obligation": execution["review_obligation"],
+                "grounding": execution.get("review_grounding"),
+                "review": execution.get("review"),
+                "candidate_review": execution.get("candidate_review"),
+                "source_revision": execution.get("source_revision"),
+                "reviews_record": of.get("record_hash"),
+                "proposal_obligation": of.get("obligation"),
+                "result_addresses": results.get(a["attempt_id"], []),
+                "selected_utc": a.get("selected_utc"),
+                "source": self.pref("project_assignments", a)})
+        completed = {r["orchestration_id"]: r["completed_utc"] for r in plan(
+            "SELECT orchestration_id, completed_utc FROM orchestration_runs")}
+        run_results = []
+        for m in plan("SELECT key, value FROM meta WHERE key LIKE"
+                      " 'outcome:%' ORDER BY key"):
+            recorded = parse(m["value"], {}) or {}
+            run = m["key"].split(":", 1)[1]
+            for ch in (((recorded.get("basis") or {}).get("change_review")
+                        or {}).get("changes") or []):
+                if not ch.get("policy_result"):
+                    continue
+                run_results.append({"run": run,
+                                    "node_key": ch.get("node_key"),
+                                    "record_hash": ch.get("record_hash"),
+                                    "review_policy": ch.get("review_policy"),
+                                    "state": ch.get("state"),
+                                    "policy_result": ch["policy_result"],
+                                    "completed_utc": completed.get(run)})
+        changes = [{"event_key": e["event_key"], "seat_id": e["subject_id"],
+                    "facts": parse(e["facts"], {}) or {},
+                    "recorded_utc": e["recorded_utc"],
+                    "source": self.pref("workforce_events", e)}
+                   for e in plan("SELECT * FROM workforce_events WHERE"
+                                 " event_kind = 'seat_support_changed' ORDER"
+                                 " BY event_id")]
+        answered = {r["trigger_id"]: r for r in plan(
+            "SELECT * FROM stewardship_reasoning ORDER BY recorded_utc,"
+            " rowid")}
+        triggers = []
+        for t in plan("SELECT * FROM stewardship_triggers WHERE origin ="
+                      " 'support-reconciliation' ORDER BY created_utc,"
+                      " rowid"):
+            r = answered.get(t["trigger_id"]) or {}
+            triggers.append({
+                "trigger_id": t["trigger_id"], "kind": t["trigger_kind"],
+                "status": t["status"],
+                "before": t["before_demonstration_digest"],
+                "after": t["after_demonstration_digest"],
+                "affected_pairs": parse(t["affected_pairs"], []),
+                "created_utc": t["created_utc"],
+                "decisions": parse(r.get("decisions"), None),
+                "application": parse(r.get("application"), None),
+                "source": self.pref("stewardship_triggers", t)})
+        demotions = [{"seat_id": h["seat_id"], "from": h["from_status"],
+                      "to": h["to_status"], "recorded_utc": h["recorded_utc"],
+                      "source": self.pref("seat_history", h)}
+                     for h in plan("SELECT * FROM seat_history WHERE cause ="
+                                   " 'support_below_threshold' ORDER BY"
+                                   " history_id")]
+        state_of = {r["sequence_id"]: r["state"] for r in table(
+            "SELECT sequence_id, state FROM sequences")}
+        newest_verified = {}
+        for r in table("SELECT attempt_id, sequence_id FROM attempts WHERE"
+                       " state = 'VERIFIED' ORDER BY rowid"):
+            newest_verified[r["sequence_id"]] = r["attempt_id"]
+        bound = {}
+        for b in plan("SELECT sequence_id, status FROM"
+                      " orchestration_authority_bindings WHERE sequence_id IS"
+                      " NOT NULL ORDER BY bound_utc, rowid"):
+            bound[b["sequence_id"]] = b["status"]
+        occupancy = []
+        for a in plan("SELECT assignment_id, sequence_id, status,"
+                      " selected_utc FROM project_assignments ORDER BY"
+                      " rowid"):
+            occupancy.append({
+                "assignment_id": a["assignment_id"], "status": a["status"],
+                "sequence_state": state_of.get(a["sequence_id"]),
+                "binding_status": bound.get(a["sequence_id"]),
+                "place": oc_place(a["status"],
+                                  state_of.get(a["sequence_id"]),
+                                  bound.get(a["sequence_id"])),
+                "selected_utc": a["selected_utc"]})
+        return {"allowances": allowances, "authorizations": authorizations,
+                "requests": requests, "permits": permits,
+                "evaluations": evaluations, "permit_state": counters,
+                "intents": intents, "delegations": delegations,
+                "verified_attempts": newest_verified,
+                "reviews": reviews, "run_policy_results": run_results,
+                "support_changes": changes, "support_triggers": triggers,
+                "support_demotions": demotions, "occupancy": occupancy}
+
+    def reground(self, authority):
+        """The verifier's own grounding of each review bound to an
+        obligation, from its result's admitted bytes, against the revision
+        it was given (never stated in the facts, so never compared there)."""
+        out = {}
+        for r in authority.get("reviews") or []:
+            revision = (r.get("candidate_review") or {}).get("commit") or \
+                r.get("source_revision")
+            text = None
+            for address in r.get("result_addresses") or []:
+                data = self.store.get(address)
+                if data is not None:
+                    text = data.decode("utf-8", "replace")
+            out[r["sequence_id"]] = rg_ground(text, revision, self.repo,
+                                              store=self.store)
+        return out
+
     def self_update(self):
         """D-TF-96, D-TF-97, re-derived on the verifier's own reading: the
         standing objective and its scope, its scopes, receipts, decided
@@ -3124,6 +3372,10 @@ def derive_all(snaps, store, repo, gate_root, marks, as_of=None):
     truth["self_update.json"] = d.self_update()
     truth["changes.json"] = d.changes()
     truth["seats.json"] = d.seats()
+    truth["authority.json"] = d.authority()
+    # The verifier's own grounding of each review's facts: never stated in
+    # the facts, so never compared there; the checks read it.
+    truth["authority_reground"] = d.reground(truth["authority.json"])
     truth["mail.json"] = d.mail()
     truth["realization.json"] = d.realization()
     truth["reasoning.json"] = d.reasoning()
@@ -4092,6 +4344,593 @@ def seat_items(checks, kind):
     seat."""
     return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
             for c in checks.get("seats") or [] if kind in c["checks"]]
+
+
+# ------------------ the publication authority, reviews and seats (WO6)
+# Work order 6 (D-TF-110 to D-TF-119), read on this verifier's own terms: its
+# own copy of each rule (the scope rule and its excluded surfaces, the review
+# evidence grounding, the review policy, the identities, an assignment's
+# place), applied to the facts as the snapshots hold them.
+
+AU_KINDS = ("PUBLICATION_REQUEST", "PUBLICATION_AUTHORITY_SOURCE",
+            "PUBLICATION_AUTHORIZATION_BINDING",
+            "PUBLICATION_PERMIT_DERIVATION", "DELEGATION_PUBLICATION_SCOPE",
+            "REVIEW_OBLIGATION", "REVIEW_EVIDENCE_GROUNDING",
+            "REVIEW_POLICY_RESULT", "DEMONSTRATION_CURRENT_SUPPORT",
+            "STEWARDSHIP_TRIGGER", "SEAT_CURRENT_SUPPORT",
+            "ASSIGNMENT_OCCUPANCY")
+AU_EXCLUDED = (
+    "src/autobot/sequencer.py", "src/autobot/db.py", "src/autobot/models.py",
+    "src/autobot/journal.py", "src/autobot/registry.py",
+    "src/autobot/principals.py", "src/autobot/receipts.py",
+    "src/autobot/verification_receipts.py", "src/autobot/witnesses.py",
+    "src/autobot/witness_semantics.py", "src/autobot/schemas_chapter3",
+    "src/contract_library", "docs/architecture/chapter0",
+    "src/autobot/publication_authority.py", "src/autobot/review_evidence.py",
+    "src/autobot/git_adapter.py", "src/autobot/git_executor.py",
+    "src/autobot/schemas", "src/intelligence/review_policy.py")
+AU_BUSY = ("SELECTED", "DISPATCHED", "EXECUTING")
+AU_WAITING = ("VERIFIED", "COMMITTING", "COMMITTED")
+AU_ACCEPTING = ("ACCEPT", "ACCEPT_WITH_NOTES")
+AU_TWO = "two-independent-reviews/v1"
+AU_POLICIES = {"one-independent-review/v1": 1, AU_TWO: 2}
+AU_VALID = "REVIEW_EVIDENCE_VALID"
+AU_THRESHOLD = 3     # workforce.established_threshold
+
+
+def oc_place(status, state, binding):
+    """assignment-occupancy/v1 on this verifier's reading."""
+    if status in AU_BUSY:
+        return "CURRENT_OCCUPANCY"
+    if status != "COLLECTED":
+        return "SETTLED_HISTORY"
+    if binding in ("SUPERSEDED", "FAILED"):
+        return "STRANDED_HISTORICAL"
+    return "WAITING_AUTHORITY" if state in AU_WAITING else "SETTLED_HISTORY"
+
+
+def _au_clean(value):
+    if isinstance(value, dict):
+        return {k: _au_clean(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_au_clean(v) for v in value if v is not None]
+    return value
+
+
+def au_digest(value):
+    return hashlib.sha256(json.dumps(
+        _au_clean(value), sort_keys=True, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _au_within(path, base):
+    return path == base or path.startswith(base + "/")
+
+
+def au_scope(paths, allowed):
+    """The scope rule: covered by an allowed path; an excluded surface only
+    by an allowed path that is it or lies inside it. (outside, reached)."""
+    outside, reached = [], []
+    for p in paths or []:
+        surfaces = [s for s in AU_EXCLUDED
+                    if _au_within(p, s) or s.startswith(p + "/")]
+        if surfaces:
+            if not any(_au_within(p, a) and any(_au_within(a, s)
+                                                for s in surfaces)
+                       for a in allowed):
+                reached.append(p)
+        elif not ("." in allowed or any(_au_within(p, a) for a in allowed)):
+            outside.append(p)
+    return outside, reached
+
+
+def _rg_block(text, begin, end):
+    if not isinstance(text, str):
+        return None, None
+    i = text.rfind(begin)
+    if i < 0:
+        return None, None
+    j = text.find(end, i)
+    if j < 0:
+        return None, "no end marker"
+    body = text[i + len(begin):j].strip()
+    if body.startswith("```"):
+        body = "\n".join(x for x in body.splitlines()
+                         if not x.strip().startswith("```")).strip()
+    try:
+        return json.loads(body), None
+    except ValueError as exc:
+        return None, str(exc)
+
+
+def rg_ground(text, revision, repo, store=None):
+    """review-evidence-grounding/v1 on this verifier's reading: each
+    observation's bytes at the reviewed revision against its digest or
+    quote; each finding resting on resolved observations."""
+    value, problem = _rg_block(text, "AUTOBOT_REVIEW_EVIDENCE_BEGIN",
+                               "AUTOBOT_REVIEW_EVIDENCE_END")
+    if problem is not None:
+        return {"result": "REVIEW_EVIDENCE_MALFORMED", "observations": {}}
+    if value is None:
+        return {"result": "REVIEW_EVIDENCE_ABSENT", "observations": {}}
+    if isinstance(value, list):
+        value = {"observations": value}
+    if not isinstance(value, dict) or not isinstance(
+            value.get("observations"), list):
+        return {"result": "REVIEW_EVIDENCE_MALFORMED", "observations": {}}
+    bad = False
+    subject = str((value.get("subject") or {}).get("revision") or "")
+    if subject and revision and not (
+            subject == revision or (len(subject) >= 7
+                                    and revision.startswith(subject))):
+        bad = True
+    statuses = {}
+    observations = [o for o in value["observations"] if isinstance(o, dict)]
+    bad = bad or not observations
+    for n, o in enumerate(observations):
+        oid = str(o.get("observation_id") or "o%d" % (n + 1))
+        loc = o.get("locator")
+        if isinstance(loc, str) and loc.startswith("git:"):
+            parts = loc.split(":")
+            loc = {"domain": "git", "object": ":".join(parts[1:-1]) if len(
+                parts) >= 3 else parts[1], "location": parts[-1] if len(
+                    parts) >= 3 else ""}
+        loc = loc if isinstance(loc, dict) else {}
+        data = None
+        if loc.get("domain") == "git" and repo:
+            version = str(loc.get("version") or revision or "")
+            if not revision or version == revision or (
+                    len(version) >= 7 and revision.startswith(version)):
+                blob = git_out(repo, "show", "%s:%s" % (
+                    revision or version, str(loc.get("object") or "")
+                    .replace("\\", "/").strip("/")), binary=True)
+                m = re.match(r"^L?(\d+)(?:\s*-\s*L?(\d+))?$",
+                             str(loc.get("location") or "").strip())
+                if blob is not None and not str(loc.get("location") or ""):
+                    data = blob
+                elif blob is not None and m:
+                    a, b = int(m.group(1)), int(m.group(2) or m.group(1))
+                    lines = blob.split(b"\n")
+                    if lines and lines[-1] == b"":
+                        lines = lines[:-1]
+                    if 1 <= a <= b <= len(lines):
+                        data = b"".join(x + b"\n" for x in lines[a - 1:b])
+        elif loc.get("domain") == "artifact" and store is not None:
+            raw = store.get(str(loc.get("version") or ""))
+            try:
+                target = json.loads(raw.decode("utf-8")) if raw else None
+                for token in str(loc.get("object") or "").lstrip(
+                        "/").split("/"):
+                    if not token:
+                        continue
+                    token = token.replace("~1", "/").replace("~0", "~")
+                    target = target[int(token)] if isinstance(
+                        target, list) else target[token]
+                data = target.encode("utf-8") if isinstance(target, str) \
+                    else json.dumps(target, sort_keys=True,
+                                    ensure_ascii=False,
+                                    separators=(",", ":")).encode("utf-8")
+            except (ValueError, KeyError, IndexError, TypeError,
+                    AttributeError):
+                data = None
+        if data is None:
+            statuses[oid] = "UNRESOLVED"
+            bad = True
+            continue
+        actual = hashlib.sha256(data).hexdigest()
+        stated = str(o.get("sha256") or "").strip().lower()
+        stated = stated[7:] if stated.startswith("sha256:") else stated
+        quote = o.get("quote")
+        quoted = isinstance(quote, str) and quote.strip()
+        if not stated and not quoted:
+            statuses[oid] = "UNRESOLVED"
+        elif (stated and stated != actual) or (quoted and " ".join(
+                quote.split()) not in " ".join(
+                    data.decode("utf-8", "replace").split())):
+            statuses[oid] = "MISMATCH"
+        else:
+            statuses[oid] = "RESOLVED"
+        bad = bad or statuses[oid] != "RESOLVED"
+    findings, _p = _rg_block(text, "AUTOBOT_FINDINGS_BEGIN",
+                             "AUTOBOT_FINDINGS_END")
+    for f in findings if isinstance(findings, list) else []:
+        if not isinstance(f, dict):
+            continue
+        cited = f.get("observations")
+        cited = [str(c) for c in cited] if isinstance(cited, list) else []
+        if not cited or any(statuses.get(c) != "RESOLVED" for c in cited):
+            bad = True
+    return {"result": "REVIEW_EVIDENCE_MISMATCH" if bad else AU_VALID,
+            "observations": statuses}
+
+
+def au_policy(policy_id, slots, authors):
+    """The review policy's result on this verifier's reading."""
+    required = AU_POLICIES.get(policy_id)
+    if required is None:
+        return None
+    ordered = [s for s in slots or [] if s.get("reviewer") or
+               s.get("judgment")]
+    if required == 1:
+        ordered = ordered[-1:]
+    counted, rejected = [], False
+    for s in ordered:
+        reviewer, judgment = s.get("reviewer"), s.get("judgment")
+        if reviewer in authors:
+            continue
+        if judgment not in AU_ACCEPTING:
+            rejected = True
+        elif required > 1 and reviewer in counted:
+            continue
+        else:
+            counted.append(reviewer)
+    if rejected:
+        return "REJECTED"
+    return "SATISFIED" if len(counted) >= required else "PENDING"
+
+
+def _au_item(kind, subject, when, problems, derived=None):
+    return {"subject": subject, "when": when,
+            "checks": {kind: "FAIL" if problems else "PASS"},
+            "problems": ["%s: %s" % (kind, p) for p in problems],
+            "derived": derived or {}}
+
+
+def authority_checks(truth):
+    """One item per publication request, permit, operator authorization,
+    permit counter, review bound to an obligation, recorded policy result,
+    seat-support change, support trigger, seat and assignment."""
+    doc = truth.get("authority.json") or {}
+    if not any(doc.values()):
+        return []
+    regrounded = truth.get("authority_reground") or {}
+    seqs = {s["sequence_id"]: s for s in
+            (truth.get("sequences.json") or {}).get("sequences") or []}
+    out = []
+    requests = {q["request_id"]: q for q in doc.get("requests") or []}
+    allowances = {a["allowance_id"]: a for a in doc.get("allowances") or []}
+    entries = {e["entry_id"]: e for a in doc.get("authorizations") or []
+               for e in a.get("entries") or []}
+    permits_by_seq = {p["sequence_id"]: p for p in doc.get("permits") or []}
+    binding_keys = ("sequence_id", "attempt_id", "candidate_commit",
+                    "candidate_tree", "repository_id", "target_ref",
+                    "expected_old")
+
+    def verified_attempt(sequence_id):
+        return (doc.get("verified_attempts") or {}).get(sequence_id)
+
+    # PUBLICATION_REQUEST
+    for q in doc.get("requests") or []:
+        found = []
+        material = {k: q.get(k) for k in (
+            "sequence_id", "attempt_id", "candidate_commit",
+            "candidate_tree", "repository_id", "root_commits", "target_ref",
+            "expected_old", "delegation_id", "delegation_hash")}
+        material["review"] = q.get("review")
+        if "pq_" + au_digest(material)[:32] != q["request_id"]:
+            found.append("its identity does not recompute from its binding")
+        g = q.get("git") or {}
+        if g.get("tree") != q["candidate_tree"]:
+            found.append("commit %s has tree %s, not the bound %s" % (
+                str(q["candidate_commit"])[:12], str(g.get("tree"))[:12],
+                str(q["candidate_tree"])[:12]))
+        if g.get("parent") != q["expected_old"]:
+            found.append("commit %s is not made from the expected old value"
+                         % str(q["candidate_commit"])[:12])
+        if g.get("changed_paths") is not None and \
+                sorted(g["changed_paths"]) != sorted(q["changed_paths"]):
+            found.append("the paths it names are not the paths the commit"
+                         " changes")
+        mine = verified_attempt(q["sequence_id"])
+        if mine is not None and mine != q["attempt_id"]:
+            found.append("attempt %s is not its sequence's verified attempt"
+                         % q["attempt_id"])
+        out.append(_au_item("PUBLICATION_REQUEST", q["request_id"],
+                            q["recorded_utc"], found))
+    # PUBLICATION_AUTHORITY_SOURCE and DELEGATION_PUBLICATION_SCOPE
+    used = {}
+    for p in doc.get("permits") or []:
+        found, scope_found = [], []
+        q = requests.get(p["request_id"])
+        if "pp_" + au_digest({"request": p["request_id"], "source": [
+                p["source_kind"], p["source_id"]]})[:32] != p["permit_id"]:
+            found.append("its identity does not recompute")
+        if q is None:
+            found.append("its request %s is not recorded" % p["request_id"])
+        else:
+            for k in binding_keys:
+                if p.get(k) != q.get(k):
+                    found.append("its %s is not its request's" % k)
+        if p["source_kind"] == "OPERATOR_AUTHORIZATION":
+            e = entries.get(p["source_id"])
+            if e is None:
+                found.append("its operator entry %s is not recorded"
+                             % p["source_id"])
+            else:
+                for k in binding_keys:
+                    if e.get(k) != p.get(k):
+                        found.append("its %s is not the one the operator"
+                                     " named" % k)
+                used.setdefault(p["source_id"], []).append(p["permit_id"])
+        elif p["source_kind"] == "STANDING_ALLOWANCE":
+            a = allowances.get(p["source_id"])
+            if a is None:
+                found.append("its allowance %s is not recorded"
+                             % p["source_id"])
+            else:
+                if instant_key(p["derived_utc"]) < instant_key(
+                        a["established_utc"]):
+                    found.append("it was derived before its allowance was"
+                                 " established")
+                if q is not None and q["root_commits"] != a["root_commits"]:
+                    found.append("its repository is not the allowance's")
+                if q is not None and q["target_ref"] != a["target_ref"]:
+                    found.append("its target is not the allowance's")
+                used.setdefault(p["source_id"], []).append(p["permit_id"])
+                d = (doc.get("delegations") or {}).get(
+                    (q or {}).get("delegation_hash")) or {}
+                if q is not None and q["delegation_hash"] != \
+                        a["delegation_hash"]:
+                    scope_found.append("the work's delegation is not the"
+                                       " allowance's")
+                outside, reached = au_scope(
+                    (q or {}).get("changed_paths"),
+                    d.get("allowed_paths") or [])
+                if outside:
+                    scope_found.append("it changes paths outside the"
+                                       " delegation: %s" % ", ".join(outside))
+                if reached:
+                    scope_found.append("it changes delegation-excluded"
+                                       " authority surfaces: %s"
+                                       % ", ".join(reached))
+                out.append(_au_item("DELEGATION_PUBLICATION_SCOPE",
+                                    p["permit_id"], p["derived_utc"],
+                                    scope_found))
+        else:
+            found.append("source kind %s is no authority source"
+                         % p["source_kind"])
+        out.append(_au_item("PUBLICATION_AUTHORITY_SOURCE", p["permit_id"],
+                            p["derived_utc"], found))
+    derived_at = {p["permit_id"]: p["derived_utc"]
+                  for p in doc.get("permits") or []}
+    for source, ids in used.items():
+        a = allowances.get(source)
+        limit = a["permitted_uses"] if a else 1
+        if len(ids) > limit:
+            out.append(_au_item("PUBLICATION_AUTHORITY_SOURCE", source,
+                                max(derived_at[i] for i in ids),
+                                ["%d permits from a source of %d"
+                                 % (len(ids), limit)]))
+    # PUBLICATION_AUTHORIZATION_BINDING
+    keys = ("sequence_id", "attempt_id", "candidate_commit", "candidate_tree",
+            "repository_id", "root_commits", "target_ref", "expected_old")
+    for a in doc.get("authorizations") or []:
+        found = []
+        listed = sorted(a.get("entries") or [],
+                        key=lambda e: e["sequence_id"])
+        if not (a.get("operator_word") or {}).get("words"):
+            found.append("it records no operator's words")
+        if "oa_" + au_digest({"word": a.get("operator_word"), "entries": [
+                {k: e.get(k) for k in keys} for e in listed]})[:32] != \
+                a["authorization_id"]:
+            found.append("its identity does not recompute from the words"
+                         " and the work it names")
+        if len(listed) != a.get("entry_count"):
+            found.append("it names %d entries and records %d" % (
+                a.get("entry_count"), len(listed)))
+        for e in listed:
+            if "oe_" + au_digest({"authorization": a["authorization_id"],
+                                  "sequence": e["sequence_id"]})[:32] != \
+                    e["entry_id"]:
+                found.append("entry %s's identity does not recompute"
+                             % e["entry_id"])
+            mine = verified_attempt(e["sequence_id"])
+            if mine is not None and mine != e["attempt_id"]:
+                found.append("entry %s names attempt %s, not its sequence's"
+                             " verified attempt" % (e["entry_id"],
+                                                    e["attempt_id"]))
+        out.append(_au_item("PUBLICATION_AUTHORIZATION_BINDING",
+                            a["authorization_id"], a["recorded_utc"], found))
+    # PUBLICATION_PERMIT_DERIVATION: every permit counter has its derivation
+    for c in doc.get("permit_state") or []:
+        p = permits_by_seq.get(c["sequence_id"])
+        found = []
+        if p is None:
+            found.append("permit %s was granted with no PublicationPermit"
+                         " derived from a request and a source"
+                         % c["sequence_id"])
+        elif c["permitted_uses"] != p["permitted_uses"]:
+            found.append("its counter grants %d uses, its permit %d" % (
+                c["permitted_uses"], p["permitted_uses"]))
+        intents = [i for i in doc.get("intents") or []
+                   if i["sequence_id"] == c["sequence_id"]
+                   and i["state"] == "HAPPENED"]
+        if p is not None and any(
+                (i["attempt_id"], i["new_value"], i["expected_old"],
+                 i["target"]) != (p["attempt_id"], p["candidate_commit"],
+                                  p["expected_old"], p["target_ref"])
+                for i in intents):
+            found.append("an effect it was used for is not the work it"
+                         " binds")
+        if c["consumed_uses"] > c["permitted_uses"] or \
+                len(intents) > c["permitted_uses"]:
+            found.append("more effects than uses")
+        out.append(_au_item("PUBLICATION_PERMIT_DERIVATION",
+                            c["sequence_id"], c.get("granted_utc"), found))
+    # REVIEW_OBLIGATION and REVIEW_EVIDENCE_GROUNDING
+    by_obligation = {}
+    for r in doc.get("reviews") or []:
+        found, ground = [], []
+        o = r.get("obligation") or {}
+        material = {k: v for k, v in o.items() if k != "obligation_id"}
+        if o.get("obligation_id") != "ro_" + au_digest(material)[:32]:
+            found.append("its obligation's identity does not recompute")
+        if o.get("reviewed_record_hash") != r.get("reviews_record"):
+            found.append("its obligation names another record than the"
+                         " review's")
+        if r.get("proposal_obligation") != o:
+            found.append("the review's proposal names another obligation")
+        record = (seqs.get(r["sequence_id"]) or {}).get("record_hash")
+        by_obligation.setdefault(o.get("obligation_id"), []).append(
+            (record, r.get("selected_utc") or ""))
+        recorded = (r.get("grounding") or {}).get("result")
+        mine = (regrounded.get(r["sequence_id"]) or {}).get("result")
+        if o.get("subject", "git-revision") == "git-revision" or \
+                recorded not in (None, "REVIEW_EVIDENCE_NOT_REQUIRED"):
+            if mine is not None and recorded != mine:
+                ground.append("it recorded %s; its bytes at the revision"
+                              " give %s" % (recorded, mine))
+        out.append(_au_item("REVIEW_OBLIGATION", r["sequence_id"],
+                            r.get("selected_utc"), found))
+        out.append(_au_item("REVIEW_EVIDENCE_GROUNDING", r["sequence_id"],
+                            r.get("selected_utc"), ground))
+    for oid, held in by_obligation.items():
+        records = {record for record, _at in held}
+        if len(records) > 1:
+            out.append(_au_item("REVIEW_OBLIGATION", oid,
+                                max(at for _record, at in held), [
+                                    "one obligation over %d different"
+                                    " contracts" % len(records)]))
+    # REVIEW_POLICY_RESULT
+    results = [("permit:" + p["permit_id"], p["derived_utc"],
+                ((p.get("derivation") or {}).get("checks") or {}).get(
+                    "review") or {}) for p in doc.get("permits") or []]
+    results += [("run:%s:%s" % (r["run"], r["node_key"]),
+                 r.get("completed_utc"), {"policy_result": r["policy_result"]})
+                for r in doc.get("run_policy_results") or []]
+    for subject, when, review in results:
+        result = review.get("policy_result")
+        if not result:
+            continue
+        found = []
+        slots = [{"reviewer": s.get("reviewer"), "judgment": s.get(
+            "judgment")} for s in result.get("slots") or []]
+        authors = [s.get("reviewer") for s in result.get("slots") or []
+                   if s.get("state") == "NOT_INDEPENDENT"
+                   and s.get("reviewer") not in [x.get("reviewer") for x in (
+                       result.get("slots") or []) if x.get("state") ==
+                       "ACCEPTED"]]
+        mine = au_policy(result.get("policy_id"), slots, authors)
+        if mine is None:
+            found.append("policy %s is not known" % result.get("policy_id"))
+        elif mine != result.get("result"):
+            found.append("it recorded %s; its reviews give %s" % (
+                result.get("result"), mine))
+        out.append(_au_item("REVIEW_POLICY_RESULT", subject, when, found))
+    # DEMONSTRATION_CURRENT_SUPPORT, STEWARDSHIP_TRIGGER
+    seats_doc = truth.get("seats.json") or {}
+    judged = {d["demonstration_id"]: d.get("judgments") or []
+              for d in seats_doc.get("demonstrations") or []}
+    triggers = {t["trigger_id"]: t for t in doc.get("support_triggers") or []}
+    for c in doc.get("support_changes") or []:
+        facts = c.get("facts") or {}
+        found = []
+        for e in facts.get("support") or []:
+            j = [x for x in judged.get(e["demonstration_id"]) or []
+                 if instant_key(x[2]) <= instant_key(c["recorded_utc"])]
+            if j and j[-1][1] == "REJECT" and e.get("counts"):
+                found.append("%s counts, and its review %s rejected it" % (
+                    e["demonstration_id"], j[-1][0]))
+            if e.get("support") == "REJECTED_BY_REVIEW" and not (
+                    j and j[-1][1] == "REJECT"):
+                found.append("%s is said rejected; no review rejected it" %
+                             e["demonstration_id"])
+            if e.get("counts") != (e.get("support") in (
+                    "SUPPORTED", "UNREVIEWED", "SUPERSEDED")):
+                found.append("%s's count does not follow its support" %
+                             e["demonstration_id"])
+        counted = sorted(e["demonstration_id"] for e in facts.get(
+            "support") or [] if e.get("counts"))
+        if not set(facts.get("counted") or []) <= set(counted):
+            found.append("it counts demonstrations that do not count")
+        out.append(_au_item("DEMONSTRATION_CURRENT_SUPPORT", c["event_key"],
+                            c["recorded_utc"], found))
+        tfound = []
+        t = triggers.get(facts.get("trigger_id"))
+        if t is None:
+            tfound.append("its trigger %s is not recorded"
+                          % facts.get("trigger_id"))
+        else:
+            pairs = sorted(list(p) for p in t.get("affected_pairs") or [])
+            if t["trigger_id"] != "trg:" + hashlib.sha256(json.dumps({
+                    "kind": t["kind"], "before": t["before"],
+                    "after": t["after"], "affected": pairs},
+                    sort_keys=True, ensure_ascii=False,
+                    separators=(",", ":")).encode("utf-8")).hexdigest():
+                tfound.append("its identity does not recompute")
+            if not facts.get("lost"):
+                tfound.append("it names no support lost")
+            if t["status"] == "CONSUMED" and not t.get("application"):
+                tfound.append("it was consumed with no decision applied")
+            for a in t.get("application") or []:
+                if a.get("status") == "APPLIED" and a.get("class") not in (
+                        None, "RETAIN_SPECIALIST", "RELEASE_SPECIALIST"):
+                    tfound.append("it applied %s" % a.get("class"))
+        out.append(_au_item("STEWARDSHIP_TRIGGER", c["event_key"],
+                            c["recorded_utc"], tfound))
+    # SEAT_CURRENT_SUPPORT
+    demos = {d["demonstration_id"]: d for d in seats_doc.get(
+        "demonstrations") or []}
+    demoted = {d["seat_id"] for d in doc.get("support_demotions") or []}
+    for s in seats_doc.get("seats") or []:
+        if s["status"] != "ESTABLISHED":
+            continue
+        pair = (s["specialist_id"], s["capability"], s["role"])
+        units, sequences = set(), set()
+        for d in sorted(demos.values(), key=lambda x: (
+                instant_key(x.get("recorded_utc") or ""),
+                x["demonstration_id"])):
+            if (d["specialist_id"], d["capability"], d["role"]) != pair or \
+                    d.get("outcome") != "QUALIFYING":
+                continue
+            j = d.get("judgments") or []
+            if j and j[-1][1] == "REJECT":
+                continue
+            if d.get("unit") in units or d.get("sequence_id") in sequences:
+                continue
+            units.add(d.get("unit"))
+            sequences.add(d.get("sequence_id"))
+        found = []
+        if len(units) < AU_THRESHOLD:
+            found.append("it stands ESTABLISHED on %d unit(s) of current"
+                         " support (at least %d)" % (len(units),
+                                                     AU_THRESHOLD))
+        out.append(_au_item("SEAT_CURRENT_SUPPORT", s["seat_id"],
+                            s.get("retained_since_utc"), found,
+                            {"current": len(units),
+                             "demoted_before": s["seat_id"] in demoted}))
+    for c in doc.get("support_changes") or []:
+        facts = c.get("facts") or {}
+        if facts.get("demoted"):
+            found = []
+            if facts.get("count", 0) >= facts.get("threshold", AU_THRESHOLD):
+                found.append("it was moved below the threshold on %d"
+                             " demonstrations" % facts.get("count", 0))
+            if c["seat_id"] not in demoted:
+                found.append("its seat history records no demotion")
+            out.append(_au_item("SEAT_CURRENT_SUPPORT", c["event_key"],
+                                c["recorded_utc"], found))
+    # ASSIGNMENT_OCCUPANCY
+    for a in doc.get("occupancy") or []:
+        found = []
+        place = oc_place(a["status"], a.get("sequence_state"),
+                         a.get("binding_status"))
+        if place != a.get("place"):
+            found.append("it is placed %s; its state places it %s" % (
+                a.get("place"), place))
+        if a["status"] == "COLLECTED" and a.get("place") == \
+                "CURRENT_OCCUPANCY":
+            found.append("a collected assignment occupies nobody")
+        out.append(_au_item("ASSIGNMENT_OCCUPANCY", a["assignment_id"],
+                            a.get("selected_utc"), found,
+                            {"place": place}))
+    return out
+
+
+def authority_items(checks, kind):
+    """Work order 6's production readings: one item per subject."""
+    return [(c["when"], c["subject"], c["checks"][kind], c["problems"])
+            for c in checks.get("authority") or [] if kind in c["checks"]]
 
 
 # --------------------- what became of each decision (D-TF-109; WO5)
@@ -5686,6 +6525,12 @@ def optional_doc_holds(name, truth):
         # A ledger has had seats since long before the document; only a
         # scan made since it has one.
         return False
+    if name == "authority.json":
+        # Permit counters and assignments are older than the document; what
+        # only a scan made since it can state is an object of work order 6.
+        return any(doc.get(k) for k in (
+            "allowances", "authorizations", "requests", "permits",
+            "evaluations", "reviews", "support_changes"))
     if name == "changes.json":
         # A ledger holds source changes from before D-TF-100; what only a
         # scan made since can state is the rule, a review made under it, or
@@ -7172,6 +8017,7 @@ def run_checks(truth, store):
             "publication": publication_checks(truth),
             "effects": effect_checks(truth),
             "seats": seat_checks(truth),
+            "authority": authority_checks(truth),
             "answers": answer_checks(truth),
             "engineering": engineering_checks(truth),
             "self_update": self_update_checks(truth),
@@ -7854,6 +8700,8 @@ def production(doc, era, truth, checks, store, snaps=None, scans_root=None):
             items = effect_items(checks, kind)
         elif kind in SEAT_KINDS:
             items = seat_items(checks, kind)
+        elif kind in AU_KINDS:
+            items = authority_items(checks, kind)
         elif kind in DA_KINDS:
             items = answer_items(checks, kind)
         elif kind in ENGINEERING_KINDS:
@@ -9327,6 +10175,198 @@ def run_seat_matrix(truth):
     return out
 
 
+# Work order 6, section 35: each fault planted into a copy of the re-derived
+# authority facts (and, for a seat, its demonstrations) must make its reading
+# FAIL on a problem the facts did not already have.
+
+def _au_pick(seq, pred=lambda x: True):
+    for x in seq or []:
+        if pred(x):
+            return x
+    raise NothingToPlant()
+
+
+def _au_standing_request(d):
+    p = _au_pick(d.get("permits"),
+                 lambda x: x["source_kind"] == "STANDING_ALLOWANCE")
+    return _au_pick(d.get("requests"),
+                    lambda q: q["request_id"] == p["request_id"])
+
+
+def _plant_au_request_tree(d, s):
+    _au_pick(d.get("requests"))["candidate_tree"] = "f" * 40
+
+
+def _plant_au_request_paths(d, s):
+    _au_pick(d.get("requests"))["changed_paths"].append("src/elsewhere.py")
+
+
+def _plant_au_permit_source(d, s):
+    _au_pick(d.get("permits"))["source_id"] = "oe_" + "0" * 32
+
+
+def _plant_au_permit_old(d, s):
+    _au_pick(d.get("permits"))["expected_old"] = "e" * 40
+
+
+def _plant_au_wordless(d, s):
+    _au_pick(d.get("authorizations"))["operator_word"] = {}
+
+
+def _plant_au_entry_other(d, s):
+    a = _au_pick(d.get("authorizations"), lambda x: x.get("entries"))
+    a["entries"][0]["candidate_tree"] = "d" * 40
+
+
+def _plant_au_bare_grant(d, s):
+    p = _au_pick(d.get("permits"))
+    d["permits"] = [x for x in d["permits"] if x is not p]
+
+
+def _plant_au_effect_other(d, s):
+    p = _au_pick(d.get("permits"))
+    _au_pick(d.get("intents"), lambda i: i["sequence_id"] ==
+             p["sequence_id"] and i["state"] == "HAPPENED")[
+        "new_value"] = "c" * 40
+
+
+def _plant_au_scope_surface(d, s):
+    q = _au_standing_request(d)
+    q["changed_paths"].append("src/autobot/sequencer.py")
+
+
+def _plant_au_obligation_slot(d, s):
+    o = _au_pick(d.get("reviews"))["obligation"]
+    o["independence_slot"] = o.get("independence_slot", 1) + 7
+
+
+def _plant_au_obligation_record(d, s):
+    _au_pick(d.get("reviews"))["reviews_record"] = "sha256:" + "a" * 64
+
+
+def _plant_au_grounding_flipped(d, s):
+    r = _au_pick(d.get("reviews"), lambda x: x.get("grounding"))
+    r["grounding"] = dict(r["grounding"], result=(
+        "REVIEW_EVIDENCE_MISMATCH" if r["grounding"].get("result") ==
+        AU_VALID else AU_VALID))
+
+
+def _plant_au_policy_twice(d, s):
+    for p in d.get("permits") or []:
+        result = (((p.get("derivation") or {}).get("checks") or {}).get(
+            "review") or {}).get("policy_result")
+        if result and result.get("result") == "SATISFIED" and len(
+                result.get("slots") or []) >= 2:
+            result["slots"][1]["reviewer"] = result["slots"][0]["reviewer"]
+            return
+    for r in d.get("run_policy_results") or []:
+        result = r["policy_result"]
+        if result.get("result") == "SATISFIED" and len(
+                result.get("slots") or []) >= 2:
+            result["slots"][1]["reviewer"] = result["slots"][0]["reviewer"]
+            return
+    raise NothingToPlant()
+
+
+def _plant_au_rejected_counts(d, s):
+    c = _au_pick(d.get("support_changes"), lambda x: any(
+        e.get("support") == "REJECTED_BY_REVIEW"
+        for e in (x.get("facts") or {}).get("support") or []))
+    _au_pick(c["facts"]["support"], lambda e: e.get("support") ==
+             "REJECTED_BY_REVIEW")["counts"] = True
+
+
+def _plant_au_trigger_identity(d, s):
+    _au_pick(d.get("support_triggers"))["after"] = "0" * 64
+
+
+def _plant_au_seat_rejected(d, s):
+    seat = _au_pick(s.get("seats"), lambda x: x["status"] == "ESTABLISHED")
+    for demo in s.get("demonstrations") or []:
+        if (demo["specialist_id"], demo["capability"], demo["role"]) == (
+                seat["specialist_id"], seat["capability"], seat["role"]):
+            demo["judgments"] = (demo.get("judgments") or []) + [
+                ["sq_" + "e" * 32, "REJECT", "2026-12-04T00:00:00.000Z"]]
+
+
+def _plant_au_demoted_above(d, s):
+    c = _au_pick(d.get("support_changes"), lambda x: (x.get("facts") or {})
+                 .get("demoted"))
+    c["facts"]["count"] = c["facts"].get("threshold", AU_THRESHOLD)
+
+
+def _plant_au_collected_busy(d, s):
+    _au_pick(d.get("occupancy"), lambda a: a["status"] == "COLLECTED")[
+        "place"] = "CURRENT_OCCUPANCY"
+
+
+AU_FAULTS = [
+    ("a request bound to another tree than its commit's",
+     ("PUBLICATION_REQUEST",), _plant_au_request_tree),
+    ("a request naming paths its commit does not change",
+     ("PUBLICATION_REQUEST",), _plant_au_request_paths),
+    ("a permit whose authority source is not recorded",
+     ("PUBLICATION_AUTHORITY_SOURCE",), _plant_au_permit_source),
+    ("a permit binding another expected old value than its request",
+     ("PUBLICATION_AUTHORITY_SOURCE",), _plant_au_permit_old),
+    ("an operator authorization with no words",
+     ("PUBLICATION_AUTHORIZATION_BINDING",), _plant_au_wordless),
+    ("an operator entry for another candidate",
+     ("PUBLICATION_AUTHORIZATION_BINDING",), _plant_au_entry_other),
+    ("a permit counter granted with no PublicationPermit",
+     ("PUBLICATION_PERMIT_DERIVATION",), _plant_au_bare_grant),
+    ("a permit used for an effect on other work",
+     ("PUBLICATION_PERMIT_DERIVATION",), _plant_au_effect_other),
+    ("a standing permit for a change to an authority surface",
+     ("DELEGATION_PUBLICATION_SCOPE",), _plant_au_scope_surface),
+    ("a review's obligation of another slot than it recomputes",
+     ("REVIEW_OBLIGATION",), _plant_au_obligation_slot),
+    ("a review's obligation over another record",
+     ("REVIEW_OBLIGATION",), _plant_au_obligation_record),
+    ("a review recording the opposite of what its bytes ground",
+     ("REVIEW_EVIDENCE_GROUNDING",), _plant_au_grounding_flipped),
+    ("a policy satisfied by one reviewer counted twice",
+     ("REVIEW_POLICY_RESULT",), _plant_au_policy_twice),
+    ("a result its review rejected still counting",
+     ("DEMONSTRATION_CURRENT_SUPPORT",), _plant_au_rejected_counts),
+    ("a support trigger whose identity does not recompute",
+     ("STEWARDSHIP_TRIGGER",), _plant_au_trigger_identity),
+    ("an established seat on work its reviews rejected",
+     ("SEAT_CURRENT_SUPPORT",), _plant_au_seat_rejected),
+    ("a seat moved below a threshold it still reached",
+     ("SEAT_CURRENT_SUPPORT",), _plant_au_demoted_above),
+    ("a collected assignment counted as occupying its specialist",
+     ("ASSIGNMENT_OCCUPANCY",), _plant_au_collected_busy),
+]
+
+
+def run_authority_matrix(truth):
+    import copy
+    out = []
+    before = _rz_failures(authority_checks(truth))
+    for title, kinds, plant in AU_FAULTS:
+        planted = copy.deepcopy(truth.get("authority.json") or {})
+        seats = copy.deepcopy(truth.get("seats.json") or {})
+        try:
+            plant(planted, seats)
+        except NothingToPlant:
+            out.append({"fault": title, "expected": "/".join(kinds),
+                        "feeds": kinds[0], "caught": None, "codes": [],
+                        "semantic": True,
+                        "note": "nothing in this scan to plant it in"})
+            continue
+        after = _rz_failures(authority_checks(dict(
+            truth, **{"authority.json": planted, "seats.json": seats})))
+        new = sorted(after - before)
+        rose = sorted(set(k for k, _s, _p in new))
+        out.append({"fault": title, "expected": "/".join(kinds),
+                    "feeds": next((k for k in kinds if k in rose), kinds[0]),
+                    "caught": any(k in rose for k in kinds), "codes": rose,
+                    "semantic": True,
+                    "detail": [list(x) for x in new[:6]]})
+    return out
+
+
 # Work order 5 (D-TF-109), section 20: each fault planted into a copy of the
 # re-derived answers, as the plan store would hold them had a decision of one
 # disappeared, must make DECISIONS_ANSWERED FAIL on a problem the facts did
@@ -9578,7 +10618,7 @@ def run_matrix(scan, truth, snaps, store, repo, reqs, work):
         run_publication_matrix(truth) + run_effect_matrix(truth) + \
         run_seat_matrix(truth) + run_answer_matrix(truth) + \
         run_engineering_matrix(truth) + run_self_update_matrix(truth) + \
-        run_change_matrix(truth)
+        run_change_matrix(truth) + run_authority_matrix(truth)
 
 
 # --------------------------------------------------------------- outputs
@@ -9730,6 +10770,7 @@ def main(argv=None):
         publication=checks.get("publication") or [],
         effects=checks.get("effects") or [],
         seats=checks.get("seats") or [],
+        authority=checks.get("authority") or [],
         answers=checks.get("answers") or [],
         engineering=checks.get("engineering") or [],
         self_update=checks.get("self_update") or [],
@@ -9760,6 +10801,7 @@ def main(argv=None):
             + (checks.get("publication") or []) \
             + (checks.get("effects") or []) \
             + (checks.get("seats") or []) \
+            + (checks.get("authority") or []) \
             + (checks.get("answers") or []) \
             + (checks.get("engineering") or []) \
             + (checks.get("self_update") or []) \

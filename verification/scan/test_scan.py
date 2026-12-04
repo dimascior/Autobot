@@ -7323,5 +7323,236 @@ class SealedPackageTests(unittest.TestCase):
                              ["objects/ab12 is missing"])
 
 
+def _au_facts():
+    """One consistent set of work order 6's facts: an operator permit and a
+    standing one, each with its request, a review bound to an obligation, a
+    seat-support change with its trigger, an established seat on three
+    units of work, and two assignments."""
+    v = verify
+    seq, att = "sq_" + "1" * 32, "at_" + "1" * 32
+    seq2, att2 = "sq_" + "2" * 32, "at_" + "2" * 32
+    old, new, new2 = "a" * 40, "b" * 40, "9" * 40
+    tree, tree2 = "c" * 40, "8" * 40
+    deleg = "sha256:" + "d" * 64
+
+    def request(sid, aid, commit, tr, paths):
+        q = {"sequence_id": sid, "attempt_id": aid, "candidate_commit": commit,
+             "candidate_tree": tr, "repository_id": "autobot",
+             "root_commits": ["0" * 40], "target_ref": "refs/heads/main",
+             "expected_old": old, "delegation_id": "dg_x",
+             "delegation_hash": deleg, "review": None}
+        q["request_id"] = "pq_" + v.au_digest(q)[:32]
+        q.update(changed_paths=paths, recorded_utc="2026-12-04T01:00:00.000Z",
+                 objective_id="obj-x", requested_by={},
+                 git={"tree": tr, "parent": old,
+                      "changed_paths": list(paths)})
+        return q
+
+    q1 = request(seq, att, new, tree, ["docs/notes/a.md"])
+    q2 = request(seq2, att2, new2, tree2, ["src/intelligence/x.py"])
+    keys = ("sequence_id", "attempt_id", "candidate_commit", "candidate_tree",
+            "repository_id", "root_commits", "target_ref", "expected_old")
+    word = {"words": "Yes, publish it"}
+    aid = "oa_" + v.au_digest({"word": word, "entries": [
+        {k: q1[k] for k in keys}]})[:32]
+    entry = dict({k: q1[k] for k in keys}, objective_id="obj-x",
+                 permitted_uses=1, entry_id="oe_" + v.au_digest(
+                     {"authorization": aid, "sequence": seq})[:32],
+                 authorization_id=aid)
+    allowance = {"allowance_id": "pa_" + "3" * 32,
+                 "root_commits": ["0" * 40], "target_ref": "refs/heads/main",
+                 "delegation_hash": deleg, "permitted_uses": 3,
+                 "established_utc": "2026-12-04T00:00:00.000Z"}
+
+    def permit(q, kind, source):
+        return dict({k: q[k] for k in keys if k != "root_commits"},
+                    permit_id="pp_" + v.au_digest({"request": q[
+                        "request_id"], "source": [kind, source]})[:32],
+                    request_id=q["request_id"], source_kind=kind,
+                    source_id=source, permitted_uses=1,
+                    derived_utc="2026-12-04T02:00:00.000Z", derivation={
+                        "checks": {"review": {"policy_result": {
+                            "policy_id": v.AU_TWO, "result": "SATISFIED",
+                            "slots": [{"reviewer": "sp_r1",
+                                       "judgment": "ACCEPT",
+                                       "state": "ACCEPTED"},
+                                      {"reviewer": "sp_r2",
+                                       "judgment": "ACCEPT",
+                                       "state": "ACCEPTED"}]}}}})
+
+    p1 = permit(q1, "OPERATOR_AUTHORIZATION", entry["entry_id"])
+    p2 = permit(q2, "STANDING_ALLOWANCE", allowance["allowance_id"])
+    obligation = {"kind": "ReviewObligation", "reviewed_record_hash":
+                  "sha256:" + "e" * 64, "review_policy": v.AU_TWO,
+                  "independence_slot": 1, "required_capability":
+                  "verification", "required_role": "reviewer",
+                  "purpose": "p", "subject": "git-revision"}
+    obligation["obligation_id"] = "ro_" + hashlib.sha256(json.dumps(
+        obligation, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":")).encode("utf-8")).hexdigest()[:32]
+    pair = ["sp_a", "architecture", "builder"]
+    trigger = {"kind": "DEMONSTRATION_INVALIDATED", "before": "1" * 64,
+               "after": "2" * 64, "affected_pairs": [pair],
+               "status": "PENDING", "application": None,
+               "created_utc": "2026-12-04T03:00:00.000Z"}
+    trigger["trigger_id"] = "trg:" + hashlib.sha256(json.dumps(
+        {"kind": trigger["kind"], "before": trigger["before"],
+         "after": trigger["after"], "affected": [pair]}, sort_keys=True,
+        ensure_ascii=False, separators=(",", ":")).encode(
+            "utf-8")).hexdigest()
+    authority = {
+        "allowances": [allowance],
+        "authorizations": [{"authorization_id": aid, "operator_word": word,
+                            "entry_count": 1, "entries": [entry],
+                            "recorded_utc": "2026-12-04T01:30:00.000Z"}],
+        "requests": [q1, q2], "permits": [p1, p2], "evaluations": [],
+        "permit_state": [
+            {"sequence_id": s, "permitted_uses": 1, "consumed_uses": 1,
+             "reserved_uses": 0, "granted_utc": "2026-12-04T02:00:00.000Z"}
+            for s in (seq, seq2)],
+        "intents": [{"sequence_id": q["sequence_id"], "attempt_id": q[
+            "attempt_id"], "state": "HAPPENED", "target": "refs/heads/main",
+            "expected_old": old, "new_value": q["candidate_commit"]}
+            for q in (q1, q2)],
+        "delegations": {deleg: {"delegation_id": "dg_x", "allowed_paths": [
+            "docs", "src/autobot", "src/intelligence"]}},
+        "verified_attempts": {seq: att, seq2: att2},
+        "reviews": [{"sequence_id": "sq_" + "4" * 32, "obligation":
+                     obligation, "proposal_obligation": obligation,
+                     "reviews_record": obligation["reviewed_record_hash"],
+                     "grounding": {"result": v.AU_VALID},
+                     "review": {"verdict": "EXAMINED", "judgment": "ACCEPT"},
+                     "selected_utc": "2026-12-04T00:30:00.000Z"}],
+        "run_policy_results": [],
+        "support_changes": [{"event_key": "seat_support_changed:ts_a:x",
+                             "seat_id": "ts_a",
+                             "recorded_utc": "2026-12-04T03:00:00.000Z",
+                             "facts": {"trigger_id": trigger["trigger_id"],
+                                       "lost": ["dem:2"], "counted": [
+                                           "dem:1"], "count": 1,
+                                       "threshold": 3, "demoted": True,
+                                       "support": [
+                                           {"demonstration_id": "dem:1",
+                                            "support": "SUPPORTED",
+                                            "counts": True},
+                                           {"demonstration_id": "dem:2",
+                                            "support": "REJECTED_BY_REVIEW",
+                                            "counts": False}]}}],
+        "support_triggers": [trigger],
+        "support_demotions": [{"seat_id": "ts_a"}],
+        "occupancy": [
+            {"assignment_id": "asg_1", "status": "COLLECTED",
+             "sequence_state": "VERIFIED", "binding_status": "BOUND",
+             "place": "WAITING_AUTHORITY",
+             "selected_utc": "2026-12-04T00:10:00.000Z"},
+            {"assignment_id": "asg_2", "status": "EXECUTING",
+             "sequence_state": "EXECUTING", "binding_status": "BOUND",
+             "place": "CURRENT_OCCUPANCY",
+             "selected_utc": "2026-12-04T00:20:00.000Z"}]}
+    demos = [{"demonstration_id": "dem:1", "specialist_id": "sp_a",
+              "capability": "architecture", "role": "builder",
+              "outcome": "QUALIFYING", "unit": "node:1", "sequence_id": "s1",
+              "recorded_utc": "2026-11-28T00:00:00.000Z",
+              "judgments": [["sq_r", "ACCEPT", "2026-11-28T01:00:00.000Z"]]},
+             {"demonstration_id": "dem:2", "specialist_id": "sp_a",
+              "capability": "architecture", "role": "builder",
+              "outcome": "QUALIFYING", "unit": "node:2", "sequence_id": "s2",
+              "recorded_utc": "2026-11-28T00:00:00.000Z",
+              "judgments": [["sq_q", "REJECT", "2026-11-28T01:00:00.000Z"]]}]
+    demos += [{"demonstration_id": "dem:%d" % n, "specialist_id": "sp_b",
+               "capability": "verification", "role": "reviewer",
+               "outcome": "QUALIFYING", "unit": "node:b%d" % n,
+               "sequence_id": "sb%d" % n,
+               "recorded_utc": "2026-11-28T00:00:00.000Z", "judgments": []}
+              for n in (3, 4, 5)]
+    seats = {"seats": [{"seat_id": "ts_b", "specialist_id": "sp_b",
+                        "capability": "verification", "role": "reviewer",
+                        "status": "ESTABLISHED",
+                        "retained_since_utc": "2026-11-28T00:00:00.000Z"}],
+             "decisions": [], "demonstrations": demos}
+    return {"authority.json": authority, "seats.json": seats,
+            "authority_reground": {"sq_" + "4" * 32: {"result": v.AU_VALID}}}
+
+
+class AuthorityReadingTests(unittest.TestCase):
+    """Work order 6, section 35: the new readings on their own facts."""
+
+    def test_consistent_facts_pass_every_reading(self):
+        items = verify.authority_checks(_au_facts())
+        failing = [(i["subject"], i["problems"]) for i in items
+                   if "FAIL" in i["checks"].values()]
+        self.assertEqual(failing, [])
+        self.assertEqual(sorted({k for i in items for k in i["checks"]}),
+                         sorted(verify.AU_KINDS))
+
+    def test_every_planted_fault_is_caught(self):
+        matrix = verify.run_authority_matrix(_au_facts())
+        self.assertEqual(len(matrix), len(verify.AU_FAULTS))
+        missed = [m["fault"] for m in matrix if not m["caught"]]
+        self.assertEqual(missed, [])
+
+    def test_a_permit_counter_with_no_permit_fails_its_reading(self):
+        facts = _au_facts()
+        facts["authority.json"]["permits"] = []
+        items = verify.authority_items(
+            {"authority": verify.authority_checks(facts)},
+            "PUBLICATION_PERMIT_DERIVATION")
+        self.assertEqual({item[2] for item in items}, {"FAIL"})
+
+    def test_the_scope_rule_names_only_what_a_delegation_names(self):
+        self.assertEqual(verify.au_scope(
+            ["src/autobot/sequencer.py", "src/intelligence/a.py", "tests/x"],
+            ["src/autobot", "src/intelligence"]),
+            (["tests/x"], ["src/autobot/sequencer.py"]))
+        self.assertEqual(verify.au_scope(["src/autobot/sequencer.py"],
+                                         ["src/autobot/sequencer.py"]),
+                         ([], []))
+
+    def test_an_assignment_has_one_place(self):
+        place = verify.oc_place
+        self.assertEqual([place("EXECUTING", None, None),
+                          place("COLLECTED", "VERIFIED", "BOUND"),
+                          place("COLLECTED", "VERIFIED", "SUPERSEDED"),
+                          place("COLLECTED", "COMPLETED", "BOUND"),
+                          place("SETTLED", "COMPLETED", None)],
+                         ["CURRENT_OCCUPANCY", "WAITING_AUTHORITY",
+                          "STRANDED_HISTORICAL", "SETTLED_HISTORY",
+                          "SETTLED_HISTORY"])
+
+    def test_the_verifiers_own_grounding_reads_the_bytes(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                return subprocess.run(["git", "-C", tmp] + list(args),
+                                      capture_output=True, text=True
+                                      ).stdout.strip()
+            git("init", "-q", "-b", "main")
+            with open(os.path.join(tmp, "n.md"), "wb") as fh:
+                fh.write(b"alpha\nbeta\n")
+            git("add", "n.md")
+            git("-c", "user.email=t@test.invalid", "-c", "user.name=t",
+                "commit", "-q", "-m", "c")
+            rev = git("rev-parse", "HEAD")
+            self.assertEqual(len(rev), 40)
+
+            def text(quote, findings="[]"):
+                return ("AUTOBOT_REVIEW_EVIDENCE_BEGIN\n" + json.dumps(
+                    {"observations": [{"observation_id": "o1", "quote": quote,
+                                       "locator": {"domain": "git",
+                                                   "object": "n.md",
+                                                   "location": "L2"}}]})
+                    + "\nAUTOBOT_REVIEW_EVIDENCE_END\nAUTOBOT_FINDINGS_BEGIN\n"
+                    + findings + "\nAUTOBOT_FINDINGS_END\n")
+            self.assertEqual(verify.rg_ground(text("beta"), rev, tmp)[
+                "result"], verify.AU_VALID)
+            self.assertEqual(verify.rg_ground(text("gamma"), rev, tmp)[
+                "result"], "REVIEW_EVIDENCE_MISMATCH")
+            self.assertEqual(verify.rg_ground(
+                text("beta", '[{"statement": "x"}]'), rev, tmp)["result"],
+                "REVIEW_EVIDENCE_MISMATCH")
+            self.assertEqual(verify.rg_ground("no block", rev, tmp)[
+                "result"], "REVIEW_EVIDENCE_ABSENT")
+
+
 if __name__ == "__main__":
     unittest.main()

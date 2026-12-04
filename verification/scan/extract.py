@@ -73,7 +73,7 @@ from urllib.request import pathname2url
 # v17 (work order 5): only a table that is not there reads as nothing; any
 # other failed read (a column that is not there) stops the tool. The facts
 # are the same.
-EXTRACTOR_ID = "scan-extractor/v17"
+EXTRACTOR_ID = "scan-extractor/v18"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -2709,6 +2709,237 @@ class Ledger:
                                        " BY seat_id")],
             "decisions": decisions, "demonstrations": demonstrations}
 
+    def authority(self):
+        """Work order 6 (D-TF-110 to D-TF-119): the publication authority's
+        objects as written (allowances, operator authorizations with their
+        entries, requests, permits, evaluations) with the permit counters
+        and the publication intents they bind; each review bound to an
+        obligation, with the grounding it recorded and its result's admitted
+        bytes; each seat-support change, the trigger it minted and what
+        stewardship decided; and every assignment placed by what it is now
+        (assignment-occupancy/v1). A table a ledger does not have (one
+        written before work order 6's schema 11) reads as empty."""
+        present = {id(conn): {r["name"] for r in fetch(
+            conn, "SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for conn in (self.auth, self.intel)}
+
+        def rows(conn, sql, args=()):
+            table = re.search(r"\bFROM\s+(\w+)", sql).group(1)
+            if table not in present[id(conn)]:
+                return []
+            return [dict(r) for r in fetch(conn, sql, args)]
+
+        def parsed(row, keys, table):
+            out = dict(row)
+            for k, default in keys:
+                out[k] = loads(row.get(k), default)
+            out["source"] = self.auth_ref(table, row)
+            return out
+
+        allowances = [parsed(r, (("root_commits", []), ("validity", {}),
+                                 ("configuration", {}),
+                                 ("established_by", {})),
+                             "publication_allowances")
+                      for r in rows(self.auth, "SELECT * FROM"
+                                    " publication_allowances ORDER BY"
+                                    " established_utc, allowance_id")]
+        entries = {}
+        for r in rows(self.auth, "SELECT * FROM"
+                      " operator_authorization_entries ORDER BY entry_id"):
+            entries.setdefault(r["authorization_id"], []).append(parsed(
+                r, (("root_commits", []),),
+                "operator_authorization_entries"))
+        authorizations = [dict(parsed(r, (("operator_word", {}),),
+                                      "operator_authorizations"),
+                               entries=entries.get(r["authorization_id"],
+                                                   []))
+                          for r in rows(self.auth, "SELECT * FROM"
+                                        " operator_authorizations ORDER BY"
+                                        " recorded_utc, authorization_id")]
+        requests = [parsed(r, (("root_commits", []), ("changed_paths", []),
+                               ("review", None), ("requested_by", {})),
+                           "publication_requests")
+                    for r in rows(self.auth, "SELECT * FROM"
+                                  " publication_requests ORDER BY"
+                                  " recorded_utc, request_id")]
+        def git_line(*args):
+            out = git(self.repo, *args)
+            return out.strip() if out is not None else None
+
+        for q in requests:
+            # What Git itself says of the requested commit.
+            diff = git(self.repo, "diff", "--name-only", "--no-renames",
+                       q["expected_old"], q["candidate_commit"])
+            q["git"] = {
+                "tree": git_line("rev-parse",
+                                 q["candidate_commit"] + "^{tree}"),
+                "parent": git_line("rev-parse", q["candidate_commit"] + "^"),
+                "changed_paths": sorted(p.strip() for p in (diff or "")
+                                        .splitlines() if p.strip())
+                if diff is not None else None}
+        delegations = {}
+        for h in sorted({x["delegation_hash"] for x in requests}
+                        | {a["delegation_hash"] for a in rows(
+                            self.auth, "SELECT delegation_hash FROM"
+                                       " publication_allowances")}):
+            obj = first(self.auth, "SELECT content_address FROM objects"
+                                   " WHERE object_hash = ?", (h,))
+            data = self.store.get(obj["content_address"]) if obj else None
+            payload = loads(data.decode("utf-8"), {}) if data else {}
+            delegations[h] = {
+                "delegation_id": (payload or {}).get("delegation_id"),
+                "allowed_paths": sorted(((payload or {}).get(
+                    "allowed_scope") or {}).get("paths") or [])}
+        permits = [parsed(r, (("derivation", {}),), "publication_permits")
+                   for r in rows(self.auth, "SELECT * FROM publication_permits"
+                                 " ORDER BY derived_utc, permit_id")]
+        evaluations = [parsed(r, (("reasons", []),),
+                              "publication_evaluations")
+                       for r in rows(self.auth, "SELECT * FROM"
+                                     " publication_evaluations ORDER BY"
+                                     " evaluated_utc, evaluation_id")]
+        counters = [dict(r, source=self.auth_ref("permit_state", r))
+                    for r in rows(self.auth, "SELECT * FROM permit_state"
+                                  " ORDER BY sequence_id")]
+        granted = {}
+        for r in rows(self.auth, "SELECT seq, payload FROM transition_journal"
+                      " ORDER BY seq"):
+            payload = loads(r["payload"], {}) or {}
+            if payload.get("rule") == "ch2:grant-permit":
+                granted.setdefault(payload.get("subject_id"),
+                                   [r["seq"], payload.get("recorded_utc")])
+        for c in counters:
+            c["granted_seq"], c["granted_utc"] = granted.get(
+                c["sequence_id"]) or [None, None]
+        finished = {r["orchestration_id"]: r["completed_utc"] for r in rows(
+            self.intel, "SELECT orchestration_id, completed_utc FROM"
+                        " orchestration_runs")}
+        outcomes = []
+        for m in rows(self.intel, "SELECT key, value FROM meta WHERE key"
+                      " LIKE 'outcome:%' ORDER BY key"):
+            basis = ((loads(m["value"], {}) or {}).get("basis") or {})
+            run = m["key"][len("outcome:"):]
+            for change in ((basis.get("change_review") or {}).get("changes")
+                           or []):
+                if change.get("policy_result"):
+                    outcomes.append({
+                        "run": run,
+                        "node_key": change.get("node_key"),
+                        "record_hash": change.get("record_hash"),
+                        "review_policy": change.get("review_policy"),
+                        "state": change.get("state"),
+                        "policy_result": change["policy_result"],
+                        "completed_utc": finished.get(run)})
+        intents = [{k: r.get(k) for k in (
+            "intent_id", "sequence_id", "attempt_id", "state", "target",
+            "expected_old", "new_value", "reservation_id", "created_utc")}
+            for r in rows(self.auth, "SELECT * FROM effect_intents WHERE"
+                          " effect_id = 'eff-local-canonical-cas' ORDER BY"
+                          " rowid")]
+        artifacts = {}
+        for r in rows(self.auth, "SELECT attempt_id, content_sha256 FROM"
+                      " attempt_artifacts ORDER BY rowid"):
+            artifacts.setdefault(r["attempt_id"], []).append(
+                r["content_sha256"])
+        bodies = {r["sequence_id"]: loads(r["body"], {}) or {}
+                  for r in rows(self.intel, "SELECT sequence_id, body FROM"
+                                " proposals WHERE class = 'REQUEST_REVIEW'"
+                                " AND status = 'ADMITTED' AND sequence_id IS"
+                                " NOT NULL ORDER BY created_utc, rowid")}
+        reviews = []
+        for a in rows(self.intel, "SELECT * FROM project_assignments ORDER BY"
+                      " rowid"):
+            execution = loads(a["execution"], {}) or {}
+            if not execution.get("review_obligation"):
+                continue
+            review_of = (bodies.get(a["sequence_id"]) or {}).get(
+                "review_of") or {}
+            reviews.append({
+                "assignment_id": a["assignment_id"],
+                "sequence_id": a["sequence_id"],
+                "attempt_id": a["attempt_id"],
+                "specialist_id": a["specialist_id"],
+                "obligation": execution["review_obligation"],
+                "grounding": execution.get("review_grounding"),
+                "review": execution.get("review"),
+                "candidate_review": execution.get("candidate_review"),
+                "source_revision": execution.get("source_revision"),
+                "reviews_record": review_of.get("record_hash"),
+                "proposal_obligation": review_of.get("obligation"),
+                "result_addresses": artifacts.get(a["attempt_id"], []),
+                "selected_utc": a.get("selected_utc"),
+                "source": self.plan_ref("project_assignments", a)})
+        support = [{"event_key": e["event_key"], "seat_id": e["subject_id"],
+                    "facts": loads(e["facts"], {}) or {},
+                    "recorded_utc": e["recorded_utc"],
+                    "source": self.plan_ref("workforce_events", e)}
+                   for e in rows(self.intel, "SELECT * FROM workforce_events"
+                                 " WHERE event_kind = 'seat_support_changed'"
+                                 " ORDER BY event_id")]
+        reasoning = {r["trigger_id"]: r for r in rows(
+            self.intel, "SELECT * FROM stewardship_reasoning ORDER BY"
+                        " recorded_utc, rowid")}
+        triggers = []
+        for t in rows(self.intel, "SELECT * FROM stewardship_triggers WHERE"
+                      " origin = 'support-reconciliation' ORDER BY"
+                      " created_utc, rowid"):
+            r = reasoning.get(t["trigger_id"]) or {}
+            triggers.append({
+                "trigger_id": t["trigger_id"], "kind": t["trigger_kind"],
+                "status": t["status"],
+                "before": t["before_demonstration_digest"],
+                "after": t["after_demonstration_digest"],
+                "affected_pairs": loads(t["affected_pairs"], []),
+                "created_utc": t["created_utc"],
+                "decisions": loads(r.get("decisions"), None),
+                "application": loads(r.get("application"), None),
+                "source": self.plan_ref("stewardship_triggers", t)})
+        demoted = [{"seat_id": h["seat_id"], "from": h["from_status"],
+                    "to": h["to_status"], "recorded_utc": h["recorded_utc"],
+                    "source": self.plan_ref("seat_history", h)}
+                   for h in rows(self.intel, "SELECT * FROM seat_history"
+                                 " WHERE cause = 'support_below_threshold'"
+                                 " ORDER BY history_id")]
+        states = {r["sequence_id"]: r["state"] for r in rows(
+            self.auth, "SELECT sequence_id, state FROM sequences")}
+        verified = {}
+        for r in rows(self.auth, "SELECT attempt_id, sequence_id FROM"
+                      " attempts WHERE state = 'VERIFIED' ORDER BY rowid"):
+            verified[r["sequence_id"]] = r["attempt_id"]
+        binding = {}
+        for b in rows(self.intel, "SELECT sequence_id, status FROM"
+                      " orchestration_authority_bindings WHERE sequence_id"
+                      " IS NOT NULL ORDER BY bound_utc, rowid"):
+            binding[b["sequence_id"]] = b["status"]
+        occupancy = []
+        for a in rows(self.intel, "SELECT assignment_id, sequence_id, status,"
+                      " selected_utc FROM project_assignments ORDER BY"
+                      " rowid"):
+            state = states.get(a["sequence_id"])
+            bound = binding.get(a["sequence_id"])
+            if a["status"] in ("SELECTED", "DISPATCHED", "EXECUTING"):
+                place = "CURRENT_OCCUPANCY"
+            elif a["status"] != "COLLECTED":
+                place = "SETTLED_HISTORY"
+            elif bound in ("SUPERSEDED", "FAILED"):
+                place = "STRANDED_HISTORICAL"
+            elif state in ("VERIFIED", "COMMITTING", "COMMITTED"):
+                place = "WAITING_AUTHORITY"
+            else:
+                place = "SETTLED_HISTORY"
+            occupancy.append({"assignment_id": a["assignment_id"],
+                              "status": a["status"], "sequence_state": state,
+                              "binding_status": bound, "place": place,
+                              "selected_utc": a["selected_utc"]})
+        return {"allowances": allowances, "authorizations": authorizations,
+                "requests": requests, "permits": permits,
+                "evaluations": evaluations, "permit_state": counters,
+                "intents": intents, "delegations": delegations,
+                "verified_attempts": verified,
+                "reviews": reviews, "run_policy_results": outcomes,
+                "support_changes": support, "support_triggers": triggers,
+                "support_demotions": demoted, "occupancy": occupancy}
+
     def self_update(self):
         """D-TF-96, D-TF-97 (work order 5): the standing engineering
         objective and its recorded scope; every scope it has had; its
@@ -3718,6 +3949,7 @@ def build(args):
     self_update = ledger.self_update()
     changes = ledger.changes()
     seats = ledger.seats()
+    authority = ledger.authority()
     reasoning = ledger.reasoning()
     mail = ledger.mail()
     realization = ledger.realization()
@@ -3822,6 +4054,7 @@ def build(args):
     write("self_update.json", self_update)
     write("changes.json", changes)
     write("seats.json", seats)
+    write("authority.json", authority)
     write("mail.json", mail)
     write("realization.json", realization)
     write("reasoning.json", reasoning)
