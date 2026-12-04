@@ -24,7 +24,7 @@ import support
 from autobot import review_evidence as rev
 from autobot.models import instant
 
-from intelligence import ContinuousDriver, review_policy
+from intelligence import ContinuousDriver, query, review_policy
 from intelligence import outcomes as units
 from intelligence.coordinator import DeterministicCoordinatorPolicy
 from intelligence.prompts import (
@@ -499,6 +499,89 @@ class TwoReviewDrivenTests(_Driven):
         result = permit["derivation"]["checks"]["review"]["policy_result"]
         self.assertEqual((result["policy_id"], result["result"]),
                          (rev.TWO_REVIEWS, rev.SATISFIED))
+        self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
+
+    def test_the_delegator_is_told_what_each_review_said(self):
+        """Work order 6, launch B: one review counted and the other's
+        evidence did not hold, and the Delegator was told that the review
+        that counted had stated no judgment. Each review is named by what it
+        said, and the policy by what it still needs."""
+        self._standing()
+        self._start({"builder": [_result(self._effect())],
+                     "reviewer": [self._grounded(),
+                                  self._grounded(quote="three")]},
+                    decisions=self.DECISIONS, policy=rev.TWO_REVIEWS)
+        asked = [o for v in self.delegator.asked_about("O12")
+                 for o in v.unit_outcomes if o["outcome"] == "O12"]
+        self.assertTrue(asked, self._snapshot())
+        reason = asked[-1]["reason"]
+        self.assertNotIn("stated no judgment", reason)
+        self.assertTrue(reason.startswith(
+            "its reviews do not yet satisfy its review policy"), reason)
+        self.assertIn("said EXAMINED and judged ACCEPT;", reason)
+        self.assertIn("judged ACCEPT, and its evidence did not hold", reason)
+        self.assertIn("still needs 1 more independent accepting review",
+                      reason)
+
+    def test_a_reviewer_whose_review_counted_for_nothing_reviews_again(self):
+        """Work order 6, launch B (D-TF-121): one of two reviews had facts
+        that did not hold, so the policy needed one more reviewer not yet
+        counted. Staffing barred every earlier reviewer of the record, so
+        the third review found no one. A reviewer whose review counted for
+        nothing is not yet counted: the third review goes to them, and two
+        accepting reviews by two reviewers satisfy the policy."""
+        self._standing()
+        asked = []
+
+        def answer(view):
+            for outcome in view.unit_outcomes:
+                if outcome["outcome"] == "O12" and not asked and \
+                        units.REQUEST_REVIEW in outcome["permits"]:
+                    asked.append(outcome["node_key"])
+                    return [dict(_review_of("review-3", outcome["node_key"]),
+                                 rationale="the policy needs one more")]
+            return _complete_when_done(view)
+
+        self._start({"builder": [_result(self._effect())],
+                     "reviewer": [self._grounded(),
+                                  self._grounded(quote="three"),
+                                  self._grounded()]},
+                    answer=answer, decisions=self.DECISIONS,
+                    policy=rev.TWO_REVIEWS)
+        self.assertEqual(asked, ["implement"], self._snapshot())
+
+        def assignment(key):
+            binding = self._binding(key) or {}
+            row = self.plan.conn.execute(
+                "SELECT specialist_id, execution FROM project_assignments"
+                " WHERE sequence_id = ? ORDER BY attempt_ordinal DESC LIMIT 1",
+                (binding.get("sequence_id"),)).fetchone()
+            return (row[0], json.loads(row[1] or "{}")) if row else (None, {})
+        keys = ("implement", "review-1", "review-2", "review-3")
+        who = {k: assignment(k)[0] for k in keys}
+        held = {k: (assignment(k)[1].get("review_grounding") or {}).get(
+            "result") for k in keys[1:]}
+        # The two first reviews are collected in no fixed order, so which
+        # one got the evidence that holds is read, not assumed.
+        counted = [k for k in keys[1:3] if held[k] == rev.VALID]
+        uncounted = [k for k in keys[1:3] if held[k] == rev.MISMATCH]
+        self.assertEqual((len(counted), len(uncounted)), (1, 1), held)
+        self.assertEqual(self._main(), self.sha_new,
+                         (who, held, self._snapshot()))
+        self.assertEqual(who["review-3"], who[uncounted[0]], (who, held))
+        self.assertNotEqual(who["review-3"], who[counted[0]], (who, held))
+        # The rule itself: the third review is kept apart from the author
+        # and from the reviewer who counted, not from the one who did not.
+        work = query.work_requirement(
+            self.plan, self._binding("review-3")["sequence_id"])
+        self.assertEqual(query.review_authors(self.plan, self.driver.ro,
+                                              work),
+                         sorted([who["implement"], who[counted[0]]]))
+        permit = self.publication.permit_for(self._fix())
+        result = permit["derivation"]["checks"]["review"]["policy_result"]
+        self.assertEqual((result["result"], [s["state"]
+                                             for s in result["slots"]]),
+                         (rev.SATISFIED, ["ACCEPTED", "ACCEPTED"]))
         self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
 
     def test_one_accepting_review_is_not_enough(self):

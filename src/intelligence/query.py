@@ -177,11 +177,34 @@ def review_authors(plan, ro, work):
                     "record_hash") != record_hash:
                 continue
             for assignment in plan.conn.execute(
-                    "SELECT specialist_id FROM project_assignments WHERE"
-                    " sequence_id = ? AND status != 'ABANDONED'",
+                    "SELECT specialist_id, execution FROM project_assignments"
+                    " WHERE sequence_id = ? AND status != 'ABANDONED'",
                     (row["sequence_id"],)).fetchall():
+                if _counts_for_nothing(
+                        _loads(assignment["execution"], {}) or {}):
+                    # Work order 6 (launch B, D-TF-121): the policy asks for
+                    # a reviewer not yet counted. A reviewer whose finished
+                    # review counts for nothing (its facts did not hold, or
+                    # it judged nothing) is one; barring them left the
+                    # missing review with no one to staff it.
+                    continue
                 authors.add(assignment["specialist_id"])
     return sorted(authors)
+
+
+def _counts_for_nothing(execution):
+    """Whether a collected review counts toward no review policy: it did
+    not examine the work, stated no judgment, or its facts did not hold
+    (``review_evidence.grounding_governs``). A review still running, or one
+    that counts, is False."""
+    from autobot.review_evidence import (REVIEW_EXAMINED, REVIEW_JUDGMENTS,
+                                         grounding_governs)
+    said = execution.get("review")
+    if not isinstance(said, dict):
+        return False
+    return not (said.get("verdict") == REVIEW_EXAMINED
+                and said.get("judgment") in REVIEW_JUDGMENTS
+                and grounding_governs(execution))
 
 
 def _assignment_summary(row):

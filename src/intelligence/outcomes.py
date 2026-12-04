@@ -969,7 +969,7 @@ def _uncovered_reviews(plan, nodes, ro=None):
     unit that consumes them)."""
     from .closure import (CHANGE_UNREVIEWED, reviewed_changes,
                           unreviewed_research_units)
-    from .query import review_verdict_of_sequence
+    from .query import review_judgment_of_sequence, review_verdict_of_sequence
     from .review_policy import grounding_words
     uncovered = {n["node_id"] for n in unreviewed_research_units(
         plan, nodes)}
@@ -1011,28 +1011,35 @@ def _uncovered_reviews(plan, nodes, ro=None):
         said = []
         for review in finished:
             binding = plan.authority_binding_for_node(review["node_id"]) or {}
-            verdict = review_verdict_of_sequence(
-                plan, binding.get("sequence_id")) or "nothing"
+            sequence_id = binding.get("sequence_id")
+            verdict = review_verdict_of_sequence(plan, sequence_id) \
+                or "nothing"
+            if verdict == "EXAMINED":
+                # Each review is named by what it said. DEC-25: an examined
+                # review with no judgment covers nothing. Work order 6
+                # (launch B): under a policy that needs two reviews, one that
+                # judged and counts was told as having stated no judgment.
+                judgment = review_judgment_of_sequence(plan, sequence_id)
+                verdict += " and judged %s" % judgment if judgment \
+                    else " and stated no judgment"
             # Work order 6 (D-TF-114): a review whose facts did not hold at
             # the revision it reviewed governs nothing, whatever it judged.
-            words = grounding_words(plan, binding.get("sequence_id"))
+            words = grounding_words(plan, sequence_id)
             if words:
                 verdict += ", and %s" % words
-            elif verdict == "EXAMINED":
-                # DEC-25: an examined review with no judgment covers nothing.
-                verdict += " and stated no judgment"
             said.append("%s said %s" % (review.get("node_key"), verdict))
         change = unreviewed.get(node["node_id"]) or {}
         result = change.get("policy_result") or {}
+        lead = "no review covers it"
         if result.get("missing_reviews"):
             # D-TF-116: the policy needs more independent reviews than the
             # change has.
+            lead = "its reviews do not yet satisfy its review policy"
             said.append("review policy %s still needs %d more independent"
                         " accepting review(s), each by a reviewer not yet"
                         " counted" % (result["policy_id"],
                                       result["missing_reviews"]))
-        out.append(_outcome(node, "O12", "no review examined it: %s"
-                            % "; ".join(said),
+        out.append(_outcome(node, "O12", "%s: %s" % (lead, "; ".join(said)),
                             permits=(REQUEST_REVIEW, RETIRE_UNIT)))
     return out
 
