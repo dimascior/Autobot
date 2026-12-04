@@ -1,0 +1,376 @@
+{
+ "counts": {
+  "by_kind": {
+   "ANSWER": 1,
+   "NOTICE": 3,
+   "QUESTION": 1
+  },
+  "by_mailbox": {
+   "ENGINEER": 1,
+   "ORCHESTRATOR": 3,
+   "SESSION": 1
+  },
+  "collected": 1,
+  "deliveries": 1,
+  "messages": 5,
+  "notices": 0,
+  "observed_reads": 4
+ },
+ "directions": {
+  "delegator_to_later_session": {
+   "missing": [
+    "a Delegator's run-scope NOTICE copied to a session"
+   ],
+   "shown": false
+  },
+  "session_to_engineer_to_delegator": {
+   "asked_by": "SESSION@at_a98453c156139fe837f972a667f8542f",
+   "collected": true,
+   "delegator_read": false,
+   "engineer_read": true,
+   "forward": null,
+   "forward_message": null,
+   "missing": [
+    "forwarded to a Delegator",
+    "read by the Delegator",
+    "answered into the asking session's mailbox",
+    "the answer delivered to the session"
+   ],
+   "question": "mm_8c3ff99210aaa8225476b21a77795e12",
+   "reply": null,
+   "reply_delivered": false,
+   "reply_read": false,
+   "shown": false
+  }
+ },
+ "document": "mail.json",
+ "failing": [],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "located": {
+  "facts": {
+   "document": "facts/mail.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/mail"
+  }
+ },
+ "messages": [
+  {
+   "actions": [
+    [
+     "ANSWER",
+     "ENGINEER@obj-auth-20261204091410",
+     "mr_b88e908386be770323fbe14d946910c1",
+     "mm_faa68c0fab76f421a19e12b9d9442dd8"
+    ]
+   ],
+   "body_sha256": "sha256:966af56b2d628e7db011d09768d36eb7eb4c8fa29a980efd0a8ef006bc479933",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [
+    [
+     "mc_3a48aa599182dc6adca1f55d48cd3d9a",
+     "question-replacement-terminal.json",
+     "sha256:8baed0520ba5d14a6e92fe94af986ccf275b826407479138142452f83d9d4d69"
+    ]
+   ],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "QUESTION",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "RESPONDED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_8c3ff99210aaa8225476b21a77795e12]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_8c3ff99210aaa8225476b21a77795e12]"
+    }
+   },
+   "mailbox": "ENGINEER@obj-auth-20261204091410",
+   "message_id": "mm_8c3ff99210aaa8225476b21a77795e12",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SESSION@at_a98453c156139fe837f972a667f8542f",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_8c3ff99210aaa8225476b21a77795e12"
+    },
+    "row_sha256": "sha256:5a137c31688e3daba534eed485c619dbfd099f49c0e4015c472b62ddec963565",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "actions": [],
+   "body_sha256": "sha256:cc792822ec71032f37b0e76d85a842650cec7e8c36cf79e7201d66280816edce",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "NOT_APPLICABLE",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [
+    [
+     "md_68fc4ea8c3435bf9cb40c260b07b3f99",
+     "LIVE",
+     "sha256:9641b2272b2614ce74b4cfa3075b717440b6ec06dd176b90793db8e1294bc602",
+     "2026-12-04T10:49:18.755Z"
+    ]
+   ],
+   "forward_of": null,
+   "in_reply_to": "mm_8c3ff99210aaa8225476b21a77795e12",
+   "kind": "ANSWER",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "STAGED",
+    "DELIVERED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_faa68c0fab76f421a19e12b9d9442dd8]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_faa68c0fab76f421a19e12b9d9442dd8]"
+    }
+   },
+   "mailbox": "SESSION@at_a98453c156139fe837f972a667f8542f",
+   "message_id": "mm_faa68c0fab76f421a19e12b9d9442dd8",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "ENGINEER@obj-auth-20261204091410",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_faa68c0fab76f421a19e12b9d9442dd8"
+    },
+    "row_sha256": "sha256:c7fb0d86aa7fa1da6c6bd2f9a1472cf141e3debbeb1f82493c2ed07f5ac13f39",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+     "mr_3bfe2e5580dc0d52ed2d5c0a5e41dcb2",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:91d3280a48dd14762ebbc346c7d6b23561c5321fdddfc48220e3f75d04094bf7",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "NOTICE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_fad1466896b88e319ac56a4a51f1dd3b]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_fad1466896b88e319ac56a4a51f1dd3b]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+   "message_id": "mm_fad1466896b88e319ac56a4a51f1dd3b",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:TASKFORCE",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_fad1466896b88e319ac56a4a51f1dd3b"
+    },
+    "row_sha256": "sha256:3674263927cfd84921e127056ab08d3d76ebdb43888803724d666f505f160b70",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+     "mr_dfc49190aff575fb35053202770561c9",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:7c02d4a46a7ffcb77992b386c251cb3407a6a9a5243b225b06388e718c3de77e",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "NOTICE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_a3633f8b9e2078329a0012911b1fa771]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_a3633f8b9e2078329a0012911b1fa771]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+   "message_id": "mm_a3633f8b9e2078329a0012911b1fa771",
+   "notice_id": null,
+   "ordinal": 2,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:TASKFORCE",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_a3633f8b9e2078329a0012911b1fa771"
+    },
+    "row_sha256": "sha256:9c3ca00f86e0285325678f2d6798694f7ad5ae666447e7815ba082b92b7606fd",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+     "mr_332eaac4f3661999eb0af6bd1910dc7a",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:8ba79354101af2840b4d234b3afd4f33625ab1430d9bdd711857a63a98c4de5d",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "NOTICE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_08677cda8da1fd6814d01338947427e0]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_08677cda8da1fd6814d01338947427e0]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_4fe038b9b0699f69d764de96dce7fa1a",
+   "message_id": "mm_08677cda8da1fd6814d01338947427e0",
+   "notice_id": null,
+   "ordinal": 3,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:TASKFORCE",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_08677cda8da1fd6814d01338947427e0"
+    },
+    "row_sha256": "sha256:f1616e7280943df5ae64cfd89384c4c4f506d139db807b091451f5a57cddd07c",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  }
+ ],
+ "notices": [],
+ "objective_id": "obj-auth-20261204091410",
+ "package": "scan-package/v1",
+ "unchecked": [],
+ "verdict": "OPEN"
+}

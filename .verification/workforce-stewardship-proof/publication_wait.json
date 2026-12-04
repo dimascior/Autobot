@@ -1,0 +1,66 @@
+{
+ "document": "publication_wait.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "located": {
+  "facts": {
+   "document": "facts/publication.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/publication"
+  }
+ },
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1",
+ "readings": {
+  "PUBLICATION_WAIT_AUTHORITY": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "PUBLICATION_WAIT_BINDING": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "PUBLICATION_WAIT_CLOSURE": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "PUBLICATION_WAIT_OUTCOME": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "PUBLICATION_WAIT_RESUME": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "units": [],
+ "verdict": "NOT_APPLICABLE",
+ "waiting_at_the_boundary": []
+}

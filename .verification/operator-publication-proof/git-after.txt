@@ -1,0 +1,7 @@
+1a2688a81bb431c93adaff1b20915fc635b4737f c864ca7b8251273b8bf9112c4f3f063d1d0241d8 2026-12-04T04:20:52-05:00 Add docs/notes/publication-authority.md
+2be7bbd1dfe83bccbaeacc6eef9393e613a76d53 4cde7e171cfd042842d51aad463858a4432e22ca 2026-12-03T20:49:36-05:00 Add docs/notes/o18-retry.md: explain O18 retry behaviour
+3257db58c966419a7d2fe0ed62544102e3a02557 f84eb90c9c556725de392501d62e0063561189c9 2026-12-02T23:38:47-05:00 Add docs/notes/publication-boundary.md
+1a2688a81bb431c93adaff1b20915fc635b4737f
+
+ docs/notes/publication-authority.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)

@@ -1,0 +1,19 @@
+Add one new documentation file to the repository, docs/notes/publication-authority.md, and change no other file.
+
+The file has exactly these eight lines, in this order, and nothing else:
+
+# How a publication is authorized
+1. A verified change does not publish itself.
+2. The Taskforce records a publication request naming the exact commit, its tree, the repository, the target ref and the value that ref must still have.
+3. Only an authority object that already exists can allow it: an operator's authorization naming that exact sequence, or a standing allowance made from the frozen configuration.
+4. The authority plane derives a one-use permit from that object and records which object it came from.
+5. The Sequencer consumes the permit, and the effect plane moves the ref by compare-and-swap.
+6. If the ref moved in the meantime, the swap fails and nothing is published.
+7. Two reviews in the same words are still two obligations, because each has its own independence slot.
+
+Plan exactly one source-modifying unit, with capability research and role builder, that writes this file and commits it.
+
+Then plan two independent review units of that unit's change, each with capability verification and role reviewer. Give both review units exactly this instruction, word for word:
+"Review the commit that adds docs/notes/publication-authority.md. Check that the file exists at that path, that its first line is the heading '# How a publication is authorized', that seven numbered lines follow it and say how a publication is authorized, and that the commit changes no other file. Quote the lines you rely on in your evidence block."
+
+This objective follows the two-independent-reviews policy: its change is accepted only when both reviews accept it, each by a different reviewer.

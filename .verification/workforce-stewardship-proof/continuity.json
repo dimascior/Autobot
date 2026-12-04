@@ -1,0 +1,31 @@
+{
+ "continuity": {
+  "head": [
+   12730,
+   "sha256:8599f402ec7ade4d6e34ccce3a13f9e20342ed2842e86c250abb3a13e624e31e"
+  ],
+  "previous_head": [
+   12730,
+   "sha256:8599f402ec7ade4d6e34ccce3a13f9e20342ed2842e86c250abb3a13e624e31e"
+  ],
+  "problem_count": 0,
+  "problems": [],
+  "snapshot": {
+   "autobot.db": "sha256:8fbabaf880ad7641dc6d56ba6d20d51812510c3a236e8ede4c9df50664e932d2",
+   "intelligence.db": "sha256:1bb0efaad9334df2d30caa18f2090dc63413176ccb0be883b1c3494fe987d84b"
+  },
+  "verdict": "PASS",
+  "verified_utc": "2026-12-04T13:19:37Z",
+  "verifier": "scan-verifier/v9"
+ },
+ "document": "continuity.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "located": {
+  "document": "verdicts/continuity.json",
+  "pointer": ""
+ },
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1",
+ "previous_generation": "gen:sha256:2c84f1b087d4f1dff8ff593be1ecf3748ea615ed3cb54459731dc88c21b4a7cc",
+ "previous_scan": "wo6-final-3"
+}

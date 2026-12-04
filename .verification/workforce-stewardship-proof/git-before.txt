@@ -1,0 +1,163 @@
+refs/heads/autobot/research-org-b15-b22
+90e9730495a9f139b0b4115cb21c6df0952bfac4
+2be7bbd1dfe83bccbaeacc6eef9393e613a76d53
+worktree C:/Users/dimas/swarm-coordinator
+HEAD 90e9730495a9f139b0b4115cb21c6df0952bfac4
+branch refs/heads/autobot/research-org-b15-b22
+
+worktree C:/Users/dimas/autobot-b26
+HEAD 0ab8fddd90010feed0974e58818de0bf3f6332aa
+branch refs/heads/autobot/b26-evidence
+
+worktree C:/Users/dimas/autobot-b26-next
+HEAD 0ab8fddd90010feed0974e58818de0bf3f6332aa
+branch refs/heads/autobot/b26-next
+
+worktree C:/Users/dimas/autobot-b27
+HEAD 1b50c156042662360a2dd3a1a987088114ad5d53
+branch refs/heads/autobot/b27-gate-primer
+
+worktree C:/Users/dimas/autobot-b27-items
+HEAD e5c0ae0dc4b18d8aed81bf47f59e7474f469afac
+branch refs/heads/autobot/b27-items
+
+worktree C:/Users/dimas/autobot-b27-route
+HEAD 1b50c156042662360a2dd3a1a987088114ad5d53
+branch refs/heads/autobot/b27-route-prompt
+
+worktree C:/Users/dimas/autobot-b27-run
+HEAD 3489e0ab3cd1b29de7a28e24b715655ec9766da5
+detached
+
+worktree C:/Users/dimas/autobot-b27-series
+HEAD dacc2f19a9137893b03f6cff5a0452bbdb1ce8b5
+branch refs/heads/autobot/b27-series
+
+worktree C:/Users/dimas/autobot-dashboard-compact
+HEAD f861748696601e79bc8524698a3ebdb679cadb21
+branch refs/heads/dashboard-compact-accuracy
+
+worktree C:/Users/dimas/autobot-mail-run
+HEAD 9dcb2b6635fe31c045283be8bd240190ba8ca431
+detached
+
+worktree C:/Users/dimas/autobot-mail-run-2
+HEAD cb955f2c4ba30444dedc24d3b7594f33815885cf
+detached
+
+worktree C:/Users/dimas/autobot-o18-run
+HEAD 9d3b2bd25bf2973d3f5a06aea29745d93b7dc00e
+detached
+
+worktree C:/Users/dimas/autobot-o19-run
+HEAD 8392b3bfd4204866f85edba7a58490b826fc164a
+detached
+
+worktree C:/Users/dimas/autobot-realization-run
+HEAD bb379012be485d396d371addc36d0cd5146a1c2f
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-0vk_dqp4
+HEAD 5fdc5f129e85b80c222ea330627221d3c17faca4
+branch refs/heads/synthesize-architecture-doc
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-2tl5919i
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-3hw_ovlq
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-4vwshooc
+HEAD 7bf2df1407877be05eeb3cc01ccb7d5765664151
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-6bpp9hq5
+HEAD 3257db58c966419a7d2fe0ed62544102e3a02557
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-8dqta05f
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-95pc2uwl
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-9g24vry_
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-_49vrxyh
+HEAD cf1dcd51e8a888cbd22de8241757e8ed87c83f51
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-b0_fi8ws
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-c7tzrz7l
+HEAD faf47972d31b00e3361e07585faaa7591c364074
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-defeg6bm
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-ea6rmy_o
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-g43pqrom
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-jdnkxl1y
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-q8sowm6r
+HEAD c8ec456c86a027c5c2e4a862a4b30a579579fbb7
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-rwg083b3
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-rxzo2zlu
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-s1er9p0p
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-s7sl84nf
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-sa3ytt0a
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-syggu6rq
+HEAD ef08c18a9701e92998b153724c88262a9de15983
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-tuk7l2vw
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-udfyfkex
+HEAD 05e3d1ad91e247cfb767e3c25926f74d3fad9a35
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-z_0veja7
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+
+worktree C:/Users/dimas/swarm-coordinator/autobot-wt-zukg5ar3
+HEAD 202d25f9001335cfff369758cc86879fa18d9c80
+detached
+

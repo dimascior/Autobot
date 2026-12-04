@@ -1,0 +1,10 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-auth-20261204083628"
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1",
+ "projects": []
+}

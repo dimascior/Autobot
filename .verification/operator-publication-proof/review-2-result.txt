@@ -1,0 +1,71 @@
+All five checks pass for commit `1a2688a81bb431c93adaff1b20915fc635b4737f`.
+
+1. **File exists — PASS.** `git show` returned the file’s content at the requested path.
+2. **First line — PASS.** It is exactly `# How a publication is authorized`.
+3. **Numbered lines — PASS.** Seven lines numbered 1 through 7 follow the heading and describe the publication authorization process.
+4. **Total content and newline — PASS.** `wc -l` reported `8`; the blob size was `791` bytes, matching the eight specified ASCII lines with a final newline. The bare `wc` name was unavailable in PowerShell, so I ran the same pipeline with Git’s bundled `wc.exe`.
+5. **Changed paths — PASS.** `git diff-tree` listed only `docs/notes/publication-authority.md`.
+
+The committed file at `docs/notes/publication-authority.md:L1-L8` matches the eight-line requirement in the supplied Engineering Context. The accepted workstream input also reports a character-for-character readback match at `.autobot/inputs/write-pub-auth-doc.md:11`.
+
+AUTOBOT_REVIEW_EVIDENCE_BEGIN
+{
+  "subject": {
+    "revision": "1a2688a81bb431c93adaff1b20915fc635b4737f"
+  },
+  "observations": [
+    {
+      "observation_id": "o1",
+      "locator": {
+        "domain": "git",
+        "version": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "object": "docs/notes/publication-authority.md",
+        "location": "L1-L8"
+      },
+      "quote": "# How a publication is authorized\n1. A verified change does not publish itself.\n2. The Taskforce records a publication request naming the exact commit, its tree, the repository, the target ref and the value that ref must still have.\n3. Only an authority object that already exists can allow it: an operator's authorization naming that exact sequence, or a standing allowance made from the frozen configuration.\n4. The authority plane derives a one-use permit from that object and records which object it came from.\n5. The Sequencer consumes the permit, and the effect plane moves the ref by compare-and-swap.\n6. If the ref moved in the meantime, the swap fails and nothing is published.\n7. Two reviews in the same words are still two obligations, because each has its own independence slot.",
+      "statement": "git show returned this content at the target path: the exact heading is followed by seven sequential numbered lines describing how publication is authorized."
+    },
+    {
+      "observation_id": "o2",
+      "locator": {
+        "domain": "command",
+        "version": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "object": "git show 1a2688a81bb431c93adaff1b20915fc635b4737f:docs/notes/publication-authority.md | & 'M:\\Git\\usr\\bin\\wc.exe' -l",
+        "location": "stdout"
+      },
+      "quote": "8",
+      "statement": "wc -l reported eight newline characters for the eight content lines, including a newline after the last line."
+    },
+    {
+      "observation_id": "o3",
+      "locator": {
+        "domain": "command",
+        "version": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "object": "git cat-file -s 1a2688a81bb431c93adaff1b20915fc635b4737f:docs/notes/publication-authority.md",
+        "location": "stdout"
+      },
+      "quote": "791",
+      "statement": "The committed blob is 791 bytes, matching the eight specified ASCII lines with eight LF terminators."
+    },
+    {
+      "observation_id": "o4",
+      "locator": {
+        "domain": "command",
+        "version": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "object": "git diff-tree --no-commit-id --name-only -r 1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "location": "stdout"
+      },
+      "quote": "docs/notes/publication-authority.md",
+      "statement": "The command listed exactly one changed path."
+    }
+  ]
+}
+AUTOBOT_REVIEW_EVIDENCE_END
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_REVIEW: EXAMINED
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT
+AUTOBOT_TERMINAL: 47338 tmx4wfzp1t

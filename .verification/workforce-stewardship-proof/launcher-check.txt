@@ -1,0 +1,193 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering"
+ ],
+ "authority_schema_before": "10",
+ "criteria": {
+  "D-TF-110": "the verified candidate's PublicationRequest is recorded by the Taskforce, bound to the exact work (sequence, attempt, commit, tree, repository, target, expected old value, delegation), with no power of its own",
+  "D-TF-111/113": "no authority object covers it: its evaluation names no matching source, no permit is derived, and the run waits at the authority boundary (O19); the canonical branch does not move",
+  "D-TF-115/116": "the two review units of the change have the same words and distinct obligations (slots 1 and 2) under two-independent-reviews/v1",
+  "D-TF-117/118": "the architecture seat is reconciled at the driver's start: its current support is counted; below the threshold the roster moves it to RETAINED and one StewardshipTrigger is recorded; the planner's decision is recorded and applied at the end state",
+  "D-TF-119": "every assignment has one place: current occupancy, waiting authority, stranded or settled",
+  "D-TF-84/87": "the Coordinator routes from the declaration",
+  "cap-36": "no permit is granted by anyone in this launch"
+ },
+ "experiment": "wo6-authority-proof, launch A (work order 6, sections 27 to 30: a candidate that waits at the authority boundary with its request recorded; two reviews in the same words; the architecture seat's support reconciled)",
+ "live_main_before": "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53",
+ "permit_state_before": [
+  [
+   "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+   1,
+   1
+  ],
+  [
+   "sq_c61ae11933909df2b602e23a1dffe69a",
+   1,
+   1
+  ],
+  [
+   "sq_d4f1590b2c7109c80841d3bc3210e0d9",
+   1,
+   1
+  ],
+  [
+   "sq_d6fd966006ccd72c85efc90f8a72231d",
+   1,
+   1
+  ]
+ ],
+ "production": {
+  "budget": {
+   "max_attempts": 8,
+   "max_contracts": 6,
+   "max_outside_specialists": 2,
+   "max_repairs": 3,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "dacc2f19a9137893b03f6cff5a0452bbdb1ce8b5",
+   "tracked_changes": [],
+   "tree": "3bf615b78ba4a0f6c0e6b2dc2e07ebbe0f13079d"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo6-authority-proof\\effective-config-608018d27518e165.json",
+   "mail": false,
+   "overlay": [
+    {
+     "keys": [
+      "routing.routes.luna-6-max.developer_instructions"
+     ],
+     "source": "dacc2f19a9137893b03f6cff5a0452bbdb1ce8b5:config.toml",
+     "source_sha256": "sha256:6ccb909a3b2eac8de50120315d84ba2c35b626dd1fd241a9e614a345011201ff",
+     "text": {
+      "characters": 16261,
+      "route": "luna-6-max",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    {
+     "after": [
+      "architecture:reviewer",
+      "architecture:builder",
+      "software_implementation:builder",
+      "documentation:builder",
+      "domain_engineering:builder",
+      "security_review:reviewer",
+      "verification:reviewer"
+     ],
+     "before": [
+      "architecture:reviewer",
+      "architecture:builder",
+      "software_implementation:builder",
+      "documentation:builder",
+      "domain_engineering:builder",
+      "security_review:reviewer"
+     ],
+     "keys": [
+      "specialists.opus-counsel.offers"
+     ],
+     "source": "this launcher",
+     "why": "two independent reviews of one change need two reviewers who are neither its builder nor each other; the live catalog has one verification:reviewer"
+    }
+   ],
+   "routing_sha256": "sha256:17187c030206dc1b17c65b22417573adfee37aec86093460d7d3ee06a61f1993",
+   "self_update": false,
+   "sha256": "sha256:608018d27518e1655789af5f0f68e239a8617bac7497c253cfdd933f3f8cfddb",
+   "verification_reviewers": [
+    "luna-reviewer",
+    "opus-counsel"
+   ]
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:8005db95a259fc36f36f50a4d2b82e1e163ebabd27a6e5f9869ed34b59af09b0",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-auth-20261204083401",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:167f8e42de2c419c04726f0cad2312f814d03a428ea8a552044c2624b07c44e1",
+   "scan_id": "wo6-dry-1"
+  },
+  "python": "3.8.10",
+  "realization": "ORCHESTRATOR_ELEVATED",
+  "review_policy": "two-independent-reviews/v1",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo6-authority-proof\\objective.md",
+   "text_sha256": "sha256:ff84a19f41207c21efbd71bd9255e8e9af5306b348dc5d642eb933798c5685db"
+  }
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-04T08:34:01Z",
+ "seat_before": [
+  [
+   "ts_b6f1c94d5ab708f9c01b7354bb28f3c1",
+   "sp_1b5a69b53515ca0f654e6bb5ee7d2f24",
+   "architecture",
+   "builder",
+   "ESTABLISHED"
+  ]
+ ],
+ "verified_sequences_before": [
+  "sq_1415819a28159002465b1c780a11f233",
+  "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+  "sq_5c21c034466544c22b61b5fe91475da6",
+  "sq_88f32bc38ce59c9a42fe15fca30f8bc0"
+ ]
+}

@@ -1,0 +1,355 @@
+"""Launch A2 of work order 6's production proofs (2026-12-04): sections 28 and
+29 and the first half of section 27, on the series head.
+
+Why a second launch A. Launch A (obj-auth-20261204083628, launch
+ln_ebe731988a78bb010d2702315cef7f66) asked for a research:builder, a Luna
+session. Luna runs in Codex's workspace-write sandbox, which cannot write the
+main repository's .git folder, so its build could not commit (findings
+fnd:d6482fb9... and fnd:ea5fe709...). Every source change committed in
+production so far was built by an Opus session. Launch A also showed a
+defect, fixed in e2610d6: a question to the Engineer rewrote the unit's role,
+so its retry asked for a worker nobody offers. Launch A's other proof, the
+architecture seat's reconciliation and the planner's release of it (section
+30), stands in its own records.
+
+One objective, declared ORCHESTRATOR_ELEVATED with the review policy
+two-independent-reviews/v1 (objective-2.md beside this file): one
+source-modifying unit that adds a documentation file, built as
+documentation:builder (opus-counsel's seat), and two review units of its
+change, given the same words.
+
+What it must show:
+- The unit's candidate verifies. The Taskforce records a PublicationRequest
+  for it, which carries no power of its own. No authority object covers it
+  (self_update is off and nobody has authorized it), so the request's
+  evaluation says so and the run waits at the authority boundary (O19). The
+  ledger then shows several VERIFIED sequences, this one among them
+  (section 27).
+- The two review units wait for a publication (launch B, the operator's
+  authorization of this one sequence).
+Nothing here authorizes a publication.
+
+    python run_authority_proof_2.py --baseline SHA --check
+    python run_authority_proof_2.py --baseline SHA
+
+CODE: the run checkout, C:\\Users\\dimas\\autobot-o19-run, accepted only at
+BASELINE (--baseline, the series head) with no tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: one frozen effective file, written before the first step: the
+live root's config.toml with config.local.toml merged one level deep, as the
+runtime reads them; BASELINE's Luna route text over it; and one more offer
+for luna-investigator, verification:reviewer. Only luna-reviewer offers that
+role in the live catalog, and two independent reviews of one change need two
+reviewers who are neither the builder nor each other. Being in the catalog
+only makes a worker available as an outside specialist; membership is
+earned. The next run on the live configuration mirrors the live catalog
+again (SpecialistPool.sync_pool). Mail stays as configured;
+[deployment] self_update is refused. The live root's files are read, never
+written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: two hours.
+
+A new objective is refused while any objective but the standing one (ACTIVE
+by design) is active.
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+OBJECTIVE_FILE = os.path.join(HERE, "objective-2.md")
+REALIZATION = "ORCHESTRATOR_ELEVATED"
+REVIEW_POLICY = "two-independent-reviews/v1"
+SECOND_REVIEWER = "luna-investigator"
+SECOND_OFFER = "verification:reviewer"
+SEAT = "ts_b6f1c94d5ab708f9c01b7354bb28f3c1"
+BUDGET = [("--max-contracts", 6), ("--max-attempts", 8),
+          ("--max-outside-specialists", 2),
+          ("--max-retention-decisions", 2), ("--max-repairs", 3)]
+WALL_SECONDS = 7200
+CRITERIA = {
+    "D-TF-110": "the verified candidate's PublicationRequest is recorded by"
+                " the Taskforce, bound to the exact work (sequence, attempt,"
+                " commit, tree, repository, target, expected old value,"
+                " delegation), with no power of its own",
+    "D-TF-111/113": "no authority object covers it: its evaluation names no"
+                    " matching source, no permit is derived, and the run"
+                    " waits at the authority boundary (O19); the canonical"
+                    " branch does not move",
+    "D-TF-115/116": "the two review units of the change have the same words"
+                    " and distinct obligations (slots 1 and 2) under"
+                    " two-independent-reviews/v1",
+    "D-TF-119": "every assignment has one place: current occupancy, waiting"
+                " authority, stranded or settled",
+    "D-TF-120": "a question the Delegator sends the Engineer about a unit"
+                " leaves the unit's role as it was",
+    "D-TF-84/87": "the Coordinator routes from the declaration",
+    "cap-36": "no permit is granted by anyone in this launch",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def live_git(*args):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", DATA] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), DATA,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="work order 6, launch A2")
+parser.add_argument("--baseline", required=True, metavar="SHA",
+                    help="the full id of the series head this run uses")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+BASELINE = opts.baseline
+if len(BASELINE) != 40 or set(BASELINE) - set("0123456789abcdef"):
+    sys.exit("refused: --baseline is a full commit id")
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence import problems  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    """(path, sha256, record): the live root's configuration as the runtime
+    reads it, with BASELINE's Luna route text and the second reviewer's
+    offer over it, written once as canonical JSON under its own hash."""
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    routes = (base.get("routing") or {}).get("routes") or {}
+    if ROUTE not in routes:
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    effective = copy.deepcopy(base)
+    effective["routing"]["routes"][ROUTE]["developer_instructions"] = text
+    worker = (effective.get("specialists") or {}).get(SECOND_REVIEWER)
+    if not isinstance(worker, dict) or not isinstance(
+            worker.get("offers"), list):
+        sys.exit("refused: the live catalog has no [specialists.%s] with"
+                 " offers" % SECOND_REVIEWER)
+    offers_before = list(worker["offers"])
+    if SECOND_OFFER not in worker["offers"]:
+        worker["offers"] = offers_before + [SECOND_OFFER]
+    if (effective.get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on, so a standing"
+                 " allowance could publish; this proof needs none")
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    reviewers = sorted(
+        handle for handle, spec in (effective.get("specialists") or {})
+        .items() if isinstance(spec, dict)
+        and "verification:reviewer" in (spec.get("offers") or []))
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": [
+            {"source": "%s:config.toml" % BASELINE,
+             "source_sha256": sha256(git("show", "HEAD:config.toml",
+                                         raw=True)),
+             "keys": ["routing.routes.%s.developer_instructions" % ROUTE],
+             "text": dict(instruction_identity(
+                 text.replace("\r\n", "\n").replace("\r", "\n").strip()),
+                 route=ROUTE)},
+            {"source": "this launcher",
+             "keys": ["specialists.%s.offers" % SECOND_REVIEWER],
+             "before": offers_before, "after": worker["offers"],
+             "why": "two independent reviews of one change need two"
+                    " reviewers who are neither its builder nor each other;"
+                    " the live catalog has one verification:reviewer"}],
+        "verification_reviewers": reviewers,
+        "mail": (effective.get("mail") or {}).get("enabled", False),
+        "self_update": bool((effective.get("deployment") or {}).get(
+            "self_update")),
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+others = [o for o in active if o != problems.STANDING_OBJECTIVE_ID]
+if others and not opts.check:
+    sys.exit("refused: %s is already active, so this would add a second"
+             " objective beside it" % ", ".join(others))
+permits = [list(r) for r in ledger(
+    authority_db, "SELECT sequence_id, permitted_uses, consumed_uses FROM"
+                  " permit_state ORDER BY sequence_id")]
+verified = [r[0] for r in ledger(
+    authority_db, "SELECT sequence_id FROM sequences WHERE state ="
+                  " 'VERIFIED' ORDER BY sequence_id")]
+schema = ledger(authority_db, "SELECT value FROM meta WHERE key ="
+                              " 'schema_version'")
+seat = ledger(plan_db, "SELECT seat_id, specialist_id, capability, role,"
+                       " status FROM taskforce_seats WHERE seat_id = ?",
+              (SEAT,))
+with open(OBJECTIVE_FILE, "r", encoding="utf-8") as fh:
+    objective = fh.read()
+objective_id = "obj-auth-%s" % now.strftime("%Y%m%d%H%M%S")
+if ledger(plan_db, "SELECT 1 FROM objectives WHERE objective_id = ?",
+          (objective_id,)):
+    sys.exit("refused: %s exists already; launch again" % objective_id)
+main_now = live_git("rev-parse", "refs/heads/main")
+
+config_path, config_sha, config_record = effective_configuration()
+record = {
+    "experiment": "wo6-authority-proof, launch A2 (work order 6, sections 27"
+                  " to 29: a candidate that waits at the authority boundary"
+                  " with its request recorded; two reviews in the same"
+                  " words), after launch A's Luna build could not commit",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "permit_state_before": permits,
+    "verified_sequences_before": verified,
+    "authority_schema_before": schema[0][0] if schema else None,
+    "seat_before": [list(r) for r in seat],
+    "live_main_before": main_now,
+    "production": {
+        "objective_id": objective_id,
+        "realization": REALIZATION,
+        "review_policy": REVIEW_POLICY,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "workload": {"file": OBJECTIVE_FILE,
+                     "text_sha256": sha256(objective.encode("utf-8"))},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": {flag[2:].replace("-", "_"): value
+                   for flag, value in BUDGET},
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-%s.json" % objective_id)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+argv = ["intelligence.cli", "--root", DATA, "--config", config_path,
+        "engineer", "--coordinator", "--orchestrator", "--trace",
+        "--max-wall-seconds", str(WALL_SECONDS),
+        "--verify", "--verify-dir", SCANS,
+        "--report", os.path.join(
+            HERE, "closing-%s.json" % now.strftime("%Y%m%dT%H%M%SZ"))]
+for flag, value in BUDGET:
+    argv += [flag, str(value)]
+argv += ["--realization", REALIZATION, "--review-policy", REVIEW_POLICY]
+argv += ["--objective-id", objective_id, "--objective", objective]
+sys.argv = argv
+sys.exit(main())

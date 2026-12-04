@@ -1,0 +1,21 @@
+commit 1a2688a81bb431c93adaff1b20915fc635b4737f
+tree c864ca7b8251273b8bf9112c4f3f063d1d0241d8
+parent 2be7bbd1dfe83bccbaeacc6eef9393e613a76d53
+
+    Add docs/notes/publication-authority.md
+
+
+diff --git a/docs/notes/publication-authority.md b/docs/notes/publication-authority.md
+new file mode 100644
+index 0000000..006189f
+--- /dev/null
++++ b/docs/notes/publication-authority.md
+@@ -0,0 +1,8 @@
++# How a publication is authorized
++1. A verified change does not publish itself.
++2. The Taskforce records a publication request naming the exact commit, its tree, the repository, the target ref and the value that ref must still have.
++3. Only an authority object that already exists can allow it: an operator's authorization naming that exact sequence, or a standing allowance made from the frozen configuration.
++4. The authority plane derives a one-use permit from that object and records which object it came from.
++5. The Sequencer consumes the permit, and the effect plane moves the ref by compare-and-swap.
++6. If the ref moved in the meantime, the swap fails and nothing is published.
++7. Two reviews in the same words are still two obligations, because each has its own independence slot.
