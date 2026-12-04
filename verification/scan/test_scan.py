@@ -6279,6 +6279,255 @@ class RelationObservationTests(unittest.TestCase):
                           entry["items_after"]), ("OPEN", "PASS", 1))
 
 
+class _ObservationCase(unittest.TestCase):
+    """A post-era observation, made deterministically by the runtime itself
+    (work order 5, section 25), of a rule that production has had no occasion
+    to apply since its era: both tools read the record alike, its check
+    passes, and the row's own production reading over it is after PASS."""
+
+    ERA = "2026-12-03T20:17:58.968Z"
+
+    def setUp(self):
+        import datetime
+        from autobot.models import instant
+        from intelligence.planstore import PlanStore
+
+        class Clock:
+            at = datetime.datetime(2026, 12, 4, 1, 0, 0)
+
+            def now(self):
+                self.at += datetime.timedelta(seconds=1)
+                return self.at
+
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            self.tmp, ignore_errors=True))
+        self.auth = sqlite3.connect(os.path.join(self.tmp, "autobot.db"))
+        self.auth.row_factory = sqlite3.Row
+        self.addCleanup(self.auth.close)
+        self.plan = PlanStore(os.path.join(self.tmp, "intelligence.db"))
+        self.addCleanup(self.plan.close)
+        self.clock = Clock()
+        self.now = lambda: instant(self.clock.now())
+
+    def _tools(self):
+        """(the extractor's ledger, the verifier's derivation) over what the
+        runtime wrote; its own handles are closed first, so it is all on
+        disk."""
+        self.auth.commit()
+        self.auth.close()
+        self.plan.close()
+        paths = {n: os.path.join(self.tmp, n) for n in extract.DATABASES}
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for c in list(conns.values()) + [s.conn for s in snaps.values()]:
+            self.addCleanup(c.close)
+        store = os.path.join(self.tmp, "store")
+        return (extract.Ledger(conns, extract.Rows(conns), extract.Store(
+                    store), self.tmp, None, {}),
+                verify.Derivation(snaps, verify.Store(store), self.tmp, None,
+                                  {}))
+
+    def _after_the_era(self, requirement, check, basis, truth, checks):
+        """The row's own production reading: nothing before its era, and the
+        one record after it PASS."""
+        truth = dict({"sequences.json": {"sequences": []},
+                      "sessions.json": {"sessions": []},
+                      "staging.json": {"stagings": []}}, **truth)
+        (entry,) = verify.production(
+            {"id": requirement, "production": [
+                {"check": check, "era_basis": basis}]},
+            {"start_utc": self.ERA}, truth, dict(checks, sessions=[]), None)
+        self.assertEqual((entry["before"], entry["after"],
+                          entry["items_after"]), ("OPEN", "PASS", 1))
+
+
+class ConstraintObservationTests(_ObservationCase):
+    """D-TF-108: the runtime is given one candidate with design constraints
+    on each route. It refuses the one whose planner reads none, and records
+    nothing of it; it admits the one declared ENGINEER_ELEVATED with them."""
+
+    def test_design_constraints_reach_only_the_engineer(self):
+        from intelligence import candidates, ownership
+        from intelligence.coordinator import (
+            CoordinatorService, DeclaredRealizationCoordinatorPolicy)
+        from intelligence.findings import admit_finding
+        plan, now = self.plan, self.now
+        plan.add_objective("obj-parent", "Map the authority plane.",
+                           "operator", now(),
+                           realization="ORCHESTRATOR_ELEVATED")
+        run = CoordinatorService(
+            plan, DeclaredRealizationCoordinatorPolicy(),
+            self.clock).admit_objective("obj-parent", now())["run"]
+        with plan.transaction() as cur:
+            plan.create_orchestration_node(
+                cur, "nd_map", run["orchestration_id"], "map", now(),
+                realization_kind="TASK_CONTRACT", capability="research")
+            cur.execute("INSERT INTO orchestration_authority_bindings"
+                        " (binding_id, node_id, sequence_id, status,"
+                        " bound_utc) VALUES ('ab_map', 'nd_map', 'sq_map',"
+                        " 'COMPLETED', ?)", (now(),))
+        finding = admit_finding(plan, {
+            "attempt_id": "at_map", "sequence_id": "sq_map",
+            "role": "investigator", "finding_class": "implementation_defect",
+            "affected_component": "src/intelligence/proposals_util.py",
+            "significance": "high", "confidence": "high",
+            "relation_to_requirement": "outside",
+            "statement": "the identity digest collides"}, now())
+        ownership.assign_owners(plan, now())
+        rule = "Existing ids keep their values."
+
+        def propose(realization):
+            return candidates.propose(plan, {
+                "parent_objective_id": "obj-parent",
+                "finding_ids": [finding], "evidence_refs": [],
+                "proposed_text": "Make the identity collision-free.",
+                "proposed_realization": realization,
+                "design_constraints": [rule],
+                "target": {"component": "src/intelligence/proposals_util.py",
+                           "requirements": ["D-TF-12"]},
+                "scope_delta": "the digest is outside the parent's scope",
+                "relation": candidates.DISCOVERED_BY}, "ORCHESTRATOR",
+                "ORCHESTRATOR@" + run["orchestration_id"], now())
+
+        for other in ("ORCHESTRATOR_ELEVATED", "DIRECT"):
+            with self.assertRaises(candidates.CandidateError) as refused:
+                propose(other)
+            self.assertIn("is declared ENGINEER_ELEVATED",
+                          str(refused.exception))
+        propose("ENGINEER_ELEVATED")
+        (admitted,) = candidates.admit_candidates(plan, now())
+        self.assertEqual(admitted["status"], candidates.MINTED)
+        ledger, derivation = self._tools()
+        stated, derived = ledger.realization(), derivation.realization()
+        out = []
+        verify.diff(stated, derived, "realization.json", out)
+        self.assertEqual(out, [])
+        (candidate,) = derived["candidates"]
+        self.assertEqual((candidate["proposed_realization"],
+                          candidate["design_constraints"]),
+                         ("ENGINEER_ELEVATED", [rule]))
+        (made,) = [o for o in derived["objectives"]
+                   if o["objective_id"] == admitted["objective_id"]]
+        self.assertEqual((made["realization"], made["constraints"]),
+                         ("ENGINEER_ELEVATED", [rule]))
+        items = verify.realization_checks({"realization.json": derived})
+        (reading,) = [i for i in items
+                      if "CANDIDATE_CONSTRAINTS" in i["checks"]]
+        self.assertEqual(reading["checks"]["CANDIDATE_CONSTRAINTS"], "PASS",
+                         reading["problems"])
+        self._after_the_era("D-TF-108", "CANDIDATE_CONSTRAINTS",
+                            "candidate_created",
+                            {"realization.json": derived},
+                            {"realization": items})
+
+
+class SeatObservationTests(_ObservationCase):
+    """D-TF-106: the Taskforce is asked to give a seat on a design its review
+    rejected, and on one its review accepted. It refuses the first and
+    records no decision of it; it gives the second."""
+
+    def _work(self, n, judgment):
+        """Design n of specialist sp_1, demonstrated, and its review."""
+        plan = self.plan.conn
+
+        def assignment(aid, sid, role, execution):
+            plan.execute(
+                "INSERT INTO project_assignments (assignment_id,"
+                " specialist_id, sequence_id, attempt_ordinal, attempt_id,"
+                " capability, role, provider, selection_path, decided_by,"
+                " selected_reason, standing_at_assignment, execution, status,"
+                " selected_utc) VALUES (?, 'sp_1', ?, 1, ?, 'architecture',"
+                " ?, 'codex', 'OUTSIDE_SPECIALIST', 'PROJECT_MANAGER', '{}',"
+                " 'OUTSIDE', ?, 'SETTLED', ?)",
+                (aid, sid, "at" + sid[2:], role,
+                 json.dumps(execution) if execution else None, self.now()))
+
+        assignment("asg_d%d" % n, "sq_d%d" % n, "builder", None)
+        plan.execute(
+            "INSERT INTO capability_demonstrations (demonstration_id,"
+            " specialist_id, assignment_id, standing, capability, role,"
+            " environment, system_domains, sequence_id, attempt_id,"
+            " task_contract_id, record_hash, contract_digest,"
+            " verification_refs, evidence_refs, criteria, outcome,"
+            " observed_findings, recorded_utc) VALUES (?, 'sp_1', ?,"
+            " 'OUTSIDE', 'architecture', 'builder', 'e', '[]', ?, ?, 'tc', ?,"
+            " 'cd', '[]', '{}', '{}', 'QUALIFYING', '[]', ?)",
+            ("dem_%d" % n, "asg_d%d" % n, "sq_d%d" % n, "at_d%d" % n,
+             "sha256:d%d" % n, self.now()))
+        assignment("asg_r%d" % n, "sq_r%d" % n, "reviewer", {
+            "review": {"verdict": "EXAMINED", "judgment": judgment}})
+        plan.execute(
+            "INSERT INTO proposals (proposal_id, cycle_id, class,"
+            " objective_id, status, rationale, body, snapshot_entries,"
+            " created_utc, sequence_id) VALUES (?, 0, 'REQUEST_REVIEW',"
+            " 'obj', 'ADMITTED', 'r', ?, 0, ?, ?)",
+            ("prop:r%d" % n, json.dumps({"review_of": {
+                "record_hash": "sha256:d%d" % n}}), self.now(),
+             "sq_r%d" % n))
+        for sid, record in (("sq_d%d" % n, "sha256:d%d" % n),
+                            ("sq_r%d" % n, "sha256:r%d" % n)):
+            self.auth.execute("INSERT INTO sequences VALUES (?, 'COMPLETED',"
+                              " ?)", (sid, record))
+        self.auth.execute(
+            "INSERT INTO transition_journal VALUES (?, ?, ?, ?, ?)",
+            (n, "h%d" % n, "h%d" % (n - 1) if n > 1 else None, json.dumps({
+                "machine": "sequence", "subject_id": "sq_r%d" % n,
+                "rule": sorted(extract.ACCEPTANCE_RULES)[0],
+                "from_state": "VERIFIED", "to_state": "ACCEPTED"}),
+             self.now()))
+
+    def test_a_seat_is_given_only_on_work_its_review_accepted(self):
+        from unittest import mock
+        from intelligence import facts, workforce
+        self.auth.execute("CREATE TABLE transition_journal (seq INTEGER"
+                          " PRIMARY KEY, entry_hash TEXT, previous_hash TEXT,"
+                          " payload TEXT, appended_utc TEXT)")
+        self.auth.execute("CREATE TABLE sequences (sequence_id TEXT, state"
+                          " TEXT, record_hash TEXT)")
+        plan = self.plan.conn
+        plan.execute("PRAGMA foreign_keys = OFF")
+        plan.execute("INSERT INTO specialists VALUES ('sp_1', 'opus-counsel',"
+                     " 'claude', NULL, '{}', '[]', 'catalog', 'ACTIVE', ?,"
+                     " ?)", (self.now(), self.now()))
+        self._work(1, "REJECT")
+        self._work(2, "ACCEPT_WITH_NOTES")
+        self.auth.commit()
+        roster = workforce.TaskforceRoster(self.plan, None)
+        roster.hold_reader = lambda demo: facts.demonstration_hold(
+            self.plan, self.auth, None, demo)
+
+        def retain(demonstration):
+            return roster.retain("sp_1", "architecture", "builder",
+                                 [demonstration], "verified design work",
+                                 self.now())
+
+        # No session's command log is part of this fixture (DEC-41's hold
+        # reads it); the judgment of the work's review is.
+        with mock.patch("intelligence.facts.commands_of", return_value=None):
+            refused, given = retain("dem_1"), retain("dem_2")
+        self.assertEqual(refused["status"], "REJECTED")
+        self.assertIn("does not count toward a seat: its review sq_r1"
+                      " rejected it", refused["note"])
+        self.assertEqual((given["status"], given["seat"]["status"]),
+                         ("APPLIED", "RETAINED"))
+        ledger, derivation = self._tools()
+        ledger.journal()
+        derivation.journal()
+        stated, derived = ledger.seats(), derivation.seats()
+        out = []
+        verify.diff(stated, derived, "seats.json", out)
+        self.assertEqual(out, [])
+        self.assertEqual([(c["kind"], c["demonstration_ids"])
+                          for c in derived["decisions"]],
+                         [("RETAIN", ["dem_2"])])
+        (reading,) = checks = verify.seat_checks({"seats.json": derived})
+        self.assertEqual(reading["checks"]["SEAT_EVIDENCE"], "PASS",
+                         reading["problems"])
+        self._after_the_era("D-TF-106", "SEAT_EVIDENCE", "event_recorded",
+                            {"seats.json": derived}, {"seats": checks})
+
+
 class RelationReadingTests(unittest.TestCase):
     """OBJECTIVE_RELATION over a chain of REQUIRED_BY objectives (the phase
     20 review's correction): a completion that awaited what it required did
