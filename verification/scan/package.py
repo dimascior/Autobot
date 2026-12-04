@@ -1361,6 +1361,147 @@ def self_update_document(doc, items, authority=()):
         "verdict": _reading_verdict(own)}
 
 
+# --------------------------------- the authority plane (work order 6)
+
+# Each reading and the requirement row it is the production evidence of.
+AUTHORITY_READINGS = (("PUBLICATION_REQUEST", "D-TF-110"),
+                      ("PUBLICATION_AUTHORITY_SOURCE", "D-TF-111"),
+                      ("PUBLICATION_PERMIT_DERIVATION", "D-TF-111"),
+                      ("DELEGATION_PUBLICATION_SCOPE", "D-TF-112"),
+                      ("PUBLICATION_AUTHORIZATION_BINDING", "D-TF-113"),
+                      ("REVIEW_EVIDENCE_GROUNDING", "D-TF-114"),
+                      ("REVIEW_OBLIGATION", "D-TF-115"),
+                      ("REVIEW_POLICY_RESULT", "D-TF-116"),
+                      ("DEMONSTRATION_CURRENT_SUPPORT", "D-TF-117"),
+                      ("SEAT_CURRENT_SUPPORT", "D-TF-117"),
+                      ("STEWARDSHIP_TRIGGER", "D-TF-118"),
+                      ("ASSIGNMENT_OCCUPANCY", "D-TF-119"))
+# Seat support belongs to the whole organization, not to one objective.
+ORGANIZATION_READINGS = ("DEMONSTRATION_CURRENT_SUPPORT",
+                         "SEAT_CURRENT_SUPPORT", "STEWARDSHIP_TRIGGER")
+
+
+def authority_scope(rows, objective_id):
+    """An objective's part of the authority facts, by one rule the validator
+    applies too: the sequences its admitted proposals name, its runs, and
+    the assignments of those sequences. ``rows(sql, args)`` reads the
+    generation's copy of intelligence.db."""
+    sequences = sorted(set(r["sequence_id"] for r in rows(
+        "SELECT sequence_id FROM proposals WHERE objective_id = ? AND"
+        " status = 'ADMITTED' AND sequence_id IS NOT NULL",
+        (objective_id,))))
+    runs = sorted(r["orchestration_id"] for r in rows(
+        "SELECT orchestration_id FROM orchestration_runs WHERE"
+        " objective_id = ?", (objective_id,)))
+    mine = set(sequences)
+    assignments = sorted(r["assignment_id"] for r in rows(
+        "SELECT assignment_id, sequence_id FROM project_assignments", ())
+        if r["sequence_id"] in mine)
+    return {"objective_id": objective_id, "sequences": sequences,
+            "runs": runs, "assignments": assignments}
+
+
+def authority_facts(doc, scope):
+    """The authority facts of one objective's scope: its requests and their
+    evaluations, its permits with the sources they came from (a standing
+    allowance, or an operator authorization with every entry it names), its
+    permit counters and publication intents, its reviews bound to
+    obligations, its runs' recorded policy results, and its assignments'
+    places; and the organization's seat-support changes, their triggers and
+    the demotions they caused."""
+    seqs = set(scope["sequences"])
+    runs = set(scope["runs"])
+    assignments = set(scope["assignments"])
+    requests = [q for q in doc.get("requests") or []
+                if q["sequence_id"] in seqs]
+    asked = set(q["request_id"] for q in requests)
+    permits = [p for p in doc.get("permits") or []
+               if p["sequence_id"] in seqs]
+    sources = set(p["source_id"] for p in permits)
+    return {
+        "requests": requests,
+        "evaluations": [e for e in doc.get("evaluations") or []
+                        if e.get("request_id") in asked],
+        "permits": permits,
+        "allowances": [a for a in doc.get("allowances") or []
+                       if a["allowance_id"] in sources],
+        "authorizations": [
+            a for a in doc.get("authorizations") or []
+            if any(e["sequence_id"] in seqs or e["entry_id"] in sources
+                   for e in a.get("entries") or [])],
+        "permit_state": [c for c in doc.get("permit_state") or []
+                         if c["sequence_id"] in seqs],
+        "intents": [i for i in doc.get("intents") or []
+                    if i["sequence_id"] in seqs],
+        "reviews": [r for r in doc.get("reviews") or []
+                    if r["sequence_id"] in seqs],
+        "run_policy_results": [r for r in doc.get("run_policy_results")
+                               or [] if r["run"] in runs],
+        "support_changes": list(doc.get("support_changes") or []),
+        "support_triggers": list(doc.get("support_triggers") or []),
+        "support_demotions": list(doc.get("support_demotions") or []),
+        "occupancy": [a for a in doc.get("occupancy") or []
+                      if a["assignment_id"] in assignments]}
+
+
+def authority_subjects(facts):
+    """The subjects the verifier names for one objective's facts (its
+    readings of the organization's seat support are all kept)."""
+    out = set(q["request_id"] for q in facts["requests"])
+    for p in facts["permits"]:
+        out.update((p["permit_id"], "permit:" + p["permit_id"],
+                    p["source_id"]))
+    out.update(a["authorization_id"] for a in facts["authorizations"])
+    out.update(c["sequence_id"] for c in facts["permit_state"])
+    for r in facts["reviews"]:
+        out.add(r["sequence_id"])
+        out.add((r.get("obligation") or {}).get("obligation_id"))
+    out.update("run:%s:%s" % (r["run"], r["node_key"])
+               for r in facts["run_policy_results"])
+    out.update(a["assignment_id"] for a in facts["occupancy"])
+    out.discard(None)
+    return out
+
+
+def authority_kind(item):
+    """The one reading an authority item is."""
+    return sorted(item.get("checks") or {})[0]
+
+
+def authority_document(objective_id, facts, items):
+    """D-TF-110 to D-TF-119 in a package: one objective's authority facts,
+    each verifier reading of them (located in the verdicts), each reading's
+    verdict with its requirement row, and the document's verdict."""
+    subjects = authority_subjects(facts)
+    kept = [i for i in items or []
+            if authority_kind(i) in ORGANIZATION_READINGS
+            or i.get("subject") in subjects]
+    stated = [{"kind": authority_kind(i), "subject": i.get("subject"),
+               "when": i.get("when"), "checks": i.get("checks") or {},
+               "problems": i.get("problems") or [],
+               "derived": i.get("derived") or {},
+               "located": {"verdict": verdict(
+                   "objectives.json", "/authority[subject=%s]"
+                   % i.get("subject"))}}
+              for i in sorted(kept, key=lambda i: (
+                  authority_kind(i), str(i.get("subject"))))]
+    readings = {}
+    for kind, rid in AUTHORITY_READINGS:
+        rows = [{"subject": s["subject"], "verdict": s["checks"][kind]}
+                for s in stated if s["kind"] == kind]
+        readings[kind] = {
+            "requirement": rid,
+            "verdict": _reading_verdict([r["verdict"] for r in rows]),
+            "items": rows,
+            "requirement_row": verdict("reconciliation.json",
+                                       "/rows[requirement=%s]" % rid)}
+    own = [r["verdict"] for r in readings.values()
+           if r["verdict"] != "NOT_APPLICABLE"]
+    return {"objective_id": objective_id, "facts": facts,
+            "subjects": stated, "readings": readings,
+            "verdict": _reading_verdict(own)}
+
+
 # ------------------------------------- objective realization (2026-12-02)
 
 # Each reading, the requirement row it is the production evidence of, and
@@ -2664,6 +2805,30 @@ class Package:
                                                "/self_update")}
         self.emit("self_deployment.json", body)
 
+    # -- the authority plane (work order 6, D-TF-110 to D-TF-119) -------------
+    def authority(self):
+        g = self.g
+        doc = g.facts.get("authority.json")
+        if doc is None:
+            self.emit("authority.json", {
+                "verdict": "NOT_APPLICABLE",
+                "reason": "the generation states no authority facts (its"
+                          " extractor is older than scan-extractor/v18)",
+                "located": fact("generation.json", "/extractor")})
+            return
+        scope = authority_scope(
+            lambda sql, args: g.fetch("intelligence.db", sql, args),
+            self.o.oid)
+        items = (g.verdicts.get("objectives.json") or {}).get(
+            "authority") or []
+        body = authority_document(self.o.oid, authority_facts(doc, scope),
+                                  items)
+        body["scope"] = scope
+        body["located"] = {"facts": fact("authority.json", ""),
+                           "verdicts": verdict("objectives.json",
+                                               "/authority")}
+        self.emit("authority.json", body)
+
     # -- the work order's records, one document each (phase 18) --------------
     def realization_records(self):
         """The records the readings rest on, for the objective and those
@@ -3018,6 +3183,7 @@ def main(argv=None):
         pkg.engineering()
         pkg.changes()
         pkg.self_update()
+        pkg.authority()
         regression = []
         for path in args.regression:
             with open(path, encoding="utf-8") as fh:

@@ -372,9 +372,45 @@ def _retry_then_retire(view):
     return _complete_when_done(view)
 
 
+def _ask_then_retry(view):
+    """What work order 6's launch A Delegator did: ask the Engineer about a
+    unit whose session froze no candidate, and retry it in the same answer
+    while a retry is permitted."""
+    for outcome in view.unit_outcomes:
+        if outcome["outcome"] != "O18":
+            continue
+        if units.RETRY_UNIT not in outcome["permits"]:
+            return [{"class": units.RETIRE_UNIT,
+                     "node_key": outcome["node_key"],
+                     "rationale": "its retries are spent"}]
+        return [{"class": "REQUEST_ENGINEERING_DECISION",
+                 "node_id": outcome["node_key"],
+                 "question": "The session could not commit: what now?"},
+                {"class": units.RETRY_UNIT, "node_key": outcome["node_key"],
+                 "rationale": "its session froze no candidate"}]
+    return _complete_when_done(view)
+
+
 class StrandedRetryRunTests(_Case):
     """Driven: the retried unit is the same contract admitted again as a
     new sequence; the stranded one stays EXECUTING, inert."""
+
+    def test_a_question_to_the_engineer_leaves_the_retry_the_same_contract(
+            self):
+        """Work order 6, launch A: the question rewrote the unit's role to
+        ENGINEER, so its retry was another contract that no worker could
+        take. Now the retry is the same contract and runs."""
+        self._drive(_Delegator(_CATALOG, _ask_then_retry),
+                    {"investigator": [_result(b"first\n"),
+                                      _result(b"second\n")],
+                     "reviewer": [_review()]}, halt=False)
+        first, second = self._bindings("catalog")
+        self.assertEqual(self._sequence(first["sequence_id"])[
+            "contract_digest"], self._sequence(second["sequence_id"])[
+            "contract_digest"])
+        self.assertEqual(self._state(second["sequence_id"]), "COMPLETED",
+                         self._snapshot())
+        self.assertEqual(self._run()["status"], "COMPLETED")
 
     def setUp(self):
         _Case.setUp(self)

@@ -2017,7 +2017,16 @@ class OrchestrationApplicator:
                 self.plan.create_engineering_binding(
                     cur, req_id, node_id, orch_id, question, now)
 
-        if node_id:
+        # A question to the Engineer about a unit a specialist carries out
+        # (TASK_CONTRACT) changes nothing about who carries it out: its role
+        # stays, so a later admission of the same unit (a retry, a
+        # revision) is staffed as before. Work order 6, launch A: the role
+        # was rewritten to ENGINEER, and the retried build asked for
+        # research:engineer, which no worker offers. Only a unit the
+        # Engineer itself reasons out takes the Engineer's role.
+        node = self.plan.orchestration_node(node_id) if node_id else None
+        if node_id and (node or {}).get("realization_kind") != \
+                "TASK_CONTRACT":
             try:
                 with self.plan.transaction() as cur:
                     self.plan.update_node_dimension(

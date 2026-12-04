@@ -103,6 +103,7 @@ class Sources:
         self.snaps = {n: V.Snapshot(sdoc["sources"][n]["path"])
                       for n in V.DATABASES}
         self.store = V.Store(os.path.join(repo, "store"))
+        self.repo = repo        # Git, for what a request's commit holds
         self.intel, self.auth = (self.snaps["intelligence.db"],
                                  self.snaps["autobot.db"])
         self.package = None     # the folder being validated
@@ -192,6 +193,20 @@ class Sources:
         if not os.path.isfile(path):
             return {"launches": []}
         return V.read_json(path)
+
+    def authority_items(self):
+        """The verifier's work order 6 readings of this scan, one per
+        subject and reading (verdicts/objectives.json)."""
+        path = os.path.join(self.scan, "verdicts", "objectives.json")
+        if not os.path.isfile(path):
+            return []
+        return V.read_json(path).get("authority") or []
+
+    def facts_doc(self, name):
+        """One of the scan's facts documents, which the verifier holds to
+        the generation's copy (FACT_MISMATCH), or {}."""
+        path = os.path.join(self.scan, "facts", name)
+        return V.read_json(path) if os.path.isfile(path) else {}
 
 
 def walk(value, path, out):
@@ -1791,6 +1806,163 @@ def check_authority(stated, doc, d, src, fails):
     return len(derived)
 
 
+# Work order 6: the readings of seat support belong to the organization, so
+# every package states all of them.
+AUTHORITY_ORGANIZATION = ("DEMONSTRATION_CURRENT_SUPPORT",
+                          "SEAT_CURRENT_SUPPORT", "STEWARDSHIP_TRIGGER")
+AUTHORITY_COLLECTIONS = ("requests", "evaluations", "permits", "allowances",
+                         "authorizations", "permit_state", "intents",
+                         "reviews", "run_policy_results", "support_changes",
+                         "support_triggers", "support_demotions",
+                         "occupancy")
+
+
+def authority_scope_derived(src, oid):
+    """An objective's part of the authority facts: the sequences its
+    admitted proposals name, its runs, its sequences' assignments."""
+    sequences = sorted(set(r["sequence_id"] for r in src.intel.rows(
+        "SELECT sequence_id FROM proposals WHERE objective_id = ? AND status"
+        " = 'ADMITTED' AND sequence_id IS NOT NULL", (oid,))))
+    mine = set(sequences)
+    return {"objective_id": oid, "sequences": sequences,
+            "runs": sorted(r["orchestration_id"] for r in src.intel.rows(
+                "SELECT orchestration_id FROM orchestration_runs WHERE"
+                " objective_id = ?", (oid,))),
+            "assignments": sorted(r["assignment_id"] for r in src.intel.rows(
+                "SELECT assignment_id, sequence_id FROM"
+                " project_assignments") if r["sequence_id"] in mine)}
+
+
+def authority_part(doc, scope):
+    """The objective's facts of the verifier's reading (the package states
+    the same collections by the same rule)."""
+    seqs, runs = set(scope["sequences"]), set(scope["runs"])
+    assigned = set(scope["assignments"])
+    requests = [q for q in doc.get("requests") or []
+                if q["sequence_id"] in seqs]
+    permits = [p for p in doc.get("permits") or []
+               if p["sequence_id"] in seqs]
+    sources = set(p["source_id"] for p in permits)
+    asked = set(q["request_id"] for q in requests)
+    return {
+        "requests": requests,
+        "evaluations": [e for e in doc.get("evaluations") or []
+                        if e.get("request_id") in asked],
+        "permits": permits,
+        "allowances": [a for a in doc.get("allowances") or []
+                       if a["allowance_id"] in sources],
+        "authorizations": [a for a in doc.get("authorizations") or []
+                           if any(e["sequence_id"] in seqs or
+                                  e["entry_id"] in sources
+                                  for e in a.get("entries") or [])],
+        "permit_state": [c for c in doc.get("permit_state") or []
+                         if c["sequence_id"] in seqs],
+        "intents": [i for i in doc.get("intents") or []
+                    if i["sequence_id"] in seqs],
+        "reviews": [r for r in doc.get("reviews") or []
+                    if r["sequence_id"] in seqs],
+        "run_policy_results": [r for r in doc.get("run_policy_results")
+                               or [] if r["run"] in runs],
+        "support_changes": list(doc.get("support_changes") or []),
+        "support_triggers": list(doc.get("support_triggers") or []),
+        "support_demotions": list(doc.get("support_demotions") or []),
+        "occupancy": [a for a in doc.get("occupancy") or []
+                      if a["assignment_id"] in assigned]}
+
+
+def _authority_kind(item):
+    return sorted(item.get("checks") or {})[0]
+
+
+def check_authority_plane(docs, src, fails):
+    """Work order 6 (D-TF-110 to D-TF-119): the package's authority
+    document, derived again from the generation's copy. The facts by the
+    verifier's reader; the objective's part of them; the twelve readings by
+    the verifier's checks over them (its own grounding of each review, the
+    seats and sequences as the scan states them, which the verifier holds
+    to the copy); each subject's verdicts, which must also be the scan's;
+    each reading's verdict and the document's."""
+    stated = docs.get("authority.json")
+    if stated is None:
+        return {"subjects": None}
+    if stated.get("subjects") is None:
+        return {"subjects": 0}
+    oid = stated.get("objective_id")
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store, d.repo = src.intel, src.auth, src.store, \
+        src.repo
+    doc = d.authority()
+    scope = authority_scope_derived(src, oid)
+    if V.canon(stated.get("scope")) != V.canon(scope):
+        fails.add("DERIVATION_MISMATCH", "authority/scope",
+                  "stated %s, derived %s" % (V.canon(stated.get("scope")),
+                                             V.canon(scope)))
+    part = authority_part(doc, scope)
+    for name in AUTHORITY_COLLECTIONS:
+        theirs = (stated.get("facts") or {}).get(name)
+        if V.canon(theirs) != V.canon(part[name]):
+            fails.add("DERIVATION_MISMATCH", "authority/facts/%s" % name,
+                      "the package states another %s than the copy holds"
+                      % name)
+    subjects = set(q["request_id"] for q in part["requests"])
+    for p in part["permits"]:
+        subjects.update((p["permit_id"], "permit:" + p["permit_id"],
+                         p["source_id"]))
+    subjects.update(a["authorization_id"] for a in part["authorizations"])
+    subjects.update(c["sequence_id"] for c in part["permit_state"])
+    for r in part["reviews"]:
+        subjects.update((r["sequence_id"],
+                         (r.get("obligation") or {}).get("obligation_id")))
+    subjects.update("run:%s:%s" % (r["run"], r["node_key"])
+                    for r in part["run_policy_results"])
+    subjects.update(a["assignment_id"] for a in part["occupancy"])
+    truth = {"authority.json": doc, "authority_reground": d.reground(doc),
+             "seats.json": src.facts_doc("seats.json"),
+             "sequences.json": src.facts_doc("sequences.json")}
+    derived = {}
+    for i in V.authority_checks(truth):
+        kind = _authority_kind(i)
+        if kind in AUTHORITY_ORGANIZATION or i["subject"] in subjects:
+            derived[(kind, str(i["subject"]))] = i
+    said = dict(((s.get("kind"), str(s.get("subject"))), s)
+                for s in stated.get("subjects") or [])
+    scan = dict(((_authority_kind(i), str(i.get("subject"))), i)
+                for i in src.authority_items())
+    if sorted(said) != sorted(derived):
+        fails.add("DERIVATION_MISMATCH", "authority/subjects",
+                  "stated %s, derived %s" % (sorted(said)[:6],
+                                             sorted(derived)[:6]))
+    for key, item in derived.items():
+        theirs = (said.get(key) or {}).get("checks")
+        if V.canon(theirs) != V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "authority/subjects[%s:%s]/checks" % key,
+                      "stated %s, derived %s" % (theirs, item.get("checks")))
+        if V.canon((scan.get(key) or {}).get("checks")) != \
+                V.canon(item.get("checks")):
+            fails.add("DERIVATION_MISMATCH",
+                      "authority/checks[%s:%s]" % key,
+                      "derived %s, the scan's %s" % (
+                          item.get("checks"),
+                          (scan.get(key) or {}).get("checks")))
+    own = {}
+    for kind in V.AU_KINDS:
+        own[kind] = _verdict_of([i["checks"].get(kind)
+                                 for (k, _s), i in derived.items()
+                                 if k == kind])
+        said_kind = ((stated.get("readings") or {}).get(kind) or {}).get(
+            "verdict")
+        if said_kind != own[kind]:
+            fails.add("DERIVATION_MISMATCH",
+                      "authority/readings/%s/verdict" % kind,
+                      "stated %s, derived %s" % (said_kind, own[kind]))
+    whole = _verdict_of(list(own.values()))
+    if stated.get("verdict") != whole:
+        fails.add("DERIVATION_MISMATCH", "authority/verdict",
+                  "stated %s, derived %s" % (stated.get("verdict"), whole))
+    return {"subjects": len(derived), "readings": own, "authority": whole}
+
+
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("CAS", check_cas), ("ASSIGNMENTS", check_assignments),
           ("D-TF-71", check_terminal_usage),
@@ -1801,7 +1973,8 @@ CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
           ("REALIZATION_RECORDS", check_realization_records),
           ("D-TF-92", check_publication), ("D-TF-94", check_engineering),
           ("D-TF-96/97", check_self_update),
-          ("D-TF-100/101", check_changes))
+          ("D-TF-100/101", check_changes),
+          ("D-TF-110/119", check_authority_plane))
 
 
 def validate(folder, src):
@@ -2034,6 +2207,35 @@ FAULTS = [
          review=None)),
     ("a standing grant's authority record dropped", "DERIVATION_MISMATCH",
      "self_deployment.json", lambda d: d["authority"].pop()),
+    # Work order 6 (D-TF-110 to D-TF-119): a package that says another thing
+    # than the ledger about who authorized a publication, what a review's
+    # facts showed, or what a reading found.
+    ("an authority reading stated otherwise", "DERIVATION_MISMATCH",
+     "authority.json",
+     lambda d: (lambda c: c.update({k: "FAIL" if v != "FAIL" else "PASS"
+                                    for k, v in c.items()}))(_first(
+         d["subjects"], lambda s: s["checks"])["checks"])),
+    ("the authority document's verdict stated otherwise",
+     "DERIVATION_MISMATCH", "authority.json",
+     lambda d: d.update(verdict="FAIL" if d.get("verdict") != "FAIL"
+                        else "PASS")),
+    ("a permit said to come from another authority source",
+     "DERIVATION_MISMATCH", "authority.json",
+     lambda d: _first(d["facts"]["permits"], lambda p: True).update(
+         source_id="oe_" + "0" * 32)),
+    ("an operator's words stated otherwise", "DERIVATION_MISMATCH",
+     "authority.json",
+     lambda d: _first(d["facts"]["authorizations"], lambda a: True).update(
+         operator_word={"words": "another word"})),
+    ("a review's grounding stated otherwise", "DERIVATION_MISMATCH",
+     "authority.json",
+     lambda d: (lambda r: r.update(grounding=dict(
+         r["grounding"], result="REVIEW_EVIDENCE_MISMATCH"
+         if r["grounding"].get("result") == "REVIEW_EVIDENCE_VALID"
+         else "REVIEW_EVIDENCE_VALID")))(_first(
+             d["facts"]["reviews"], lambda r: r.get("grounding")))),
+    ("a publication request dropped", "DERIVATION_MISMATCH",
+     "authority.json", lambda d: d["facts"]["requests"].pop()),
 ]
 
 

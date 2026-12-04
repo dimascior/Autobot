@@ -7554,5 +7554,57 @@ class AuthorityReadingTests(unittest.TestCase):
                 "result"], "REVIEW_EVIDENCE_ABSENT")
 
 
+class AuthorityPackageTests(unittest.TestCase):
+    """Work order 6, section 36: what a package states of one objective's
+    authority facts, and that the validator's rule picks the same part."""
+
+    def _part(self):
+        facts = _au_facts()
+        doc = facts["authority.json"]
+        operator = doc["requests"][0]["sequence_id"]
+        scope = {"objective_id": "obj-x", "sequences": [operator],
+                 "runs": [], "assignments": ["asg_1"]}
+        return facts, doc, scope
+
+    def test_the_package_states_the_objectives_part_and_its_readings(self):
+        facts, doc, scope = self._part()
+        part = producer.authority_facts(doc, scope)
+        self.assertEqual(part, validator.authority_part(doc, scope))
+        self.assertEqual(
+            ([q["request_id"] for q in part["requests"]],
+             [p["source_kind"] for p in part["permits"]],
+             len(part["authorizations"]), part["allowances"],
+             [a["assignment_id"] for a in part["occupancy"]]),
+            ([doc["requests"][0]["request_id"]], ["OPERATOR_AUTHORIZATION"],
+             1, [], ["asg_1"]))
+        body = producer.authority_document(
+            "obj-x", part, verify.authority_checks(facts))
+        self.assertEqual(body["verdict"], "PASS")
+        kinds = set(s["kind"] for s in body["subjects"])
+        # The other sequence's request and its standing permit are not this
+        # objective's; seat support is the organization's and is kept.
+        self.assertNotIn("DELEGATION_PUBLICATION_SCOPE", kinds)
+        self.assertTrue({"PUBLICATION_REQUEST", "SEAT_CURRENT_SUPPORT",
+                         "STEWARDSHIP_TRIGGER"} <= kinds)
+        self.assertNotIn(doc["requests"][1]["request_id"],
+                         [s["subject"] for s in body["subjects"]])
+        self.assertEqual(
+            (body["readings"]["PUBLICATION_REQUEST"]["requirement"],
+             body["readings"]["PUBLICATION_REQUEST"]["verdict"],
+             body["readings"]["DELEGATION_PUBLICATION_SCOPE"]["verdict"]),
+            ("D-TF-110", "PASS", "NOT_APPLICABLE"))
+
+    def test_a_failing_reading_fails_the_document(self):
+        facts, doc, scope = self._part()
+        doc["permits"] = [p for p in doc["permits"]
+                          if p["source_kind"] != "OPERATOR_AUTHORIZATION"]
+        part = producer.authority_facts(doc, scope)
+        body = producer.authority_document(
+            "obj-x", part, verify.authority_checks(facts))
+        self.assertEqual(
+            (body["readings"]["PUBLICATION_PERMIT_DERIVATION"]["verdict"],
+             body["verdict"]), ("FAIL", "FAIL"))
+
+
 if __name__ == "__main__":
     unittest.main()
