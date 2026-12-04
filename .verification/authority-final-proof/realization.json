@@ -1,0 +1,989 @@
+{
+ "document": "realization.json",
+ "family": [
+  "obj-standing-engineering"
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "located": {
+  "facts": {
+   "document": "facts/realization.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/realization"
+  }
+ },
+ "objective_id": "obj-standing-engineering",
+ "package": "scan-package/v1",
+ "readings": {
+  "CANDIDATE_CONSTRAINTS": {
+   "items": [],
+   "requirement": "D-TF-108",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-108]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "DESIGN_CONSTRAINTS": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=121][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 121,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:991f216439cdada76e0961b6fc6bc25fa1975e85273c8e08b1c893fea2716bce",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:121]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:121",
+     "verdict": "PASS",
+     "when": "2026-12-03T16:48:19.474Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=122][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 122,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:446729ecc29b5c27f603253e69e093b82ebf5db5a267401a5a7c3c1b4741a7e1",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:122]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:122",
+     "verdict": "PASS",
+     "when": "2026-12-03T16:49:35.748Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=123][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 123,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:9c4416780b40649685694ebb64a64f3e0ff334b67fb2f36721f67caeb234e36e",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:123]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:123",
+     "verdict": "PASS",
+     "when": "2026-12-03T16:49:40.420Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=124][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 124,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:88bd82e33e7f535d3e1f33b102a86edb0e2cac28bcc37859cf35a160430b9a14",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:124]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:124",
+     "verdict": "PASS",
+     "when": "2026-12-03T16:53:47.365Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=125][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 125,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:b358cae084b1df228e40f882422585e2712060a881693c6eadb95790abad4d74",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:125]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:125",
+     "verdict": "PASS",
+     "when": "2026-12-03T16:55:55.830Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=126][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 126,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:447524811ff9f389af66153a57dad60e8bf3d92cd147c2c36686014ec61bccac",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:126]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:126",
+     "verdict": "PASS",
+     "when": "2026-12-03T17:29:22.261Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=127][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 127,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:ec40af4fa730fc6c74c177b44d823e1c6739694d279b8d24b7fae4e6814fe595",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:127]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:127",
+     "verdict": "PASS",
+     "when": "2026-12-03T18:10:58.093Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=128][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 128,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:bd21880d6fafc5d69475f1b283bbaf06302683bd22dc9d8ca0dd9c4f91c856e9",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:128]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:128",
+     "verdict": "PASS",
+     "when": "2026-12-03T18:55:24.410Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=129][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 129,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:a63b6805fdd82a92ec92674e5c1e24d818fa16b40e3ef8d8a82c31bee52ba03f",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:129]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:129",
+     "verdict": "PASS",
+     "when": "2026-12-03T19:49:17.023Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=130][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 130,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:1b500de2febc3555194e733bc18e310e62edb3101303c3420d7f337a012977e5",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:130]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:130",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:18:00.480Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=131][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 131,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:cf9c97998f4cef8fe8075b70e3844fc1dbf9b4ae7b4d793ceaa3edce80f8a50a",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:131]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:131",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:19:30.270Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=132][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 132,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:b4e0852be3760530ceb1eb63dd86256ba510ed13895667d74057ba6c47bd6e9e",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:132]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:132",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:19:45.858Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=133][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 133,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:175e6be7dc1a08b70e2b20ff27fd129f6205fd37da26b242a20cc50e48c91e49",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:133]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:133",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=134][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 134,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:007a0d7fa21b9fe56e372446f8be45704f339d95948355f06b76ee8ef82c3733",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:134]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:134",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:58:44.821Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=135][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 135,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:e89d6331083cc22351eb0e334eb2b1958f1ea9707f28cdbf49a474c6f0cfd0bb",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:135]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:135",
+     "verdict": "PASS",
+     "when": "2026-12-03T21:57:51.647Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=136][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 136,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:062edaacb48db9d404406077091194d0283f99ed9188a074bda372b96efbf742",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:136]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:136",
+     "verdict": "PASS",
+     "when": "2026-12-03T22:22:09.989Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=137][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 137,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:f4ff97e2e45214709d5b9e7507b41c7d7ce52b37e9b74195c23184396d7a1010",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:137]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:137",
+     "verdict": "PASS",
+     "when": "2026-12-03T22:23:18.637Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=138][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 138,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:0eb100679aee13476bef992d86c9cbc2093ca34b09c7a12d5b3070ae56582420",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:138]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:138",
+     "verdict": "PASS",
+     "when": "2026-12-03T22:23:22.779Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=139][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 139,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:3dd831856c39adffde9a642e408d1a3c93a1ee9fa788ac568a2035bda0a24b24",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:139]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:139",
+     "verdict": "PASS",
+     "when": "2026-12-03T22:38:33.459Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=140][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 140,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:8d65415750b5792cf61313a3849dba7f71d454288997f75de63bcfecb480da5a",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:140]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:140",
+     "verdict": "PASS",
+     "when": "2026-12-03T22:39:41.030Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=141][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 141,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:8b9ba295a5b6877abc6578f3a0b98d85824bdeb2dce06f47533206e6ce14e590",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:141]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:141",
+     "verdict": "PASS",
+     "when": "2026-12-04T00:12:40.016Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=142][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 142,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:fc6ddac3c1ec60f8dc89421cc84629a4b8c20746dcfd51fc808f74b29ced5ba7",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:142]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:142",
+     "verdict": "PASS",
+     "when": "2026-12-04T00:13:48.895Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=143][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 143,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:27ef4a5f85dc6360d22810b5b8a712598585020997342eae757f13334a4c2bf8",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:143]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:143",
+     "verdict": "PASS",
+     "when": "2026-12-04T00:14:01.640Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=144][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 144,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:ca9cb59c58bb20dda312cc84c9be8dc8b9226fa2a59bd07a1366679712bd52ac",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:144]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:144",
+     "verdict": "PASS",
+     "when": "2026-12-04T00:33:57.578Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=145][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 145,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:db09773acbecd1b8c09d346efddf2e4ec42499b3bb857a14fcb5e35a16238762",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:145]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:145",
+     "verdict": "PASS",
+     "when": "2026-12-04T00:35:06.113Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=146][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 146,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:5ea29ccbe241110c8e2e68ac900f85ab6a3bb2fc4b0c71e4f04d324010b882c0",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:146]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:146",
+     "verdict": "PASS",
+     "when": "2026-12-04T01:36:16.169Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=147][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 147,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:bffe03114bf64e621892c20caa3245be7d308ed783660107acd8a1d626f424ec",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:147]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:147",
+     "verdict": "PASS",
+     "when": "2026-12-04T01:42:51.949Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=148][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 148,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:6b10a1378687c84dcb6f27b28d22af66dc3a4bf32c3873f12d22a0a835341a89",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:148]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:148",
+     "verdict": "PASS",
+     "when": "2026-12-04T08:36:34.845Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=149][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 149,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:683c7dd271df8c4f64b829d8597e327161c1863c2485a24d70905e6620ce0387",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:149]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:149",
+     "verdict": "PASS",
+     "when": "2026-12-04T08:50:09.948Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=150][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 150,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:2cd4644711b5cfab1ccc611e3699e0414bcb5d9f28df28cae7e11b56560b4dab",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:150]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:150",
+     "verdict": "PASS",
+     "when": "2026-12-04T09:14:13.170Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=151][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 151,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:42516a2f9456516b52251fa0dfbe198a66ed53ecad7aa18fe2649854e747d28e",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:151]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:151",
+     "verdict": "PASS",
+     "when": "2026-12-04T10:38:41.638Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=152][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 152,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:8f0c67964c990fcc56d2c2ae99091fc8a888b5f3d5d66aeaeec7efd7fffdd9ed",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:152]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:152",
+     "verdict": "PASS",
+     "when": "2026-12-04T11:02:12.256Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=153][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 153,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:96f7c21062a4a2785b4f906b3a84f8240100d29e4ada27d8debd4e447c52f54f",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:153]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:153",
+     "verdict": "PASS",
+     "when": "2026-12-04T11:03:37.886Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=154][objective_id=obj-standing-engineering]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 154,
+        "objective_id": "obj-standing-engineering"
+       },
+       "row_sha256": "sha256:b2b4d9f5043a2d547038ab8cec8ec7817b02ef70d7525cf0697afaf58ca18bf4",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-standing-engineering@cycle:154]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-standing-engineering@cycle:154",
+     "verdict": "PASS",
+     "when": "2026-12-04T11:04:30.332Z"
+    }
+   ],
+   "requirement": "D-TF-86",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-86]"
+   },
+   "verdict": "PASS"
+  },
+  "ENGINEERING_REASONING_APPLIED": {
+   "items": [],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_ROUTE": {
+   "items": [],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "FINDING_OWNERSHIP": {
+   "items": [],
+   "requirement": "D-TF-88",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-88]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_CANDIDATE": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_DEDUPLICATION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_PROMOTION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_REALIZATION": {
+   "items": [],
+   "requirement": "D-TF-84",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-84]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_RECURRENCE": {
+   "items": [],
+   "requirement": "D-TF-95",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-95]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_RELATION": {
+   "items": [],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ORCHESTRATION_ROUTE": {
+   "items": [],
+   "requirement": "D-TF-87",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-87]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "realization": {
+  "obj-standing-engineering": {
+   "declared": null,
+   "held": [],
+   "routed": []
+  }
+ },
+ "subjects": 34,
+ "verdict": "PASS"
+}
