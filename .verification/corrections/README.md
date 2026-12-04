@@ -782,3 +782,26 @@ tree entries) is the natural next resolver. Until then a review task should
 ask only for facts that lines of files can show, the contract should say so,
 and the grounding could refuse fields it does not check. Recorded as an open
 finding; nothing is built for it in this work order.
+
+## C32. A finding raised by mail was consumed before anyone owned it (recorded 2026-12-04)
+
+**Work order 5's final audit** reads D-TF-88 and D-TF-90 as PASS: after their
+era, every finding had an owner before a planner consumed it (110 and 104
+findings). The final scan of work order 6 (wo6-final-3) reads both as FAIL
+after their era, because of one finding: fnd:d6482fb9…, from launch A.
+
+The Luna builder mailed the Engineer that its sandbox refused `git add`. The
+Engineer raised it as a problem, which made a finding at 08:45:54Z, and the
+Delegator consumed it in the same driver step. A step gives owners once, near
+its start. Two later parts of the step admit findings before the planners
+run: the Engineer's mail (a raised problem) and the Engineer's diagnosis (a
+FIX for the standing objective). A finding from either could be consumed in
+that step before anyone owned it. Launch A was the first production run to
+raise a problem by mail.
+
+What depends on it: D-TF-88 and D-TF-90 read FAIL from now on. The finding's
+record stays as it is. It was consumed and it reached the Delegator, so the
+organization acted on it, but no owner was recorded.
+
+Fixed in ab83c06 (D-TF-122): both places give a new finding its owner as soon
+as they admit it. Two tests fail on 9090eec and pass on ab83c06 (gate -991).
