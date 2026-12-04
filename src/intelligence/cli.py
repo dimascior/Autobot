@@ -460,6 +460,15 @@ def _taskforce_lines(report):
             % (candidate["specialist_id"], candidate["handle"],
                candidate["capability"], candidate["role"],
                len(candidate["qualifying_demonstrations"])))
+    counts = (report.get("assignment_occupancy") or {}).get("counts")
+    if counts:
+        # D-TF-119: what each assignment is now.
+        lines.append(
+            "Assignments: %d occupying a specialist now, %d done and"
+            " waiting at the authority boundary, %d kept as stranded"
+            " history, %d settled"
+            % (counts["current_occupancy"], counts["waiting_authority"],
+               counts["stranded_historical"], counts["settled_history"]))
     return lines
 
 
@@ -734,29 +743,66 @@ def _progress(report):
         sys.stdout.flush()
 
 
-def _grant_permits(rt, sequence_ids):
-    """Your publication word, given on the command line
-    (--authorize-publication): one use for each VERIFIED sequence that
-    has no permit yet. A sequence the plan replaced or retired (its binding
-    SUPERSEDED or FAILED) is not work of the run any more: your word does
-    not reach it (work order 5)."""
-    granted = []
+def _operator_authorization(rt, sequence_ids, words):
+    """Your publication word for exact work (work order 6, D-TF-113):
+    ``--authorize-publication SEQUENCE [SEQUENCE ...]`` with
+    ``--operator-word``. Each named sequence is resolved to its objective,
+    verified attempt, candidate commit, tree, repository, target and
+    expected old value, and one OperatorPublicationAuthorization records
+    them, one use each, before the run's first step. Nothing else is
+    reached: another verified sequence keeps whatever authority it had.
+    The authority plane derives each permit from it when the Taskforce
+    asks (``PublicationAuthority.derive_permits``). Returns the
+    authorization, or raises ConfigError with why it was refused."""
+    from autobot.publication_authority import (
+        PublicationAuthority, PublicationAuthorityError)
+    from .taskforce import proposed_effect
+    if not sequence_ids:
+        raise ConfigError(
+            "--authorize-publication names the verified sequences your word"
+            " is for (sequence ids); it reaches no other work")
+    if not (words or "").strip():
+        raise ConfigError(
+            "--authorize-publication records your words: give them with"
+            " --operator-word")
     read = getattr(rt.plan, "authority_binding_for_sequence", None)
+    entries = []
     for sequence_id in sequence_ids:
         binding = read(sequence_id) if read is not None else None
         if binding is not None and binding.get("status") in (
                 "SUPERSEDED", "FAILED"):
-            print("no permit: %s was replaced or retired by its run"
-                  % sequence_id)
-            continue
-        has_permit = rt.db.conn.execute(
-            "SELECT 1 FROM permit_state WHERE sequence_id = ?",
+            raise ConfigError("%s was replaced or retired by its run"
+                              % sequence_id)
+        att = rt.db.conn.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
             (sequence_id,)).fetchone()
-        if not has_permit:
-            rt.sequencer.grant_permit(sequence_id, permitted_uses=1)
-            granted.append(sequence_id)
-            print("permit granted: %s" % sequence_id)
-    return granted
+        if att is None:
+            raise ConfigError("%s has no verified attempt" % sequence_id)
+        effect = proposed_effect(rt.plan, rt.store, att["attempt_id"])
+        if effect is None:
+            raise ConfigError("%s's verified attempt proposed no commit to"
+                              " publish" % sequence_id)
+        objective = rt.plan.conn.execute(
+            "SELECT objective_id FROM proposals WHERE sequence_id = ? AND"
+            " status = 'ADMITTED' ORDER BY created_utc LIMIT 1",
+            (sequence_id,)).fetchone()
+        entries.append({"sequence_id": sequence_id,
+                        "commit": effect["new_value"],
+                        "expected_old": effect["expected_old"],
+                        "target_ref": effect["target_ref"],
+                        "objective_id": objective["objective_id"]
+                        if objective else None})
+    authority = PublicationAuthority(rt.sequencer,
+                                     repo_path=rt._repo_path,
+                                     plan_conn=rt.plan.conn)
+    try:
+        return authority.record_operator_authorization(entries, {
+            "words": words.strip(),
+            "given_through": "engineer --authorize-publication",
+            "sequences": sorted(sequence_ids)})
+    except PublicationAuthorityError as exc:
+        raise ConfigError(str(exc))
 
 
 def cmd_run(args):
@@ -883,6 +929,20 @@ def _run_task(args, box):
             print(json.dumps(st, indent=2, default=str))
             return 0
 
+        # Work order 6 (D-TF-113): your word names exact, verified work, so
+        # it is recorded before the run; a task this run creates is
+        # authorized by a later resume that names its sequence.
+        if getattr(args, "authorize_publication", None) is not None:
+            try:
+                authorization = _operator_authorization(
+                    rt, args.authorize_publication,
+                    getattr(args, "operator_word", None))
+            except ConfigError as exc:
+                print("refused: %s" % exc, file=sys.stderr)
+                return 1
+            print("operator authorization %s" %
+                  authorization["authorization_id"])
+
         try:
             verify = _verification(args, rt)
         except ConfigError as exc:
@@ -897,21 +957,6 @@ def _run_task(args, box):
         print("%s after %d steps"
               % ("stable" if result["stable"] else "TIMED OUT",
                  result["steps"]))
-
-        authorize_pub = getattr(args, "authorize_publication", False)
-        if fin_class == "SOURCE_MODIFYING" and authorize_pub:
-            verified = [r["sequence_id"] for r in rt.db.conn.execute(
-                "SELECT sequence_id FROM sequences"
-                " WHERE state = 'VERIFIED'")]
-            if _grant_permits(rt, verified):
-                print("continuing after permit grant...")
-                result = rt.run(policy,
-                                max_wall_seconds=args.max_wall_seconds,
-                                poll_seconds=args.poll_seconds,
-                                on_step=_progress, verify=verify)
-                print("%s after %d steps"
-                      % ("stable" if result["stable"] else "TIMED OUT",
-                         result["steps"]))
 
         st = rt.status()
         if st["recent_completed"]:
@@ -1074,6 +1119,14 @@ def _engineer_run(args, box):
             except ValueError as exc:
                 print("cannot add the objective: %s" % exc, file=sys.stderr)
                 return 1
+            if getattr(args, "review_policy", None):
+                # Work order 6 (D-TF-116): declared with the objective.
+                from autobot.models import instant as _instant
+                from . import review_policy
+                review_policy.set_policy(rt.plan, objective_id,
+                                         args.review_policy,
+                                         _instant(rt.clock.now()))
+                print("review policy: %s" % args.review_policy)
             print("objective added: %s%s" % (
                 objective_id, " (realization %s)" % realization
                 if realization else ""))
@@ -1156,6 +1209,7 @@ def _engineer_run(args, box):
         # D-TF-80: the launch's identities (code, data root, effective
         # configuration, requirements), recorded before the first step.
         launch = _record_launch(args, rt, route_instructions)
+        rt.launch = launch
         print("launch %s: code %s (tree %s%s); configuration %s; requirements"
               " %s" % (launch["launch_id"], launch["code"].get("revision"),
                        launch["code"].get("tree"),
@@ -1186,6 +1240,22 @@ def _engineer_run(args, box):
                       env_facts["closures_refusing_live"])),
                   file=sys.stderr)
             return 1
+        # Work order 6 (D-TF-113): your word for exact work, recorded before
+        # the first step; the authority plane derives each permit from it.
+        if getattr(args, "authorize_publication", None) is not None:
+            try:
+                authorization = _operator_authorization(
+                    rt, args.authorize_publication,
+                    getattr(args, "operator_word", None))
+            except ConfigError as exc:
+                print("refused: %s" % exc, file=sys.stderr)
+                return 1
+            print("operator authorization %s: %s" % (
+                authorization["authorization_id"], ", ".join(
+                    "%s (commit %s on %s, %s)" % (
+                        e["sequence_id"], e["candidate_commit"][:12],
+                        e["expected_old"][:12], e["target_ref"])
+                    for e in authorization["entries"])))
         tracer = None
         if getattr(args, "trace", False):
             from .trace import StepTracer
@@ -1214,22 +1284,9 @@ def _engineer_run(args, box):
             box["ending"] = _launch_ending(result)
             if result.get("restart"):
                 box["restart"] = result["restart"]
-                break
-            if not (result["stable"] and args.authorize_publication):
-                break
-            ours = set()
-            for oid in active:
-                for row in query.contract_proposals(rt.plan,
-                                                    objective_id=oid):
-                    if row["sequence_id"]:
-                        ours.add(row["sequence_id"])
-            verified = [r["sequence_id"] for r in rt.db.conn.execute(
-                "SELECT sequence_id FROM sequences WHERE state ="
-                " 'VERIFIED' ORDER BY sequence_id")
-                if r["sequence_id"] in ours]
-            if not _grant_permits(rt, verified) or rounds > 16:
-                break
-            print("continuing after permit grant...")
+            # The permit your word authorizes is derived inside the sweep
+            # (D-TF-113): no second round grants anything.
+            break
 
         remaining, standing = _left_over(result["active_objectives"],
                                          rt.plan)
@@ -1750,7 +1807,7 @@ def cmd_taskforce(args):
                 for line in seat_record_lines(record):
                     print(line)
             return 0
-        report = query.taskforce_report(plan)
+        report = query.taskforce_report(plan, ro)
         if args.json:
             print(json.dumps(report, indent=1, sort_keys=True,
                              default=str))
@@ -2528,11 +2585,16 @@ def _add_run_controls(parser):
     parser.add_argument("--poll-seconds", type=float, default=15.0,
                         help="how often to look again while specialists"
                              " are executing (default: 2)")
-    parser.add_argument("--authorize-publication", action="store_true",
-                        default=False,
-                        help="your publication word (cap-36): grant one"
-                             " use for each verified SOURCE_MODIFYING"
-                             " sequence of this run")
+    parser.add_argument("--authorize-publication", nargs="*",
+                        default=None, metavar="SEQUENCE",
+                        help="your publication word (cap-36) for exactly"
+                             " these verified sequences: one use each,"
+                             " recorded as an OperatorPublicationAuthorization"
+                             " before the first step (give your words with"
+                             " --operator-word); no other work is reached")
+    parser.add_argument("--operator-word", default=None, metavar="TEXT",
+                        help="the words you gave for --authorize-publication,"
+                             " recorded with the authorization")
     parser.add_argument("--verify", action="store_true", default=False,
                         help="verification scans, report only: a guarded"
                              " copy and a scan at the driver's start,"
@@ -2645,6 +2707,13 @@ def main():
                        dest="constraints",
                        help="a design constraint stated with the"
                             " objective (repeat for several)")
+    eng_p.add_argument("--review-policy", default=None,
+                       choices=["one-independent-review/v1",
+                                "two-independent-reviews/v1"],
+                       help="the new objective's review policy (work order"
+                            " 6): how many independent reviews each of its"
+                            " changes needs, each by a different reviewer"
+                            " (default: one)")
     eng_p.add_argument("--realization", default=None,
                        choices=["DIRECT", "ENGINEER_ELEVATED",
                                 "ORCHESTRATOR_ELEVATED"],

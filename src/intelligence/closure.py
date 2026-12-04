@@ -228,6 +228,9 @@ def engineering_review_state(plan, work):
                 row.get("review_verdict") or "nothing stated")
         elif row.get("review_judgment") is None:
             why = "it stated no judgment"
+        elif row.get("review_governs") is False:
+            # Work order 6 (D-TF-114): its facts did not hold.
+            why = "its evidence did not hold at the revision it reviewed"
         if why is not None:
             excluded.append(dict(_review_identity(row), reason=why))
             continue
@@ -507,6 +510,12 @@ def _judged_reviews(plan, nodes):
         judgment = review_judgment_of_sequence(plan, sequence_id)
         if judgment is None:
             continue
+        # Work order 6 (D-TF-114): a review bound to an obligation governs
+        # only once its facts were grounded; one whose facts did not hold
+        # stays on record and governs nothing.
+        from .review_policy import review_governs
+        if not review_governs(plan, sequence_id):
+            continue
         inbound = plan.edges_for_node(node["node_id"], "inbound")
         reviewed = [e for e in inbound
                     if e.get("dependency_kind") == "REVIEW_OF"] \
@@ -665,32 +674,54 @@ def reviewed_changes(plan, nodes):
     changes = _change_units(nodes)
     if not changes:
         return []
+    from autobot import review_evidence as rev
     from .problems import review_before_publication
-    newest = _newest_judgments(_judged_reviews(plan, nodes))
+    from .review_policy import change_policy_result, policy_of
+    judged = _judged_reviews(plan, nodes)
+    newest = _newest_judgments(judged)
     out = []
     for node in changes:
         run = plan.orchestration_run(node.get("orchestration_id") or "") \
             if hasattr(plan, "orchestration_run") else None
-        required = review_before_publication(
-            plan, (run or {}).get("objective_id"))
+        objective_id = (run or {}).get("objective_id")
+        required = review_before_publication(plan, objective_id)
         if not required and not _live_reviews(plan, nodes, node):
             continue
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
         review = newest.get(node["node_id"])
-        if review is None:
+        policy_id = policy_of(plan, objective_id)
+        result = None
+        if policy_id != rev.ONE_REVIEW:
+            # Work order 6 (D-TF-116): a policy of more than one review is
+            # satisfied by each of its slots' governing reviews, by
+            # reviewers independent of the change and of each other.
+            mine = [r for r in judged if node["node_id"] in r["reviews"]]
+            authors = [row[0] for row in plan.conn.execute(
+                "SELECT specialist_id FROM project_assignments WHERE"
+                " sequence_id = ? AND status != 'ABANDONED'",
+                (binding.get("sequence_id"),)).fetchall()]
+            result = change_policy_result(plan, mine, policy_id, authors)
+            state = {rev.SATISFIED: CHANGE_ACCEPTED,
+                     rev.REJECTED: CHANGE_REJECTED}.get(
+                         result["result"], CHANGE_UNREVIEWED)
+        elif review is None:
             state = CHANGE_UNREVIEWED
         elif review["judgment"] in ACCEPTING_JUDGMENTS:
             state = CHANGE_ACCEPTED
         else:
             state = CHANGE_REJECTED
-        binding = plan.authority_binding_for_node(node["node_id"]) or {}
-        out.append({
+        entry = {
             "node": node, "state": state, "required": required,
             "sequence_id": binding.get("sequence_id"),
             "record_hash": binding.get("record_hash"),
             "review": review["node"] if review else None,
             "review_key": review["node"].get("node_key") if review else None,
             "review_sequence_id": review["sequence_id"] if review else None,
-            "judgment": review["judgment"] if review else None})
+            "judgment": review["judgment"] if review else None,
+            "policy": policy_id}
+        if result is not None:
+            entry["policy_result"] = result
+        out.append(entry)
     return out
 
 
@@ -714,13 +745,24 @@ def left_changes_words(changes):
 def change_review_basis(changes):
     """What a completed run records of its reviewed changes (D-TF-100): the
     policy, and each change with the review that governs it."""
-    return {"policy": CHANGE_REVIEW_POLICY, "changes": [
-        {"node_key": c["node"].get("node_key"),
-         "sequence_id": c["sequence_id"], "record_hash": c["record_hash"],
-         "required": c["required"], "state": c["state"],
-         "review_key": c["review_key"],
-         "review_sequence_id": c["review_sequence_id"],
-         "judgment": c["judgment"]} for c in changes]}
+    out = {"policy": CHANGE_REVIEW_POLICY, "changes": []}
+    for c in changes:
+        entry = {"node_key": c["node"].get("node_key"),
+                 "sequence_id": c["sequence_id"],
+                 "record_hash": c["record_hash"],
+                 "required": c["required"], "state": c["state"],
+                 "review_key": c["review_key"],
+                 "review_sequence_id": c["review_sequence_id"],
+                 "judgment": c["judgment"]}
+        # Work order 6 (D-TF-116): the review policy, and under one of more
+        # than one review its result, with the exact obligations, reviews
+        # and judgments that decided it.
+        if c.get("policy"):
+            entry["review_policy"] = c["policy"]
+        if c.get("policy_result"):
+            entry["policy_result"] = c["policy_result"]
+        out["changes"].append(entry)
+    return out
 
 
 def no_command_units(plan, ro, store, nodes):

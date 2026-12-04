@@ -23,6 +23,7 @@ from unittest import mock
 
 from autobot.models import instant
 
+import support
 from intelligence import ContinuousDriver, closure, problems
 from intelligence import outcomes as units
 from intelligence.compiler import compile_proposal
@@ -154,8 +155,10 @@ class _World(_Case):
                 mode="ORCHESTRATOR_ELEVATED"),
             orchestrator_policy=self.delegator, isolate_read_only=True,
             freeze_prompts=True)
-        self.driver.taskforce.standing_publication = \
-            {"left": left} if left is not None else None
+        if left is not None:
+            # Work order 6 (D-TF-111): the allowance a driver start
+            # establishes from its frozen configuration.
+            support.standing_allowance(self.driver, self.repo, uses=left)
         self.transport.prompt_of = self._prompt
         return self.driver.run_until_stable(max_steps=64, end_state=True)
 
@@ -400,7 +403,8 @@ class ReviewBeforePublicationTests(_World):
         self.assertEqual(wait["sequence_id"], fix)
         self.assertEqual(self._run()["status"], "ACTIVE")
         # The allowance of the next driver start publishes what was accepted.
-        self.driver.taskforce.standing_publication = {"left": 3}
+        support.standing_allowance(self.driver, self.repo,
+                                   launch_id="ln_" + "0" * 31 + "2")
         self.driver.run_until_stable(max_steps=64, end_state=True)
         self.assertEqual(self._main(), self.sha_new)
 
@@ -462,7 +466,7 @@ class ReviewBeforePublicationTests(_World):
             self.plan.update_authority_binding(
                 cur, binding["binding_id"], status="FAILED",
                 superseded_utc=instant(self.clock.now()))
-        self.driver.taskforce.standing_publication = {"left": 3}
+        support.standing_allowance(self.driver, self.repo)
         self.driver.taskforce.advance_authority_arcs(
             instant(self.clock.now()))
         self.assertEqual(self._main(), self.sha_old)
@@ -659,20 +663,24 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(service._review_timing(
             proposal, None, {self.RECORD: "SOURCE_MODIFYING"}), proposal)
 
-    def test_the_operators_word_skips_a_replaced_sequence(self):
+    def test_the_operators_word_for_a_replaced_sequence_is_refused(self):
+        """Work order 6 (D-TF-113): your word names exact work, so a
+        sequence its run replaced or retired is refused by name, and nothing
+        is granted to anything (test_publication_requests drives the rest)."""
         from intelligence import cli
+        from intelligence.runtime import ConfigError
         rt = mock.Mock()
         rt.plan.authority_binding_for_sequence.side_effect = lambda sid: {
             "sq_gone": {"status": "FAILED"},
             "sq_replaced": {"status": "SUPERSEDED"},
             "sq_mine": {"status": "BOUND"}}[sid]
         rt.db.conn.execute.return_value.fetchone.return_value = None
-        with mock.patch("builtins.print"):
-            granted = cli._grant_permits(
-                rt, ["sq_gone", "sq_mine", "sq_replaced"])
-        self.assertEqual(granted, ["sq_mine"])
-        rt.sequencer.grant_permit.assert_called_once_with("sq_mine",
-                                                          permitted_uses=1)
+        for named in (["sq_gone"], ["sq_replaced"], ["sq_replaced",
+                                                     "sq_mine"]):
+            with self.subTest(named):
+                with self.assertRaises(ConfigError):
+                    cli._operator_authorization(rt, named, "Yes")
+        rt.sequencer.grant_permit.assert_not_called()
 
 
 if __name__ == "__main__":

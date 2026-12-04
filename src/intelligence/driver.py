@@ -38,6 +38,7 @@ from datetime import timedelta
 
 from autobot import project_state
 from autobot.models import instant
+from autobot.publication_authority import PublicationAuthorityError
 
 from .engineer import (
     ASSESSMENT_SHAPE,
@@ -66,7 +67,6 @@ from . import parts as part_lib
 from .problems import (
     DIAGNOSIS_SHAPE,
     FIX_PUBLISHED,
-    STANDING_PUBLICATIONS,
     ProblemContext,
     diagnosis_note,
     diagnosis_view,
@@ -206,7 +206,8 @@ class ContinuousDriver:
                  gate_root=None, isolate_read_only=False,
                  orchestrator_policy=None,
                  coordinator_policy=None,
-                 tracer=None, self_update=False, mail_settings=None):
+                 tracer=None, self_update=False, mail_settings=None,
+                 launch=None, review_obligations=False):
         """``pool`` is the specialist catalog (``SpecialistPool``): the
         workers that exist, whether or not any is a Taskforce member.
         ``freeze_prompts`` makes every contract
@@ -246,6 +247,12 @@ class ContinuousDriver:
         # The attribute this service was reached by before the
         # organizational model was aligned.
         self.chief = self.engineer
+        # Work order 6 (D-TF-114, D-TF-115), a production setting like
+        # freeze_prompts: every review fills a named obligation, and a
+        # review of a source change grounds its facts before it governs.
+        # The deterministic suites that script reviews leave it off.
+        self.review_obligations = bool(review_obligations)
+        self.engineer.review_obligations = self.review_obligations
         # PROP-37 to PROP-42: a launch that configures mail (the runtime
         # always passes its [mail] section) gives its sessions their inbox
         # and outbox and its contracts the mail clause; without it, sessions
@@ -286,11 +293,32 @@ class ContinuousDriver:
             # PROP-46: O17 asks the Taskforce, read only, why a unit waits.
             staffing=self.taskforce.staffing_waits)
         # DEC-40: the standing objective's limits renew at each driver
-        # start, and so does its publication allowance (DEC-35).
+        # start, and so does its publication allowance (DEC-35). Work order
+        # 6 (D-TF-111): the allowance is an authority object, established
+        # by the authority plane from this launch's frozen configuration
+        # (read back from the content store by its recorded identity), for
+        # this launch alone, bound to the delegation the work's contracts
+        # bind. A start with no launch identity establishes none.
         renew_standing_limits(self.plan, instant(self.clock.now()))
-        self.taskforce.standing_publication = {
-            "left": STANDING_PUBLICATIONS} \
-            if self.problem_context.publication else None
+        self.launch = launch
+        self.standing_allowance = None
+        publication = self.taskforce.publication
+        publication.current_launch = (launch or {}).get("launch_id")
+        if self.problem_context.publication and launch:
+            try:
+                self.standing_allowance = \
+                    publication.establish_standing_allowance(
+                        launch, getattr(environment, "delegation_hash",
+                                        None))
+            except PublicationAuthorityError as exc:
+                with self.plan.transaction() as cur:
+                    self.plan.emit_workforce_event(
+                        cur, "standing_allowance_refused:%s" % (
+                            launch.get("launch_id")),
+                        "standing_allowance_refused",
+                        launch.get("launch_id"),
+                        {"reason": str(exc)[:500]},
+                        instant(self.clock.now()))
         # Work order 5, section 11: a start that follows a DEC-38 restart
         # runs the deployed fixes' tests from its own code, once.
         if self.problem_context.self_update and \
@@ -313,6 +341,9 @@ class ContinuousDriver:
             backfill_review_judgments(self.plan, self.ro, store)
         except Exception:
             pass
+        # Work order 6 (D-TF-118): what each seat stands on now, read with
+        # the reviews since its last acknowledgment.
+        self.reconcile_seats()
 
     def _acquire(self):
         now_dt = self.clock.now()
@@ -1093,6 +1124,22 @@ class ContinuousDriver:
             apply_decision=apply_decision, snapshot=self._journal_snapshot,
             tracer=self._tracer)
 
+    def reconcile_seats(self, now=None):
+        """Work order 6 (D-TF-118): each seat's current, review-aware
+        support, and every support it lost recorded once (the roster's
+        rule, a StewardshipTrigger, the acknowledgment), at a driver start
+        and before each stewardship pass. Never fatal to the run."""
+        from .seat_support import reconcile_seat_support
+        now = now or instant(self.clock.now())
+        try:
+            return reconcile_seat_support(self.plan, self.ro,
+                                          self.taskforce.roster, now)
+        except Exception as exc:
+            if self._tracer:
+                self._tracer.warn("seat support reconciliation failed: %s"
+                                  % exc)
+            return [{"error": "%s: %s" % (type(exc).__name__, exc)}]
+
     def steward(self, now=None):
         """DEC-22 at the driver's end state, over B22's frozen triggers: the
         DEC-22 passes recorded before triggers existed are backfilled once,
@@ -1106,6 +1153,9 @@ class ContinuousDriver:
         except Exception as exc:
             if self._tracer:
                 self._tracer.warn("DEC-22 backfill failed: %s" % exc)
+        # Work order 6 (D-TF-118): reviews finished during the run may have
+        # changed what a seat stands on.
+        self.reconcile_seats(now)
         service = self.stewardship_service()
         try:
             return service.run_pending(now)
@@ -2317,6 +2367,19 @@ class ContinuousDriver:
                         predecessors=pred_edges if pred_edges else None,
                         guidance=guidance, review_of=review_of)
                     proposal["objective_id"] = run["objective_id"]
+                    if self.review_obligations and \
+                            proposal.get("review_of") and \
+                            reviewed_edge is not None:
+                        # Work order 6 (D-TF-115): the obligation this
+                        # review fills, by its place among the reviews of
+                        # the unit it reviews; named in its frozen prompt.
+                        from . import review_policy
+                        proposal["review_of"]["obligation"] = \
+                            review_policy.obligation_for_node(
+                                self.plan, node,
+                                self.plan.orchestration_node(
+                                    reviewed_edge["source_node_id"]) or {},
+                                review_of, run["objective_id"])
                     if rerun_ordinal is not None:
                         proposal["force_new_sequence"] = True
                         proposal["rerun_ordinal"] = rerun_ordinal

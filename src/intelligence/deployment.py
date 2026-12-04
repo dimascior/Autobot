@@ -199,7 +199,14 @@ _INTENT_FLAGS = ("--objective", "--objective-id", "--constraint",
                  "--realization",
                  "--max-contracts", "--max-attempts",
                  "--max-outside-specialists", "--max-repairs",
-                 "--max-retention-decisions")
+                 "--max-retention-decisions",
+                 # Work order 6: your word is recorded once, by the launch
+                 # you gave it to; a restart never repeats it. A review
+                 # policy is declared with its objective.
+                 "--operator-word", "--review-policy")
+# Flags followed by any number of values (work order 6: the sequences your
+# publication word names).
+_LIST_INTENT_FLAGS = ("--authorize-publication",)
 
 
 def resume_argv(argv, python=None, report_suffix=None):
@@ -216,7 +223,12 @@ def resume_argv(argv, python=None, report_suffix=None):
     out = []
     skip = False
     rename = False
+    in_list = False
     for arg in list(argv):
+        if in_list:
+            if not arg.startswith("--"):
+                continue
+            in_list = False
         if skip:
             skip = False
             continue
@@ -225,6 +237,9 @@ def resume_argv(argv, python=None, report_suffix=None):
             out.append(_after(arg, report_suffix))
             continue
         name = arg.split("=", 1)[0]
+        if name in _LIST_INTENT_FLAGS:
+            in_list = "=" not in arg
+            continue
         if name in _INTENT_FLAGS:
             skip = "=" not in arg
             continue

@@ -13,7 +13,7 @@ from contextlib import contextmanager
 
 from .models import SchemaTooNew
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 # Schema v1 (D-67): explicit state tables for Sequence, Attempt,
 # InstanceLease, permit state/reservations and EffectIntent, plus the
@@ -367,8 +367,109 @@ _DDL_V10 = (
         ON attempt_attestations(attempt_id, assertion_id)""",
 )
 
+# Schema v11 (D-70, additive; work order 6, D-TF-110 to D-TF-113): the
+# publication authority's objects (publication_authority.py). A request is
+# what the organization asks to publish; an allowance (from the frozen
+# configuration) or an operator authorization (your word, per sequence) is
+# what may authorize it; a permit (obj-22, the per-sequence grant Chapter 2
+# deferred) is derived from one request and one source, in the transaction
+# that writes its permit_state counters (obj-23); an evaluation records a
+# request no source covered, once per distinct set of sources.
+_DDL_V11 = (
+    """CREATE TABLE IF NOT EXISTS publication_allowances (
+        allowance_id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind = 'StandingPublicationAllowance'),
+        repository_id TEXT NOT NULL,
+        root_commits TEXT NOT NULL,
+        target_ref TEXT NOT NULL,
+        effect_kind TEXT NOT NULL,
+        delegation_id TEXT NOT NULL,
+        delegation_hash TEXT NOT NULL,
+        review_requirement TEXT NOT NULL,
+        permitted_uses INTEGER NOT NULL CHECK (permitted_uses >= 0
+            AND permitted_uses <= 9007199254740991),
+        validity TEXT NOT NULL,
+        configuration TEXT NOT NULL,
+        established_by TEXT NOT NULL,
+        payload_sha256 TEXT NOT NULL,
+        established_utc TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS operator_authorizations (
+        authorization_id TEXT PRIMARY KEY,
+        operator_word TEXT NOT NULL,
+        entry_count INTEGER NOT NULL CHECK (entry_count >= 1),
+        payload_sha256 TEXT NOT NULL,
+        recorded_utc TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS operator_authorization_entries (
+        entry_id TEXT PRIMARY KEY,
+        authorization_id TEXT NOT NULL
+            REFERENCES operator_authorizations(authorization_id),
+        sequence_id TEXT NOT NULL REFERENCES sequences(sequence_id),
+        objective_id TEXT,
+        attempt_id TEXT NOT NULL,
+        candidate_commit TEXT NOT NULL,
+        candidate_tree TEXT NOT NULL,
+        repository_id TEXT NOT NULL,
+        root_commits TEXT NOT NULL,
+        target_ref TEXT NOT NULL,
+        expected_old TEXT NOT NULL,
+        permitted_uses INTEGER NOT NULL CHECK (permitted_uses = 1)
+    )""",
+    """CREATE UNIQUE INDEX IF NOT EXISTS idx_operator_entry_once
+        ON operator_authorization_entries(authorization_id, sequence_id)""",
+    """CREATE TABLE IF NOT EXISTS publication_requests (
+        request_id TEXT PRIMARY KEY,
+        sequence_id TEXT NOT NULL REFERENCES sequences(sequence_id),
+        attempt_id TEXT NOT NULL,
+        objective_id TEXT,
+        record_hash TEXT NOT NULL,
+        candidate_commit TEXT NOT NULL,
+        candidate_tree TEXT NOT NULL,
+        repository_id TEXT NOT NULL,
+        root_commits TEXT NOT NULL,
+        target_ref TEXT NOT NULL,
+        expected_old TEXT NOT NULL,
+        delegation_id TEXT NOT NULL,
+        delegation_hash TEXT NOT NULL,
+        changed_paths TEXT NOT NULL,
+        review TEXT,
+        requested_by TEXT NOT NULL,
+        payload_sha256 TEXT NOT NULL,
+        recorded_utc TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS publication_permits (
+        permit_id TEXT PRIMARY KEY,
+        request_id TEXT NOT NULL UNIQUE
+            REFERENCES publication_requests(request_id),
+        sequence_id TEXT NOT NULL UNIQUE REFERENCES sequences(sequence_id),
+        source_kind TEXT NOT NULL CHECK (source_kind IN
+            ('STANDING_ALLOWANCE', 'OPERATOR_AUTHORIZATION')),
+        source_id TEXT NOT NULL,
+        attempt_id TEXT NOT NULL,
+        candidate_commit TEXT NOT NULL,
+        candidate_tree TEXT NOT NULL,
+        repository_id TEXT NOT NULL,
+        target_ref TEXT NOT NULL,
+        expected_old TEXT NOT NULL,
+        permitted_uses INTEGER NOT NULL CHECK (permitted_uses = 1),
+        derivation TEXT NOT NULL,
+        payload_sha256 TEXT NOT NULL,
+        derived_utc TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS publication_evaluations (
+        evaluation_id TEXT PRIMARY KEY,
+        request_id TEXT NOT NULL REFERENCES publication_requests(request_id),
+        sources_digest TEXT NOT NULL,
+        result TEXT NOT NULL,
+        reasons TEXT NOT NULL,
+        evaluated_utc TEXT NOT NULL
+    )""",
+)
+
 _MIGRATIONS = {1: _DDL_V1, 2: _DDL_V2, 3: _DDL_V3, 4: _DDL_V4, 5: _DDL_V5,
-               6: _DDL_V6, 7: _DDL_V7, 8: _DDL_V8, 9: _DDL_V9, 10: _DDL_V10}
+               6: _DDL_V6, 7: _DDL_V7, 8: _DDL_V8, 9: _DDL_V9, 10: _DDL_V10,
+               11: _DDL_V11}
 
 
 class Database:

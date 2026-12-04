@@ -111,6 +111,10 @@ SEAT_TRANSITIONS = {
     ("RELEASED", "RETAINED"): "retention_decision",
     ("INACTIVE", "RETAINED"): "retention_decision",
     ("RETAINED", "ESTABLISHED"): "established_threshold",
+    # Work order 6 (D-TF-118): the roster's own rule, the converse of the
+    # established threshold: a seat whose current, review-aware support
+    # fell below the threshold stands RETAINED again.
+    ("ESTABLISHED", "RETAINED"): "support_below_threshold",
     ("RETAINED", "INACTIVE"): "deactivation_decision",
     ("ESTABLISHED", "INACTIVE"): "deactivation_decision",
     ("RETAINED", "RELEASED"): "release_decision",
@@ -1119,7 +1123,7 @@ class TaskforceRoster:
 
     def retain(self, specialist_id, capability, role, demonstration_ids,
                rationale, now, proposal_id=None, objective_id=None,
-               decided_by="planner"):
+               decided_by="planner", reaffirm=False):
         """Retain one specialist: create its Taskforce membership (when it
         has none) and its retained seat for this capability and role.
 
@@ -1128,6 +1132,11 @@ class TaskforceRoster:
         capability and role — retention rests on verified evidence, never
         on anyone's opinion and never on the mere fact that work was
         done. It grants no authority-plane capability.
+
+        ``reaffirm`` (work order 6, D-TF-118): stewardship's decision to
+        keep a seat whose support changed. The seat is kept as it stands,
+        and the decision is recorded bound to the demonstrations that
+        support it now.
 
         Returns {"status": "APPLIED"|"CONVERGED"|"REJECTED", ...}."""
         specialist = self.specialist(specialist_id)
@@ -1142,10 +1151,13 @@ class TaskforceRoster:
                             " role"}
         seat = self.seat_for(specialist_id, capability, role)
         current = seat["status"] if seat else OUTSIDE
-        if current in MEMBER_STATES:
+        if current in MEMBER_STATES and not reaffirm:
             return {"status": "CONVERGED", "seat": seat,
                     "note": "the specialist already holds this seat (%s)"
                             % current}
+        if reaffirm and current not in MEMBER_STATES:
+            return {"status": "REJECTED",
+                    "note": "there is no held seat to keep (%s)" % current}
         ids = sorted(set(demonstration_ids or []))
         if not ids:
             return {"status": "REJECTED",
@@ -1173,6 +1185,21 @@ class TaskforceRoster:
                 return {"status": "REJECTED",
                         "note": "demonstration %r does not count toward a"
                                 " seat: %s" % (demonstration_id, held)}
+        if reaffirm:
+            with self.plan.transaction() as cur:
+                decision_id = self._decision(
+                    cur, "RETAIN", specialist_id, seat["seat_id"],
+                    capability, role, proposal_id, objective_id, ids, None,
+                    rationale, decided_by, now)
+                self.plan.emit_workforce_event(
+                    cur, "seat_reaffirmed:" + decision_id, "seat_reaffirmed",
+                    seat["seat_id"],
+                    {"specialist_id": specialist_id,
+                     "capability": capability, "role": role,
+                     "status": current, "demonstrations": ids,
+                     "decision_id": decision_id}, now)
+            return {"status": "APPLIED", "decision_id": decision_id,
+                    "seat": seat, "reaffirmed": True}
         with self.plan.transaction() as cur:
             membership = cur.execute(
                 "SELECT * FROM taskforce_memberships WHERE specialist_id"
@@ -1485,6 +1512,9 @@ class TaskforceRoster:
             entry["retained_seats"] += 1
             if seat_view["availability"] == "AVAILABLE":
                 entry["retained_available"] += 1
+        # Work order 6 (D-TF-119, correction C25): active means occupying a
+        # specialist now. A COLLECTED assignment's session is over; it is
+        # listed apart (query.assignment_occupancy places each one).
         active = [
             {"assignment_id": a["assignment_id"],
              "project_id": a["project_id"], "seat_id": a["seat_id"],
@@ -1493,7 +1523,14 @@ class TaskforceRoster:
              "capability": a["capability"], "role": a["role"],
              "selection_path": a["selection_path"],
              "decided_by": a["decided_by"], "status": a["status"]}
-            for a in self.assignments(statuses=OPEN_STATES)]
+            for a in self.assignments(statuses=BUSY_STATES)]
+        collected = [
+            {"assignment_id": a["assignment_id"],
+             "sequence_id": a["sequence_id"],
+             "specialist_id": a["specialist_id"],
+             "capability": a["capability"], "role": a["role"],
+             "status": a["status"]}
+            for a in self.assignments(statuses=("COLLECTED",))]
         demonstrations = [
             {"demonstration_id": d["demonstration_id"],
              "specialist_id": d["specialist_id"], "seat_id": d["seat_id"],
@@ -1510,6 +1547,7 @@ class TaskforceRoster:
             "outside_specialists": outside,
             "available_capabilities": capabilities,
             "active_assignments": active,
+            "collected_assignments": collected,
             "recent_demonstrations": demonstrations,
             "retention_candidates": self.retention_candidates(),
             "established_threshold": self.established_threshold,

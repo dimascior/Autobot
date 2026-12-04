@@ -1225,7 +1225,13 @@ class EngineerService:
             review=proposal["class"] == "REQUEST_REVIEW",
             # PROP-36: the unit's declared parts, each to be marked.
             declared_parts=proposal.get("declared_parts"),
-            mail=mail_on)
+            mail=mail_on,
+            # Work order 6 (D-TF-115): the obligation a review fills, named
+            # in its frozen prompt, so two reviews in the same words are
+            # two contracts; a review of a change carries the evidence
+            # contract (D-TF-114).
+            obligation=(proposal.get("review_of") or {}).get("obligation")
+            if proposal["class"] == "REQUEST_REVIEW" else None)
         address = self.store.put(prompt.encode("utf-8"))
         bound = dict(proposal)
         bound["requirement"] = dict(requirement)
@@ -1460,6 +1466,45 @@ class EngineerService:
             self.environment.defaults.get("allowed_scope") or {}
         return touches_frozen_surface(scope.get("paths") or [])
 
+    def _with_obligation(self, proposal, ro_conn, classes=None):
+        """Work order 6 (D-TF-115): the obligation a review fills, when its
+        proposal does not carry one yet (an orchestrated review unit's comes
+        from the driver, by its place among the unit's reviews): its slot is
+        the one the proposal names, else 1, under its objective's review
+        policy; its facts are lines at a commit when it reviews a source
+        change. Every other proposal is returned as it is."""
+        review_of = proposal.get("review_of")
+        if not getattr(self, "review_obligations", False) or \
+                proposal.get("class") != "REQUEST_REVIEW" or \
+                not isinstance(review_of, dict) or \
+                review_of.get("obligation") or \
+                not review_of.get("record_hash"):
+            return proposal
+        from autobot import review_evidence as rev
+        from .review_policy import policy_of
+        record_hash = review_of["record_hash"]
+        fin_class = (classes or {}).get(record_hash)
+        if fin_class is None and ro_conn is not None and \
+                self.store is not None:
+            row = ro_conn.execute(
+                "SELECT content_address FROM records WHERE record_hash = ?",
+                (record_hash,)).fetchone()
+            if row is not None:
+                fin_class = json.loads(self.store.get(
+                    row["content_address"]).decode("utf-8")).get(
+                        "finalization_class")
+        requirement = proposal.get("requirement") or {}
+        roles = sorted(requirement.get("roles") or {}) or ["reviewer"]
+        obligation = rev.obligation(
+            record_hash, review_of.get("slot") or 1,
+            policy_id=policy_of(self.plan, proposal.get("objective_id")),
+            capability=requirement.get("capability") or "verification",
+            role=roles[0],
+            subject=rev.GIT_SUBJECT if fin_class == "SOURCE_MODIFYING"
+            else rev.ARTIFACT_SUBJECT)
+        return dict(proposal, review_of=dict(review_of,
+                                             obligation=obligation))
+
     def _review_timing(self, proposal, ro_conn, classes=None):
         """D-TF-101: a review of a source change of work the standing
         objective received (or its own), under a scope that states the
@@ -1496,6 +1541,7 @@ class EngineerService:
     def _dispose_contract(self, proposal, cycle_id, ro_conn, now,
                           candidate=None):
         if candidate is None:
+            proposal = self._with_obligation(proposal, ro_conn)
             proposal = self._review_timing(proposal, ro_conn)
             proposal = self._freeze_prompt(proposal)
             candidate = compile_proposal(proposal, self.environment,
@@ -1632,6 +1678,7 @@ class EngineerService:
                 # The part is the workstream: its id is the key a project
                 # assignment in the same batch can name.
                 child["workstream"] = part_id
+            child = self._with_obligation(child, ro_conn, classes)
             child = self._review_timing(child, ro_conn, classes)
             validate_proposal(child)
             child = self._freeze_prompt(child)
@@ -1876,7 +1923,11 @@ class EngineerService:
             return {"proposal_id": proposal_id, "class": proposal["class"],
                     "status": existing["status"], "converged": True}
         if existing is None or budget_refused:
-            refusal = self._budget_refusal(proposal, "retention_decisions")
+            # Work order 6 (D-TF-118): a decision on a held seat whose
+            # support changed is the organization's upkeep, not an
+            # objective's retention.
+            refusal = None if proposal.get("seat_review") else \
+                self._budget_refusal(proposal, "retention_decisions")
             if refusal is not None:
                 return self._refuse_for_budget(
                     proposal_id, cycle_id, proposal, refusal,
@@ -1905,7 +1956,8 @@ class EngineerService:
                     proposal["specialist_id"], proposal["capability"],
                     proposal["role"], proposal["demonstrations"],
                     proposal["rationale"], now, proposal_id=proposal_id,
-                    objective_id=proposal["objective_id"])
+                    objective_id=proposal["objective_id"],
+                    reaffirm=bool(proposal.get("reaffirm")))
         else:
             project = self.plan.active_project(proposal["objective_id"])
             result = self.roster.release(

@@ -85,6 +85,11 @@ from autobot.git_executor import (
 )
 from autobot.models import ConflictError, instant
 from autobot.projection import project_prompt
+from autobot.publication_authority import (
+    STANDING_ALLOWANCE,
+    PublicationAuthority,
+    PublicationAuthorityError,
+)
 from autobot.transport import normalize_outcome, reconcile_dispatched
 from autobot.verifier_runner import ProductionVerifierRunner
 
@@ -244,6 +249,38 @@ def governed_session_args(provider, record, provider_args):
     return args + ["--disallowedTools=" + ",".join(UNGOVERNED_READ_TOOLS)]
 
 
+def proposed_effect(plan, store, attempt_id):
+    """The publication effect an attempt's result proposed (its
+    target_ref, expected_old and new_value, each a full object name or the
+    ref), or None. Read by the Taskforce's readiness and by the operator's
+    command alike; the authority plane binds it again before any permit."""
+    seat = plan.conn.execute(
+        "SELECT artifact_address FROM seats WHERE attempt_id = ?",
+        (attempt_id,)).fetchone()
+    if seat is None or not seat["artifact_address"]:
+        return None
+    try:
+        text = store.get(seat["artifact_address"]).decode("utf-8")
+    except Exception:
+        return None
+    effect = _loads(text, None)
+    if not isinstance(effect, dict):
+        import re
+        m = re.search(
+            r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
+            text, re.DOTALL)
+        effect = _loads(m.group(), {}) if m else {}
+    needed = ("target_ref", "expected_old", "new_value")
+    if not all(isinstance(effect.get(k), str) for k in needed):
+        return None
+    if not (is_object_name(effect["expected_old"])
+            and is_object_name(effect["new_value"])):
+        # D-TF-102: a ref or a short name identifies no candidate; what it
+        # names can change after it was verified and reviewed.
+        return None
+    return {k: effect[k] for k in needed}
+
+
 class Taskforce:
     def __init__(self, plan, sequencer, store, transport, runner=None,
                  pool=None, clock=None, ro_conn=None, repo_path=None,
@@ -279,6 +316,11 @@ class Taskforce:
         self.roster.hold_reader = lambda demo: demonstration_hold(
             self.plan, self.ro, self.store, demo)
         self.repo_path = repo_path
+        # Work order 6 (D-TF-110): the Taskforce asks for a publication; the
+        # authority plane decides. It reads the plan store, never writes it.
+        self.publication = PublicationAuthority(
+            sequencer, repo_path=repo_path,
+            plan_conn=getattr(plan, "conn", None))
         self.repository_context = repository_context
         self.gate_root = gate_root if gate_root is not None else getattr(
             transport, "_gate_root", None)
@@ -457,94 +499,94 @@ class Taskforce:
         return row is not None and \
             row["consumed_uses"] + row["reserved_uses"] < row["permitted_uses"]
 
-    def _standing_permit(self, sequence_id, now=None):
-        """DEC-35, DEC-40: verified fix work of the standing engineering
-        objective is published under the standing allowance you set once
-        (``[deployment] self_update`` with a repository to publish to;
-        three publications per driver start). The grant is the Sequencer's
-        own, one use for one sequence, recorded as a workforce event.
-        Nothing else is ever granted here: other work's permit stays
-        yours (cap-36)."""
-        allowance = getattr(self, "standing_publication", None)
-        if not allowance or allowance.get("left", 0) <= 0:
-            return False
-        from .problems import (review_before_publication, scope_holds,
-                               standing_eligible, standing_scope)
-        origin = self._originating_proposal(sequence_id)
-        basis = standing_eligible(self.plan, (origin or {}).get(
-            "objective_id")) if origin is not None else None
-        if basis is None or self._replaced(sequence_id):
-            return False
-        if self.ro.execute("SELECT 1 FROM permit_state WHERE sequence_id"
-                           " = ?", (sequence_id,)).fetchone() is not None:
-            return False  # one standing grant per sequence, never renewed
-        # Work order 5, sections 10 and 23: with a recorded scope, the
-        # grant stays inside it. The effect the verified attempt proposes
-        # goes to the scope's repository (by its root commits) and target
-        # ref, from the ref's current value; anything else stays yours.
-        scope = standing_scope(self.plan)
-        att = self.ro.execute(
-            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
-            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
-            (sequence_id,)).fetchone()
-        effect = self._proposed_effect(att["attempt_id"]) if att else None
-        if scope or basis != "standing":
-            if effect is None or self.repo_path is None:
-                return False
-            ok, _why = scope_holds(scope, self.repo_path,
-                                   effect["target_ref"])
-            from . import deployment
-            if not ok or deployment.ref_commit(
-                    self.repo_path, effect["target_ref"]) != \
-                    effect["expected_old"]:
-                return False
-        # D-TF-101: under a scope that states the rule, only a candidate an
-        # independent review accepted is published; until then the work
-        # waits at the boundary (O19).
-        review = None
-        if review_before_publication(self.plan, origin["objective_id"]):
-            review = self._accepting_review(sequence_id, att, effect)
-            if review is None:
-                return False
+    def _request_publication(self, sequence_id, attempt_id, effect,
+                             now=None):
+        """Work order 6 (D-TF-110): the Taskforce's whole publication role.
+        A verified candidate that has no permit is READY for the authority
+        once the review its work needs before publication exists (D-TF-101:
+        the standing objective's work and what it received); then the
+        Taskforce records a PublicationRequest naming exact work and the
+        review it rests on, and asks the authority plane to derive a permit.
+        It decides nothing: which source covers the request, if any, is the
+        authority's (``PublicationAuthority.derive_permits``); without one the
+        unit waits at the boundary (O19) with its request recorded.
+
+        Returns the permit derived, or None."""
+        from .problems import review_before_publication
         stamp = now or instant(self.clock.now())
-        # D-TF-102 (I-33): the paths the candidate itself changes. A
-        # contract's allowed scope is the delegation's, which covers the
-        # frozen authority surfaces; the allowance publishes none of them.
-        paths = None
-        if effect is not None and self.repo_path is not None:
-            paths, refused = self._standing_refusal(effect, scope)
-            if refused is not None:
-                self._emit("standing_permit_refused:%s:%s" % (
-                    sequence_id, att["attempt_id"]),
-                    "standing_permit_refused", sequence_id,
-                    dict(refused, objective_id=origin["objective_id"],
-                         attempt_id=att["attempt_id"],
-                         changed_paths=paths, **effect), stamp)
-                return False
-        facts = {"objective_id": origin["objective_id"],
-                 "left": allowance["left"] - 1, "rule": "DEC-35/DEC-40",
-                 "basis": basis}
-        if review is not None:
-            facts["review"] = review
+        origin = self._originating_proposal(sequence_id)
+        objective_id = (origin or {}).get("objective_id")
+        review = None
+        if review_before_publication(self.plan, objective_id):
+            review = self.publication.accepting_review(
+                sequence_id, attempt_id, effect["new_value"])
+            if review is None:
+                return None  # not ready: the review comes first (D-TF-101)
+        try:
+            request = self.publication.record_request(
+                sequence_id, effect["new_value"], effect["expected_old"],
+                objective_id=objective_id, review=review,
+                attempt_id=attempt_id, target_ref=effect["target_ref"],
+                requested_by={
+                    "by": "taskforce", "rule": "publication-readiness/v1",
+                    "objective_id": objective_id,
+                    "review_before_publication": review is not None,
+                    "ready_utc": stamp})
+        except PublicationAuthorityError as exc:
+            self._emit("publication_request_refused:%s:%s" % (
+                sequence_id, attempt_id), "publication_request_refused",
+                sequence_id, {"attempt_id": attempt_id,
+                              "objective_id": objective_id,
+                              "reason": str(exc)[:500], **effect}, stamp)
+            return None
+        derived = self.publication.derive_permits([sequence_id])
+        permit = derived[0] if derived else None
+        if permit is not None and permit["source_kind"] == STANDING_ALLOWANCE:
+            self._record_standing_grant(permit, stamp)
+        return permit
+
+    def _record_standing_grant(self, permit, stamp, settled=False):
+        """The organization's record of a publication the standing allowance
+        authorized (read by the self-update readings), naming the authority
+        plane's permit, request and allowance. ``settled``: written by a
+        later sweep because a crash came between the permit and this
+        record (``_settle_standing_records``)."""
+        request = self.publication.request(permit["request_id"]) or {}
+        allowance = self.publication.allowance(permit["source_id"]) or {}
+        checks = (permit.get("derivation") or {}).get("checks") or {}
+        facts = {"objective_id": request.get("objective_id"),
+                 "left": allowance.get("remaining_uses"),
+                 "rule": "DEC-35/DEC-40; work order 6 standing allowance",
+                 "basis": checks.get("standing_basis"),
+                 "permit_id": permit["permit_id"],
+                 "request_id": permit["request_id"],
+                 "allowance_id": permit["source_id"],
+                 "attempt_id": permit["attempt_id"],
+                 "target_ref": permit["target_ref"],
+                 "expected_old": permit["expected_old"],
+                 "new_value": permit["candidate_commit"],
+                 "changed_paths": request.get("changed_paths") or []}
+        if checks.get("review") is not None:
+            facts["review"] = checks["review"]
+        if settled:
+            facts["settled_after_restart"] = True
+        from .problems import _scope_digest, standing_scope
+        scope = standing_scope(self.plan)
         if scope:
-            from .problems import _scope_digest
             facts["scope_sha256"] = _scope_digest(scope)
-            facts["rule"] = "DEC-35/DEC-40; work order 5 standing scope"
-        if effect is not None:
-            facts.update(attempt_id=att["attempt_id"],
-                         target_ref=effect["target_ref"],
-                         expected_old=effect["expected_old"],
-                         new_value=effect["new_value"])
-        if paths is not None:
-            facts["changed_paths"] = paths
-        # D-TF-103: the intention, then the permit, then the record.
-        self._intend_standing_grant(sequence_id, facts, stamp)
-        self.sequencer.grant_permit(sequence_id, permitted_uses=1)
-        allowance["left"] -= 1
-        self._emit("standing_permit:%s" % sequence_id, "standing_permit",
-                   sequence_id, facts, stamp)
-        self._forget_standing_grant(sequence_id)
-        return True
+        self._emit("standing_permit:%s" % permit["sequence_id"],
+                   "standing_permit", permit["sequence_id"], facts, stamp)
+
+    def _settle_standing_records(self, now=None):
+        """A permit the standing allowance authorized whose organizational
+        record a crash lost (it is written after the authority's
+        transaction) is recorded by the next sweep, as it was decided."""
+        stamp = now or instant(self.clock.now())
+        for permit in self.publication.permits():
+            if permit["source_kind"] != STANDING_ALLOWANCE or \
+                    self._standing_grant(permit["sequence_id"]) is not None:
+                continue
+            self._record_standing_grant(permit, stamp, settled=True)
 
     # ------------------------- review before publication (D-TF-101)
 
@@ -604,105 +646,22 @@ class Taskforce:
         return out
 
     def _accepting_review(self, sequence_id, att, effect):
-        """The independent review that lets the standing allowance publish
-        a verified candidate, or None. Every review before publication of
-        the sequence's record is read, newest staffed first: the newest one
-        that finished and examined exactly this attempt's commit governs,
-        and must have accepted it (ACCEPT or ACCEPT_WITH_NOTES), by a
-        specialist who did not make it."""
+        """The independent review that accepted exactly this candidate
+        before publication, or None. Read by the authority plane, which
+        alone decides what it means for a permit
+        (``PublicationAuthority.accepting_review``); the Taskforce asks the
+        same question only to know when its work is ready to request."""
         if att is None or effect is None:
             return None
-        from .prompts import ACCEPTING_JUDGMENTS, REVIEW_EXAMINED
-        seq = self.ro.execute("SELECT record_hash FROM sequences WHERE"
-                              " sequence_id = ?", (sequence_id,)).fetchone()
-        if seq is None:
-            return None
-        authors = {r["specialist_id"] for r in self.plan.conn.execute(
-            "SELECT specialist_id FROM project_assignments WHERE sequence_id"
-            " = ? AND status != 'ABANDONED'", (sequence_id,)).fetchall()}
-        for row in self.plan.conn.execute(
-                "SELECT a.* FROM project_assignments a JOIN proposals p ON"
-                " p.sequence_id = a.sequence_id WHERE p.class ="
-                " 'REQUEST_REVIEW' ORDER BY a.rowid DESC").fetchall():
-            work = query.work_requirement(self.plan, row["sequence_id"])
-            review_of = ((work or {}).get("body") or {}).get(
-                "review_of") or {}
-            if not review_of.get("before_publication") or \
-                    review_of.get("record_hash") != seq["record_hash"]:
-                continue
-            execution = _loads(row["execution"], {}) or {}
-            examined = execution.get("candidate_review") or {}
-            said = execution.get("review") or {}
-            state = self.ro.execute(
-                "SELECT state FROM sequences WHERE sequence_id = ?",
-                (row["sequence_id"],)).fetchone()
-            if state is None or state["state"] != "COMPLETED" or \
-                    said.get("verdict") != REVIEW_EXAMINED or \
-                    said.get("judgment") is None or \
-                    examined.get("attempt_id") != att["attempt_id"] or \
-                    examined.get("commit") != effect["new_value"]:
-                continue
-            if said["judgment"] not in ACCEPTING_JUDGMENTS or \
-                    row["specialist_id"] in authors:
-                return None
-            return {"sequence_id": row["sequence_id"],
-                    "attempt_id": row["attempt_id"],
-                    "specialist_id": row["specialist_id"],
-                    "judgment": said["judgment"],
-                    "commit": effect["new_value"],
-                    "record_hash": seq["record_hash"]}
-        return None
+        return self.publication.accepting_review(
+            sequence_id, att["attempt_id"], effect["new_value"])
 
     def _proposed_effect(self, attempt_id):
         """The publication effect a verified attempt proposed (its result's
         target_ref, expected_old and new_value), or None."""
-        seat = self.plan.conn.execute(
-            "SELECT artifact_address FROM seats WHERE attempt_id = ?",
-            (attempt_id,)).fetchone()
-        if seat is None or not seat["artifact_address"]:
-            return None
-        try:
-            text = self.store.get(seat["artifact_address"]).decode("utf-8")
-        except Exception:
-            return None
-        effect = _loads(text, None)
-        if not isinstance(effect, dict):
-            import re
-            m = re.search(
-                r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
-                text, re.DOTALL)
-            effect = _loads(m.group(), {}) if m else {}
-        needed = ("target_ref", "expected_old", "new_value")
-        if not all(isinstance(effect.get(k), str) for k in needed):
-            return None
-        if not (is_object_name(effect["expected_old"])
-                and is_object_name(effect["new_value"])):
-            # D-TF-102: a ref or a short name identifies no candidate; what
-            # it names can change after it was verified and reviewed.
-            return None
-        return {k: effect[k] for k in needed}
+        return proposed_effect(self.plan, self.store, attempt_id)
 
-    # -------------------- the standing allowance's bounds (D-TF-102, D-TF-103)
-
-    def _standing_refusal(self, effect, scope):
-        """Why the standing allowance does not publish a candidate inside
-        its scope, or None, with the paths the candidate itself changes
-        (read from Git, never from what its session or its contract says):
-        ``(changed paths, refusal)``. I-33: none of them is a frozen
-        authority surface; publishing such a change is your own word's."""
-        from .problems import standing_excluded_paths, touches_frozen_surface
-        try:
-            paths = changed_paths(self.repo_path, effect["expected_old"],
-                                  effect["new_value"])
-        except ConflictError as exc:
-            return None, {"reason": "the paths it changes could not be read:"
-                                    " %s" % str(exc)[:300]}
-        frozen = touches_frozen_surface(paths, standing_excluded_paths(scope))
-        if frozen:
-            return paths, {"reason": "it changes a frozen authority surface"
-                                     " (I-33): %s" % ", ".join(frozen),
-                           "frozen": frozen}
-        return paths, None
+    # ------------ standing grants recorded before D-TF-110 (D-TF-103)
 
     def _intend_standing_grant(self, sequence_id, facts, stamp):
         """D-TF-103: what a standing grant will say is recorded before the
@@ -1714,10 +1673,80 @@ class Taskforce:
         verdict = extract_review_verdict(text)
         # DEC-25: what the reviewer concluded, beside whether it examined.
         judgment = extract_review_judgment(text)
+        execution = {"review": {"verdict": verdict, "judgment": judgment}}
+        grounding = self._ground_review(att, assignment, text, now)
+        if grounding is not None:
+            execution.update(grounding)
         self.roster.bind_execution(
             assignment["assignment_id"], None, None, now,
-            execution={"review": {"verdict": verdict, "judgment": judgment}})
+            execution=execution)
         return verdict
+
+    def _ground_review(self, att, assignment, text, now):
+        """Work order 6 (D-TF-114): a review bound to an obligation has its
+        facts checked here, deterministically, against the revision it was
+        given to review (the verified candidate's commit before publication,
+        else the revision its session was started at). The obligation and
+        the grounding are recorded with the review; a review whose facts do
+        not hold governs nothing (``review_evidence.grounding_governs``) and
+        stays on record, and its mismatch is admitted as a finding, the
+        engineering information the Engineer and the Delegator read.
+        Returns the execution fields, or None for a review with no
+        obligation (one frozen before obligations existed)."""
+        from autobot import review_evidence as rev
+        work = query.work_requirement(self.plan, att["sequence_id"]) or {}
+        obligation = ((work.get("body") or {}).get("review_of") or {}).get(
+            "obligation")
+        if not obligation:
+            return None
+        execution = _loads(assignment.get("execution"), {}) or {}
+        revision = (execution.get("candidate_review") or {}).get("commit") \
+            or execution.get("source_revision")
+        if rev.evidence_required(obligation) or (
+                text and rev.EVIDENCE_BEGIN in text):
+            grounding = rev.ground_review(text, revision,
+                                          repo_path=self.repo_path,
+                                          store=self.store)
+        else:
+            grounding = {"rule": rev.GROUNDING_RULE,
+                         "result": rev.NOT_REQUIRED, "revision": revision}
+        fields = {"review_obligation": obligation,
+                  "review_grounding": grounding}
+        if rev.grounding_governs(fields):
+            return fields
+        address = self.store.put(json.dumps(
+            grounding, sort_keys=True).encode("utf-8"))
+        reasons = grounding.get("reasons") or [grounding.get("reason") or ""]
+        finding = {"attempt_id": att["attempt_id"],
+                   "sequence_id": att["sequence_id"],
+                   "call_id": att.get("call_id"),
+                   "role": "review_evidence_verifier",
+                   "finding_class": "verification_gap",
+                   "affected_component": "review %s (obligation %s)" % (
+                       att["sequence_id"], obligation["obligation_id"]),
+                   "statement": ("The review's factual evidence did not hold"
+                                 " at %s (%s): %s" % (
+                                     str(revision)[:12],
+                                     grounding["result"],
+                                     "; ".join(r for r in reasons if r)
+                                     )[:900]),
+                   "significance": "high", "confidence": "high",
+                   "relation_to_requirement": "within",
+                   "suggested_follow_up": "request another review of the"
+                                          " same record; this one governs"
+                                          " nothing",
+                   "evidence_refs": [address]}
+        try:
+            admit_finding(self.plan, finding, now)
+        except FindingError:
+            pass
+        self._emit("review_evidence_mismatch:%s" % att["attempt_id"],
+                   "review_evidence_mismatch", att["sequence_id"],
+                   {"attempt_id": att["attempt_id"],
+                    "obligation_id": obligation["obligation_id"],
+                    "result": grounding["result"],
+                    "grounding_address": address}, now)
+        return fields
 
     def _record_terminal(self, att, result, now):
         """DEC-43: the attempt's terminal lease ends, and the CODEAPI
@@ -2056,12 +2085,11 @@ class Taskforce:
                     att, "BLOCKED_SCOPE_VIOLATION: %s" % unauthorized,
                     "it changes a path outside the contract's allowed scope:"
                     " %s" % ", ".join(unauthorized), now)
-            frozen = self._frozen_by_standing_work(att["sequence_id"], paths)
-            if frozen:
-                return self._blocked(
-                    att, "BLOCKED_FROZEN_SURFACE: %s" % frozen,
-                    "it changes a frozen authority surface, which a fix"
-                    " never does (I-33): %s" % ", ".join(frozen), now)
+            # Work order 6 (D-TF-112): a candidate that changes an
+            # authority surface is still a candidate. Whether a standing
+            # allowance may publish it is the authority's question, asked
+            # of the delegation; the operator's word may (I-33 holds at the
+            # permit, not at capture).
             return None, mint_candidate_receipt(
                 self.sequencer, self.store, att["attempt_id"],
                 repo_path=self.repo_path, treeish=treeish,
@@ -2070,19 +2098,6 @@ class Taskforce:
             return self._blocked(
                 att, "BLOCKED_NO_CANDIDATE: %s" % str(exc)[:300],
                 str(exc)[:300], now)
-
-    def _frozen_by_standing_work(self, sequence_id, paths):
-        """The frozen authority surfaces among ``paths`` when the sequence
-        is the standing objective's own work or work it received; [] for
-        any other."""
-        from .problems import (standing_eligible, standing_excluded_paths,
-                               standing_scope, touches_frozen_surface)
-        origin = self._originating_proposal(sequence_id)
-        if origin is None or standing_eligible(
-                self.plan, origin.get("objective_id")) is None:
-            return []
-        return touches_frozen_surface(
-            paths, standing_excluded_paths(standing_scope(self.plan)))
 
     def _blocked(self, att, code, words, now):
         with self.plan.transaction() as cur:
@@ -2429,6 +2444,7 @@ class Taskforce:
             if result["state"] == "READY":
                 report["ready"].append(row["sequence_id"])
         self._settle_standing_grants()
+        self._settle_standing_records(now)
         self._resume_publications(report)
         for row in self._sequences_in(["VERIFIED"]):
             record = self._record_payload(row["record_hash"])
@@ -2447,17 +2463,23 @@ class Taskforce:
                 continue
             if self._replaced(row["sequence_id"]):
                 continue  # its run replaced or retired it: never published
-            if not self._permit_available(row["sequence_id"]) and \
-                    not self._standing_permit(row["sequence_id"], now):
-                continue  # cap-36: publication permits are yours
             if self.repo_path is None:
                 continue
             effect = self._proposed_effect(att["attempt_id"])
             if effect is None:
                 continue  # the specialist proposed no executable effect
-            if not self._grant_covers(row["sequence_id"],
-                                      att["attempt_id"], effect):
-                continue  # the standing grant names another candidate
+            if not self._permit_available(row["sequence_id"]) and \
+                    self._request_publication(row["sequence_id"],
+                                              att["attempt_id"], effect,
+                                              now) is None:
+                continue  # O19: no authority covers it (cap-36)
+            if not self._permit_available(row["sequence_id"]):
+                continue
+            if not (self._grant_covers(row["sequence_id"],
+                                       att["attempt_id"], effect)
+                    and self.publication.permit_covers(
+                        row["sequence_id"], att["attempt_id"], effect)):
+                continue  # the permit binds other work
             minted = self.sequencer.begin_commit(
                 row["sequence_id"], att["attempt_id"],
                 effect["target_ref"], effect["expected_old"],

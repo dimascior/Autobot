@@ -613,7 +613,12 @@ class AuthorityRuntime:
             coordinator_policy=coordinator_policy,
             orchestrator_policy=orchestrator_policy,
             tracer=tracer, self_update=self.self_update,
-            mail_settings=self.mail_settings)
+            mail_settings=self.mail_settings,
+            # D-TF-111: the launch identity the standing allowance is read
+            # from and valid for (set by the command before the first run).
+            launch=getattr(self, "launch", None),
+            # D-TF-114, D-TF-115: the production setting.
+            review_obligations=True)
         return self._driver
 
     # -------------------------------------------------------------- public
@@ -856,8 +861,13 @@ class AuthorityRuntime:
         return report
 
     def taskforce_report(self):
-        """The persistent organization's state report (query layer)."""
-        return query.taskforce_report(self.plan)
+        """The persistent organization's state report (query layer), with
+        each assignment placed by what it is now (D-TF-119)."""
+        ro = readonly_view(self._authority_db_path)
+        try:
+            return query.taskforce_report(self.plan, ro)
+        finally:
+            ro.close()
 
     def projects_report(self):
         """Every project with its temporary team (query layer)."""

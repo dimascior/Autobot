@@ -400,6 +400,12 @@ def pair_closure(plan, ro, roster, pair):
         "SELECT node_key FROM orchestration_nodes WHERE capability = ? AND"
         " organizational_role = ? AND realization_kind = 'TASK_CONTRACT'"
         " ORDER BY node_key LIMIT 20", (capability, role)).fetchall()]
+    support = None
+    if seat is not None and seat["status"] in MEMBER_STATES:
+        # Work order 6 (D-TF-117): what the seat stands on now, read with
+        # the reviews of each demonstration's own result.
+        from .seat_support import seat_support
+        support = seat_support(plan, ro, roster, seat)
     return {
         "specialist_id": specialist_id, "capability": capability,
         "role": role,
@@ -426,7 +432,8 @@ def pair_closure(plan, ro, roster, pair):
             "decided_utc": latest["decided_utc"]} if latest else None,
         "organizational_demand": {"asked": bool(asking), "units": asking},
         "charged_to": charged_to,
-        "retention_budget": budget}
+        "retention_budget": budget,
+        "seat_support": support}
 
 
 def _decision_facts(closure):
@@ -443,11 +450,16 @@ def _decision_facts(closure):
             for c in closure]
 
 
-def _scope(closure):
+def _scope(closure, support=False):
     """Whether stewardship has anything to decide on a closure: an OUTSIDE
-    pair with undecided qualifying work from orchestrated units."""
+    pair with undecided qualifying work from orchestrated units, or (a
+    trigger the support reconciliation minted, work order 6) a seat whose
+    support lost what it stood on."""
     for c in closure:
         if c["current_standing"] == OUTSIDE and c["qualifying_demonstrations"]:
+            return "PENDING", None
+        if support and c["current_standing"] in MEMBER_STATES and \
+                (c.get("seat_support") or {}).get("lost"):
             return "PENDING", None
     reasons = []
     for c in closure:
@@ -510,7 +522,8 @@ class StewardshipTriggerBuilder(object):
                     "independence": INDEPENDENCE_RULE,
                     "affected": closure}
         delta = sorted(delta_ids)
-        status, note = _scope(closure)
+        status, note = _scope(closure,
+                              support=origin == "support-reconciliation")
         cur.execute(
             "INSERT OR IGNORE INTO stewardship_triggers (trigger_id,"
             " trigger_kind, before_demonstration_digest,"
@@ -551,6 +564,33 @@ def view_of(planner_input_payload):
     snapshot = planner_input_payload["snapshot"]
     candidates, asked, budgets = [], [], {}
     for c in snapshot.get("affected") or []:
+        support = c.get("seat_support") or {}
+        if c["current_standing"] in MEMBER_STATES and support.get("lost"):
+            # Work order 6 (D-TF-118): a held seat whose support lost what
+            # it stood on: keep the specialist (on what counts now) or
+            # release.
+            demos = [{"demonstration_id": e["demonstration_id"],
+                      "support": e["support"], "counts": e["counts"],
+                      "review": e.get("review"),
+                      "held": None if e["counts"]
+                      else e.get("held") or e["support"]}
+                     for e in support.get("demonstrations") or []]
+            candidates.append({
+                "specialist_id": c["specialist_id"],
+                "capability": c["capability"], "role": c["role"],
+                "seat": {"seat_id": support["seat_id"],
+                         "status": c["current_standing"],
+                         "established": support.get("established")},
+                "support_review": True,
+                "acknowledged_support": support["acknowledged"],
+                "current_support": support["counted"],
+                "lost_support": support["lost"],
+                "qualifying": support["count"],
+                "held": len([d for d in demos if not d["counts"]]),
+                "not_qualifying": len(c["not_qualifying_demonstrations"]),
+                "demonstrations": demos,
+                "charged_to": c["charged_to"]})
+            continue
         if c["current_standing"] != OUTSIDE:
             continue
         listed = set(c["qualifying_demonstrations"]) | set(
@@ -829,6 +869,14 @@ class StewardshipService(object):
             proposal = proposal_for(item, {"charged_to": charged_to},
                                     self.snapshot(),
                                     reasoning_id.split(":", 1)[-1])
+            if closures[key]["current_standing"] in MEMBER_STATES:
+                # Work order 6 (D-TF-118): a decision on a held seat whose
+                # support changed: keeping it is recorded on what supports
+                # it now; it is the organization's upkeep, charged to no
+                # objective's retention budget.
+                proposal["seat_review"] = True
+                if item["class"] == "RETAIN_SPECIALIST":
+                    proposal["reaffirm"] = True
             result = dict(self.apply_decision(proposal, now)
                           if self.apply_decision else
                           {"status": "REFUSED",

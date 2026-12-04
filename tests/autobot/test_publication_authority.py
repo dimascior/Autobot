@@ -34,6 +34,10 @@ from autobot.git_adapter import (
 )
 from autobot.git_executor import observe_and_resolve
 from autobot.models import instant
+from autobot.publication_authority import (
+    DELEGATION_EXCLUDED_AUTHORITY_SURFACES,
+    delegation_scope,
+)
 
 from intelligence import deployment, problems
 from intelligence import outcomes as units
@@ -200,15 +204,54 @@ class CaptureTests(_World):
         self.assertIn("allowed scope: outside.txt",
                       self._o18(expected_old=base, new_value=head))
 
-    def test_a_received_fix_never_changes_a_frozen_surface(self):
-        self._standing(scope=self._frozen_scope())
-        self.assertIn("a frozen authority surface, which a fix never does"
-                      " (I-33): " + SCOPE, self._o18())
+    def _waits_for_your_word(self):
+        """A received fix that changes a surface the scope excludes: it is
+        verified and reviewed, its request recorded, and the standing
+        allowance does not cover it (work order 6, D-TF-112)."""
+        self._start({"builder": [_result(self._effect())],
+                     "reviewer": [_review()]})
+        fix = self._binding("implement")["sequence_id"]
+        self.assertEqual(self._state(fix), "VERIFIED", self._snapshot())
+        self.assertEqual(self._main(), self.sha_old)
+        publication = self.driver.taskforce.publication
+        (request,) = publication.requests(fix)
+        self.assertIsNone(publication.permit_for(fix))
+        reasons = [r for e in publication.evaluations(request["request_id"])
+                   for source in e["reasons"] for r in source["reasons"]]
+        self.assertIn("it changes delegation-excluded authority surfaces: "
+                      + SCOPE, reasons)
+        return fix, request
 
-    def test_the_standing_objectives_own_work_never_does_either(self):
+    def test_a_received_fix_to_a_frozen_surface_waits_for_your_word(self):
+        self._standing(scope=self._frozen_scope())
+        fix, request = self._waits_for_your_word()
+        self.assertEqual(request["changed_paths"], [SCOPE + "/two.txt"])
+        self.assertEqual(self._grants(), [])
+
+    def test_the_standing_objectives_own_work_waits_for_it_too(self):
         self._standing(received=False, scope=self._frozen_scope())
         with mock.patch.object(problems, "is_standing", return_value=True):
-            self.assertIn("(I-33)", self._o18())
+            self._start({"builder": [_result(self._effect())],
+                         "reviewer": [_review()]})
+        fix = self._binding("implement")["sequence_id"]
+        self.assertEqual(self._state(fix), "VERIFIED", self._snapshot())
+        self.assertEqual(self._main(), self.sha_old)
+
+    def test_your_word_publishes_what_the_allowance_does_not_cover(self):
+        self._standing(scope=self._frozen_scope())
+        fix, request = self._waits_for_your_word()
+        authorization = self.driver.taskforce.publication.\
+            record_operator_authorization(
+                [{"sequence_id": fix, "commit": self.sha_new,
+                  "expected_old": self.sha_old}],
+                {"words": "Yes, publish it"})
+        self._run_on()
+        self.assertEqual(self._main(), self.sha_new)
+        permit = self.driver.taskforce.publication.permit_for(fix)
+        self.assertEqual((permit["source_kind"], permit["request_id"]),
+                         ("OPERATOR_AUTHORIZATION", request["request_id"]))
+        (entry,) = authorization["entries"]
+        self.assertEqual(permit["source_id"], entry["entry_id"])
 
     def test_your_own_objective_may(self):
         self._standing(received=False, scope=self._frozen_scope())
@@ -218,95 +261,84 @@ class CaptureTests(_World):
             "sequence_id"]), "VERIFIED")
 
 
-class StandingBoundTests(standing._Case):
-    """D-TF-102: the standing allowance reads what the candidate itself
-    changes, and publishes no change to a frozen authority surface."""
+class DelegationScopeTests(unittest.TestCase):
+    """D-TF-102 under work order 6 (D-TF-112): the standing allowance reaches
+    what the delegation reaches, read from the paths the candidate itself
+    changes; a delegation-excluded authority surface is reached only by a
+    delegation that names it."""
 
-    _taskforce = standing.PermitTests._taskforce
-    _accepted = standing.PermitTests._accepted
-    REVIEW = standing.PermitTests.REVIEW
+    ORDINARY = {"delegation_id": "dg_ordinary",
+                "allowed_scope": {"paths": ["docs", "src/autobot",
+                                            "src/intelligence", "tests"],
+                                  "artifact_paths": []}}
 
-    def _asked(self, old, new, scope=None):
-        standing_id, scope_record, _digest = self._standing()
-        if scope:
-            problems.record_standing_scope(
-                self.plan, scope(scope_record), self.now)
-        entry = self._admitted()
-        self._accepted()
-        _git(self.repo, "update-ref", MAIN, old)
-        tf = self._taskforce({"target_ref": MAIN, "expected_old": old,
-                              "new_value": new}, entry["objective_id"])
-        granted = tf._standing_permit("sq_fix", self.now)
-        return granted, tf
+    def _scope(self, paths, delegation=None, excluded=None):
+        return delegation_scope(paths, delegation or self.ORDINARY, excluded)
 
-    def test_a_change_to_a_frozen_surface_is_not_granted(self):
-        head = _commit(self.repo, self.old, {
-            "src/intelligence/candidates.py": "fixed = True\n",
-            "src/autobot/sequencer.py": "opened = True\n"})
-        granted, tf = self._asked(self.old, head)
-        self.assertFalse(granted)
-        tf.sequencer.grant_permit.assert_not_called()
-        self.assertEqual(tf.standing_publication["left"], 3)
-        (key, kind, subject, facts, _now) = tf._emit.call_args[0]
-        self.assertEqual((key, kind, subject), (
-            "standing_permit_refused:sq_fix:at_fix",
-            "standing_permit_refused", "sq_fix"))
-        self.assertEqual(facts["frozen"], ["src/autobot/sequencer.py"])
-        self.assertEqual(facts["changed_paths"], [
-            "src/autobot/sequencer.py", "src/intelligence/candidates.py"])
+    def test_a_change_to_a_frozen_surface_is_not_covered(self):
+        scope = self._scope(["src/autobot/sequencer.py",
+                             "src/intelligence/candidates.py"])
+        self.assertFalse(scope["holds"])
+        self.assertEqual(scope["excluded_surfaces_touched"], [
+            {"path": "src/autobot/sequencer.py",
+             "surfaces": ["src/autobot/sequencer.py"]}])
+        self.assertEqual(scope["inside"], ["src/intelligence/candidates.py"])
 
-    def test_a_frozen_surface_renamed_away_is_not_granted(self):
-        base = _commit(self.repo, self.old, {
-            "src/autobot/db.py": "one line\n" * 40})
-        _git(self.repo, "checkout", "-q", "--detach", base)
-        (self.repo / "src/intelligence").mkdir(parents=True)
-        _git(self.repo, "mv", "src/autobot/db.py",
-             "src/intelligence/moved.py")
-        _git(self.repo, "commit", "-q", "-m", "rename")
-        granted, tf = self._asked(base, _git(self.repo, "rev-parse", "HEAD"))
-        self.assertFalse(granted)
-        self.assertEqual(tf._emit.call_args[0][3]["frozen"],
+    def test_the_publication_policy_itself_is_not_covered(self):
+        for path in ("src/autobot/publication_authority.py",
+                     "src/autobot/review_evidence.py",
+                     "src/autobot/git_executor.py",
+                     "src/intelligence/review_policy.py",
+                     "src/autobot/schemas/delegation_contract.schema.json"):
+            with self.subTest(path):
+                self.assertFalse(self._scope([path])["holds"])
+
+    def test_a_frozen_surface_renamed_away_is_not_covered(self):
+        # Without rename detection a rename is its old path and its new one.
+        scope = self._scope(["src/autobot/db.py",
+                             "src/intelligence/moved.py"])
+        self.assertEqual([hit["path"] for hit in
+                          scope["excluded_surfaces_touched"]],
                          ["src/autobot/db.py"])
 
-    def test_a_surface_the_recorded_scope_names_stays_frozen(self):
-        head = _commit(self.repo, self.old, {"src/own/rule.py": "x = 1\n"})
+    def test_a_surface_the_recorded_scope_names_is_excluded_too(self):
+        excluded = list(DELEGATION_EXCLUDED_AUTHORITY_SURFACES) + ["src/own"]
+        delegation = {"allowed_scope": {"paths": ["src"]}}
+        self.assertFalse(self._scope(["src/own/rule.py"], delegation,
+                                     excluded)["holds"])
 
-        def scope(record):
-            record["admission"]["candidates"]["excluded_paths"].append(
-                "src/own")
-            return record
-        granted, tf = self._asked(self.old, head, scope)
-        self.assertFalse(granted)
-        self.assertEqual(tf._emit.call_args[0][3]["frozen"], ["src/own"])
+    def test_a_delegation_that_names_a_surface_reaches_it(self):
+        kernel = {"delegation_id": "dg_kernel",
+                  "allowed_scope": {"paths": ["src/autobot/sequencer.py"]}}
+        self.assertTrue(self._scope(["src/autobot/sequencer.py"],
+                                    kernel)["holds"])
+        self.assertFalse(self._scope(["src/autobot/db.py"], kernel)["holds"])
 
-    def test_paths_that_cannot_be_read_grant_nothing(self):
-        granted, tf = self._asked(self.old, "c" * 40)
-        self.assertFalse(granted)
-        self.assertIn("could not be read", tf._emit.call_args[0][3]["reason"])
+    def test_a_path_outside_the_delegation_is_named(self):
+        scope = self._scope(["verification/scan/verify.py",
+                             "docs/notes/a.md"])
+        self.assertEqual(scope["outside_delegation"],
+                         ["verification/scan/verify.py"])
+        self.assertFalse(scope["holds"])
 
-    def test_a_grant_names_the_paths_its_candidate_changes(self):
-        head = _commit(self.repo, self.old, {
-            "src/intelligence/candidates.py": "fixed = True\n",
-            "src/intelligence/test_fixed.py": "def test_it():\n    pass\n"})
-        granted, tf = self._asked(self.old, head)
-        self.assertTrue(granted)
-        self.assertEqual(tf._emit.call_args[0][3]["changed_paths"], [
-            "src/intelligence/candidates.py",
-            "src/intelligence/test_fixed.py"])
+    def test_ordinary_self_repair_surfaces_are_covered(self):
+        paths = ["src/intelligence/taskforce.py", "src/intelligence/mail.py",
+                 "src/intelligence/engineer.py", "src/intelligence/query.py",
+                 "src/intelligence/orchestrator.py",
+                 "src/autobot/autoswarm_transport.py", "tests/autobot/x.py",
+                 "docs/notes/a.md"]
+        self.assertTrue(self._scope(paths)["holds"])
 
-    def test_a_result_naming_a_ref_proposes_no_effect(self):
-        standing_id, _scope, _digest = self._standing()
-        self._accepted()
-        tf = self._taskforce({"target_ref": MAIN, "expected_old": self.old,
-                              "new_value": "refs/heads/candidate"},
-                             standing_id)
-        self.assertIsNone(tf._proposed_effect("at_fix"))
-        self.assertFalse(tf._standing_permit("sq_fix", self.now))
+    def test_the_dashboard_is_ordinary_work(self):
+        self.assertTrue(self._scope(
+            ["src/intelligence/dashboard/views.py"])["holds"])
 
 
 class StandingGrantRecordTests(_World):
-    """D-TF-103: a standing grant's record survives a crash, names the one
-    candidate it is for, and is never read into a permit you granted."""
+    """D-TF-103 under work order 6: the permit and its authority record are
+    one transaction; the organization's record of a standing grant survives
+    a crash after it, names the one candidate it is for, and is never read
+    into a permit you granted."""
 
     def _accepted_and_waiting(self):
         self._standing()
@@ -323,7 +355,7 @@ class StandingGrantRecordTests(_World):
 
     def test_a_crash_after_the_permit_keeps_the_grants_record(self):
         fix = self._accepted_and_waiting()
-        self.driver.taskforce.standing_publication = {"left": 3}
+        support.standing_allowance(self.driver, self.repo)
         emit = Taskforce._emit
 
         def killed(tf, key, *args):
@@ -334,32 +366,42 @@ class StandingGrantRecordTests(_World):
             with self.assertRaises(RuntimeError):
                 self._sweep()
         self.assertEqual(self._permit(fix), (1, 0, 0))
-        self.assertEqual((self._grants(), len(self._intended())), ([], 1))
-        # The next start records it as it was decided, and publishes.
-        self.driver.taskforce.standing_publication = {"left": 3}
+        permit = self.driver.taskforce.publication.permit_for(fix)
+        self.assertEqual(permit["source_kind"], "STANDING_ALLOWANCE")
+        self.assertEqual(self._grants(), [])
+        # The next sweep records it as it was decided, and publishes.
         self._run_on()
         (grant,) = self._grants()
         self.assertTrue(grant["settled_after_restart"])
         self.assertEqual((grant["new_value"], grant["review"]["judgment"],
-                          grant["changed_paths"]),
-                         (self.sha_new, "ACCEPT", [SCOPE + "/two.txt"]))
+                          grant["changed_paths"], grant["permit_id"]),
+                         (self.sha_new, "ACCEPT", [SCOPE + "/two.txt"],
+                          permit["permit_id"]))
         self.assertEqual(self._intended(), [])
         self.assertEqual(self._main(), self.sha_new)
         self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
 
-    def test_a_crash_before_the_permit_withdraws_the_grant(self):
+    def test_a_crash_inside_the_grant_leaves_neither_permit_nor_record(self):
         fix = self._accepted_and_waiting()
-        self.driver.taskforce.standing_publication = {"left": 3}
-        with mock.patch.object(self.rt.sequencer, "grant_permit",
-                               side_effect=RuntimeError("killed")):
+        support.standing_allowance(self.driver, self.repo)
+        from autobot import publication_authority
+        append = publication_authority.journal.append
+
+        def killed(cur, payload):
+            if payload.get("rule") == "ch2:grant-permit":
+                raise RuntimeError("killed")
+            return append(cur, payload)
+        with mock.patch.object(publication_authority.journal, "append",
+                               killed):
             with self.assertRaises(RuntimeError):
                 self._sweep()
-        self.assertEqual(len(self._intended()), 1)
+        self.assertEqual(self._rows("SELECT * FROM permit_state"), [])
+        self.assertEqual(self._rows("SELECT * FROM publication_permits"), [])
         # A start without the allowance, then your own word.
-        self.driver.taskforce.standing_publication = None
-        self._sweep()
-        self.assertEqual(self._intended(), [])
-        self.rt.sequencer.grant_permit(fix, permitted_uses=1)
+        self.driver.taskforce.publication.current_launch = "ln_other"
+        self.driver.taskforce.publication.record_operator_authorization(
+            [{"sequence_id": fix, "commit": self.sha_new,
+              "expected_old": self.sha_old}], {"words": "Yes, publish it"})
         self._run_on()
         self.assertEqual(self._main(), self.sha_new)
         self.assertEqual(self._grants(), [])
@@ -372,8 +414,10 @@ class StandingGrantRecordTests(_World):
         (grant,) = self._grants()
         self.assertNotIn("settled_after_restart", grant)
         self.assertEqual(grant["left"], 2)
-        self.assertEqual(
-            self.driver.taskforce.standing_publication["left"], 2)
+        (allowance,) = self.driver.taskforce.publication.allowances()
+        self.assertEqual((allowance["remaining_uses"],
+                          grant["allowance_id"]),
+                         (2, allowance["allowance_id"]))
 
     def test_a_standing_grant_covers_only_its_candidate(self):
         fix = self._accepted_and_waiting()
@@ -596,7 +640,8 @@ class RefusedPublicationTests(_World):
         self.assertEqual(self._execution(self._binding("implement-review")[
             "sequence_id"])["candidate_review"]["commit"], third)
         # The next start's allowance publishes exactly what was accepted.
-        self.driver.taskforce.standing_publication = {"left": 3}
+        support.standing_allowance(self.driver, self.repo,
+                                   launch_id="ln_" + "0" * 31 + "2")
         self._run_on()
         self.assertEqual(self._main(), third)
         self.assertEqual([g["new_value"] for g in self._grants()],

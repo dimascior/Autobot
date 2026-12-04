@@ -159,6 +159,28 @@ def review_authors(plan, ro, work):
                 " sequence_id = ? AND status != 'ABANDONED'",
                 (row["sequence_id"],)).fetchall():
             authors.add(assignment["specialist_id"])
+    # Work order 6 (D-TF-116): under a policy of reviews independent of
+    # each other, a review is also staffed apart from whoever did the
+    # other reviews of the same record.
+    from autobot.review_evidence import POLICIES
+    obligation = (work["body"].get("review_of") or {}).get("obligation") \
+        or {}
+    policy = POLICIES.get(obligation.get("review_policy")) or {}
+    if policy.get("independence") == "distinct-from-author-and-each-other":
+        mine = work["proposal"].get("sequence_id")
+        for row in plan.conn.execute(
+                "SELECT sequence_id, body FROM proposals WHERE class ="
+                " 'REQUEST_REVIEW' AND status = 'ADMITTED' AND sequence_id"
+                " IS NOT NULL").fetchall():
+            if row["sequence_id"] == mine or ((_loads(row["body"], {}) or {})
+                                              .get("review_of") or {}).get(
+                    "record_hash") != record_hash:
+                continue
+            for assignment in plan.conn.execute(
+                    "SELECT specialist_id FROM project_assignments WHERE"
+                    " sequence_id = ? AND status != 'ABANDONED'",
+                    (row["sequence_id"],)).fetchall():
+                authors.add(assignment["specialist_id"])
     return sorted(authors)
 
 
@@ -395,11 +417,17 @@ def task(plan, ro, proposal_row):
         predecessors.append({
             "edge_id": "review-of", "edge_kind": "RECORD",
             "target": reviewed, "observation_requirement": "ACCEPTANCE"})
+    governs = None
+    if proposal_row["class"] == "REQUEST_REVIEW" and sequence_id:
+        # Work order 6 (D-TF-114): whether this review's facts held.
+        from .review_policy import review_governs
+        governs = review_governs(plan, sequence_id)
     return {
         "review_verdict": review_verdict(assignments)
         if proposal_row["class"] == "REQUEST_REVIEW" else None,
         "review_judgment": review_judgment(assignments)
         if proposal_row["class"] == "REQUEST_REVIEW" else None,
+        "review_governs": governs,
         "proposal_id": proposal_row["proposal_id"],
         "class": proposal_row["class"],
         "proposal_status": proposal_row["status"],
@@ -1269,7 +1297,64 @@ def artifact_graph(plan, ro, objective_id):
 
 # ------------------------------------------------------ taskforce report
 
-def taskforce_report(plan):
+OCCUPANCY_RULE = "assignment-occupancy/v1"
+WAITING_AUTHORITY_STATES = ("VERIFIED", "COMMITTING", "COMMITTED")
+
+
+def assignment_occupancy(plan, ro):
+    """Work order 6 (D-TF-119, correction C25): every assignment in one of
+    four places, none dropped.
+
+    CURRENT_OCCUPANCY     the specialist is occupied by it now (SELECTED,
+                          DISPATCHED, EXECUTING): availability reads these
+    WAITING_AUTHORITY     its session is done and collected, and its unit
+                          waits at the authority boundary (the sequence is
+                          VERIFIED, COMMITTING or COMMITTED, not replaced)
+    STRANDED_HISTORICAL   collected, and its unit was replaced or retired
+                          by its run (binding SUPERSEDED or FAILED): kept
+                          for evidence, occupying nobody
+    SETTLED_HISTORY       every other assignment: its attempt concluded
+
+    A COLLECTED assignment occupies no specialist; the Taskforce report
+    used to list every one as active."""
+    from .workforce import BUSY_STATES
+    out = {"rule": OCCUPANCY_RULE, "current_occupancy": [],
+           "waiting_authority": [], "stranded_historical": [],
+           "settled_history": []}
+    for row in plan.conn.execute(
+            "SELECT * FROM project_assignments ORDER BY rowid").fetchall():
+        a = dict(row)
+        entry = {k: a.get(k) for k in (
+            "assignment_id", "sequence_id", "attempt_id", "specialist_id",
+            "capability", "role", "status")}
+        if a["status"] in BUSY_STATES:
+            out["current_occupancy"].append(entry)
+            continue
+        state = None
+        if ro is not None and a.get("sequence_id"):
+            seq = ro.execute("SELECT state FROM sequences WHERE sequence_id"
+                             " = ?", (a["sequence_id"],)).fetchone()
+            state = seq["state"] if seq else None
+        binding = plan.authority_binding_for_sequence(a["sequence_id"]) \
+            if a.get("sequence_id") and hasattr(
+                plan, "authority_binding_for_sequence") else None
+        entry.update(sequence_state=state,
+                     binding_status=(binding or {}).get("status"))
+        if a["status"] != "COLLECTED":
+            out["settled_history"].append(entry)
+        elif (binding or {}).get("status") in ("SUPERSEDED", "FAILED"):
+            out["stranded_historical"].append(entry)
+        elif state in WAITING_AUTHORITY_STATES:
+            out["waiting_authority"].append(entry)
+        else:
+            out["settled_history"].append(entry)
+    out["counts"] = {k: len(out[k]) for k in (
+        "current_occupancy", "waiting_authority", "stranded_historical",
+        "settled_history")}
+    return out
+
+
+def taskforce_report(plan, ro=None):
     """The PERSISTENT organization's state report: the Taskforce's
     members and the seats they hold (and, for every one, the evidence it
     was retained on), established and inactive seats, available retained
@@ -1310,6 +1395,9 @@ def taskforce_report(plan):
             for s in roster.specialists()],
         "established_threshold": view["established_threshold"],
         "open_assignments": len(roster.assignments(statuses=OPEN_STATES)),
+        # D-TF-119: the assignments by what they are now; the authority
+        # reader tells a unit waiting for authority from a replaced one.
+        "assignment_occupancy": assignment_occupancy(plan, ro),
     }
 
 

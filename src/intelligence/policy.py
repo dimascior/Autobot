@@ -615,6 +615,19 @@ from its demonstrations.
 - Each decision is charged to the retention budget of the objective named in
   the candidate's charged_to (budgets, below); a decision past a budget is
   refused.
+- A candidate with "support_review": true already holds a seat ("seat"), and
+  the support the organization last acknowledged for it lost demonstrations
+  (lost_support): a later review rejected the very results it stood on.
+  current_support lists the demonstrations that count now, each in
+  "demonstrations" with how it stands ("support": SUPPORTED,
+  REJECTED_BY_REVIEW, SUPERSEDED, UNREVIEWED or HELD). The roster already
+  moved an established seat whose current support is below
+  established_threshold back to RETAINED. Decide whether the organization
+  keeps this specialist in this capability and role: RETAIN_SPECIALIST keeps
+  the seat on what counts now (bind demonstrations that count);
+  RELEASE_SPECIALIST lets it go ("poor_performance" when its reviewed work
+  was rejected, "capacity" or "obsolete_capability" when the seat is not
+  needed). This decision is not charged to a budget.
 - Name specialists by specialist_id only.
 
 Answer with exactly one JSON object:
@@ -1276,6 +1289,14 @@ class ReasoningEngineerPolicy(EngineerPolicy):
                     return None
                 proposal["review_of"] = {
                     "record_hash": target["record_hash"]}
+                # Work order 6 (D-TF-115): a deliberate further review of
+                # the same record names its independence slot; without one
+                # it is the record's first (a restart that proposes it
+                # again converges on the same obligation).
+                if isinstance(review_of.get("slot"), int) and \
+                        not isinstance(review_of.get("slot"), bool) and \
+                        review_of["slot"] >= 1:
+                    proposal["review_of"]["slot"] = review_of["slot"]
             batch["work"].add(objective_id)
         elif cls == "DECOMPOSE_TASK":
             parts = []

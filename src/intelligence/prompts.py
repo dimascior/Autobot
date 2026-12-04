@@ -383,6 +383,42 @@ REVIEW_CONTRACT = (
     "--- END CONTRACT ---"
 )
 
+# Work order 6 (D-TF-115): the organizational reason a review exists. Its
+# line in the frozen prompt is what makes two reviews in the same words two
+# contracts: each names its own obligation.
+OBLIGATION_NOTE = ("This review fills obligation %s: independence slot %d"
+                   " of review policy %s over record %s, for a %s:%s."
+                   " Another review of the same record fills another"
+                   " slot.")
+
+# Work order 6 (D-TF-114): a review's facts, bound to exactly where they
+# were read, so the organization can check them before the review governs
+# anything. The marks are review_evidence's.
+EVIDENCE_BEGIN = "AUTOBOT_REVIEW_EVIDENCE_BEGIN"
+EVIDENCE_END = "AUTOBOT_REVIEW_EVIDENCE_END"
+REVIEW_EVIDENCE_CONTRACT = (
+    "\n\n--- REVIEW EVIDENCE CONTRACT ---\n"
+    "Your review rests on facts you read. State each fact as an"
+    " observation, bound to exactly where you read it, in this block in"
+    " your final response:\n"
+    + EVIDENCE_BEGIN + "\n"
+    '{"subject": {"revision": "<the full commit you reviewed>"},\n'
+    ' "observations": [{"observation_id": "o1",\n'
+    '   "locator": {"domain": "git", "version": "<the same full commit>",'
+    ' "object": "<path/of/the/file>", "location": "L<first>-L<last>"},\n'
+    '   "quote": "<the exact text of those lines>",\n'
+    '   "statement": "<what those lines show>"}]}\n'
+    + EVIDENCE_END + "\n"
+    "Quote the lines exactly as they are at that commit (spacing may"
+    " differ). You may also give \"sha256\": the SHA-256 of those lines as"
+    " `git show <commit>:<path> | sed -n '<first>,<last>p' | sha256sum`"
+    " prints it. Each finding in your findings block names the"
+    " observations it rests on: \"observations\": [\"o1\"]. Every"
+    " observation is checked against the commit: a review whose facts do"
+    " not hold there governs nothing, and the mismatch is reported.\n"
+    "--- END CONTRACT ---"
+)
+
 FINDINGS_CONTRACT = (
     "\n\n--- FINDINGS CONTRACT ---\n"
     "Report what you learned as structured findings. Put this block in"
@@ -471,7 +507,8 @@ def compose_specialist_prompt(guidance, finalization_class,
                               repository_context=None, governed=False,
                               predecessor_inputs=False, review=False,
                               research=False, declared_parts=None,
-                              mail=False, candidate_record=None):
+                              mail=False, candidate_record=None,
+                              obligation=None):
     """The complete prompt for one contract, deterministically.
 
     ``guidance`` is the Engineer's engineering guidance (the task's
@@ -487,7 +524,9 @@ def compose_specialist_prompt(guidance, finalization_class,
     commands and carries the governed read-only contract; ``research``
     work also carries the claims contract its verification reads. ``mail``
     says the objective's mail is on (PROP-42): the contract then carries
-    the mail clause and the sentences it amends."""
+    the mail clause and the sentences it amends. ``obligation`` is the
+    review obligation a review fills (work order 6): the prompt names it,
+    and a review of a source change carries the evidence contract."""
     if not (isinstance(guidance, str) and guidance.strip()):
         raise ValueError("guidance must be non-empty text")
     # One newline convention in the frozen bytes: a text pipe normalizes
@@ -506,6 +545,11 @@ def compose_specialist_prompt(guidance, finalization_class,
         context.append(INPUTS_NOTE)
     if candidate_record:
         context.append(CANDIDATE_NOTE % candidate_record)
+    if obligation:
+        context.append(OBLIGATION_NOTE % (
+            obligation["obligation_id"], obligation["independence_slot"],
+            obligation["review_policy"], obligation["reviewed_record_hash"],
+            obligation["required_capability"], obligation["required_role"]))
     if predecessor_findings:
         context.append(
             "Findings from earlier work on this objective (context, not"
@@ -540,6 +584,10 @@ def compose_specialist_prompt(guidance, finalization_class,
             parts.append(REVIEW_CONTRACT.replace(
                 REVIEWS_ACCEPTED, REVIEWS_CANDIDATE)
                 if candidate_record else REVIEW_CONTRACT)
+            if obligation and obligation.get("subject",
+                                             "git-revision") == \
+                    "git-revision":
+                parts.append(REVIEW_EVIDENCE_CONTRACT)
         parts.append(FINDINGS_CONTRACT % "")
         if research:
             parts.append(CLAIMS_CONTRACT)
