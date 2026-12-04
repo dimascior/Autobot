@@ -42,9 +42,9 @@ and ``objective_relations``.
 
 import hashlib
 import json
-import sqlite3
 
 from . import realization
+from .planstore import read_rows
 
 DISCOVERED_BY = "DISCOVERED_BY"
 REQUIRED_BY = "REQUIRED_BY"
@@ -109,10 +109,7 @@ def ensure(cur):
 
 
 def _rows(plan, sql, args=()):
-    try:
-        return [dict(r) for r in plan.conn.execute(sql, args).fetchall()]
-    except sqlite3.OperationalError:
-        return []
+    return read_rows(plan.conn, sql, args)
 
 
 def _digest(value):

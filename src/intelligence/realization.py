@@ -45,7 +45,8 @@ The column ``objectives.realization`` is added the same way.
 
 import hashlib
 import json
-import sqlite3
+
+from .planstore import read_rows
 
 DIRECT = "DIRECT"
 ENGINEER_ELEVATED = "ENGINEER_ELEVATED"
@@ -232,10 +233,7 @@ def record_admission(cur, objective_id, decision_id, policy_id, frozen,
 
 
 def _rows(plan, sql, args=()):
-    try:
-        return [dict(r) for r in plan.conn.execute(sql, args).fetchall()]
-    except sqlite3.OperationalError:
-        return []
+    return read_rows(plan.conn, sql, args)
 
 
 def admission_findings(plan, objective_id=None):

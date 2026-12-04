@@ -30,6 +30,26 @@ from .proposals_util import canonical_json_digest
 
 PLAN_SCHEMA_VERSION = 8
 
+
+def absent_table(exc):
+    """Whether a database error says only that a table is not there yet (some
+    modules create their own on first use)."""
+    return str(exc).startswith("no such table")
+
+
+def read_rows(conn, sql, args=()):
+    """The rows a query gives, as dicts; none while its table is not there
+    yet. Any other failed read is raised: an empty answer in its place would
+    read as a problem with no earlier objective, a finding with no owner, an
+    objective that is not held."""
+    try:
+        return [dict(r) for r in conn.execute(sql, args).fetchall()]
+    except sqlite3.OperationalError as exc:
+        if not absent_table(exc):
+            raise
+        return []
+
+
 # The objective-scoped engineering-work budget applied when you set none
 # (cap-47: the limits are yours; these are only the conservative default).
 DEFAULT_BUDGET = {
@@ -1665,12 +1685,15 @@ class PlanStore:
                 " WHERE node_id = ?", (status, node_id))
 
     def update_node_dimension(self, cur, node_id, field, value):
+        """Set one of a unit's dimensions. Returns how many units it set
+        (none when the unit does not exist)."""
         if field in ("resource_scope", "completion_policy") and \
                 isinstance(value, (list, dict)):
             value = json.dumps(value, sort_keys=True)
         cur.execute(
             "UPDATE orchestration_nodes SET %s = ?"
             " WHERE node_id = ?" % field, (value, node_id))
+        return cur.rowcount
 
     def ready_nodes(self, orchestration_id):
         """Nodes whose inbound edges are all RELEASED or have none."""

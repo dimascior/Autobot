@@ -400,13 +400,16 @@ class TaskforceRoster:
     def hold(self, demonstration):
         """Why one demonstration does not count toward a seat, or None
         (DEC-25: its review rejected that result; DEC-41: its session had
-        every command refused at the gate). It stays a recorded fact."""
+        every command refused at the gate). It stays a recorded fact. While
+        that cannot be read, it counts toward none: what a review judged is
+        not known to be nothing."""
         if self.hold_reader is None or not demonstration:
             return None
         try:
             return self.hold_reader(dict(demonstration))
-        except Exception:
-            return None
+        except Exception as exc:
+            return "what holds it could not be read (%s: %s)" % (
+                type(exc).__name__, exc)
 
     # ------------------------------------------------------ pool mirror
 

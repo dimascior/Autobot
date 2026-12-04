@@ -42,9 +42,9 @@ Tables (intelligence.db), created on first use:
 
 import hashlib
 import json
-import sqlite3
 
 from . import realization
+from .planstore import read_rows
 from .proposals_util import canonical_json_digest
 
 DESIGN_REQUEST_SHAPE = "engineering-design-request/v1"
@@ -92,10 +92,7 @@ def _sha(text):
 
 
 def _rows(plan, sql, args=()):
-    try:
-        return [dict(r) for r in plan.conn.execute(sql, args).fetchall()]
-    except sqlite3.OperationalError:
-        return []
+    return read_rows(plan.conn, sql, args)
 
 
 # ------------------------------------------- the EngineeringDesignRequest

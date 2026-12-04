@@ -69,7 +69,6 @@ seq and consumed exactly once.
 """
 
 import json
-import sqlite3
 
 from contract_library import compute_tiers
 from contract_library.grammars import NAME_ID_RE
@@ -78,6 +77,7 @@ from . import query
 from . import realization
 from .compiler import compile_proposal, evidence_requirements_for
 from .events import pump_authority_events
+from .planstore import read_rows
 from .prompts import SPECIALIST_PROMPT_INPUT, compose_specialist_prompt
 from .proposals import (
     CONTRACT_CLASSES,
@@ -642,19 +642,17 @@ class EngineerService:
                     "SELECT sequence_id FROM proposals WHERE sequence_id"
                     " IS NOT NULL AND objective_id IN (%s)" % marks,
                     routed))
-            try:
-                sequences.update(
-                    row["sequence_id"] for row in self.plan.conn.execute(
-                        "SELECT b.sequence_id FROM"
-                        " orchestration_authority_bindings b"
-                        " JOIN orchestration_nodes n"
-                        "   ON n.node_id = b.node_id"
-                        " JOIN orchestration_runs r"
-                        "   ON r.orchestration_id = n.orchestration_id"
-                        " WHERE b.sequence_id IS NOT NULL"
-                        " AND r.objective_id IN (%s)" % marks, routed))
-            except sqlite3.OperationalError:
-                pass
+            sequences.update(
+                row["sequence_id"] for row in read_rows(
+                    self.plan.conn,
+                    "SELECT b.sequence_id FROM"
+                    " orchestration_authority_bindings b"
+                    " JOIN orchestration_nodes n"
+                    "   ON n.node_id = b.node_id"
+                    " JOIN orchestration_runs r"
+                    "   ON r.orchestration_id = n.orchestration_id"
+                    " WHERE b.sequence_id IS NOT NULL"
+                    " AND r.objective_id IN (%s)" % marks, routed))
             for sequence_id in sorted(sequences):
                 attempts.update(
                     row["attempt_id"] for row in ro_conn.execute(

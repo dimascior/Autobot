@@ -40,6 +40,7 @@ a model behind the same seam.
 
 import hashlib
 import json
+import sqlite3
 
 from autobot.planning_view import build_orchestrator_view, enrich_view
 from autobot.work_profile import VALID_PROFILES
@@ -1719,16 +1720,20 @@ class OrchestrationApplicator:
         if field == "organizational_role" and decision.get("capability"):
             extra["capability"] = decision["capability"]
 
+        # The decision is applied when it set a unit (or a v1 workstream),
+        # and only then: a unit there is none of, or a write that failed, is
+        # refused with its reason (D-TF-109: nothing disappears silently).
+        changed, why = 0, "there is no unit %s" % node_id
         if hasattr(self.plan, "update_node_dimension"):
             try:
                 with self.plan.transaction() as cur:
-                    self.plan.update_node_dimension(
+                    changed = self.plan.update_node_dimension(
                         cur, node_id, field, value)
                     for extra_field, extra_value in extra.items():
                         self.plan.update_node_dimension(
                             cur, node_id, extra_field, extra_value)
-            except Exception:
-                pass
+            except sqlite3.Error as exc:
+                changed, why = 0, "it could not be set (%s)" % exc
 
         serialized = json.dumps(value, sort_keys=True) \
             if isinstance(value, (list, dict)) else value
@@ -1738,9 +1743,13 @@ class OrchestrationApplicator:
                     "UPDATE project_workstreams SET %s = ?"
                     " WHERE workstream_id = ?" % field,
                     (serialized, node_id))
-        except Exception:
-            pass
+                changed += cur.rowcount
+        except sqlite3.OperationalError:
+            pass    # a dimension a v1 workstream does not have
 
+        if not changed:
+            return {"decision_id": decision_id, "class": decision["class"],
+                    "status": "REFUSED", "node_id": node_id, "reason": why}
         return {"decision_id": decision_id, "class": decision["class"],
                 "status": "APPLIED", "node_id": node_id,
                 "field": field, "value": value}

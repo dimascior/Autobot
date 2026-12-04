@@ -120,7 +120,7 @@ from .orchestrator import (
     refused_decisions,
 )
 from .workstream_bridge import workstream_to_proposal, node_to_proposal
-from .planstore import readonly_view
+from .planstore import read_rows, readonly_view
 from .taskforce import Taskforce
 
 
@@ -1204,13 +1204,10 @@ class ContinuousDriver:
         if not sequence_ids:
             return []
         marks = ",".join("?" for _ in sequence_ids)
-        try:
-            return [dict(row) for row in self.plan.conn.execute(
-                "SELECT * FROM findings WHERE sequence_id IN (%s)"
-                " ORDER BY admitted_utc, finding_id" % marks,
-                list(sequence_ids))]
-        except Exception:
-            return []
+        return read_rows(
+            self.plan.conn,
+            "SELECT * FROM findings WHERE sequence_id IN (%s)"
+            " ORDER BY admitted_utc, finding_id" % marks, list(sequence_ids))
 
     def mail_router(self, objective_id):
         """The mail router for one objective (PROP-37): the names no

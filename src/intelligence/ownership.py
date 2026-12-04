@@ -27,7 +27,8 @@ Tables (intelligence.db), created on first use:
 """
 
 import json
-import sqlite3
+
+from .planstore import read_rows
 
 ENGINEER = "ENGINEER"
 ORCHESTRATOR = "ORCHESTRATOR"
@@ -64,10 +65,7 @@ def ensure(cur):
 
 
 def _rows(plan, sql, args=()):
-    try:
-        return [dict(r) for r in plan.conn.execute(sql, args).fetchall()]
-    except sqlite3.OperationalError:
-        return []
+    return read_rows(plan.conn, sql, args)
 
 
 def owner_of(plan, finding):
