@@ -677,6 +677,30 @@ class EngineerMailTests(_RoleCase):
         self.assertIn(q, finding["statement"])
         self.assertEqual(self._row(q)["status"], mail.RESPONDED)
 
+    def test_a_raised_problem_has_its_owner_before_a_planner_looks(self):
+        """Work order 6, launch A (D-TF-122): a problem raised by mail
+        becomes a finding after the step has given out owners, and the
+        Delegator may consume it in that same step. The finding gets its
+        owner at once, so no planner consumes a finding nobody owns."""
+        from intelligence import ownership
+        q = self.router.collect_outbox(_at(0), "at_inv", "call_1", [(
+            "p.json", json.dumps({
+                "type": "QUESTION", "to": "ENGINEER",
+                "body": "The sandbox refuses git add."}).encode())])[
+            0]["message_id"]
+        policy = _MailPolicy(lambda view: [{
+            "message_id": q, "action": "RAISE_PROBLEM",
+            "reason": "the worktree's metadata is outside the sandbox",
+            "problem": {"summary": "A Luna session cannot commit.",
+                        "finding_class": "external_dependency",
+                        "affected_paths": ["config.toml"],
+                        "acceptance": ["a builder session can commit"]}}])
+        out = self._answer(self._driver(policy), _at(1))
+        finding_id = out[0]["applied"][0]["finding_id"]
+        owner = ownership.ownership(self.plan, finding_id)
+        self.assertIsNotNone(owner, "the finding has no owner")
+        self.assertEqual(owner["assigned_utc"], _at(1))
+
     def test_a_spent_budget_asks_nobody_and_declines_questions(self):
         q = self._send("SESSION@at_inv", "QUESTION", "Which view?",
                        recipient="ENGINEER@obj_1")

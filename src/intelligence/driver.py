@@ -1925,6 +1925,14 @@ class ContinuousDriver:
                                         if a.get("applied")],
                             "not_applied": [a for a in applied
                                             if not a.get("applied")]})
+        if any(a.get("finding_id") for r in results
+               for a in r.get("applied") or []):
+            # Work order 6 (launch A, D-TF-122): a problem raised by mail is
+            # a finding admitted after this step gave its owners, and the
+            # Delegator may consume it this same step. It gets its owner
+            # now, so no planner consumes a finding nobody owns.
+            from . import ownership
+            ownership.assign_owners(self.plan, now)
         return results
 
     def _close_finished_mailboxes(self, now):
@@ -2072,6 +2080,12 @@ class ContinuousDriver:
                                 run["objective_id"]), now)
                     except FindingError as exc:
                         meta["finding_error"] = str(exc)[:300]
+                    else:
+                        # Work order 6 (D-TF-122): the Engineer's planning
+                        # cycle may consume this finding later in this
+                        # step. It gets its owner now.
+                        from . import ownership
+                        ownership.assign_owners(self.plan, now)
                 decision = {"shape": DIAGNOSIS_SHAPE,
                             "input_digest": digest,
                             "policy_id": policy_id,
