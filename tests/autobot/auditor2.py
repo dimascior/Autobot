@@ -153,6 +153,16 @@ COLUMN_ROLES = {
     ("effect_intents", "target"): OPAQUE,
     ("effect_intents", "expected_old"): OPAQUE,
     ("effect_intents", "new_value"): OPAQUE,
+    # Work order 6 (schema 11): the publication authority's objects. Each
+    # payload_sha256 is the store address of the object's canonical bytes.
+    ("publication_allowances", "delegation_hash"): IDENTITY,
+    ("publication_allowances", "payload_sha256"): CONTENT,
+    ("operator_authorizations", "payload_sha256"): CONTENT,
+    ("publication_requests", "record_hash"): IDENTITY,
+    ("publication_requests", "delegation_hash"): IDENTITY,
+    ("publication_requests", "payload_sha256"): CONTENT,
+    ("publication_permits", "payload_sha256"): CONTENT,
+    ("publication_evaluations", "sources_digest"): IDENTITY,
 }
 
 # Sequence-entry facts that name finalization receipts recovery resolves.

@@ -48,7 +48,7 @@ from urllib.request import pathname2url
 # ENVIRONMENT_DIAGNOSIS.
 # v7 (work order 2026-12-02): realization.json re-derived; the readings
 # OBJECTIVE_REALIZATION to OBJECTIVE_RELATION.
-VERIFIER_ID = "scan-verifier/v8"
+VERIFIER_ID = "scan-verifier/v9"
 DATABASES = ("intelligence.db", "autobot.db")
 # A generation's bounds, read independently of the extractor (B26): the
 # same tables, MAX(rowid) and COUNT(*), and the authority journal head.
@@ -2965,6 +2965,34 @@ class Derivation:
                                   state_of.get(a["sequence_id"]),
                                   bound.get(a["sequence_id"])),
                 "selected_utc": a["selected_utc"]})
+        # D-TF-120: what each applied retry admitted again, read from the
+        # unit's own bindings.
+        by_unit = {}
+        for b in plan("SELECT * FROM orchestration_authority_bindings ORDER"
+                      " BY node_id, binding_ordinal"):
+            by_unit.setdefault(b["node_id"], []).append(b)
+        retries = []
+        for p in plan("SELECT * FROM proposals WHERE class = 'RETRY_UNIT'"
+                      " AND status = 'APPLIED' ORDER BY created_utc,"
+                      " proposal_id"):
+            effect = (parse(p["body"], {}) or {}).get("effect") or {}
+            if effect.get("mode") != "new_sequence":
+                continue
+            unit = by_unit.get(p["origin_id"]) or []
+            before = next((b for b in unit if b["sequence_id"] ==
+                           effect.get("replaced_sequence")), None)
+            after = next((b for b in unit if before is not None and
+                          b["binding_ordinal"] > before["binding_ordinal"]),
+                         None)
+            retries.append({
+                "proposal_id": p["proposal_id"], "node_id": p["origin_id"],
+                "created_utc": p["created_utc"],
+                "replaced_sequence": effect.get("replaced_sequence"),
+                "replaced_contract": before["contract_digest"]
+                if before else None,
+                "next_sequence": after["sequence_id"] if after else None,
+                "next_contract": after["contract_digest"] if after else None,
+                "source": self.pref("proposals", p)})
         return {"allowances": allowances, "authorizations": authorizations,
                 "requests": requests, "permits": permits,
                 "evaluations": evaluations, "permit_state": counters,
@@ -2972,7 +3000,8 @@ class Derivation:
                 "verified_attempts": newest_verified,
                 "reviews": reviews, "run_policy_results": run_results,
                 "support_changes": changes, "support_triggers": triggers,
-                "support_demotions": demotions, "occupancy": occupancy}
+                "support_demotions": demotions, "occupancy": occupancy,
+                "retries": retries}
 
     def reground(self, authority):
         """The verifier's own grounding of each review bound to an
@@ -4358,7 +4387,7 @@ AU_KINDS = ("PUBLICATION_REQUEST", "PUBLICATION_AUTHORITY_SOURCE",
             "REVIEW_OBLIGATION", "REVIEW_EVIDENCE_GROUNDING",
             "REVIEW_POLICY_RESULT", "DEMONSTRATION_CURRENT_SUPPORT",
             "STEWARDSHIP_TRIGGER", "SEAT_CURRENT_SUPPORT",
-            "ASSIGNMENT_OCCUPANCY")
+            "ASSIGNMENT_OCCUPANCY", "RETRY_CONTRACT")
 AU_EXCLUDED = (
     "src/autobot/sequencer.py", "src/autobot/db.py", "src/autobot/models.py",
     "src/autobot/journal.py", "src/autobot/registry.py",
@@ -4924,6 +4953,19 @@ def authority_checks(truth):
         out.append(_au_item("ASSIGNMENT_OCCUPANCY", a["assignment_id"],
                             a.get("selected_utc"), found,
                             {"place": place}))
+    # RETRY_CONTRACT (D-TF-120): a retry that admitted a new sequence
+    # admitted the same contract. A retry not admitted again yet has
+    # nothing to read.
+    for r in doc.get("retries") or []:
+        if r.get("next_sequence") is None:
+            continue
+        found = []
+        if r.get("next_contract") != r.get("replaced_contract"):
+            found.append("it admitted contract %s, not the %s it retried" % (
+                str(r.get("next_contract"))[:19],
+                str(r.get("replaced_contract"))[:19]))
+        out.append(_au_item("RETRY_CONTRACT", r["proposal_id"],
+                            r.get("created_utc"), found))
     return out
 
 
@@ -10300,6 +10342,11 @@ def _plant_au_collected_busy(d, s):
         "place"] = "CURRENT_OCCUPANCY"
 
 
+def _plant_au_retry_other(d, s):
+    _au_pick(d.get("retries"), lambda r: r.get("next_sequence"))[
+        "next_contract"] = "sha256:" + "f" * 64
+
+
 AU_FAULTS = [
     ("a request bound to another tree than its commit's",
      ("PUBLICATION_REQUEST",), _plant_au_request_tree),
@@ -10337,6 +10384,8 @@ AU_FAULTS = [
      ("SEAT_CURRENT_SUPPORT",), _plant_au_demoted_above),
     ("a collected assignment counted as occupying its specialist",
      ("ASSIGNMENT_OCCUPANCY",), _plant_au_collected_busy),
+    ("a retry that admitted another contract",
+     ("RETRY_CONTRACT",), _plant_au_retry_other),
 ]
 
 

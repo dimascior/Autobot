@@ -3011,7 +3011,8 @@ class RequirementFileTests(unittest.TestCase):
                  verify.REALIZATION_KINDS) | set(verify.PUBLICATION_KINDS) \
         | set(verify.ENGINEERING_KINDS) | set(verify.SU_KINDS) \
         | set(verify.CH_KINDS) | set(verify.PE_KINDS) \
-        | set(verify.SEAT_KINDS) | set(verify.DA_KINDS)
+        | set(verify.SEAT_KINDS) | set(verify.DA_KINDS) \
+        | set(verify.AU_KINDS)
 
     def test_each_file_names_a_commit_mechanism_tests_and_known_checks(self):
         folder = os.path.join(ROOT, ".verification", "requirements")
@@ -7448,7 +7449,13 @@ def _au_facts():
             {"assignment_id": "asg_2", "status": "EXECUTING",
              "sequence_state": "EXECUTING", "binding_status": "BOUND",
              "place": "CURRENT_OCCUPANCY",
-             "selected_utc": "2026-12-04T00:20:00.000Z"}]}
+             "selected_utc": "2026-12-04T00:20:00.000Z"}],
+        "retries": [{"proposal_id": "prop:" + "5" * 64, "node_id": "nd_1",
+                     "created_utc": "2026-12-04T05:00:00.000Z",
+                     "replaced_sequence": "sq_" + "6" * 32,
+                     "replaced_contract": "sha256:" + "7" * 64,
+                     "next_sequence": "sq_" + "8" * 32,
+                     "next_contract": "sha256:" + "7" * 64}]}
     demos = [{"demonstration_id": "dem:1", "specialist_id": "sp_a",
               "capability": "architecture", "role": "builder",
               "outcome": "QUALIFYING", "unit": "node:1", "sequence_id": "s1",
@@ -7552,6 +7559,74 @@ class AuthorityReadingTests(unittest.TestCase):
                 "REVIEW_EVIDENCE_MISMATCH")
             self.assertEqual(verify.rg_ground("no block", rev, tmp)[
                 "result"], "REVIEW_EVIDENCE_ABSENT")
+
+
+class AuthorityFactsReadTests(unittest.TestCase):
+    """Work order 6: the extractor and the verifier read a runtime's real
+    authority records alike. Launch A2's end scan failed here: the extractor
+    read a delegation with a call its store does not have (`get`, not
+    `read`), and no test had run the extractor over a real request."""
+
+    def _world(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests", "autobot"))
+        try:
+            from test_publication_requests import _World
+        finally:
+            sys.path.pop(0)
+        world = _World()
+        world.setUp()
+        self.addCleanup(world.tearDown)
+        return world
+
+    def _read(self, world):
+        """(the extractor's facts, the verifier's facts, the verifier): the
+        copies of the world's two databases, its store and its Git
+        repository, read by each tool."""
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        paths = {}
+        for name in extract.DATABASES:
+            paths[name] = os.path.join(tmp, name)
+            source = sqlite3.connect(str(world.dir / name))
+            copy = sqlite3.connect(paths[name])
+            source.backup(copy)
+            copy.close()
+            source.close()
+        store, repo = str(world.rt.store.root), str(world.repo)
+        conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        for c in conns.values():
+            self.addCleanup(c.close)
+        stated = extract.Ledger(conns, extract.Rows(conns),
+                                extract.Store(store), repo, None,
+                                {}).authority()
+        snaps = {n: verify.Snapshot(p) for n, p in paths.items()}
+        for s in snaps.values():
+            self.addCleanup(s.conn.close)
+        d = verify.Derivation(snaps, verify.Store(store), repo, None, {})
+        return stated, d.authority(), d
+
+    def test_a_published_request_reads_alike_by_both_tools(self):
+        world = self._world()
+        fix = world._verified_waiting()
+        world._authorize(fix)
+        world._run_on()
+        stated, derived, d = self._read(world)
+        out = []
+        verify.diff(stated, derived, "authority.json", out)
+        self.assertEqual(out, [])
+        (request,) = derived["requests"]
+        (permit,) = derived["permits"]
+        self.assertEqual((permit["request_id"], permit["source_kind"]),
+                         (request["request_id"], "OPERATOR_AUTHORIZATION"))
+        self.assertTrue(derived["delegations"][request["delegation_hash"]][
+            "allowed_paths"])
+        truth = {"authority.json": derived,
+                 "authority_reground": d.reground(derived)}
+        failing = [(i["subject"], i["problems"])
+                   for i in verify.authority_checks(truth)
+                   if "FAIL" in i["checks"].values()]
+        self.assertEqual(failing, [])
 
 
 class AuthorityPackageTests(unittest.TestCase):

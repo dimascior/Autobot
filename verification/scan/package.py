@@ -1375,7 +1375,8 @@ AUTHORITY_READINGS = (("PUBLICATION_REQUEST", "D-TF-110"),
                       ("DEMONSTRATION_CURRENT_SUPPORT", "D-TF-117"),
                       ("SEAT_CURRENT_SUPPORT", "D-TF-117"),
                       ("STEWARDSHIP_TRIGGER", "D-TF-118"),
-                      ("ASSIGNMENT_OCCUPANCY", "D-TF-119"))
+                      ("ASSIGNMENT_OCCUPANCY", "D-TF-119"),
+                      ("RETRY_CONTRACT", "D-TF-120"))
 # Seat support belongs to the whole organization, not to one objective.
 ORGANIZATION_READINGS = ("DEMONSTRATION_CURRENT_SUPPORT",
                          "SEAT_CURRENT_SUPPORT", "STEWARDSHIP_TRIGGER")
@@ -1441,7 +1442,9 @@ def authority_facts(doc, scope):
         "support_triggers": list(doc.get("support_triggers") or []),
         "support_demotions": list(doc.get("support_demotions") or []),
         "occupancy": [a for a in doc.get("occupancy") or []
-                      if a["assignment_id"] in assignments]}
+                      if a["assignment_id"] in assignments],
+        "retries": [r for r in doc.get("retries") or []
+                    if r["replaced_sequence"] in seqs]}
 
 
 def authority_subjects(facts):
@@ -1459,6 +1462,7 @@ def authority_subjects(facts):
     out.update("run:%s:%s" % (r["run"], r["node_key"])
                for r in facts["run_policy_results"])
     out.update(a["assignment_id"] for a in facts["occupancy"])
+    out.update(r["proposal_id"] for r in facts.get("retries") or [])
     out.discard(None)
     return out
 

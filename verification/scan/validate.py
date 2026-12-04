@@ -1814,7 +1814,7 @@ AUTHORITY_COLLECTIONS = ("requests", "evaluations", "permits", "allowances",
                          "authorizations", "permit_state", "intents",
                          "reviews", "run_policy_results", "support_changes",
                          "support_triggers", "support_demotions",
-                         "occupancy")
+                         "occupancy", "retries")
 
 
 def authority_scope_derived(src, oid):
@@ -1867,7 +1867,9 @@ def authority_part(doc, scope):
         "support_triggers": list(doc.get("support_triggers") or []),
         "support_demotions": list(doc.get("support_demotions") or []),
         "occupancy": [a for a in doc.get("occupancy") or []
-                      if a["assignment_id"] in assigned]}
+                      if a["assignment_id"] in assigned],
+        "retries": [r for r in doc.get("retries") or []
+                    if r["replaced_sequence"] in seqs]}
 
 
 def _authority_kind(item):
@@ -1916,6 +1918,7 @@ def check_authority_plane(docs, src, fails):
     subjects.update("run:%s:%s" % (r["run"], r["node_key"])
                     for r in part["run_policy_results"])
     subjects.update(a["assignment_id"] for a in part["occupancy"])
+    subjects.update(r["proposal_id"] for r in part["retries"])
     truth = {"authority.json": doc, "authority_reground": d.reground(doc),
              "seats.json": src.facts_doc("seats.json"),
              "sequences.json": src.facts_doc("sequences.json")}

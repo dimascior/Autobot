@@ -73,7 +73,7 @@ from urllib.request import pathname2url
 # v17 (work order 5): only a table that is not there reads as nothing; any
 # other failed read (a column that is not there) stops the tool. The facts
 # are the same.
-EXTRACTOR_ID = "scan-extractor/v18"
+EXTRACTOR_ID = "scan-extractor/v19"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -2784,7 +2784,8 @@ class Ledger:
                                        " publication_allowances")}):
             obj = first(self.auth, "SELECT content_address FROM objects"
                                    " WHERE object_hash = ?", (h,))
-            data = self.store.get(obj["content_address"]) if obj else None
+            data = self.store.read(obj["content_address"], "delegation") \
+                if obj else None
             payload = loads(data.decode("utf-8"), {}) if data else {}
             delegations[h] = {
                 "delegation_id": (payload or {}).get("delegation_id"),
@@ -2931,6 +2932,33 @@ class Ledger:
                               "status": a["status"], "sequence_state": state,
                               "binding_status": bound, "place": place,
                               "selected_utc": a["selected_utc"]})
+        # D-TF-120: what each applied retry admitted again, by the unit's
+        # bindings (each names its contract).
+        unit_bindings = {}
+        for b in rows(self.intel, "SELECT * FROM"
+                      " orchestration_authority_bindings ORDER BY node_id,"
+                      " binding_ordinal"):
+            unit_bindings.setdefault(b["node_id"], []).append(b)
+        retries = []
+        for p in rows(self.intel, "SELECT * FROM proposals WHERE class ="
+                      " 'RETRY_UNIT' AND status = 'APPLIED' ORDER BY"
+                      " created_utc, proposal_id"):
+            effect = (loads(p["body"], {}) or {}).get("effect") or {}
+            if effect.get("mode") != "new_sequence":
+                continue
+            mine = unit_bindings.get(p["origin_id"]) or []
+            old = next((b for b in mine if b["sequence_id"] ==
+                        effect.get("replaced_sequence")), None)
+            new = next((b for b in mine if old is not None and
+                        b["binding_ordinal"] > old["binding_ordinal"]), None)
+            retries.append({
+                "proposal_id": p["proposal_id"], "node_id": p["origin_id"],
+                "created_utc": p["created_utc"],
+                "replaced_sequence": effect.get("replaced_sequence"),
+                "replaced_contract": old["contract_digest"] if old else None,
+                "next_sequence": new["sequence_id"] if new else None,
+                "next_contract": new["contract_digest"] if new else None,
+                "source": self.plan_ref("proposals", p)})
         return {"allowances": allowances, "authorizations": authorizations,
                 "requests": requests, "permits": permits,
                 "evaluations": evaluations, "permit_state": counters,
@@ -2938,7 +2966,8 @@ class Ledger:
                 "verified_attempts": verified,
                 "reviews": reviews, "run_policy_results": outcomes,
                 "support_changes": support, "support_triggers": triggers,
-                "support_demotions": demoted, "occupancy": occupancy}
+                "support_demotions": demoted, "occupancy": occupancy,
+                "retries": retries}
 
     def self_update(self):
         """D-TF-96, D-TF-97 (work order 5): the standing engineering
