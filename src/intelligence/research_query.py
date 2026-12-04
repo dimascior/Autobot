@@ -21,7 +21,7 @@ import sqlite3
 import subprocess
 import sys
 
-RECIPES_VERSION = "research-recipes/v1"
+RECIPES_VERSION = "research-recipes/v2"
 
 RECIPES = [
     # (recipe_id, version, surface, purpose, args)
@@ -68,6 +68,9 @@ RECIPES = [
      " is in a package's known-failure list", "TEXT [REV]"),
     ("resource", 1, "DOCUMENT", "find sister-repository interface: the"
      " research catalog's entries matching words", "TEXT"),
+    ("excerpt", 1, "SOURCE", "quote a file exactly: its lines START to END"
+     " at a revision, numbered, with the locator and the exact quote to"
+     " cite", "PATH START END [REV]"),
 ]
 
 
@@ -106,10 +109,41 @@ def _q(db, query, params=(), limit=50):
     return out
 
 
+def excerpt(path, start, end, rev=None):
+    """The exact lines START to END of PATH at REV (default HEAD), numbered,
+    with the locator and the quote a packet cites: copied, never retyped,
+    so the quote is the file's own text."""
+    rev = rev or "HEAD"
+    code, full = _git("rev-parse", "--verify", rev + "^{commit}")
+    if code != 0:
+        return [{"error": "no commit %r" % rev}]
+    commit = full.strip()
+    code, out = _git("show", "%s:%s" % (commit, path))
+    if code != 0:
+        return [{"error": "%s is not at %s" % (path, commit[:12])}]
+    lines = out.splitlines()
+    try:
+        first, last = int(start), int(end)
+    except (TypeError, ValueError):
+        return [{"error": "START and END are line numbers"}]
+    if first < 1 or last < first or last > len(lines):
+        return [{"error": "lines %s-%s are not there (%d lines)"
+                          % (start, end, len(lines))}]
+    chosen = lines[first - 1:last]
+    return [{"locator": {"commit": commit, "path": path,
+                         "lines": "L%d-L%d" % (first, last)},
+             "quote": "\n".join(chosen),
+             "numbered": ["L%d: %s" % (first + i, text)
+                          for i, text in enumerate(chosen)]}]
+
+
 def run_recipe(recipe, args, snapshot=None, limit=50):
     a = (args + [None, None])
     first, second = a[0], a[1]
     like = "%%%s%%" % (first or "")
+    if recipe == "excerpt":
+        rest = (list(args) + [None, None, None, None])[:4]
+        return excerpt(*rest)
     if recipe == "objective":
         db = _db(snapshot, "intelligence.db")
         return _q(db, "SELECT objective_id, status, created_utc,"

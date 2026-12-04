@@ -551,6 +551,45 @@ class QueryRecipeTests(unittest.TestCase):
                      "known-regression"):
             self.assertIn(name, names)
 
+    def test_the_excerpt_recipe_gives_a_quote_the_grounding_accepts(self):
+        """A stream copies the excerpt's locator and quote: it grounds
+        VALID, and its line numbers are the file's own."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _sha_old, sha_new = support.init_git_repo(repo)
+            folder = repo / "docs" / "notes"
+            folder.mkdir(parents=True)
+            (folder / "list.md").write_text(
+                "# A list\n1. `first` item\n2. **second** item\n3. third\n",
+                encoding="utf-8")
+            _git(repo, "add", "docs/notes/list.md")
+            _git(repo, "commit", "-q", "-m", "a list")
+            head = _git(repo, "rev-parse", "HEAD")
+            here = os.getcwd()
+            os.chdir(str(repo))
+            try:
+                (row,) = research_query.run_recipe(
+                    "excerpt", ["docs/notes/list.md", "2", "3"])
+                (missing,) = research_query.run_recipe(
+                    "excerpt", ["docs/notes/list.md", "4", "9", head])
+            finally:
+                os.chdir(here)
+            self.assertEqual(row["locator"], {
+                "commit": head, "path": "docs/notes/list.md",
+                "lines": "L2-L3"})
+            self.assertEqual(row["quote"],
+                             "1. `first` item\n2. **second** item")
+            self.assertEqual(row["numbered"][0], "L2: 1. `first` item")
+            self.assertIn("error", missing)
+            packet, _ = rf.parse_packet(_packet_text(
+                "rq_test", [("q1", rf.SUPPORTS, "it is listed", ["e1"])],
+                [{"evidence_id": "e1", "surface": rf.DOCUMENT,
+                  "locator": row["locator"], "quote": row["quote"]}]),
+                _row(_request()), "rs-documentation")
+            (g,) = rf.ground_packet(packet, {"repo_path": str(repo)})
+            self.assertEqual(g["result"], rf.VALID)
+            del sha_new
+
     def test_a_database_recipe_reads_the_snapshot_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = sqlite3.connect(os.path.join(tmp, "intelligence.db"))

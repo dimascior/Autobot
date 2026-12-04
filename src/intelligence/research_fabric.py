@@ -811,7 +811,15 @@ def packet_contract(question_row, stream_id):
         " there counts for nothing. Say SUPPORTS or CONTRADICTS only with"
         " evidence; otherwise INCONCLUSIVE. OBSERVED is what you read,"
         " DERIVED what follows from it, INFERRED your judgment, EXTERNAL what"
-        " a web source says."]
+        " a web source says.",
+        "Quote exactly. Copy the text character for character, Markdown"
+        " marks and punctuation included; never retype, shorten or join it."
+        " One reference holds one unbroken piece of text: cite each other"
+        " place as a reference of its own. Line numbers are the file's own"
+        " lines, not the numbers of items in a list. The excerpt recipe"
+        " gives both for a file at a commit: <interpreter>"
+        " .autobot/inputs/%s excerpt PATH START END [REV] prints the"
+        " locator and the quote to copy." % RECIPES_FILE]
     if stream["kind"] == BROWSER:
         lines += [
             "You collect external evidence with web search. Your search"
