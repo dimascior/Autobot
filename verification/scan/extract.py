@@ -70,7 +70,10 @@ from urllib.request import pathname2url
 # its decisions marked malformed and the results that refuse one (D-TF-109).
 # v16 (work order 5): a review made before publication (D-TF-101) states the
 # record it reviews, which its proposal names (its contract has no edge).
-EXTRACTOR_ID = "scan-extractor/v16"
+# v17 (work order 5): only a table that is not there reads as nothing; any
+# other failed read (a column that is not there) stops the tool. The facts
+# are the same.
+EXTRACTOR_ID = "scan-extractor/v17"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -558,11 +561,19 @@ def open_snapshot(path):
     return conn
 
 
+def absent(exc):
+    """Whether a read failed only because the database has no such table (an
+    older schema). Any other error is this tool's own mistake."""
+    return str(exc).startswith("no such table")
+
+
 def fetch(conn, sql, args=()):
     try:
         found = conn.execute(sql, args).fetchall()
-    except sqlite3.OperationalError:
-        return []       # a table an older schema does not have
+    except sqlite3.OperationalError as exc:
+        if not absent(exc):
+            raise
+        return []
     return [{k: norm(r[k]) for k in r.keys()} for r in found]
 
 
@@ -3546,7 +3557,9 @@ class Ledger:
             try:
                 found = conns[db].execute(
                     "SELECT rowid AS _rowid, * FROM %s" % table).fetchall()
-            except sqlite3.OperationalError:
+            except sqlite3.OperationalError as exc:
+                if not absent(exc):
+                    raise
                 continue
             cols = self.rows.key_columns(db, table)
             rows = []

@@ -6279,6 +6279,149 @@ class RelationObservationTests(unittest.TestCase):
                           entry["items_after"]), ("OPEN", "PASS", 1))
 
 
+class StrictReadTests(unittest.TestCase):
+    """A read that cannot be made is not a read of nothing (work order 5,
+    section 29): only a table that is not there reads as empty. The
+    packager's query of the assignments named a column they do not have, and
+    assignments.json was empty in every package, unseen."""
+
+    def setUp(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        path = os.path.join(tmp, "x.db")
+        conn = sqlite3.connect(path)
+        conn.execute("CREATE TABLE t (a TEXT)")
+        conn.execute("INSERT INTO t VALUES ('1')")
+        conn.commit()
+        conn.close()
+        self.conn, self.snap = extract.open_snapshot(path), verify.Snapshot(
+            path)
+        self.addCleanup(self.conn.close)
+        self.addCleanup(self.snap.conn.close)
+
+    def _reads(self, sql):
+        return (lambda: extract.fetch(self.conn, sql),
+                lambda: self.snap.rows(sql))
+
+    def test_a_table_that_is_not_there_reads_as_nothing(self):
+        for read in self._reads("SELECT * FROM absent ORDER BY b"):
+            self.assertEqual(read(), [])
+        for read in self._reads("SELECT * FROM t ORDER BY a"):
+            self.assertEqual(read(), [{"a": "1"}])
+
+    def test_a_column_that_is_not_there_stops_the_tool(self):
+        for sql in ("SELECT * FROM t ORDER BY b", "SELECT b FROM t",
+                    "SELECT * FROM t WHERE"):
+            for read in self._reads(sql):
+                with self.assertRaises(sqlite3.OperationalError):
+                    read()
+
+
+class PackageAssignmentTests(unittest.TestCase):
+    """assignments.json: every assignment of the objective's sequences and no
+    other, each as the generation's copy has it (work order 5, section 29)."""
+
+    T = "2026-12-04T00:00:00.000Z"
+
+    def setUp(self):
+        from intelligence.planstore import PlanStore
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            tmp, ignore_errors=True))
+        sqlite3.connect(os.path.join(tmp, "autobot.db")).close()
+        plan = PlanStore(os.path.join(tmp, "intelligence.db"))
+        plan.conn.execute("PRAGMA foreign_keys = OFF")
+        for n, (oid, sid) in enumerate((("obj-a", "sq_1"), ("obj-a", "sq_2"),
+                                        ("obj-b", "sq_3"))):
+            if n != 1:
+                plan.add_objective(oid, "Do %s." % oid, "operator", self.T)
+            plan.conn.execute(
+                "INSERT INTO proposals (proposal_id, cycle_id, class,"
+                " objective_id, status, rationale, body, snapshot_entries,"
+                " created_utc, sequence_id) VALUES (?, 0, 'CREATE_TASK', ?,"
+                " 'ADMITTED', 'r', '{}', 0, ?, ?)",
+                ("prop:%d" % n, oid, self.T, sid))
+        for n, (sid, ordinal) in enumerate((("sq_2", 1), ("sq_1", 2),
+                                            ("sq_1", 1), ("sq_3", 1))):
+            plan.conn.execute(
+                "INSERT INTO project_assignments (assignment_id,"
+                " specialist_id, sequence_id, attempt_ordinal, attempt_id,"
+                " capability, role, provider, selection_path, decided_by,"
+                " selected_reason, standing_at_assignment, execution, status,"
+                " outcome, selected_utc) VALUES (?, 'sp_1', ?, ?, ?,"
+                " 'research', 'investigator', 'codex', 'RETAINED_SEAT',"
+                " 'TASKFORCE', '{}', 'ESTABLISHED', '{}', 'SETTLED',"
+                " 'VERIFIED_ACCEPTED', ?)",
+                ("asg_%d" % n, sid, ordinal, "at_%d" % n, self.T))
+        plan.close()
+        paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
+        self.g = object.__new__(producer.Generation)
+        self.g.conns = {n: extract.open_snapshot(p) for n, p in paths.items()}
+        self.g.rows = extract.Rows(self.g.conns)
+        self.src = object.__new__(validator.Sources)
+        self.src.snaps = {n: validator.V.Snapshot(p)
+                          for n, p in paths.items()}
+        self.src.intel = self.src.snaps["intelligence.db"]
+        self.src.auth = self.src.snaps["autobot.db"]
+        self.src.store = validator.V.Store(os.path.join(tmp, "store"))
+        for c in list(self.g.conns.values()) + [
+                s.conn for s in self.src.snaps.values()]:
+            self.addCleanup(c.close)
+
+    def _doc(self, sequences=("sq_1", "sq_2")):
+        return {"objective_id": "obj-a",
+                "assignments": producer.assignments_of(self.g, sequences)}
+
+    def _problems(self, doc, check=None):
+        fails = validator.Fails()
+        (check or validator.check_assignments)(
+            {"assignments.json": json.loads(json.dumps(doc))}, self.src,
+            fails)
+        return [i["where"] for i in fails.items]
+
+    def test_every_assignment_of_the_objective_is_stated(self):
+        doc = self._doc()
+        self.assertEqual([(a["assignment_id"], a["sequence_id"],
+                           a["attempt_ordinal"]) for a in doc["assignments"]],
+                         [("asg_2", "sq_1", 1), ("asg_1", "sq_1", 2),
+                          ("asg_0", "sq_2", 1)])
+        self.assertEqual(self._problems(doc), [])
+        self.assertEqual(self._problems(doc, validator.check_locators), [])
+
+    def test_an_empty_list_over_real_assignments_is_caught(self):
+        self.assertEqual(self._problems({"objective_id": "obj-a",
+                                         "assignments": []}),
+                         ["assignments"])
+
+    def test_another_objectives_assignment_is_caught(self):
+        self.assertEqual(self._problems(self._doc(("sq_1", "sq_2", "sq_3"))),
+                         ["assignments"])
+
+    def test_an_assignment_stated_otherwise_is_caught(self):
+        doc = self._doc()
+        doc["assignments"][1]["specialist_id"] = "sp_2"
+        self.assertEqual(self._problems(doc),
+                         ["assignments[asg_1]/specialist_id"])
+
+    def test_an_assignment_stated_twice_is_caught(self):
+        doc = self._doc()
+        doc["assignments"].append(doc["assignments"][0])
+        self.assertEqual(self._problems(doc), ["assignments"])
+
+    def test_the_planted_faults_are_caught(self):
+        plants = [f for f in validator.FAULTS if f[2] == "assignments.json"]
+        self.assertEqual(len(plants), 2)
+        for title, code, _doc, plant in plants:
+            with self.subTest(title):
+                doc = json.loads(json.dumps(self._doc()))
+                plant(doc)
+                fails = validator.Fails()
+                validator.check_assignments({"assignments.json": doc},
+                                            self.src, fails)
+                self.assertIn(code, fails.codes())
+
+
 class _ObservationCase(unittest.TestCase):
     """A post-era observation, made deterministically by the runtime itself
     (work order 5, section 25), of a rule that production has had no occasion

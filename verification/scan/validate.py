@@ -264,6 +264,47 @@ def check_cas(docs, src, fails):
     return {"objects_checked": seen}
 
 
+ASSIGNED = ("sequence_id", "attempt_ordinal", "attempt_id", "specialist_id",
+            "seat_id", "capability", "role", "provider", "model",
+            "selection_path", "decided_by", "standing_at_assignment",
+            "status", "outcome", "selected_utc", "settled_utc")
+
+
+def check_assignments(docs, src, fails):
+    """Who the package says was staffed: every assignment of its objective's
+    sequences, and no other, each as the generation's copy has it. The
+    sequences are the verifier's reading of that copy."""
+    stated = docs.get("assignments.json")
+    if stated is None:
+        return {"assignments": None}
+    d = object.__new__(V.Derivation)
+    d.intel, d.auth, d.store, d.repo = src.intel, src.auth, src.store, None
+    derived = {}
+    for o in d.objectives()["objectives"]:
+        if o["objective_id"] != stated.get("objective_id"):
+            continue
+        for sid, _via in o["sequences"]:
+            for a in src.intel.rows("SELECT * FROM project_assignments WHERE"
+                                    " sequence_id = ?", (sid,)):
+                derived[a["assignment_id"]] = dict((k, a.get(k))
+                                                   for k in ASSIGNED)
+    listed = stated.get("assignments") or []
+    said = dict((a.get("assignment_id"), a) for a in listed)
+    if sorted(said, key=str) != sorted(derived) or len(said) != len(listed):
+        fails.add("DERIVATION_MISMATCH", "assignments",
+                  "%d stated, %d derived: %s" % (
+                      len(listed), len(derived),
+                      sorted(set(derived) ^ set(said), key=str)[:6]))
+    for aid, record in derived.items():
+        for key, value in record.items():
+            theirs = (said.get(aid) or {}).get(key)
+            if aid in said and V.canon(theirs) != V.canon(value):
+                fails.add("DERIVATION_MISMATCH",
+                          "assignments[%s]/%s" % (aid, key),
+                          "stated %s, derived %s" % (theirs, value))
+    return {"assignments": len(derived)}
+
+
 def _part_bytes(name, data):
     parts, at = [], 0
     for p in V.cut_parts(name, data):
@@ -1746,7 +1787,8 @@ def check_authority(stated, doc, d, src, fails):
 
 
 CHECKS = (("ENVELOPE", check_envelope), ("LOCATORS", check_locators),
-          ("CAS", check_cas), ("D-TF-71", check_terminal_usage),
+          ("CAS", check_cas), ("ASSIGNMENTS", check_assignments),
+          ("D-TF-71", check_terminal_usage),
           ("D-TF-72", check_revision_inputs), ("D-TF-73", check_citations),
           ("C8", check_carry_and_delta), ("CLOSURE", check_closure),
           ("REGRESSION", check_regression), ("D-TF-82", check_mail),
@@ -1839,6 +1881,13 @@ FAULTS = [
      "sessions.json", lambda d: d.update(generation="gen:sha256:" + "0" * 64)),
     ("a regression failure dropped", "DERIVATION_MISMATCH",
      "regression_summary.json", lambda d: d["runs"][-1]["failed"].pop()),
+    # Work order 5, section 29: who was staffed.
+    ("an assignment dropped", "DERIVATION_MISMATCH", "assignments.json",
+     lambda d: d["assignments"].pop()),
+    ("an assignment said to be another specialist's", "DERIVATION_MISMATCH",
+     "assignments.json",
+     lambda d: _first(d["assignments"], lambda a: True).update(
+         specialist_id="sp_" + "0" * 32)),
     # D-TF-82: a package that overstates or loses any part of its mail.
     ("a mail direction's shown flag flipped", "DERIVATION_MISMATCH",
      "mail.json",

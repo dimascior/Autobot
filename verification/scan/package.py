@@ -1171,6 +1171,32 @@ SELF_UPDATE_READINGS = (("STANDING_RECEIPT", "D-TF-96"),
                         ("SELF_UPDATE_EFFECTIVE", "D-TF-97"))
 
 
+# What a package states of each assignment (its row is located beside).
+ASSIGNMENT_FIELDS = ("assignment_id", "sequence_id", "attempt_ordinal",
+                     "attempt_id", "specialist_id", "seat_id", "capability",
+                     "role", "provider", "model", "selection_path",
+                     "decided_by", "standing_at_assignment", "status",
+                     "outcome", "selected_utc", "settled_utc")
+
+
+def assignments_of(g, sequence_ids):
+    """Who was staffed, how and by whom, for every attempt of these
+    sequences. (A unit the authority admitted as another objective's contract
+    is named by its sequence, not by its row's objective.)"""
+    out = []
+    for sid in sequence_ids:
+        for row in g.fetch("intelligence.db", "SELECT * FROM"
+                           " project_assignments WHERE sequence_id = ? ORDER"
+                           " BY attempt_ordinal, assignment_id", (sid,)):
+            out.append(dict(
+                [(k, row.get(k)) for k in ASSIGNMENT_FIELDS],
+                execution_sha256=address_of(
+                    (row.get("execution") or "").encode("utf-8")),
+                located=g.row_ref("intelligence.db", "project_assignments",
+                                  row)))
+    return out
+
+
 # Work order 5, section 23: the authority each standing grant was made under.
 AUTHORITY_MACHINES = ("standing_permit_state", "permit_reservation",
                       "effect_intent", "sequence")
@@ -1627,20 +1653,8 @@ class Package:
             "reviewer": (o.reviewer or {}).get("node_key"),
             "nodes_named_by_decisions": o.units_named})
         self.emit("authority_bindings.json", {"bindings": bindings})
-        assignments = []
-        for row in g.fetch("intelligence.db", "SELECT * FROM project_assignments"
-                           " WHERE objective_id = ? ORDER BY created_utc,"
-                           " assignment_id", (o.oid,)):
-            assignments.append({
-                "assignment_id": row["assignment_id"],
-                "sequence_id": row["sequence_id"],
-                "attempt_id": row["attempt_id"], "status": row["status"],
-                "selection_path": row.get("selection_path"),
-                "execution_sha256": address_of(
-                    (row.get("execution") or "").encode("utf-8")),
-                "located": g.row_ref("intelligence.db", "project_assignments",
-                                     row)})
-        self.emit("assignments.json", {"assignments": assignments})
+        self.emit("assignments.json", {
+            "assignments": assignments_of(g, o.sequence_ids)})
         attempts, verifs, receipts, accepted = [], [], [], []
         for sid in o.sequence_ids:
             srow = g.one("autobot.db", "SELECT * FROM sequences WHERE"

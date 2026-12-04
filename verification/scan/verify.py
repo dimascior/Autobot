@@ -258,7 +258,11 @@ class Snapshot:
     def rows(self, sql, args=()):
         try:
             found = self.conn.execute(sql, args).fetchall()
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as exc:
+            # Only a table that is not there reads as nothing; a column that
+            # is not there is a wrong query, and stops the verifier.
+            if "no such table" not in str(exc):
+                raise
             return []
         out = []
         for r in found:
@@ -1779,7 +1783,9 @@ class Derivation:
             try:
                 found = snap.conn.execute(
                     "SELECT rowid AS _rowid, * FROM %s" % table).fetchall()
-            except sqlite3.OperationalError:
+            except sqlite3.OperationalError as exc:
+                if "no such table" not in str(exc):
+                    raise
                 continue
             cols = snap.pk(table)
             rows = []
