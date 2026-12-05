@@ -483,16 +483,45 @@ def names_interpreter(text, required, captured):
         v and v.lower() in words for v in versions)
 
 
+EXTRA_INSTRUCTIONS = "developer_instructions_extra"
+
+
+def _route_as_read(spec, routes):
+    """Work order 7: a route that ``extends`` another, as the routing policy
+    reads it: the base route's settings and instructions, the route's own
+    settings over them, and its developer_instructions_extra appended after
+    one blank line. A route the policy would refuse (an undeclared base, or
+    a base that extends another) is None."""
+    if not isinstance(spec, dict) or "extends" not in spec:
+        return spec
+    base_name = spec.get("extends")
+    base = routes.get(base_name) if isinstance(base_name, str) else None
+    if not isinstance(base, dict) or "extends" in base:
+        return None
+    merged = dict(base)
+    for key, value in spec.items():
+        if key not in ("extends", EXTRA_INSTRUCTIONS):
+            merged[key] = value
+    extra = spec.get(EXTRA_INSTRUCTIONS)
+    if isinstance(extra, str) and extra.strip():
+        merged["developer_instructions"] = (
+            (merged.get("developer_instructions") or "").rstrip("\n")
+            + "\n\n" + extra.strip("\n") + "\n")
+    return merged
+
+
 def route_instructions_of(config):
     """D-TF-77: each route's developer instructions as the routing policy
     reads them from a configuration (line ends made LF, the text stripped):
-    {route: {provider, sha256, characters}}."""
+    {route: {provider, sha256, characters}}. A route that extends another
+    carries the composed text (work order 7)."""
     out = {}
     routing = config.get("routing") if isinstance(config, dict) else None
     routes = routing.get("routes") if isinstance(routing, dict) else None
     if not isinstance(routes, dict):
         return out
     for name, spec in sorted(routes.items()):
+        spec = _route_as_read(spec, routes)
         if not isinstance(spec, dict):
             continue
         value = spec.get("developer_instructions")

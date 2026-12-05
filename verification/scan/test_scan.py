@@ -570,6 +570,35 @@ class LaunchIdentityTests(unittest.TestCase):
             self.TEXT.replace("\r\n", "\n").strip().encode("utf-8"))
             .hexdigest())
 
+    def test_a_route_that_extends_another_is_read_as_the_policy_reads_it(
+            self):
+        # Work order 7: the browser research route extends the Luna route
+        # and appends its own text. Both tools must compose it as the
+        # routing policy does, or every launch that records it fails.
+        extra = "Search the web.\r\nQuote each source exactly.\n"
+        routes = dict(self.CONFIG["routing"]["routes"])
+        routes["luna-browser"] = {"extends": "luna",
+                                  "developer_instructions_extra": extra}
+        self.CONFIG = dict(self.CONFIG, routing=dict(
+            self.CONFIG["routing"], routes=routes))
+        stated, derived, policy = self._fixture()
+        want = policy.instructions()
+        self.assertEqual(sorted(want), ["luna", "luna-browser"])
+        composed = (self.TEXT.rstrip("\n") + "\n\n" + extra.strip("\n")) \
+            .replace("\r\n", "\n").strip()
+        self.assertEqual(want["luna-browser"]["sha256"], "sha256:"
+                         + hashlib.sha256(composed.encode("utf-8"))
+                         .hexdigest())
+        for doc in (stated, derived):
+            self.assertEqual(doc["launches"][0]["routes_from_configuration"],
+                             want)
+        out = []
+        verify.diff(stated, derived, "launches.json", out)
+        self.assertEqual(out, [])
+        checks = verify.launch_checks({"launches.json": derived})
+        self.assertEqual(checks[0]["checks"]["LAUNCH_IDENTITY"], "PASS",
+                         checks)
+
     def test_recorded_route_instructions_not_the_configurations_fail(self):
         routes = {"luna": {"provider": "codex", "characters": 3,
                            "sha256": "sha256:" + "d" * 64}}

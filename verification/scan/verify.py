@@ -8582,16 +8582,40 @@ def realization_items(checks, kind):
             and c["checks"][kind] != "NOT_APPLICABLE"]
 
 
+def extended_route(spec, routes):
+    """Work order 7, on this verifier's own reading: a route naming another
+    it ``extends`` is that route's table with the route's own keys over it
+    and its developer_instructions_extra appended after one blank line; a
+    route whose base is undeclared or itself extends another is None (the
+    routing policy refuses both)."""
+    if not isinstance(spec, dict) or "extends" not in spec:
+        return spec
+    base = routes.get(spec.get("extends")) \
+        if isinstance(spec.get("extends"), str) else None
+    if not isinstance(base, dict) or "extends" in base:
+        return None
+    merged = dict(base)
+    merged.update({k: v for k, v in spec.items()
+                   if k not in ("extends", "developer_instructions_extra")})
+    extra = spec.get("developer_instructions_extra")
+    if isinstance(extra, str) and extra.strip():
+        merged["developer_instructions"] = "%s\n\n%s\n" % (
+            (merged.get("developer_instructions") or "").rstrip("\n"),
+            extra.strip("\n"))
+    return merged
+
+
 def configured_instructions(config):
     """D-TF-77, from a configuration on this verifier's own reading: each
     route that carries developer instructions, {route: {provider, sha256,
     characters}}, the text as the routing policy keeps it (line ends made
-    LF, stripped)."""
+    LF, stripped); a route that extends another carries the composed text
+    (work order 7)."""
     routing = config.get("routing") if isinstance(config, dict) else None
     routes = routing.get("routes") if isinstance(routing, dict) else None
     out = {}
     for name in sorted(routes) if isinstance(routes, dict) else []:
-        spec = routes[name]
+        spec = extended_route(routes[name], routes)
         value = spec.get("developer_instructions") \
             if isinstance(spec, dict) else None
         if not isinstance(value, str) or not value.strip():
