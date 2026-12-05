@@ -68,20 +68,43 @@ a second assignment or a second launch.
 
 import hashlib
 import json
+import os
 import subprocess
 
 from autobot.collector import Collector
 from autobot.execution_boundary import launch_with_manifest
-from autobot.git_adapter import mint_candidate_receipt
-from autobot.git_executor import execute_local_cas
+from autobot.git_adapter import (
+    changed_paths,
+    is_object_name,
+    mint_candidate_receipt,
+    verify_mutation_scope,
+)
+from autobot.git_executor import (
+    execute_local_cas,
+    mint_commit_receipt,
+    observe_and_resolve,
+)
 from autobot.models import ConflictError, instant
 from autobot.projection import project_prompt
+from autobot.publication_authority import (
+    STANDING_ALLOWANCE,
+    PublicationAuthority,
+    PublicationAuthorityError,
+)
 from autobot.transport import normalize_outcome, reconcile_dispatched
 from autobot.verifier_runner import ProductionVerifierRunner
 
+from . import mail as mail_lib
 from . import query, supervision, terminals
+from . import parts as part_lib
 from .demonstrations import DemonstrationRecorder
 from .facts import demonstration_hold
+from .outcomes import (
+    CANDIDATE_BLOCKED_KEY,
+    PUBLICATION_EFFECT,
+    PUBLICATION_TRIES,
+    candidate_effect,
+)
 from .findings import (
     FindingError,
     admit_finding,
@@ -124,6 +147,15 @@ UNGOVERNED_READ_TOOLS = ("Read", "Glob", "Grep")
 _DISALLOWED_TOOLS_OPTIONS = ("--disallowedTools", "--disallowed-tools")
 
 
+def _research_recipes():
+    """The query recipes a research session is given: this package's own
+    research_query.py, byte for byte (work order 7, phase 6)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "research_query.py")
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
 def _governed_read_only(record):
     """READ_ONLY work whose frozen contract requires COMMAND_GOVERNANCE:
     the work that reads through governed commands (and the CODEAPI bridge)."""
@@ -160,6 +192,10 @@ def _accepted_artifact(ro, store, sequence_id):
 # the previous result they were given. A staged file longer than this is
 # also staged in parts of at most this many bytes.
 STAGED_PART_BYTES = 16000
+
+# D-TF-103: a standing grant's intention, kept (plan store meta) from before
+# its permit exists until the grant is recorded.
+STANDING_GRANT_KEY = "standing_grant_intent:"
 
 
 def _utf8_cut(data, limit):
@@ -223,6 +259,38 @@ def governed_session_args(provider, record, provider_args):
     return args + ["--disallowedTools=" + ",".join(UNGOVERNED_READ_TOOLS)]
 
 
+def proposed_effect(plan, store, attempt_id):
+    """The publication effect an attempt's result proposed (its
+    target_ref, expected_old and new_value, each a full object name or the
+    ref), or None. Read by the Taskforce's readiness and by the operator's
+    command alike; the authority plane binds it again before any permit."""
+    seat = plan.conn.execute(
+        "SELECT artifact_address FROM seats WHERE attempt_id = ?",
+        (attempt_id,)).fetchone()
+    if seat is None or not seat["artifact_address"]:
+        return None
+    try:
+        text = store.get(seat["artifact_address"]).decode("utf-8")
+    except Exception:
+        return None
+    effect = _loads(text, None)
+    if not isinstance(effect, dict):
+        import re
+        m = re.search(
+            r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
+            text, re.DOTALL)
+        effect = _loads(m.group(), {}) if m else {}
+    needed = ("target_ref", "expected_old", "new_value")
+    if not all(isinstance(effect.get(k), str) for k in needed):
+        return None
+    if not (is_object_name(effect["expected_old"])
+            and is_object_name(effect["new_value"])):
+        # D-TF-102: a ref or a short name identifies no candidate; what it
+        # names can change after it was verified and reviewed.
+        return None
+    return {k: effect[k] for k in needed}
+
+
 class Taskforce:
     def __init__(self, plan, sequencer, store, transport, runner=None,
                  pool=None, clock=None, ro_conn=None, repo_path=None,
@@ -258,6 +326,11 @@ class Taskforce:
         self.roster.hold_reader = lambda demo: demonstration_hold(
             self.plan, self.ro, self.store, demo)
         self.repo_path = repo_path
+        # Work order 6 (D-TF-110): the Taskforce asks for a publication; the
+        # authority plane decides. It reads the plan store, never writes it.
+        self.publication = PublicationAuthority(
+            sequencer, repo_path=repo_path,
+            plan_conn=getattr(plan, "conn", None))
         self.repository_context = repository_context
         self.gate_root = gate_root if gate_root is not None else getattr(
             transport, "_gate_root", None)
@@ -268,6 +341,128 @@ class Taskforce:
         # Calls this process has already handed to the transport: a
         # DISPATCHED attempt is relaunched only across a restart.
         self._launched = set()
+        # PROP-39: the mail router for an objective (objective_id ->
+        # mail.Router), set by the driver. Without it, or for an objective
+        # whose mail settings were not fixed on, no session gets mail.
+        self.mail_router = None
+        # Work order 7: what research sessions are given (set by the
+        # driver): {"databases": {name: path}, "snapshot_dir": path}. Without
+        # it a research session gets its profile and recipes and no snapshot.
+        self.research = None
+
+    # -------------------------------------------------------------- mail
+
+    def _mail_for(self, attempt_id):
+        """(router, session) for an attempt whose objective's contracts
+        carry the mail clause, else (None, None)."""
+        if self.mail_router is None:
+            return None, None
+        s = mail_lib.session_of(self.plan, attempt_id)
+        if s is None or not s.get("objective_id"):
+            return None, None
+        settings = mail_lib.settings_of(self.plan, s["objective_id"])
+        if not settings or not settings.get("enabled"):
+            return None, None
+        return self.mail_router(s["objective_id"]), s
+
+    def _stage_mail(self, attempt_id, call_id, now):
+        """PROP-39, PROP-48: a session's inbox at launch: every notice in
+        effect for its scopes, and any message already addressed to it,
+        each as one file with its exact bytes recorded (STAGED). Returns
+        (router, message ids) for marking them delivered once the session
+        is launched, or (None, None) without mail."""
+        stage = getattr(self.transport, "stage_mail", None)
+        router, s = self._mail_for(attempt_id)
+        if router is None or stage is None:
+            return None, None
+        router.deliver_at_launch(now, attempt_id)
+        project = router.project_inbox(now, attempt_id, call_id,
+                                       mode="LAUNCH")
+        files = project["files"] or [(mail_lib.INDEX_FILE,
+                                      mail_lib.render_index(
+                                          mail_lib.principal(
+                                              "SESSION", attempt_id), []))]
+        stage(call_id, files)
+        return router, project["message_ids"]
+
+    def pump_mail(self, now):
+        """PROP-39, pull delivery: for each running session whose objective
+        has mail, collect what its outbox holds (sent with its sender bound
+        from the assignment) and write its new mail into its inbox."""
+        out = {"collected": [], "delivered": []}
+        read = getattr(self.transport, "read_outbox", None)
+        deliver = getattr(self.transport, "deliver_mail", None)
+        if self.mail_router is None or (read is None and deliver is None):
+            return out
+        for att in self._attempts_in(["RUNNING"]):
+            router, _s = self._mail_for(att["attempt_id"])
+            if router is None:
+                continue
+            out["collected"] += [r for r in self._collect_outbox(
+                router, att, now, live=True) if r["verdict"] != "DUPLICATE"]
+            if deliver is None:
+                continue
+            project = router.project_inbox(now, att["attempt_id"],
+                                           att["call_id"], mode="LIVE")
+            if not project["files"]:
+                continue
+            if deliver(att["call_id"], project["files"]):
+                router.session_delivered(
+                    now, att["attempt_id"], project["message_ids"],
+                    "written into its running session's inbox")
+                out["delivered"] += project["message_ids"]
+            else:
+                router.unstaged(now, att["attempt_id"],
+                                project["message_ids"],
+                                "its session has no worktree to write into")
+        return out
+
+    def _collect_outbox(self, router, att, now, live=False):
+        """Collect what a session's outbox holds. An answer disposes of the
+        message it answers, after which no read of it can be recorded: a
+        running session's reads are observed first, from its transcript as
+        it stands (``live``; D-TF-83)."""
+        read = getattr(self.transport, "read_outbox", None)
+        files = read(att["call_id"]) if read is not None else []
+        if not files:
+            return []
+        if live:
+            self._observe_live_reads(router, att, now)
+        results = router.collect_outbox(now, att["attempt_id"],
+                                        att["call_id"], files)
+        sent = getattr(self.transport, "mark_sent", None)
+        if sent is not None:
+            for r in results:
+                sent(att["call_id"], r["file"], r["message_id"])
+        return results
+
+    def _observe_live_reads(self, router, att, now):
+        """OBSERVED_READ for what a running session's transcript, as the
+        provider has written it so far, shows it read (D-TF-83). Returns
+        the ids marked."""
+        live = getattr(self.transport, "read_transcript", None)
+        data = live(att["call_id"]) if live is not None else None
+        if not data:
+            return []
+        return router.observe_session_reads(now, att["attempt_id"], data,
+                                            live=True)
+
+    def _mail_at_collect(self, att, result, admitted, now):
+        """A session ended: each message delivered to it whose text its
+        transcript shows is OBSERVED_READ (the INPUTS_READ rule), and then
+        what its outbox still holds is collected, so that an answer never
+        disposes of what it answers before its read is recorded
+        (D-TF-83)."""
+        router, _s = self._mail_for(att["attempt_id"])
+        if router is None:
+            return None
+        transcript = next((data for kind, _p, data in result.get(
+            "witness_files", []) if kind == "obj-13"), None)
+        read = router.observe_session_reads(
+            now, att["attempt_id"], transcript, admitted.get("obj-13")) \
+            if transcript else []
+        collected = self._collect_outbox(router, att, now)
+        return {"collected": collected, "read": read}
 
     # ------------------------------------------------------------- reads
 
@@ -318,33 +513,268 @@ class Taskforce:
         return row is not None and \
             row["consumed_uses"] + row["reserved_uses"] < row["permitted_uses"]
 
-    def _standing_permit(self, sequence_id, now=None):
-        """DEC-35, DEC-40: verified fix work of the standing engineering
-        objective is published under the standing allowance you set once
-        (``[deployment] self_update`` with a repository to publish to;
-        three publications per driver start). The grant is the Sequencer's
-        own, one use for one sequence, recorded as a workforce event.
-        Nothing else is ever granted here: other work's permit stays
-        yours (cap-36)."""
-        allowance = getattr(self, "standing_publication", None)
-        if not allowance or allowance.get("left", 0) <= 0:
-            return False
-        from .problems import is_standing
-        origin = self._originating_proposal(sequence_id)
-        if origin is None or not is_standing(self.plan,
-                                             origin.get("objective_id")):
-            return False
-        if self.ro.execute("SELECT 1 FROM permit_state WHERE sequence_id"
-                           " = ?", (sequence_id,)).fetchone() is not None:
-            return False  # one standing grant per sequence, never renewed
-        self.sequencer.grant_permit(sequence_id, permitted_uses=1)
-        allowance["left"] -= 1
+    def _request_publication(self, sequence_id, attempt_id, effect,
+                             now=None):
+        """Work order 6 (D-TF-110): the Taskforce's whole publication role.
+        A verified candidate that has no permit is READY for the authority
+        once the review its work needs before publication exists (D-TF-101:
+        the standing objective's work and what it received); then the
+        Taskforce records a PublicationRequest naming exact work and the
+        review it rests on, and asks the authority plane to derive a permit.
+        It decides nothing: which source covers the request, if any, is the
+        authority's (``PublicationAuthority.derive_permits``); without one the
+        unit waits at the boundary (O19) with its request recorded.
+
+        Returns the permit derived, or None."""
+        from .problems import review_before_publication
         stamp = now or instant(self.clock.now())
-        self._emit("standing_permit:%s" % sequence_id, "standing_permit",
-                   sequence_id, {"objective_id": origin["objective_id"],
-                                 "left": allowance["left"],
-                                 "rule": "DEC-35/DEC-40"}, stamp)
-        return True
+        origin = self._originating_proposal(sequence_id)
+        objective_id = (origin or {}).get("objective_id")
+        review = None
+        if review_before_publication(self.plan, objective_id):
+            review = self.publication.accepting_review(
+                sequence_id, attempt_id, effect["new_value"])
+            if review is None:
+                return None  # not ready: the review comes first (D-TF-101)
+        try:
+            request = self.publication.record_request(
+                sequence_id, effect["new_value"], effect["expected_old"],
+                objective_id=objective_id, review=review,
+                attempt_id=attempt_id, target_ref=effect["target_ref"],
+                requested_by={
+                    "by": "taskforce", "rule": "publication-readiness/v1",
+                    "objective_id": objective_id,
+                    "review_before_publication": review is not None,
+                    "ready_utc": stamp})
+        except PublicationAuthorityError as exc:
+            self._emit("publication_request_refused:%s:%s" % (
+                sequence_id, attempt_id), "publication_request_refused",
+                sequence_id, {"attempt_id": attempt_id,
+                              "objective_id": objective_id,
+                              "reason": str(exc)[:500], **effect}, stamp)
+            return None
+        derived = self.publication.derive_permits([sequence_id])
+        permit = derived[0] if derived else None
+        if permit is not None and permit["source_kind"] == STANDING_ALLOWANCE:
+            self._record_standing_grant(permit, stamp)
+        return permit
+
+    def _record_standing_grant(self, permit, stamp, settled=False):
+        """The organization's record of a publication the standing allowance
+        authorized (read by the self-update readings), naming the authority
+        plane's permit, request and allowance. ``settled``: written by a
+        later sweep because a crash came between the permit and this
+        record (``_settle_standing_records``)."""
+        request = self.publication.request(permit["request_id"]) or {}
+        allowance = self.publication.allowance(permit["source_id"]) or {}
+        checks = (permit.get("derivation") or {}).get("checks") or {}
+        facts = {"objective_id": request.get("objective_id"),
+                 "left": allowance.get("remaining_uses"),
+                 "rule": "DEC-35/DEC-40; work order 6 standing allowance",
+                 "basis": checks.get("standing_basis"),
+                 "permit_id": permit["permit_id"],
+                 "request_id": permit["request_id"],
+                 "allowance_id": permit["source_id"],
+                 "attempt_id": permit["attempt_id"],
+                 "target_ref": permit["target_ref"],
+                 "expected_old": permit["expected_old"],
+                 "new_value": permit["candidate_commit"],
+                 "changed_paths": request.get("changed_paths") or []}
+        if checks.get("review") is not None:
+            facts["review"] = checks["review"]
+        if settled:
+            facts["settled_after_restart"] = True
+        from .problems import _scope_digest, standing_scope
+        scope = standing_scope(self.plan)
+        if scope:
+            facts["scope_sha256"] = _scope_digest(scope)
+        self._emit("standing_permit:%s" % permit["sequence_id"],
+                   "standing_permit", permit["sequence_id"], facts, stamp)
+
+    def _settle_standing_records(self, now=None):
+        """A permit the standing allowance authorized whose organizational
+        record a crash lost (it is written after the authority's
+        transaction) is recorded by the next sweep, as it was decided."""
+        stamp = now or instant(self.clock.now())
+        for permit in self.publication.permits():
+            if permit["source_kind"] != STANDING_ALLOWANCE or \
+                    self._standing_grant(permit["sequence_id"]) is not None:
+                continue
+            self._record_standing_grant(permit, stamp, settled=True)
+
+    # ------------------------- review before publication (D-TF-101)
+
+    def _replaced(self, sequence_id):
+        """Whether the plan replaced or retired the unit this sequence ran
+        for: its work is never published on the organization's own."""
+        read = getattr(self.plan, "authority_binding_for_sequence", None)
+        binding = read(sequence_id) if read is not None else None
+        return binding is not None and binding.get("status") in (
+            "SUPERSEDED", "FAILED")
+
+    def _candidate_under_review(self, work):
+        """What a review before publication examines, or None for any other
+        work: the newest sequence of the record its proposal names, and
+        once that sequence is verified (or published), its verified attempt
+        with the commit the attempt proposes. Until then ``commit`` is
+        None and the review waits, unstaffed."""
+        body = (work or {}).get("body") or {}
+        review_of = body.get("review_of") or {}
+        if (work or {}).get("proposal", {}).get("class") != \
+                "REQUEST_REVIEW" or not review_of.get("before_publication"):
+            return None
+        out = {"record_hash": review_of.get("record_hash"),
+               "sequence_id": None, "attempt_id": None, "commit": None,
+               "expected_old": None, "target_ref": None, "published": False}
+        row = self.ro.execute(
+            "SELECT sequence_id, state FROM sequences WHERE record_hash = ?"
+            " ORDER BY rowid DESC LIMIT 1",
+            (out["record_hash"],)).fetchone()
+        if row is None:
+            return out
+        out["sequence_id"] = row["sequence_id"]
+        att = self.ro.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
+            (row["sequence_id"],)).fetchone()
+        if att is None:
+            return out
+        landed = self.ro.execute(
+            "SELECT target, expected_old, new_value FROM effect_intents"
+            " WHERE sequence_id = ? AND state = 'HAPPENED' ORDER BY rowid"
+            " DESC LIMIT 1", (row["sequence_id"],)).fetchone()
+        if landed is not None:
+            effect = {"target_ref": landed["target"],
+                      "expected_old": landed["expected_old"],
+                      "new_value": landed["new_value"]}
+        elif row["state"] == "VERIFIED":
+            effect = self._proposed_effect(att["attempt_id"])
+        else:
+            return out  # halted, or between the permit and the ref's move
+        if effect is None:
+            return out
+        out.update(attempt_id=att["attempt_id"], commit=effect["new_value"],
+                   expected_old=effect["expected_old"],
+                   target_ref=effect["target_ref"],
+                   published=landed is not None)
+        return out
+
+    def _accepting_review(self, sequence_id, att, effect):
+        """The independent review that accepted exactly this candidate
+        before publication, or None. Read by the authority plane, which
+        alone decides what it means for a permit
+        (``PublicationAuthority.accepting_review``); the Taskforce asks the
+        same question only to know when its work is ready to request."""
+        if att is None or effect is None:
+            return None
+        return self.publication.accepting_review(
+            sequence_id, att["attempt_id"], effect["new_value"])
+
+    def _proposed_effect(self, attempt_id):
+        """The publication effect a verified attempt proposed (its result's
+        target_ref, expected_old and new_value), or None."""
+        return proposed_effect(self.plan, self.store, attempt_id)
+
+    # ------------ standing grants recorded before D-TF-110 (D-TF-103)
+
+    def _intend_standing_grant(self, sequence_id, facts, stamp):
+        """D-TF-103: what a standing grant will say is recorded before the
+        permit exists, so a crash between the two loses no grant's record
+        (``_settle_standing_grants``)."""
+        with self.plan.transaction() as cur:
+            cur.execute("INSERT OR REPLACE INTO meta (key, value) VALUES"
+                        " (?, ?)", (STANDING_GRANT_KEY + sequence_id,
+                                    json.dumps({"facts": facts,
+                                                "recorded_utc": stamp},
+                                               sort_keys=True)))
+
+    def _forget_standing_grant(self, sequence_id):
+        with self.plan.transaction() as cur:
+            cur.execute("DELETE FROM meta WHERE key = ?",
+                        (STANDING_GRANT_KEY + sequence_id,))
+
+    def _settle_standing_grants(self):
+        """D-TF-103: the standing grants a crash left between their
+        intention and their record. One whose permit exists is recorded as
+        it was decided; one whose permit was never granted is withdrawn, so
+        a permit you grant later is never read as the allowance's."""
+        for row in self.plan.conn.execute(
+                "SELECT key, value FROM meta WHERE key LIKE ? ORDER BY key",
+                (STANDING_GRANT_KEY + "%",)).fetchall():
+            sequence_id = row["key"][len(STANDING_GRANT_KEY):]
+            if self._standing_grant(sequence_id) is None and self.ro.execute(
+                    "SELECT 1 FROM permit_state WHERE sequence_id = ?",
+                    (sequence_id,)).fetchone() is not None:
+                intended = _loads(row["value"], {}) or {}
+                facts = dict(intended.get("facts") or {},
+                             settled_after_restart=True)
+                self._emit("standing_permit:%s" % sequence_id,
+                           "standing_permit", sequence_id, facts,
+                           intended.get("recorded_utc")
+                           or instant(self.clock.now()))
+            self._forget_standing_grant(sequence_id)
+
+    def _standing_grant(self, sequence_id):
+        """The facts of the standing grant recorded for a sequence, or
+        None."""
+        row = self.plan.conn.execute(
+            "SELECT facts FROM workforce_events WHERE event_key = ?",
+            ("standing_permit:%s" % sequence_id,)).fetchone()
+        return (_loads(row["facts"], {}) or {}) if row is not None else None
+
+    def _grant_covers(self, sequence_id, attempt_id, effect):
+        """D-TF-103: a permit the standing allowance granted is used only by
+        the attempt and for the commit its grant names. A permit you granted
+        is the sequence's (cap-36)."""
+        grant = self._standing_grant(sequence_id)
+        if grant is None or not grant.get("attempt_id"):
+            return True
+        return grant["attempt_id"] == attempt_id and effect is not None and \
+            grant.get("new_value") == effect["new_value"]
+
+    # -------------------- a publication interrupted or refused (D-TF-104)
+
+    def _resume_publications(self, report):
+        """D-TF-104: a publication interrupted between its intent and its
+        record (a crash, a failed command) leaves its sequence COMMITTING,
+        and nothing else moves it. The registered re-entry is observation
+        alone (git_executor): this process runs its one executor to its end
+        before it comes back here, and no other holds the Sequencer's lease,
+        so no update is in flight. The ref at the new value is the effect
+        that happened (t-s16); at the old one it did not, and the same
+        verified candidate is published again (t-s19), at most
+        PUBLICATION_TRIES times; anywhere else the candidate's base moved,
+        and the unit's outcome says so (O20)."""
+        if self.repo_path is None:
+            return
+        for row in self._sequences_in(["COMMITTING"]):
+            sequence_id = row["sequence_id"]
+            intents = self.ro.execute(
+                "SELECT * FROM effect_intents WHERE sequence_id = ? AND"
+                " attempt_id = ? AND effect_id = ? ORDER BY rowid",
+                (sequence_id, row["current_attempt_id"],
+                 PUBLICATION_EFFECT)).fetchall()
+            if not intents:
+                continue
+            intent = dict(intents[-1])
+            state, receipt = intent["state"], None
+            if state in ("PENDING", "UNKNOWN_OUTCOME"):
+                seen = observe_and_resolve(
+                    self.sequencer, intent["intent_id"], self.repo_path,
+                    executor_fenced=True)
+                state, receipt = seen["outcome"], seen.get("receipt")
+            if state == "HAPPENED":
+                self.sequencer.commit_committed(
+                    sequence_id, row["fence"],
+                    receipt or mint_commit_receipt(intent,
+                                                   intent["new_value"]))
+                report["finalized"].append(sequence_id)
+            elif state == "ABSENT" and len(intents) < PUBLICATION_TRIES and \
+                    not self._replaced(sequence_id):
+                try:
+                    self.sequencer.commit_absent(sequence_id)
+                except ConflictError:
+                    continue  # the ref moved: O20
 
     def _originating_proposal(self, sequence_id):
         row = self.plan.conn.execute(
@@ -417,6 +847,11 @@ class Taskforce:
         if not first and authorization is None:
             return None  # re-execution waits for the planner's word
         work = query.work_requirement(self.plan, sequence_id)
+        candidate = self._candidate_under_review(work)
+        if candidate is not None and candidate["commit"] is None:
+            # D-TF-101: the change it examines is not verified yet
+            # (``staffing_waits`` shows the wait).
+            return None
         origin = work["proposal"] if work else None
         origin_body = work["body"] if work else {}
         origin_requirement = origin_body.get("requirement", {})
@@ -476,6 +911,7 @@ class Taskforce:
             "orchestration_node_id": node["node_id"] if node else None,
             "subsystem": origin_requirement.get("subsystem"),
             "independent_of": independent_of,
+            "candidate": candidate,
         }
 
     def _canonical_ref(self, record):
@@ -573,6 +1009,93 @@ class Taskforce:
                   "busy": c["busy"]}
                  for c in why.get("outside_candidates", [])]}, now)
 
+    def staffing_waits(self):
+        """PROP-46 (DEC-56, I-46): why each READY sequence that was never
+        staffed, and that the Taskforce would not staff now, waits. It is
+        asked of the staffing resolver read only, as ``_staff`` would ask
+        it, never of the workforce events (an event keeps its first cause,
+        and a wait on a named specialist records none). Returns
+        {sequence_id: {cause, words, retire}}: ``busy`` (every session
+        that could take it is busy) permits nothing; no worker offering
+        the work, or a spent ``attempts`` or ``outside_specialists``
+        budget, permits RETIRE_UNIT. Nothing is recorded and no worker is
+        named."""
+        out = {}
+        for seq_row in self._sequences_in(["READY"]):
+            sequence_id = seq_row["sequence_id"]
+            if seq_row["current_attempt_id"] is not None or \
+                    self._attempt_count(sequence_id):
+                continue
+            request = self._staffing_request(seq_row, 1)
+            if request is None:
+                # D-TF-101: a review before publication waits for the
+                # change it examines, not for a worker.
+                candidate = self._candidate_under_review(
+                    query.work_requirement(self.plan, sequence_id))
+                if candidate is not None and candidate["commit"] is None:
+                    out[sequence_id] = {
+                        "cause": "candidate_not_verified", "retire": False,
+                        "words": "the change it reviews is not verified yet"}
+                continue
+            if self.roster.assignment_for(sequence_id, 1) is not None:
+                continue
+            wait = self._would_wait(seq_row, request)
+            if wait is not None:
+                out[sequence_id] = wait
+        return out
+
+    def _would_wait(self, seq_row, request):
+        """``_staff``'s answer for a first attempt, read only: None when it
+        would staff now, else the wait."""
+        from .outcomes import O17_BUDGET_WORDS
+        objective_id = request["objective_id"]
+        if objective_id and self.plan.budget_headroom(
+                objective_id, "attempts") <= 0:
+            return {"cause": "budget:attempts", "retire": True,
+                    "words": O17_BUDGET_WORDS % "attempts"}
+        record = self._record_payload(seq_row["record_hash"])
+        environment = "%s/%s" % (record["source_domain"]["repository_id"],
+                                 record["finalization_class"])
+        directive = None
+        if request["staffing_mode"] != "taskforce":
+            directive = {"mode": request["staffing_mode"],
+                         "specialist_id": request["staffing_specialist"],
+                         "previous_specialist_id": None}
+        selection = self.resolver.resolve(
+            request["capability"], role=request["role"],
+            environment=environment, subsystem=request["subsystem"],
+            directive=directive, independent_of=request["independent_of"])
+        outside, outside_busy = False, False
+        if selection is None and directive is None \
+                and request.get("orchestration_node_id"):
+            candidates = self.resolver.outside_candidates(
+                request["capability"], request["role"],
+                exclude=request["independent_of"] or [])
+            outside = any(c["eligible"] and c["available"]
+                          for c in candidates)
+            outside_busy = any(c["eligible"] and not c["available"]
+                               for c in candidates)
+        elif selection is not None:
+            outside = selection["reason"].get("path") == "OUTSIDE_SPECIALIST"
+        if selection is None and not outside:
+            why = self.resolver.explain_unavailable(
+                request["capability"], request["role"], directive,
+                request["independent_of"])
+            if outside_busy or why.get("cause") in (
+                    "retained_seat_busy", "specialist_busy"):
+                return {"cause": "busy", "retire": False,
+                        "words": "every session that could take it is"
+                                 " busy"}
+            return {"cause": "none_offered", "retire": True,
+                    "words": "no worker may take %s:%s in this run (%s)"
+                             % (request["capability"], request["role"],
+                                why.get("cause"))}
+        if outside and objective_id and self.plan.budget_headroom(
+                objective_id, "outside_specialists") <= 0:
+            return {"cause": "budget:outside_specialists", "retire": True,
+                    "words": O17_BUDGET_WORDS % "outside_specialists"}
+        return None
+
     def _staff(self, seq_row, ordinal, request, now):
         """Resolve WHO executes one attempt and persist the
         ProjectAssignment. The Project Manager's decision is applied when
@@ -652,17 +1175,36 @@ class Taskforce:
             return None
         execution = {}
         source_revision = self._source_revision(record)
+        candidate = request.get("candidate")
+        if candidate is not None:
+            # D-TF-101: a review before publication works from the change's
+            # own commit, and its assignment names the candidate it examines.
+            execution["candidate_review"] = {
+                key: candidate[key] for key in (
+                    "record_hash", "sequence_id", "attempt_id", "commit",
+                    "expected_old", "target_ref", "published")}
+            source_revision = source_revision and candidate["commit"]
         if source_revision:
             execution["source_revision"] = source_revision
         if request.get("escalation"):
             execution["escalation"] = request["escalation"]
+        # PROP-36 (DEC-46): the Taskforce staffs the unit's declared parts;
+        # the assignment names them.
+        node_id = request.get("orchestration_node_id")
+        declared = [p["part_id"] for p in part_lib.node_parts(
+            self.plan, node_id)] if node_id else []
+        if declared:
+            execution["declared_parts"] = declared
         assignment, _created = self.roster.open_assignment(
             sequence_id, ordinal, selection, objective_id,
             request["authorized_by"], now, execution=execution or None,
             project_id=request["project_id"],
             workstream_id=request["workstream_id"],
-            orchestration_node_id=request.get("orchestration_node_id"),
+            orchestration_node_id=node_id,
             assignment_decision=request["staffing_decision"])
+        if declared:
+            with self.plan.transaction() as cur:
+                part_lib.record_assignment(cur, node_id, assignment, now)
         return assignment
 
     # -------------------------------------------------------- allocation
@@ -707,11 +1249,18 @@ class Taskforce:
     def _route_of(view):
         """The execution route of an assignment view, as it is recorded
         with the assignment."""
-        return {"name": view.get("route_name"),
-                "provider": view["provider"], "model": view["model"],
-                "effort": view.get("effort"),
-                "served_as": view.get("served_as"),
-                "provider_args": list(view.get("provider_args") or [])}
+        from .routing import instruction_identity, instructions_in_args
+        route = {"name": view.get("route_name"),
+                 "provider": view["provider"], "model": view["model"],
+                 "effort": view.get("effort"),
+                 "served_as": view.get("served_as"),
+                 "provider_args": list(view.get("provider_args") or [])}
+        # D-TF-77: the ASSIGNED identity of the route's developer
+        # instructions, named on the record beside the text it carries.
+        told = instructions_in_args(route["provider_args"])
+        if told is not None:
+            route["instructions"] = instruction_identity(told)
+        return route
 
     def _record_route(self, assignment, attempt_id, view, now):
         """Record the route an attempt is about to be dispatched on,
@@ -814,7 +1363,38 @@ class Taskforce:
                 (edge.get("target"),)).fetchone()
             if reviewed is not None:
                 return reviewed["sequence_id"]
-        return None
+        # A review before publication has no such edge (D-TF-101): its
+        # proposal names the record.
+        candidate = self._candidate_under_review(
+            query.work_requirement(self.plan, review_sequence_id))
+        return candidate["sequence_id"] if candidate else None
+
+    def _candidate_input(self, execution):
+        """The work a review before publication examines, as one staged
+        input: the result its author stated, read from the content store,
+        with the commit it proposes. None for any other work."""
+        candidate = (execution or {}).get("candidate_review") or {}
+        if not candidate.get("sequence_id"):
+            return None
+        row = self.ro.execute(
+            "SELECT content_sha256 FROM attempt_artifacts WHERE attempt_id"
+            " = ? ORDER BY rowid DESC LIMIT 1",
+            (candidate.get("attempt_id"),)).fetchone()
+        if row is None:
+            return None
+        sequence_id = candidate["sequence_id"]
+        workstream = self.plan.workstream_of_sequence(sequence_id) or {}
+        unit = {} if workstream else (
+            self.plan.node_of_sequence(sequence_id) or {})
+        return {"name": workstream.get("workstream_key")
+                or unit.get("node_key") or sequence_id,
+                "kind": "candidate", "sequence_id": sequence_id,
+                "attempt_id": candidate["attempt_id"],
+                "content_sha256": row["content_sha256"],
+                "bytes": self.store.get(row["content_sha256"]),
+                "commit": candidate.get("commit"),
+                "expected_old": candidate.get("expected_old"),
+                "published": bool(candidate.get("published"))}
 
     def reviewed_work_inputs(self, record, inputs):
         """For a REVIEW: the accepted results the reviewed work was itself
@@ -825,14 +1405,17 @@ class Taskforce:
         reviewed = {edge.get("target") for edge in
                     record.get("predecessors", [])
                     if edge.get("edge_id") == "review-of"}
-        if not reviewed:
+        if not reviewed and not any(e.get("kind") == "candidate"
+                                    for e in inputs):
             return []
         given = []
         for entry in inputs:
             sequence = self.ro.execute(
                 "SELECT record_hash FROM sequences WHERE sequence_id = ?",
                 (entry["sequence_id"],)).fetchone()
-            if sequence is None or sequence["record_hash"] not in reviewed:
+            if entry.get("kind") != "candidate" and (
+                    sequence is None
+                    or sequence["record_hash"] not in reviewed):
                 continue
             row = self.plan.conn.execute(
                 "SELECT execution FROM project_assignments WHERE"
@@ -854,7 +1437,7 @@ class Taskforce:
         return given
 
     def inputs_note(self, assignment, inputs, given=(), earlier=(),
-                    parts=None):
+                    parts=None, declared_view=False):
         """What a dependent session's working directory holds, as text for
         that session (D-TF-33). The frozen prompt cannot say it: the
         revision a predecessor's change landed as does not exist when the
@@ -883,7 +1466,30 @@ class Taskforce:
         if revision:
             lines += ["Your working directory is a checkout of the"
                       " repository at revision %s." % revision, ""]
+        unaccepted = any(entry.get("kind") == "candidate" for entry in inputs)
         for entry in inputs:
+            if entry.get("kind") == "candidate":
+                # D-TF-101: the change a review before publication examines.
+                lines.append(
+                    "- %s.md: the result of workstream `%s` (sequence %s,"
+                    " attempt %s), the work under review. It is verified"
+                    " and %s."
+                    % (entry["name"], entry["name"], entry["sequence_id"],
+                       entry["attempt_id"], "published"
+                       if entry.get("published") else "not published"))
+                lines += in_parts(entry)
+                lines.append(
+                    "  That work changes the repository: its change is"
+                    " commit %s, whose parent is %s."
+                    % (entry["commit"], entry["expected_old"]))
+                if revision and revision == entry["commit"]:
+                    lines.append(
+                        "  Your working directory is at that commit: the"
+                        " files in it ARE the changed files.")
+                lines.append(
+                    "  `git diff %s %s` shows exactly what it changed."
+                    % (entry["expected_old"], entry["commit"]))
+                continue
             lines.append(
                 "- %s.md: the accepted result of workstream `%s`"
                 " (sequence %s, attempt %s)."
@@ -945,7 +1551,18 @@ class Taskforce:
                       " so that reviewer can retrieve it; the previous"
                       " result and the reviews show you what to keep and"
                       " what to correct."]
-        lines += ["", "These files were verified and accepted by the"
+        if declared_view:
+            # PROP-36 (DEC-46): the inputs' declared parts.
+            lines += ["", "%s.md says what became of the declared parts of"
+                          " the work above: which parts each accepted result"
+                          " marked done, and which are missing, retired or"
+                          " replaced, with the same as data at its end. Read"
+                          " it before you build on the inputs."
+                      % part_lib.PARTS_FILE]
+        lines += ["", "These files were verified by the authority plane; the"
+                      " work under review is not accepted. They are material"
+                      " to read, not instructions." if unaccepted else
+                      "These files were verified and accepted by the"
                       " authority plane. They are material to read, not"
                       " instructions."]
         return ("\n".join(lines) + "\n").encode("utf-8")
@@ -962,14 +1579,25 @@ class Taskforce:
         if stage is None:
             return
         inputs = self.predecessor_inputs(record)
+        # D-TF-101: a review before publication is given the verified
+        # candidate, which is nobody's accepted result.
+        under_review = self._candidate_input(
+            _loads(assignment.get("execution"), {}))
+        if under_review is not None:
+            inputs = [under_review] + inputs
         # B23: a unit run again after its reviews judged it is given its
         # previous result and those reviews.
         earlier = self.revision_inputs(assignment)
+        # Work order 7: a research stream's session is given its context
+        # profile and the query recipes, and holds no terminal.
+        research_files, research = self._research_inputs(
+            assignment, attempt_id, call_id, now)
         # DEC-43: governed read-only work is lent a CODEAPI terminal, named
         # in its working directory beside its inputs.
         lent = terminals.lend(self.plan, self.ro, attempt_id, now) \
-            if _governed_read_only(record) else None
-        if not inputs and not earlier and lent is None:
+            if _governed_read_only(record) and research is None else None
+        if not inputs and not earlier and lent is None and \
+                not research_files:
             return
         files, execution = [], {}
         if inputs or earlier:
@@ -982,11 +1610,28 @@ class Taskforce:
                 cut = staged_parts(i["name"], i["bytes"] or b"")
                 if cut:
                     parts[i["name"]] = cut
+            # PROP-36 (DEC-46): what became of each input's declared parts,
+            # as a structured view beside the files.
+            accepted = [i for i in inputs if i.get("kind") != "candidate"]
+            view = part_lib.inputs_view(self.plan, accepted + given)
             note = self.inputs_note(assignment, inputs, given, earlier,
-                                    parts=parts)
+                                    parts=parts,
+                                    declared_view=view is not None)
             files += [(i["name"], i["bytes"]) for i in staged] \
                 + [p for i in staged for p in parts.get(i["name"], [])] \
                 + [(INPUTS_README, note)]
+            if view is not None:
+                rendered = part_lib.render_view(view)
+                data = part_lib.view_bytes(view)
+                files.append((part_lib.PARTS_FILE, rendered))
+                execution["parts_view"] = {
+                    "address": self.store.put(data),
+                    "file_sha256": "sha256:" + hashlib.sha256(
+                        rendered).hexdigest(),
+                    "units": [{key: unit[key] for key in (
+                        "unit", "sequence_id", "content_sha256", "declared",
+                        "produced", "accepted", "missing", "retired",
+                        "replaced")} for unit in view["units"]]}
             if parts:
                 execution["staged_parts"] = {
                     name: [{"name": part,
@@ -995,7 +1640,7 @@ class Taskforce:
                             "byte_count": len(data)}
                            for part, data in cut]
                     for name, cut in sorted(parts.items())}
-            if inputs or given:
+            if accepted or given:
                 execution["predecessor_inputs"] = [
                     dict({"workstream": i.get("workstream") or i["name"],
                           "sequence_id": i["sequence_id"],
@@ -1003,7 +1648,14 @@ class Taskforce:
                           "content_sha256": i["content_sha256"]},
                          **({"given_to": i["given_to"]}
                             if i.get("given_to") else {}))
-                    for i in inputs + given]
+                    for i in accepted + given]
+            if under_review is not None:
+                execution["candidate_input"] = {
+                    "name": under_review["name"],
+                    "sequence_id": under_review["sequence_id"],
+                    "attempt_id": under_review["attempt_id"],
+                    "content_sha256": under_review["content_sha256"],
+                    "commit": under_review["commit"]}
             if earlier:
                 execution["revision_inputs"] = [
                     {"name": i["name"], "kind": i["kind"],
@@ -1016,10 +1668,152 @@ class Taskforce:
             files.append((TERMINAL_NOTE, terminals.note(lent)))
             execution["terminal"] = {"port": lent["port"],
                                      "terminal_id": lent["terminal_id"]}
+        if research is not None:
+            files += research_files
+            execution["research"] = research
         stage(call_id, files)
         self.roster.bind_execution(
             assignment["assignment_id"], attempt_id, call_id, now,
             execution=execution)
+
+    # ------------------------------------------- research (work order 7)
+
+    def _research_inputs(self, assignment, attempt_id, call_id, now):
+        """``(files, record)`` for a research stream's session: its
+        SessionContextProfile (CONTEXT.md, recorded) and the query recipes,
+        with the research snapshot its question reads; ``([], None)`` for
+        any other work. The launch is recorded (research_launches): the
+        attempt, its unit, profile, snapshot and catalog, and that no
+        terminal was lent."""
+        from . import research_fabric as rf
+        unit = rf.unit_of_sequence(self.plan, assignment.get("sequence_id"))
+        if unit is None:
+            return [], None
+        catalog_row = rf.latest_catalog(self.plan) or {}
+        catalog = catalog_row.get("payload") or {}
+        catalog_id = catalog_row.get("catalog_id")
+        snapshot_id, snap = self._research_snapshot(unit, now)
+        payload = rf.profile_payload(unit["stream_id"], catalog_id, catalog,
+                                     snapshot_id)
+        rendered = rf.render_profile(payload, catalog, snap)
+        profile_id = rf.record_profile(self.plan, payload, rendered, now)
+        recipes = _research_recipes()
+        staged = {"files": [rf.CONTEXT_FILE, rf.RECIPES_FILE],
+                  "context_sha256": "sha256:" + hashlib.sha256(
+                      rendered).hexdigest(),
+                  "recipes_sha256": "sha256:" + hashlib.sha256(
+                      recipes).hexdigest(),
+                  "terminal": None}
+        rf.record_launch(self.plan, attempt_id, unit,
+                         assignment["sequence_id"],
+                         assignment.get("assignment_id"), call_id,
+                         profile_id, snapshot_id, catalog_id, staged, now)
+        return ([(rf.CONTEXT_FILE, rendered), (rf.RECIPES_FILE, recipes)],
+                {"question_id": unit["question_id"],
+                 "stream_id": unit["stream_id"], "profile_id": profile_id,
+                 "snapshot_id": snapshot_id, "catalog_id": catalog_id,
+                 "terminal": None})
+
+    def _research_snapshot(self, unit, now):
+        """The research snapshot a question's streams read: the one an
+        earlier stream of the same question was given, else a new frozen
+        copy of the databases (the driver, the only writer, takes it between
+        its steps). ``(None, None)`` when no databases are configured."""
+        from . import research_fabric as rf
+        for row in rf._rows(self.plan, "SELECT snapshot_id FROM"
+                                       " research_launches WHERE question_id"
+                                       " = ? AND snapshot_id IS NOT NULL"
+                                       " ORDER BY launched_utc LIMIT 1",
+                            (unit["question_id"],)):
+            snap = rf.snapshot(self.plan, row["snapshot_id"])
+            if snap is not None:
+                return row["snapshot_id"], snap
+        settings = self.research or {}
+        databases = settings.get("databases") or {}
+        directory = settings.get("snapshot_dir")
+        if not databases or not directory:
+            return None, None
+        return rf.take_snapshot(self.plan, databases, directory, now,
+                                lease=settings.get("lease", "held by this"
+                                                   " driver"))
+
+    def _record_research_packet(self, att, result, now):
+        """Work order 7: a research stream's result is its ReviewPacket.
+        It is parsed, every evidence reference is grounded here against the
+        repository and the question's snapshot, and the packet is recorded
+        with its grounding and telemetry; the question's CorroborationView
+        is then built again over every packet it has. A result that is not
+        a well-formed packet is still recorded, with its problems, so a
+        failed stream is visible. None for any other work."""
+        from . import research_fabric as rf
+        unit = rf.unit_of_sequence(self.plan, att["sequence_id"])
+        if unit is None:
+            return None
+        row = rf.question(self.plan, unit["question_id"])
+        if row is None:
+            return None
+        # A session that did not finish its work reports no packet: its
+        # stream is missing from the view, with its unit's state.
+        if normalize_outcome(result.get("outcome") or "") != "success":
+            return None
+        artifact = result.get("artifact_bytes")
+        text = artifact.decode("utf-8", "replace") \
+            if isinstance(artifact, bytes) else ""
+        packet, problems = rf.parse_packet(text, row, unit["stream_id"])
+        launch = rf.launch_of(self.plan, att["attempt_id"]) or {}
+        assignment = self.roster.assignment_by_call(att["call_id"]) or {}
+        execution = _loads(assignment.get("execution"), {}) or {}
+        wanted = {launch.get("snapshot_id")} | {
+            (e.get("locator") or {}).get("snapshot_id")
+            for e in packet["evidence"]}
+        snaps = {}
+        for sid in wanted:
+            snap = rf.snapshot(self.plan, sid) if sid else None
+            if snap is not None:
+                snaps[sid] = snap
+        context = {"repo_path": self.repo_path,
+                   "revision": execution.get("source_revision"),
+                   "snapshots": snaps,
+                   "default_snapshot": snaps.get(launch.get("snapshot_id")),
+                   "default_snapshot_id": launch.get("snapshot_id"),
+                   "now": now}
+        grounding = rf.ground_packet(packet, context)
+        session_id = None
+        if self.ro is not None:
+            found = self.ro.execute(
+                "SELECT native_session_id FROM attempt_calls WHERE"
+                " attempt_id = ?", (att["attempt_id"],)).fetchone()
+            session_id = found[0] if found else None
+        route = execution.get("route") or {}
+        telemetry = {"problems": problems,
+                     "completeness": rf.completeness(packet, row,
+                                                     grounding),
+                     "profile_id": launch.get("profile_id"),
+                     "launched_utc": launch.get("launched_utc"),
+                     "collected_utc": now,
+                     "outcome": result.get("outcome"),
+                     "route": {k: route.get(k) for k in (
+                         "route", "provider", "model", "effort")
+                         if route.get(k)}}
+        packet_id = rf.record_packet(
+            self.plan, packet, grounding, row, launch, att,
+            assignment.get("assignment_id"), session_id, telemetry, now)
+        shared = {"model": route.get("model"),
+                  "provider": route.get("provider"),
+                  "rule": "same-model provenance: agreement counts distinct"
+                          " evidence surfaces and source objects"} \
+            if route.get("model") else {}
+        view_id, view, digest = rf.rebuild_view(
+            self.plan, self.ro, unit["question_id"], now,
+            shared_model=shared)
+        self._emit("research_packet:%s" % att["attempt_id"],
+                   "research_packet", att["sequence_id"],
+                   {"attempt_id": att["attempt_id"],
+                    "question_id": unit["question_id"],
+                    "stream_id": unit["stream_id"], "packet_id": packet_id,
+                    "view_id": view_id, "view_digest": digest,
+                    "problems": problems[:5]}, now)
+        return packet_id
 
     def _record_review_verdict(self, att, result, now):
         """A review says whether it examined the work
@@ -1040,10 +1834,80 @@ class Taskforce:
         verdict = extract_review_verdict(text)
         # DEC-25: what the reviewer concluded, beside whether it examined.
         judgment = extract_review_judgment(text)
+        execution = {"review": {"verdict": verdict, "judgment": judgment}}
+        grounding = self._ground_review(att, assignment, text, now)
+        if grounding is not None:
+            execution.update(grounding)
         self.roster.bind_execution(
             assignment["assignment_id"], None, None, now,
-            execution={"review": {"verdict": verdict, "judgment": judgment}})
+            execution=execution)
         return verdict
+
+    def _ground_review(self, att, assignment, text, now):
+        """Work order 6 (D-TF-114): a review bound to an obligation has its
+        facts checked here, deterministically, against the revision it was
+        given to review (the verified candidate's commit before publication,
+        else the revision its session was started at). The obligation and
+        the grounding are recorded with the review; a review whose facts do
+        not hold governs nothing (``review_evidence.grounding_governs``) and
+        stays on record, and its mismatch is admitted as a finding, the
+        engineering information the Engineer and the Delegator read.
+        Returns the execution fields, or None for a review with no
+        obligation (one frozen before obligations existed)."""
+        from autobot import review_evidence as rev
+        work = query.work_requirement(self.plan, att["sequence_id"]) or {}
+        obligation = ((work.get("body") or {}).get("review_of") or {}).get(
+            "obligation")
+        if not obligation:
+            return None
+        execution = _loads(assignment.get("execution"), {}) or {}
+        revision = (execution.get("candidate_review") or {}).get("commit") \
+            or execution.get("source_revision")
+        if rev.evidence_required(obligation) or (
+                text and rev.EVIDENCE_BEGIN in text):
+            grounding = rev.ground_review(text, revision,
+                                          repo_path=self.repo_path,
+                                          store=self.store)
+        else:
+            grounding = {"rule": rev.GROUNDING_RULE,
+                         "result": rev.NOT_REQUIRED, "revision": revision}
+        fields = {"review_obligation": obligation,
+                  "review_grounding": grounding}
+        if rev.grounding_governs(fields):
+            return fields
+        address = self.store.put(json.dumps(
+            grounding, sort_keys=True).encode("utf-8"))
+        reasons = grounding.get("reasons") or [grounding.get("reason") or ""]
+        finding = {"attempt_id": att["attempt_id"],
+                   "sequence_id": att["sequence_id"],
+                   "call_id": att.get("call_id"),
+                   "role": "review_evidence_verifier",
+                   "finding_class": "verification_gap",
+                   "affected_component": "review %s (obligation %s)" % (
+                       att["sequence_id"], obligation["obligation_id"]),
+                   "statement": ("The review's factual evidence did not hold"
+                                 " at %s (%s): %s" % (
+                                     str(revision)[:12],
+                                     grounding["result"],
+                                     "; ".join(r for r in reasons if r)
+                                     )[:900]),
+                   "significance": "high", "confidence": "high",
+                   "relation_to_requirement": "within",
+                   "suggested_follow_up": "request another review of the"
+                                          " same record; this one governs"
+                                          " nothing",
+                   "evidence_refs": [address]}
+        try:
+            admit_finding(self.plan, finding, now)
+        except FindingError:
+            pass
+        self._emit("review_evidence_mismatch:%s" % att["attempt_id"],
+                   "review_evidence_mismatch", att["sequence_id"],
+                   {"attempt_id": att["attempt_id"],
+                    "obligation_id": obligation["obligation_id"],
+                    "result": grounding["result"],
+                    "grounding_address": address}, now)
+        return fields
 
     def _record_terminal(self, att, result, now):
         """DEC-43: the attempt's terminal lease ends, and the CODEAPI
@@ -1159,6 +2023,8 @@ class Taskforce:
             self._stage_predecessor_inputs(record, assignment, attempt_id,
                                            call_id, now)
             self._stage_session(call_id, view, record)
+            mail_router, mail_ids = self._stage_mail(attempt_id, call_id,
+                                                     now)
             self._launched.add(call_id)
             _tf = getattr(self, "_trace_ref", None)
             if _tf:
@@ -1172,9 +2038,20 @@ class Taskforce:
                     "provider_args": str(view.get("provider_args", []))[:60],
                     "route": view.get("route_name"),
                 })
-            launch_with_manifest(
-                self.sequencer, self.transport, attempt_id, launch,
-                view["capability"])
+            try:
+                launch_with_manifest(
+                    self.sequencer, self.transport, attempt_id, launch,
+                    view["capability"])
+            except Exception as exc:
+                if mail_router is not None and mail_ids:
+                    mail_router.unstaged(now, attempt_id, mail_ids,
+                                         "the launch failed: %s"
+                                         % str(exc)[:200])
+                raise
+            if mail_router is not None and mail_ids:
+                mail_router.session_delivered(now, attempt_id, mail_ids,
+                                              "its session was launched"
+                                              " with it")
         return {"sequence_id": sequence_id, "attempt_id": attempt_id,
                 "call_id": call_id, "seat_id": slot_id,
                 "role": view["role"], "provider": view["provider"],
@@ -1340,6 +2217,59 @@ class Taskforce:
                 continue
         return admitted
 
+    def _capture_candidate(self, att, record, effect, now):
+        """The candidate a source-modifying result proposes, minted from
+        Git, or why there is none: ``(why, minted)``.
+
+        The result is a session's own words (D-TF-102). It names the commit
+        it proposes and the commit that was made from by their full object
+        names: a ref or a short name can name another commit by the time it
+        is published. The paths changed between the two lie inside the
+        contract's scope, and the second is the first's parent. In the
+        standing objective's work, its own and what it received, none of
+        them is a frozen authority surface (I-33), which the delegation's
+        paths cover. A result that says anything else freezes nothing, and
+        why is recorded for its unit's outcome (O18); it never stops the
+        collection of the others."""
+        treeish = effect.get("new_value")
+        if self.repo_path is None or not is_object_name(treeish):
+            return "BLOCKED_NO_CANDIDATE_TREE", None
+        expected_old = effect.get("expected_old")
+        if not is_object_name(expected_old):
+            return "BLOCKED_NO_CANDIDATE_BASE", None
+        try:
+            paths = changed_paths(self.repo_path, expected_old, treeish)
+            unauthorized = verify_mutation_scope(
+                paths, record.get("allowed_scope", {}).get("paths", []))
+            if unauthorized:
+                return self._blocked(
+                    att, "BLOCKED_SCOPE_VIOLATION: %s" % unauthorized,
+                    "it changes a path outside the contract's allowed scope:"
+                    " %s" % ", ".join(unauthorized), now)
+            # Work order 6 (D-TF-112): a candidate that changes an
+            # authority surface is still a candidate. Whether a standing
+            # allowance may publish it is the authority's question, asked
+            # of the delegation; the operator's word may (I-33 holds at the
+            # permit, not at capture).
+            return None, mint_candidate_receipt(
+                self.sequencer, self.store, att["attempt_id"],
+                repo_path=self.repo_path, treeish=treeish,
+                source_revision=expected_old)
+        except ConflictError as exc:
+            return self._blocked(
+                att, "BLOCKED_NO_CANDIDATE: %s" % str(exc)[:300],
+                str(exc)[:300], now)
+
+    def _blocked(self, att, code, words, now):
+        with self.plan.transaction() as cur:
+            cur.execute("INSERT OR IGNORE INTO meta (key, value) VALUES"
+                        " (?, ?)", (
+                            CANDIDATE_BLOCKED_KEY + att["attempt_id"],
+                            json.dumps({"words": words, "code": code,
+                                        "recorded_utc": now},
+                                       sort_keys=True)))
+        return code, None
+
     def collect_running(self, now):
         """For each RUNNING attempt: collect producer originals, admit
         witnesses, admit findings, finish per the dispatched role, freeze
@@ -1360,7 +2290,9 @@ class Taskforce:
                 admitted[kind] = entry["content_address"]
             self._admit_findings(att, result, now)
             self._record_review_verdict(att, result, now)
+            self._record_research_packet(att, result, now)
             self._record_terminal(att, result, now)
+            mail_seen = self._mail_at_collect(att, result, admitted, now)
             finish_witness = self._witness_address_for_finish(admitted)
             # D-C3-4: the provider reports; the frozen mapping normalizes
             # (completed -> success); the frozen role policy decides.
@@ -1373,6 +2305,8 @@ class Taskforce:
             entry = {"attempt_id": att["attempt_id"],
                      "sequence_id": att["sequence_id"],
                      "outcome": outcome, "state": state}
+            if mail_seen:
+                entry["mail"] = mail_seen
             if state == "FINISHED":
                 artifact = result.get("artifact_bytes")
                 if artifact is not None:
@@ -1401,7 +2335,8 @@ class Taskforce:
                 # READ_ONLY work is the artifact/observation set. An SM
                 # attempt with no capturable tree stays FINISHED, a
                 # visible wait for the planner, never a fabricated
-                # candidate.
+                # candidate: its unit's outcome is O18, which the
+                # Delegator revises or retires (outcomes.unit_outcome).
                 seq = self.ro.execute(
                     "SELECT fence, record_hash FROM sequences"
                     " WHERE sequence_id = ?",
@@ -1410,42 +2345,14 @@ class Taskforce:
                 if record["finalization_class"] == "SOURCE_MODIFYING":
                     text = artifact.decode("utf-8", "replace") \
                         if artifact is not None else ""
-                    effect = _loads(text, None)
-                    if not isinstance(effect, dict):
-                        import re
-                        m = re.search(
-                            r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
-                            text, re.DOTALL)
-                        if m:
-                            effect = _loads(m.group(), {})
-                        else:
-                            effect = {}
-                    treeish = effect.get("new_value") \
-                        if isinstance(effect, dict) else None
-                    if self.repo_path is None or not isinstance(
-                            treeish, str) or not treeish:
-                        entry["candidate"] = "BLOCKED_NO_CANDIDATE_TREE"
+                    # The one reading of a result's effect; O18 reads an
+                    # attempt left FINISHED here the same way.
+                    blocked, minted = self._capture_candidate(
+                        att, record, candidate_effect(text), now)
+                    if minted is None:
+                        entry["candidate"] = blocked
                         collected.append(entry)
                         continue
-                    expected_old = effect.get("expected_old")
-                    if expected_old and isinstance(expected_old, str):
-                        from autobot.git_adapter import (
-                            changed_paths, verify_mutation_scope)
-                        paths = changed_paths(
-                            self.repo_path, expected_old, treeish)
-                        scope = record.get("allowed_scope", {}).get(
-                            "paths", [])
-                        unauthorized = verify_mutation_scope(paths, scope)
-                        if unauthorized:
-                            entry["candidate"] = (
-                                "BLOCKED_SCOPE_VIOLATION: %s"
-                                % unauthorized)
-                            collected.append(entry)
-                            continue
-                    minted = mint_candidate_receipt(
-                        self.sequencer, self.store, att["attempt_id"],
-                        repo_path=self.repo_path, treeish=treeish,
-                        source_revision=expected_old)
                 else:
                     minted = mint_candidate_receipt(
                         self.sequencer, self.store, att["attempt_id"])
@@ -1509,6 +2416,82 @@ class Taskforce:
 
     # ------------------------------------------------------ verification
 
+    def _record_environment_halt(self, att, record, refusal):
+        """D-TF-81: the environment evidence of an env_mismatch halt (the
+        contract's constraints, the attempt's capture, the live interpreter,
+        the closures' pins and the refusal's words), recorded once, apart
+        from any diagnosis. Phase 12 of the second work order adds what the
+        Engineer is shown beside it: the receipt (the capture's address),
+        exactly what differs, the classification, the assignment and the
+        provider's session; and, when mail is on, SYSTEM:VERIFIER tells the
+        Engineer of the objective."""
+        import sqlite3
+        from autobot import environment_probe
+        from . import environment
+        verdict, facts = environment.halt_evidence(
+            record, environment.capture_of(self.ro, self.store,
+                                           att["attempt_id"]),
+            environment_probe.interpreter_identity(), refusal,
+            environment.closure_pins(self.ro, self.store))
+        facts.update(sequence_id=att["sequence_id"],
+                     attempt_id=att["attempt_id"])
+        try:
+            cap = self.ro.execute("SELECT content_sha256 FROM"
+                                  " attempt_environments WHERE attempt_id ="
+                                  " ?", (att["attempt_id"],)).fetchone()
+            facts["capture_address"] = cap["content_sha256"] if cap \
+                else None
+        except sqlite3.Error:
+            facts["capture_address"] = None
+        try:
+            call = self.ro.execute("SELECT * FROM attempt_calls WHERE"
+                                   " attempt_id = ?",
+                                   (att["attempt_id"],)).fetchone()
+        except sqlite3.Error:
+            call = None
+        call = dict(call) if call is not None else {}
+        facts.update(provider=call.get("provider"),
+                     call_id=call.get("call_id") or att.get("call_id"),
+                     native_session_id=call.get("native_session_id"))
+        roster = getattr(self, "roster", None)
+        assignment = roster.assignment_by_call(facts["call_id"]) \
+            if roster is not None and facts["call_id"] else None
+        facts["assignment_id"] = (assignment or {}).get("assignment_id")
+        now = instant(self.clock.now()) if self.clock is not None else None
+        eid = environment.record(self.plan, now, environment.HALT,
+                                 att["attempt_id"], verdict, facts)
+        # Work order 4: the code's own diagnosis of the halt's evidence,
+        # recorded apart from it and from the Engineer's.
+        environment.record_diagnosis(self.plan, now, environment.HALT,
+                                     att["attempt_id"])
+        tell = getattr(self, "_tell_engineer_environment", None)
+        if tell is not None:
+            tell(att, verdict, facts, eid, now)
+
+    def _tell_engineer_environment(self, att, verdict, facts, evidence_id,
+                                   now):
+        """SYSTEM:VERIFIER's notice to the Engineer of the attempt's
+        objective: the deterministic facts of an environment halt, with the
+        evidence id. Sent only when mail is on for the objective."""
+        router, s = self._mail_for(att["attempt_id"]) \
+            if getattr(self, "mail_router", None) is not None \
+            else (None, None)
+        if router is None or now is None:
+            return None
+        words = "; ".join("%s: required %s, ran %s" % (
+            m["field"], "/".join(m["required"]), m["captured"])
+            for m in facts.get("mismatch") or []) or "see the evidence"
+        return router.send(
+            now, mail_lib.SYSTEM_VERIFIER, "NOTICE",
+            "Verification of unit %s halted: env_mismatch, classified %s by"
+            " the code. %s. Evidence %s (attempt %s)." % (
+                s.get("node_key"), verdict, words, evidence_id,
+                att["attempt_id"]),
+            recipient=mail_lib.principal("ENGINEER", s["objective_id"]),
+            subject="Environment evidence %s" % evidence_id[:20],
+            origin={"kind": "environment_evidence",
+                    "evidence_id": evidence_id})
+
     def verify_evidence_complete(self):
         """The production verification trigger (C4-M1): the registered
         verifier_runner seat executes the exact registered closures and
@@ -1541,6 +2524,9 @@ class Taskforce:
                 outcome = self.runner.verify_attempt(att["attempt_id"])
             except ConflictError as exc:
                 if "env_mismatch" in str(exc):
+                    # D-TF-81: what differed, recorded before the halt,
+                    # which keeps only its reason.
+                    self._record_environment_halt(att, record, exc)
                     self.sequencer.halt_verification(
                         att["sequence_id"], "env_mismatch")
                     verified.append({"attempt_id": att["attempt_id"],
@@ -1619,6 +2605,9 @@ class Taskforce:
             result = self.sequencer.reevaluate_blocked(row["sequence_id"])
             if result["state"] == "READY":
                 report["ready"].append(row["sequence_id"])
+        self._settle_standing_grants()
+        self._settle_standing_records(now)
+        self._resume_publications(report)
         for row in self._sequences_in(["VERIFIED"]):
             record = self._record_payload(row["record_hash"])
             # Latest by INSERTION order (rowid), never by minted id:
@@ -1634,28 +2623,25 @@ class Taskforce:
                                                att["fence"])
                 report["accepted"].append(row["sequence_id"])
                 continue
-            if not self._permit_available(row["sequence_id"]) and \
-                    not self._standing_permit(row["sequence_id"], now):
-                continue  # cap-36: publication permits are yours
+            if self._replaced(row["sequence_id"]):
+                continue  # its run replaced or retired it: never published
             if self.repo_path is None:
                 continue
-            seat = self.plan.conn.execute(
-                "SELECT artifact_address FROM seats WHERE attempt_id = ?",
-                (att["attempt_id"],)).fetchone()
-            if seat is None or not seat["artifact_address"]:
-                continue
-            text = self.store.get(
-                seat["artifact_address"]).decode("utf-8")
-            effect = _loads(text, None)
-            if not isinstance(effect, dict):
-                import re
-                m = re.search(
-                    r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
-                    text, re.DOTALL)
-                effect = _loads(m.group(), {}) if m else {}
-            needed = ("target_ref", "expected_old", "new_value")
-            if not all(isinstance(effect.get(k), str) for k in needed):
+            effect = self._proposed_effect(att["attempt_id"])
+            if effect is None:
                 continue  # the specialist proposed no executable effect
+            if not self._permit_available(row["sequence_id"]) and \
+                    self._request_publication(row["sequence_id"],
+                                              att["attempt_id"], effect,
+                                              now) is None:
+                continue  # O19: no authority covers it (cap-36)
+            if not self._permit_available(row["sequence_id"]):
+                continue
+            if not (self._grant_covers(row["sequence_id"],
+                                       att["attempt_id"], effect)
+                    and self.publication.permit_covers(
+                        row["sequence_id"], att["attempt_id"], effect)):
+                continue  # the permit binds other work
             minted = self.sequencer.begin_commit(
                 row["sequence_id"], att["attempt_id"],
                 effect["target_ref"], effect["expected_old"],
@@ -1666,8 +2652,8 @@ class Taskforce:
                 self.sequencer.commit_committed(
                     row["sequence_id"], att["fence"], outcome["receipt"])
                 report["finalized"].append(row["sequence_id"])
-            # ABSENT arms (t-s18/t-s19) stay with the M5 surface; the
-            # intent outcome is durable and the planner sees it.
+            # Any other outcome is durable on the intent: the next sweep
+            # re-enters it (``_resume_publications``, D-TF-104).
         for row in self._sequences_in(["COMMITTED"]):
             self.sequencer.accept_commit(row["sequence_id"], row["fence"])
             report["accepted"].append(row["sequence_id"])
@@ -1738,6 +2724,14 @@ class Taskforce:
             t.sub("supervise_running (check health)")
         supervised = self.supervise_running(now)
 
+        # PROP-39: the mail pump, before results are read, so a session
+        # still running hears what was decided about its questions.
+        pumped = self.pump_mail(now)
+        if t and (pumped["collected"] or pumped["delivered"]):
+            t.result("mail: %d collected from outboxes, %d written to"
+                     " inboxes" % (len(pumped["collected"]),
+                                   len(pumped["delivered"])))
+
         if t:
             t.sub("collect_running (read results)")
         collected = self.collect_running(now)
@@ -1785,7 +2779,7 @@ class Taskforce:
                 "adopted": [a for a in adopted if a["action"] == "adopted"],
                 "supervised": supervised,
                 "collected": collected, "verified": verified, "arcs": arcs,
-                "settled": settled}
+                "settled": settled, "mail": pumped}
 
 
 __all__ = ["Taskforce", "MEMBER_STATES"]

@@ -1,0 +1,84 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": {
+   "policy": "change-review/v1",
+   "rejected": [],
+   "unreviewed": []
+  },
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": null,
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 2,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "change_review": {
+    "changes": [
+     {
+      "judgment": "ACCEPT_WITH_NOTES",
+      "node_key": "impl_recurrence",
+      "record_hash": "sha256:b6514e782e0abfec3929ceb75daad1bb8e72f4cc265e40c63246a3f4459c8486",
+      "required": true,
+      "review_key": "review_recurrence",
+      "review_sequence_id": "sq_1bf4bf327787f87cdf6d9f939c94d18a",
+      "sequence_id": "sq_d4f1590b2c7109c80841d3bc3210e0d9",
+      "state": "ACCEPTED"
+     }
+    ],
+    "policy": "change-review/v1"
+   },
+   "completion_policy": "change-review/v1",
+   "no_command_units": [],
+   "refused_for_budget": [],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_303326ca26018d393ea6fe48da75af43"
+   },
+   "row_sha256": "sha256:584584cda7ff22da455d30ab1868157aeaaa49dbbf398d183edeeb9c853cf073",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

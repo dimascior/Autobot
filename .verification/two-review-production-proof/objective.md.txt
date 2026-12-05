@@ -1,0 +1,18 @@
+Add one new documentation file to the repository, docs/notes/two-review-policy.md, and change no other file.
+
+The file has exactly these seven lines, in this order, and nothing else:
+
+# How two independent reviews are counted
+1. A change under the two-independent-reviews policy needs two reviews that accept it.
+2. Each review fills its own obligation, which has its own independence slot.
+3. The two reviews come from two different reviewers, and neither of them built the change.
+4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.
+5. A review whose facts do not hold counts for nothing, and its reviewer may review again.
+6. The objective is complete only when the policy reads two accepting reviews that count.
+
+Plan exactly one source-modifying unit, with capability documentation and role builder, that writes this file and commits it.
+
+Then plan two independent review units of that unit's change, each with capability verification and role reviewer. Give both review units exactly this instruction, word for word:
+"Review the commit that adds docs/notes/two-review-policy.md. Check that the first line of that file is the heading '# How two independent reviews are counted', that six numbered lines follow it, and that they describe how two independent reviews are counted. Cite every fact you rely on in your evidence block as a git locator on docs/notes/two-review-policy.md at that commit, with its line range and the exact text of those lines. Do not cite command output, and state no fact about the commit as a whole."
+
+This objective follows the two-independent-reviews policy: its change is accepted only when both reviews accept it, each by a different reviewer.

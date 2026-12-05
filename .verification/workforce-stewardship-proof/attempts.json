@@ -1,0 +1,37 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86",
+   "binding": [
+    "write-doc",
+    1
+   ],
+   "created_utc": "2026-12-04T08:38:17.005Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86"
+    },
+    "row_sha256": "sha256:ee4ddab037ed9a6269dcb01227f26b46b87f20d216e4b93da769c8fb4c088b4f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_522a1df8d5b37a95d63dcc9390a55e61",
+   "sequence_state": "EXECUTING",
+   "state": "FINISHED"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1"
+}

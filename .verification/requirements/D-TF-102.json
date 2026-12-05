@@ -1,0 +1,60 @@
+{
+ "id": "D-TF-102",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 10, 23 and 29 (publication authority bounded throughout self-update; the final adversarial review), and their frozen rule I-33: a fix never changes a frozen authority surface.",
+ "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, as for D-TF-82 (whose row states the basis). This commit makes the Git adapter (src/autobot/git_adapter.py) read both paths of a renamed file and say what a full object name is; the adapter reads Git, grants nothing, and is no authority surface.",
+ "requirement": "In the standing objective's work, its own and what it received, no candidate that changes a frozen authority surface is frozen, and the standing allowance grants none: both read the paths the candidate itself changes, from Git, never what its contract allows or its session says. The excluded paths are the code's list and the recorded scope's together. A renamed file is both its paths, in the contract's scope check, the allowance's and the list of tests a fix carries. A source-modifying result names its candidate and the commit it was made from by their full object names; a ref, a short name or a missing base freezes nothing, and no result stops the collection of another. Why nothing was frozen is recorded and is the unit's O18 reason. What the allowance refuses is recorded with its reason; publishing it is the operator's own word's.",
+ "mechanism": [
+  {"path": "src/autobot/git_adapter.py",
+   "commit_contains": "\"diff\", \"--name-only\", \"--no-renames\","},
+  {"path": "src/autobot/git_adapter.py",
+   "commit_contains": "def is_object_name(value):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _capture_candidate(self, att, record, effect, now):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _standing_refusal(self, effect, scope):"},
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "def standing_excluded_paths(scope):"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_authority.py::ChangedPathsTests::test_a_renamed_file_is_read_by_both_its_paths",
+  "tests/autobot/test_publication_authority.py::ChangedPathsTests::test_a_file_renamed_out_of_scope_is_outside_it",
+  "tests/autobot/test_publication_authority.py::ChangedPathsTests::test_a_renamed_test_is_one_of_the_fixs_tests",
+  "tests/autobot/test_publication_authority.py::ChangedPathsTests::test_only_a_full_object_name_identifies_a_commit",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_result_naming_a_ref_freezes_no_candidate",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_result_naming_no_base_freezes_no_candidate",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_commit_no_repository_holds_stops_nothing",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_commit_not_made_from_the_base_it_names_is_not_frozen",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_path_outside_the_contracts_scope_is_named",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_file_renamed_out_of_scope_is_not_frozen",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_a_received_fix_never_changes_a_frozen_surface",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_the_standing_objectives_own_work_never_does_either",
+  "tests/autobot/test_publication_authority.py::CaptureTests::test_your_own_objective_may",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_a_change_to_a_frozen_surface_is_not_granted",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_a_frozen_surface_renamed_away_is_not_granted",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_a_surface_the_recorded_scope_names_stays_frozen",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_paths_that_cannot_be_read_grant_nothing",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_a_grant_names_the_paths_its_candidate_changes",
+  "tests/autobot/test_publication_authority.py::StandingBoundTests::test_a_result_naming_a_ref_proposes_no_effect"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "SELF_UPDATE_PUBLICATION", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No standing grant had been made. A received objective's unit compiled with the delegation's whole scope (workstream_bridge names none), which covers src/autobot/sequencer.py; I-33 was read for the standing objective's own proposals and a candidate's declared component only.",
+  "after": "Every standing grant's commit changes no path the scope excludes, read from Git by the scan itself, and from the grant's own record where it names them. The self-repair proof's grant was made by the revision before this rule and names no path; what its commit changes is read all the same."
+ }
+}

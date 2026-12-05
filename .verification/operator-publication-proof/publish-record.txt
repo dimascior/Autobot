@@ -1,0 +1,136 @@
+{
+ "active_objectives": [
+  "obj-auth-20261204091410",
+  "obj-standing-engineering"
+ ],
+ "authority_wait_records_before": [
+  "authority_wait:run_4fe038b9b0699f69d764de96dce7fa1a:8597377b5bb1b3431ede68c055ad96dc",
+  "authority_wait:run_b9ab710b66f29cc5422e82b88a70f5de:8a5c70c578cbf0e8273f94eee89423e9",
+  "authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e"
+ ],
+ "criteria": {
+  "D-TF-111": "the permit is derived from that entry for the recorded request, one use, and names both",
+  "D-TF-113": "one OperatorPublicationAuthorization with one entry, bound to the sequence, its attempt, the candidate commit and tree, the repository, the target and the expected old value; every other VERIFIED sequence keeps its authority",
+  "D-TF-114/115": "the two reviews released by the publication fill two obligations in the same words, by two reviewers, and ground their facts at the published commit",
+  "D-TF-116": "the two-review policy reads both reviews; the run's semantic completion follows its result",
+  "D-TF-92": "the same verified candidate is published: the CAS moves main from EXPECTED_OLD to CANDIDATE",
+  "cap-36": "the only permit granted is the one the authorization names; no checkout is touched"
+ },
+ "evaluations_before": [
+  {
+   "evaluated_utc": "2026-12-04T09:23:39.278Z",
+   "evaluation_id": "pe_815381ac4ee7119bbbe07ae86a521828",
+   "result": "NO_MATCHING_AUTHORITY"
+  }
+ ],
+ "experiment": "wo6-authority-proof, launch B (work order 6, section 27: exact-work operator publication; sections 28 and 29: the grounded reviews it releases)",
+ "operator_authorizations_before": [],
+ "operator_word": {
+  "given": "2026-12-04, the user's pasted work order 6, section 27 (\"Production proof: exact-work operator publication\"), which asks for a harmless bounded publication candidate and an explicit operator authorization for one exact sequence; the candidate adds one documentation file",
+  "words": "Work order 6, section 27: \"Create an explicit operator authorization for one exact sequence.\""
+ },
+ "permit_state_before": [
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_d4f1590b2c7109c80841d3bc3210e0d9"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d"
+  }
+ ],
+ "publication": {
+  "attempts": [
+   {
+    "attempt_id": "at_ae10819b3e437faba4dec3fe3e8a05d7",
+    "state": "VERIFIED"
+   }
+  ],
+  "candidate_change": "A\tdocs/notes/publication-authority.md",
+  "candidate_commit": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+  "candidate_tree": "c864ca7b8251273b8bf9112c4f3f063d1d0241d8",
+  "checkouts_holding_target": [],
+  "expected_old": "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53",
+  "live_root_head": "refs/heads/autobot/research-org-b15-b22",
+  "repository": "C:\\Users\\dimas\\swarm-coordinator",
+  "sequence_id": "sq_d04ade0323bde8c1e6f31e0b04ef5aca",
+  "target": "refs/heads/main",
+  "target_now": "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53"
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-04T10:38:31Z",
+ "request": {
+  "attempt_id": "at_ae10819b3e437faba4dec3fe3e8a05d7",
+  "candidate_commit": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+  "candidate_tree": "c864ca7b8251273b8bf9112c4f3f063d1d0241d8",
+  "delegation_hash": "sha256:5caa5958007aaa0dbdec01dafd9deb0a742f68ad4015cbc006aa81e511c07ec6",
+  "delegation_id": "dg_00000000000000000000000000f10001",
+  "expected_old": "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53",
+  "recorded_utc": "2026-12-04T09:23:39.233Z",
+  "repository_id": "autobot",
+  "request_id": "pq_c30486dfe20b820a3e2a4374eb10236f",
+  "sequence_id": "sq_d04ade0323bde8c1e6f31e0b04ef5aca",
+  "target_ref": "refs/heads/main"
+ },
+ "resume": {
+  "authorize_publication": [
+   "sq_d04ade0323bde8c1e6f31e0b04ef5aca"
+  ],
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "0d75b3a87f917e4b54424a558d6515e3f909d946",
+   "tracked_changes": [],
+   "tree": "38dc5b498773f9ab0d1cc208ef314cd3d955287a"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo6-authority-proof\\effective-config-f2f4c31829468723.json",
+   "self_update": false,
+   "sha256": "sha256:f2f4c318294687234aefc12a400b1fa79e95b058521c10d157e49695f8e1a41c"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:baabf746afaae8c5b805db25691eb5467ef717707303c2f9b08a3c0fa82623ba",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-auth-20261204091410",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ },
+ "selected_sequence": "sq_d04ade0323bde8c1e6f31e0b04ef5aca",
+ "verified_sequences_ledger_wide": [
+  "sq_1415819a28159002465b1c780a11f233",
+  "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+  "sq_5c21c034466544c22b61b5fe91475da6",
+  "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+  "sq_d04ade0323bde8c1e6f31e0b04ef5aca"
+ ]
+}

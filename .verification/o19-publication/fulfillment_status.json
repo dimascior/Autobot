@@ -1,0 +1,66 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "contracts_refused_for_budget": [],
+  "limits": {
+   "max_attempts": 4,
+   "max_contracts": 3,
+   "max_outside_specialists": 3,
+   "max_repairs": 1,
+   "max_retention_decisions": 1
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 2,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "no_command_units": [],
+   "refused_for_budget": [],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_bec990b6d0674774b64564d3d18abd62"
+   },
+   "row_sha256": "sha256:5020077b17ee002949979a451f255f5b3877a4a3c8b04915d23a1ae4fad05921",
+   "table": "meta"
+  }
+ },
+ "requirement": "D-TF-75"
+}

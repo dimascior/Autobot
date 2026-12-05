@@ -1,0 +1,315 @@
+{
+ "configuration": {
+  "address": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e",
+  "effective_sha256": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e",
+  "holds": true,
+  "routing_sha256": "sha256:17187c030206dc1b17c65b22417573adfee37aec86093460d7d3ee06a61f1993"
+ },
+ "document": "configuration_identity.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "launch": {
+  "code": {
+   "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "revision": "8392b3bfd4204866f85edba7a58490b826fc164a",
+   "tree": "6a10f9206aeaf61a1d43cd7b57b47b5f73c4628e"
+  },
+  "launch_id": "ln_ef0eb256683f2dae76a84803a1358799",
+  "started_utc": "2026-12-04T01:36:15.471Z"
+ },
+ "launches": [
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "5ba37a77e1f151465b95b5080403ae786d6c42ae",
+    "root": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+    "tree": "4827be20f438db69e82067a95b11cbee40351ac6"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\self-repair-proof\\effective-config-0aa2e5984c664fbd.json",
+      "role": "effective",
+      "sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201"
+     }
+    ]
+   },
+   "configuration_address": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+   "configuration_holds": true,
+   "launch_id": "ln_97f9f419ee44684fd3c68b25abfb41cf",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_97f9f419ee44684fd3c68b25abfb41cf"
+    },
+    "row_sha256": "sha256:b7a2c48773942130d6fef3b3ad5475c43ff3d4ef87abfc3654b894119d942893",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T19:49:15.169Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "074c6e1fcceb29a20fe850d3d7347a8befe0e24d",
+    "root": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+    "tree": "39460ef6ad72dd6af378960d4aa645e7d81a016e"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\self-repair-proof\\effective-config-0aa2e5984c664fbd.json",
+      "role": "effective",
+      "sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201"
+     }
+    ]
+   },
+   "configuration_address": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+   "configuration_holds": true,
+   "launch_id": "ln_3d52acfac14a7e14c612c584b60eefcd",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_3d52acfac14a7e14c612c584b60eefcd"
+    },
+    "row_sha256": "sha256:8d71849154040570038c2ee51abe68b38785075610eec104522da4ac22e4932e",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T20:17:58.968Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+    "root": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+    "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\self-repair-proof\\effective-config-0aa2e5984c664fbd.json",
+      "role": "effective",
+      "sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201"
+     }
+    ]
+   },
+   "configuration_address": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201",
+   "configuration_holds": true,
+   "launch_id": "ln_ae102e9dae31aa242c0001d467f0f3f7",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_ae102e9dae31aa242c0001d467f0f3f7"
+    },
+    "row_sha256": "sha256:0909dda9716cc2e1f34d621bc0c1b253f75f7f523bda2caa0c8cb521392f63a0",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T21:57:49.845Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+    "root": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+    "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\recurrence-proof\\effective-config-9583ca0677d4d880.json",
+      "role": "effective",
+      "sha256": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c"
+     }
+    ]
+   },
+   "configuration_address": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c",
+   "configuration_holds": true,
+   "launch_id": "ln_ed0cd8bbcfbb1f727d8eeb299afc3adf",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_ed0cd8bbcfbb1f727d8eeb299afc3adf"
+    },
+    "row_sha256": "sha256:d2ccd9df07ca17d8f7efa596d83d95f4176fcf4b67ea599340120cac66708169",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T22:22:09.164Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+    "root": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+    "tree": "cfdf480d66893ad3c56c0e034006d274d2a90496"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\recurrence-proof\\effective-config-9583ca0677d4d880.json",
+      "role": "effective",
+      "sha256": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c"
+     }
+    ]
+   },
+   "configuration_address": "sha256:9583ca0677d4d8803420e5f8aec793b0333ded7e67c3060be968928e89d2523c",
+   "configuration_holds": true,
+   "launch_id": "ln_1f35ae600f892ed1d7d9eebac6654067",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_1f35ae600f892ed1d7d9eebac6654067"
+    },
+    "row_sha256": "sha256:48d03c166eef8271e69f2148eb76fa7080e5df191290da7b2b5124ee24053e26",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-04T00:12:39.395Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "8392b3bfd4204866f85edba7a58490b826fc164a",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "6a10f9206aeaf61a1d43cd7b57b47b5f73c4628e"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    "routing_sha256": "sha256:17187c030206dc1b17c65b22417573adfee37aec86093460d7d3ee06a61f1993",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\o18-retry-proof\\effective-config-af022207c6a326f8.json",
+      "role": "effective",
+      "sha256": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e"
+     }
+    ]
+   },
+   "configuration_address": "sha256:af022207c6a326f8201fd60bf39270d68b1257b6bbdb3f9cb2bab4330fe5ae6e",
+   "configuration_holds": true,
+   "launch_id": "ln_ef0eb256683f2dae76a84803a1358799",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_ef0eb256683f2dae76a84803a1358799"
+    },
+    "row_sha256": "sha256:65e4cae89e8925ce01dba725e842ce91bc4f244413d73a579d1f8a35a2f4945e",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-04T01:36:15.471Z"
+  }
+ ],
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/configuration"
+ },
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1"
+}

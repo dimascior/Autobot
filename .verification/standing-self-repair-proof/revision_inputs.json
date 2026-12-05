@@ -1,0 +1,11 @@
+{
+ "document": "revision_inputs.json",
+ "era_start_utc": "2026-11-29T14:09:52Z",
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-72",
+ "revisions": [],
+ "verdict": "OPEN",
+ "verdict_of": null
+}

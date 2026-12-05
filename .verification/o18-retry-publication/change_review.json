@@ -1,0 +1,181 @@
+{
+ "document": "change_review.json",
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "located": {
+  "facts": {
+   "document": "facts/changes.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/changes"
+  }
+ },
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "readings": {
+  "CHANGE_REVIEW": {
+   "items": [
+    {
+     "subject": "run_b9ab710b66f29cc5422e82b88a70f5de",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-100",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-100]"
+   },
+   "verdict": "PASS"
+  },
+  "REVIEW_BEFORE_PUBLICATION": {
+   "items": [],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "SELF_UPDATE_REVIEWED": {
+   "items": [],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "reviews": [
+  {
+   "accepted_seq": null,
+   "accepted_utc": null,
+   "attempt_id": null,
+   "before_publication": false,
+   "candidate": null,
+   "commit_shown": null,
+   "examined": null,
+   "judgment": null,
+   "prompt_names_record": false,
+   "reviews_record": "sha256:0833dcf437cc5af38c725c8efe8133ec955c19fc485bf282222b8801cbd3ed1f",
+   "sequence_id": "sq_0d8de480ab2ae2bde07e526d2d577cbf",
+   "source_revision": null,
+   "specialist_id": null,
+   "waits_for_acceptance": true
+  },
+  {
+   "accepted_seq": 12517,
+   "accepted_utc": "2026-12-04T04:21:28.183Z",
+   "attempt_id": "at_e290b63bc8b9a4e72983d0b03460238e",
+   "before_publication": false,
+   "candidate": null,
+   "commit_shown": null,
+   "examined": "EXAMINED",
+   "judgment": "ACCEPT",
+   "prompt_names_record": false,
+   "reviews_record": "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+   "sequence_id": "sq_1413b1da1495a56066b4bfa902d1571e",
+   "source_revision": "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53",
+   "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "waits_for_acceptance": true
+  }
+ ],
+ "runs": [
+  {
+   "changes": [
+    [
+     "write_doc",
+     "COMPLETED",
+     [
+      [
+       "sq_26998aec7a175cd8f3834fd49d51b12f",
+       "sha256:0833dcf437cc5af38c725c8efe8133ec955c19fc485bf282222b8801cbd3ed1f",
+       1,
+       "FAILED"
+      ],
+      [
+       "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+       "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+       2,
+       "COMPLETED"
+      ]
+     ],
+     [
+      [
+       "review_doc",
+       "COMPLETED",
+       "sq_0d8de480ab2ae2bde07e526d2d577cbf",
+       1,
+       "2026-12-04T01:36:16.169Z",
+       "SUPERSEDED"
+      ],
+      [
+       "review_doc",
+       "COMPLETED",
+       "sq_1413b1da1495a56066b4bfa902d1571e",
+       2,
+       "2026-12-04T01:42:51.949Z",
+       "COMPLETED"
+      ]
+     ]
+    ]
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/changes.json",
+     "pointer": "/runs[orchestration_id=run_b9ab710b66f29cc5422e82b88a70f5de]"
+    }
+   },
+   "orchestration_id": "run_b9ab710b66f29cc5422e82b88a70f5de",
+   "received": false,
+   "recorded": {
+    "changes": [
+     [
+      "write_doc",
+      "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+      "ACCEPTED",
+      false,
+      "sq_1413b1da1495a56066b4bfa902d1571e",
+      "ACCEPT"
+     ]
+    ],
+    "completion_policy": "change-review/v1",
+    "fulfillment": "FULFILLED",
+    "own_fulfillment": null
+   },
+   "run_completed_utc": "2026-12-04T04:21:32.678Z",
+   "run_status": "COMPLETED"
+  }
+ ],
+ "subjects": [
+  {
+   "checks": {
+    "CHANGE_REVIEW": "PASS"
+   },
+   "derived": {
+    "changes": [
+     [
+      "write_doc",
+      "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+      "ACCEPTED",
+      false,
+      "sq_1413b1da1495a56066b4bfa902d1571e",
+      "ACCEPT"
+     ]
+    ]
+   },
+   "kind": "run",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=run,subject=run_b9ab710b66f29cc5422e82b88a70f5de]"
+    }
+   },
+   "problems": [],
+   "subject": "run_b9ab710b66f29cc5422e82b88a70f5de",
+   "when": "2026-12-04T04:21:32.678Z"
+  }
+ ],
+ "verdict": "PASS"
+}

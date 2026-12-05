@@ -1,0 +1,85 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f",
+   "binding": [
+    "direct-work",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\autobot-selfdeploy-repo\\autobot-wt-hscaqy3a",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_65b71ccb8957ecba1e080f93537e509f]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 51,
+   "governed_calls": 51,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f"
+    },
+    "row_sha256": "sha256:f2a05f98ee4fe9c20e9455cc5d71ec79cc0a8c935032cef41fac4a78f15b2c66",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 24047,
+    "cas": "sha256:3043f1bf1d30dd0689f8e3fee8dabf0b9a146957dd8aa694146cac6ae1929e17",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f"
+    },
+    "sha256": "sha256:3043f1bf1d30dd0689f8e3fee8dabf0b9a146957dd8aa694146cac6ae1929e17"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_af9bd1601dcc7f3f78306273080660f1",
+   "session_id": "01a23e7a-f9e8-7420-862e-96a6855ca06e",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "lent_calls": 5,
+    "probes": [
+     [
+      36,
+      "sha256:02b9aa7b28c9afcbffb6ac6fd83881180ec7092b336dc0ecd2d02bd8d4d0c670",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx7os89mx"
+    ]
+   },
+   "transcript": {
+    "byte_count": 3199194,
+    "cas": "sha256:b7db47749407a8c1c7c02c71aa193fed62735e3f2cbb5ebd4fbdcdb5664e6520",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_65b71ccb8957ecba1e080f93537e509f"
+    },
+    "sha256": "sha256:b7db47749407a8c1c7c02c71aa193fed62735e3f2cbb5ebd4fbdcdb5664e6520"
+   },
+   "worktree": null
+  }
+ ]
+}

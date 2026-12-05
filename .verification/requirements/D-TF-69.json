@@ -20,7 +20,8 @@
  "guard_tests": [],
  "production": [
   {"check": "CONTRACT_MARK", "era_basis": "record_frozen",
-   "applies_to": "governed",
+   "applies_to": "governed_read_only",
+   "scope_basis": "Correction C11 (work order 5, section 16). The mark is in prompts.TERMINAL_BRIDGE_RULES, which only the governed READ_ONLY contract carries (prompts.READ_ONLY_GOVERNED_CONTRACT, chosen by prompts.compose_specialist_prompt); only that work is lent a terminal (intelligence/terminals.py). Source-modifying governed work gets SHELL_NOTE, which has no terminal clause. Until C11 the entry applied to every governed contract and read the four source-modifying units of 2026-12-02/03 inconsistent.",
    "mark": "the directory your session starts in"},
   {"check": "TERMINAL_CLAIM", "era_basis": "record_frozen",
    "applies_to": "lent", "expect_before": "FAIL"}

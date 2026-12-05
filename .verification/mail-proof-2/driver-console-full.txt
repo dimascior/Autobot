@@ -1,0 +1,1256 @@
+PS E:\Users\dimas\autobot-proof-snapshots\b27-production> & C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot
+-proof-snapshots\mail-proof-2\run_mail_proof.py       
+experiment recorded: E:\Users\dimas\autobot-proof-snapshots\mail-proof-2\experiment-obj-eng-20261202045442.json
+objective added: obj-eng-20261202045442
+coordinator: opus-coordinator/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m]
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_fb0927aad9d32097c3422894b754006b: code cb955f2c4ba30444dedc24d3b7594f33815885cf (tree 3af4c392e66f38115e17db278ad472028e05b260); co
+nfiguration sha256:07c14cb582153d188a50458b613124c090eb479f32d56a6c231ecbd2fe81ee18; requirements sha256:dd61af0486c8ed397f06c100e7b3a6d6eb7d
+1a508e45a11347cadc8f6e07578f
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+04:54:44 verification: start scan drv-20261202T045444Z-start launched (guard holds)
+
+Driver step #1  04:56:15
+04:54:44.412 |── coordinator_admit
+04:55:02.008 │   ⇒ admitted obj-eng-20261202045442 -> ORCHESTRATOR_ELEVATED
+04:55:02.008 |── diagnose_problems
+04:55:02.008 │    no engineering problems await the Engineer's diagnosis
+04:55:02.008 |── engineer_mail
+04:55:02.013 │    no mail awaits the Engineer
+04:55:02.013 |── orchestrator_cycles
+04:55:02.017 │    orchestrate obj-eng-20261202045442 (0 nodes)
+04:55:20.304 │   ⇒ opus decisions: ADD_EDGE x1, CREATE_NODE x2, REQUEST_REVIEW x1
+04:55:20.327 │   ⇒ 4 decisions
+04:55:20.328 |── realize_engineer_nodes
+04:55:20.328 │    no ENGINEER_REASONING nodes pending
+04:55:20.328 |── assess_units
+04:55:20.329 │    assess 3 unit(s) of run_f9716e68b31a8ac1c16d
+04:56:15.174 │   ⇒ assessed readme_facts -> READY
+04:56:15.179 │   ⇒ assessed runbook_sections -> READY
+04:56:15.185 │   ⇒ assessed review_runbook_sections -> READY
+04:56:15.186 |── admit_ready_nodes
+04:56:15.186 │    node readme_facts: predecessors compiled (0 edges)
+04:56:15.229 │   ⇒ admitted readme_facts -> seq sq_e7892a6d1489d (6 tiers bound)
+04:56:15.230 │    node runbook_sections: predecessors compiled (1 edges)
+04:56:15.276 │   ⇒ admitted runbook_sections -> seq sq_5945038c93ce9 (6 tiers bound)
+04:56:15.277 │    node review_runbook_sections: predecessors compiled (0 edges)
+04:56:15.366 │   ⇒ admitted review_runbook_sections -> seq sq_8a7338d792f29 (6 tiers bound)
+04:56:15.366 │   ⇒ admitted nd_2474b502cd1cb7d29 -> seq sq_e7892a6d1489d
+04:56:15.366 │   ⇒ admitted nd_72965577d4ef3d59c -> seq sq_5945038c93ce9
+04:56:15.366 │   ⇒ admitted nd_8a38a8eb77c007264 -> seq sq_8a7338d792f29
+04:56:15.366 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+04:56:15.397 │    cycle 44: 0 proposals
+04:56:15.397 |── taskforce.advance
+04:56:15.397 │    reconcile_dispatched (adopt sessions)
+04:56:15.398 │    allocate_ready (find READY sequences)
+04:56:15.398 │      no READY sequences
+04:56:15.398 │    supervise_running (check health)
+04:56:15.398 │    collect_running (read results)
+04:56:15.398 │    verify_evidence_complete
+04:56:15.398 │    advance_authority_arcs
+04:56:15.427 │    settle_assignments (demos + completion)
+04:56:15.427 |── release_dependencies
+  cycle 44: no proposals
+
+Driver step #2  04:56:41
+04:56:18.133 |── coordinator_admit
+04:56:18.134 |── diagnose_problems
+04:56:18.135 |── engineer_mail
+04:56:18.135 |── orchestrator_cycles
+04:56:36.688 |── realize_engineer_nodes
+04:56:36.688 |── assess_units
+04:56:36.688 |── admit_ready_nodes
+04:56:36.688 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+04:56:36.696 |── taskforce.advance
+04:56:41.467 │   ⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_e7892a6d1489d
+04:56:41.482 │    supervise_running (check health)
+04:56:41.485 │    collect_running (read results)
+04:56:41.485 │    verify_evidence_complete
+04:56:41.486 │    advance_authority_arcs
+04:56:41.494 │    settle_assignments (demos + completion)
+04:56:41.497 |── release_dependencies
+  assigned sq_e7892a6d1 -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+04:56:41 waiting for specialists…
+04:57:27 idle ended (45s)
+
+Driver step #6  04:57:27
+04:57:26.980 |── coordinator_admit
+04:57:26.981 |── diagnose_problems
+04:57:26.981 |── engineer_mail
+04:57:26.981 |── orchestrator_cycles
+04:57:26.991 |── realize_engineer_nodes
+04:57:26.992 |── assess_units
+04:57:26.992 |── admit_ready_nodes
+04:57:26.992 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+04:57:26.996 |── taskforce.advance
+04:57:27.019 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+04:57:27.019 │    collect_running (read results)
+04:57:27.019 │    verify_evidence_complete
+04:57:27.020 │    advance_authority_arcs
+04:57:27.028 │    settle_assignments (demos + completion)
+04:57:27.029 |── release_dependencies
+
+Driver step #7  04:57:48
+04:57:27.034 |── coordinator_admit
+04:57:27.034 |── diagnose_problems
+04:57:27.035 |── engineer_mail
+04:57:35.445 │   ⇒ mail mm_d728c1efee716: FORWARD
+04:57:35.445 |── orchestrator_cycles
+04:57:35.451 │    orchestrate obj-eng-20261202045442 (3 nodes)
+04:57:48.601 │   ⇒ opus decisions: SEND_MESSAGE x1
+04:57:48.607 │   ⇒ 1 decisions
+04:57:48.607 |── realize_engineer_nodes
+04:57:48.608 │    no ENGINEER_REASONING nodes pending
+04:57:48.608 |── assess_units
+04:57:48.608 │    no contract units await the Engineer's assessment
+04:57:48.608 |── admit_ready_nodes
+04:57:48.608 │    no PENDING nodes ready (all bound or waiting on predecessors)
+04:57:48.608 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+04:57:48.611 │    no cycle (nothing to reason about)
+04:57:48.612 |── taskforce.advance
+04:57:48.612 │    reconcile_dispatched (adopt sessions)
+04:57:48.612 │    allocate_ready (find READY sequences)
+04:57:48.612 │      no READY sequences
+04:57:48.612 │    supervise_running (check health)
+04:57:48.630 │   ⇒ mail: 0 collected from outboxes, 1 written to inboxes
+04:57:48.631 │    collect_running (read results)
+04:57:48.631 │    verify_evidence_complete
+04:57:48.631 │    advance_authority_arcs
+04:57:48.640 │    settle_assignments (demos + completion)
+04:57:48.641 |── release_dependencies
+04:57:48 waiting for specialists…
+05:04:49 verification: boundary scan drv-20261202T050449Z-boundary launched (guard holds)
+05:09:55 idle ended (12m07s)
+
+Driver step #56  05:09:55
+05:09:50.571 |── coordinator_admit
+05:09:50.571 |── diagnose_problems
+05:09:50.572 |── engineer_mail
+05:09:50.572 |── orchestrator_cycles
+05:09:50.578 |── realize_engineer_nodes
+05:09:50.578 |── assess_units
+05:09:50.578 |── admit_ready_nodes
+05:09:50.578 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:09:50.583 |── taskforce.advance
+05:09:51.018 │   ⇒ collected sq_e7892a6d1489d: outcome=success state=FINISHED
+05:09:51.018 │   ⇒ collected sq_e7892a6d1489d: outcome=? state=?
+05:09:51.018 │    verify_evidence_complete
+05:09:51.581 │   ⇒ verified at_dc8ddb774458a -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+05:09:51.581 │    advance_authority_arcs
+05:09:54.210 │   ⇒ arc accepted: sq_e7892a6d1489d
+05:09:54.210 │   ⇒ arc released: sq_e7892a6d1489d
+05:09:54.210 │   ⇒ arc completed: sq_e7892a6d1489d
+05:09:54.210 │    settle_assignments (demos + completion)
+05:09:55.787 │   ⇒ settled asg_4a6c84afd600 -> VERIFIED_ACCEPTED (?)
+05:09:55.787 |── release_dependencies
+05:09:55.803 │   ⇒ 0 workstream + 1 edge releases
+  collected sq_e7892a6d1: FINISHED; collected sq_e7892a6d1: COMPLETE; verification at_dc8ddb774: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_4a6c84af: VERIFIED_ACCEPTED (QUALIFYING)
+
+Driver step #57  05:10:15
+05:09:55.810 |── coordinator_admit
+05:09:55.811 |── diagnose_problems
+05:09:55.814 |── engineer_mail
+05:09:55.814 |── orchestrator_cycles
+05:10:15.448 │   ⇒ opus decisions: SEND_MESSAGE x1
+05:10:15.459 │   ⇒ 1 decisions
+05:10:15.459 |── realize_engineer_nodes
+05:10:15.459 │    no ENGINEER_REASONING nodes pending
+05:10:15.459 |── assess_units
+05:10:15.459 │    no contract units await the Engineer's assessment
+05:10:15.459 |── admit_ready_nodes
+05:10:15.459 │    no PENDING nodes ready (all bound or waiting on predecessors)
+05:10:15.459 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:10:15.467 │    no cycle (nothing to reason about)
+05:10:15.467 |── taskforce.advance
+05:10:15.470 │    reconcile_dispatched (adopt sessions)
+05:10:15.470 │    allocate_ready (find READY sequences)
+05:10:15.470 │      no READY sequences
+05:10:15.470 │    supervise_running (check health)
+05:10:15.470 │    collect_running (read results)
+05:10:15.470 │    verify_evidence_complete
+05:10:15.470 │    advance_authority_arcs
+05:10:15.481 │    settle_assignments (demos + completion)
+05:10:15.482 |── release_dependencies
+
+Driver step #58  05:10:19
+05:10:15.486 |── coordinator_admit
+05:10:15.486 |── diagnose_problems
+05:10:15.490 |── engineer_mail
+05:10:15.490 |── orchestrator_cycles
+05:10:15.520 |── realize_engineer_nodes
+05:10:15.520 |── assess_units
+05:10:15.520 |── admit_ready_nodes
+05:10:15.520 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:10:15.528 |── taskforce.advance
+05:10:18.989 │   ⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_5945038c93ce9
+05:10:18.999 │    supervise_running (check health)
+05:10:19.002 │    collect_running (read results)
+05:10:19.002 │    verify_evidence_complete
+05:10:19.003 │    advance_authority_arcs
+05:10:19.011 │    settle_assignments (demos + completion)
+05:10:19.013 |── release_dependencies
+  assigned sq_5945038c9 -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+05:10:19 waiting for specialists…
+05:12:19 idle ended (2m00s)
+
+Driver step #67  05:12:19
+05:12:19.652 |── coordinator_admit
+05:12:19.652 |── diagnose_problems
+05:12:19.654 |── engineer_mail
+05:12:19.654 |── orchestrator_cycles
+05:12:19.671 |── realize_engineer_nodes
+05:12:19.671 |── assess_units
+05:12:19.671 |── admit_ready_nodes
+05:12:19.671 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:12:19.675 |── taskforce.advance
+05:12:19.705 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+05:12:19.705 │    collect_running (read results)
+05:12:19.705 │    verify_evidence_complete
+05:12:19.705 │    advance_authority_arcs
+05:12:19.711 │    settle_assignments (demos + completion)
+05:12:19.711 |── release_dependencies
+
+Driver step #68  05:12:38
+05:12:19.719 |── coordinator_admit
+05:12:19.719 |── diagnose_problems
+05:12:19.719 |── engineer_mail
+05:12:19.719 |── orchestrator_cycles
+05:12:38.240 │   ⇒ opus decisions: ACKNOWLEDGE x1, SEND_MESSAGE x1
+05:12:38.249 │   ⇒ 2 decisions
+05:12:38.249 |── realize_engineer_nodes
+05:12:38.249 │    no ENGINEER_REASONING nodes pending
+05:12:38.249 |── assess_units
+05:12:38.249 │    no contract units await the Engineer's assessment
+05:12:38.249 |── admit_ready_nodes
+05:12:38.249 │    no PENDING nodes ready (all bound or waiting on predecessors)
+05:12:38.249 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:12:38.255 │    no cycle (nothing to reason about)
+05:12:38.255 |── taskforce.advance
+05:12:38.255 │    reconcile_dispatched (adopt sessions)
+05:12:38.255 │    allocate_ready (find READY sequences)
+05:12:38.255 │      no READY sequences
+05:12:38.255 │    supervise_running (check health)
+05:12:38.259 │    collect_running (read results)
+05:12:38.259 │    verify_evidence_complete
+05:12:38.259 │    advance_authority_arcs
+05:12:38.264 │    settle_assignments (demos + completion)
+05:12:38.269 |── release_dependencies
+05:12:38 waiting for specialists…
+05:14:54 verification: boundary scan drv-20261202T051454Z-boundary launched (guard holds)
+
+Driver step #58  05:10:19
+05:10:15.486 |── coordinator_admit
+05:10:15.486 |── diagnose_problems
+05:10:15.490 |── engineer_mail
+05:10:15.490 |── orchestrator_cycles
+05:10:15.520 |── realize_engineer_nodes
+05:10:15.520 |── assess_units
+05:10:15.520 |── admit_ready_nodes
+05:10:15.520 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:10:15.528 |── taskforce.advance
+05:10:18.989 │   ⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_5945038c93ce9
+05:10:18.999 │    supervise_running (check health)
+05:10:19.002 │    collect_running (read results)
+05:10:19.002 │    verify_evidence_complete
+05:10:19.003 │    advance_authority_arcs
+05:10:19.011 │    settle_assignments (demos + completion)
+05:10:19.013 |── release_dependencies
+  assigned sq_5945038c9 -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+05:10:19 waiting for specialists…
+05:12:19 idle ended (2m00s)
+
+Driver step #67  05:12:19
+05:12:19.652 |── coordinator_admit
+05:12:19.652 |── diagnose_problems
+05:12:19.654 |── engineer_mail
+05:12:19.654 |── orchestrator_cycles
+05:12:19.671 |── realize_engineer_nodes
+05:12:19.671 |── assess_units
+05:12:19.671 |── admit_ready_nodes
+05:12:19.671 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:12:19.675 |── taskforce.advance
+05:12:19.705 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+05:12:19.705 │    collect_running (read results)
+05:12:19.705 │    verify_evidence_complete
+05:12:19.705 │    advance_authority_arcs
+05:12:19.711 │    settle_assignments (demos + completion)
+05:12:19.711 |── release_dependencies
+
+Driver step #68  05:12:38
+05:12:19.719 |── coordinator_admit
+05:12:19.719 |── diagnose_problems
+05:12:19.719 |── engineer_mail
+05:12:19.719 |── orchestrator_cycles
+05:12:38.240 │   ⇒ opus decisions: ACKNOWLEDGE x1, SEND_MESSAGE x1
+05:12:38.249 │   ⇒ 2 decisions
+05:12:38.249 |── realize_engineer_nodes
+05:12:38.249 │    no ENGINEER_REASONING nodes pending
+05:12:38.249 |── assess_units
+05:12:38.249 │    no contract units await the Engineer's assessment
+05:12:38.249 |── admit_ready_nodes
+05:12:38.249 │    no PENDING nodes ready (all bound or waiting on predecessors)
+05:12:38.249 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:12:38.255 │    no cycle (nothing to reason about)
+05:12:38.255 |── taskforce.advance
+05:12:38.255 │    reconcile_dispatched (adopt sessions)
+05:12:38.255 │    allocate_ready (find READY sequences)
+05:12:38.255 │      no READY sequences
+05:12:38.255 │    supervise_running (check health)
+05:12:38.259 │    collect_running (read results)
+05:12:38.259 │    verify_evidence_complete
+05:12:38.259 │    advance_authority_arcs
+05:12:38.264 │    settle_assignments (demos + completion)
+05:12:38.269 |── release_dependencies
+05:12:38 waiting for specialists…
+05:14:54 verification: boundary scan drv-20261202T051454Z-boundary launched (guard holds)
+05:25:01 verification: boundary scan drv-20261202T052456Z-boundary launched (guard holds)
+05:39:09 idle ended (26m31s)
+
+Driver step #174  05:39:09
+05:39:04.275 |── coordinator_admit
+05:39:04.275 |── diagnose_problems
+05:39:04.281 |── engineer_mail
+05:39:04.281 |── orchestrator_cycles
+05:39:04.293 |── realize_engineer_nodes
+05:39:04.293 |── assess_units
+05:39:04.293 |── admit_ready_nodes
+05:39:04.293 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:39:04.293 |── taskforce.advance
+05:39:05.042 │   ⇒ collected sq_5945038c93ce9: outcome=success state=FINISHED
+05:39:05.042 │   ⇒ collected sq_5945038c93ce9: outcome=? state=?
+05:39:05.042 │    verify_evidence_complete
+05:39:05.614 │   ⇒ verified at_ffe8a274f5a56 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+05:39:05.614 │    advance_authority_arcs
+05:39:08.035 │   ⇒ arc accepted: sq_5945038c93ce9
+05:39:08.035 │   ⇒ arc released: sq_5945038c93ce9
+05:39:08.035 │   ⇒ arc completed: sq_5945038c93ce9
+05:39:08.035 │    settle_assignments (demos + completion)
+05:39:09.884 │   ⇒ settled asg_67bfa4fbf0b6 -> VERIFIED_ACCEPTED (?)
+05:39:09.884 |── release_dependencies
+05:39:09.894 │   ⇒ 0 workstream + 1 edge releases
+  collected sq_5945038c9: FINISHED; collected sq_5945038c9: COMPLETE; verification at_ffe8a274f: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_67bfa4fb: VERIFIED_ACCEPTED (QUALIFYING)
+05:39:10 verification: boundary scan drv-20261202T053909Z-boundary launched (guard holds)
+
+Driver step #175  05:39:31
+05:39:10.014 |── coordinator_admit
+05:39:10.014 |── diagnose_problems
+05:39:10.025 |── engineer_mail
+05:39:10.025 |── orchestrator_cycles
+05:39:31.209 │   ⇒ opus decisions: SEND_MESSAGE x1
+05:39:31.214 │   ⇒ 1 decisions
+05:39:31.214 |── realize_engineer_nodes
+05:39:31.214 │    no ENGINEER_REASONING nodes pending
+05:39:31.214 |── assess_units
+05:39:31.214 │    no contract units await the Engineer's assessment
+05:39:31.214 |── admit_ready_nodes
+05:39:31.214 │    no PENDING nodes ready (all bound or waiting on predecessors)
+05:39:31.214 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:39:31.221 │    no cycle (nothing to reason about)
+05:39:31.225 |── taskforce.advance
+05:39:31.225 │    reconcile_dispatched (adopt sessions)
+05:39:31.226 │    allocate_ready (find READY sequences)
+05:39:31.226 │      no READY sequences
+05:39:31.226 │    supervise_running (check health)
+05:39:31.226 │    collect_running (read results)
+05:39:31.226 │    verify_evidence_complete
+05:39:31.226 │    advance_authority_arcs
+05:39:31.237 │    settle_assignments (demos + completion)
+05:39:31.237 |── release_dependencies
+
+Driver step #176  05:39:35
+05:39:31.244 |── coordinator_admit
+05:39:31.244 |── diagnose_problems
+05:39:31.253 |── engineer_mail
+05:39:31.253 |── orchestrator_cycles
+05:39:31.291 |── realize_engineer_nodes
+05:39:31.291 |── assess_units
+05:39:31.291 |── admit_ready_nodes
+05:39:31.291 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:39:31.302 |── taskforce.advance
+05:39:35.465 │   ⇒ staffed sp_e6e6ac70dbb91 (RETAINED_SEAT) -> sq_8a7338d792f29
+05:39:35.477 │    supervise_running (check health)
+05:39:35.480 │    collect_running (read results)
+05:39:35.481 │    verify_evidence_complete
+05:39:35.481 │    advance_authority_arcs
+05:39:35.487 │    settle_assignments (demos + completion)
+05:39:35.489 |── release_dependencies
+  assigned sq_8a7338d79 -> sp_e6e6ac70d (RETAINED_SEAT, reviewer)
+05:39:35 waiting for specialists…
+05:49:23 verification: boundary scan drv-20261202T054922Z-boundary launched (guard holds)
+05:54:13 idle ended (14m38s)
+
+Driver step #235  05:54:13
+05:54:09.114 |── coordinator_admit
+05:54:09.114 |── diagnose_problems
+05:54:09.125 |── engineer_mail
+05:54:09.125 |── orchestrator_cycles
+05:54:09.150 |── realize_engineer_nodes
+05:54:09.150 |── assess_units
+05:54:09.150 |── admit_ready_nodes
+05:54:09.150 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:54:09.154 |── taskforce.advance
+05:54:09.522 │   ⇒ collected sq_8a7338d792f29: outcome=success state=FINISHED
+05:54:09.522 │   ⇒ collected sq_8a7338d792f29: outcome=? state=?
+05:54:09.522 │    verify_evidence_complete
+05:54:10.118 │   ⇒ verified at_73701ccd552b1 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+05:54:10.118 │    advance_authority_arcs
+05:54:12.807 │   ⇒ arc accepted: sq_8a7338d792f29
+05:54:12.807 │   ⇒ arc released: sq_8a7338d792f29
+05:54:12.807 │   ⇒ arc completed: sq_8a7338d792f29
+05:54:12.807 │    settle_assignments (demos + completion)
+05:54:13.592 │   ⇒ settled asg_232b98ea35df -> VERIFIED_ACCEPTED (?)
+05:54:13.592 |── release_dependencies
+  collected sq_8a7338d79: FINISHED; collected sq_8a7338d79: COMPLETE; verification at_73701ccd5: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_232b98ea: VERIFIED_ACCEPTED (QUALIFYING)
+
+Driver step #236  05:55:29
+05:54:13.599 |── coordinator_admit
+05:54:13.599 |── diagnose_problems
+05:54:13.615 |── engineer_mail
+05:54:13.615 |── orchestrator_cycles
+05:54:54.169 │   ⇒ opus decisions: REVISE_UNIT x1, SEND_MESSAGE x1
+05:54:54.191 │   ⇒ REVISE_UNIT runbook_sections: APPLIED
+05:54:54.193 │   ⇒ 2 decisions
+05:54:54.193 |── realize_engineer_nodes
+05:54:54.193 │    no ENGINEER_REASONING nodes pending
+05:54:54.193 |── assess_units
+05:54:54.194 │    assess 1 unit(s) of run_f9716e68b31a8ac1c16d
+05:55:29.342 │   ⇒ assessed runbook_sections -> READY
+05:55:29.342 |── admit_ready_nodes
+05:55:29.342 │    node runbook_sections: predecessors compiled (1 edges)
+05:55:29.404 │   ⇒ admitted runbook_sections -> seq sq_c05c7de25dd85 (6 tiers bound, binding 2)
+05:55:29.407 │    node review_runbook_sections: predecessors compiled (0 edges)
+05:55:29.434 │   ⇒ admitted review_runbook_sections -> seq sq_5845005c8d024 (6 tiers bound, binding 2)
+05:55:29.434 │   ⇒ admitted nd_72965577d4ef3d59c -> seq sq_c05c7de25dd85
+05:55:29.434 │   ⇒ admitted nd_8a38a8eb77c007264 -> seq sq_5845005c8d024
+05:55:29.434 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:55:29.466 │    cycle 45: 0 proposals
+05:55:29.466 |── taskforce.advance
+05:55:29.466 │    reconcile_dispatched (adopt sessions)
+05:55:29.466 │    allocate_ready (find READY sequences)
+05:55:29.466 │      no READY sequences
+05:55:29.466 │    supervise_running (check health)
+05:55:29.466 │    collect_running (read results)
+05:55:29.466 │    verify_evidence_complete
+05:55:29.466 │    advance_authority_arcs
+05:55:29.482 │    settle_assignments (demos + completion)
+05:55:29.482 |── release_dependencies
+  cycle 45: no proposals
+
+Driver step #237  05:56:01
+05:55:29.487 |── coordinator_admit
+05:55:29.487 |── diagnose_problems
+05:55:29.492 |── engineer_mail
+05:55:29.492 |── orchestrator_cycles
+05:55:59.198 │   ⇒ opus decisions: COMPLETE_RUN x1, SEND_MESSAGE x1
+05:55:59.203 │   ⇒ COMPLETE_RUN refused: node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING
+05:55:59.203 │   ⇒ 2 decisions
+05:55:59.203 |── realize_engineer_nodes
+05:55:59.203 │    no ENGINEER_REASONING nodes pending
+05:55:59.203 |── assess_units
+05:55:59.203 │    no contract units await the Engineer's assessment
+05:55:59.203 |── admit_ready_nodes
+05:55:59.203 │    no PENDING nodes ready (all bound or waiting on predecessors)
+05:55:59.203 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+05:55:59.211 │    no cycle (nothing to reason about)
+05:55:59.211 |── taskforce.advance
+05:55:59.211 │    reconcile_dispatched (adopt sessions)
+05:55:59.211 │    allocate_ready (find READY sequences)
+05:55:59.352 │    LAUNCH call_f808869584bb456
+05:55:59.352 │      provider: codex
+05:55:59.352 │      model: gpt-6-luna
+05:55:59.352 │      effort: max
+05:55:59.352 │      handle: luna-investigator
+05:55:59.352 │      capability: research
+05:55:59.352 │      role: investigator
+05:55:59.352 │      provider_args: ['--sandbox', 'workspace-write', '--ask-for-approval', 'neve
+05:55:59.352 │      route: luna-6-max
+05:56:01.810 │   ⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_c05c7de25dd85
+05:56:01.821 │    supervise_running (check health)
+05:56:01.823 │    collect_running (read results)
+05:56:01.823 │    verify_evidence_complete
+05:56:01.823 │    advance_authority_arcs
+05:56:01.833 │    settle_assignments (demos + completion)
+05:56:01.836 |── release_dependencies
+  assigned sq_c05c7de25 -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+05:56:02 waiting for specialists…
+05:59:32 verification: boundary scan drv-20261202T055932Z-boundary launched (guard holds)
+06:06:34 idle ended (10m32s)
+
+Driver step #280  06:06:34
+06:06:34.062 |── coordinator_admit
+06:06:34.062 |── diagnose_problems
+06:06:34.066 |── engineer_mail
+06:06:34.066 |── orchestrator_cycles
+06:06:34.081 |── realize_engineer_nodes
+06:06:34.081 |── assess_units
+06:06:34.081 |── admit_ready_nodes
+06:06:34.081 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:06:34.081 |── taskforce.advance
+06:06:34.126 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+06:06:34.126 │    collect_running (read results)
+06:06:34.126 │    verify_evidence_complete
+06:06:34.126 │    advance_authority_arcs
+06:06:34.135 │    settle_assignments (demos + completion)
+06:06:34.136 |── release_dependencies
+
+Driver step #281  06:06:57
+06:06:34.141 |── coordinator_admit
+06:06:34.141 |── diagnose_problems
+06:06:34.144 |── engineer_mail
+06:06:34.144 |── orchestrator_cycles
+06:06:57.293 │   ⇒ opus decisions: ACKNOWLEDGE x1, COMPLETE_RUN x1, SEND_MESSAGE x1
+06:06:57.293 │   ⇒ COMPLETE_RUN refused: node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING
+06:06:57.299 │   ⇒ 3 decisions
+06:06:57.299 |── realize_engineer_nodes
+06:06:57.299 │    no ENGINEER_REASONING nodes pending
+06:06:57.299 |── assess_units
+06:06:57.299 │    no contract units await the Engineer's assessment
+06:06:57.299 |── admit_ready_nodes
+06:06:57.299 │    no PENDING nodes ready (all bound or waiting on predecessors)
+06:06:57.299 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:06:57.299 │    no cycle (nothing to reason about)
+06:06:57.299 |── taskforce.advance
+06:06:57.299 │    reconcile_dispatched (adopt sessions)
+06:06:57.299 │    allocate_ready (find READY sequences)
+06:06:57.299 │      no READY sequences
+06:06:57.299 │    supervise_running (check health)
+06:06:57.310 │    collect_running (read results)
+06:06:57.310 │    verify_evidence_complete
+06:06:57.310 │    advance_authority_arcs
+06:06:57.322 │    settle_assignments (demos + completion)
+06:06:57.323 |── release_dependencies
+06:06:57 waiting for specialists…
+06:09:43 verification: boundary scan drv-20261202T060942Z-boundary launched (guard holds)
+06:22:00 idle ended (15m03s)
+
+Driver step #342  06:22:00
+06:22:00.586 |── coordinator_admit
+06:22:00.587 |── diagnose_problems
+06:22:00.591 |── engineer_mail
+06:22:00.591 |── orchestrator_cycles
+06:22:00.605 |── realize_engineer_nodes
+06:22:00.605 |── assess_units
+06:22:00.605 |── admit_ready_nodes
+06:22:00.605 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:22:00.610 |── taskforce.advance
+06:22:00.666 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+06:22:00.666 │    collect_running (read results)
+06:22:00.666 │    verify_evidence_complete
+06:22:00.666 │    advance_authority_arcs
+06:22:00.673 │    settle_assignments (demos + completion)
+06:22:00.673 |── release_dependencies
+
+Driver step #343  06:23:11
+06:22:00.679 |── coordinator_admit
+06:22:00.679 |── diagnose_problems
+06:22:00.683 |── engineer_mail
+06:22:00.683 |── orchestrator_cycles
+06:23:11.176 │   ⇒ opus decisions: ACKNOWLEDGE x1, COMPLETE_RUN x1
+06:23:11.178 │   ⇒ COMPLETE_RUN refused: node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING
+06:23:11.180 │   ⇒ 2 decisions
+06:23:11.180 |── realize_engineer_nodes
+06:23:11.180 │    no ENGINEER_REASONING nodes pending
+06:23:11.180 |── assess_units
+06:23:11.180 │    no contract units await the Engineer's assessment
+06:23:11.180 |── admit_ready_nodes
+06:23:11.180 │    no PENDING nodes ready (all bound or waiting on predecessors)
+06:23:11.180 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:23:11.185 │    no cycle (nothing to reason about)
+06:23:11.185 |── taskforce.advance
+06:23:11.186 │    reconcile_dispatched (adopt sessions)
+06:23:11.186 │    allocate_ready (find READY sequences)
+06:23:11.186 │      no READY sequences
+06:23:11.186 │    supervise_running (check health)
+06:23:11.190 │    collect_running (read results)
+06:23:11.190 │    verify_evidence_complete
+06:23:11.191 │    advance_authority_arcs
+06:23:11.199 │    settle_assignments (demos + completion)
+06:23:11.199 |── release_dependencies
+06:23:11 verification: boundary scan drv-20261202T062311Z-boundary launched (guard holds)
+06:23:11 waiting for specialists…
+06:32:04 idle ended (8m52s)
+
+Driver step #379  06:32:04
+06:31:57.965 |── coordinator_admit
+06:31:57.965 |── diagnose_problems
+06:31:57.968 |── engineer_mail
+06:31:57.968 |── orchestrator_cycles
+06:31:57.980 |── realize_engineer_nodes
+06:31:57.980 |── assess_units
+06:31:57.981 |── admit_ready_nodes
+06:31:57.981 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:31:57.985 |── taskforce.advance
+06:31:58.975 │   ⇒ collected sq_c05c7de25dd85: outcome=success state=FINISHED
+06:31:58.975 │   ⇒ collected sq_c05c7de25dd85: outcome=? state=?
+06:31:58.975 │    verify_evidence_complete
+06:31:59.646 │   ⇒ verified at_2fdf2c10dfca4 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+06:31:59.646 │    advance_authority_arcs
+06:32:02.282 │   ⇒ arc accepted: sq_c05c7de25dd85
+06:32:02.282 │   ⇒ arc released: sq_c05c7de25dd85
+06:32:02.282 │   ⇒ arc completed: sq_c05c7de25dd85
+06:32:02.282 │    settle_assignments (demos + completion)
+06:32:04.063 │   ⇒ settled asg_166f09db7200 -> VERIFIED_ACCEPTED (?)
+06:32:04.063 |── release_dependencies
+  collected sq_c05c7de25: FINISHED; collected sq_c05c7de25: COMPLETE; verification at_2fdf2c10d: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_166f09db: VERIFIED_ACCEPTED (QUALIFYING)
+
+Driver step #380  06:32:32
+06:32:04.072 |── coordinator_admit
+06:32:04.076 |── diagnose_problems
+06:32:04.087 |── engineer_mail
+06:32:04.087 |── orchestrator_cycles
+06:32:32.729 │   ⇒ opus decisions: SEND_MESSAGE x1
+06:32:32.734 │   ⇒ 1 decisions
+06:32:32.735 |── realize_engineer_nodes
+06:32:32.735 │    no ENGINEER_REASONING nodes pending
+06:32:32.735 |── assess_units
+06:32:32.735 │    no contract units await the Engineer's assessment
+06:32:32.735 |── admit_ready_nodes
+06:32:32.735 │    no PENDING nodes ready (all bound or waiting on predecessors)
+06:32:32.735 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:32:32.746 │    no cycle (nothing to reason about)
+06:32:32.747 |── taskforce.advance
+06:32:32.747 │    reconcile_dispatched (adopt sessions)
+06:32:32.747 │    allocate_ready (find READY sequences)
+06:32:32.747 │      no READY sequences
+06:32:32.747 │    supervise_running (check health)
+06:32:32.747 │    collect_running (read results)
+06:32:32.747 │    verify_evidence_complete
+06:32:32.747 │    advance_authority_arcs
+06:32:32.757 │    settle_assignments (demos + completion)
+06:32:32.758 |── release_dependencies
+
+Driver step #381  06:32:36
+06:32:32.763 |── coordinator_admit
+06:32:32.763 |── diagnose_problems
+06:32:32.774 |── engineer_mail
+06:32:32.774 |── orchestrator_cycles
+06:32:32.820 |── realize_engineer_nodes
+06:32:32.820 |── assess_units
+06:32:32.820 |── admit_ready_nodes
+06:32:32.820 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:32:32.827 |── taskforce.advance
+06:32:36.407 │   ⇒ staffed sp_e6e6ac70dbb91 (RETAINED_SEAT) -> sq_5845005c8d024
+06:32:36.416 │    supervise_running (check health)
+06:32:36.420 │    collect_running (read results)
+06:32:36.420 │    verify_evidence_complete
+06:32:36.420 │    advance_authority_arcs
+06:32:36.427 │    settle_assignments (demos + completion)
+06:32:36.429 |── release_dependencies
+  assigned sq_5845005c8 -> sp_e6e6ac70d (RETAINED_SEAT, reviewer)
+06:32:36 waiting for specialists…
+06:33:22 verification: boundary scan drv-20261202T063321Z-boundary launched (guard holds)
+06:55:34 idle ended (22m58s)
+
+Driver step #471  06:55:34
+06:54:58.812 |── coordinator_admit
+06:54:58.813 |── diagnose_problems
+06:54:58.823 |── engineer_mail
+06:54:58.823 |── orchestrator_cycles
+06:55:34.934 │   ⇒ opus decisions: ACKNOWLEDGE x1, SEND_MESSAGE x1
+06:55:34.941 │   ⇒ 2 decisions
+06:55:34.942 |── realize_engineer_nodes
+06:55:34.942 │    no ENGINEER_REASONING nodes pending
+06:55:34.942 |── assess_units
+06:55:34.942 │    no contract units await the Engineer's assessment
+06:55:34.942 |── admit_ready_nodes
+06:55:34.942 │    no PENDING nodes ready (all bound or waiting on predecessors)
+06:55:34.942 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:55:34.946 │    no cycle (nothing to reason about)
+06:55:34.946 |── taskforce.advance
+06:55:34.947 │    reconcile_dispatched (adopt sessions)
+06:55:34.947 │    allocate_ready (find READY sequences)
+06:55:34.947 │      no READY sequences
+06:55:34.947 │    supervise_running (check health)
+06:55:34.950 │    collect_running (read results)
+06:55:34.951 │    verify_evidence_complete
+06:55:34.951 │    advance_authority_arcs
+06:55:34.958 │    settle_assignments (demos + completion)
+06:55:34.958 |── release_dependencies
+06:55:35 verification: boundary scan drv-20261202T065534Z-boundary launched (guard holds)
+06:55:35 waiting for specialists…
+06:59:25 idle ended (3m50s)
+
+Driver step #487  06:59:25
+06:59:21.150 |── coordinator_admit
+06:59:21.150 |── diagnose_problems
+06:59:21.162 |── engineer_mail
+06:59:21.162 |── orchestrator_cycles
+06:59:21.189 |── realize_engineer_nodes
+06:59:21.189 |── assess_units
+06:59:21.189 |── admit_ready_nodes
+06:59:21.189 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+06:59:21.193 |── taskforce.advance
+06:59:21.844 │   ⇒ collected sq_5845005c8d024: outcome=success state=FINISHED
+06:59:21.844 │   ⇒ collected sq_5845005c8d024: outcome=? state=?
+06:59:21.844 │    verify_evidence_complete
+06:59:22.504 │   ⇒ verified at_0019e7a1fa91e -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+06:59:22.504 │    advance_authority_arcs
+06:59:25.148 │   ⇒ arc accepted: sq_5845005c8d024
+06:59:25.148 │   ⇒ arc released: sq_5845005c8d024
+06:59:25.148 │   ⇒ arc completed: sq_5845005c8d024
+06:59:25.148 │    settle_assignments (demos + completion)
+06:59:25.989 │   ⇒ settled asg_635e3c0b8b50 -> VERIFIED_ACCEPTED (?)
+06:59:25.989 |── release_dependencies
+  collected sq_5845005c8: FINISHED; collected sq_5845005c8: COMPLETE; verification at_0019e7a1f: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_635e3c0b: VERIFIED_ACCEPTED (QUALIFYING)
+
+Driver step #488  07:01:05
+06:59:26.000 |── coordinator_admit
+06:59:26.001 |── diagnose_problems
+06:59:26.019 |── engineer_mail
+06:59:26.020 |── orchestrator_cycles
+07:00:25.202 │   ⇒ opus decisions: REVISE_UNIT x1, SEND_MESSAGE x1
+07:00:25.230 │   ⇒ REVISE_UNIT runbook_sections: APPLIED
+07:00:25.232 │   ⇒ 2 decisions
+07:00:25.232 |── realize_engineer_nodes
+07:00:25.232 │    no ENGINEER_REASONING nodes pending
+07:00:25.232 |── assess_units
+07:00:25.233 │    assess 1 unit(s) of run_f9716e68b31a8ac1c16d
+07:01:05.360 │   ⇒ assessed runbook_sections -> READY
+07:01:05.360 |── admit_ready_nodes
+07:01:05.361 │    node runbook_sections: predecessors compiled (1 edges)
+07:01:05.414 │   ⇒ admitted runbook_sections -> seq sq_230b6934cc35e (6 tiers bound, binding 3)
+07:01:05.414 │    node review_runbook_sections: predecessors compiled (0 edges)
+07:01:05.443 │   ⇒ admitted review_runbook_sections -> seq sq_c9572d78ceca0 (6 tiers bound, binding 3)
+07:01:05.443 │   ⇒ admitted nd_72965577d4ef3d59c -> seq sq_230b6934cc35e
+07:01:05.444 │   ⇒ admitted nd_8a38a8eb77c007264 -> seq sq_c9572d78ceca0
+07:01:05.444 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:01:05.478 │    cycle 46: 0 proposals
+07:01:05.478 |── taskforce.advance
+07:01:05.478 │    reconcile_dispatched (adopt sessions)
+07:01:05.478 │    allocate_ready (find READY sequences)
+07:01:05.478 │      no READY sequences
+07:01:05.478 │    supervise_running (check health)
+07:01:05.480 │    collect_running (read results)
+07:01:05.480 │    verify_evidence_complete
+07:01:05.480 │    advance_authority_arcs
+07:01:05.495 │    settle_assignments (demos + completion)
+07:01:05.496 |── release_dependencies
+  cycle 46: no proposals
+
+Driver step #489  07:01:53
+07:01:05.504 |── coordinator_admit
+07:01:05.504 |── diagnose_problems
+07:01:05.508 |── engineer_mail
+07:01:05.508 |── orchestrator_cycles
+07:01:49.200 │   ⇒ opus decisions: SEND_MESSAGE x1
+07:01:49.206 │   ⇒ 1 decisions
+07:01:49.206 |── realize_engineer_nodes
+07:01:49.206 │    no ENGINEER_REASONING nodes pending
+07:01:49.206 |── assess_units
+07:01:49.206 │    no contract units await the Engineer's assessment
+07:01:49.206 |── admit_ready_nodes
+07:01:49.206 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:01:49.206 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:01:49.214 │    no cycle (nothing to reason about)
+07:01:49.215 |── taskforce.advance
+07:01:49.215 │    reconcile_dispatched (adopt sessions)
+07:01:49.215 │    allocate_ready (find READY sequences)
+07:01:49.357 │    LAUNCH call_dde9b79177d597b
+07:01:49.357 │      provider: codex
+07:01:49.357 │      model: gpt-6-luna
+07:01:49.357 │      effort: max
+07:01:49.357 │      handle: luna-investigator
+07:01:49.357 │      capability: research
+07:01:49.357 │      role: investigator
+07:01:49.357 │      provider_args: ['--sandbox', 'workspace-write', '--ask-for-approval', 'neve
+07:01:49.357 │      route: luna-6-max
+07:01:52.977 │   ⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_230b6934cc35e
+07:01:52.988 │    supervise_running (check health)
+07:01:52.991 │    collect_running (read results)
+07:01:52.992 │    verify_evidence_complete
+07:01:52.992 │    advance_authority_arcs
+07:01:53.000 │    settle_assignments (demos + completion)
+07:01:53.002 |── release_dependencies
+  assigned sq_230b6934c -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+07:01:53 waiting for specialists…
+07:03:53 idle ended (2m00s)
+
+Driver step #498  07:03:53
+07:03:53.793 |── coordinator_admit
+07:03:53.793 |── diagnose_problems
+07:03:53.796 |── engineer_mail
+07:03:53.797 |── orchestrator_cycles
+07:03:53.811 |── realize_engineer_nodes
+07:03:53.811 |── assess_units
+07:03:53.811 |── admit_ready_nodes
+07:03:53.811 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:03:53.816 |── taskforce.advance
+07:03:53.849 │   ⇒ mail: 1 collected from outboxes, 0 written to inboxes
+07:03:53.849 │    collect_running (read results)
+07:03:53.849 │    verify_evidence_complete
+07:03:53.850 │    advance_authority_arcs
+07:03:53.858 │    settle_assignments (demos + completion)
+07:03:53.859 |── release_dependencies
+
+Driver step #499  07:04:20
+07:03:53.864 |── coordinator_admit
+07:03:53.864 |── diagnose_problems
+07:03:53.867 |── engineer_mail
+07:03:53.867 |── orchestrator_cycles
+07:04:20.532 │   ⇒ opus decisions: ACKNOWLEDGE x1, SEND_MESSAGE x1
+07:04:20.539 │   ⇒ 2 decisions
+07:04:20.539 |── realize_engineer_nodes
+07:04:20.539 │    no ENGINEER_REASONING nodes pending
+07:04:20.539 |── assess_units
+07:04:20.539 │    no contract units await the Engineer's assessment
+07:04:20.539 |── admit_ready_nodes
+07:04:20.539 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:04:20.539 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:04:20.544 │    no cycle (nothing to reason about)
+07:04:20.544 |── taskforce.advance
+07:04:20.544 │    reconcile_dispatched (adopt sessions)
+07:04:20.544 │    allocate_ready (find READY sequences)
+07:04:20.544 │      no READY sequences
+07:04:20.544 │    supervise_running (check health)
+07:04:20.548 │    collect_running (read results)
+07:04:20.548 │    verify_evidence_complete
+07:04:20.549 │    advance_authority_arcs
+07:04:20.556 │    settle_assignments (demos + completion)
+07:04:20.557 |── release_dependencies
+07:04:20 waiting for specialists…
+07:05:36 verification: boundary scan drv-20261202T070535Z-boundary launched (guard holds)
+07:17:58 idle ended (13m38s)
+
+Driver step #554  07:17:58
+07:17:53.308 |── coordinator_admit
+07:17:53.309 |── diagnose_problems
+07:17:53.312 |── engineer_mail
+07:17:53.313 |── orchestrator_cycles
+07:17:53.325 |── realize_engineer_nodes
+07:17:53.325 |── assess_units
+07:17:53.325 |── admit_ready_nodes
+07:17:53.325 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:17:53.330 |── taskforce.advance
+07:17:53.870 │   ⇒ collected sq_230b6934cc35e: outcome=success state=FINISHED
+07:17:53.870 │   ⇒ collected sq_230b6934cc35e: outcome=? state=?
+07:17:53.870 │    verify_evidence_complete
+07:17:54.667 │   ⇒ verified at_a0e9455bc2740 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+07:17:54.667 │    advance_authority_arcs
+07:17:57.306 │   ⇒ arc accepted: sq_230b6934cc35e
+07:17:57.306 │   ⇒ arc released: sq_230b6934cc35e
+07:17:57.306 │   ⇒ arc completed: sq_230b6934cc35e
+07:17:57.306 │    settle_assignments (demos + completion)
+07:17:58.924 │   ⇒ settled asg_7776aa5267c6 -> VERIFIED_ACCEPTED (?)
+07:17:58.924 |── release_dependencies
+  collected sq_230b6934c: FINISHED; collected sq_230b6934c: COMPLETE; verification at_a0e9455bc: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_7776aa52: VERIFIED_ACCEPTED (QUALIFYING)
+07:17:59 verification: boundary scan drv-20261202T071758Z-boundary launched (guard holds)
+
+Driver step #555  07:18:28
+07:17:59.056 |── coordinator_admit
+07:17:59.057 |── diagnose_problems
+07:17:59.063 |── engineer_mail
+07:17:59.063 |── orchestrator_cycles
+07:18:28.331 │   ⇒ opus decisions: SEND_MESSAGE x1
+07:18:28.337 │   ⇒ 1 decisions
+07:18:28.337 |── realize_engineer_nodes
+07:18:28.337 │    no ENGINEER_REASONING nodes pending
+07:18:28.337 |── assess_units
+07:18:28.337 │    no contract units await the Engineer's assessment
+07:18:28.337 |── admit_ready_nodes
+07:18:28.338 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:18:28.338 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:18:28.347 │    no cycle (nothing to reason about)
+07:18:28.347 |── taskforce.advance
+07:18:28.348 │    reconcile_dispatched (adopt sessions)
+07:18:28.348 │    allocate_ready (find READY sequences)
+07:18:28.348 │      no READY sequences
+07:18:28.348 │    supervise_running (check health)
+07:18:28.348 │    collect_running (read results)
+07:18:28.348 │    verify_evidence_complete
+07:18:28.348 │    advance_authority_arcs
+07:18:28.359 │    settle_assignments (demos + completion)
+07:18:28.360 |── release_dependencies
+
+Driver step #556  07:18:32
+07:18:28.365 |── coordinator_admit
+07:18:28.365 |── diagnose_problems
+07:18:28.372 |── engineer_mail
+07:18:28.372 |── orchestrator_cycles
+07:18:28.415 |── realize_engineer_nodes
+07:18:28.415 |── assess_units
+07:18:28.415 |── admit_ready_nodes
+07:18:28.415 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:18:28.425 |── taskforce.advance
+07:18:32.151 │   ⇒ staffed sp_e6e6ac70dbb91 (RETAINED_SEAT) -> sq_c9572d78ceca0
+07:18:32.163 │    supervise_running (check health)
+07:18:32.166 │    collect_running (read results)
+07:18:32.167 │    verify_evidence_complete
+07:18:32.167 │    advance_authority_arcs
+07:18:32.173 │    settle_assignments (demos + completion)
+07:18:32.177 |── release_dependencies
+  assigned sq_c9572d78c -> sp_e6e6ac70d (RETAINED_SEAT, reviewer)
+07:18:32 waiting for specialists…
+07:28:04 verification: boundary scan drv-20261202T072804Z-boundary launched (guard holds)
+07:45:43 idle ended (27m11s)
+
+Driver step #665  07:45:43
+07:45:38.353 |── coordinator_admit
+07:45:38.353 |── diagnose_problems
+07:45:38.361 |── engineer_mail
+07:45:38.361 |── orchestrator_cycles
+07:45:38.382 |── realize_engineer_nodes
+07:45:38.382 |── assess_units
+07:45:38.382 |── admit_ready_nodes
+07:45:38.382 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:45:38.387 |── taskforce.advance
+07:45:39.067 │   ⇒ collected sq_c9572d78ceca0: outcome=success state=FINISHED
+07:45:39.067 │   ⇒ collected sq_c9572d78ceca0: outcome=? state=?
+07:45:39.067 │    verify_evidence_complete
+07:45:39.687 │   ⇒ verified at_198a3f34a02df -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+07:45:39.687 │    advance_authority_arcs
+07:45:42.556 │   ⇒ arc accepted: sq_c9572d78ceca0
+07:45:42.556 │   ⇒ arc released: sq_c9572d78ceca0
+07:45:42.556 │   ⇒ arc completed: sq_c9572d78ceca0
+07:45:42.556 │    settle_assignments (demos + completion)
+07:45:43.438 │   ⇒ settled asg_d6b5147ed0c1 -> VERIFIED_ACCEPTED (?)
+07:45:43.438 |── release_dependencies
+  collected sq_c9572d78c: FINISHED; collected sq_c9572d78c: COMPLETE; verification at_198a3f34a: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_d6b5147e: VERIFIED_ACCEPTED (QUALIFYING)
+07:45:43 verification: boundary scan drv-20261202T074543Z-boundary launched (guard holds)
+
+Driver step #666  07:46:59
+07:45:43.581 |── coordinator_admit
+07:45:43.582 |── diagnose_problems
+07:45:43.596 |── engineer_mail
+07:45:43.596 |── orchestrator_cycles
+07:46:59.489 │   ⇒ opus decisions: REVISE_UNIT x1, SEND_MESSAGE x2
+07:46:59.509 │   ⇒ REVISE_UNIT runbook_sections: the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run     
+07:46:59.512 │   ⇒ 3 decisions
+07:46:59.512 |── realize_engineer_nodes
+07:46:59.512 │    no ENGINEER_REASONING nodes pending
+07:46:59.512 |── assess_units
+07:46:59.512 │    no contract units await the Engineer's assessment
+07:46:59.512 |── admit_ready_nodes
+07:46:59.512 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:46:59.512 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:46:59.523 │    no cycle (nothing to reason about)
+07:46:59.523 |── taskforce.advance
+07:46:59.523 │    reconcile_dispatched (adopt sessions)
+07:46:59.524 │    allocate_ready (find READY sequences)
+07:46:59.524 │      no READY sequences
+07:46:59.524 │    supervise_running (check health)
+07:46:59.524 │    collect_running (read results)
+07:46:59.524 │    verify_evidence_complete
+07:46:59.524 │    advance_authority_arcs
+07:46:59.531 │    settle_assignments (demos + completion)
+07:46:59.532 |── release_dependencies
+
+Driver step #667  07:49:25
+07:46:59.537 |── coordinator_admit
+07:46:59.537 |── diagnose_problems
+07:46:59.550 |── engineer_mail
+07:46:59.551 |── orchestrator_cycles
+07:48:42.282 │   ⇒ opus decisions: REQUEST_REVIEW x1
+07:48:42.292 │   ⇒ 1 decisions
+07:48:42.292 |── realize_engineer_nodes
+07:48:42.292 │    no ENGINEER_REASONING nodes pending
+07:48:42.292 |── assess_units
+07:48:42.293 │    assess 1 unit(s) of run_f9716e68b31a8ac1c16d
+07:49:25.227 │   ⇒ assessed review_runbook_sections_2 -> READY
+07:49:25.227 |── admit_ready_nodes
+07:49:25.228 │    node review_runbook_sections_2: predecessors compiled (0 edges)
+07:49:25.273 │   ⇒ admitted review_runbook_sections_2 -> seq sq_b7b65951575bc (6 tiers bound)
+07:49:25.273 │   ⇒ admitted nd_3c6b20b3dbc6d71ca -> seq sq_b7b65951575bc
+07:49:25.273 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:49:25.303 │    cycle 47: 0 proposals
+07:49:25.303 |── taskforce.advance
+07:49:25.303 │    reconcile_dispatched (adopt sessions)
+07:49:25.303 │    allocate_ready (find READY sequences)
+07:49:25.304 │      no READY sequences
+07:49:25.304 │    supervise_running (check health)
+07:49:25.304 │    collect_running (read results)
+07:49:25.304 │    verify_evidence_complete
+07:49:25.304 │    advance_authority_arcs
+07:49:25.314 │    settle_assignments (demos + completion)
+07:49:25.315 |── release_dependencies
+07:49:25.317 │   ⇒ 0 workstream + 1 edge releases
+  cycle 47: no proposals
+
+Driver step #668  07:49:52
+07:49:25.323 |── coordinator_admit
+07:49:25.323 |── diagnose_problems
+07:49:25.337 |── engineer_mail
+07:49:25.337 |── orchestrator_cycles
+07:49:48.247 │   ⇒ opus decisions: SEND_MESSAGE x1
+07:49:48.257 │   ⇒ 1 decisions
+07:49:48.257 |── realize_engineer_nodes
+07:49:48.257 │    no ENGINEER_REASONING nodes pending
+07:49:48.257 |── assess_units
+07:49:48.257 │    no contract units await the Engineer's assessment
+07:49:48.257 |── admit_ready_nodes
+07:49:48.257 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:49:48.257 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:49:48.268 │    no cycle (nothing to reason about)
+07:49:48.268 |── taskforce.advance
+07:49:48.268 │    reconcile_dispatched (adopt sessions)
+07:49:48.269 │    allocate_ready (find READY sequences)
+07:49:48.408 │    LAUNCH call_b9bc882335215da
+07:49:48.408 │      provider: codex
+07:49:48.408 │      model: gpt-6-luna
+07:49:48.408 │      effort: max
+07:49:48.408 │      handle: luna-reviewer
+07:49:48.408 │      capability: verification
+07:49:48.408 │      role: reviewer
+07:49:48.408 │      provider_args: ['--sandbox', 'workspace-write', '--ask-for-approval', 'neve
+07:49:48.408 │      route: luna-6-max
+07:49:52.146 │   ⇒ staffed sp_e6e6ac70dbb91 (RETAINED_SEAT) -> sq_b7b65951575bc
+07:49:52.156 │    supervise_running (check health)
+07:49:52.160 │    collect_running (read results)
+07:49:52.160 │    verify_evidence_complete
+07:49:52.160 │    advance_authority_arcs
+07:49:52.167 │    settle_assignments (demos + completion)
+07:49:52.169 |── release_dependencies
+  assigned sq_b7b659515 -> sp_e6e6ac70d (RETAINED_SEAT, reviewer)
+07:49:53 waiting for specialists…
+07:55:20 idle ended (5m27s)
+
+Driver step #689  07:55:20
+07:54:54.620 |── coordinator_admit
+07:54:54.621 |── diagnose_problems
+07:54:54.632 |── engineer_mail
+07:54:54.633 |── orchestrator_cycles
+07:55:20.213 │   ⇒ opus decisions: ACKNOWLEDGE x1, SEND_MESSAGE x1
+07:55:20.221 │   ⇒ 2 decisions
+07:55:20.222 |── realize_engineer_nodes
+07:55:20.222 │    no ENGINEER_REASONING nodes pending
+07:55:20.222 |── assess_units
+07:55:20.222 │    no contract units await the Engineer's assessment
+07:55:20.222 |── admit_ready_nodes
+07:55:20.222 │    no PENDING nodes ready (all bound or waiting on predecessors)
+07:55:20.222 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:55:20.226 │    no cycle (nothing to reason about)
+07:55:20.226 |── taskforce.advance
+07:55:20.227 │    reconcile_dispatched (adopt sessions)
+07:55:20.227 │    allocate_ready (find READY sequences)
+07:55:20.227 │      no READY sequences
+07:55:20.227 │    supervise_running (check health)
+07:55:20.231 │    collect_running (read results)
+07:55:20.231 │    verify_evidence_complete
+07:55:20.232 │    advance_authority_arcs
+07:55:20.238 │    settle_assignments (demos + completion)
+07:55:20.239 |── release_dependencies
+07:55:20 waiting for specialists…
+07:55:50 verification: boundary scan drv-20261202T075550Z-boundary launched (guard holds)
+07:57:25 idle ended (2m05s)
+
+Driver step #698  07:57:25
+07:57:21.070 |── coordinator_admit
+07:57:21.070 |── diagnose_problems
+07:57:21.083 |── engineer_mail
+07:57:21.083 |── orchestrator_cycles
+07:57:21.111 |── realize_engineer_nodes
+07:57:21.111 |── assess_units
+07:57:21.111 |── admit_ready_nodes
+07:57:21.112 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+07:57:21.115 |── taskforce.advance
+07:57:21.415 │   ⇒ collected sq_b7b65951575bc: outcome=success state=FINISHED
+07:57:21.415 │   ⇒ collected sq_b7b65951575bc: outcome=? state=?
+07:57:21.415 │    verify_evidence_complete
+07:57:22.020 │   ⇒ verified at_0b6b7ed2a2500 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}
+07:57:22.020 │    advance_authority_arcs
+07:57:24.754 │   ⇒ arc accepted: sq_b7b65951575bc
+07:57:24.754 │   ⇒ arc released: sq_b7b65951575bc
+07:57:24.754 │   ⇒ arc completed: sq_b7b65951575bc
+07:57:24.754 │    settle_assignments (demos + completion)
+07:57:25.632 │   ⇒ settled asg_dab67639f12a -> VERIFIED_ACCEPTED (?)
+07:57:25.632 |── release_dependencies
+  collected sq_b7b659515: FINISHED; collected sq_b7b659515: COMPLETE; verification at_0b6b7ed2a: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_dab67639: VERIFIED_ACCEPTED
+
+Driver step #699  08:01:09
+07:57:25.643 |── coordinator_admit
+07:57:25.644 |── diagnose_problems
+07:58:42.403 │   ⇒ diagnosed governance on review_runbook_sections_2 -> EXTERNAL
+07:58:42.403 |── engineer_mail
+07:58:42.403 │    no mail awaits the Engineer
+07:58:42.403 |── orchestrator_cycles
+07:58:42.447 │    orchestrate obj-eng-20261202045442 (4 nodes)
+07:58:42.447 │    unit runbook_sections: review rejected (review_runbook_sections rejected it: The result accurately summarizes the main obje
+ctive-driven startup sequence but omits other documented run-start details: the legacy coordinator’s Python 3.11 requirement and console scri
+pts, resume behavior when `--objective` is omitted, and the single-task `run` mode.)
+07:58:42.447 │    unit review_runbook_sections_2: no command admitted (every command its session tried was refused at the gate: 7 refused, 0 
+admitted (GATE_REJECTED x7)) · problem governance: the Engineer found it outside what the organization may change
+08:01:09.224 │   ⇒ opus decisions: REQUEST_REVIEW x1, RETIRE_UNIT x1
+08:01:09.253 │   ⇒ RETIRE_UNIT review_runbook_sections_2: APPLIED
+08:01:09.253 │   ⇒ REQUEST_REVIEW refused: the budget projection refused this plan: the plan needs 1 contracts and 0 remain
+08:01:09.254 │   ⇒ 2 decisions
+08:01:09.255 |── realize_engineer_nodes
+08:01:09.255 │    no ENGINEER_REASONING nodes pending
+08:01:09.255 |── assess_units
+08:01:09.255 │    no contract units await the Engineer's assessment
+08:01:09.255 |── admit_ready_nodes
+08:01:09.255 │    no PENDING nodes ready (all bound or waiting on predecessors)
+08:01:09.256 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+08:01:09.265 │    no cycle (nothing to reason about)
+08:01:09.265 |── taskforce.advance
+08:01:09.265 │    reconcile_dispatched (adopt sessions)
+08:01:09.265 │    allocate_ready (find READY sequences)
+08:01:09.266 │      no READY sequences
+08:01:09.266 │    supervise_running (check health)
+08:01:09.266 │    collect_running (read results)
+08:01:09.266 │    verify_evidence_complete
+08:01:09.266 │    advance_authority_arcs
+08:01:09.273 │    settle_assignments (demos + completion)
+08:01:09.274 |── release_dependencies
+
+Driver step #700  08:04:09
+08:01:09.279 |── coordinator_admit
+08:01:09.279 |── diagnose_problems
+08:01:09.295 |── engineer_mail
+08:01:09.295 |── orchestrator_cycles
+08:04:09.639 │   ⇒ opus decisions: RETRY_UNIT x1, SEND_MESSAGE x1
+08:04:09.656 │   ⇒ RETRY_UNIT runbook_sections: the objective's repairs budget is spent: RETRY_UNIT is refused for the rest of the run       
+08:04:09.659 │   ⇒ 2 decisions
+08:04:09.659 |── realize_engineer_nodes
+08:04:09.659 │    no ENGINEER_REASONING nodes pending
+08:04:09.659 |── assess_units
+08:04:09.659 │    no contract units await the Engineer's assessment
+08:04:09.659 |── admit_ready_nodes
+08:04:09.659 │    no PENDING nodes ready (all bound or waiting on predecessors)
+08:04:09.659 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+08:04:09.663 │    no cycle (nothing to reason about)
+08:04:09.663 |── taskforce.advance
+08:04:09.664 │    reconcile_dispatched (adopt sessions)
+08:04:09.664 │    allocate_ready (find READY sequences)
+08:04:09.664 │      no READY sequences
+08:04:09.664 │    supervise_running (check health)
+08:04:09.664 │    collect_running (read results)
+08:04:09.664 │    verify_evidence_complete
+08:04:09.664 │    advance_authority_arcs
+08:04:09.670 │    settle_assignments (demos + completion)
+08:04:09.671 |── release_dependencies
+
+Driver step #701  08:05:58
+08:04:09.679 |── coordinator_admit
+08:04:09.679 |── diagnose_problems
+08:04:09.694 |── engineer_mail
+08:04:09.694 |── orchestrator_cycles
+08:05:58.050 │   ⇒ opus decisions: COMPLETE_RUN x1, RETIRE_UNIT x1, SEND_MESSAGE x1
+08:05:58.100 │   ⇒ RETIRE_UNIT runbook_sections: APPLIED
+08:05:58.104 │   ⇒ 3 decisions
+08:05:58.104 |── realize_engineer_nodes
+08:05:58.104 │    no ENGINEER_REASONING nodes pending
+08:05:58.104 |── assess_units
+08:05:58.104 │    no contract units await the Engineer's assessment
+08:05:58.104 |── admit_ready_nodes
+08:05:58.104 │    no PENDING nodes ready (all bound or waiting on predecessors)
+08:05:58.104 |── engineer.run_cycle (calling Opus 4.6 [1M]...)
+08:05:58.109 │    no cycle (nothing to reason about)
+08:05:58.109 |── taskforce.advance
+08:05:58.110 │    reconcile_dispatched (adopt sessions)
+08:05:58.110 │    allocate_ready (find READY sequences)
+08:05:58.110 │      no READY sequences
+08:05:58.110 │    supervise_running (check health)
+08:05:58.110 │    collect_running (read results)
+08:05:58.110 │    verify_evidence_complete
+08:05:58.110 │    advance_authority_arcs
+08:05:58.115 │    settle_assignments (demos + completion)
+08:05:58.115 |── release_dependencies
+08:05:58 verification: boundary scan drv-20261202T080558Z-boundary launched (guard holds)
+08:05:58 quiet: nothing in flight
+stable after 703 steps (661 waits)
+objectives still active: none
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 30 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  24 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  12 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\mail-proof-2\closing-20261202T045442Z.json
+08:05:58 verification: end scan drv-20261202T080558Z-end launched (guard holds)
+08:11:37 verification: end scan drv-20261202T080558Z-end finished: runner exit 0
+verification: 18 scan(s) (start, boundary, boundary, boundary, boundary, boundary, boundary, boundary, boundary, boundary, boundary, boundary
+, boundary, boundary, boundary, boundary, boundary, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-snapshots\scans       
+  end scan drv-20261202T080558Z-end: runner exit 0
+  scan drv-20261202T080558Z-end  verified 2026-12-02T08:11:36Z by scan-verifier/v6
+  snapshot freeze: lease-absent; journal head 9397
+  generation: gen:sha256:913657735cfcbe38d1461500febe6c746081fd057eae66068a684f81a5489775; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 52 of 52, covering 38 check kinds
+  time: derivation 18.6 s, comparison and checks 3.2 s, the rest (tests, matrix, writing) 235.3 s
+  ledger: 8 objectives, 82 sequences, 77 sessions
+  
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      76 / 0 / 0 / 1
+    AUTHORITY_PATH         71 / 0 / 0 / 11
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 13
+    ENVIRONMENT_DIAGNOSIS  0 / 3 / 0 / 0
+    ENVIRONMENT_EVIDENCE   3 / 3 / 0 / 0
+    GATE_COVERAGE          75 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     47 / 0 / 0 / 30
+    INPUTS_READ            35 / 11 / 1 / 30
+    LAUNCH_IDENTITY        4 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 43
+    MAIL_BINDING           50 / 0 / 0 / 0
+    MAIL_CHAIN             50 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 46
+    MAIL_LIFECYCLE         50 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            33 / 0 / 0 / 17
+    MAIL_READ              28 / 0 / 0 / 22
+    MAIL_REPLY             23 / 0 / 0 / 27
+    PART_CHAIN             49 / 0 / 0 / 0
+    REASONING_APPLIED      113 / 0 / 0 / 68
+    REVIEW_JUDGMENT        26 / 0 / 0 / 51
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         19 / 1 / 0 / 57
+    ROUTE_INSTRUCTIONS     20 / 0 / 0 / 57
+    SESSION_IDENTITY       76 / 0 / 0 / 1
+    STAGED_PARTS           7 / 0 / 0 / 70
+    TERMINAL_CLAIM         31 / 10 / 3 / 33
+    TERMINAL_EXACT_PATH    38 / 12 / 0 / 27
+    UNIT_CHAIN             14 / 1 / 0 / 6
+    CONTINUITY             PASS
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/4)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/87)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/20)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/20)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/49)
+    D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after PASS (4/4)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/4)
+    D-TF-81   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/3)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after OPEN (3/0)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/50)
+        MAIL_BINDING             before OPEN after PASS (0/50)
+        MAIL_POLICY              before OPEN after PASS (0/33)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/50)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/28)
+        MAIL_REPLY               before OPEN after PASS (0/23)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/15)
+
+  first failing session checks:
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+    TERMINAL_CLAIM at_c95eddfc2e82cd0588d04e616f0cac2a
+    TERMINAL_EXACT_PATH at_c95eddfc2e82cd0588d04e616f0cac2a
+    INPUTS_READ at_7285daa5840be8a1075d0aa68301942f
+    TERMINAL_CLAIM at_455a21fd6e0de2e84f92690d10e9a5a6
+PS E:\Users\dimas\autobot-proof-snapshots\b27-production>
+

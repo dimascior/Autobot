@@ -1,0 +1,304 @@
+{
+ "document": "revision_inputs.json",
+ "era_start_utc": "2026-11-29T14:09:52Z",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-72",
+ "revisions": [
+  {
+   "OBSERVED_READ": {
+    "coverage_by_reads_naming_it": {
+     "denominator": 44,
+     "numerator": 44,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "coverage_in_any_output": {
+     "denominator": 44,
+     "numerator": 44,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "floor": 0.95,
+    "per_part": [],
+    "reads": [
+     {
+      "line": 37,
+      "line_sha256": "sha256:a9bb841cfd3cbd277582a83d348c36523ea3f41c626e920a9c7b5e8c90d0514b",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 45
+     },
+     {
+      "line": 44,
+      "line_sha256": "sha256:d0b9e436cf7237233567f0f3195c29adb60311df4332cc0ef3bb54e0f9239d6d",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 45
+     },
+     {
+      "line": 50,
+      "line_sha256": "sha256:929b11bac7c0797351eb8388034a5cd21200f6e635e8cc51a419c026ca99bde3",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 61
+     },
+     {
+      "line": 60,
+      "line_sha256": "sha256:117c8ac851677bcb14b69c3ba589dc58c5739eb76c9f3706f54feec79d9f1e19",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 61
+     }
+    ],
+    "verdict": "FAIL"
+   },
+   "SELECTED": {
+    "accepted_artifact_of_that_binding": null,
+    "attempt_id": "at_e1eaabc9a79542b36cb985e10dafaa23",
+    "binding": [
+     "fix_recurrence",
+     1
+    ],
+    "content_sha256": "sha256:e048ebf1bfb7a1576aa8421b7d3fdfa66a4e11e2ae94c79ad7684c13ed0e8739",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_6b0fdf2f38223a8bb3ede076a5b421a7"
+     },
+     "row_sha256": "sha256:b7699e66eaf6d0ffd5580a77a4783dc2b10fc0ee004e67c63cafcd979f97589b",
+     "table": "project_assignments"
+    },
+    "name": "fix_recurrence.previous.md",
+    "object": {
+     "byte_count": 3472,
+     "cas": "sha256:e048ebf1bfb7a1576aa8421b7d3fdfa66a4e11e2ae94c79ad7684c13ed0e8739",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_e1eaabc9a79542b36cb985e10dafaa23",
+      "sequence_id": "sq_88f32bc38ce59c9a42fe15fca30f8bc0"
+     },
+     "sha256": "sha256:e048ebf1bfb7a1576aa8421b7d3fdfa66a4e11e2ae94c79ad7684c13ed0e8739"
+    },
+    "sequence_id": "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+    "verdict": "FAIL"
+   },
+   "STAGED": {
+    "joined_parts_sha256": null,
+    "names_match_the_rule": true,
+    "object_bytes": 3472,
+    "parts": [],
+    "parts_by_rule": 0,
+    "reconstructs_the_object": false,
+    "recorded_bytes_total": 0,
+    "recorded_hashes_match_the_rule": false,
+    "verdict": "FAIL",
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "attempt_id": "at_3e25e6f3f1fce8c2b757bd971642c9cf",
+   "binding": 2,
+   "in_era": true,
+   "located": {
+    "document": "facts/staging.json",
+    "pointer": "/stagings[attempt_id=at_3e25e6f3f1fce8c2b757bd971642c9cf]"
+   },
+   "sequence_id": "sq_1415819a28159002465b1c780a11f233",
+   "verdict": "FAIL"
+  },
+  {
+   "OBSERVED_READ": {
+    "coverage_by_reads_naming_it": {
+     "denominator": 64,
+     "numerator": 64,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "coverage_in_any_output": {
+     "denominator": 64,
+     "numerator": 64,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "floor": 0.95,
+    "per_part": [],
+    "reads": [
+     {
+      "line": 35,
+      "line_sha256": "sha256:2f89f0eb5738af2da18913408fec01b5accfe380e5415cf2891602018ccab4f6",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 43
+     },
+     {
+      "line": 42,
+      "line_sha256": "sha256:b350ab2cb9278a293452679bb806138708cbd1d4215fd598c95e4e8709f1bef2",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 43
+     }
+    ],
+    "verdict": "FAIL"
+   },
+   "SELECTED": {
+    "accepted_artifact_of_that_binding": null,
+    "attempt_id": "at_3e25e6f3f1fce8c2b757bd971642c9cf",
+    "binding": [
+     "fix_recurrence",
+     2
+    ],
+    "content_sha256": "sha256:d679d98638451150183ea44fa5fe0d3b4dfe3b115de382d6bf91ab9a444f7d01",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_adda78217e6ee65efd67e09fced882ce"
+     },
+     "row_sha256": "sha256:4a39d3be36c7ed3ca17e99c500f7a8602dfe4f64d33025af11d5df5d2427ba27",
+     "table": "project_assignments"
+    },
+    "name": "fix_recurrence.previous.md",
+    "object": {
+     "byte_count": 6618,
+     "cas": "sha256:d679d98638451150183ea44fa5fe0d3b4dfe3b115de382d6bf91ab9a444f7d01",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_3e25e6f3f1fce8c2b757bd971642c9cf",
+      "sequence_id": "sq_1415819a28159002465b1c780a11f233"
+     },
+     "sha256": "sha256:d679d98638451150183ea44fa5fe0d3b4dfe3b115de382d6bf91ab9a444f7d01"
+    },
+    "sequence_id": "sq_1415819a28159002465b1c780a11f233",
+    "verdict": "FAIL"
+   },
+   "STAGED": {
+    "joined_parts_sha256": null,
+    "names_match_the_rule": true,
+    "object_bytes": 6618,
+    "parts": [],
+    "parts_by_rule": 0,
+    "reconstructs_the_object": false,
+    "recorded_bytes_total": 0,
+    "recorded_hashes_match_the_rule": false,
+    "verdict": "FAIL",
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "attempt_id": "at_64c84dd2340bcc531cd7e899584ff000",
+   "binding": 3,
+   "in_era": true,
+   "located": {
+    "document": "facts/staging.json",
+    "pointer": "/stagings[attempt_id=at_64c84dd2340bcc531cd7e899584ff000]"
+   },
+   "sequence_id": "sq_5c21c034466544c22b61b5fe91475da6",
+   "verdict": "FAIL"
+  },
+  {
+   "OBSERVED_READ": {
+    "coverage_by_reads_naming_it": {
+     "denominator": 29,
+     "numerator": 29,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "coverage_in_any_output": {
+     "denominator": 29,
+     "numerator": 29,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "floor": 0.95,
+    "per_part": [],
+    "reads": [
+     {
+      "line": 51,
+      "line_sha256": "sha256:0ae9f5a05dbf07f2196a1efb2a1aa0db01e6dcb6cc1489ce8260dacbcf39c183",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 61
+     },
+     {
+      "line": 60,
+      "line_sha256": "sha256:5b25ba713cd1fc6a29d51643fc52bdca55163faf3607689b677304996d44a755",
+      "names": [
+       "fix_recurrence.previous.md"
+      ],
+      "output_line": 61
+     }
+    ],
+    "verdict": "FAIL"
+   },
+   "SELECTED": {
+    "accepted_artifact_of_that_binding": null,
+    "attempt_id": "at_64c84dd2340bcc531cd7e899584ff000",
+    "binding": [
+     "fix_recurrence",
+     3
+    ],
+    "content_sha256": "sha256:ca16df4f1f32de63f1d5a56f626d114e4898bc1e83762048b5ed7fda708bed3d",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_b212107c86e77ce8bbd5dacffc7e6a8c"
+     },
+     "row_sha256": "sha256:becc48cd29c344f90d5b544aed0ea8b78f9917483f5937de90d71866031d17e5",
+     "table": "project_assignments"
+    },
+    "name": "fix_recurrence.previous.md",
+    "object": {
+     "byte_count": 2067,
+     "cas": "sha256:ca16df4f1f32de63f1d5a56f626d114e4898bc1e83762048b5ed7fda708bed3d",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_64c84dd2340bcc531cd7e899584ff000",
+      "sequence_id": "sq_5c21c034466544c22b61b5fe91475da6"
+     },
+     "sha256": "sha256:ca16df4f1f32de63f1d5a56f626d114e4898bc1e83762048b5ed7fda708bed3d"
+    },
+    "sequence_id": "sq_5c21c034466544c22b61b5fe91475da6",
+    "verdict": "FAIL"
+   },
+   "STAGED": {
+    "joined_parts_sha256": null,
+    "names_match_the_rule": true,
+    "object_bytes": 2067,
+    "parts": [],
+    "parts_by_rule": 0,
+    "reconstructs_the_object": false,
+    "recorded_bytes_total": 0,
+    "recorded_hashes_match_the_rule": false,
+    "verdict": "FAIL",
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "attempt_id": "at_5e1665ea9362e805da38ff50b839fae6",
+   "binding": 4,
+   "in_era": true,
+   "located": {
+    "document": "facts/staging.json",
+    "pointer": "/stagings[attempt_id=at_5e1665ea9362e805da38ff50b839fae6]"
+   },
+   "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a",
+   "verdict": "FAIL"
+  }
+ ],
+ "verdict": "FAIL",
+ "verdict_of": "at_5e1665ea9362e805da38ff50b839fae6"
+}

@@ -1,0 +1,56 @@
+{
+ "id": "D-TF-83",
+ "build": "B27-series",
+ "decision": "The user's word 'Fix it here' (2026-12-02) on the defect the production mail proof found: .verification/mail-proof/README.md, 'The defect this proof found'",
+ "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces, as D-TF-82's row names them (src/intelligence/problems.py FROZEN_AUTHORITY_PATHS). This commit reads a running session's transcript through the transport adapter src/autobot/autoswarm_transport.py (read_transcript, read only, found as collect finds it). That adapter is no authority surface.",
+ "requirement": "A session's read of a message it answers is recorded before its answer disposes of the message. Before the Taskforce collects a running session's outbox, it records what the session's transcript, as the provider has written it so far, shows the session read. At a session's end it records the reads its admitted transcript shows before it collects what the outbox still holds. Each read names the bytes it was read in (their length and sha256), and the transcript admitted at the session's end begins with them.",
+ "mechanism": [
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _observe_live_reads(self, router, att, now):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "self._observe_live_reads(router, att, now)"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "if transcript else []\n        collected = self._collect_outbox(router, att, now)"},
+  {"path": "src/intelligence/mail.py",
+   "commit_contains": "transcript_address=None, live=False):"},
+  {"path": "src/intelligence/mail.py",
+   "commit_contains": "\"transcript_prefix\": prefix,"},
+  {"path": "src/autobot/autoswarm_transport.py",
+   "commit_contains": "def read_transcript(self, call_id):"}
+ ],
+ "tests": [
+  "tests/autobot/test_mail_roles.py::ReadTests::test_a_read_names_the_bytes_it_was_read_in",
+  "tests/autobot/test_mail_roles.py::AnswerReadTests::test_a_running_sessions_answer_is_collected_after_its_read",
+  "tests/autobot/test_mail_roles.py::AnswerReadTests::test_at_a_sessions_end_its_reads_come_before_its_outbox",
+  "tests/autobot/test_mail_roles.py::TransportMailTests::test_a_running_sessions_transcript_is_read_as_it_stands",
+  "tests/autobot/test_mail_roles.py::AnswerReadTests::test_without_a_transcript_to_read_the_answer_still_goes",
+  "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript",
+  "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file",
+  "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_mail_roles.py::AnswerReadTests::test_without_a_transcript_to_read_the_answer_still_goes",
+  "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript",
+  "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file",
+  "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+ ],
+ "production": [
+  {"check": "MAIL_ANSWER_READ", "era_basis": "message_created",
+   "expect_before": "FAIL"},
+  {"check": "MAIL_READ", "era_basis": "message_created"}
+ ],
+ "expectations": {
+  "before": "MAIL_ANSWER_READ FAIL: in the mail proof (obj-eng-20261201223452) four notice copies that sessions answered mid-run have no OBSERVED_READ, although each session's transcript showed the copy's id and text when its answer was collected (mm_47d3a41f...: read at 22:51:12Z, transcript line 38; answer collected 22:51:41Z). MAIL_READ PASS for the 13 reads recorded at collection.",
+  "after": "Every message a session answered whose transcript showed it read when the answer was collected PASS on MAIL_ANSWER_READ (OBSERVED_READ before RESPONDED); every read PASS on MAIL_READ, a live read in the bytes the admitted transcript begins with. FAIL names the message and when its answer was collected."
+ }
+}

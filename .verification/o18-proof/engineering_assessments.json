@@ -1,0 +1,384 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "unit_assessments": [
+  {
+   "cycle_id": 48,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "design-review",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:455564be6bfa8408e00e02cd765a983d1a092d431e7fa42cdb920b2b3b5bffd2",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T18:08:13.209Z",
+   "seeded_guidance_sha256": "sha256:592c043dc04948231210b3490afedcc1bb13ec23b670390ff53a8a5f95d9f25c",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 48,
+     "unit_id": "eu_265b6a5d068d948095b2457278e33bee"
+    },
+    "row_sha256": "sha256:f28c3633cbe8979882fded7e5fbc2feab61717a26f8f22a4f6b7554aa8369cb1",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_265b6a5d068d948095b2457278e33bee",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 48,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "retirement-design",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:1aa0ca697cf2b91230c2fdae13ee51ca8ccdb3cce02d94d5683724323c949a90",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T18:08:13.209Z",
+   "seeded_guidance_sha256": "sha256:a77c481be85204d82aead3cddb307da50b164191672755528153cc5d0471fc18",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 48,
+     "unit_id": "eu_633dc58cac30d07fe15db2a1e27c0203"
+    },
+    "row_sha256": "sha256:8440dc207fe7d697f39417d97ab0bcab6f5b8be2fe0e3acf2770d32db075d0fe",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_633dc58cac30d07fe15db2a1e27c0203",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 48,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "codebase-survey",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:51ad8ede9ec06675b68515f4fbbff7fef8b9abcdda810e445f9f22b8264be551",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T18:08:13.209Z",
+   "seeded_guidance_sha256": "sha256:7fb5d90691d3435d558bf8a940ffa69a751bcfa8cd007e1da6c0f7c6a6023758",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 48,
+     "unit_id": "eu_9b7ff049105de7bf083b29f30e98543e"
+    },
+    "row_sha256": "sha256:6e1d87c008af6e137b3c7debabb742a0cf364c24c8655dc6d05ba765d66accaf",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_9b7ff049105de7bf083b29f30e98543e",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 57,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "retirement-design-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:04d3e853cbce107040a8a256b57eeabcd27e56d99087ffeaf3aed5c6c4a07191",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T20:54:48.758Z",
+   "seeded_guidance_sha256": "sha256:e68fc968fec2ad2e8c8fe6ee0eaed1bd9b22e165cb34eba5c7a143c95552ba79",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 57,
+     "unit_id": "eu_32ccca7bd1fc7ee47798b205ae5a48c5"
+    },
+    "row_sha256": "sha256:37638ae9a325774eb77d30a681c7c72cd920753d38269afe8ee8660302ca6045",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_32ccca7bd1fc7ee47798b205ae5a48c5",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 57,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "design-review-v2",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:0e5d01707dabc7cd293a8fad5667d6a6eef7024629b23b9caba536c19b4374be",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T20:54:48.758Z",
+   "seeded_guidance_sha256": "sha256:74e4a7fb8a2cfa16f8a6657ac9ccef411c2cd2dcd66f104ed3b4d140c339c5b1",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 57,
+     "unit_id": "eu_b6d943d3d161aaacbd9f9775a9c88d9d"
+    },
+    "row_sha256": "sha256:b4915814ef6e5315c7632bef851f113a16d09476edab33d3cd804099fff2a29e",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_b6d943d3d161aaacbd9f9775a9c88d9d",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 64,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "design-review-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:b41d0f330e3bd273ab8503e7d43128a28ef7d379e6485e5b84bdaaf37fa67ade",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T22:35:47.845Z",
+   "seeded_guidance_sha256": "sha256:249ed02898d19ddd544ba5ef76e22f46037792ac7ea47123ba27e68500f9aa23",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 64,
+     "unit_id": "eu_19c29bd70d0f37f5c13cf57de5b30eca"
+    },
+    "row_sha256": "sha256:0c2998da5a890db5a5d078ed25999793acae8b91f92df8020cd7e82fdaaf943d",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_19c29bd70d0f37f5c13cf57de5b30eca",
+   "verdict": "READY"
+  },
+  {
+   "cycle_id": 64,
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "part_id": "retirement-design-v3",
+   "proposal_class": "DECOMPOSE_TASK",
+   "proposal_id": "prop:sha256:cff0d976d4f895368ac920c04140bf8d2f89693daa6da799371603d665a1ee31",
+   "proposal_status": "ADMITTED",
+   "recorded_utc": "2026-12-02T22:35:47.845Z",
+   "seeded_guidance_sha256": "sha256:4c7b3f037f1efd52050050815098036bf58f4db177a3b65ddd8d28b2ba656fb5",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 64,
+     "unit_id": "eu_8e51254cb63ce03759f2f89ea4d48e71"
+    },
+    "row_sha256": "sha256:fd34fcb34602c2c5499b5baebb2d022152b3787748f0b31d0b6c22222b4c07f0",
+    "table": "engineering_unit_assessments"
+   },
+   "unit_id": "eu_8e51254cb63ce03759f2f89ea4d48e71",
+   "verdict": "READY"
+  }
+ ],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "proposal_id": "prop:sha256:8fc1653b854e6d5679eb00479839b10670f95f00aa939110e71c77fb86f81510"
+  },
+  {
+   "assessed": [
+    [
+     "er_a5268b77b64be0d255dcfa564a97c7d6",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_d2d2f11006391b2a8d96b07071fc781c",
+   "proposal_id": "prop:sha256:b45eea10b8692eddf51fd1c43b25930d75d44b34fa4d07b264fda2e60f9689b7"
+  },
+  {
+   "assessed": [
+    [
+     "er_1ac6d2e884c50bf924b5dfbabab23c3e",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a",
+   "proposal_id": "prop:sha256:d15dda214f6c2536331ff5f8858866c4c2c2faab97c9b0b7d70e543127779122"
+  },
+  {
+   "assessed": [
+    [
+     "er_a91a9f16b230487499679a769bc3fac3",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_6d02d29ffcd650bd1801ba86d7767db8",
+   "proposal_id": "prop:sha256:f04eaaf580aaa2eaf91d9efdcf9958fb3a9507ba3e4b33e455da79baebd80b84"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "proposal_id": "prop:de21516b51e746937d9890d2b0af2071b9f3a3b7ca49b83a4232039b6a0e64aa"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "proposal_id": "prop:8a2166bc724f2758b21a0b53feaec39aeb94fd932eb9fd4c87e2d6b5c22adb98"
+  },
+  {
+   "assessed": [
+    [
+     "er_1ac6d2e884c50bf924b5dfbabab23c3e",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a",
+   "proposal_id": "prop:db6b4d306ae0fbb7c8c60951fcfad2d954e1a53608ae763e918b5e36b37b0f7e"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "proposal_id": "prop:5d3211ed05023994a7e7400b348f3dc4b10e36b338e6a2a6cf8b233e7ca5bec4"
+  },
+  {
+   "assessed": [
+    [
+     "er_13182e7da1b85104ea603071800e2722",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_7d62f74bb9118fd868522b662b212ad4",
+   "proposal_id": "prop:sha256:23d88ae4244fdabf6b238dc329c83b5cffd3bdb13bf5bcc17680850df3f72936"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "proposal_id": "prop:sha256:a94b00754a4ee4831a1e14c04cb53b7d4f35cb7a0f909db411355cfa3349b790"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "proposal_id": "prop:06507d63c349a5fe0cded580c99f5b208320f44de8d13f29475c4c747d128de9"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "proposal_id": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94"
+  },
+  {
+   "assessed": [
+    [
+     "er_13182e7da1b85104ea603071800e2722",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_7d62f74bb9118fd868522b662b212ad4",
+   "proposal_id": "prop:df5d7f145c7258e800b73202f2c10f8eac90487310a816250ebed831eaf5d2a5"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "proposal_id": "prop:82fee996f5a78c34720c05b2fb366a3e59a065f0b4aa9b0233b353d04129eb0e"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "proposal_id": "prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4"
+  }
+ ]
+}

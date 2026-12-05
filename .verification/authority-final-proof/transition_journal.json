@@ -1,0 +1,18 @@
+{
+ "chain_ok": true,
+ "count": 12730,
+ "document": "transition_journal.json",
+ "entries": [],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "head": [
+  12730,
+  "sha256:8599f402ec7ade4d6e34ccce3a13f9e20342ed2842e86c250abb3a13e624e31e",
+  "2026-12-04T11:08:37.545Z"
+ ],
+ "located": {
+  "document": "facts/journal.json",
+  "pointer": "/chain"
+ },
+ "objective_id": "obj-standing-engineering",
+ "package": "scan-package/v1"
+}

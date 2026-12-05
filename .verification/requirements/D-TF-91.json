@@ -1,0 +1,39 @@
+{
+ "id": "D-TF-91",
+ "build": "B27-series",
+ "decision": "The user's word (2026-12-03, 'Yes, build it'): an outcome for a finished unit that never froze a candidate, the realization proof's finding 1",
+ "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+ "requirement": "A unit whose attempt finished while its sequence is still EXECUTING froze no candidate. Its outcome is O18, which says why no candidate froze and what the gate decided on the session's commands, and which permits REVISE_UNIT and RETIRE_UNIT. Such an attempt is not in flight, so once the plan has replaced the unit's binding its contract is discharged and the run can end.",
+ "mechanism": [
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "\"O18\": \"finished without a candidate\""},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "def _stranded_outcome(ro, store, node, seq, attempt):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "SESSION_ONLY_SEQUENCES = HALTED_SEQUENCES + (\"EXECUTING\",)"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "if item.get(\"state\") in SESSION_ONLY_SEQUENCES"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "effect = candidate_effect(text)"}
+ ],
+ "tests": [
+  "tests/autobot/test_stranded_attempts.py::StrandedOutcomeTests::test_a_finished_attempt_of_an_executing_sequence_is_o18",
+  "tests/autobot/test_stranded_attempts.py::StrandedDischargeTests::test_a_replaced_sequence_with_a_stranded_attempt_is_discharged",
+  "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_the_stranded_unit_is_o18_and_its_review_waits_behind_it",
+  "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_a_retired_stranded_unit_lets_the_run_complete",
+  "tests/autobot/test_stranded_attempts.py::StrandedRunTests::test_a_revised_stranded_unit_runs_again_and_the_run_completes"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_stranded_attempts.py::StrandedOutcomeTests::test_a_session_still_launched_or_running_is_not_stuck",
+  "tests/autobot/test_stranded_attempts.py::StrandedDischargeTests::test_a_session_still_running_holds_its_sequence_open",
+  "tests/autobot/test_stranded_attempts.py::StrandedDischargeTests::test_a_stranded_sequence_the_plan_did_not_replace_is_not_discharged",
+  "tests/autobot/test_stranded_attempts.py::StrandedDischargeTests::test_a_frozen_candidate_is_still_in_flight"
+ ],
+ "production": [
+  {"check": "END_STATE_CONVERGED", "era_basis": "run_completed"}
+ ],
+ "expectations": {
+  "before": "The realization proof's candidate objective (run run_cb486ad6...): its implement-fix finished with no candidate tree at 19:59Z on 2026-12-02. The Delegator's RETRY_UNIT, RETIRE_UNIT and COMPLETE_RUN were refused ('not stuck'). At 00:33:36.735Z the driver's end state retired implement-fix and review-fix, but the stranded attempt still counted as in flight, so the run could not be ended ('1 unfinished'): FAIL, dated by its units' last binding change.",
+  "after": "A run whose stranded unit the plan retired or revised, with nothing else in flight and no driver, is COMPLETED: PASS, dated by its completion. OPEN until a run ends after this commit."
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "document": "generation.json",
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": ""
+ },
+ "objective_id": "obj-eng-20261202045442",
+ "package": "scan-package/v1",
+ "record": {
+  "authority_journal_head": [
+   9397,
+   "sha256:c34795cd06fab1330c341a53bac53679001ccd19ecef58f02e514846e4f4215f",
+   "2026-12-02T07:57:23.427Z"
+  ],
+  "bounds": {
+   "autobot.db": {
+    "attempt_artifacts": [
+     76,
+     76
+    ],
+    "attempt_receipts": [
+     76,
+     76
+    ],
+    "attempt_verifications": [
+     284,
+     284
+    ],
+    "attempts": [
+     77,
+     77
+    ],
+    "instance_lease": [
+     1,
+     1
+    ],
+    "journal_head": [
+     9397,
+     "sha256:c34795cd06fab1330c341a53bac53679001ccd19ecef58f02e514846e4f4215f"
+    ],
+    "records": [
+     82,
+     82
+    ],
+    "sequences": [
+     82,
+     82
+    ],
+    "transition_journal": [
+     9397,
+     9397
+    ]
+   },
+   "intelligence.db": {
+    "cycles": [
+     47,
+     47
+    ],
+    "driver_lease": [
+     null,
+     0
+    ],
+    "findings": [
+     229,
+     229
+    ],
+    "objectives": [
+     8,
+     8
+    ],
+    "orchestration_authority_bindings": [
+     82,
+     82
+    ],
+    "orchestration_nodes": [
+     53,
+     53
+    ],
+    "orchestration_reasoning": [
+     135,
+     135
+    ],
+    "orchestration_runs": [
+     8,
+     8
+    ],
+    "planning_events": [
+     9397,
+     495
+    ],
+    "project_assignments": [
+     77,
+     77
+    ],
+    "proposals": [
+     118,
+     118
+    ],
+    "workforce_events": [
+     704,
+     178
+    ]
+   }
+  },
+  "capture_utc": "2026-12-02T08:17:07Z",
+  "configuration": {
+   "address": "sha256:07c14cb582153d188a50458b613124c090eb479f32d56a6c231ecbd2fe81ee18",
+   "effective_sha256": "sha256:07c14cb582153d188a50458b613124c090eb479f32d56a6c231ecbd2fe81ee18",
+   "holds": true,
+   "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "ending": null,
+  "extractor": "scan-extractor/v6",
+  "freeze": {
+   "basis": "no driver lease row in the copy",
+   "class": "lease-absent"
+  },
+  "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+  "generation_id": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+  "guard": {
+   "by": null,
+   "moved": [],
+   "note": "an earlier capture: no bounds were recorded with its copies",
+   "result": "UNGUARDED"
+  },
+  "launch": {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "revision": "cb955f2c4ba30444dedc24d3b7594f33815885cf",
+    "tree": "3af4c392e66f38115e17db278ad472028e05b260"
+   },
+   "launch_id": "ln_fb0927aad9d32097c3422894b754006b",
+   "started_utc": "2026-12-02T04:54:43.535Z"
+  },
+  "previous_generation": "gen:sha256:913657735cfcbe38d1461500febe6c746081fd057eae66068a684f81a5489775",
+  "previous_scan": "drv-20261202T080558Z-end",
+  "request": null,
+  "requirements": {
+   "files": [
+    [
+     "D-TF-69.json",
+     "sha256:7257555d8c25aaf3dc99875325f7a11dd0c4f240e9b93af0317b85c9e4962874"
+    ],
+    [
+     "D-TF-70.json",
+     "sha256:9a88adb782c5b161b291246cfcdac1883861ed615a77a77264e4dcda5f759876"
+    ],
+    [
+     "D-TF-71.json",
+     "sha256:e823897f5ad767678ad7660315bd839bc1efdc9599e59fe703e358c7e638621d"
+    ],
+    [
+     "D-TF-72.json",
+     "sha256:1425acbc71c860d9a1204da86704f59fac91e577a4d3be615958c8b4a0bad191"
+    ],
+    [
+     "D-TF-73.json",
+     "sha256:89402d6fb0f86f87d5b9aea2b624a078be2bdf079de129b8475ac187776c1ccd"
+    ],
+    [
+     "D-TF-74.json",
+     "sha256:56425bb1667cd0fe436a0daa9ec85233c4b1eb106369b6e064b26468de7e69dc"
+    ],
+    [
+     "D-TF-75.json",
+     "sha256:a3e25e1bc976f7032b194b677bbd33e6749f0e8895cbd32cee60ff87f7ab6de7"
+    ],
+    [
+     "D-TF-76.json",
+     "sha256:b9fc0f77bbc2f0c906133410316f7b150330554a42c56ef39a014060de3fa6b7"
+    ],
+    [
+     "D-TF-77.json",
+     "sha256:1a406747da82953b090221abf6db2d7fe94c8c5e7b7cd9643d0584f3e2319917"
+    ],
+    [
+     "D-TF-78.json",
+     "sha256:4a1bbf2c293c8422a4e6d565eded5fcc1ffc005a9ee17438c9f6a9ae7e89bfac"
+    ],
+    [
+     "D-TF-79.json",
+     "sha256:3134943cfb177c9017da531a5865cd07ced71c667cb2b4c0f659cd376b10b48d"
+    ],
+    [
+     "D-TF-80.json",
+     "sha256:aa9c9256123d4cb0d6ff5ae8b64a8b65097c5cce6da9212ee10b5ea083dbd869"
+    ],
+    [
+     "D-TF-81.json",
+     "sha256:fac2c989361fa7f428c98f8e6c3481dea635088e175c68aa5dfbaf983846bcd1"
+    ],
+    [
+     "D-TF-82.json",
+     "sha256:d5c7fc82294d5afe2bba4345c0281bd012da47406473f4dd0e2f9a0780bb7e5d"
+    ],
+    [
+     "D-TF-83.json",
+     "sha256:e505ba1334f0f4bbb1c4c3173bb3323b9d7700fa794f2833cdca7ab08b27797e"
+    ]
+   ],
+   "folder": "C:\\Users\\dimas\\autobot-b27-series\\.verification\\requirements",
+   "root": "C:\\Users\\dimas\\autobot-b27-series",
+   "set_sha256": "sha256:dd61af0486c8ed397f06c100e7b3a6d6eb7d1a508e45a11347cadc8f6e07578f"
+  },
+  "runtime_code": null,
+  "scan_id": "mail-prod-3",
+  "schema": "scan-generation/v2",
+  "snapshot": {
+   "autobot.db": {
+    "byte_count": 12820480,
+    "page_count": 3130,
+    "page_size": 4096,
+    "schema_version": "10",
+    "sha256": "sha256:049045e8b6000a76a4d9ea761154a7b77c979375e7ce20bead1b579b4f09f536"
+   },
+   "intelligence.db": {
+    "byte_count": 6021120,
+    "page_count": 1470,
+    "page_size": 4096,
+    "schema_version": "8",
+    "sha256": "sha256:52d5b713239d47e7ffd74a7a5e7f61e0fade46e0e2778d4cb5131bdd4637cd22"
+   }
+  },
+  "source": {
+   "branch": "autobot/research-org-b15-b22",
+   "commit": "90e9730495a9f139b0b4115cb21c6df0952bfac4",
+   "root": "C:\\Users\\dimas\\swarm-coordinator",
+   "tree": "ca568fd22c9aa6e4b4e48b7e22dfa7fe7f1f4a5c",
+   "working_tree": {
+    "clean": true,
+    "diff_sha256": null,
+    "dirty": []
+   }
+  },
+  "taken_by": "an earlier capture",
+  "tools": {
+   "checkout": {
+    "branch": "autobot/b27-series",
+    "commit": "cb955f2c4ba30444dedc24d3b7594f33815885cf",
+    "root": "C:\\Users\\dimas\\autobot-b27-series",
+    "tree": "3af4c392e66f38115e17db278ad472028e05b260",
+    "working_tree": {
+     "clean": true,
+     "diff_sha256": null,
+     "dirty": []
+    }
+   },
+   "extractor": {
+    "id": "scan-extractor/v6",
+    "path": "C:\\Users\\dimas\\autobot-b27-series\\verification\\scan\\extract.py",
+    "sha256": "sha256:9da0e31d95a32cd90457a81d3dbd3efcc2eb37a7f160cd5d68f8d7095ce58fbc"
+   }
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "id": "D-TF-111",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 3 to 5: standing publication authority comes from configuration ([deployment] self_update) as a durable StandingPublicationAllowance, and every permit is derived deterministically from a request and an authority object.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "At each driver start a frozen configuration with [deployment] self_update = true establishes one StandingPublicationAllowance, bound to that configuration's bytes, the repository, the target ref, the effect, the delegation, the review requirement and 3 uses, valid for that launch. A PublicationPermit is derived only from a recorded request and one matching authority source (an operator entry first, then the allowance), names both, has one use, and is written with its counter in one transaction. The allowance's rule is read again by the authority plane: the launch, uses left, standing work, repository, target, expected old value, delegation, scope and accepting review. A request nothing covers gets an evaluation that says why, once per set of sources.",
+ "mechanism": [
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "def establish_standing_allowance(self, launch, delegation_hash,"},
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "def derive_permits(self, sequence_ids=None):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "publication.establish_standing_allowance("}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_a_received_fix_is_derived_one_use_inside_its_scope",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_without_an_accepting_review_nothing_is_requested",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_the_standing_objectives_own_work_needs_one_too",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_work_the_standing_objective_did_not_receive_waits",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_a_stale_expected_old_value_is_not_covered",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_another_repository_than_the_recorded_scope_is_not_covered",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_a_spent_allowance_derives_nothing",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_an_allowance_of_another_launch_derives_nothing",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_three_uses_per_launch_and_a_new_launch_renews_them",
+  "tests/autobot/test_publication_requests.py::StandingAllowanceTests::test_a_sequence_with_a_permit_gets_no_second_one",
+  "tests/autobot/test_publication_requests.py::AllowanceEstablishmentTests::test_self_update_off_establishes_none",
+  "tests/autobot/test_publication_requests.py::AllowanceEstablishmentTests::test_bytes_that_do_not_hash_to_the_launch_establish_none",
+  "tests/autobot/test_publication_requests.py::AllowanceEstablishmentTests::test_a_configuration_for_another_repository_establishes_none",
+  "tests/autobot/test_publication_requests.py::AllowanceEstablishmentTests::test_the_allowance_names_its_configuration_and_delegation"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "PUBLICATION_PERMIT_DERIVATION", "era_basis": "event_recorded"},
+  {"check": "PUBLICATION_AUTHORITY_SOURCE", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "The four permits granted before work order 6 are bare counters with no PublicationPermit behind them (C26): PUBLICATION_PERMIT_DERIVATION FAIL, defect shown. No permit had a named source: PUBLICATION_AUTHORITY_SOURCE OPEN.",
+  "after": "Launch B's permit is derived from its request and one operator authorization, its counter grants what the permit grants, and its one use is the effect it binds: both PASS. No launch ran with self_update on, so no standing allowance was established in production; the tests show the allowance."
+ }
+}

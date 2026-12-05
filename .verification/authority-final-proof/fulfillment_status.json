@@ -1,0 +1,46 @@
+{
+ "agrees_with_the_runtime": null,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": null,
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 12,
+   "max_contracts": 6,
+   "max_outside_specialists": 6,
+   "max_repairs": 4,
+   "max_retention_decisions": 12
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 0,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "lifecycle": {
+  "objective": "ACTIVE",
+  "runs": [],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-standing-engineering",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": null,
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

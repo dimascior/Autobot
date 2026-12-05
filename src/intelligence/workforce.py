@@ -111,6 +111,10 @@ SEAT_TRANSITIONS = {
     ("RELEASED", "RETAINED"): "retention_decision",
     ("INACTIVE", "RETAINED"): "retention_decision",
     ("RETAINED", "ESTABLISHED"): "established_threshold",
+    # Work order 6 (D-TF-118): the roster's own rule, the converse of the
+    # established threshold: a seat whose current, review-aware support
+    # fell below the threshold stands RETAINED again.
+    ("ESTABLISHED", "RETAINED"): "support_below_threshold",
     ("RETAINED", "INACTIVE"): "deactivation_decision",
     ("ESTABLISHED", "INACTIVE"): "deactivation_decision",
     ("RETAINED", "RELEASED"): "release_decision",
@@ -316,6 +320,63 @@ def _offered_role(specialist, capability, role):
     return None
 
 
+def seat_record(plan, seat_id):
+    """PROP-47 (DEC-57): a seat's record, a read-only view over what is
+    already recorded, with no new table and no new write: the seat; its
+    transitions with their causes and decisions (seat_history); its
+    demonstrations, each counted or held; and the steward's answers about
+    it. Nothing is sent to a seat, and the record never reaches a session
+    (I-45, OPEN-33). None for an unknown seat."""
+    def has(name):
+        return plan.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (name,)).fetchone() is not None
+
+    seat = plan.conn.execute("SELECT * FROM taskforce_seats WHERE seat_id ="
+                             " ?", (seat_id,)).fetchone()
+    if seat is None:
+        return None
+    seat = dict(seat)
+    key = (seat["specialist_id"], seat["capability"], seat["role"])
+    history = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM seat_history WHERE seat_id = ? ORDER BY history_id",
+        (seat_id,)).fetchall()] if has("seat_history") else []
+    demos = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM capability_demonstrations WHERE specialist_id = ?"
+        " AND capability = ? AND role = ? ORDER BY recorded_utc,"
+        " demonstration_id", key).fetchall()] \
+        if has("capability_demonstrations") else []
+    answers = [dict(r) for r in plan.conn.execute(
+        "SELECT * FROM retention_decisions WHERE specialist_id = ? AND"
+        " capability = ? AND role = ? ORDER BY decided_utc, decision_id",
+        key).fetchall()] if has("retention_decisions") else []
+    return {"seat": seat, "history": history, "demonstrations": demos,
+            "steward_answers": answers}
+
+
+def seat_record_lines(record):
+    """A seat's record in words, for you and the steward's view."""
+    seat = record["seat"]
+    lines = ["seat %s: %s:%s, %s, worker %s" % (
+        seat["seat_id"], seat["capability"], seat["role"], seat["status"],
+        seat["specialist_id"])]
+    for h in record["history"]:
+        lines.append("  %s %s -> %s: %s%s" % (
+            h.get("recorded_utc") or h.get("changed_utc") or "",
+            h.get("from_status") or "-", h.get("to_status") or "-",
+            h.get("cause") or "", " (%s)" % h["decision_id"]
+            if h.get("decision_id") else ""))
+    counted = sum(1 for d in record["demonstrations"]
+                  if d.get("outcome") == "QUALIFYING")
+    lines.append("  demonstrations: %d qualifying, %d not" % (
+        counted, len(record["demonstrations"]) - counted))
+    for a in record["steward_answers"]:
+        lines.append("  %s %s by %s: %s" % (
+            a.get("decided_utc"), a.get("kind"), a.get("decided_by"),
+            (a.get("rationale") or "")[:200]))
+    return lines
+
+
 # ------------------------------------------------------------- the roster
 
 class TaskforceRoster:
@@ -343,13 +404,16 @@ class TaskforceRoster:
     def hold(self, demonstration):
         """Why one demonstration does not count toward a seat, or None
         (DEC-25: its review rejected that result; DEC-41: its session had
-        every command refused at the gate). It stays a recorded fact."""
+        every command refused at the gate). It stays a recorded fact. While
+        that cannot be read, it counts toward none: what a review judged is
+        not known to be nothing."""
         if self.hold_reader is None or not demonstration:
             return None
         try:
             return self.hold_reader(dict(demonstration))
-        except Exception:
-            return None
+        except Exception as exc:
+            return "what holds it could not be read (%s: %s)" % (
+                type(exc).__name__, exc)
 
     # ------------------------------------------------------ pool mirror
 
@@ -609,6 +673,44 @@ class TaskforceRoster:
     def seat_available(self, seat, specialist=None):
         specialist = specialist or self.specialist(seat["specialist_id"])
         return self.specialist_available(specialist)
+
+    def capacity_by_pool(self, needed=()):
+        """PROP-46 (DEC-56): the capacity the Delegator is shown, by pool
+        and never by name (I-37, I-46). A pool is one worker's sessions:
+        its free ones out of its total (``max_concurrent`` less its busy
+        executions), with the kinds of work the run needs that it offers,
+        each marked inside (the worker holds a retained seat for it) or
+        outside (the standing rule D-TF-20 would staff it). Counted per
+        worker, the same free sessions appear once however many kinds it
+        offers. ``needed`` is [(capability, role)]; the kinds no pool
+        offers are named apart. Computed from the live roster, read only."""
+        needed = [tuple(k) for k in needed]
+        pools, offered = [], set()
+        for sp in self.specialists():
+            if not self.provider_available(sp):
+                continue
+            kinds = []
+            for capability, role in _loads(sp["offers"], []):
+                if needed and (capability, role) not in needed:
+                    continue
+                kinds.append({"capability": capability, "role": role,
+                              "inside": self.standing(
+                                  sp["specialist_id"], capability, role)
+                              != OUTSIDE})
+                offered.add((capability, role))
+            if not kinds:
+                continue
+            total = int(_loads(sp["route"], {}).get("max_concurrent") or 1)
+            busy = self.specialist_busy_count(sp["specialist_id"])
+            pools.append({"pool": len(pools) + 1,
+                          "free": max(0, total - busy), "total": total,
+                          "kinds": kinds})
+        return {"pools": pools,
+                "none_offered": [{"capability": c, "role": r}
+                                 for c, r in needed if (c, r) not in offered]}
+
+    def seat_record(self, seat_id):
+        return seat_record(self.plan, seat_id)
 
     def experience(self, specialist_id, capability, role=None,
                    environment=None, subsystem=None):
@@ -886,7 +988,9 @@ class TaskforceRoster:
                 merged["route"] = {
                     key: route.get(key)
                     for key in ("name", "provider", "model", "effort",
-                                "served_as", "provider_args")
+                                "served_as", "provider_args",
+                                # D-TF-77: the ASSIGNED instructions identity.
+                                "instructions")
                     if route.get(key) is not None}
                 provider = route.get("provider") or provider
                 model = route.get("model")
@@ -1019,7 +1123,7 @@ class TaskforceRoster:
 
     def retain(self, specialist_id, capability, role, demonstration_ids,
                rationale, now, proposal_id=None, objective_id=None,
-               decided_by="planner"):
+               decided_by="planner", reaffirm=False):
         """Retain one specialist: create its Taskforce membership (when it
         has none) and its retained seat for this capability and role.
 
@@ -1028,6 +1132,11 @@ class TaskforceRoster:
         capability and role — retention rests on verified evidence, never
         on anyone's opinion and never on the mere fact that work was
         done. It grants no authority-plane capability.
+
+        ``reaffirm`` (work order 6, D-TF-118): stewardship's decision to
+        keep a seat whose support changed. The seat is kept as it stands,
+        and the decision is recorded bound to the demonstrations that
+        support it now.
 
         Returns {"status": "APPLIED"|"CONVERGED"|"REJECTED", ...}."""
         specialist = self.specialist(specialist_id)
@@ -1042,10 +1151,13 @@ class TaskforceRoster:
                             " role"}
         seat = self.seat_for(specialist_id, capability, role)
         current = seat["status"] if seat else OUTSIDE
-        if current in MEMBER_STATES:
+        if current in MEMBER_STATES and not reaffirm:
             return {"status": "CONVERGED", "seat": seat,
                     "note": "the specialist already holds this seat (%s)"
                             % current}
+        if reaffirm and current not in MEMBER_STATES:
+            return {"status": "REJECTED",
+                    "note": "there is no held seat to keep (%s)" % current}
         ids = sorted(set(demonstration_ids or []))
         if not ids:
             return {"status": "REJECTED",
@@ -1073,6 +1185,21 @@ class TaskforceRoster:
                 return {"status": "REJECTED",
                         "note": "demonstration %r does not count toward a"
                                 " seat: %s" % (demonstration_id, held)}
+        if reaffirm:
+            with self.plan.transaction() as cur:
+                decision_id = self._decision(
+                    cur, "RETAIN", specialist_id, seat["seat_id"],
+                    capability, role, proposal_id, objective_id, ids, None,
+                    rationale, decided_by, now)
+                self.plan.emit_workforce_event(
+                    cur, "seat_reaffirmed:" + decision_id, "seat_reaffirmed",
+                    seat["seat_id"],
+                    {"specialist_id": specialist_id,
+                     "capability": capability, "role": role,
+                     "status": current, "demonstrations": ids,
+                     "decision_id": decision_id}, now)
+            return {"status": "APPLIED", "decision_id": decision_id,
+                    "seat": seat, "reaffirmed": True}
         with self.plan.transaction() as cur:
             membership = cur.execute(
                 "SELECT * FROM taskforce_memberships WHERE specialist_id"
@@ -1385,6 +1512,9 @@ class TaskforceRoster:
             entry["retained_seats"] += 1
             if seat_view["availability"] == "AVAILABLE":
                 entry["retained_available"] += 1
+        # Work order 6 (D-TF-119, correction C25): active means occupying a
+        # specialist now. A COLLECTED assignment's session is over; it is
+        # listed apart (query.assignment_occupancy places each one).
         active = [
             {"assignment_id": a["assignment_id"],
              "project_id": a["project_id"], "seat_id": a["seat_id"],
@@ -1393,7 +1523,14 @@ class TaskforceRoster:
              "capability": a["capability"], "role": a["role"],
              "selection_path": a["selection_path"],
              "decided_by": a["decided_by"], "status": a["status"]}
-            for a in self.assignments(statuses=OPEN_STATES)]
+            for a in self.assignments(statuses=BUSY_STATES)]
+        collected = [
+            {"assignment_id": a["assignment_id"],
+             "sequence_id": a["sequence_id"],
+             "specialist_id": a["specialist_id"],
+             "capability": a["capability"], "role": a["role"],
+             "status": a["status"]}
+            for a in self.assignments(statuses=("COLLECTED",))]
         demonstrations = [
             {"demonstration_id": d["demonstration_id"],
              "specialist_id": d["specialist_id"], "seat_id": d["seat_id"],
@@ -1410,6 +1547,7 @@ class TaskforceRoster:
             "outside_specialists": outside,
             "available_capabilities": capabilities,
             "active_assignments": active,
+            "collected_assignments": collected,
             "recent_demonstrations": demonstrations,
             "retention_candidates": self.retention_candidates(),
             "established_threshold": self.established_threshold,

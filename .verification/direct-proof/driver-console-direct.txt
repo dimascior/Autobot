@@ -1,0 +1,1574 @@
+]633;P;HasRichCommandDetection=True]633;P;ContinuationPrompt=>> ]633;P;IsWindows=True]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;B[2J[m[HPS C:\Users\dimas\swarm-coordinator>[1C]0;C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe[?25h[25l[HPS C:\Users\dimas\swarm-coordinator>[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[1;38H[?25h[25l[HPS C:\Users\dimas\swarm-coordinator>[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[1;38H[?25h[?25l[HPS C:\Users\dimas\swarm-coordinator> &[38;2;68;68;68m C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot-proof-snapshots\real
+ization-proof\run_realization_proof.py[m[K[1;39H[?25h[25l[HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\real
+ization-proof\run_realization_proof.py -[K[101C[HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\real
+ization-proof\run_realization_proof.py [90m--resume[m[K
+[?25h]633;E;& C:\x5cUsers\x5cdimas\x5c.pyenv\x5cpyenv-win\x5cversions\x5c3.8.10\x5cpython.exe E:\x5cUsers\x5cdimas\x5cautobot-proof-snapshots\x5crealization-proof\x5crun_realization_proof.py --resume;a0a7500e-e132-4d62-a7b6-1cfc5b11f81b]633;Cresuming: obj-cand-48d747df2c7c1a21, obj-eng-20261202180811
+coordinator: declared-realization/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m][69X
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_803ca65d559eeb424e48268cf266131c: code bb379012be485d396d371addc36d0cd5146a1c2f (tree 2fc84617b9a6c761d1effa57fdf96af768c6c8ca); co
+nfiguration sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2; requirements sha256:5493561bc3bda26f3f0922069503178ab594
+9541b55c721a1e0d636c99912091[K
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+[35m23:18:26 verification: start scan drv-20261202T231826Z-start launched (guard holds)
+[m]0;claude[1m[96m
+Driver step #1[m  23:18:48
+23:18:26.733 [36m|[m── [1m[97mcoordinator_admit[m[K
+23:18:26.735 [36m|[m── [1m[97mdiagnose_problems[m[K
+23:18:26.759 [36m|[m── [1m[97mengineer_mail[m[K
+23:18:26.761 [36m|[m── [1m[97morchestrator_cycles[m[K
+23:18:26.807 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+23:18:26.809 [36m|[m── [1m[97massess_units[m[K
+23:18:26.809 [36m|[m── [1m[97madmit_ready_nodes[m[K
+23:18:26.809 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+23:18:43.442 [36m|[m── [1m[97mtaskforce.advance[m[K
+23:18:44.543 [36m│   [32m⇒ collected sq_048ef8a22f243: outcome=success state=FINISHED[m[K
+23:18:44.543 [36m│   [32m⇒ collected sq_048ef8a22f243: outcome=? state=?[m[K
+23:18:44.543 [36m│   [m verify_evidence_complete[K
+23:18:45.195 [36m│   [32m⇒ verified at_b94347d244b55 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}[m[K
+23:18:45.195 [36m│   [m advance_authority_arcs[K
+23:18:48.116 [36m│   [32m⇒ arc accepted: sq_048ef8a22f243[m[K
+23:18:48.116 [36m│   [32m⇒ arc released: sq_048ef8a22f243[m[K
+23:18:48.116 [36m│   [32m⇒ arc completed: sq_048ef8a22f243[m[K
+23:18:48.116 [36m│   [m settle_assignments (demos + completion)[K
+23:18:48.379 [36m│   [32m⇒ settled asg_466d91706c59 -> VERIFIED_ACCEPTED (?)[m[K
+23:18:48.379 [36m|[m── [1m[97mrelease_dependencies[m[K
+  cycle 67: no proposals; collected sq_048ef8a22: FINISHED; collected sq_048ef8a22: COMPLETE; verification at_b94347d24: {'attempt': 'VERIFIE
+D', 'sequence': 'VERIFIED'}; accepted 1; completed 1; settled asg_466d9170: VERIFIED_ACCEPTED (QUALIFYING)[K
+[1m[96m
+Driver step #2[m  23:19:32
+23:18:48.384 [36m|[m── [1m[97mcoordinator_admit[m
+23:18:48.390 [36m│   [32m⇒ 9 finding(s) given their owner[m[K
+23:18:48.390 [36m|[m── [1m[97mdiagnose_problems[m[K
+23:18:48.410 [36m│   [m no engineering problems await the Engineer's diagnosis[K
+23:18:48.410 [36m|[m── [1m[97mengineer_mail[m[K
+23:18:48.410 [36m│   [m no mail awaits the Engineer[K
+23:18:48.410 [36m|[m── [1m[97morchestrator_cycles[m[K
+23:18:48.467 [36m│   [m orchestrate obj-cand-48d747df2c7c1a2 (4 nodes)[K
+23:18:48.470 [36m│   [m no new decisions[K
+23:18:48.470 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+23:18:48.470 [36m│   [m no ENGINEER_REASONING nodes pending[K
+23:18:48.470 [36m|[m── [1m[97massess_units[m[K
+23:18:48.470 [36m│   [m no contract units await the Engineer's assessment[K
+23:18:48.470 [36m|[m── [1m[97madmit_ready_nodes[m[K
+23:18:48.471 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+23:18:48.471 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+23:19:32.272 [36m│   [m cycle 68: 0 proposals[K
+23:19:32.272 [36m|[m── [1m[97mtaskforce.advance[m[K
+23:19:32.272 [36m│   [m reconcile_dispatched (adopt sessions)[K
+23:19:32.273 [36m│   [m allocate_ready (find READY sequences)[K
+23:19:32.273 [36m│   [m   no READY sequences[K
+23:19:32.273 [36m│   [m supervise_running (check health)[K
+23:19:32.273 [36m│   [m collect_running (read results)[K
+23:19:32.273 [36m│   [m verify_evidence_complete[K
+23:19:32.273 [36m│   [m advance_authority_arcs[K
+23:19:32.288 [36m│   [m settle_assignments (demos + completion)[K
+23:19:32.289 [36m|[m── [1m[97mrelease_dependencies[m[K
+  cycle 68: no proposals
+
+[1m[96mDriver step #3[m  23:19:36[K
+23:19:32.298 [36m|[m── [1m[97mcoordinator_admit[m
+23:19:32.299 [36m|[m── [1m[97mdiagnose_problems[m
+23:19:32.320 [36m|[m── [1m[97mengineer_mail[m[K
+23:19:32.320 [36m|[m── [1m[97morchestrator_cycles[m[K
+23:19:32.403 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+23:19:32.403 [36m|[m── [1m[97massess_units[m[K
+23:19:32.403 [36m|[m── [1m[97madmit_ready_nodes[m[K
+23:19:32.403 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+23:19:32.539 [36m|[m── [1m[97mtaskforce.advance[m[K
+23:19:36.335 [36m│   [32m⇒ staffed sp_e6e6ac70dbb91 (RETAINED_SEAT) -> sq_c2e3d0e3d84eb[m[K
+23:19:36.351 [36m│   [m supervise_running (check health)[K
+23:19:36.355 [36m│   [m collect_running (read results)
+23:19:36.356 [36m│   [m verify_evidence_complete[K
+23:19:36.356 [36m│   [m advance_authority_arcs[K
+23:19:36.364 [36m│   [m settle_assignments (demos + completion)[K
+23:19:36.367 [36m|[m── [1m[97mrelease_dependencies[m
+  cycle 69: no proposals; assigned sq_c2e3d0e3d -> sp_e6e6ac70d (RETAINED_SEAT, reviewer)
+  cycle 70: no proposals
+23:19:36 waiting for specialists…
+[35m23:28:40 verification: boundary scan drv-20261202T232840Z-boundary launched (guard holds)[m
+[35m23:48:33 verification: boundary scan drv-20261202T234833Z-boundary launched (guard holds)[m
+[35m00:18:44 verification: boundary scan drv-20261203T001844Z-boundary launched (guard holds)[m
+00:29:09 idle ended (1h09m)
+
+[1m[96mDriver step #281[m  00:29:09[K
+00:29:03.563 [36m|[m── [1m[97mcoordinator_admit[m[K
+00:29:03.563 [36m|[m── [1m[97mdiagnose_problems[m[K
+00:29:03.579 [36m|[m── [1m[97mengineer_mail[m[K
+00:29:03.579 [36m|[m── [1m[97morchestrator_cycles[m[K
+00:29:03.618 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+00:29:03.618 [36m|[m── [1m[97massess_units[m[K
+00:29:03.618 [36m|[m── [1m[97madmit_ready_nodes[m[K
+00:29:03.618 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+00:29:03.624 [36m|[m── [1m[97mtaskforce.advance[m[K
+00:29:04.975 [36m│   [32m⇒ collected sq_c2e3d0e3d84eb: outcome=success state=FINISHED[m[K
+00:29:04.975 [36m│   [32m⇒ collected sq_c2e3d0e3d84eb: outcome=? state=?[m[K
+00:29:04.975 [36m│   [m verify_evidence_complete[K
+00:29:05.439 [36m│   [32m⇒ verified at_ea75bbb23f8fc -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}[m[K
+00:29:05.439 [36m│   [m advance_authority_arcs[K
+00:29:08.201 [36m│   [32m⇒ arc accepted: sq_c2e3d0e3d84eb[m[K
+00:29:08.203 [36m│   [32m⇒ arc released: sq_c2e3d0e3d84eb[m[K
+00:29:08.203 [36m│   [32m⇒ arc completed: sq_c2e3d0e3d84eb[m[K
+00:29:08.203 [36m│   [m settle_assignments (demos + completion)[K
+00:29:09.053 [36m│   [32m⇒ settled asg_62b91792ddc8 -> VERIFIED_ACCEPTED (?)[m[K
+00:29:09.053 [36m|[m── [1m[97mrelease_dependencies[m[K
+  collected sq_c2e3d0e3d: FINISHED; collected sq_c2e3d0e3d: COMPLETE; verification at_ea75bbb23: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_62b91792: VERIFIED_ACCEPTED (QUALIFYING)
+[35m00:29:09 verification: boundary scan drv-20261203T002909Z-boundary launched (guard holds)[m
+
+[1m[96mDriver step #282[m  00:30:03[K
+00:29:09.195 [36m|[m── [1m[97mcoordinator_admit[m
+00:29:09.201 [36m│   [32m⇒ 6 finding(s) given their owner[m[K
+00:29:09.201 [36m|[m── [1m[97mdiagnose_problems[m[K
+00:29:09.220 [36m│   [m no engineering problems await the Engineer's diagnosis[K
+00:29:09.220 [36m|[m── [1m[97mengineer_mail[m[K
+00:29:09.220 [36m│   [m no mail awaits the Engineer[K
+00:29:09.220 [36m|[m── [1m[97morchestrator_cycles[m[K
+00:29:09.252 [36m│   [m orchestrate obj-cand-48d747df2c7c1a2 (4 nodes)[K
+00:29:09.258 [36m│   [m no new decisions[K
+00:29:09.258 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+00:29:09.258 [36m│   [m no ENGINEER_REASONING nodes pending[K
+00:29:09.258 [36m|[m── [1m[97massess_units[m[K
+00:29:09.258 [36m│   [m no contract units await the Engineer's assessment[K
+00:29:09.258 [36m|[m── [1m[97madmit_ready_nodes[m[K
+00:29:09.258 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+00:29:09.258 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+00:30:03.232 [36m│   [m cycle 71: 0 proposals[K
+00:30:03.232 [36m|[m── [1m[97mtaskforce.advance[m[K
+00:30:03.232 [36m│   [m reconcile_dispatched (adopt sessions)[K
+00:30:03.232 [36m│   [m allocate_ready (find READY sequences)[K
+00:30:03.232 [36m│   [m   no READY sequences[K
+00:30:03.232 [36m│   [m supervise_running (check health)[K
+00:30:03.232 [36m│   [m collect_running (read results)[K
+00:30:03.232 [36m│   [m verify_evidence_complete[K
+00:30:03.232 [36m│   [m advance_authority_arcs[K
+00:30:03.246 [36m│   [m settle_assignments (demos + completion)[K
+00:30:03.247 [36m|[m── [1m[97mrelease_dependencies[m[K
+00:30:03.250 [36m│   [32m⇒ closed ENGINEER_ELEVATED run run_5be50d0c80d6ebb7788a: APPLIED[m[K
+  cycle 71: PROJECT_COMPLETE=APPLIED
+00:30:03 quiet: nothing in flight
+00:30:21 idle ended (18s)
+
+[1m[96mDriver step #285[m  00:30:21[K
+00:30:03.481 [36m|[m── [1m[97mcoordinator_admit[m[K
+00:30:03.482 [36m|[m── [1m[97mdiagnose_problems[m[K
+00:30:03.499 [36m|[m── [1m[97mengineer_mail[m[K
+00:30:03.499 [36m|[m── [1m[97morchestrator_cycles[m[K
+00:30:21.437 [36m│   [32m⇒ opus decisions: RETRY_UNIT x1[m[K
+00:30:21.457 [36m│   [32m⇒ RETRY_UNIT implement-fix: implement-fix is not stuck: no outcome of it permits RETRY_UNIT[m[K
+00:30:21.457 [36m│   [32m⇒ 1 decisions[m[K
+00:30:21.460 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+00:30:21.460 [36m│   [m no ENGINEER_REASONING nodes pending[K
+00:30:21.460 [36m|[m── [1m[97massess_units[m[K
+00:30:21.460 [36m│   [m no contract units await the Engineer's assessment[K
+00:30:21.460 [36m|[m── [1m[97madmit_ready_nodes[m[K
+00:30:21.460 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+00:30:21.460 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+00:30:21.460 [36m│   [m no cycle (nothing to reason about)[K
+00:30:21.460 [36m|[m── [1m[97mtaskforce.advance[m[K
+00:30:21.466 [36m│   [m reconcile_dispatched (adopt sessions)[K
+00:30:21.466 [36m│   [m allocate_ready (find READY sequences)[K
+00:30:21.466 [36m│   [m   no READY sequences[K
+00:30:21.466 [36m│   [m supervise_running (check health)[K
+00:30:21.466 [36m│   [m collect_running (read results)[K
+00:30:21.466 [36m│   [m verify_evidence_complete[K
+00:30:21.466 [36m│   [m advance_authority_arcs[K
+00:30:21.471 [36m│   [m settle_assignments (demos + completion)[K
+00:30:21.471 [36m|[m── [1m[97mrelease_dependencies[m[K
+
+[1m[96mDriver step #286[m  00:32:25[K
+00:30:21.477 [36m|[m── [1m[97mcoordinator_admit[m
+00:30:21.477 [36m|[m── [1m[97mdiagnose_problems[m[K
+00:30:21.497 [36m|[m── [1m[97mengineer_mail[m[K
+00:30:21.498 [36m|[m── [1m[97morchestrator_cycles[m[K
+00:32:25.043 [36m│   [32m⇒ opus decisions: COMPLETE_RUN x1, RETIRE_UNIT x2[m[K
+00:32:25.082 [36m│   [32m⇒ RETIRE_UNIT implement-fix: implement-fix is not stuck: no outcome of it permits RETIRE_UNIT[m[K
+00:32:25.082 [36m│   [32m⇒ RETIRE_UNIT review-fix: review-fix is not stuck: no outcome of it permits RETIRE_UNIT[m[K
+00:32:25.082 [36m│   [32m⇒ COMPLETE_RUN refused: node nd_8507c77f9dd584e1a2e38f6f45c7f90d is EXECUTING[m[K
+00:32:25.084 [36m│   [32m⇒ 3 decisions[m[K
+00:32:25.085 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+00:32:25.085 [36m│   [m no ENGINEER_REASONING nodes pending[K
+00:32:25.085 [36m|[m── [1m[97massess_units[m[K
+00:32:25.085 [36m│   [m no contract units await the Engineer's assessment[K
+00:32:25.085 [36m|[m── [1m[97madmit_ready_nodes[m[K
+00:32:25.085 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+00:32:25.085 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+00:32:25.090 [36m│   [m no cycle (nothing to reason about)[K
+00:32:25.090 [36m|[m── [1m[97mtaskforce.advance[m[K
+00:32:25.091 [36m│   [m reconcile_dispatched (adopt sessions)[K
+00:32:25.091 [36m│   [m allocate_ready (find READY sequences)[K
+00:32:25.091 [36m│   [m   no READY sequences[K
+00:32:25.091 [36m│   [m supervise_running (check health)[K
+00:32:25.091 [36m│   [m collect_running (read results)[K
+00:32:25.091 [36m│   [m verify_evidence_complete[K
+00:32:25.091 [36m│   [m advance_authority_arcs[K
+00:32:25.097 [36m│   [m settle_assignments (demos + completion)[K
+00:32:25.100 [36m|[m── [1m[97mrelease_dependencies[m[K
+00:33:36 quiet: nothing in flight
+[33m00:33:36 run run_cb486ad623476b3db31b could not be ended: 1 unfinished[m
+stable after 288 steps (276 waits)
+objectives still active: ['obj-cand-48d747df2c7c1a21']
+runs the driver could not end:
+  obj-cand-48d747df2c7c1a21 · run_cb486ad623476b3db31b5a9c221c8d65: 1 unfinished
+open mail in run run_cb486ad623476b3db31b5a9c221c8d65: ANSWER x2
+Project pj_7f4efb25a21702bb2381b95066b8419a [COMPLETED] for obj-eng-20261202180811: ready-sequence-retirement-design
+  workstream codebase-survey        COMPLETED              research/investigator  sp_9a8d2ec4c as RETAINED_SEAT by TASKFORCE
+  workstream retirement-design      COMPLETED              architecture/builder  sp_1b5a69b53 as RETAINED_SEAT by TASKFORCE
+  workstream design-review          COMPLETED              verification/reviewer  sp_e6e6ac70d as RETAINED_SEAT by TASKFORCE
+  workstream retirement-design-v2   COMPLETED              architecture/builder  sp_1b5a69b53 as RETAINED_SEAT by TASKFORCE
+  workstream design-review-v2       COMPLETED              verification/reviewer  sp_e6e6ac70d as RETAINED_SEAT by TASKFORCE
+  workstream retirement-design-v3   COMPLETED              architecture/builder  sp_1b5a69b53 as RETAINED_SEAT by TASKFORCE
+  workstream design-review-v3       COMPLETED              verification/reviewer  sp_e6e6ac70d as RETAINED_SEAT by TASKFORCE
+  team sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator): joined as RETAINED_MEMBER, participation RELEASED (project_completed); Taskfo
+rce member now: yes
+  team sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel): joined as RETAINED_MEMBER, participation RELEASED (project_completed); Taskforce m
+ember now: yes
+  team sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer): joined as RETAINED_MEMBER, participation RELEASED (project_completed); Taskforce 
+member now: yes
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 32 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  28 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  15 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\realization-proof\closing-20261202T231825Z.json
+[35m00:33:37 verification: end scan drv-20261203T003337Z-end launched (guard holds)[m
+[35m00:39:51 verification: end scan drv-20261203T003337Z-end finished: runner exit 0[m
+verification: 6 scan(s) (start, boundary, boundary, boundary, boundary, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-sn
+apshots\scans
+  end scan drv-20261203T003337Z-end: runner exit 0
+  scan drv-20261203T003337Z-end  verified 2026-12-03T00:39:51Z by scan-verifier/v7
+  snapshot freeze: lease-absent; journal head 10316
+  generation: gen:sha256:dde06289cb5dbeb3b4b3432d7327dbb461dbfe2b9cafd1c1028e3003d1a2557f; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 76 of 76, covering 47 check kinds
+  time: derivation 20.4 s, comparison and checks 4.1 s, the rest (tests, matrix, writing) 324.6 s
+  ledger: 10 objectives, 93 sequences, 87 sessions
+
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      86 / 0 / 0 / 1
+    AUTHORITY_PATH         80 / 0 / 0 / 13
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 13
+    DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+    ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+    ENGINEERING_ROUTE      1 / 0 / 0 / 0
+    ENVIRONMENT_DIAGNOSIS  0 / 3 / 0 / 0
+    ENVIRONMENT_EVIDENCE   5 / 3 / 0 / 0
+    FINDING_OWNERSHIP      57 / 229 / 0 / 0
+    GATE_COVERAGE          85 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     55 / 0 / 0 / 32
+    INPUTS_READ            41 / 13 / 1 / 32
+    LAUNCH_IDENTITY        6 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 51
+    MAIL_BINDING           58 / 0 / 0 / 0
+    MAIL_CHAIN             58 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 54
+    MAIL_LIFECYCLE         58 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            41 / 0 / 0 / 17
+    MAIL_READ              35 / 0 / 0 / 23
+    MAIL_REPLY             30 / 0 / 0 / 28
+    OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+    OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+    OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+    OBJECTIVE_REALIZATION  2 / 8 / 0 / 0
+    OBJECTIVE_RELATION     1 / 0 / 0 / 0
+    ORCHESTRATION_ROUTE    9 / 0 / 0 / 0
+    PART_CHAIN             55 / 0 / 0 / 0
+    REASONING_APPLIED      143 / 0 / 0 / 73
+    REVIEW_JUDGMENT        30 / 0 / 0 / 57
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         25 / 1 / 0 / 61
+    ROUTE_INSTRUCTIONS     26 / 0 / 0 / 61
+    SESSION_IDENTITY       86 / 0 / 0 / 1
+    STAGED_PARTS           13 / 0 / 0 / 74
+    TERMINAL_CLAIM         35 / 10 / 6 / 36
+    TERMINAL_EXACT_PATH    44 / 15 / 0 / 28
+    UNIT_CHAIN             14 / 1 / 0 / 6
+    CONTINUITY             PASS
+    JOURNAL_CHAIN          PASS
+    ORPHAN_SEQUENCE        PASS
+    SNAPSHOT_FREEZE        PASS
+
+  requirements (mechanism, fix shown, proof):
+    D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        CONTRACT_MARK            era consistent FAIL (87 units)
+        TERMINAL_CLAIM           before FAIL after FAIL (12/39)  defect shown  not applicable: 0 before, 8 after
+    D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+        INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+        INPUTS_READ              before OPEN after FAIL (0/8)
+        CORRECTIONS_CARRIED      before FAIL after FAIL (3/12)
+    D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        CONTRACT_MARK            era consistent FAIL (87 units)
+        TERMINAL_CLAIM           before FAIL after PASS (16/35)  defect shown  not applicable: 0 before, 8 after
+        TERMINAL_EXACT_PATH      before FAIL after FAIL (16/43)
+    D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        STAGED_PARTS             before FAIL after PASS (26/29)  defect shown
+        INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+    D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+        NOTE_MARK                era consistent PASS (11 units)
+        RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+    D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+        CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 3 after
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/5)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/113)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/26)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/26)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/55)
+    D-TF-79   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after FAIL (4/6)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/6)
+    D-TF-81   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/5)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after OPEN (3/0)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/58)
+        MAIL_BINDING             before OPEN after PASS (0/58)
+        MAIL_POLICY              before OPEN after PASS (0/41)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/58)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/35)
+        MAIL_REPLY               before OPEN after PASS (0/30)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/22)
+    D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        OBJECTIVE_REALIZATION    before FAIL after PASS (8/2)  defect shown
+    D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+        ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+    D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+    D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ORCHESTRATION_ROUTE      before PASS after PASS (8/1)
+    D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        FINDING_OWNERSHIP        before FAIL after PASS (229/57)  defect shown
+    D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+        OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+        OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+        OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+
+  first failing session checks:
+    INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+    TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+    TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+]0;C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]633;D;1]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;BPS C:\Users\dimas\swarm-coordinator> [?25l[38;2;68;68;68m[m&[38;2;68;68;68m C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot-proof-snapshots\real[m
+[38;2;68;68;68mization-proof\run_realization_proof.py --resume[38;39H[?25h[m[?25lPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o18-
+resume\resume_on_o18.[26X[38;2;68;68;68m[26C[K[39;22H[?25h[25l[m[38;1HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o18-
+resume\resume_on_o18.py[24X[38;2;68;68;68m[24C[K[39;24H[?25h]633;E;& C:\x5cUsers\x5cdimas\x5c.pyenv\x5cpyenv-win\x5cversions\x5c3.8.10\x5cpython.exe E:\x5cUsers\x5cdimas\x5cautobot-proof-snapshots\x5co18-resume\x5cresume_on_o18.py;a0a7500e-e132-4d62-a7b6-1cfc5b11f81b]633;C[m
+resume recorded: E:\Users\dimas\autobot-proof-snapshots\o18-resume\resume-20261203T021438Z.json
+resuming: obj-cand-48d747df2c7c1a21
+coordinator: declared-realization/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m]
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_b77dca110b0dc92c7bc8c0c9c1b608b9: code 9d3b2bd25bf2973d3f5a06aea29745d93b7dc00e (tree 34dfba6091d67babd0fb7c3ad216181b91abf9ad); co
+nfiguration sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2; requirements sha256:b62f095c451f589cc76208504801f7b66404
+a47e62cf27fd5170eb64a06f329a
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+[35m02:14:39 verification: start scan drv-20261203T021439Z-start launched (guard holds)[m
+]0;claude
+[1m[96mDriver step #1[m  02:16:09[K
+02:14:39.927 [36m|[m── [1m[97mcoordinator_admit[m
+02:14:39.931 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:14:39.957 [36m|[m── [1m[97mengineer_mail[m[K
+02:14:39.962 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:15:10.431 [36m│   [32m⇒ opus decisions: ADD_EDGE x1, CREATE_NODE x1, REQUEST_REVIEW x1[m[K
+02:15:10.448 [36m│   [32m⇒ 3 decisions[m[K
+02:15:10.449 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:15:10.452 [36m│   [m no ENGINEER_REASONING nodes pending[K
+02:15:10.452 [36m|[m── [1m[97massess_units[m[K
+02:15:10.453 [36m│   [m assess 2 unit(s) of run_cb486ad623476b3db31b[K
+02:16:09.136 [36m│   [32m⇒ assessed implement-fix-v2 -> READY[m[K
+02:16:09.142 [36m│   [32m⇒ assessed review-fix-v2 -> READY[m[K
+02:16:09.142 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:16:09.143 [36m│   [m node implement-fix-v2: predecessors compiled (1 edges)[K
+02:16:09.194 [36m│   [32m⇒ admitted implement-fix-v2 -> seq sq_1f759054a9c91 (6 tiers bound)[m[K
+02:16:09.195 [36m│   [m node review-fix-v2: predecessors compiled (0 edges)[K
+02:16:09.238 [36m│   [32m⇒ admitted review-fix-v2 -> seq sq_740b4251e3c05 (6 tiers bound)[m[K
+02:16:09.238 [36m│   [32m⇒ admitted nd_98684f611228728ea -> seq sq_1f759054a9c91[m[K
+02:16:09.238 [36m│   [32m⇒ admitted nd_7d62f74bb9118fd86 -> seq sq_740b4251e3c05[m[K
+02:16:09.238 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:16:09.278 [36m│   [m cycle 72: 0 proposals[K
+02:16:09.278 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:16:09.278 [36m│   [m reconcile_dispatched (adopt sessions)[K
+02:16:09.278 [36m│   [m allocate_ready (find READY sequences)[K
+02:16:09.278 [36m│   [m   no READY sequences[K
+02:16:09.278 [36m│   [m supervise_running (check health)[K
+02:16:09.278 [36m│   [m collect_running (read results)[K
+02:16:09.278 [36m│   [m verify_evidence_complete[K
+02:16:09.278 [36m│   [m advance_authority_arcs[K
+02:16:09.298 [36m│   [m settle_assignments (demos + completion)[K
+02:16:09.299 [36m|[m── [1m[97mrelease_dependencies[m[K
+02:16:09.301 [36m│   [32m⇒ 0 workstream + 1 edge releases[m[K
+  cycle 72: no proposals
+
+[1m[96mDriver step #2[m  02:16:22[K
+02:16:09.308 [36m|[m── [1m[97mcoordinator_admit[m
+02:16:09.309 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:16:09.327 [36m|[m── [1m[97mengineer_mail[m[K
+02:16:09.327 [36m|[m── [1m[97morchestrator_cycles[m
+02:16:19.045 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:16:19.045 [36m|[m── [1m[97massess_units[m[K
+02:16:19.045 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:16:19.045 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:16:19.054 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:16:22.845 [36m│   [32m⇒ staffed sp_1b5a69b53515c (RETAINED_SEAT) -> sq_1f759054a9c91[m[K
+02:16:22.859 [36m│   [m supervise_running (check health)[K
+02:16:22.862 [36m│   [m collect_running (read results)
+02:16:22.863 [36m│   [m verify_evidence_complete[K
+02:16:22.863 [36m│   [m advance_authority_arcs[K
+02:16:22.872 [36m│   [m settle_assignments (demos + completion)[K
+02:16:22.877 [36m|[m── [1m[97mrelease_dependencies[m[K
+  assigned sq_1f759054a -> sp_1b5a69b53 (RETAINED_SEAT, builder)
+02:16:23 waiting for specialists…
+[35m02:24:41 verification: boundary scan drv-20261203T022441Z-boundary launched (guard holds)[m
+02:25:11 idle ended (8m48s)
+
+[1m[96mDriver step #38[m  02:25:11[K
+02:25:11.508 [36m|[m── [1m[97mcoordinator_admit[m[K
+02:25:11.508 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:25:11.527 [36m|[m── [1m[97mengineer_mail[m[K
+02:25:11.528 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:25:11.576 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:25:11.576 [36m|[m── [1m[97massess_units[m[K
+02:25:11.576 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:25:11.576 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:25:11.583 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:25:11.856 [36m│   [32m⇒ collected sq_1f759054a9c91: outcome=success state=FINISHED[m[K
+02:25:11.856 [36m│   [m verify_evidence_complete[K
+02:25:11.856 [36m│   [m advance_authority_arcs[K
+02:25:11.866 [36m│   [m settle_assignments (demos + completion)[K
+02:25:11.869 [36m|[m── [1m[97mrelease_dependencies[m[K
+  collected sq_1f759054a: FINISHED
+
+[1m[96mDriver step #39[m  02:26:38[K
+02:25:11.873 [36m|[m── [1m[97mcoordinator_admit[m
+02:25:11.876 [36m│   [32m⇒ 3 finding(s) given their owner[m[K
+02:25:11.876 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:25:11.935 [36m│   [m no engineering problems await the Engineer's diagnosis[K
+02:25:11.935 [36m|[m── [1m[97mengineer_mail[m[K
+02:25:11.935 [36m│   [m no mail awaits the Engineer[K
+02:25:11.935 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:25:11.984 [36m│   [m orchestrate obj-cand-48d747df2c7c1a2 (6 nodes)[K
+02:25:11.984 [36m│   [m unit implement-fix-v2: finished without a candidate (its session finished, but no candidate was frozen: its result names th
+e tree cf1dcd51e8a8, which was not frozen: it changes a path outside the contract's allowed scope, or no repository holds it; the gate on its
+ commands: 9 refused, 7 admitted (GATE_REJECTED x8, GATE_REQUIRED x1))
+02:25:11.984 [36m│   [m unit review-fix-v2: blocked behind a stuck unit (it waits on implement-fix-v2, which is finished without a candidate)      
+02:25:57.495 [36m│   [32m⇒ opus decisions: REVISE_UNIT x1[m[K
+02:25:57.522 [36m│   [32m⇒ REVISE_UNIT implement-fix-v2: APPLIED[m[K
+02:25:57.524 [36m│   [32m⇒ 1 decisions[m[K
+02:25:57.525 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:25:57.525 [36m│   [m no ENGINEER_REASONING nodes pending[K
+02:25:57.525 [36m|[m── [1m[97massess_units[m[K
+02:25:57.525 [36m│   [m assess 1 unit(s) of run_cb486ad623476b3db31b[K
+02:26:38.561 [36m│   [32m⇒ assessed implement-fix-v2 -> READY[m[K
+02:26:38.561 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:26:38.563 [36m│   [m node implement-fix-v2: predecessors compiled (1 edges)[K
+02:26:38.614 [36m│   [32m⇒ admitted implement-fix-v2 -> seq sq_36d3f632a0e9c (6 tiers bound, binding 2)[m[K
+02:26:38.614 [36m│   [m node review-fix-v2: predecessors compiled (0 edges)[K
+02:26:38.644 [36m│   [32m⇒ admitted review-fix-v2 -> seq sq_9a6f1cb802660 (6 tiers bound, binding 2)[m[K
+02:26:38.644 [36m│   [32m⇒ admitted nd_98684f611228728ea -> seq sq_36d3f632a0e9c[m[K
+02:26:38.644 [36m│   [32m⇒ admitted nd_7d62f74bb9118fd86 -> seq sq_9a6f1cb802660[m[K
+02:26:38.644 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:26:38.681 [36m│   [m cycle 73: 0 proposals[K
+02:26:38.682 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:26:38.682 [36m│   [m reconcile_dispatched (adopt sessions)[K
+02:26:38.682 [36m│   [m allocate_ready (find READY sequences)[K
+02:26:38.682 [36m│   [m   no READY sequences[K
+02:26:38.682 [36m│   [m supervise_running (check health)[K
+02:26:38.682 [36m│   [m collect_running (read results)[K
+02:26:38.683 [36m│   [m verify_evidence_complete[K
+02:26:38.683 [36m│   [m advance_authority_arcs[K
+02:26:38.700 [36m│   [m settle_assignments (demos + completion)[K
+02:26:38.701 [36m|[m── [1m[97mrelease_dependencies[m[K
+  cycle 73: no proposals
+
+[1m[96mDriver step #40[m  02:26:50[K
+02:26:38.710 [36m|[m── [1m[97mcoordinator_admit[m
+02:26:38.710 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:26:38.730 [36m|[m── [1m[97mengineer_mail[m
+02:26:38.730 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:26:47.208 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:26:47.208 [36m|[m── [1m[97massess_units[m[K
+02:26:47.208 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:26:47.210 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:26:47.226 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:26:50.860 [36m│   [32m⇒ staffed sp_1b5a69b53515c (RETAINED_SEAT) -> sq_36d3f632a0e9c[m[K
+02:26:50.882 [36m│   [m supervise_running (check health)[K
+02:26:50.886 [36m│   [m collect_running (read results)[K
+02:26:50.886 [36m│   [m verify_evidence_complete[K
+02:26:50.886 [36m│   [m advance_authority_arcs[K
+02:26:50.897 [36m│   [m settle_assignments (demos + completion)[K
+02:26:50.899 [36m|[m── [1m[97mrelease_dependencies[m[K
+  assigned sq_36d3f632a -> sp_1b5a69b53 (RETAINED_SEAT, builder)
+02:26:51 waiting for specialists…
+[35m02:34:54 verification: boundary scan drv-20261203T023454Z-boundary launched (guard holds)[m
+02:37:26 idle ended (10m35s)
+
+[1m[96mDriver step #83[m  02:37:26[K
+02:37:25.340 [36m|[m── [1m[97mcoordinator_admit[m[K
+02:37:25.340 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:37:25.356 [36m|[m── [1m[97mengineer_mail[m[K
+02:37:25.356 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:37:25.396 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:37:25.396 [36m|[m── [1m[97massess_units[m[K
+02:37:25.396 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:37:25.396 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:37:25.401 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:37:26.129 [36m│   [32m⇒ collected sq_36d3f632a0e9c: outcome=success state=FINISHED[m[K
+02:37:26.129 [36m│   [32m⇒ collected sq_36d3f632a0e9c: outcome=? state=?[m[K
+02:37:26.129 [36m│   [m verify_evidence_complete[K
+02:37:26.629 [36m│   [32m⇒ verified at_654499b0ebec3 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}[m[K
+02:37:26.629 [36m│   [m advance_authority_arcs[K
+02:37:26.640 [36m│   [m settle_assignments (demos + completion)[K
+02:37:26.643 [36m|[m── [1m[97mrelease_dependencies[m[K
+  collected sq_36d3f632a: FINISHED; collected sq_36d3f632a: COMPLETE; verification at_654499b0e: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}
+02:37:35 quiet: nothing in flight
+02:38:05 idle ended (29s)
+
+[1m[96mDriver step #86[m  02:38:05[K
+02:37:36.055 [36m|[m── [1m[97mcoordinator_admit[m[K
+02:37:36.055 [36m|[m── [1m[97mdiagnose_problems[m[K
+02:37:36.073 [36m|[m── [1m[97mengineer_mail[m[K
+02:37:36.073 [36m|[m── [1m[97morchestrator_cycles[m[K
+02:38:05.092 [36m│   [32m⇒ opus decisions: RETRY_UNIT x1[m[K
+02:38:05.111 [36m│   [32m⇒ RETRY_UNIT implement-fix-v2: implement-fix-v2 is not stuck: no outcome of it permits RETRY_UNIT[m[K
+02:38:05.113 [36m│   [32m⇒ 1 decisions[m[K
+02:38:05.114 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+02:38:05.114 [36m│   [m no ENGINEER_REASONING nodes pending[K
+02:38:05.114 [36m|[m── [1m[97massess_units[m[K
+02:38:05.114 [36m│   [m no contract units await the Engineer's assessment[K
+02:38:05.114 [36m|[m── [1m[97madmit_ready_nodes[m[K
+02:38:05.114 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+02:38:05.114 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+02:38:05.119 [36m│   [m no cycle (nothing to reason about)[K
+02:38:05.120 [36m|[m── [1m[97mtaskforce.advance[m[K
+02:38:05.120 [36m│   [m reconcile_dispatched (adopt sessions)[K
+02:38:05.120 [36m│   [m allocate_ready (find READY sequences)[K
+02:38:05.120 [36m│   [m   no READY sequences[K
+02:38:05.120 [36m│   [m supervise_running (check health)[K
+02:38:05.120 [36m│   [m collect_running (read results)[K
+02:38:05.120 [36m│   [m verify_evidence_complete[K
+02:38:05.120 [36m│   [m advance_authority_arcs[K
+02:38:05.130 [36m│   [m settle_assignments (demos + completion)[K
+02:38:05.132 [36m|[m── [1m[97mrelease_dependencies[m[K
+02:38:53 quiet: nothing in flight
+[33m02:38:53 run run_cb486ad623476b3db31b ended at the end state: COMPLETED_WITH_RETIRED_UNITS[m
+stable after 90 steps (77 waits)
+objectives still active: none
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 32 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  28 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  15 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\o18-resume\closing-20261203T021438Z.json
+[35m02:38:54 verification: end scan drv-20261203T023854Z-end launched (guard holds)[m
+[35m02:46:00 verification: end scan drv-20261203T023854Z-end finished: runner exit 0[m
+verification: 4 scan(s) (start, boundary, boundary, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-snapshots\scans
+  end scan drv-20261203T023854Z-end: runner exit 0
+  scan drv-20261203T023854Z-end  verified 2026-12-03T02:46:00Z by scan-verifier/v7
+  snapshot freeze: lease-absent; journal head 10394
+  generation: gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 76 of 76, covering 47 check kinds
+  time: derivation 23.5 s, comparison and checks 6.1 s, the rest (tests, matrix, writing) 362.7 s
+  ledger: 10 objectives, 97 sequences, 89 sessions
+
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      88 / 0 / 0 / 1
+    AUTHORITY_PATH         80 / 0 / 0 / 17
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 14
+    DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+    ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+    ENGINEERING_ROUTE      1 / 0 / 0 / 0
+    ENVIRONMENT_DIAGNOSIS  0 / 3 / 0 / 0
+    ENVIRONMENT_EVIDENCE   6 / 3 / 0 / 0
+    FINDING_OWNERSHIP      62 / 229 / 0 / 0
+    GATE_COVERAGE          87 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     57 / 0 / 0 / 32
+    INPUTS_READ            43 / 13 / 1 / 32
+    LAUNCH_IDENTITY        7 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 51
+    MAIL_BINDING           58 / 0 / 0 / 0
+    MAIL_CHAIN             58 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 54
+    MAIL_LIFECYCLE         58 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            41 / 0 / 0 / 17
+    MAIL_READ              35 / 0 / 0 / 23
+    MAIL_REPLY             30 / 0 / 0 / 28
+    OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+    OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+    OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+    OBJECTIVE_REALIZATION  2 / 8 / 0 / 0
+    OBJECTIVE_RELATION     1 / 0 / 0 / 0
+    ORCHESTRATION_ROUTE    9 / 0 / 0 / 0
+    PART_CHAIN             57 / 0 / 0 / 0
+    REASONING_APPLIED      148 / 0 / 0 / 77
+    REVIEW_JUDGMENT        30 / 0 / 0 / 59
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         25 / 1 / 0 / 63
+    ROUTE_INSTRUCTIONS     26 / 0 / 0 / 63
+    SESSION_IDENTITY       88 / 0 / 0 / 1
+    STAGED_PARTS           13 / 0 / 0 / 76
+    TERMINAL_CLAIM         35 / 10 / 6 / 38
+    TERMINAL_EXACT_PATH    44 / 15 / 0 / 30
+    UNIT_CHAIN             15 / 1 / 0 / 6
+    CONTINUITY             PASS
+    JOURNAL_CHAIN          PASS
+    ORPHAN_SEQUENCE        PASS
+    SNAPSHOT_FREEZE        PASS
+
+  requirements (mechanism, fix shown, proof):
+    D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        CONTRACT_MARK            era consistent FAIL (89 units)
+        TERMINAL_CLAIM           before FAIL after FAIL (12/39)  defect shown  not applicable: 0 before, 8 after
+    D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+        INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+        INPUTS_READ              before OPEN after FAIL (0/8)
+        CORRECTIONS_CARRIED      before FAIL after FAIL (3/13)
+    D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        CONTRACT_MARK            era consistent FAIL (89 units)
+        TERMINAL_CLAIM           before FAIL after PASS (16/35)  defect shown  not applicable: 0 before, 8 after
+        TERMINAL_EXACT_PATH      before FAIL after FAIL (16/43)
+    D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        STAGED_PARTS             before FAIL after PASS (26/31)  defect shown
+        INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+    D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+        NOTE_MARK                era consistent PASS (11 units)
+        RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+    D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+        CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 4 after
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/6)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/117)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/26)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/26)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/57)
+    D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after PASS (4/6)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/7)
+    D-TF-81   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/6)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after OPEN (3/0)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/58)
+        MAIL_BINDING             before OPEN after PASS (0/58)
+        MAIL_POLICY              before OPEN after PASS (0/41)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/58)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/35)
+        MAIL_REPLY               before OPEN after PASS (0/30)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/22)
+    D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        OBJECTIVE_REALIZATION    before FAIL after PASS (8/2)  defect shown
+    D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+        ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+    D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+    D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ORCHESTRATION_ROUTE      before PASS after PASS (8/1)
+    D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        FINDING_OWNERSHIP        before FAIL after PASS (229/62)  defect shown
+    D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+        OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+        OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+        OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+    D-TF-90   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-02T19:18:08Z)
+        OBJECTIVE_RELATION       before PASS after OPEN (1/0)
+        FINDING_OWNERSHIP        before FAIL after PASS (235/56)
+    D-TF-91   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T01:46:00Z)
+        END_STATE_CONVERGED      before PASS after PASS (9/1)
+
+  first failing session checks:
+    INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+    TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+    TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+]0;C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]633;D;0]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;BPS C:\Users\dimas\swarm-coordinator> [?25l[38;2;68;68;68m[m&[38;2;68;68;68m C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot-proof-snapshots\o18-[m
+[38;1HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o19-
+proof\run_o19_p        [38;2;68;68;68m[K[118C[m[38;1HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o19-
+proof\run_o19_proof.py [38;2;68;68;68m[K[?25h[m
+]633;E;& C:\x5cUsers\x5cdimas\x5c.pyenv\x5cpyenv-win\x5cversions\x5c3.8.10\x5cpython.exe E:\x5cUsers\x5cdimas\x5cautobot-proof-snapshots\x5co19-proof\x5crun_o19_proof.py;a0a7500e-e132-4d62-a7b6-1cfc5b11f81b]633;Cexperiment recorded: E:\Users\dimas\autobot-proof-snapshots\o19-proof\experiment-obj-o19-20261203043208.json
+objective added: obj-o19-20261203043208 (realization ORCHESTRATOR_ELEVATED)
+coordinator: declared-realization/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m]
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_6f4d7f4de755a7980fc5dc61ae401bc5: code 2d9d821325a73b0c5f2cf3a92a2c0c4ac1119430 (tree 7feb95633ded507e63d5dbed794c35c503a83c69); co
+nfiguration sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2; requirements sha256:c009ae88078924e6cd07f779c021d3bc5c35
+2bfc9ef6c7adf9f13822787bbf97
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+[35m04:32:10 verification: start scan drv-20261203T043210Z-start launched (guard holds)[m
+]0;claude
+[1m[96mDriver step #1[m  04:33:13[K
+04:32:10.393 [36m|[m── [1m[97mcoordinator_admit[m
+04:32:10.402 [36m│   [32m⇒ admitted obj-o19-20261203043208 -> ORCHESTRATOR_ELEVATED[m[K
+04:32:10.416 [36m|[m── [1m[97mdiagnose_problems[m[K
+04:32:10.417 [36m│   [m no engineering problems await the Engineer's diagnosis[K
+04:32:10.417 [36m|[m── [1m[97mengineer_mail[m[K
+04:32:10.432 [36m│   [m no mail awaits the Engineer[K
+04:32:10.432 [36m|[m── [1m[97morchestrator_cycles[m[K
+04:32:10.437 [36m│   [m orchestrate obj-o19-20261203043208 (0 nodes)[K
+04:32:34.576 [36m│   [32m⇒ opus decisions: CREATE_NODE x1, REQUEST_REVIEW x1[m[K
+04:32:34.591 [36m│   [32m⇒ 2 decisions[m[K
+04:32:34.591 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+04:32:34.604 [36m│   [m no ENGINEER_REASONING nodes pending[K
+04:32:34.604 [36m|[m── [1m[97massess_units[m[K
+04:32:34.605 [36m│   [m assess 2 unit(s) of run_bec990b6d0674774b645[K
+04:33:13.470 [36m│   [32m⇒ assessed write_pub_boundary -> READY[m[K
+04:33:13.478 [36m│   [32m⇒ assessed review_pub_boundary -> READY[m[K
+04:33:13.478 [36m|[m── [1m[97madmit_ready_nodes[m[K
+04:33:13.479 [36m│   [m node write_pub_boundary: predecessors compiled (0 edges)[K
+04:33:13.537 [36m│   [32m⇒ admitted write_pub_boundary -> seq sq_d6fd966006ccd (6 tiers bound)[m[K
+04:33:13.538 [36m│   [m node review_pub_boundary: predecessors compiled (0 edges)[K
+04:33:13.587 [36m│   [32m⇒ admitted review_pub_boundary -> seq sq_f76143311e6a4 (6 tiers bound)[m[K
+04:33:13.587 [36m│   [32m⇒ admitted nd_fa5c4b8764a30bcdf -> seq sq_d6fd966006ccd[m[K
+04:33:13.587 [36m│   [32m⇒ admitted nd_d663646d1cf38e464 -> seq sq_f76143311e6a4[m[K
+04:33:13.587 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+04:33:13.629 [36m│   [m cycle 74: 0 proposals[K
+04:33:13.629 [36m|[m── [1m[97mtaskforce.advance[m[K
+04:33:13.629 [36m│   [m reconcile_dispatched (adopt sessions)[K
+04:33:13.629 [36m│   [m allocate_ready (find READY sequences)[K
+04:33:13.630 [36m│   [m   no READY sequences[K
+04:33:13.630 [36m│   [m supervise_running (check health)[K
+04:33:13.630 [36m│   [m collect_running (read results)[K
+04:33:13.630 [36m│   [m verify_evidence_complete[K
+04:33:13.630 [36m│   [m advance_authority_arcs[K
+04:33:13.650 [36m│   [m settle_assignments (demos + completion)[K
+04:33:13.651 [36m|[m── [1m[97mrelease_dependencies[m[K
+  cycle 74: no proposals
+
+[1m[96mDriver step #2[m  04:33:25[K
+04:33:13.659 [36m|[m── [1m[97mcoordinator_admit[m
+04:33:13.660 [36m|[m── [1m[97mdiagnose_problems[m[K
+04:33:13.661 [36m|[m── [1m[97mengineer_mail[m[K
+04:33:13.661 [36m|[m── [1m[97morchestrator_cycles[m[K
+04:33:20.558 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+04:33:20.558 [36m|[m── [1m[97massess_units[m[K
+04:33:20.559 [36m|[m── [1m[97madmit_ready_nodes[m[K
+04:33:20.559 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+04:33:20.570 [36m|[m── [1m[97mtaskforce.advance[m[K
+04:33:25.752 [36m│   [32m⇒ staffed sp_1b5a69b53515c (OUTSIDE_SPECIALIST) -> sq_d6fd966006ccd[m[K
+04:33:25.825 [36m│   [m supervise_running (check health)[K
+04:33:25.830 [36m│   [m collect_running (read results)[K
+04:33:25.830 [36m│   [m verify_evidence_complete[K
+04:33:25.830 [36m│   [m advance_authority_arcs[K
+04:33:25.842 [36m│   [m settle_assignments (demos + completion)[K
+04:33:25.845 [36m|[m── [1m[97mrelease_dependencies[m[K
+  assigned sq_d6fd96600 -> sp_1b5a69b53 (OUTSIDE_SPECIALIST, builder)
+04:33:25 waiting for specialists…
+04:40:43 idle ended (7m17s)
+
+[1m[96mDriver step #32[m  04:40:43[K
+04:40:42.244 [36m|[m── [1m[97mcoordinator_admit[m[K
+04:40:42.245 [36m|[m── [1m[97mdiagnose_problems[m[K
+04:40:42.246 [36m|[m── [1m[97mengineer_mail[m[K
+04:40:42.246 [36m|[m── [1m[97morchestrator_cycles[m[K
+04:40:42.253 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+04:40:42.253 [36m|[m── [1m[97massess_units[m[K
+04:40:42.253 [36m|[m── [1m[97madmit_ready_nodes[m[K
+04:40:42.253 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+04:40:42.260 [36m|[m── [1m[97mtaskforce.advance[m[K
+04:40:42.878 [36m│   [32m⇒ collected sq_d6fd966006ccd: outcome=success state=FINISHED[m[K
+04:40:42.878 [36m│   [32m⇒ collected sq_d6fd966006ccd: outcome=? state=?[m[K
+04:40:42.878 [36m│   [m verify_evidence_complete[K
+04:40:43.393 [36m│   [32m⇒ verified at_3c8566bc9cd93 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}[m[K
+04:40:43.393 [36m│   [m advance_authority_arcs[K
+04:40:43.405 [36m│   [m settle_assignments (demos + completion)[K
+04:40:43.407 [36m|[m── [1m[97mrelease_dependencies[m[K
+  collected sq_d6fd96600: FINISHED; collected sq_d6fd96600: COMPLETE; verification at_3c8566bc9: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}
+04:40:52 quiet: nothing in flight
+[33m04:40:52 run run_bec990b6d0674774b645 waits at the authority boundary: write_pub_boundary (sequence sq_d6fd966006ccd72c85efc90f8a72231d, cand[m
+[33midate f84eb90c9c55) needs a PUBLICATION_PERMIT[m
+stable after 34 steps (29 waits)
+objectives still active: ['obj-o19-20261203043208']
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 32 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  28 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  15 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\o19-proof\closing-20261203T043208Z.json
+[35m04:40:52 verification: end scan drv-20261203T044052Z-end launched (guard holds)[m
+[35m04:50:47 verification: end scan drv-20261203T044052Z-end finished: runner exit 0[m
+verification: 2 scan(s) (start, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-snapshots\scans
+  end scan drv-20261203T044052Z-end: runner exit 0
+  scan drv-20261203T044052Z-end  verified 2026-12-03T04:50:47Z by scan-verifier/v7
+  snapshot freeze: lease-absent; journal head 10441
+  generation: gen:sha256:04a9f66756fdf2612d2ba401bcf561316d5fa255198304fe5be8ce032920d9aa; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 90 of 90, covering 52 check kinds
+  time: derivation 24.2 s, comparison and checks 6.3 s, the rest (tests, matrix, writing) 533.0 s
+  ledger: 11 objectives, 99 sequences, 90 sessions
+
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      89 / 0 / 0 / 1
+    AUTHORITY_PATH         80 / 0 / 0 / 19
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 14
+    DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+    ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+    ENGINEERING_ROUTE      1 / 0 / 0 / 0
+    ENVIRONMENT_DIAGNOSIS  1 / 3 / 6 / 0
+    ENVIRONMENT_EVIDENCE   7 / 3 / 0 / 0
+    FINDING_OWNERSHIP      62 / 229 / 0 / 0
+    GATE_COVERAGE          88 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     57 / 0 / 0 / 33
+    INPUTS_READ            43 / 13 / 1 / 33
+    LAUNCH_IDENTITY        8 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 51
+    MAIL_BINDING           58 / 0 / 0 / 0
+    MAIL_CHAIN             58 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 54
+    MAIL_LIFECYCLE         58 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            41 / 0 / 0 / 17
+    MAIL_READ              35 / 0 / 0 / 23
+    MAIL_REPLY             30 / 0 / 0 / 28
+    OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+    OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+    OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+    OBJECTIVE_REALIZATION  3 / 8 / 0 / 0
+    OBJECTIVE_RELATION     1 / 0 / 0 / 0
+    ORCHESTRATION_ROUTE    10 / 0 / 0 / 0
+    PART_CHAIN             57 / 0 / 3 / 0
+    PUBLICATION_WAIT_AUTHORITY 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_BINDING 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_CLOSURE 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_OUTCOME 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_RESUME 0 / 0 / 0 / 2
+    REASONING_APPLIED      150 / 0 / 0 / 79
+    REVIEW_JUDGMENT        30 / 0 / 0 / 60
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         25 / 1 / 0 / 64
+    ROUTE_INSTRUCTIONS     26 / 0 / 0 / 64
+    SESSION_IDENTITY       89 / 0 / 0 / 1
+    STAGED_PARTS           13 / 0 / 0 / 77
+    TERMINAL_CLAIM         35 / 10 / 6 / 39
+    TERMINAL_EXACT_PATH    44 / 15 / 0 / 31
+    UNIT_CHAIN             15 / 1 / 0 / 6
+    CONTINUITY             PASS
+    JOURNAL_CHAIN          PASS
+    ORPHAN_SEQUENCE        PASS
+    SNAPSHOT_FREEZE        PASS
+
+  requirements (mechanism, fix shown, proof):
+    D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        CONTRACT_MARK            era consistent FAIL (90 units)
+        TERMINAL_CLAIM           before FAIL after FAIL (12/39)  defect shown  not applicable: 0 before, 8 after
+    D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+        INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+        INPUTS_READ              before OPEN after FAIL (0/8)
+        CORRECTIONS_CARRIED      before FAIL after FAIL (3/13)
+    D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        CONTRACT_MARK            era consistent FAIL (90 units)
+        TERMINAL_CLAIM           before FAIL after PASS (16/35)  defect shown  not applicable: 0 before, 8 after
+        TERMINAL_EXACT_PATH      before FAIL after FAIL (16/43)
+    D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        STAGED_PARTS             before FAIL after PASS (26/31)  defect shown
+        INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+    D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+        NOTE_MARK                era consistent PASS (11 units)
+        RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+    D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+        CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 4 after
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/6)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/119)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/26)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/26)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/60)
+    D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after PASS (4/6)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/8)
+    D-TF-81   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/7)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (3/7)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/58)
+        MAIL_BINDING             before OPEN after PASS (0/58)
+        MAIL_POLICY              before OPEN after PASS (0/41)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/58)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/35)
+        MAIL_REPLY               before OPEN after PASS (0/30)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/22)
+    D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        OBJECTIVE_REALIZATION    before FAIL after PASS (8/3)  defect shown
+    D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+        ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+    D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+    D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ORCHESTRATION_ROUTE      before PASS after PASS (8/2)
+    D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        FINDING_OWNERSHIP        before FAIL after PASS (229/62)  defect shown
+    D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+        OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+        OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+        OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+    D-TF-90   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-02T19:18:08Z)
+        OBJECTIVE_RELATION       before PASS after OPEN (1/0)
+        FINDING_OWNERSHIP        before FAIL after PASS (235/56)
+    D-TF-91   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T01:46:00Z)
+        END_STATE_CONVERGED      before PASS after PASS (9/1)
+    D-TF-92   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:06:50Z)
+        PUBLICATION_WAIT_OUTCOME before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_BINDING before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_AUTHORITY before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_CLOSURE before FAIL after PASS (1/1)  defect shown
+    D-TF-93   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:07:46Z)
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (9/1)  defect shown
+
+  first failing session checks:
+    INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+    TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+    TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+]0;C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]633;D;1]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;BPS C:\Users\dimas\swarm-coordinator> [?25l[38;2;68;68;68m[m&[38;2;68;68;68m C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot-proof-snapshots\o19-[m
+[38;2;68;68;68mproof\run_o19_proof.py[38;39H[?25h[25l[mPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o19-
+proof\resume_o19_     [38;2;68;68;68m[K[39;18H[?25h[25l[m[38;1HPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\o19-
+proof\resume_o19_proof.py[38;2;68;68;68m[K[?25h[m
+]633;E;& C:\x5cUsers\x5cdimas\x5c.pyenv\x5cpyenv-win\x5cversions\x5c3.8.10\x5cpython.exe E:\x5cUsers\x5cdimas\x5cautobot-proof-snapshots\x5co19-proof\x5cresume_o19_proof.py;a0a7500e-e132-4d62-a7b6-1cfc5b11f81b]633;Cresume recorded: E:\Users\dimas\autobot-proof-snapshots\o19-proof\resume-20261203T045301Z.json
+resuming: obj-o19-20261203043208
+coordinator: declared-realization/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m]
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_ce18db6b931566f9e02fb11dbb84251c: code 4ad7b0de62fbe2e88e8c081560f582d2ceac14e9 (tree ba33f78617012f8f592b5aa05cc2f2f42752da75); co
+nfiguration sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2; requirements sha256:c009ae88078924e6cd07f779c021d3bc5c35
+2bfc9ef6c7adf9f13822787bbf97
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+[35m04:53:02 verification: start scan drv-20261203T045302Z-start launched (guard holds)[m
+04:53:02 quiet: nothing in flight
+stable after 2 steps (0 waits)
+objectives still active: ['obj-o19-20261203043208']
+units waiting at the authority boundary:
+  obj-o19-20261203043208 · write_pub_boundary O19: sequence sq_d6fd966006ccd72c85efc90f8a72231d, candidate tree f84eb90c9c55 (commit 3257db58
+c966), target refs/heads/main needs a PUBLICATION_PERMIT since 2026-12-03T04:40:43.388Z
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 32 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  28 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  15 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\o19-proof\closing-20261203T045301Z.json
+[35m04:53:03 verification: end scan drv-20261203T045303Z-end launched (guard holds)[m
+[35m05:07:48 verification: end scan drv-20261203T045303Z-end finished: runner exit 0[m
+verification: 2 scan(s) (start, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-snapshots\scans
+  end scan drv-20261203T045303Z-end: runner exit 0
+  scan drv-20261203T045303Z-end  verified 2026-12-03T05:07:48Z by scan-verifier/v7
+  snapshot freeze: lease-absent; journal head 10442
+  generation: gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 90 of 90, covering 52 check kinds
+  time: derivation 23.2 s, comparison and checks 6.1 s, the rest (tests, matrix, writing) 737.8 s
+  ledger: 11 objectives, 99 sequences, 90 sessions
+
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      89 / 0 / 0 / 1
+    AUTHORITY_PATH         80 / 0 / 0 / 19
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 14
+    DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+    ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+    ENGINEERING_ROUTE      1 / 0 / 0 / 0
+    ENVIRONMENT_DIAGNOSIS  2 / 3 / 6 / 0
+    ENVIRONMENT_EVIDENCE   8 / 3 / 0 / 0
+    FINDING_OWNERSHIP      62 / 229 / 0 / 0
+    GATE_COVERAGE          88 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     57 / 0 / 0 / 33
+    INPUTS_READ            43 / 13 / 1 / 33
+    LAUNCH_IDENTITY        9 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 51
+    MAIL_BINDING           58 / 0 / 0 / 0
+    MAIL_CHAIN             58 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 54
+    MAIL_LIFECYCLE         58 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            41 / 0 / 0 / 17
+    MAIL_READ              35 / 0 / 0 / 23
+    MAIL_REPLY             30 / 0 / 0 / 28
+    OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+    OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+    OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+    OBJECTIVE_REALIZATION  3 / 8 / 0 / 0
+    OBJECTIVE_RELATION     1 / 0 / 0 / 0
+    ORCHESTRATION_ROUTE    10 / 0 / 0 / 0
+    PART_CHAIN             57 / 0 / 3 / 0
+    PUBLICATION_WAIT_AUTHORITY 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_BINDING 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_CLOSURE 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_OUTCOME 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_RESUME 0 / 0 / 0 / 2
+    REASONING_APPLIED      150 / 0 / 0 / 79
+    REVIEW_JUDGMENT        30 / 0 / 0 / 60
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         25 / 1 / 0 / 64
+    ROUTE_INSTRUCTIONS     26 / 0 / 0 / 64
+    SESSION_IDENTITY       89 / 0 / 0 / 1
+    STAGED_PARTS           13 / 0 / 0 / 77
+    TERMINAL_CLAIM         35 / 10 / 6 / 39
+    TERMINAL_EXACT_PATH    44 / 15 / 0 / 31
+    UNIT_CHAIN             15 / 1 / 0 / 6
+    CONTINUITY             PASS
+    JOURNAL_CHAIN          PASS
+    ORPHAN_SEQUENCE        PASS
+    SNAPSHOT_FREEZE        PASS
+
+  requirements (mechanism, fix shown, proof):
+    D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        CONTRACT_MARK            era consistent FAIL (90 units)
+        TERMINAL_CLAIM           before FAIL after FAIL (12/39)  defect shown  not applicable: 0 before, 8 after
+    D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+        INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+        INPUTS_READ              before OPEN after FAIL (0/8)
+        CORRECTIONS_CARRIED      before FAIL after FAIL (3/13)
+    D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        CONTRACT_MARK            era consistent FAIL (90 units)
+        TERMINAL_CLAIM           before FAIL after PASS (16/35)  defect shown  not applicable: 0 before, 8 after
+        TERMINAL_EXACT_PATH      before FAIL after FAIL (16/43)
+    D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        STAGED_PARTS             before FAIL after PASS (26/31)  defect shown
+        INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+    D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+        NOTE_MARK                era consistent PASS (11 units)
+        RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+    D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+        CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 4 after
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/6)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/121)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/26)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/26)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/60)
+    D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after PASS (4/6)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/9)
+    D-TF-81   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/8)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (3/8)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/58)
+        MAIL_BINDING             before OPEN after PASS (0/58)
+        MAIL_POLICY              before OPEN after PASS (0/41)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/58)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/35)
+        MAIL_REPLY               before OPEN after PASS (0/30)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/22)
+    D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        OBJECTIVE_REALIZATION    before FAIL after PASS (8/3)  defect shown
+    D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+        ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+    D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+    D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ORCHESTRATION_ROUTE      before PASS after PASS (8/2)
+    D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        FINDING_OWNERSHIP        before FAIL after PASS (229/62)  defect shown
+    D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+        OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+        OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+        OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+    D-TF-90   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-02T19:18:08Z)
+        OBJECTIVE_RELATION       before PASS after OPEN (1/0)
+        FINDING_OWNERSHIP        before FAIL after PASS (235/56)
+    D-TF-91   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T01:46:00Z)
+        END_STATE_CONVERGED      before PASS after PASS (9/1)
+    D-TF-92   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:06:50Z)
+        PUBLICATION_WAIT_OUTCOME before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_BINDING before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_AUTHORITY before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_CLOSURE before FAIL after PASS (1/1)  defect shown
+    D-TF-93   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:07:46Z)
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (9/2)  defect shown
+
+  first failing session checks:
+    INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+    TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+    TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+]633;D;1]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;BPS C:\Users\dimas\swarm-coordinator> [?25l[38;2;68;68;68m[m&[38;2;68;68;68m C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe E:\Users\dimas\autobot-proof-snapshots\o19-[m
+[38;2;68;68;68mproof\resume_o19_proof.py[38;39H[?25h[m[?25lPS C:\Users\dimas\swarm-coordinator> & [93mC:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe[m E:\Users\dimas\autobot-proof-snapshots\dire
+ct-proof\run_direct_proof.py[38;2;68;68;68m[K[?25h[m
+]633;E;& C:\x5cUsers\x5cdimas\x5c.pyenv\x5cpyenv-win\x5cversions\x5c3.8.10\x5cpython.exe E:\x5cUsers\x5cdimas\x5cautobot-proof-snapshots\x5cdirect-proof\x5crun_direct_proof.py;a0a7500e-e132-4d62-a7b6-1cfc5b11f81b]633;Cexperiment recorded: E:\Users\dimas\autobot-proof-snapshots\direct-proof\experiment-obj-direct-20261203053905.json
+objective added: obj-direct-20261203053905 (realization DIRECT)
+coordinator: declared-realization/v1
+orchestrator: opus-orchestrator/v1
+engineer: reasoning-engineer/v1 over model claude-opus-4-6[1m]
+route luna-6-max: developer instructions sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6 (16142 characters)
+launch ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd: code d78b00ca5d4da2c863dc5cd7cbd5022986babe08 (tree a0c0c16e8757a7e1307f5412a77fff5f73062c77); co
+nfiguration sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2; requirements sha256:c009ae88078924e6cd07f779c021d3bc5c35
+2bfc9ef6c7adf9f13822787bbf97
+environment: CONSISTENT; live cpython-3.8.10-windows-x86_64; closures pin cpython-3.8.10-windows-x86_64
+running to a stable quiet state...
+[35m05:39:06 verification: start scan drv-20261203T053906Z-start launched (guard holds)[m
+]0;claude
+[1m[96mDriver step #1[m  05:39:27[K
+05:39:06.825 [36m|[m── [1m[97mcoordinator_admit[m
+05:39:06.837 [36m│   [32m⇒ admitted obj-direct-20261203053905 -> DIRECT[m[K
+05:39:06.839 [36m|[m── [1m[97mdiagnose_problems[m[K
+05:39:06.844 [36m│   [m no engineering problems await the Engineer's diagnosis[K
+05:39:06.844 [36m|[m── [1m[97mengineer_mail[m[K
+05:39:06.846 [36m│   [m no mail awaits the Engineer[K
+05:39:06.846 [36m|[m── [1m[97morchestrator_cycles[m[K
+05:39:06.854 [36m│   [m orchestrate obj-o19-20261203043208 (2 nodes)[K
+05:39:06.854 [36m│   [m unit write_pub_boundary: verified, awaiting publication authority (its candidate (tree f84eb90c9c55) is verified; publishin
+g it to refs/heads/main needs a publication permit (cap-36), which is granted on the authority plane, and sequence sq_d6fd966006ccd72c85efc90
+f8a72231d has none)
+05:39:06.856 [36m│   [m no new decisions[K
+05:39:06.857 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+05:39:06.858 [36m│   [m no ENGINEER_REASONING nodes pending[K
+05:39:06.858 [36m|[m── [1m[97massess_units[m[K
+05:39:06.860 [36m│   [m assess 1 unit(s) of run_34779b984cae4e8856af[K
+05:39:27.247 [36m│   [32m⇒ assessed direct-work -> READY[m[K
+05:39:27.248 [36m|[m── [1m[97madmit_ready_nodes[m[K
+05:39:27.248 [36m│   [m node direct-work: predecessors compiled (0 edges)[K
+05:39:27.289 [36m│   [32m⇒ admitted direct-work -> seq sq_43f7483dc1e25 (6 tiers bound)[m[K
+05:39:27.290 [36m│   [32m⇒ admitted nd_1fbbf8866951dcfd1 -> seq sq_43f7483dc1e25[m[K
+05:39:27.290 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+05:39:27.326 [36m│   [m cycle 75: 0 proposals[K
+05:39:27.326 [36m|[m── [1m[97mtaskforce.advance[m[K
+05:39:27.327 [36m│   [m reconcile_dispatched (adopt sessions)[K
+05:39:27.327 [36m│   [m allocate_ready (find READY sequences)[K
+05:39:27.327 [36m│   [m   no READY sequences[K
+05:39:27.327 [36m│   [m supervise_running (check health)[K
+05:39:27.328 [36m│   [m collect_running (read results)[K
+05:39:27.328 [36m│   [m verify_evidence_complete[K
+05:39:27.328 [36m│   [m advance_authority_arcs[K
+05:39:27.345 [36m│   [m settle_assignments (demos + completion)[K
+05:39:27.346 [36m|[m── [1m[97mrelease_dependencies[m[K
+  cycle 75: no proposals
+
+[1m[96mDriver step #2[m  05:39:31[K
+05:39:27.354 [36m|[m── [1m[97mcoordinator_admit[m
+05:39:27.355 [36m|[m── [1m[97mdiagnose_problems[m[K
+05:39:27.357 [36m|[m── [1m[97mengineer_mail[m[K
+05:39:27.357 [36m|[m── [1m[97morchestrator_cycles[m
+05:39:27.378 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+05:39:27.378 [36m|[m── [1m[97massess_units[m[K
+05:39:27.378 [36m|[m── [1m[97madmit_ready_nodes[m[K
+05:39:27.378 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+05:39:27.390 [36m|[m── [1m[97mtaskforce.advance[m[K
+05:39:31.168 [36m│   [32m⇒ staffed sp_9a8d2ec4c0d67 (RETAINED_SEAT) -> sq_43f7483dc1e25[m[K
+05:39:31.191 [36m│   [m supervise_running (check health)[K
+05:39:31.195 [36m│   [m collect_running (read results)[K
+05:39:31.196 [36m│   [m verify_evidence_complete
+05:39:31.196 [36m│   [m advance_authority_arcs[K
+05:39:31.210 [36m│   [m settle_assignments (demos + completion)[K
+05:39:31.213 [36m|[m── [1m[97mrelease_dependencies[m[K
+  assigned sq_43f7483dc -> sp_9a8d2ec4c (RETAINED_SEAT, investigator)
+05:39:31 waiting for specialists…
+[35m05:49:18 verification: boundary scan drv-20261203T054918Z-boundary launched (guard holds)[m
+05:50:03 idle ended (10m32s)
+
+[1m[96mDriver step #45[m  05:50:03[K
+05:50:03.821 [36m|[m── [1m[97mcoordinator_admit[m[K
+05:50:03.822 [36m|[m── [1m[97mdiagnose_problems[m[K
+05:50:03.823 [36m|[m── [1m[97mengineer_mail[m[K
+05:50:03.823 [36m|[m── [1m[97morchestrator_cycles[m[K
+05:50:03.831 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+05:50:03.831 [36m|[m── [1m[97massess_units[m[K
+05:50:03.831 [36m|[m── [1m[97madmit_ready_nodes[m[K
+05:50:03.831 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+05:50:03.838 [36m|[m── [1m[97mtaskforce.advance[m[K
+05:50:03.879 [36m│   [32m⇒ mail: 1 collected from outboxes, 0 written to inboxes[m[K
+05:50:03.879 [36m│   [m collect_running (read results)[K
+05:50:03.880 [36m│   [m verify_evidence_complete[K
+05:50:03.880 [36m│   [m advance_authority_arcs[K
+05:50:03.895 [36m│   [m settle_assignments (demos + completion)[K
+05:50:03.895 [36m|[m── [1m[97mrelease_dependencies[m[K
+
+[1m[96mDriver step #46[m  05:50:27[K
+05:50:03.900 [36m|[m── [1m[97mcoordinator_admit[m
+05:50:03.900 [36m|[m── [1m[97mdiagnose_problems[m[K
+05:50:03.902 [36m|[m── [1m[97mengineer_mail[m[K
+05:50:27.045 [36m│   [32m⇒ mail mm_f691453ed425a: ANSWER[m[K
+05:50:27.045 [36m|[m── [1m[97morchestrator_cycles[m[K
+05:50:27.051 [36m│   [m orchestrate obj-o19-20261203043208 (2 nodes)[K
+05:50:27.051 [36m│   [m unit write_pub_boundary: verified, awaiting publication authority (its candidate (tree f84eb90c9c55) is verified; publishin
+g it to refs/heads/main needs a publication permit (cap-36), which is granted on the authority plane, and sequence sq_d6fd966006ccd72c85efc90
+f8a72231d has none)
+05:50:27.053 [36m│   [m no new decisions[K
+05:50:27.053 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+05:50:27.053 [36m│   [m no ENGINEER_REASONING nodes pending[K
+05:50:27.053 [36m|[m── [1m[97massess_units[m[K
+05:50:27.053 [36m│   [m no contract units await the Engineer's assessment[K
+05:50:27.053 [36m|[m── [1m[97madmit_ready_nodes[m[K
+05:50:27.053 [36m│   [m no PENDING nodes ready (all bound or waiting on predecessors)[K
+05:50:27.054 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+05:50:27.060 [36m│   [m no cycle (nothing to reason about)[K
+05:50:27.060 [36m|[m── [1m[97mtaskforce.advance[m[K
+05:50:27.060 [36m│   [m reconcile_dispatched (adopt sessions)[K
+05:50:27.060 [36m│   [m allocate_ready (find READY sequences)[K
+05:50:27.061 [36m│   [m   no READY sequences[K
+05:50:27.061 [36m│   [m supervise_running (check health)[K
+05:50:27.081 [36m│   [32m⇒ mail: 0 collected from outboxes, 1 written to inboxes[m[K
+05:50:27.081 [36m│   [m collect_running (read results)[K
+05:50:27.081 [36m│   [m verify_evidence_complete[K
+05:50:27.082 [36m│   [m advance_authority_arcs[K
+05:50:27.095 [36m│   [m settle_assignments (demos + completion)[K
+05:50:27.096 [36m|[m── [1m[97mrelease_dependencies[m[K
+05:50:27 waiting for specialists…
+05:57:34 idle ended (7m07s)
+
+[1m[96mDriver step #75[m  05:57:34[K
+05:57:28.396 [36m|[m── [1m[97mcoordinator_admit[m[K
+05:57:28.397 [36m|[m── [1m[97mdiagnose_problems[m[K
+05:57:28.398 [36m|[m── [1m[97mengineer_mail[m[K
+05:57:28.398 [36m|[m── [1m[97morchestrator_cycles[m[K
+05:57:28.407 [36m|[m── [1m[97mrealize_engineer_nodes[m[K
+05:57:28.407 [36m|[m── [1m[97massess_units[m[K
+05:57:28.407 [36m|[m── [1m[97madmit_ready_nodes[m[K
+05:57:28.408 [36m|[m── [1m[97mengineer.run_cycle (calling Opus 4.6 [1M]...)[m[K
+05:57:28.415 [36m|[m── [1m[97mtaskforce.advance[m[K
+05:57:28.904 [36m│   [32m⇒ collected sq_43f7483dc1e25: outcome=success state=FINISHED[m[K
+05:57:28.904 [36m│   [32m⇒ collected sq_43f7483dc1e25: outcome=? state=?[m[K
+05:57:28.904 [36m│   [m verify_evidence_complete[K
+05:57:29.435 [36m│   [32m⇒ verified at_7cc5bda5bb888 -> {'attempt': 'VERIFIED', 'sequence': 'VERIFIED'}[m[K
+05:57:29.435 [36m│   [m advance_authority_arcs[K
+05:57:32.565 [36m│   [32m⇒ arc accepted: sq_43f7483dc1e25[m[K
+05:57:32.565 [36m│   [32m⇒ arc released: sq_43f7483dc1e25[m[K
+05:57:32.565 [36m│   [32m⇒ arc completed: sq_43f7483dc1e25[m[K
+05:57:32.565 [36m│   [m settle_assignments (demos + completion)[K
+05:57:34.506 [36m│   [32m⇒ settled asg_b08d5db14d77 -> VERIFIED_ACCEPTED (?)[m[K
+05:57:34.506 [36m|[m── [1m[97mrelease_dependencies[m[K
+05:57:34.530 [36m│   [32m⇒ closed DIRECT run run_34779b984cae4e8856af: APPLIED[m[K
+  collected sq_43f7483dc: FINISHED; collected sq_43f7483dc: COMPLETE; verification at_7cc5bda5b: {'attempt': 'VERIFIED', 'sequence': 'VERIFIE
+D'}; accepted 1; completed 1; settled asg_b08d5db1: VERIFIED_ACCEPTED (QUALIFYING)
+05:57:34 quiet: nothing in flight
+stable after 77 steps (70 waits)
+objectives still active: ['obj-o19-20261203043208']
+units waiting at the authority boundary:
+  obj-o19-20261203043208 · write_pub_boundary O19: sequence sq_d6fd966006ccd72c85efc90f8a72231d, candidate tree f84eb90c9c55 (commit 3257db58
+c966), target refs/heads/main needs a PUBLICATION_PERMIT since 2026-12-03T04:40:43.388Z
+Taskforce: 3 member(s) holding 4 retained seat(s) (3 established), 0 inactive or released seat(s); 2 outside specialist(s), 0 with verified w
+ork awaiting a retention decision
+  RETAINED    ts_a00b38008da14327dee90e1281c23c25  research/builder  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator)  2 qu
+alifying
+  ESTABLISHED ts_6a26de82ae65ca53345727589e279ee4  research/investigator  specialist sp_9a8d2ec4c0d67338eca409c8bc6c91b2 (luna-investigator) 
+ 33 qualifying
+  ESTABLISHED ts_12f6e0b0f9c5eeea0b0a1016e66c35ba  verification/reviewer  specialist sp_e6e6ac70dbb917bdcf9124b3d0bd45ee (luna-reviewer)  28 
+qualifying
+  ESTABLISHED ts_b6f1c94d5ab708f9c01b7354bb28f3c1  architecture/builder  specialist sp_1b5a69b53515ca0f654e6bb5ee7d2f24 (opus-counsel)  15 qu
+alifying
+report written: E:\Users\dimas\autobot-proof-snapshots\direct-proof\closing-20261203T053905Z.json
+[35m05:57:35 verification: end scan drv-20261203T055735Z-end launched (guard holds)[m
+[35m06:07:22 verification: end scan drv-20261203T055735Z-end finished: runner exit 0[m
+verification: 3 scan(s) (start, boundary, end), 0 skipped, 0 error(s); scans in E:\Users\dimas\autobot-proof-snapshots\scans
+  end scan drv-20261203T055735Z-end: runner exit 0
+  scan drv-20261203T055735Z-end  verified 2026-12-03T06:07:21Z by scan-verifier/v7
+  snapshot freeze: lease-absent; journal head 10489
+  generation: gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305; pair guard STABLE
+  integrity failures: 0 []
+  faults caught: 90 of 90, covering 52 check kinds
+  time: derivation 30.9 s, comparison and checks 8.5 s, the rest (tests, matrix, writing) 507.1 s
+  ledger: 12 objectives, 100 sequences, 91 sessions
+
+  checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+    ARTIFACT_IN_STORE      90 / 0 / 0 / 1
+    AUTHORITY_PATH         81 / 0 / 0 / 19
+    CORRECTIONS_CARRIED    1 / 7 / 0 / 14
+    DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+    ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+    ENGINEERING_ROUTE      1 / 0 / 0 / 0
+    ENVIRONMENT_DIAGNOSIS  3 / 3 / 6 / 0
+    ENVIRONMENT_EVIDENCE   9 / 3 / 0 / 0
+    FINDING_OWNERSHIP      62 / 229 / 0 / 0
+    GATE_COVERAGE          89 / 0 / 1 / 1
+    INPUTS_AS_ACCEPTED     57 / 0 / 0 / 34
+    INPUTS_READ            43 / 13 / 1 / 34
+    LAUNCH_IDENTITY        10 / 0 / 0 / 0
+    MAIL_ANSWER_READ       3 / 4 / 0 / 53
+    MAIL_BINDING           60 / 0 / 0 / 0
+    MAIL_CHAIN             60 / 0 / 0 / 0
+    MAIL_FORWARD           4 / 0 / 0 / 56
+    MAIL_LIFECYCLE         60 / 0 / 0 / 0
+    MAIL_NOTICE            18 / 0 / 0 / 0
+    MAIL_POLICY            43 / 0 / 0 / 17
+    MAIL_READ              36 / 0 / 0 / 24
+    MAIL_REPLY             32 / 0 / 0 / 28
+    OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+    OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+    OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+    OBJECTIVE_REALIZATION  4 / 8 / 0 / 0
+    OBJECTIVE_RELATION     1 / 0 / 0 / 0
+    ORCHESTRATION_ROUTE    11 / 0 / 0 / 0
+    PART_CHAIN             57 / 0 / 3 / 0
+    PUBLICATION_WAIT_AUTHORITY 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_BINDING 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_CLOSURE 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_OUTCOME 1 / 1 / 0 / 0
+    PUBLICATION_WAIT_RESUME 0 / 0 / 0 / 2
+    REASONING_APPLIED      151 / 0 / 0 / 79
+    REVIEW_JUDGMENT        30 / 0 / 0 / 61
+    REVISION_SELECTION     8 / 3 / 0 / 0
+    ROUTE_IDENTITY         26 / 1 / 0 / 64
+    ROUTE_INSTRUCTIONS     27 / 0 / 0 / 64
+    SESSION_IDENTITY       90 / 0 / 0 / 1
+    STAGED_PARTS           13 / 0 / 0 / 78
+    TERMINAL_CLAIM         36 / 10 / 6 / 39
+    TERMINAL_EXACT_PATH    45 / 15 / 0 / 31
+    UNIT_CHAIN             15 / 1 / 0 / 6
+    CONTINUITY             PASS
+    JOURNAL_CHAIN          PASS
+    ORPHAN_SEQUENCE        PASS
+    SNAPSHOT_FREEZE        PASS
+
+  requirements (mechanism, fix shown, proof):
+    D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        CONTRACT_MARK            era consistent FAIL (91 units)
+        TERMINAL_CLAIM           before FAIL after FAIL (12/40)  defect shown  not applicable: 0 before, 8 after
+    D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+        REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+        INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+        INPUTS_READ              before OPEN after FAIL (0/8)
+        CORRECTIONS_CARRIED      before FAIL after FAIL (3/13)
+    D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        CONTRACT_MARK            era consistent FAIL (91 units)
+        TERMINAL_CLAIM           before FAIL after PASS (16/36)  defect shown  not applicable: 0 before, 8 after
+        TERMINAL_EXACT_PATH      before FAIL after FAIL (16/44)
+    D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+        STAGED_PARTS             before FAIL after PASS (26/31)  defect shown
+        INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+    D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+        NOTE_MARK                era consistent PASS (11 units)
+        RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+    D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+        CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 4 after
+    D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+        FULFILLMENT_RECORDED     before FAIL after PASS (4/7)  defect shown
+    D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+        SCAN_LIFECYCLE           before OPEN after PASS (0/124)
+    D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+        ROUTE_INSTRUCTIONS       before OPEN after PASS (0/27)
+        ROUTE_IDENTITY           before OPEN after FAIL (0/27)
+    D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+        PART_CHAIN               before OPEN after PASS (0/60)
+    D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+        END_STATE_CONVERGED      before PASS after PASS (4/7)
+    D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+        LAUNCH_IDENTITY          before OPEN after PASS (0/10)
+    D-TF-81   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T13:40:18Z)
+        ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/9)  defect shown
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (3/9)  defect shown
+    D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+        MAIL_CHAIN               before OPEN after PASS (0/60)
+        MAIL_BINDING             before OPEN after PASS (0/60)
+        MAIL_POLICY              before OPEN after PASS (0/43)
+        MAIL_LIFECYCLE           before OPEN after PASS (0/60)
+        MAIL_NOTICE              before OPEN after PASS (0/18)
+        MAIL_READ                before OPEN after PASS (0/36)
+        MAIL_REPLY               before OPEN after PASS (0/32)
+        MAIL_FORWARD             before OPEN after PASS (0/4)
+    D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+        MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+        MAIL_READ                before PASS after PASS (13/23)
+    D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        OBJECTIVE_REALIZATION    before FAIL after PASS (8/4)  defect shown
+    D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+        ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+    D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+    D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+        ORCHESTRATION_ROUTE      before PASS after PASS (8/3)
+    D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        FINDING_OWNERSHIP        before FAIL after PASS (229/62)  defect shown
+    D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+        OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+        OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+        OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+        OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+    D-TF-90   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-02T19:18:08Z)
+        OBJECTIVE_RELATION       before PASS after OPEN (1/0)
+        FINDING_OWNERSHIP        before FAIL after PASS (235/56)
+    D-TF-91   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T01:46:00Z)
+        END_STATE_CONVERGED      before PASS after PASS (9/2)
+    D-TF-92   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:06:50Z)
+        PUBLICATION_WAIT_OUTCOME before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_BINDING before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_AUTHORITY before FAIL after PASS (1/1)  defect shown
+        PUBLICATION_WAIT_CLOSURE before FAIL after PASS (1/1)  defect shown
+    D-TF-93   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:07:46Z)
+        ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (9/3)  defect shown
+
+  first failing session checks:
+    INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+    TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+    TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+    INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+    INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+    TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+    TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+    TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+]0;C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]633;D;1]633;A]633;P;Cwd=C:\x5cUsers\x5cdimas\x5cswarm-coordinator]633;BPS C:\Users\dimas\swarm-coordinator> 

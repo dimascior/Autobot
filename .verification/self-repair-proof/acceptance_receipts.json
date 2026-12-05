@@ -1,0 +1,30 @@
+{
+ "acceptances": [
+  {
+   "appended_utc": "2026-12-03T20:56:25.050Z",
+   "binding": null,
+   "entry_hash": "sha256:b5e76fef18acc384c4d2815f93e37e91d7283adb5bd87934023425c29389106d",
+   "journal_seq": 11979,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 11979
+    },
+    "row_sha256": "sha256:20d16b74819b00ae8fe509dfe67d42513f3dcd1908ace47913a24cd6de105e44",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20"
+  }
+ ],
+ "document": "acceptance_receipts.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1"
+}

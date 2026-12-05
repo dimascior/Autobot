@@ -30,6 +30,26 @@ from .proposals_util import canonical_json_digest
 
 PLAN_SCHEMA_VERSION = 8
 
+
+def absent_table(exc):
+    """Whether a database error says only that a table is not there yet (some
+    modules create their own on first use)."""
+    return str(exc).startswith("no such table")
+
+
+def read_rows(conn, sql, args=()):
+    """The rows a query gives, as dicts; none while its table is not there
+    yet. Any other failed read is raised: an empty answer in its place would
+    read as a problem with no earlier objective, a finding with no owner, an
+    objective that is not held."""
+    try:
+        return [dict(r) for r in conn.execute(sql, args).fetchall()]
+    except sqlite3.OperationalError as exc:
+        if not absent_table(exc):
+            raise
+        return []
+
+
 # The objective-scoped engineering-work budget applied when you set none
 # (cap-47: the limits are yours; these are only the conservative default).
 DEFAULT_BUDGET = {
@@ -875,22 +895,51 @@ class PlanStore:
     # --------------------------------------------------------- objectives
 
     def add_objective(self, objective_id, text, authored_by, now,
-                      constraints=None):
+                      constraints=None, realization=None):
         """``constraints`` are the design constraints you state with the
         objective (a list of short texts): engineering input the Engineer
-        must respect, kept beside the objective they bound."""
+        must respect, kept beside the objective they bound.
+        ``realization`` is the objective's declared realization
+        (``realization.MODES``), the one field the Coordinator routes on.
+
+        The row is written once. The same id added again with the same text,
+        constraints and realization changes nothing; with any of them
+        different it is refused, since a changed objective is a new
+        objective (work order 2026-12-02, phase 7)."""
+        from . import realization as realization_lib
         encoded = None
         if constraints:
             if not (isinstance(constraints, (list, tuple)) and all(
                     isinstance(c, str) and c for c in constraints)):
                 raise ValueError("constraints must be a list of texts")
             encoded = json.dumps(list(constraints))
+        if realization is not None and \
+                realization not in realization_lib.MODES:
+            raise ValueError("realization must be one of %s"
+                             % ", ".join(realization_lib.MODES))
         with self.transaction() as cur:
+            realization_lib.ensure(cur)
+            existing = cur.execute(
+                "SELECT text, constraints, realization FROM objectives"
+                " WHERE objective_id = ?", (objective_id,)).fetchone()
+            if existing is not None:
+                same = (existing["text"] == text
+                        and (existing["constraints"] or None) == encoded
+                        and (existing["realization"] or None)
+                        == realization)
+                if not same and (realization is not None
+                                 or existing["realization"]):
+                    raise ValueError(
+                        "objective %s already exists with other text,"
+                        " constraints or realization: a changed objective"
+                        " is a new objective" % objective_id)
+                return objective_id
             cur.execute(
-                "INSERT OR IGNORE INTO objectives (objective_id, text,"
-                " authored_by, status, created_utc, constraints)"
-                " VALUES (?, ?, ?, 'ACTIVE', ?, ?)",
-                (objective_id, text, authored_by, now, encoded))
+                "INSERT INTO objectives (objective_id, text,"
+                " authored_by, status, created_utc, constraints,"
+                " realization) VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)",
+                (objective_id, text, authored_by, now, encoded,
+                 realization))
         return objective_id
 
     def objective(self, objective_id):
@@ -1370,21 +1419,25 @@ class PlanStore:
         authorizations, planner retention decisions) — never a counter
         that could drift from them."""
         conn = self.conn
-        contracts = conn.execute(
-            "SELECT COUNT(DISTINCT sequence_id) AS n FROM proposals"
+        # Work order 7 (phase 7): research units spend the objective's
+        # research budget, never its engineering budget.
+        from .research_fabric import research_sequences
+        research = research_sequences(self)
+        contracts = len({r["sequence_id"] for r in conn.execute(
+            "SELECT DISTINCT sequence_id FROM proposals"
             " WHERE objective_id = ? AND status = 'ADMITTED'"
             " AND sequence_id IS NOT NULL"
             " AND class IN ('CREATE_TASK','INVESTIGATE','REQUEST_REVIEW')",
-            (objective_id,)).fetchone()["n"]
-        attempts = conn.execute(
-            "SELECT COUNT(*) AS n FROM project_assignments"
+            (objective_id,)).fetchall()} - research)
+        attempts = sum(1 for r in conn.execute(
+            "SELECT sequence_id FROM project_assignments"
             " WHERE objective_id = ? AND status != 'ABANDONED'",
-            (objective_id,)).fetchone()["n"]
-        outside = conn.execute(
-            "SELECT COUNT(*) AS n FROM project_assignments"
+            (objective_id,)).fetchall() if r["sequence_id"] not in research)
+        outside = sum(1 for r in conn.execute(
+            "SELECT sequence_id FROM project_assignments"
             " WHERE objective_id = ? AND status != 'ABANDONED'"
             " AND selection_path = 'OUTSIDE_SPECIALIST'",
-            (objective_id,)).fetchone()["n"]
+            (objective_id,)).fetchall() if r["sequence_id"] not in research)
         # The Engineer's REPAIR_TASK and the Delegator's RETRY_UNIT and
         # REVISE_UNIT are repairs alike (design addendum I-24, DEC-16).
         repairs = conn.execute(
@@ -1636,12 +1689,15 @@ class PlanStore:
                 " WHERE node_id = ?", (status, node_id))
 
     def update_node_dimension(self, cur, node_id, field, value):
+        """Set one of a unit's dimensions. Returns how many units it set
+        (none when the unit does not exist)."""
         if field in ("resource_scope", "completion_policy") and \
                 isinstance(value, (list, dict)):
             value = json.dumps(value, sort_keys=True)
         cur.execute(
             "UPDATE orchestration_nodes SET %s = ?"
             " WHERE node_id = ?" % field, (value, node_id))
+        return cur.rowcount
 
     def ready_nodes(self, orchestration_id):
         """Nodes whose inbound edges are all RELEASED or have none."""

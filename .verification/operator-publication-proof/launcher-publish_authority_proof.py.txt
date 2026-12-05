@@ -1,0 +1,328 @@
+"""Launch B of work order 6's production proofs (2026-12-04): section 27,
+exact-work operator publication, and the reviews of sections 28 and 29.
+
+Work order 6, section 27, asks: "Create a harmless bounded publication
+candidate." and "Create an explicit operator authorization for one exact
+sequence." Launch A2 left that candidate verified at the authority boundary,
+its PublicationRequest recorded and no authority object covering it. This
+launch resumes its objective with
+
+    engineer --authorize-publication SEQUENCE --operator-word WORDS
+
+which records one OperatorPublicationAuthorization with one entry: that
+sequence, its verified attempt, candidate commit and tree, the repository,
+the target and the expected old value, one use. Nothing else is reached:
+every other VERIFIED sequence keeps the authority it had (none).
+
+What it must show:
+- the permit is derived by the authority plane from that entry for that
+  request, one use (D-TF-111, D-TF-113);
+- the same verified candidate is published: the CAS moves refs/heads/main
+  from EXPECTED_OLD to CANDIDATE (D-TF-92);
+- the two review units, released by the publication, fill two obligations in
+  the same words, are staffed with two reviewers neither of whom built it,
+  and ground their facts at the published commit (D-TF-114, D-TF-115);
+- the two-review policy reads both, and the run's semantic completion
+  follows it (D-TF-116).
+
+    python publish_authority_proof.py --check
+    python publish_authority_proof.py
+
+CODE: C:\\Users\\dimas\\autobot-o19-run, accepted only at BASELINE with no
+tracked file changed. BASELINE is 0d75b3a: launch A2's code (e2610d6) with
+the scan extractor's fix (launch A2's end scan failed on it) and test fixes;
+no file under src/ differs from e2610d6.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: launch A2's frozen file, its hash checked; self_update is off
+in it, so no standing allowance exists.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator. Its refs/heads/main
+is the publication target ([authority] repo_path).
+
+WALL: two hours (the reviews' sessions).
+
+It refuses unless: the active objectives are the proof's and the standing one;
+the sequence is VERIFIED with no permit row and its request is recorded with
+no source covering it; refs/heads/main is EXPECTED_OLD; the candidate is that
+commit, tree and parent and adds exactly one path; and no working tree has
+main checked out (the CAS moves the ref only).
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASELINE = "0d75b3a87f917e4b54424a558d6515e3f909d946"
+INTERPRETER = (3, 8, 10)
+OBJECTIVE = "obj-auth-20261204091410"
+STANDING = "obj-standing-engineering"
+SEQUENCE = "sq_d04ade0323bde8c1e6f31e0b04ef5aca"
+ATTEMPT = "at_ae10819b3e437faba4dec3fe3e8a05d7"
+TARGET = "refs/heads/main"
+EXPECTED_OLD = "2be7bbd1dfe83bccbaeacc6eef9393e613a76d53"
+CANDIDATE = "1a2688a81bb431c93adaff1b20915fc635b4737f"
+CANDIDATE_TREE = "c864ca7b8251273b8bf9112c4f3f063d1d0241d8"
+CHANGE = "A\tdocs/notes/publication-authority.md"
+PERMIT_ROWS_BEFORE = 4
+CONFIG = os.path.join(HERE, "effective-config-f2f4c31829468723.json")
+CONFIG_SHA256 = ("sha256:f2f4c318294687234aefc12a400b1fa79e95b058521c10d1"
+                 "57e49695f8e1a41c")
+WALL_SECONDS = 7200
+WORDS = ("Work order 6, section 27: \"Create an explicit operator"
+         " authorization for one exact sequence.\"")
+OPERATOR_WORD = {
+    "words": WORDS,
+    "given": "2026-12-04, the user's pasted work order 6, section 27"
+             " (\"Production proof: exact-work operator publication\"),"
+             " which asks for a harmless bounded publication candidate and"
+             " an explicit operator authorization for one exact sequence;"
+             " the candidate adds one documentation file",
+}
+CRITERIA = {
+    "D-TF-113": "one OperatorPublicationAuthorization with one entry, bound"
+                " to the sequence, its attempt, the candidate commit and"
+                " tree, the repository, the target and the expected old"
+                " value; every other VERIFIED sequence keeps its authority",
+    "D-TF-111": "the permit is derived from that entry for the recorded"
+                " request, one use, and names both",
+    "D-TF-92": "the same verified candidate is published: the CAS moves main"
+               " from EXPECTED_OLD to CANDIDATE",
+    "D-TF-114/115": "the two reviews released by the publication fill two"
+                    " obligations in the same words, by two reviewers, and"
+                    " ground their facts at the published commit",
+    "D-TF-116": "the two-review policy reads both reviews; the run's"
+                " semantic completion follows its result",
+    "cap-36": "the only permit granted is the one the authorization names; no"
+              " checkout is touched",
+}
+
+
+def run(*args):
+    proc = subprocess.run(list(args), stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: %s failed: %s" % (
+            " ".join(args), proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def git(root, *args):
+    return run("git", "-c", "safe.directory=*", "-C", root, *args)
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+parser = argparse.ArgumentParser(description="work order 6, launch B")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if "@@" in "".join((OBJECTIVE, SEQUENCE, ATTEMPT, CANDIDATE,
+                    CANDIDATE_TREE)):
+    sys.exit("refused: the launcher's constants are not filled in")
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git(CODE, "rev-parse", "HEAD")
+changed = git(CODE, "status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git(CODE, "rev-parse", "HEAD^{tree}")
+if not os.path.isfile(CONFIG) or file_sha256(CONFIG) != CONFIG_SHA256:
+    sys.exit("refused: %s does not have the recorded bytes %s"
+             % (CONFIG, CONFIG_SHA256))
+with open(CONFIG, "r", encoding="utf-8") as fh:
+    if (json.load(fh).get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on in %s, so a"
+                 " standing allowance could publish too" % CONFIG)
+
+# The target, in the live repository.
+main_now = git(DATA, "rev-parse", TARGET)
+if main_now != EXPECTED_OLD:
+    sys.exit("refused: %s is %s, not %s: the candidate's expected old value"
+             % (TARGET, main_now, EXPECTED_OLD))
+if git(DATA, "rev-parse", CANDIDATE + "^{tree}") != CANDIDATE_TREE or \
+        git(DATA, "rev-parse", CANDIDATE + "^") != EXPECTED_OLD:
+    sys.exit("refused: %s is not the verified candidate (tree %s on %s)"
+             % (CANDIDATE, CANDIDATE_TREE[:12], EXPECTED_OLD[:12]))
+change = git(DATA, "diff", "--name-status", "--no-renames", EXPECTED_OLD,
+             CANDIDATE)
+if change != CHANGE:
+    sys.exit("refused: the candidate changes %r, not %r" % (change, CHANGE))
+holders = []
+worktree = None
+for line in git(DATA, "worktree", "list", "--porcelain").splitlines():
+    if line.startswith("worktree "):
+        worktree = line[len("worktree "):]
+    elif line.strip() == "branch " + TARGET:
+        holders.append(worktree)
+if holders:
+    sys.exit("refused: %s is checked out in %s; the CAS would leave that"
+             " checkout behind" % (TARGET, ", ".join(holders)))
+live_head = git(DATA, "rev-parse", "--symbolic-full-name", "HEAD")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence.cli import _data_paths, main  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    db.row_factory = sqlite3.Row
+    try:
+        return [dict(r) for r in db.execute(query, params).fetchall()]
+    finally:
+        db.close()
+
+
+active = sorted(r["objective_id"] for r in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'"))
+if active != sorted([OBJECTIVE, STANDING]):
+    sys.exit("refused: the ledger's active objectives are %s; this resumes"
+             " only %s beside %s" % (", ".join(active) or "none", OBJECTIVE,
+                                     STANDING))
+state = ledger(authority_db, "SELECT state FROM sequences WHERE sequence_id"
+               " = ?", (SEQUENCE,))
+if [r["state"] for r in state] != ["VERIFIED"]:
+    sys.exit("refused: %s is %s, not VERIFIED" % (SEQUENCE, state))
+permits = ledger(authority_db, "SELECT sequence_id, permitted_uses,"
+                 " consumed_uses, reserved_uses FROM permit_state ORDER BY"
+                 " sequence_id")
+if SEQUENCE in [p["sequence_id"] for p in permits] or \
+        len(permits) != PERMIT_ROWS_BEFORE:
+    sys.exit("refused: the permit rows are %s; %d are expected and none for"
+             " %s" % ([p["sequence_id"] for p in permits],
+                      PERMIT_ROWS_BEFORE, SEQUENCE))
+attempts = ledger(authority_db, "SELECT attempt_id, state FROM attempts"
+                  " WHERE sequence_id = ? ORDER BY rowid", (SEQUENCE,))
+verified_attempts = [a["attempt_id"] for a in attempts
+                     if a["state"] == "VERIFIED"]
+if verified_attempts[-1:] != [ATTEMPT]:
+    sys.exit("refused: the verified attempt of %s is %s, not %s"
+             % (SEQUENCE, verified_attempts, ATTEMPT))
+requests = ledger(authority_db, "SELECT * FROM publication_requests WHERE"
+                  " sequence_id = ?", (SEQUENCE,))
+if len(requests) != 1 or (requests[0]["candidate_commit"],
+                          requests[0]["expected_old"],
+                          requests[0]["attempt_id"]) != (
+        CANDIDATE, EXPECTED_OLD, ATTEMPT):
+    sys.exit("refused: %s's requests are %s, not one for %s on %s"
+             % (SEQUENCE, [(r["request_id"], r["candidate_commit"])
+                           for r in requests], CANDIDATE[:12],
+                EXPECTED_OLD[:12]))
+request = requests[0]
+evaluations = ledger(authority_db, "SELECT evaluation_id, result,"
+                     " evaluated_utc FROM publication_evaluations WHERE"
+                     " request_id = ? ORDER BY evaluated_utc",
+                     (request["request_id"],))
+covered = ledger(authority_db, "SELECT permit_id FROM publication_permits"
+                 " WHERE sequence_id = ?", (SEQUENCE,))
+if covered:
+    sys.exit("refused: %s already has a PublicationPermit %s"
+             % (SEQUENCE, covered))
+verified = [r["sequence_id"] for r in ledger(
+    authority_db, "SELECT sequence_id FROM sequences WHERE state ="
+                  " 'VERIFIED' ORDER BY sequence_id")]
+authorizations = ledger(authority_db, "SELECT authorization_id FROM"
+                        " operator_authorizations")
+waits = [r["key"] for r in ledger(
+    plan_db, "SELECT key FROM meta WHERE key LIKE 'authority_wait:%'"
+             " ORDER BY key")]
+
+now = datetime.datetime.utcnow()
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+record = {
+    "experiment": "wo6-authority-proof, launch B (work order 6, section 27:"
+                  " exact-work operator publication; sections 28 and 29: the"
+                  " grounded reviews it releases)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "operator_word": OPERATOR_WORD,
+    "active_objectives": active,
+    "permit_state_before": permits,
+    "verified_sequences_ledger_wide": verified,
+    "selected_sequence": SEQUENCE,
+    "operator_authorizations_before": [a["authorization_id"]
+                                       for a in authorizations],
+    "request": {k: request.get(k) for k in (
+        "request_id", "sequence_id", "attempt_id", "candidate_commit",
+        "candidate_tree", "repository_id", "target_ref", "expected_old",
+        "delegation_id", "delegation_hash", "recorded_utc")},
+    "evaluations_before": evaluations,
+    "authority_wait_records_before": waits,
+    "publication": {
+        "sequence_id": SEQUENCE,
+        "attempts": attempts,
+        "repository": DATA,
+        "target": TARGET,
+        "expected_old": EXPECTED_OLD,
+        "candidate_commit": CANDIDATE,
+        "candidate_tree": CANDIDATE_TREE,
+        "candidate_change": change,
+        "target_now": main_now,
+        "checkouts_holding_target": holders,
+        "live_root_head": live_head,
+    },
+    "resume": {
+        "objective_id": OBJECTIVE,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": {"file": CONFIG, "sha256": CONFIG_SHA256,
+                          "self_update": False},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "authorize_publication": [SEQUENCE],
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "publish-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("publication record: %s" % path)
+
+sys.argv = ["intelligence.cli", "--root", DATA, "--config", CONFIG,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--authorize-publication", SEQUENCE, "--operator-word", WORDS,
+            "--report", os.path.join(HERE, "closing-%s.json" % stamp)]
+sys.exit(main())

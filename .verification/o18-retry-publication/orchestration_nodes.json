@@ -1,0 +1,79 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "nodes": [
+  {
+   "description_sha256": "sha256:8cdb622429cee9e08e14b8d326f2c0c26702af0f1aa3d00ef440f3d90916a546",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_3d3f5cdc735c66465d650066c4807565"
+    },
+    "row_sha256": "sha256:1e3cb65a9fbfb8999eaa87ac8d91062efa681c3e36fef552c7f773be4e7245b0",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_3d3f5cdc735c66465d650066c4807565",
+   "node_key": "review_doc",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:0d25d923c77513b7423ebe153c1f0aa5d87b15273740fb1444a059f6f3e20861",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_2c2e20ae3259b686e0f4b1b4d84c9c39"
+    },
+    "row_sha256": "sha256:3f273149bace8fef1515cba8d37ace39e608634bcefb218d54dad249d3edc31b",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_2c2e20ae3259b686e0f4b1b4d84c9c39",
+   "node_key": "write_doc",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}

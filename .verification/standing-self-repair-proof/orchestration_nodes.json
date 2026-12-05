@@ -1,0 +1,79 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "nodes": [
+  {
+   "description_sha256": "sha256:d321bc1583be40b77f31b4fef01831e0bfded2348d654b05903c72675b07d77d",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_08262c00f998ebbaa7a658bc56f1da1d"
+    },
+    "row_sha256": "sha256:c843c58a610395bf99617150edefa941e9373427f3415268e773a9ef75ff7742",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_08262c00f998ebbaa7a658bc56f1da1d",
+   "node_key": "fix_objectives_args",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:3d7bc031002cfad6d67cad25b6e641365347950186936e2de0a9ab453d88720d",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_5b9a9240224a4b8793a3073fe6c91827"
+    },
+    "row_sha256": "sha256:398bde38fbea01d204678ac4a68681a78c303c5dbaf316ccd879388d0ebcedd7",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_5b9a9240224a4b8793a3073fe6c91827",
+   "node_key": "review_fix_objectives_args",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}

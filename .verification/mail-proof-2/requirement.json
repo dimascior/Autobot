@@ -1,0 +1,1129 @@
+{
+ "document": "requirement.json",
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "objective_id": "obj-eng-20261202045442",
+ "package": "scan-package/v1",
+ "requirements": [
+  {
+   "content": {
+    "build": "B23",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "era_start_utc": "2026-11-29T04:13:00Z",
+    "guard_tests": [],
+    "id": "D-TF-69",
+    "mechanism": [
+     {
+      "commit_contains": "the directory your session starts in",
+      "path": "src/intelligence/prompts.py"
+     },
+     {
+      "commit_contains": ".autobot/inputs/TERMINAL.md",
+      "path": "src/intelligence/policy.py"
+     },
+     {
+      "commit_contains": ".autobot/inputs/TERMINAL.md",
+      "path": "src/intelligence/engineer.py"
+     }
+    ],
+    "production": [
+     {
+      "applies_to": "governed",
+      "check": "CONTRACT_MARK",
+      "era_basis": "record_frozen",
+      "mark": "the directory your session starts in"
+     },
+     {
+      "applies_to": "lent",
+      "check": "TERMINAL_CLAIM",
+      "era_basis": "record_frozen",
+      "expect_before": "FAIL"
+     }
+    ],
+    "requirement": "A governed session finds the terminal lent to it: TERMINAL.md is named relative to the directory the session starts in.",
+    "tests": [
+     "tests/autobot/test_terminal_lease.py::ContractTests::test_the_lent_terminal_is_read_where_the_session_starts",
+     "tests/autobot/test_terminal_lease.py::ContractTests::test_the_engineer_names_the_lent_terminal_in_the_sessions_directory"
+    ]
+   },
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "file": ".verification/requirements/D-TF-69.json",
+   "id": "D-TF-69",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:7257555d8c25aaf3dc99875325f7a11dd0c4f240e9b93af0317b85c9e4962874"
+  },
+  {
+   "content": {
+    "build": "B23",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "era_start_utc": "2026-11-29T04:13:00Z",
+    "guard_tests": [
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results"
+    ],
+    "id": "D-TF-70",
+    "mechanism": [
+     {
+      "commit_contains": "def revision_inputs",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "def review_history",
+      "path": "src/intelligence/closure.py"
+     },
+     {
+      "commit_contains": "review_history(plan, nodes, node)",
+      "path": "src/intelligence/outcomes.py"
+     },
+     {
+      "commit_contains": "the earlier reviews' included",
+      "path": "src/intelligence/orchestrator_policy.py"
+     }
+    ],
+    "production": [
+     {
+      "applies_to": "revision",
+      "check": "REVISION_SELECTION",
+      "era_basis": "attempt_created",
+      "expect_before": "FAIL"
+     },
+     {
+      "applies_to": "revision",
+      "check": "INPUTS_AS_ACCEPTED",
+      "era_basis": "attempt_created",
+      "inputs": "revision"
+     },
+     {
+      "applies_to": "revision",
+      "check": "INPUTS_READ",
+      "era_basis": "attempt_created",
+      "inputs": "revision"
+     },
+     {
+      "check": "CORRECTIONS_CARRIED",
+      "era_basis": "decision_created",
+      "phrases": [
+       "query text",
+       "metavariable",
+       "2026-11-01",
+       "C8",
+       "303583",
+       "identity basis"
+      ],
+      "phrases_basis": "The phrases gate roimpl-177 located each of reviews 1 to 4's corrections by, as the B23 package used them."
+     }
+    ],
+    "requirement": "A unit run again after a rejection is given its previous result and every judged review, and the revision carries every review's corrections.",
+    "tests": [
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_second_rejection_shows_the_earlier_reviews_findings",
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_builds_on_its_previous_result",
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_a_review_run_again_is_given_no_earlier_results",
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_delegator_and_the_engineer_are_told_to_carry_them_all"
+    ]
+   },
+   "era": {
+    "basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+    "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+    "committed_utc": "2026-11-29T05:15:52Z",
+    "parent": "0062b4a5506cde4b9d778c42a574e30ca9dc2b0e",
+    "start_utc": "2026-11-29T04:13:00Z"
+   },
+   "file": ".verification/requirements/D-TF-70.json",
+   "id": "D-TF-70",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:9a88adb782c5b161b291246cfcdac1883861ed615a77a77264e4dcda5f759876"
+  },
+  {
+   "content": {
+    "build": "B24",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "guard_tests": [],
+    "id": "D-TF-71",
+    "mechanism": [
+     {
+      "commit_contains": ".autobot/inputs/\" + TERMINAL_NOTE + \".md, in your working directory",
+      "path": "src/intelligence/prompts.py"
+     }
+    ],
+    "production": [
+     {
+      "applies_to": "governed",
+      "check": "CONTRACT_MARK",
+      "era_basis": "record_frozen",
+      "mark": ".autobot/inputs/TERMINAL.md, in your working directory"
+     },
+     {
+      "applies_to": "lent",
+      "check": "TERMINAL_CLAIM",
+      "era_basis": "record_frozen",
+      "expect_before": "FAIL"
+     },
+     {
+      "applies_to": "lent",
+      "check": "TERMINAL_EXACT_PATH",
+      "era_basis": "record_frozen",
+      "path": ".autobot/inputs/TERMINAL.md"
+     }
+    ],
+    "requirement": "The governed contract names the lent terminal's file exactly: .autobot/inputs/TERMINAL.md, relative to the directory the session starts in.",
+    "tests": [
+     "tests/autobot/test_terminal_lease.py::ContractTests::test_the_contract_names_the_lent_terminals_file_exactly",
+     "tests/autobot/test_terminal_lease.py::ContractTests::test_governed_work_reports_its_terminal_and_reads_the_lent_one"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "file": ".verification/requirements/D-TF-71.json",
+   "id": "D-TF-71",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:e823897f5ad767678ad7660315bd839bc1efdc9599e59fe703e358c7e638621d"
+  },
+  {
+   "content": {
+    "build": "B24",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "guard_tests": [],
+    "id": "D-TF-72",
+    "mechanism": [
+     {
+      "commit_contains": "def staged_parts(",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "execution[\"staged_parts\"] = {",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "longer than one tool output shows (16,000 bytes) is also there in parts,",
+      "path": "src/intelligence/policy.py"
+     },
+     {
+      "commit_contains": "also there in parts (<name>.part1.md onward, named in",
+      "path": "src/intelligence/engineer.py"
+     }
+    ],
+    "production": [
+     {
+      "applies_to": "staged",
+      "check": "STAGED_PARTS",
+      "era_basis": "attempt_created",
+      "expect_before": "FAIL",
+      "part_bytes": 16000
+     },
+     {
+      "applies_to": "revision",
+      "check": "INPUTS_READ",
+      "era_basis": "attempt_created",
+      "expect_before": "FAIL",
+      "inputs": "revision"
+     }
+    ],
+    "requirement": "A staged file longer than 16,000 bytes is also staged in parts, cut at line ends and together the file byte for byte; the inputs note names them and the assignment records each part's address.",
+    "tests": [
+     "tests/autobot/test_staged_parts.py::PartsTests::test_a_file_within_one_part_has_none",
+     "tests/autobot/test_staged_parts.py::PartsTests::test_the_parts_rebuild_the_file_and_keep_its_lines_whole",
+     "tests/autobot/test_staged_parts.py::PartsTests::test_a_line_longer_than_a_part_is_cut_between_characters",
+     "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_long_previous_result_is_staged_whole_and_in_parts",
+     "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_inputs_note_says_to_read_the_parts_in_order",
+     "tests/autobot/test_staged_parts.py::StagedPartsTests::test_a_short_input_has_no_parts",
+     "tests/autobot/test_staged_parts.py::StagedPartsTests::test_the_engineer_is_told_of_the_parts"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "committed_utc": "2026-11-29T14:09:52Z",
+    "parent": "1800de0259d9c135fdae4b3c3e7ee4abc4cdcfb7",
+    "start_utc": "2026-11-29T14:09:52Z"
+   },
+   "file": ".verification/requirements/D-TF-72.json",
+   "id": "D-TF-72",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:1425acbc71c860d9a1204da86704f59fac91e577a4d3be615958c8b4a0bad191"
+  },
+  {
+   "content": {
+    "build": "B25",
+    "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+    "guard_tests": [],
+    "id": "D-TF-73",
+    "mechanism": [
+     {
+      "commit_contains": "\"Your result's reviewer is given your result and\"",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "Its reviewer is given its result and those accepted results; the",
+      "path": "src/intelligence/policy.py"
+     }
+    ],
+    "production": [
+     {
+      "applies_to": "revision",
+      "check": "NOTE_MARK",
+      "era_basis": "attempt_created",
+      "mark": "Your result's reviewer is given your result",
+      "with_inputs_mark": "and the accepted results above it rests on"
+     },
+     {
+      "applies_to": "revision",
+      "check": "RESULT_NAMES_NO_REVIEW",
+      "era_basis": "attempt_created",
+      "expect_before": "FAIL"
+     }
+    ],
+    "requirement": "A unit run again cites every fact from what its reviewer is given: its result and the accepted results it rests on, or a file or command named there.",
+    "tests": [
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_unit_run_again_cites_what_its_reviewer_is_given",
+     "tests/autobot/test_completed_units.py::CumulativeRevisionTests::test_the_engineer_is_told_to_cite_what_the_reviewer_is_given"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+    "committed_utc": "2026-11-29T15:51:55Z",
+    "parent": "cef942b15521ea68a4adc3031fe64f6886855aad",
+    "start_utc": "2026-11-29T15:51:55Z"
+   },
+   "file": ".verification/requirements/D-TF-73.json",
+   "id": "D-TF-73",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:89402d6fb0f86f87d5b9aea2b624a078be2bdf079de129b8475ac187776c1ccd"
+  },
+  {
+   "content": {
+    "build": "B26",
+    "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "guard_tests": [],
+    "id": "D-TF-74",
+    "mechanism": [
+     {
+      "commit_contains": "def correction_ledger(plan, node)",
+      "path": "src/intelligence/outcomes.py"
+     },
+     {
+      "commit_contains": "def ledger_provenance(ledger, delegator_text, instruction)",
+      "path": "src/intelligence/outcomes.py"
+     },
+     {
+      "commit_contains": "\"rebound\": rebound, \"corrections\": provenance}",
+      "path": "src/intelligence/outcomes.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "CORRECTIONS_LEDGER",
+      "era_basis": "decision_created",
+      "expect_before": "FAIL"
+     }
+    ],
+    "requirement": "A unit run again after a rejection is instructed with the Delegator's words and the ledger of every correction every examined review of it that judged REJECT asked for, each naming its review, and its decision records the ledger's provenance (C8).",
+    "tests": [
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_a_revision_is_told_every_correction_its_words_omit",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_revision_carries_every_rejecting_review_before_it",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_each_correction_names_the_review_that_raised_it",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_delegators_words_and_the_instruction_stay_apart",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_engineer_is_asked_about_the_whole_instruction",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_the_ledger_is_the_same_from_the_same_records",
+     "tests/autobot/test_correction_ledger.py::CorrectionLedgerTests::test_an_accepting_reviews_notes_are_no_corrections"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "committed_utc": "2026-11-30T00:38:26Z",
+    "parent": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "start_utc": "2026-11-30T00:38:26Z"
+   },
+   "file": ".verification/requirements/D-TF-74.json",
+   "id": "D-TF-74",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:56425bb1667cd0fe436a0daa9ec85233c4b1eb106369b6e064b26468de7e69dc"
+  },
+  {
+   "content": {
+    "build": "B26",
+    "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+    "guard_tests": [],
+    "id": "D-TF-75",
+    "mechanism": [
+     {
+      "commit_contains": "def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked)",
+      "path": "src/intelligence/closure.py"
+     },
+     {
+      "commit_contains": "def _run_outcome(self, run_id, objective_id, decision_id, now, end_state,",
+      "path": "src/intelligence/orchestrator.py"
+     },
+     {
+      "commit_contains": "INSERT OR IGNORE INTO meta (key, value)",
+      "path": "src/intelligence/orchestrator.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "FULFILLMENT_RECORDED",
+      "era_basis": "run_completed",
+      "expect_before": "FAIL"
+     }
+    ],
+    "requirement": "A run that completes records once, beside its lifecycle, whether its work was fulfilled: FULFILLED, LIMIT_EXHAUSTED, or completed with retired, rejected or unreviewed work, with its basis. An objective's COMPLETE is its lifecycle, not its fulfillment.",
+    "tests": [
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_accepted_run_is_fulfilled",
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_with_budget_left_is_revised_then_fulfilled",
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_a_rejection_at_the_contracts_limit_is_limit_exhausted",
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_an_end_state_retirement_without_a_limit_is_named",
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_closure_over_rejected_reviewed_work_is_not_fulfilled",
+     "tests/autobot/test_fulfillment.py::FulfillmentTests::test_the_outcome_is_recorded_once"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+    "committed_utc": "2026-11-30T00:39:17Z",
+    "parent": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+    "start_utc": "2026-11-30T00:39:17Z"
+   },
+   "file": ".verification/requirements/D-TF-75.json",
+   "id": "D-TF-75",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:a3e25e1bc976f7032b194b677bbd33e6749f0e8895cbd32cee60ff87f7ab6de7"
+  },
+  {
+   "content": {
+    "build": "B26",
+    "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "guard_tests": [
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+    ],
+    "id": "D-TF-76",
+    "mechanism": [
+     {
+      "commit_contains": "def copy_pair(databases, snapshots)",
+      "path": "src/intelligence/scan_supervisor.py"
+     },
+     {
+      "commit_contains": "def previous_in_index(scans_dir)",
+      "path": "src/intelligence/scan_supervisor.py"
+     },
+     {
+      "commit_contains": "\"ending\": self._ending if reason == \"end\" else None,",
+      "path": "src/intelligence/scan_supervisor.py"
+     },
+     {
+      "commit_contains": "supervisor.finish(ending=box.get(\"ending\"))",
+      "path": "src/intelligence/cli.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "SCAN_LIFECYCLE",
+      "era_basis": "scan_requested"
+     }
+    ],
+    "requirement": "A --verify run's scans are guarded pairs, bounded before and after their copies; the end scan records how the run ended; each scan names the code it ran (commit and tree) and the generation it follows (DEC-38).",
+    "tests": [
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_end_scan_records_how_the_run_ended",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_in_the_run_still_takes_the_end_scan",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_an_error_after_a_stable_round_is_the_ending",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_half_written_index_line_is_passed_over",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_restart_names_the_generation_it_follows",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_pair_is_bounded_before_and_after_its_copies",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on",
+     "tests/autobot/test_scan_supervisor.py::LifecycleTests::test_the_supervisor_only_ever_reads_the_live_databases"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+    "committed_utc": "2026-11-30T00:37:32Z",
+    "parent": "b7d363ff53f3abc32609d1b6717b5eee26fffced",
+    "start_utc": "2026-11-30T00:37:32Z"
+   },
+   "file": ".verification/requirements/D-TF-76.json",
+   "id": "D-TF-76",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:b9fc0f77bbc2f0c906133410316f7b150330554a42c56ef39a014060de3fa6b7"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "decision": "the user's ruling (2026-11-30): Codex is prompted from the route's TOML, through its own developer_instructions",
+    "expectations": {
+     "after": "Every session on a route that carries instructions: ROUTE_INSTRUCTIONS PASS (the text delivered, filled for its own directory) and ROUTE_IDENTITY PASS (configured, assigned and delivered texts one, and a governed command admitted). The refusals before its first admitted command are recorded with it, and whether it followed the protocol from the start.",
+     "before": "Sessions launched before the route build staged no instructions (NOT_STAGED) and are not judged, so neither check has an item before the era."
+    },
+    "guard_tests": [
+     "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer",
+     "tests/autobot/test_route_instructions.py::StagedSessionTests::test_the_contract_knows_nothing_of_the_text",
+     "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_a_route_with_no_instructions_names_none",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_an_undelivered_or_misfilled_text_fails",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_no_command_admitted_fails_and_none_tried_stays_open",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_without_a_launch_identity_it_stays_open",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_a_route_that_stages_nothing_is_not_judged"
+    ],
+    "id": "D-TF-77",
+    "mechanism": [
+     {
+      "commit_contains": "def instructions_in_args(args):",
+      "path": "src/intelligence/routing.py"
+     },
+     {
+      "commit_contains": "route[\"instructions\"] = instruction_identity(told)",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "def configured_routes(truth, session):",
+      "path": "verification/scan/verify.py"
+     },
+     {
+      "commit_contains": "def route_identity(session, ri, configured):",
+      "path": "verification/scan/verify.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "ROUTE_INSTRUCTIONS",
+      "era_basis": "attempt_created"
+     },
+     {
+      "check": "ROUTE_IDENTITY",
+      "era_basis": "attempt_created"
+     }
+    ],
+    "requirement": "A Codex route's developer instructions are one text from the configuration to the session: the launch records the CONFIGURED text's identity, the route recorded with the assignment names the ASSIGNED one, the session's own transcript holds it DELIVERED, filled for its own directory, and its first governed command shows whether it was EFFECTIVE. A session passes only when all four hold.",
+    "tests": [
+     "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_text_a_route_stages_is_read_back_from_its_arguments",
+     "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_route_record_names_the_instructions_it_carries",
+     "tests/autobot/test_route_identity.py::AssignedIdentityTests::test_the_last_setting_counts_and_a_malformed_one_is_passed_over",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_one_text_and_an_admitted_first_command_pass",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_refusals_before_the_first_admitted_command_are_counted",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_a_configured_text_other_than_the_assigned_one_fails",
+     "verification/scan/test_scan.py::RouteIdentityTests::test_the_launch_covering_the_session_is_the_newest_before_it",
+     "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer",
+     "tests/autobot/test_route_instructions.py::StagedSessionTests::test_the_contract_knows_nothing_of_the_text"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "committed_utc": "2026-12-01T06:26:05Z",
+    "parent": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+    "start_utc": "2026-12-01T06:26:05Z"
+   },
+   "file": ".verification/requirements/D-TF-77.json",
+   "id": "D-TF-77",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:1a406747da82953b090221abf6db2d7fe94c8c5e7b7cd9643d0584f3e2319917"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+    "decision": "DEC-46 (PROP-36)",
+    "expectations": {
+     "after": "Every declared part's chain PASS (decision, part, binding, assignment, result mark, acceptance, consumer view), or OPEN while its unit has no accepted result; FAIL names the broken link.",
+     "before": "No declared part exists before this commit: the tables are created by the mechanism, so PART_CHAIN has no item before the era."
+    },
+    "guard_tests": [
+     "tests/autobot/test_declared_parts.py::ProjectionTests::test_a_plan_over_the_budget_creates_none_of_its_units",
+     "tests/autobot/test_declared_parts.py::ProjectionTests::test_the_delegator_sees_the_projection_once",
+     "tests/autobot/test_declared_parts.py::GuardTests::test_taking_over_a_live_units_part_is_refused",
+     "tests/autobot/test_declared_parts.py::GuardTests::test_a_malformed_declaration_keeps_the_unit_without_parts",
+     "tests/autobot/test_declared_parts.py::GuardTests::test_an_existing_unit_keeps_its_parts",
+     "verification/scan/test_scan.py::DeclaredPartsTests::test_a_consumer_shown_an_unproduced_part_accepted_fails",
+     "verification/scan/test_scan.py::DeclaredPartsTests::test_each_planted_parts_fault_differs_from_the_derivation"
+    ],
+    "id": "D-TF-78",
+    "mechanism": [
+     {
+      "commit_contains": "def project_decomposition(plan, ro, run, batch, now, reasoning=None):",
+      "path": "src/intelligence/parts.py"
+     },
+     {
+      "commit_contains": "def inputs_view(plan, inputs):",
+      "path": "src/intelligence/parts.py"
+     },
+     {
+      "commit_contains": "def _declared_parts(self, decision, orch_id, node_id):",
+      "path": "src/intelligence/orchestrator.py"
+     },
+     {
+      "commit_contains": "def parts_contract(declared_parts, before=\"\"):",
+      "path": "src/intelligence/prompts.py"
+     },
+     {
+      "commit_contains": "execution[\"declared_parts\"] = declared",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "part_lib.record_binding(",
+      "path": "src/intelligence/driver.py"
+     },
+     {
+      "commit_contains": "def part_checks(truth):",
+      "path": "verification/scan/verify.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "PART_CHAIN",
+      "era_basis": "decision_created"
+     }
+    ],
+    "requirement": "A unit's independent items are declared as parts when it is planned. Each part has a durable identity that holds through retries and revisions; its declaring decision and reasoning, its bindings, the assignments that name it, the mark each result gives it and what each consumer was shown are recorded; and a plan is admitted only on a recorded budget projection of the run's whole work graph.",
+    "tests": [
+     "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_each_part_is_recorded_with_its_decision_and_reasoning",
+     "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_parts_are_bound_and_assigned_with_their_unit",
+     "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_the_session_is_given_exactly_its_units_parts",
+     "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_consumer_is_given_what_became_of_its_inputs_parts",
+     "tests/autobot/test_declared_parts.py::DeclarationFlowTests::test_a_review_is_given_the_parts_of_the_work_it_covers",
+     "tests/autobot/test_declared_parts.py::ProjectionTests::test_a_plan_within_the_budget_is_admitted_on_its_projection",
+     "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_revision_keeps_named_parts_and_drops_the_others",
+     "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_retired_unit_retires_its_parts",
+     "tests/autobot/test_declared_parts.py::RevisionAndRetirementTests::test_a_replacement_names_the_part_it_takes_over",
+     "verification/scan/test_scan.py::DeclaredPartsTests::test_both_tools_state_the_same_chain_and_it_holds"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+    "committed_utc": "2026-12-01T05:15:14Z",
+    "parent": "1b50c156042662360a2dd3a1a987088114ad5d53",
+    "start_utc": "2026-12-01T05:15:14Z"
+   },
+   "file": ".verification/requirements/D-TF-78.json",
+   "id": "D-TF-78",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:4a1bbf2c293c8422a4e6d565eded5fcc1ffc005a9ee17438c9f6a9ae7e89bfac"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+    "expectations": {
+     "after": "A run whose units are all done or retired, with nothing in flight and no driver, is COMPLETED: PASS, dated by its completion. OPEN while a session is in flight or a driver holds the lease.",
+     "before": "The B26 production run (obj-eng-20261130080220): every unit done or retired, nothing in flight, no driver lease after the operator stopped the driver at 2026-12-01T04:24:58Z, and the run still ACTIVE: FAIL, dated by its units' last binding change."
+    },
+    "guard_tests": [
+     "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_still_verifying_is_not_discharged",
+     "tests/autobot/test_unended_runs.py::DischargeTests::test_a_session_still_running_holds_a_halted_sequence_open",
+     "tests/autobot/test_unended_runs.py::DischargeTests::test_a_halted_sequence_the_plan_did_not_replace_is_not_discharged",
+     "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_run_that_ends_is_not_named",
+     "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_without_the_refusal_the_quiet_run_completes",
+     "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_the_other_endings_are_as_before",
+     "verification/scan/test_scan.py::EndStateTests::test_a_session_in_flight_or_a_held_lease_leaves_it_open",
+     "verification/scan/test_scan.py::EndStateTests::test_a_run_with_a_unit_still_to_do_is_not_read"
+    ],
+    "id": "D-TF-79",
+    "mechanism": [
+     {
+      "commit_contains": "def attempts_in_flight(item):",
+      "path": "src/intelligence/closure.py"
+     },
+     {
+      "commit_contains": "HALTED_SEQUENCES = (\"HALTED\", \"HALTED_AFTER_VERIFICATION\")",
+      "path": "src/intelligence/outcomes.py"
+     },
+     {
+      "commit_contains": "def _unended(ended):",
+      "path": "src/intelligence/driver.py"
+     },
+     {
+      "commit_contains": "def _launch_ending(result):",
+      "path": "src/intelligence/cli.py"
+     },
+     {
+      "commit_contains": "def end_state_items(truth, snaps):",
+      "path": "verification/scan/verify.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "END_STATE_CONVERGED",
+      "era_basis": "run_completed"
+     }
+    ],
+    "requirement": "A run with nothing in flight converges: a sequence halted in verification and replaced by the plan is discharged, so its finished attempts no longer hold the run open; an end state that changed nothing ends the launch instead of stepping again, naming each run it could not end and why; and a launch that leaves a run unended says so.",
+    "tests": [
+     "tests/autobot/test_unended_runs.py::DischargeTests::test_a_replaced_sequence_halted_in_verification_is_discharged",
+     "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_a_retired_unit_halted_in_verification_lets_the_run_complete",
+     "tests/autobot/test_unended_runs.py::VerificationHaltTests::test_the_end_state_ends_a_run_halted_in_verification",
+     "tests/autobot/test_unended_runs.py::RefusedEndTests::test_a_refused_end_stops_the_production_loop_and_names_the_run",
+     "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_a_resumed_quiet_run_ends_at_once_and_asks_nobody_again",
+     "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_repeated_steps_over_an_unchanged_state_change_nothing",
+     "tests/autobot/test_quiet_driver.py::QuietConvergenceTests::test_the_closure_is_asked_once_per_unchanged_state",
+     "tests/autobot/test_quiet_driver.py::LaunchEndingTests::test_a_launch_that_left_a_run_unended_says_so",
+     "verification/scan/test_scan.py::EndStateTests::test_a_done_run_left_active_with_nothing_in_flight_fails",
+     "verification/scan/test_scan.py::EndStateTests::test_a_completed_run_passes_dated_by_its_completion"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+    "committed_utc": "2026-12-01T05:41:20Z",
+    "parent": "1b50c156042662360a2dd3a1a987088114ad5d53",
+    "start_utc": "2026-12-01T05:41:20Z"
+   },
+   "file": ".verification/requirements/D-TF-79.json",
+   "id": "D-TF-79",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:3134943cfb177c9017da531a5865cd07ced71c667cb2b4c0f659cd376b10b48d"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "checkout_tests": [
+     {
+      "test": "tests/autobot/test_launch_identity.py::RecordTests::test_a_launch_records_its_four_identities_before_its_first_step",
+      "why": "Its CODE assertions read the commit and tree of the git checkout the code was loaded from. The verifier's commit and parent proof runs each test in a git archive export of the commit, which has no repository, so the revision and tree it records are empty at the commit and at the parent alike. The B27 end scan drv-20261201T163028Z-end (gen:sha256:9793c26e...) read D-TF-80's mechanism FAIL on this alone: tests-cache 865268a-1d5ff72b47ca626e-commit.log, \"Regex didn't match: '^[0-9a-f]{40}$' not found in ''\". The commit, the paths, the source fragments, the era and the requirement set were not stale: 865268a holds all seven phrases and its parent 0d46139 none, no frozen path is touched, the era is the commit's own time, and the scan read its requirement set from the tools' checkout. The test passes in every regression run on a checkout; the launch's code identity is shown in production by LAUNCH_IDENTITY (the B27 launch ln_b1e975ca... names 3489e0a and its tree)."
+     }
+    ],
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "decision": "work order 2026-12-01, phase 4",
+    "expectations": {
+     "after": "Every launch PASS: its code names a commit and tree; its data root is named; its configuration's bytes are in the store and hash to its identity; the routing section and the route instructions re-derive from those bytes; and the requirement set's digest is its list's. The scan's generation names the newest launch's configuration and the requirement set it read.",
+     "before": "No launch identity exists before this commit: the table is created by the mechanism, so LAUNCH_IDENTITY has no item before the era."
+    },
+    "guard_tests": [
+     "tests/autobot/test_launch_identity.py::ConfigurationTests::test_without_an_effective_file_the_roots_files_are_merged",
+     "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_effective_hash_is_of_the_canonical_bytes",
+     "tests/autobot/test_launch_identity.py::RecordTests::test_the_same_launch_recorded_twice_is_one_row",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_recorded_route_instructions_not_the_configurations_fail",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_a_configuration_missing_from_the_store_fails",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_each_planted_launch_fault_differs_from_the_derivation",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_list_fault_is_caught"
+    ],
+    "id": "D-TF-80",
+    "mechanism": [
+     {
+      "commit_contains": "def record(plan, store, now, code, data, config_identity, config_bytes,",
+      "path": "src/intelligence/launch_identity.py"
+     },
+     {
+      "commit_contains": "def use_effective(path):",
+      "path": "src/intelligence/launch_identity.py"
+     },
+     {
+      "commit_contains": "def _record_launch(args, rt, routes):",
+      "path": "src/intelligence/cli.py"
+     },
+     {
+      "commit_contains": "return launch_identity.load(project_root)",
+      "path": "src/intelligence/runtime.py"
+     },
+     {
+      "commit_contains": "write(\"launches.json\", launches)",
+      "path": "verification/scan/extract.py"
+     },
+     {
+      "commit_contains": "def launch_checks(truth):",
+      "path": "verification/scan/verify.py"
+     },
+     {
+      "commit_contains": "def check_generation_identities(gen, docs, truth, repo, fails):",
+      "path": "verification/scan/verify.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "LAUNCH_IDENTITY",
+      "era_basis": "launch_started"
+     }
+    ],
+    "requirement": "A launch records what it runs on before its first step: the code (checkout, commit, tree, changed files), the data root, the effective configuration (its source files, its canonical bytes kept in the store, the routing section and each route's instructions) and the requirement set from the code's own checkout. A launch can run on one frozen effective configuration (--config). A scan reads its requirements from its own tools' checkout, re-derives every launch, and its generation names its data root, the newest launch's code and configuration, and the requirement set.",
+    "tests": [
+     "tests/autobot/test_launch_identity.py::RecordTests::test_an_effective_launch_names_its_file_and_runs_on_it",
+     "tests/autobot/test_launch_identity.py::ConfigurationTests::test_an_effective_file_replaces_the_roots_files",
+     "tests/autobot/test_launch_identity.py::ConfigurationTests::test_the_runtime_runs_on_the_effective_file",
+     "tests/autobot/test_launch_identity.py::ConfigurationTests::test_a_missing_effective_file_stops_the_command",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_both_tools_state_the_same_launch_and_it_holds",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_the_route_instructions_are_read_again_from_the_stored_bytes",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_the_requirement_set_is_computed_alike_by_all_three",
+     "verification/scan/test_scan.py::LaunchIdentityTests::test_the_generation_names_the_newest_launch_and_requirement_set"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+    "committed_utc": "2026-12-01T06:26:05Z",
+    "parent": "0d46139b3aa5a495ef7a326258076dd2d4e9fb8f",
+    "start_utc": "2026-12-01T06:26:05Z"
+   },
+   "file": ".verification/requirements/D-TF-80.json",
+   "id": "D-TF-80",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:aa9c9256123d4cb0d6ff5ae8b64a8b65097c5cce6da9212ee10b5ea083dbd869"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+    "decision": "work order 2026-12-01, phase 9",
+    "expectations": {
+     "after": "Each env_mismatch halt has its evidence recorded and agreeing with the authority's records (PASS), and each adopted diagnosis names the interpreter (PASS). Each launch's evidence follows from its facts; the B27 run on 3.8.10 is expected CONSISTENT, with no env_mismatch halt.",
+     "before": "The B26 production run's three env_mismatch halts (2026-11-30, the resumed driver on 3.8.10 against contracts frozen for 3.12.11): no environment evidence was recorded (ENVIRONMENT_EVIDENCE FAIL), and the Engineer's diagnoses named a sandboxed provider rather than the interpreter (ENVIRONMENT_DIAGNOSIS expected FAIL)."
+    },
+    "guard_tests": [
+     "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_on_the_pinned_interpreter_is_consistent",
+     "tests/autobot/test_environment_evidence.py::FactsTests::test_a_halt_whose_interpreter_is_admitted_is_another_mismatch",
+     "tests/autobot/test_environment_evidence.py::RecordTests::test_evidence_is_read_without_a_table_and_inside_a_transaction",
+     "verification/scan/test_scan.py::EnvironmentTests::test_a_diagnosis_not_yet_adopted_leaves_it_open",
+     "verification/scan/test_scan.py::EnvironmentTests::test_each_planted_environment_fault_differs"
+    ],
+    "id": "D-TF-81",
+    "mechanism": [
+     {
+      "commit_contains": "def launch_check(live, pins, contracts):",
+      "path": "src/intelligence/environment.py"
+     },
+     {
+      "commit_contains": "def halt_evidence(record, capture, live, refusal, pins=()):",
+      "path": "src/intelligence/environment.py"
+     },
+     {
+      "commit_contains": "def _record_environment_halt(self, att, record, refusal):",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "def _environment_check(rt, objective_ids, launch_id):",
+      "path": "src/intelligence/cli.py"
+     },
+     {
+      "commit_contains": "facts[\"environment\"] = {",
+      "path": "src/intelligence/problems.py"
+     },
+     {
+      "commit_contains": "    def environment(self):",
+      "path": "verification/scan/extract.py"
+     },
+     {
+      "commit_contains": "def environment_checks(truth):",
+      "path": "verification/scan/verify.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "ENVIRONMENT_EVIDENCE",
+      "era_basis": "halted",
+      "expect_before": "FAIL"
+     },
+     {
+      "check": "ENVIRONMENT_DIAGNOSIS",
+      "era_basis": "halted",
+      "expect_before": "FAIL"
+     }
+    ],
+    "requirement": "The environment's facts are stated by code and recorded apart from any diagnosis. A launch sets the live interpreter against the registered closures' pins and the active objectives' unfinished contracts; it is refused when no closure accepts it. An env_mismatch halt records the contract's constraints, the attempt's capture, the live interpreter and the refusal's words, and the Engineer's problem says what differed. The scan derives each env_mismatch halt from the authority's own records and names a diagnosis that contradicts the evidence.",
+    "tests": [
+     "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_no_closure_accepts_is_a_closure_mismatch",
+     "tests/autobot/test_environment_evidence.py::FactsTests::test_a_halt_on_another_interpreter_names_both_in_words",
+     "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once",
+     "tests/autobot/test_environment_evidence.py::RecordTests::test_the_problem_says_what_the_evidence_says",
+     "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check",
+     "verification/scan/test_scan.py::EnvironmentTests::test_the_b26_case_fails_both_readings",
+     "verification/scan/test_scan.py::EnvironmentTests::test_recorded_evidence_and_a_diagnosis_naming_it_pass"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+    "committed_utc": "2026-12-01T13:40:18Z",
+    "parent": "3489e0ab3cd1b29de7a28e24b715655ec9766da5",
+    "start_utc": "2026-12-01T13:40:18Z"
+   },
+   "file": ".verification/requirements/D-TF-81.json",
+   "id": "D-TF-81",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:fac2c989361fa7f428c98f8e6c3481dea635088e175c68aa5dfbaf983846bcd1"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+    "decision": "DEC-47 to DEC-53 and DEC-58 (PROP-37 to PROP-43, PROP-48); work order 2026-12-01, the second, phases 4 to 11",
+    "expectations": {
+     "after": "Every message PASS on MAIL_CHAIN, MAIL_BINDING, MAIL_POLICY and MAIL_LIFECYCLE; every notice copy and notice on MAIL_NOTICE; every read on MAIL_READ; every reply and disposal on MAIL_REPLY; every forward on MAIL_FORWARD. FAIL names the broken link.",
+     "before": "No session's inbox or outbox, no Engineer mailbox and no forward exists before this commit: the mail of cf27fa9 and 71a57f9 reached only the Delegator, so the mail checks have no session or Engineer item before the era."
+    },
+    "frozen_paths": [
+     "src/autobot/sequencer.py",
+     "src/autobot/db.py",
+     "src/autobot/models.py",
+     "src/autobot/journal.py",
+     "src/autobot/registry.py",
+     "src/autobot/principals.py",
+     "src/autobot/receipts.py",
+     "src/autobot/verification_receipts.py",
+     "src/autobot/witnesses.py",
+     "src/autobot/witness_semantics.py",
+     "src/autobot/schemas_chapter3",
+     "src/contract_library",
+     "docs/architecture/chapter0"
+    ],
+    "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, which docs/architecture/orchestration/ARCHITECTURE.md names as what a fix never changes, and the scan design's constraint (no change to frozen authority schemas, Sequencer transitions or receipt schemas). This commit reaches a session's isolated worktree through the transport adapter src/autobot/autoswarm_transport.py: stage_mail, deliver_mail, read_outbox and mark_sent write the inbox the router staged and read the outbox. That adapter is no authority surface. The scan's default, all of src/autobot/, counted it as frozen: the end scan drv-20261202T013458Z-end read mechanism FAIL on frozen_paths_touched alone, with every phrase and all 17 tests detecting.",
+    "guard_tests": [
+     "tests/autobot/test_mail.py::RoutingTests::test_a_session_asks_its_engineer_and_reports_to_its_delegator",
+     "tests/autobot/test_mail.py::RoutingTests::test_the_limits_refuse_past_their_count",
+     "tests/autobot/test_mail.py::ChainTests::test_each_mailbox_is_a_gapless_chain_and_a_tamper_breaks_it",
+     "tests/autobot/test_mail.py::SettingsTests::test_the_settings_are_fixed_with_the_objective"
+    ],
+    "id": "D-TF-82",
+    "mechanism": [
+     {
+      "commit_contains": "def forward(self, now, forwarder, message_id, destination, reason,",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "def project_inbox(self, now, attempt_id, call_id=None, mode=\"LAUNCH\"):",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "def collect_outbox(self, now, attempt_id, call_id, files):",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "def observe_session_reads(self, now, attempt_id, transcript,",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "def apply_action(router, plan, now, item, message, reasoning_id, objective,",
+      "path": "src/intelligence/engineer_mail.py"
+     },
+     {
+      "commit_contains": "def pump_mail(self, now):",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "def _answer_engineer_mail(self, now):",
+      "path": "src/intelligence/driver.py"
+     },
+     {
+      "commit_contains": "def _apply_forward(self, decision, decision_id, now):",
+      "path": "src/intelligence/orchestrator.py"
+     },
+     {
+      "commit_contains": "MAIL_CLAUSE = (",
+      "path": "src/intelligence/prompts.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "MAIL_CHAIN",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_BINDING",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_POLICY",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_LIFECYCLE",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_NOTICE",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_READ",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_REPLY",
+      "era_basis": "message_created"
+     },
+     {
+      "check": "MAIL_FORWARD",
+      "era_basis": "message_created"
+     }
+    ],
+    "requirement": "Role mail is delivered and provable. Each role owns its mailbox: ENGINEER@<objective> outlives the objective's runs and closes with the objective; ORCHESTRATOR@<run> and each SESSION@<attempt> close with the run. A sender's exact bytes are recorded before the router admits them; a session's message comes from its outbox with its sender bound from its assignment. A session's mail is staged into its inbox as exact bytes whose sha256 is recorded, and delivered with the session's launch or into its running workspace; a role is delivered its mail in its reasoning. A message is OBSERVED_READ only when the session's transcript shows it or the role's reasoning record names it. A reply answers a message its sender received and goes back to who sent it; only a mailbox's owner disposes of a message, by an action bound to its reasoning; a forward carries the original's provenance, only between an objective's Engineer and its Delegator. A notice reaches a session only while it is in effect, and every session launched while it is in effect. No session writes to another.",
+    "tests": [
+     "tests/autobot/test_mail_roles.py::SystemPrincipalTests::test_each_system_principal_keeps_its_name_and_its_routes",
+     "tests/autobot/test_mail_roles.py::SystemPrincipalTests::test_a_system_message_takes_no_reply",
+     "tests/autobot/test_mail_roles.py::LifecycleTests::test_a_transition_the_lifecycle_does_not_allow_is_refused",
+     "tests/autobot/test_mail_roles.py::ForwardTests::test_a_forward_keeps_its_provenance_and_the_reply_reaches_the_asker",
+     "tests/autobot/test_mail_roles.py::ForwardTests::test_a_forward_goes_only_through_forward_to_the_other_role",
+     "tests/autobot/test_mail_roles.py::ReplyTests::test_a_session_answers_what_it_received_and_nothing_else",
+     "tests/autobot/test_mail_roles.py::InboxTests::test_an_inbox_holds_each_message_and_an_index_of_their_bytes",
+     "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file",
+     "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript",
+     "tests/autobot/test_mail_roles.py::ReadTests::test_a_roles_reasoning_record_names_what_it_read",
+     "tests/autobot/test_mail_roles.py::ClosureTests::test_the_run_closes_its_own_mailboxes_with_each_disposition",
+     "tests/autobot/test_mail_roles.py::EngineerMailTests::test_each_action_is_typed_recorded_and_carried_out",
+     "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_raised_problem_becomes_the_engineers_finding",
+     "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_spent_budget_asks_nobody_and_declines_questions",
+     "tests/autobot/test_mail_roles.py::DelegatorMailTests::test_the_delegator_forwards_with_provenance_under_its_reasoning",
+     "tests/autobot/test_mail_roles.py::ContractClauseTests::test_the_clause_is_frozen_only_while_mail_is_on",
+     "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+    "committed_utc": "2026-12-01T21:43:32Z",
+    "parent": "edefad636a9b10eec91b5ac5b417b6b589f15152",
+    "start_utc": "2026-12-01T21:43:32Z"
+   },
+   "file": ".verification/requirements/D-TF-82.json",
+   "id": "D-TF-82",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:d5c7fc82294d5afe2bba4345c0281bd012da47406473f4dd0e2f9a0780bb7e5d"
+  },
+  {
+   "content": {
+    "build": "B27-series",
+    "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+    "decision": "The user's word 'Fix it here' (2026-12-02) on the defect the production mail proof found: .verification/mail-proof/README.md, 'The defect this proof found'",
+    "expectations": {
+     "after": "Every message a session answered whose transcript showed it read when the answer was collected PASS on MAIL_ANSWER_READ (OBSERVED_READ before RESPONDED); every read PASS on MAIL_READ, a live read in the bytes the admitted transcript begins with. FAIL names the message and when its answer was collected.",
+     "before": "MAIL_ANSWER_READ FAIL: in the mail proof (obj-eng-20261201223452) four notice copies that sessions answered mid-run have no OBSERVED_READ, although each session's transcript showed the copy's id and text when its answer was collected (mm_47d3a41f...: read at 22:51:12Z, transcript line 38; answer collected 22:51:41Z). MAIL_READ PASS for the 13 reads recorded at collection."
+    },
+    "frozen_paths": [
+     "src/autobot/sequencer.py",
+     "src/autobot/db.py",
+     "src/autobot/models.py",
+     "src/autobot/journal.py",
+     "src/autobot/registry.py",
+     "src/autobot/principals.py",
+     "src/autobot/receipts.py",
+     "src/autobot/verification_receipts.py",
+     "src/autobot/witnesses.py",
+     "src/autobot/witness_semantics.py",
+     "src/autobot/schemas_chapter3",
+     "src/contract_library",
+     "docs/architecture/chapter0"
+    ],
+    "frozen_paths_basis": "I-33's frozen authority surfaces, as D-TF-82's row names them (src/intelligence/problems.py FROZEN_AUTHORITY_PATHS). This commit reads a running session's transcript through the transport adapter src/autobot/autoswarm_transport.py (read_transcript, read only, found as collect finds it). That adapter is no authority surface.",
+    "guard_tests": [
+     "tests/autobot/test_mail_roles.py::AnswerReadTests::test_without_a_transcript_to_read_the_answer_still_goes",
+     "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript",
+     "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file",
+     "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+    ],
+    "id": "D-TF-83",
+    "mechanism": [
+     {
+      "commit_contains": "def _observe_live_reads(self, router, att, now):",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "self._observe_live_reads(router, att, now)",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "if transcript else []\n        collected = self._collect_outbox(router, att, now)",
+      "path": "src/intelligence/taskforce.py"
+     },
+     {
+      "commit_contains": "transcript_address=None, live=False):",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "\"transcript_prefix\": prefix,",
+      "path": "src/intelligence/mail.py"
+     },
+     {
+      "commit_contains": "def read_transcript(self, call_id):",
+      "path": "src/autobot/autoswarm_transport.py"
+     }
+    ],
+    "production": [
+     {
+      "check": "MAIL_ANSWER_READ",
+      "era_basis": "message_created",
+      "expect_before": "FAIL"
+     },
+     {
+      "check": "MAIL_READ",
+      "era_basis": "message_created"
+     }
+    ],
+    "requirement": "A session's read of a message it answers is recorded before its answer disposes of the message. Before the Taskforce collects a running session's outbox, it records what the session's transcript, as the provider has written it so far, shows the session read. At a session's end it records the reads its admitted transcript shows before it collects what the outbox still holds. Each read names the bytes it was read in (their length and sha256), and the transcript admitted at the session's end begins with them.",
+    "tests": [
+     "tests/autobot/test_mail_roles.py::ReadTests::test_a_read_names_the_bytes_it_was_read_in",
+     "tests/autobot/test_mail_roles.py::AnswerReadTests::test_a_running_sessions_answer_is_collected_after_its_read",
+     "tests/autobot/test_mail_roles.py::AnswerReadTests::test_at_a_sessions_end_its_reads_come_before_its_outbox",
+     "tests/autobot/test_mail_roles.py::TransportMailTests::test_a_running_sessions_transcript_is_read_as_it_stands",
+     "tests/autobot/test_mail_roles.py::AnswerReadTests::test_without_a_transcript_to_read_the_answer_still_goes",
+     "tests/autobot/test_mail_roles.py::ReadTests::test_a_message_is_read_when_its_id_and_text_are_in_the_transcript",
+     "tests/autobot/test_mail_roles.py::OutboxTests::test_the_collector_binds_the_sender_and_keeps_every_file",
+     "tests/autobot/test_mail_roles.py::TransportMailTests::test_the_inbox_is_written_and_the_outbox_read_and_moved"
+    ]
+   },
+   "era": {
+    "basis": "the commit's own time",
+    "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+    "committed_utc": "2026-12-02T04:18:17Z",
+    "parent": "9622c190eeac177fadb7feb1be8b3e66b17e7078",
+    "start_utc": "2026-12-02T04:18:17Z"
+   },
+   "file": ".verification/requirements/D-TF-83.json",
+   "id": "D-TF-83",
+   "located": {
+    "document": "facts/scan.json",
+    "pointer": "/requirements"
+   },
+   "sha256": "sha256:e505ba1334f0f4bbb1c4c3173bb3323b9d7700fa794f2833cdca7ab08b27797e"
+  }
+ ]
+}

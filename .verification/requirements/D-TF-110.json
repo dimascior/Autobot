@@ -1,0 +1,30 @@
+{
+ "id": "D-TF-110",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 3, 4 and 8: reasoning may request an effect; an authority object that already exists authorizes it. The Taskforce records readiness and a PublicationRequest; the request carries no permit capability.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "A verified source change is published only through a PublicationRequest. The Taskforce records one when the unit is ready (its sequence VERIFIED, not replaced or retired, its verified attempt proposing a commit, and an accepting review when the work needs one before publication). The authority plane checks the request against the ledger and Git and binds it to the exact work: sequence, attempt, candidate commit and tree, repository, target ref, expected old value, delegation and review. Its identity is a digest of those facts, so a restart or replay records the same request. A request grants nothing.",
+ "mechanism": [
+  {"path": "src/autobot/publication_authority.py",
+   "commit_contains": "def record_request(self, sequence_id, commit, expected_old,"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _request_publication(self, sequence_id, attempt_id, effect,"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_requests.py::RequestTests::test_a_verified_candidate_is_requested_and_waits_without_authority",
+  "tests/autobot/test_publication_requests.py::RequestTests::test_the_same_binding_is_the_same_request_after_a_restart",
+  "tests/autobot/test_publication_requests.py::RequestTests::test_a_waiting_request_is_evaluated_once_per_set_of_sources",
+  "tests/autobot/test_publication_requests.py::RequestTests::test_a_request_binds_only_what_admitted_facts_and_git_agree_on",
+  "tests/autobot/test_publication_requests.py::RequestTests::test_no_reasoning_role_or_request_carries_a_permit"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "PUBLICATION_REQUEST", "era_basis": "request_filed"}
+ ],
+ "expectations": {
+  "before": "No publication request existed before work order 6, so there is nothing to read: OPEN.",
+  "after": "Launch A2's request (pq_c30486df) is recorded once, its identity recomputes from the exact work it names, and it names its sequence's verified attempt: PASS."
+ }
+}

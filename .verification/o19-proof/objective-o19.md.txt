@@ -1,0 +1,8 @@
+Add one new documentation file to the repository, docs/notes/publication-boundary.md, and change no other file.
+
+The file explains, in 10 to 20 lines of plain prose under a single heading "# The publication boundary", what happens to source-modifying work once it has passed verification:
+- its change is verified, and publishing it to the canonical branch needs a publication permit, which is granted on the authority plane and never by a planning decision;
+- until a permit is granted, the work stays bound to its one verified candidate: nobody retries, revises or retires it, and its run waits instead of ending;
+- once a permit is granted, that same verified candidate is published, and the work that depends on it goes on.
+
+Plan exactly one source-modifying unit that writes this file and commits it, and one independent review of that unit's change. The review checks that the file exists at that path, has the heading, says the three points above, and that the commit changes nothing else.

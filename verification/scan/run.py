@@ -17,6 +17,10 @@ whose folder still exists.
 
     python verification/scan/run.py --scan <scans>/<id> --repo <repo>
         [--wait-lock SECONDS] [--matrix] [--run-tests] [--gate-root PATH]
+        [--requirements FOLDER]
+
+--requirements is handed to the extractor; without it the extractor reads
+the requirement files of the scan tools' own checkout (D-TF-80).
 """
 
 import argparse
@@ -87,8 +91,15 @@ def previous_scan(root, scan_id):
     index = os.path.join(root, "index.jsonl")
     if not os.path.isfile(index):
         return None
-    with open(index, encoding="utf-8") as fh:
-        entries = [json.loads(line) for line in fh if line.strip()]
+    entries = []
+    with open(index, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue    # blank, or left half-written by a verifier
+            if isinstance(entry, dict):
+                entries.append(entry)
     for entry in reversed(entries):
         sid = entry.get("scan_id")
         if sid and sid != scan_id and os.path.isdir(
@@ -119,6 +130,7 @@ def main(argv=None):
     p.add_argument("--matrix", action="store_true")
     p.add_argument("--run-tests", action="store_true")
     p.add_argument("--gate-root", default=None)
+    p.add_argument("--requirements", default=None)
     args = p.parse_args(argv)
     scan = os.path.abspath(args.scan)
     root = os.path.dirname(scan)
@@ -150,6 +162,8 @@ def main(argv=None):
                    "--from-snapshot", os.path.join(scan, "snapshots")]
         if args.gate_root:
             extract += ["--gate-root", args.gate_root]
+        if args.requirements:
+            extract += ["--requirements", args.requirements]
         extracted = run_step(extract)
         if extracted != 0:
             return finish(extracted, extract_exit=extracted)

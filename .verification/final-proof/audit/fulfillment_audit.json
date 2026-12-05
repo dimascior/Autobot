@@ -1,0 +1,1733 @@
+{
+ "audit": "fulfillment-audit/v1",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objectives": [
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-11-28T09:38:42.728Z",
+   "constraints": 0,
+   "created_utc": "2026-11-27T18:47:52.211Z",
+   "declared": null,
+   "derived": "COMPLETED_WITH_RETIRED_UNITS",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_stream7_revised",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261127184752",
+   "own": "COMPLETED_WITH_RETIRED_UNITS",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [
+    "no fulfillment record"
+   ],
+   "record_verdict": "FAIL",
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_stream5",
+     "ACCEPT_WITH_NOTES"
+    ],
+    [
+     "review_stream4",
+     "ACCEPT_WITH_NOTES"
+    ],
+    [
+     "review_stream3",
+     null
+    ],
+    [
+     "review_stream1",
+     "REJECT"
+    ],
+    [
+     "review_stream2",
+     null
+    ],
+    [
+     "review_stream6",
+     "REJECT"
+    ],
+    [
+     "review_stream7_revised",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "production-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_6e9384fbee68791f2a3d48f25f532470",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "NOT_RECORDED",
+   "sequence_states": {
+    "BLOCKED": 2,
+    "COMPLETED": 14,
+    "HALTED": 2
+   },
+   "units": {
+    "review_stream1": [
+     "COMPLETED"
+    ],
+    "review_stream2": [
+     "COMPLETED"
+    ],
+    "review_stream3": [
+     "COMPLETED"
+    ],
+    "review_stream4": [
+     "COMPLETED"
+    ],
+    "review_stream5": [
+     "COMPLETED"
+    ],
+    "review_stream6": [
+     "COMPLETED"
+    ],
+    "review_stream7": [
+     "BLOCKED",
+     "BLOCKED"
+    ],
+    "review_stream7_revised": [
+     "COMPLETED"
+    ],
+    "stream1_authority_plane": [
+     "COMPLETED"
+    ],
+    "stream2_orchestration_graph": [
+     "COMPLETED"
+    ],
+    "stream3_taskforce_findings": [
+     "COMPLETED"
+    ],
+    "stream4_catalog_schema": [
+     "COMPLETED"
+    ],
+    "stream5_evidence_chains": [
+     "COMPLETED"
+    ],
+    "stream6_documentation": [
+     "COMPLETED"
+    ],
+    "stream7_revised_synthesis": [
+     "COMPLETED"
+    ],
+    "stream7_synthesis": [
+     "HALTED",
+     "HALTED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-11-28T06:31:55.174Z",
+   "constraints": 0,
+   "created_utc": "2026-11-28T01:33:29.422Z",
+   "declared": null,
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_cross_system_synthesis",
+    "ACCEPT_WITH_NOTES"
+   ],
+   "objective_id": "obj-eng-20261128013329",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [
+    "no fulfillment record"
+   ],
+   "record_verdict": "FAIL",
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_cross_system_synthesis",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_8003263618edd6218d332b707c2125de",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "NOT_RECORDED",
+   "sequence_states": {
+    "COMPLETED": 5
+   },
+   "units": {
+    "catalog_currency": [
+     "COMPLETED"
+    ],
+    "cross_system_synthesis": [
+     "COMPLETED"
+    ],
+    "pilot_gate_chains": [
+     "COMPLETED"
+    ],
+    "review_cross_system_synthesis": [
+     "COMPLETED"
+    ],
+    "witness_catalog_join": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-11-28T14:40:02.800Z",
+   "constraints": 0,
+   "created_utc": "2026-11-28T11:11:16.912Z",
+   "declared": null,
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_evidence_synthesis",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261128111116",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [
+    "no fulfillment record"
+   ],
+   "record_verdict": "FAIL",
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_evidence_synthesis",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_c58100fe7e028fabb9d3d628f088e81a",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "NOT_RECORDED",
+   "sequence_states": {
+    "COMPLETED": 6
+   },
+   "units": {
+    "authority_ledger_audit": [
+     "COMPLETED"
+    ],
+    "command_census": [
+     "COMPLETED"
+    ],
+    "denial_chains": [
+     "COMPLETED"
+    ],
+    "evidence_synthesis": [
+     "COMPLETED"
+    ],
+    "execution_layer": [
+     "COMPLETED"
+    ],
+    "review_evidence_synthesis": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-11-29T21:35:49.019Z",
+   "constraints": 0,
+   "created_utc": "2026-11-28T19:51:56.756Z",
+   "declared": null,
+   "derived": "LIMIT_EXHAUSTED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_command_synthesis",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261128195156",
+   "own": "LIMIT_EXHAUSTED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [
+    "no fulfillment record"
+   ],
+   "record_verdict": "FAIL",
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_f49825df5255662255a48bdc9a8a89af",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "NOT_RECORDED",
+   "sequence_states": {
+    "COMPLETED": 18
+   },
+   "units": {
+    "command_synthesis": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ],
+    "currency_and_runtime": [
+     "COMPLETED"
+    ],
+    "digest_traversal": [
+     "COMPLETED"
+    ],
+    "record_and_trace": [
+     "COMPLETED"
+    ],
+    "review_command_synthesis": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ],
+    "search_surfaces": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-01T13:56:44.430Z",
+   "constraints": 0,
+   "created_utc": "2026-11-30T08:02:20.810Z",
+   "declared": null,
+   "derived": "LIMIT_EXHAUSTED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_command_synthesis",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261130080220",
+   "own": "LIMIT_EXHAUSTED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "LIMIT_EXHAUSTED",
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ],
+    [
+     "review_command_synthesis",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_3c5ebf0feda72889d2752de843c6f819",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "BOUNDED_INCOMPLETE",
+   "sequence_states": {
+    "BLOCKED": 2,
+    "COMPLETED": 8,
+    "HALTED": 3
+   },
+   "units": {
+    "command_synthesis": [
+     "COMPLETED",
+     "COMPLETED",
+     "BLOCKED"
+    ],
+    "currency_and_runtime": [
+     "COMPLETED",
+     "HALTED"
+    ],
+    "digest_traversal": [
+     "HALTED",
+     "COMPLETED"
+    ],
+    "record_and_trace": [
+     "COMPLETED"
+    ],
+    "review_command_synthesis": [
+     "COMPLETED",
+     "COMPLETED",
+     "BLOCKED"
+    ],
+    "search_surfaces": [
+     "HALTED",
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-01T16:30:27.889Z",
+   "constraints": 0,
+   "created_utc": "2026-12-01T14:22:50.974Z",
+   "declared": null,
+   "derived": "COMPLETED_WITH_RETIRED_UNITS",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-eng-20261201142250",
+   "own": "COMPLETED_WITH_RETIRED_UNITS",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "COMPLETED_WITH_RETIRED_UNITS",
+   "relations": [],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_145035a75b28e2e5abe6dcf91dc3cbc5",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "RETIRED",
+   "sequence_states": {
+    "BLOCKED": 1,
+    "COMPLETED": 4,
+    "READY": 1
+   },
+   "units": {
+    "command_synthesis": [
+     "READY"
+    ],
+    "currency_and_runtime": [
+     "COMPLETED"
+    ],
+    "digest_traversal": [
+     "COMPLETED"
+    ],
+    "record_and_trace": [
+     "COMPLETED"
+    ],
+    "review_command_synthesis": [
+     "BLOCKED"
+    ],
+    "search_surfaces": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-02T01:43:47.609Z",
+   "constraints": 0,
+   "created_utc": "2026-12-01T22:34:52.553Z",
+   "declared": null,
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_runbook_v2",
+    "ACCEPT_WITH_NOTES"
+   ],
+   "objective_id": "obj-eng-20261201223452",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_both",
+     "REJECT"
+    ],
+    [
+     "review_both",
+     "REJECT"
+    ],
+    [
+     "review_both",
+     "REJECT"
+    ],
+    [
+     "review_runbook_v2",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_b3ebb0ecd0a9e9dcb95a4b2a40b241d3",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 8
+   },
+   "units": {
+    "readme_facts": [
+     "COMPLETED"
+    ],
+    "review_both": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ],
+    "review_runbook_v2": [
+     "COMPLETED"
+    ],
+    "runbook_sections": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-02T08:04:09.678Z",
+   "constraints": 0,
+   "created_utc": "2026-12-02T04:54:43.208Z",
+   "declared": null,
+   "derived": "LIMIT_EXHAUSTED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_runbook_sections",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261202045442",
+   "own": "LIMIT_EXHAUSTED",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "LIMIT_EXHAUSTED",
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_runbook_sections",
+     "REJECT"
+    ],
+    [
+     "review_runbook_sections",
+     "REJECT"
+    ],
+    [
+     "review_runbook_sections",
+     "REJECT"
+    ],
+    [
+     "review_runbook_sections_2",
+     null
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "opus-coordinator/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_f9716e68b31a8ac1c16d70c856c82476",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "BOUNDED_INCOMPLETE",
+   "sequence_states": {
+    "COMPLETED": 8
+   },
+   "units": {
+    "readme_facts": [
+     "COMPLETED"
+    ],
+    "review_runbook_sections": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ],
+    "review_runbook_sections_2": [
+     "COMPLETED"
+    ],
+    "runbook_sections": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T00:29:09.195Z",
+   "constraints": 3,
+   "created_utc": "2026-12-02T18:08:12.040Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "design-review-v3",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261202180811",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [
+    "ENGINEERING_REVIEW_CURRENT: the record names no review that governs the objective (completion policy None)",
+    "ENGINEERING_FULFILLMENT: recorded FULFILLED; the reviews give COMPLETED_WITH_REJECTED_WORK"
+   ],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered",
+     "obj-cand-48d747df2c7c1a21"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "design-review",
+     "REJECT"
+    ],
+    [
+     "design-review-v2",
+     "REJECT"
+    ],
+    [
+     "design-review-v3",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": "COMPLETED_WITH_REJECTED_WORK",
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "NOT_FULFILLED_BY_ITS_REVIEWS",
+   "sequence_states": {
+    "COMPLETED": 7
+   },
+   "units": {
+    "codebase-survey": [
+     "COMPLETED"
+    ],
+    "design-review": [
+     "COMPLETED"
+    ],
+    "design-review-v2": [
+     "COMPLETED"
+    ],
+    "design-review-v3": [
+     "COMPLETED"
+    ],
+    "retirement-design": [
+     "COMPLETED"
+    ],
+    "retirement-design-v2": [
+     "COMPLETED"
+    ],
+    "retirement-design-v3": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+   "completed_utc": "2026-12-03T02:38:53.680Z",
+   "constraints": 2,
+   "created_utc": "2026-12-02T19:03:55.204Z",
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "derived": "COMPLETED_WITH_RETIRED_UNITS",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review-investigation",
+    "ACCEPT_WITH_NOTES"
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "own": "COMPLETED_WITH_RETIRED_UNITS",
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "COMPLETED_WITH_RETIRED_UNITS",
+   "relations": [
+    [
+     "discovered by",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "review-investigation",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_cb486ad623476b3db31b5a9c221c8d65",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "RETIRED",
+   "sequence_states": {
+    "BLOCKED": 3,
+    "COMPLETED": 2,
+    "EXECUTING": 2,
+    "VERIFIED": 1
+   },
+   "units": {
+    "implement-fix": [
+     "EXECUTING"
+    ],
+    "implement-fix-v2": [
+     "EXECUTING",
+     "VERIFIED"
+    ],
+    "investigate-constraint-bug": [
+     "COMPLETED"
+    ],
+    "review-fix": [
+     "BLOCKED"
+    ],
+    "review-fix-v2": [
+     "BLOCKED",
+     "BLOCKED"
+    ],
+    "review-investigation": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T06:54:51.175Z",
+   "constraints": 0,
+   "created_utc": "2026-12-03T04:32:09.244Z",
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_pub_boundary",
+    "ACCEPT"
+   ],
+   "objective_id": "obj-o19-20261203043208",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [
+    [
+     "write_pub_boundary",
+     "HAPPENED",
+     "3257db58c966419a7d2fe0ed62544102e3a02557",
+     "refs/heads/main"
+    ]
+   ],
+   "record_problems": [
+    "CHANGE_REVIEW: the record names no review that governs its source changes (completion policy None)"
+   ],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [],
+   "required": [],
+   "reviews": [
+    [
+     "review_pub_boundary",
+     "ACCEPT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_bec990b6d0674774b64564d3d18abd62",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 2
+   },
+   "units": {
+    "review_pub_boundary": [
+     "COMPLETED"
+    ],
+    "write_pub_boundary": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T05:57:28.396Z",
+   "constraints": 0,
+   "created_utc": "2026-12-03T05:39:06.064Z",
+   "declared": "DIRECT",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-direct-20261203053905",
+   "own": "FULFILLED",
+   "planned_by": "no planner (Engineer.Assessment only)",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "DIRECT",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_34779b984cae4e8856af228494677f2f",
+     "DIRECT",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "direct-work": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T12:06:11.398Z",
+   "constraints": 3,
+   "created_utc": "2026-12-03T08:17:05.097Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "COMPLETED_WITH_REJECTED_WORK",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review-v3c",
+    "REJECT"
+   ],
+   "objective_id": "obj-eng-20261203081704",
+   "own": "COMPLETED_WITH_REJECTED_WORK",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "COMPLETED_WITH_REJECTED_WORK",
+   "relations": [
+    [
+     "discovered",
+     "obj-cand-c237ab4d7da6e644"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "review-v1",
+     "REJECT"
+    ],
+    [
+     "review-v2",
+     "REJECT"
+    ],
+    [
+     "review-v3",
+     null
+    ],
+    [
+     "review-v3b",
+     null
+    ],
+    [
+     "review-v3c",
+     "REJECT"
+    ]
+   ],
+   "reviews_give": "COMPLETED_WITH_REJECTED_WORK",
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_cb25d2637d0022a78f76a7e0cf3376dd",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "REJECTED",
+   "sequence_states": {
+    "COMPLETED": 8
+   },
+   "units": {
+    "draft-v1": [
+     "COMPLETED"
+    ],
+    "draft-v2": [
+     "COMPLETED"
+    ],
+    "draft-v3": [
+     "COMPLETED"
+    ],
+    "review-v1": [
+     "COMPLETED"
+    ],
+    "review-v2": [
+     "COMPLETED"
+    ],
+    "review-v3": [
+     "COMPLETED"
+    ],
+    "review-v3b": [
+     "COMPLETED"
+    ],
+    "review-v3c": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_ff48e109a933fff164a4c81760da796b",
+   "completed_utc": "2026-12-03T09:51:16.890Z",
+   "constraints": 3,
+   "created_utc": "2026-12-03T08:44:16.415Z",
+   "declared": "DIRECT",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "own": "FULFILLED",
+   "planned_by": "no planner (Engineer.Assessment only)",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered by",
+     "obj-eng-20261203081704"
+    ],
+    [
+     "discovered by",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "DIRECT",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_52276dfa9a507b57ba331b93d5a5f282",
+     "DIRECT",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "direct-work": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T15:10:05.193Z",
+   "constraints": 3,
+   "created_utc": "2026-12-03T12:32:16.198Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review-v3",
+    "ACCEPT_WITH_NOTES"
+   ],
+   "objective_id": "obj-eng-20261203123216",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered",
+     "obj-cand-c237ab4d7da6e644"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "review-v1",
+     "ACCEPT_WITH_NOTES"
+    ],
+    [
+     "review-v2",
+     "REJECT"
+    ],
+    [
+     "review-v3",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "reviews_give": "FULFILLED",
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_4222e3831cfd335bee77783407c69fa4",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 6
+   },
+   "units": {
+    "draft-v1": [
+     "COMPLETED"
+    ],
+    "draft-v2": [
+     "COMPLETED"
+    ],
+    "draft-v3": [
+     "COMPLETED"
+    ],
+    "review-v1": [
+     "COMPLETED"
+    ],
+    "review-v2": [
+     "COMPLETED"
+    ],
+    "review-v3": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": null,
+   "constraints": 0,
+   "created_utc": "2026-12-03T16:48:17.878Z",
+   "declared": null,
+   "derived": null,
+   "lifecycle": "ACTIVE",
+   "newest_review": null,
+   "objective_id": "obj-standing-engineering",
+   "own": null,
+   "planned_by": "nobody (it plans nothing)",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": null,
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [],
+   "runs": [],
+   "semantic": "STANDING",
+   "sequence_states": {},
+   "units": {},
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T16:55:55.830Z",
+   "constraints": 3,
+   "created_utc": "2026-12-03T16:48:18.199Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "AWAITING_REQUIRED_OBJECTIVES",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-sr-20261203164817",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "AWAITING_REQUIRED_OBJECTIVES",
+   "relations": [
+    [
+     "requires",
+     "obj-cand-67febadee8a11794"
+    ]
+   ],
+   "required": [
+    {
+     "fulfillment": null,
+     "objective_id": "obj-cand-67febadee8a11794"
+    }
+   ],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_ebf053edf90316ae376546bb4d319414",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED_SINCE",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "review-d-tf-95": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_e55391da580f57d156d1111991f500ff",
+   "completed_utc": "2026-12-03T19:34:16.845Z",
+   "constraints": 6,
+   "created_utc": "2026-12-03T16:53:47.365Z",
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_fix",
+    "ACCEPT"
+   ],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [
+    [
+     "fix_recurrence",
+     "HAPPENED",
+     "5ba37a77e1f151465b95b5080403ae786d6c42ae",
+     "refs/heads/main"
+    ]
+   ],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "required by",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "review_fix",
+     "REJECT"
+    ],
+    [
+     "review_fix",
+     "REJECT"
+    ],
+    [
+     "review_fix",
+     "REJECT"
+    ],
+    [
+     "review_fix",
+     "ACCEPT"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_6bb5eec7dceeac49706f5ee12c1b559c",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 5,
+    "VERIFIED": 3
+   },
+   "units": {
+    "fix_recurrence": [
+     "VERIFIED",
+     "VERIFIED",
+     "VERIFIED",
+     "COMPLETED"
+    ],
+    "review_fix": [
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED",
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T20:58:44.821Z",
+   "constraints": 3,
+   "created_utc": "2026-12-03T20:17:58.768Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "AWAITING_REQUIRED_OBJECTIVES",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-sr-20261203201758",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "AWAITING_REQUIRED_OBJECTIVES",
+   "relations": [
+    [
+     "requires",
+     "obj-cand-c00be70f04329bac"
+    ]
+   ],
+   "required": [
+    {
+     "fulfillment": null,
+     "objective_id": "obj-cand-c00be70f04329bac"
+    }
+   ],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_a1bd59e89e4034bedf627b8d5d55a729",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED_SINCE",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "investigate-recurrence": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1",
+   "completed_utc": "2026-12-03T21:39:52.308Z",
+   "constraints": 0,
+   "created_utc": "2026-12-03T20:56:30.681Z",
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": [
+    "review_recurrence",
+    "ACCEPT_WITH_NOTES"
+   ],
+   "objective_id": "obj-cand-c00be70f04329bac",
+   "own": "FULFILLED",
+   "planned_by": "the Delegator",
+   "published": [
+    [
+     "impl_recurrence",
+     "HAPPENED",
+     "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+     "refs/heads/main"
+    ]
+   ],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "required by",
+     "obj-sr-20261203201758"
+    ]
+   ],
+   "required": [],
+   "reviews": [
+    [
+     "review_recurrence",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_303326ca26018d393ea6fe48da75af43",
+     "ORCHESTRATOR_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 2
+   },
+   "units": {
+    "impl_recurrence": [
+     "COMPLETED"
+    ],
+    "review_recurrence": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-03T22:39:41.030Z",
+   "constraints": 2,
+   "created_utc": "2026-12-03T22:22:08.990Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-rec-20261203222208",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered",
+     "obj-cand-8ab197953290f8b7"
+    ]
+   ],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_854fa4a1194cb0ba64d7fe68494cd148",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "read-grant-permits": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_7d247aa90bbe3070ce55481cbcad51b3",
+   "completed_utc": "2026-12-03T23:54:38.150Z",
+   "constraints": 0,
+   "created_utc": "2026-12-03T22:38:33.459Z",
+   "declared": "DIRECT",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-cand-8ab197953290f8b7",
+   "own": "FULFILLED",
+   "planned_by": "no planner (Engineer.Assessment only)",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered by",
+     "obj-rec-20261203222208"
+    ]
+   ],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "DIRECT",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_f517e15e42b72158ceada661b719d020",
+     "DIRECT",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "direct-work": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": "2026-12-04T00:35:06.113Z",
+   "constraints": 2,
+   "created_utc": "2026-12-04T00:12:39.199Z",
+   "declared": "ENGINEER_ELEVATED",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-rec-20261204001238",
+   "own": "FULFILLED",
+   "planned_by": "Engineer.Planning",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered",
+     "obj-cand-8ab197953290f8b7-r2"
+    ]
+   ],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ENGINEER_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_7bcb379930afc9f5c8211481ed12fb61",
+     "ENGINEER_ELEVATED",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "read-grant-permits": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "candidate:oc_f63f14a3f6409e26673ac78b8c92b63b",
+   "completed_utc": "2026-12-04T01:18:55.951Z",
+   "constraints": 0,
+   "created_utc": "2026-12-04T00:33:57.578Z",
+   "declared": "DIRECT",
+   "derived": "FULFILLED",
+   "lifecycle": "COMPLETE",
+   "newest_review": null,
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "own": "FULFILLED",
+   "planned_by": "no planner (Engineer.Assessment only)",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": "PASS",
+   "recorded": "FULFILLED",
+   "relations": [
+    [
+     "discovered by",
+     "obj-rec-20261204001238"
+    ]
+   ],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "DIRECT",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_4ca030f90ae3ca338ddb2fe282be0b39",
+     "DIRECT",
+     "COMPLETED"
+    ]
+   ],
+   "semantic": "FULFILLED",
+   "sequence_states": {
+    "COMPLETED": 1
+   },
+   "units": {
+    "direct-work": [
+     "COMPLETED"
+    ]
+   },
+   "waits": []
+  },
+  {
+   "authored_by": "operator",
+   "completed_utc": null,
+   "constraints": 0,
+   "created_utc": "2026-12-04T01:36:15.288Z",
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "derived": null,
+   "lifecycle": "ACTIVE",
+   "newest_review": null,
+   "objective_id": "obj-o18r-20261204013615",
+   "own": null,
+   "planned_by": "the Delegator",
+   "published": [],
+   "record_problems": [],
+   "record_verdict": null,
+   "recorded": null,
+   "relations": [],
+   "required": [],
+   "reviews": [],
+   "reviews_give": null,
+   "routed": [
+    [
+     "ORCHESTRATOR_ELEVATED",
+     "declared-realization/v1"
+    ]
+   ],
+   "runs": [
+    [
+     "run_b9ab710b66f29cc5422e82b88a70f5de",
+     "ORCHESTRATOR_ELEVATED",
+     "ACTIVE"
+    ]
+   ],
+   "semantic": "WAITING_AT_AUTHORITY",
+   "sequence_states": {
+    "BLOCKED": 2,
+    "EXECUTING": 1,
+    "VERIFIED": 1
+   },
+   "units": {
+    "review_doc": [
+     "BLOCKED",
+     "BLOCKED"
+    ],
+    "write_doc": [
+     "EXECUTING",
+     "VERIFIED"
+    ]
+   },
+   "waits": [
+    [
+     "write_doc",
+     "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+    ]
+   ]
+  }
+ ],
+ "scan": "drv-20261204T015353Z-end",
+ "semantic": {
+  "BOUNDED_INCOMPLETE": 2,
+  "FULFILLED": 11,
+  "FULFILLED_SINCE": 2,
+  "NOT_FULFILLED_BY_ITS_REVIEWS": 1,
+  "NOT_RECORDED": 4,
+  "REJECTED": 1,
+  "RETIRED": 2,
+  "STANDING": 1,
+  "WAITING_AT_AUTHORITY": 1
+ },
+ "words": {
+  "AWAITING": "its own work is done; an objective it requires is not fulfilled",
+  "BOUNDED_INCOMPLETE": "a budget ended before its work was accepted",
+  "FULFILLED": "its work is done and, where reviews govern it, accepted",
+  "FULFILLED_SINCE": "its own work was done and awaited objectives it requires, each fulfilled since",
+  "NOT_FULFILLED_BY_ITS_REVIEWS": "its record says FULFILLED; the reviews that govern its work say otherwise",
+  "NOT_RECORDED": "it completed before fulfillment was recorded (D-TF-75); what the verifier derives and what its newest review judged are beside it",
+  "OPEN": "its run is open",
+  "RECORD_DISPUTED": "its record and what the verifier derives from its facts differ; both are beside it",
+  "REJECTED": "it closed with work its reviews reject",
+  "RETIRED": "it closed with units retired",
+  "STANDING": "the standing objective: open by design, it plans nothing of its own",
+  "UNREVIEWED": "it closed with work no review examined",
+  "WAITING_AT_AUTHORITY": "its verified candidate waits at the publication authority"
+ }
+}

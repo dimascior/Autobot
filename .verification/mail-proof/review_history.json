@@ -1,0 +1,79 @@
+{
+ "document": "review_history.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "reviews": [
+  {
+   "attempt_id": "at_5aa7c987a4e3df37664a4db749592967",
+   "findings": [
+    {
+     "affected_component": ".autobot/inputs/runbook_sections.md predecessor mapping note",
+     "content_sha256": "sha256:8e359cd09115142780572639301ee8116f7d3b7a5c4775ffa2421e5e43a1a5c9",
+     "evidence_refs": [
+      ".autobot/inputs/README.md:6",
+      ".autobot/inputs/runbook_sections.given.readme_facts.md:19",
+      ".autobot/inputs/runbook_sections.given.readme_facts.md:3",
+      ".autobot/inputs/runbook_sections.given.readme_facts.md:5",
+      ".autobot/inputs/runbook_sections.md:11",
+      ".autobot/inputs/runbook_sections.md:3",
+      ".autobot/inputs/runbook_sections.md:9"
+     ],
+     "finding_class": "documentation_mismatch",
+     "finding_id": "fnd:1b39a8bf24d4b7a0923c1a6a404e6763b09100d297248abb7505db903a10d64a",
+     "follow_up": "If the result is revised, correct the predecessor path and briefly state what readme_facts established.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:1b39a8bf24d4b7a0923c1a6a404e6763b09100d297248abb7505db903a10d64a"
+      },
+      "row_sha256": "sha256:e26c306785d060d1ed4b2f72a73ef5686eaf1a03a59b4a0e4cc9f9b93e5b1a90",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "At line 9, the result says the current input inventory maps the predecessor to `readme_facts.md`, but the supplied inventory names `runbook_sections.given.readme_facts.md` at line 6. The result shows scope awareness of readme_facts but does not summarize its repository identity and run-start findings.",
+     "tokens": []
+    }
+   ],
+   "judgment": "ACCEPT_WITH_NOTES",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_a17c7f87dbe982fbe3684d19a61d3587]"
+   },
+   "result": {
+    "byte_count": 7204,
+    "cas": "sha256:07b74142ef2c61c3347bb4bc78056c5ff894807c35408fcff4b68a30be49b164",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5aa7c987a4e3df37664a4db749592967",
+     "sequence_id": "sq_a17c7f87dbe982fbe3684d19a61d3587"
+    },
+    "sha256": "sha256:07b74142ef2c61c3347bb4bc78056c5ff894807c35408fcff4b68a30be49b164"
+   },
+   "review_binding": 1,
+   "reviewed_binding": 3,
+   "reviewed_record": "sha256:5b7580efeec1050dacdf3abdd3c0fc665bbb8a331848e3923f176e8d16bd2e49",
+   "reviewed_sequence_id": "sq_7a67be9e69ebc36e93c82d3e4facb4ff",
+   "sequence_id": "sq_a17c7f87dbe982fbe3684d19a61d3587"
+  }
+ ]
+}

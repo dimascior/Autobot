@@ -1,0 +1,34 @@
+{
+ "id": "D-TF-116",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 18 and 20: the required review structure is an explicit policy, and semantic completion reads its result.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "An objective's reviews follow one-independent-review/v1 unless it declared two-independent-reviews/v1 with it (once, never changed). Under one review the newest governing review decides. Under two, each slot's newest governing review counts, the reviewers must differ from the author and from each other, all must accept, and any rejection rejects. The result (SATISFIED, REJECTED or PENDING) names the exact obligations and judgments it rests on. Semantic completion and the standing allowance's review requirement read it.",
+ "mechanism": [
+  {"path": "src/autobot/review_evidence.py",
+   "commit_contains": "def policy_result(policy_id, slots, author_ids=()):"},
+  {"path": "src/intelligence/review_policy.py",
+   "commit_contains": "def change_policy_result(plan, reviews, policy_id, author_ids=()):"}
+ ],
+ "tests": [
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_under_one_review_the_newest_decides",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_two_reviews_by_distinct_reviewers_that_accept_satisfy_it",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_a_rejection_rejects_it",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_the_same_reviewer_twice_fills_one_requirement",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_an_author_fills_none",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_a_further_independent_review_fills_what_is_missing",
+  "tests/autobot/test_review_evidence.py::PolicyTests::test_no_review_yet_is_pending",
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_one_accepting_review_is_not_enough",
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_the_policy_is_declared_once_with_its_objective"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "REVIEW_POLICY_RESULT", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No policy result existed: OPEN.",
+  "after": "Launch B's permit came from the operator's authorization, and its build unit was retired before the run recorded a change under the policy (C30), so no result was recorded in production: OPEN. The tests show SATISFIED, REJECTED and PENDING."
+ }
+}

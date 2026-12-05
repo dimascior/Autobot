@@ -1,0 +1,174 @@
+{
+ "checks": {
+  "ASSIGNMENTS": {
+   "assignments": 0,
+   "verdict": "PASS"
+  },
+  "C8": {
+   "instructions": 0,
+   "latest_findings": 0,
+   "verdict": "PASS"
+  },
+  "CAS": {
+   "objects_checked": 0,
+   "verdict": "PASS"
+  },
+  "CLOSURE": {
+   "contracts": 0,
+   "fulfillment": "FULFILLED",
+   "objective": "ACTIVE",
+   "own_fulfillment": "FULFILLED",
+   "recorded_by_the_runtime": null,
+   "repairs": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-100/101": {
+   "changes": "NOT_APPLICABLE",
+   "readings": {
+    "CHANGE_REVIEW": "NOT_APPLICABLE",
+    "REVIEW_BEFORE_PUBLICATION": "NOT_APPLICABLE",
+    "SELF_UPDATE_REVIEWED": "NOT_APPLICABLE"
+   },
+   "runs": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-110/119": {
+   "authority": "PASS",
+   "readings": {
+    "ASSIGNMENT_OCCUPANCY": "NOT_APPLICABLE",
+    "DELEGATION_PUBLICATION_SCOPE": "NOT_APPLICABLE",
+    "DEMONSTRATION_CURRENT_SUPPORT": "PASS",
+    "PUBLICATION_AUTHORITY_SOURCE": "NOT_APPLICABLE",
+    "PUBLICATION_AUTHORIZATION_BINDING": "NOT_APPLICABLE",
+    "PUBLICATION_PERMIT_DERIVATION": "NOT_APPLICABLE",
+    "PUBLICATION_REQUEST": "NOT_APPLICABLE",
+    "RETRY_CONTRACT": "NOT_APPLICABLE",
+    "REVIEW_EVIDENCE_GROUNDING": "NOT_APPLICABLE",
+    "REVIEW_OBLIGATION": "NOT_APPLICABLE",
+    "REVIEW_POLICY_RESULT": "NOT_APPLICABLE",
+    "SEAT_CURRENT_SUPPORT": "PASS",
+    "STEWARDSHIP_TRIGGER": "PASS"
+   },
+   "subjects": 8,
+   "verdict": "PASS"
+  },
+  "D-TF-71": {
+   "document": "OPEN",
+   "sessions": [],
+   "verdict": "PASS"
+  },
+  "D-TF-72": {
+   "revisions": [],
+   "verdict": "PASS"
+  },
+  "D-TF-73": {
+   "checked": false,
+   "verdict": "PASS"
+  },
+  "D-TF-82": {
+   "directions": {
+    "delegator_to_later_session": false,
+    "session_to_engineer_to_delegator": false
+   },
+   "failing": [],
+   "mail": "NOT_APPLICABLE",
+   "messages": 0,
+   "notices": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-92": {
+   "publication": "NOT_APPLICABLE",
+   "readings": {
+    "PUBLICATION_WAIT_AUTHORITY": "NOT_APPLICABLE",
+    "PUBLICATION_WAIT_BINDING": "NOT_APPLICABLE",
+    "PUBLICATION_WAIT_CLOSURE": "NOT_APPLICABLE",
+    "PUBLICATION_WAIT_OUTCOME": "NOT_APPLICABLE",
+    "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"
+   },
+   "units": 0,
+   "verdict": "PASS",
+   "waiting": []
+  },
+  "D-TF-94": {
+   "engineering": "NOT_APPLICABLE",
+   "readings": {
+    "ENGINEERING_CLOSURE": "NOT_APPLICABLE",
+    "ENGINEERING_FULFILLMENT": "NOT_APPLICABLE",
+    "ENGINEERING_REVIEW_CURRENT": "NOT_APPLICABLE"
+   },
+   "runs": 0,
+   "verdict": "PASS"
+  },
+  "D-TF-96/97": {
+   "authority_records": 2,
+   "readings": {
+    "SELF_UPDATE_DEPLOYMENT": "PASS",
+    "SELF_UPDATE_EFFECTIVE": "PASS",
+    "SELF_UPDATE_PUBLICATION": "PASS",
+    "STANDING_RECEIPT": "PASS"
+   },
+   "self_update": "PASS",
+   "subjects": 8,
+   "verdict": "PASS"
+  },
+  "ENVELOPE": {
+   "documents": 46,
+   "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+   "verdict": "PASS"
+  },
+  "LOCATORS": {
+   "rows_resolved": 149,
+   "verdict": "PASS"
+  },
+  "REALIZATION": {
+   "family": [
+    "obj-standing-engineering"
+   ],
+   "readings": {
+    "CANDIDATE_CONSTRAINTS": "NOT_APPLICABLE",
+    "DESIGN_CONSTRAINTS": "PASS",
+    "ENGINEERING_REASONING_APPLIED": "NOT_APPLICABLE",
+    "ENGINEERING_ROUTE": "NOT_APPLICABLE",
+    "FINDING_OWNERSHIP": "NOT_APPLICABLE",
+    "OBJECTIVE_CANDIDATE": "NOT_APPLICABLE",
+    "OBJECTIVE_DEDUPLICATION": "NOT_APPLICABLE",
+    "OBJECTIVE_PROMOTION": "NOT_APPLICABLE",
+    "OBJECTIVE_REALIZATION": "NOT_APPLICABLE",
+    "OBJECTIVE_RECURRENCE": "NOT_APPLICABLE",
+    "OBJECTIVE_RELATION": "NOT_APPLICABLE",
+    "ORCHESTRATION_ROUTE": "NOT_APPLICABLE"
+   },
+   "realization": "PASS",
+   "subjects": 0,
+   "verdict": "PASS"
+  },
+  "REALIZATION_RECORDS": {
+   "family": [
+    "obj-standing-engineering"
+   ],
+   "findings": 0,
+   "records": 68,
+   "verdict": "PASS"
+  },
+  "REGRESSION": {
+   "runs": [
+    {
+     "failed": 34,
+     "log": "regression-series-66173a9.log",
+     "new_failures": 0
+    }
+   ],
+   "verdict": "PASS"
+  }
+ },
+ "failures": [],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "tools": {
+  "extract.py": "sha256:40c960154b40daf3dd02be3da7daed45ec2cf6925710e844a01afa3e8a915b6a",
+  "package.py": "sha256:26e4af04d3571adee3de897e138ab8521e431eef5cdafdb2b2a54f6773be7b07",
+  "validate.py": "sha256:751c9aa01a8d796e2bc7a9774f0e42d953b90edb5f2265a8e9a6bcb37a0bbad9",
+  "verify.py": "sha256:547b9dae9abd5f4ef364e80c64574f7282577681a0c2fe4739260df729ad99f6"
+ },
+ "validator": "scan-validator/v2",
+ "verdict": "PASS"
+}

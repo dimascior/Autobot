@@ -918,6 +918,47 @@ class TestApplicatorWithNodes(unittest.TestCase):
             binding = store.engineering_binding_for_node("nd-er")
             self.assertIsNotNone(binding)
             self.assertEqual(binding["question"], "What architecture?")
+            self.assertEqual(store.orchestration_node("nd-er")[
+                "organizational_role"], "ENGINEER")
+        finally:
+            store.close()
+            os.unlink(path)
+
+    def test_a_question_about_contract_work_keeps_who_does_it(self):
+        """Work order 6, launch A: the Delegator asked the Engineer about a
+        build unit, and the question rewrote the unit's role to ENGINEER;
+        its retry then asked for research:engineer, which no worker
+        offers. The question is recorded; the unit's role stays."""
+        store, path = _make_store()
+        try:
+            from autobot.models import instant
+            clock = FakeClock()
+            now = instant(clock.now())
+            store.add_objective("obj-tc", "build it", "op", now)
+            with store.transaction() as cur:
+                store.record_coordinator_decision(
+                    cur, "cd-tc", "obj-tc", "test/v1", "digest-tc",
+                    "ORCHESTRATOR_ELEVATED", {}, None, now)
+                store.create_orchestration_run(
+                    cur, "run-tc", "obj-tc", "cd-tc",
+                    "ORCHESTRATOR_ELEVATED", "coordinator", now)
+                store.create_orchestration_node(
+                    cur, "nd-tc", "run-tc", "research", now,
+                    realization_kind="TASK_CONTRACT",
+                    organizational_role="builder")
+            applicator = OrchestrationApplicator(
+                store, orchestration_id="run-tc")
+            results = applicator.apply([{
+                "class": "REQUEST_ENGINEERING_DECISION",
+                "node_id": "nd-tc",
+                "question": "The session cannot commit: what now?",
+            }], now)
+            self.assertEqual(results[0]["status"], "APPLIED")
+            self.assertEqual(
+                store.engineering_binding_for_node("nd-tc")["question"],
+                "The session cannot commit: what now?")
+            self.assertEqual(store.orchestration_node("nd-tc")[
+                "organizational_role"], "builder")
         finally:
             store.close()
             os.unlink(path)
@@ -1036,7 +1077,9 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
         self.assertIn("nd-1", prompt)
         self.assertIn("RESEARCH", prompt)
 
-    def test_invalid_decisions_filtered(self):
+    def test_what_is_still_invalid_is_kept_to_be_refused(self):
+        """D-TF-109: nothing of an answer disappears. The model is told
+        once; what it gives again is refused by the application."""
         raw = [
             {"class": "CREATE_NODE", "node_key": "valid",
              "work_profile": "RESEARCH",
@@ -1044,8 +1087,10 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
             {"class": "INVALID_CLASS"},
             "not a dict",
         ]
+        prompts = []
 
         def fake_reasoner(prompt):
+            prompts.append(prompt)
             return json.dumps(raw)
 
         policy = OpusOrchestratorPolicy(reasoner=fake_reasoner)
@@ -1054,8 +1099,13 @@ class TestOpusOrchestratorPolicy(unittest.TestCase):
                          "status": "ACTIVE"}],
             projects=[], taskforce_state={})
         result = policy.interpret(view)
-        self.assertEqual(len(result), 1)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn("entry 1 has unknown class 'INVALID_CLASS'", prompts[1])
+        self.assertIn("entry 2 is not an object", prompts[1])
+        self.assertEqual([d["class"] for d in result], [
+            "CREATE_NODE", "INVALID_CLASS", "NOT_A_DECISION"])
         self.assertEqual(result[0]["node_key"], "valid")
+        self.assertEqual(result[2]["entry"], "not a dict")
 
     def test_does_not_delegate_to_engineer(self):
         policy = OpusOrchestratorPolicy()

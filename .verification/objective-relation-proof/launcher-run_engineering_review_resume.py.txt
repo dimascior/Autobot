@@ -1,0 +1,251 @@
+"""Resume the Engineer review proof's objective on the code that corrects what
+held it open (work order 5, 2026-12-03, sections 3 to 7; D-TF-98).
+
+obj-eng-20261203081704 ended its launch (ln_2c3f4d48, code fdd8139) at
+11:35:42Z with every contract finished, three drafts, the last one's examined
+review REJECT, the contract budget spent and one proposal waiting
+(WAIT_FOR_AUTHORITY): the completion guard wanted an examined review of the
+first draft, which the second draft had replaced. Nothing is added here: no
+objective, no contract budget, no permit. What it must show:
+- the Engineer, resumed, may complete its project (the guard wants no review
+  of a replaced draft);
+- the run's fulfillment record names engineering-review/v1, the first two
+  drafts as replaced, and the third draft's REJECT as the review that
+  governs it: not FULFILLED (D-TF-94: ENGINEERING_FULFILLMENT and
+  ENGINEERING_REVIEW_CURRENT PASS after 13c0a1a's era; D-TF-98:
+  ENGINEERING_CLOSURE PASS for the run, the wait's FAIL before it).
+
+    python run_engineering_review_resume.py --check
+    python run_engineering_review_resume.py
+
+CODE: the run checkout, C:\\Users\\dimas\\autobot-o19-run, accepted only at
+BASELINE with no tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: one frozen effective file, written before the first step: the
+live root's config.toml with config.local.toml merged one level deep, and
+BASELINE's Luna route text over it. The live root's files are read, never
+written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator. WALL: one hour.
+
+Refused unless the one active objective is OBJECTIVE.
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The series head: a replaced design holds no project open (b80893a), a
+# session's gate ids are its own (926d37c), scan v11 (29bf6db).
+BASELINE = "29bf6dbbf47db73a410260024f4861044f7919e5"
+OBJECTIVE = "obj-eng-20261203081704"
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+WALL_SECONDS = 3600
+CRITERIA = {
+    "D-TF-98": "the resumed Engineer may complete the project: the guard"
+               " wants no examined review of a replaced draft;"
+               " ENGINEERING_CLOSURE FAIL at the 11:35:42Z wait, PASS for"
+               " the run",
+    "D-TF-94": "the run's record: engineering-review/v1, the first two"
+               " drafts replaced, the third governed by its REJECT review;"
+               " fulfillment COMPLETED_WITH_REJECTED_WORK, never FULFILLED;"
+               " ENGINEERING_FULFILLMENT and ENGINEERING_REVIEW_CURRENT PASS",
+    "cap-36": "no permit is granted by anyone in this launch",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="resume the Engineer review"
+                                             " proof's objective")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    if ROUTE not in ((base.get("routing") or {}).get("routes") or {}):
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    effective = copy.deepcopy(base)
+    effective["routing"]["routes"][ROUTE]["developer_instructions"] = text
+    if (effective.get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on, so a standing"
+                 " permit could publish; this resume needs none")
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": {"source": "%s:config.toml" % BASELINE,
+                    "source_sha256": sha256(git("show",
+                                                "HEAD:config.toml",
+                                                raw=True)),
+                    "keys": ["routing.routes.%s.developer_instructions"
+                             % ROUTE],
+                    "text": dict(instruction_identity(
+                        text.replace("\r\n", "\n").replace("\r", "\n")
+                        .strip()), route=ROUTE)},
+        "mail": (effective.get("mail") or {}).get("enabled", False),
+        "self_update": bool((effective.get("deployment") or {}).get(
+            "self_update")),
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if active != [OBJECTIVE] and not opts.check:
+    sys.exit("refused: the active objectives are %s, not %s alone"
+             % (", ".join(active) or "none", OBJECTIVE))
+permits = ledger(authority_db, "SELECT COUNT(*) FROM permit_state")[0][0]
+waits = [dict(zip(("proposal_id", "status", "created_utc"), row))
+         for row in ledger(plan_db, "SELECT proposal_id, status, created_utc"
+                           " FROM proposals WHERE objective_id = ? AND class"
+                           " = 'WAIT_FOR_AUTHORITY'", (OBJECTIVE,))]
+
+config_path, config_sha, config_record = effective_configuration()
+record = {
+    "experiment": "engineering-review-proof, the resume (work order 5:"
+                  " D-TF-98 and the bounded-reject case in production)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "waits_before": waits,
+    "permit_rows_before": permits,
+    "production": {
+        "objective_id": OBJECTIVE,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": "unchanged (8 contracts, all used)",
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-resume-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+sys.argv = ["intelligence.cli", "--root", DATA, "--config", config_path,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--report", os.path.join(HERE, "closing-resume-%s.json" % stamp)]
+sys.exit(main())

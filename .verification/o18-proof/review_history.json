@@ -1,0 +1,58 @@
+{
+ "document": "review_history.json",
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "reviews": [
+  {
+   "attempt_id": null,
+   "findings": [],
+   "judgment": null,
+   "judgment_rule": "first_line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_740b4251e3c05305685655b2c43f5c39]"
+   },
+   "result": {
+    "byte_count": null,
+    "cas": null,
+    "present": false,
+    "produced_by": {
+     "attempt_id": null,
+     "sequence_id": "sq_740b4251e3c05305685655b2c43f5c39"
+    },
+    "sha256": null
+   },
+   "review_binding": 1,
+   "reviewed_binding": 1,
+   "reviewed_record": "sha256:d57e0be4e7cdcb7ab1eb71930ec1273ddb142652ed1d847e28e4fed9460d23d5",
+   "reviewed_sequence_id": "sq_1f759054a9c919886bf3889edbd8bbf3",
+   "sequence_id": "sq_740b4251e3c05305685655b2c43f5c39"
+  },
+  {
+   "attempt_id": null,
+   "findings": [],
+   "judgment": null,
+   "judgment_rule": "first_line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_9a6f1cb802660580e53e7cc5ff335297]"
+   },
+   "result": {
+    "byte_count": null,
+    "cas": null,
+    "present": false,
+    "produced_by": {
+     "attempt_id": null,
+     "sequence_id": "sq_9a6f1cb802660580e53e7cc5ff335297"
+    },
+    "sha256": null
+   },
+   "review_binding": 2,
+   "reviewed_binding": 2,
+   "reviewed_record": "sha256:544361b1484dbb8b464d846a67fe05b6586e642238c29ee4c935df525bd5cb4e",
+   "reviewed_sequence_id": "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+   "sequence_id": "sq_9a6f1cb802660580e53e7cc5ff335297"
+  }
+ ]
+}

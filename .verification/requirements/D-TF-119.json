@@ -1,0 +1,26 @@
+{
+ "id": "D-TF-119",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), section 25, and correction C25: Taskforce views tell current occupancy apart from work waiting for authority, preserved history and settled history.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "Every assignment has exactly one place: CURRENT_OCCUPANCY (SELECTED, DISPATCHED or EXECUTING: it uses its specialist now), WAITING_AUTHORITY (COLLECTED, its sequence VERIFIED, COMMITTING or COMMITTED), STRANDED_HISTORICAL (COLLECTED, its binding FAILED or SUPERSEDED, kept for evidence) or SETTLED_HISTORY. Availability reads current occupancy only. Every assignment stays queryable.",
+ "mechanism": [
+  {"path": "src/intelligence/query.py",
+   "commit_contains": "def assignment_occupancy(plan, ro):"}
+ ],
+ "tests": [
+  "tests/autobot/test_seat_support.py::OccupancyTests::test_every_assignment_is_in_exactly_one_place",
+  "tests/autobot/test_seat_support.py::OccupancyTests::test_a_collected_assignment_occupies_nobody",
+  "tests/autobot/test_seat_support.py::OccupancyTests::test_a_running_assignment_occupies_its_specialist"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "ASSIGNMENT_OCCUPANCY", "era_basis": "attempt_created"}
+ ],
+ "expectations": {
+  "before": "Every assignment made before the era has exactly one place, and none of the old COLLECTED ones counts as occupying its specialist: PASS (the reading derives places from records that were always there).",
+  "after": "Every assignment made since launch A has exactly one place: PASS."
+ }
+}

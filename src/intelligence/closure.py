@@ -18,7 +18,8 @@ is COMPLETED, or CANCELLED by the Delegator's RETIRE_UNIT with a reason.
 An admitted contract is discharged when its sequence is COMPLETED or
 authority-terminal (SUPERSEDED, ABANDONED, DELEGATION_REVOKED), or when the
 plan replaced or retired it (its binding is FAILED or SUPERSEDED) and no
-attempt of it is in flight. Orchestrated research is covered by the run's
+attempt of it is in flight (a finished attempt of a halted sequence is not:
+``attempts_in_flight``). Orchestrated research is covered by the run's
 rule (I-14: an examined review of it, or of a unit that consumes it), not
 by a review of its own record, so one finished review that examined
 nothing does not hold the objective open when another covers the unit.
@@ -28,15 +29,319 @@ import json
 
 from .prompts import ACCEPTING_JUDGMENTS, JUDGMENT_REJECT
 from .query import (
+    REVIEW_CLASS,
     completion_obligations_from_work,
+    design_answers,
     review_judgment_of_sequence,
     review_verdict_of_sequence,
     tasks,
     unexamined_reviews,
 )
+from .realization import (
+    CONSTRAINTS_WITHOUT_DESIGN_PLANNER,
+    admission_findings,
+)
 
 # A node that needs nothing more: done, or retired with a reason.
 DONE_NODE_STATES = ("COMPLETED", "CANCELLED")
+
+# D-TF-75 (B26): a completed run's fulfillment, kept apart from its
+# lifecycle. Pilot 4's objective read COMPLETE when the driver's end state
+# retired its rejected synthesis after the contracts budget refused the
+# revision: the lifecycle ended, the work was not done.
+FULFILLED = "FULFILLED"
+LIMIT_EXHAUSTED = "LIMIT_EXHAUSTED"
+COMPLETED_WITH_RETIRED_UNITS = "COMPLETED_WITH_RETIRED_UNITS"
+COMPLETED_WITH_REJECTED_WORK = "COMPLETED_WITH_REJECTED_WORK"
+COMPLETED_WITH_UNREVIEWED_WORK = "COMPLETED_WITH_UNREVIEWED_WORK"
+# Work order 2026-12-02, phase 11: the run's own work is done, and an
+# objective it REQUIRES (candidates.REQUIRED_BY) is not yet fulfilled.
+AWAITING_REQUIRED_OBJECTIVES = "AWAITING_REQUIRED_OBJECTIVES"
+FULFILLMENT_STATES = (FULFILLED, LIMIT_EXHAUSTED, COMPLETED_WITH_RETIRED_UNITS,
+                      COMPLETED_WITH_REJECTED_WORK,
+                      COMPLETED_WITH_UNREVIEWED_WORK,
+                      AWAITING_REQUIRED_OBJECTIVES)
+OUTCOME_KEY = "outcome:"
+REPAIRS_SPENT = "the objective's repairs budget is spent"
+
+
+def fulfillment_of(plan, run, retired, rejected, unreviewed, blocked):
+    """D-TF-75: whether a run that has completed fulfilled its engineering
+    obligations. FULFILLED when nothing was retired, rejected, left
+    unreviewed or left without an admitted command;
+    LIMIT_EXHAUSTED when work was retired or left rejected and a budget
+    refused what it needed since the run began (a contract, or a repair);
+    else COMPLETED_WITH_RETIRED_UNITS, COMPLETED_WITH_REJECTED_WORK or
+    COMPLETED_WITH_UNREVIEWED_WORK, in that order. Returns the record the
+    completion keeps: {lifecycle, fulfillment, basis}."""
+    refused = [dict(r) for r in plan.conn.execute(
+        "SELECT proposal_id, class, note, created_utc FROM proposals"
+        " WHERE objective_id = ? AND status = 'REJECTED'"
+        " AND created_utc >= ? AND (note LIKE 'budget:%' OR note LIKE ?)"
+        " ORDER BY created_utc, proposal_id",
+        (run["objective_id"], run.get("created_utc") or "",
+         REPAIRS_SPENT + "%")).fetchall()]
+    # PROP-46 (DEC-56): a unit retired while it waited to be staffed on a
+    # spent budget (O17) was refused by that budget too, whether the
+    # Delegator retired it or the driver's end state did (DEC-36).
+    for r in plan.conn.execute(
+            "SELECT proposal_id, class, body, created_utc FROM proposals"
+            " WHERE objective_id = ? AND class = 'RETIRE_UNIT' AND status ="
+            " 'APPLIED' AND created_utc >= ? ORDER BY created_utc,"
+            " proposal_id", (run["objective_id"],
+                             run.get("created_utc") or "")).fetchall():
+        try:
+            body = json.loads(r["body"] or "{}")
+        except ValueError:
+            continue
+        reason = body.get("reason") or ""
+        if body.get("outcome") == "O17" and "budget is spent" in reason:
+            refused.append({"proposal_id": r["proposal_id"],
+                            "class": r["class"],
+                            "note": "waiting for staffing: %s" % reason,
+                            "created_utc": r["created_utc"]})
+    if not (retired or rejected or unreviewed or blocked):
+        status = FULFILLED
+    elif refused and (retired or rejected):
+        status = LIMIT_EXHAUSTED
+    elif retired:
+        status = COMPLETED_WITH_RETIRED_UNITS
+    elif rejected:
+        status = COMPLETED_WITH_REJECTED_WORK
+    else:
+        status = COMPLETED_WITH_UNREVIEWED_WORK
+    basis = {"retired": [r.get("node_key") for r in retired],
+             "rejected": [r.get("node_key") for r in rejected],
+             "unreviewed": list(unreviewed),
+             "no_command_units": list(blocked),
+             "refused_for_budget": [
+                 {"proposal_id": r["proposal_id"],
+                  "class": r["class"], "note": r["note"]}
+                 for r in refused]}
+    # D-TF-108: what the admission found of the objective's design
+    # constraints, that no planner on its route reads them, is part of what
+    # its fulfillment rests on.
+    unread = [f["statement"]
+              for f in admission_findings(plan, run["objective_id"])
+              if f["kind"] == CONSTRAINTS_WITHOUT_DESIGN_PLANNER]
+    if unread:
+        basis["constraints_no_planner_read"] = unread
+    # OBJECTIVE_RELATION (phase 11): the objectives this one REQUIRES are
+    # part of its fulfillment basis. While one is not fulfilled, work done
+    # here is not the objective fulfilled. A DISCOVERED_BY child never
+    # appears here.
+    required = required_basis(plan, run.get("objective_id"))
+    if required:
+        basis["required_objectives"] = required
+        # What the run's own work came to, apart from what it awaits: the
+        # objective is fulfilled once what it requires is
+        # (candidates.objective_fulfillment derives that again later; the
+        # record here is the state at the completion).
+        basis["own_fulfillment"] = status
+        if status == FULFILLED and any(
+                r["fulfillment"] != FULFILLED for r in required):
+            status = AWAITING_REQUIRED_OBJECTIVES
+    return {"lifecycle": "COMPLETED", "fulfillment": status, "basis": basis}
+
+
+GIVEN_UP_STATES = ("ABANDONED", "DELEGATION_REVOKED")
+
+# D-TF-94 (work order 5): an engineering objective's semantic completion.
+# The Engineer decides when its project closes (PROJECT_COMPLETE); whether
+# the objective is fulfilled follows its independent reviews. The
+# realization proof's design objective closed after three REJECT reviews
+# and was recorded FULFILLED: PROJECT_COMPLETE, review ACCEPT and
+# FULFILLED are three different facts.
+ENGINEERING_REVIEW_POLICY = "engineering-review/v1"
+DESIGN_ACCEPTED = "ACCEPTED"
+DESIGN_REJECTED = "REJECTED"
+DESIGN_UNREVIEWED = "UNREVIEWED"
+
+
+# D-TF-100 (work order 5): the same on the orchestrated path. A source
+# change its run had reviewed is governed by those reviews, as research is
+# (I-14, I-25). Until then only research was: a run whose review rejected a
+# change completed FULFILLED. A change of the standing objective's work must
+# have a review (D-TF-101).
+CHANGE_REVIEW_POLICY = "change-review/v1"
+CHANGE_ACCEPTED, CHANGE_REJECTED, CHANGE_UNREVIEWED = (
+    DESIGN_ACCEPTED, DESIGN_REJECTED, DESIGN_UNREVIEWED)
+
+
+def _review_identity(row):
+    attempts = row.get("attempts") or []
+    return {"sequence_id": row.get("sequence_id"),
+            "proposal_id": row.get("proposal_id"),
+            "attempt_id": attempts[-1]["attempt_id"] if attempts else None,
+            "verdict": row.get("review_verdict"),
+            "judgment": row.get("review_judgment"),
+            "reviews_record": row.get("reviews_record")}
+
+
+def engineering_review_state(plan, work):
+    """D-TF-94: the semantic completion of an objective's engineering work,
+    read from its admitted work alone (``query.tasks`` rows, in proposal
+    order), the same on every derivation.
+
+    A design is a non-review contract of the objective that froze a record;
+    a review is a REQUEST_REVIEW of a record. A review applies when it
+    finished (COMPLETED), examined the work (EXAMINED), stated a judgment,
+    and its frozen ``review_of`` names a design record of this objective.
+    Every other finished review is named as excluded, with why (it
+    reviewed no work of this objective, did not examine it, or stated no
+    judgment).
+
+    A design is superseded when a later design of the objective answers a
+    review of it (``query.design_answers``): the later proposal names one of
+    that review's findings in its provenance, or was made in the Engineer
+    cycle that consumed one (findings.consumed_in_cycle;
+    proposals.cycle_id). A review that did not examine the work, or judged
+    nothing, is answered only by naming its findings (D-TF-98). A review
+    that reported no finding cannot be answered. The current designs are
+    those that were reviewed or revise a reviewed design, and were not
+    superseded. Each current design is governed by its newest applicable
+    review: ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES), REJECTED (REJECT), or
+    UNREVIEWED (none yet).
+
+    The policy applies (``required``) once the objective subjected one of
+    its designs to an independent review; it is ``satisfied`` when every
+    current design is ACCEPTED."""
+    designs, order = {}, {}
+    for index, row in enumerate(work):
+        if row.get("class") == REVIEW_CLASS or not row.get("record_hash") \
+                or not row.get("sequence_id"):
+            continue
+        designs[row["record_hash"]] = row
+        order[row["record_hash"]] = index
+    applicable, excluded, targeted = {}, [], set()
+    for index, row in enumerate(work):
+        if row.get("class") != REVIEW_CLASS or row.get("state") != "COMPLETED":
+            continue
+        target = row.get("reviews_record")
+        if target in designs:
+            targeted.add(target)
+        why = None
+        if target not in designs:
+            why = "it reviews no design record of this objective"
+        elif row.get("review_verdict") != "EXAMINED":
+            why = "it did not examine the work (%s)" % (
+                row.get("review_verdict") or "nothing stated")
+        elif row.get("review_judgment") is None:
+            why = "it stated no judgment"
+        elif row.get("review_governs") is False:
+            # Work order 6 (D-TF-114): its facts did not hold.
+            why = "its evidence did not hold at the revision it reviewed"
+        if why is not None:
+            excluded.append(dict(_review_identity(row), reason=why))
+            continue
+        applicable.setdefault(target, []).append((index, row))
+    superseded_by, revisions = {}, set()
+    for record, answers in design_answers(plan, work).items():
+        superseded_by[record] = designs[answers[0]].get("sequence_id")
+        revisions.update(answers)
+    required = bool(targeted)
+    lineage = sorted(targeted | revisions | set(superseded_by),
+                     key=lambda record: order[record])
+    entries = []
+    for record in lineage:
+        row = designs[record]
+        reviews = applicable.get(record) or []
+        governing = max(reviews, key=lambda pair: pair[0])[1] \
+            if reviews else None
+        if governing is None:
+            state = DESIGN_UNREVIEWED
+        elif governing.get("review_judgment") in ACCEPTING_JUDGMENTS:
+            state = DESIGN_ACCEPTED
+        else:
+            state = DESIGN_REJECTED
+        entries.append({
+            "sequence_id": row.get("sequence_id"),
+            "proposal_id": row.get("proposal_id"),
+            "record_hash": record,
+            "current": record not in superseded_by,
+            "superseded_by": superseded_by.get(record),
+            "state": state,
+            "review": _review_identity(governing) if governing else None,
+            "reviews": [r.get("sequence_id") for _i, r in reviews]})
+    current = [e for e in entries if e["current"]]
+    return {"policy": ENGINEERING_REVIEW_POLICY,
+            "required": required,
+            "satisfied": bool(required and current and all(
+                e["state"] == DESIGN_ACCEPTED for e in current)),
+            "designs": entries,
+            "excluded_reviews": excluded}
+
+
+def engineer_run_outcome(plan, ro, run):
+    """D-TF-75 for an ENGINEER_ELEVATED run, which completes with its
+    objective: the Engineer completed that objective under the closure
+    check (no work unfinished, every review examined). The check counts
+    work given up (ABANDONED, DELEGATION_REVOKED) as discharged, yet it was
+    never done: it is the run's retired work, and the run is not FULFILLED
+    (work order 2026-12-02, phase 20 review). Each reviewed record's latest
+    judgment is named in the basis. An objective the run's objective
+    REQUIRES holds it back (phase 11).
+
+    D-TF-94: once the objective subjected a design to an independent
+    review, its fulfillment follows ``engineering_review_state``. A current
+    design whose governing review judged REJECT is rejected work (the run is
+    COMPLETED_WITH_REJECTED_WORK, or LIMIT_EXHAUSTED when a budget refused
+    what it needed), one with no applicable review is unreviewed work; the
+    Engineer's PROJECT_COMPLETE still closes the organizational work. The
+    basis names the policy, the project, and each design with the review
+    that governs it."""
+    from .query import tasks
+    work = tasks(plan, ro, run["objective_id"]) if ro is not None else []
+    given_up = [{"node_key": w["sequence_id"]} for w in work
+                if w.get("sequence_id") and w.get("state") in GIVEN_UP_STATES]
+    judged = {}
+    for w in work:
+        if w.get("reviews_record") and w.get("review_judgment"):
+            judged[w["reviews_record"]] = w["review_judgment"]
+    review = engineering_review_state(plan, work)
+    rejected, unreviewed = [], []
+    if review["required"]:
+        for entry in review["designs"]:
+            if not entry["current"]:
+                continue
+            if entry["state"] == DESIGN_REJECTED:
+                rejected.append({"node_key": entry["sequence_id"]})
+            elif entry["state"] == DESIGN_UNREVIEWED:
+                unreviewed.append(entry["sequence_id"])
+    outcome = fulfillment_of(plan, run, given_up, rejected, unreviewed, [])
+    outcome["basis"]["review_judgments"] = sorted(
+        [record, judgment] for record, judgment in judged.items())
+    if review["required"]:
+        projects = [r["project_id"] for r in plan.conn.execute(
+            "SELECT project_id FROM projects WHERE objective_id = ? ORDER BY"
+            " ordinal", (run["objective_id"],)).fetchall()]
+        outcome["basis"]["completion_policy"] = ENGINEERING_REVIEW_POLICY
+        outcome["basis"]["engineering_review"] = dict(
+            review, objective_id=run["objective_id"], projects=projects)
+    return outcome
+
+
+def required_basis(plan, objective_id):
+    """The objectives ``objective_id`` REQUIRES, each with its semantic
+    fulfillment now (candidates.objective_fulfillment); [] when none."""
+    if not objective_id:
+        return []
+    from . import candidates
+    out = []
+    for child in candidates.required_children(plan, objective_id):
+        state = candidates.objective_fulfillment(plan, child,
+                                                 _seen={objective_id})
+        out.append({"objective_id": child,
+                    "fulfillment": state.get("fulfillment")})
+    return out
+
+
+def run_outcome(plan, orchestration_id):
+    """The outcome a completed run recorded (D-TF-75), or None (a run that
+    is open, or that completed before B26)."""
+    row = plan.conn.execute("SELECT value FROM meta WHERE key = ?",
+                            (OUTCOME_KEY + orchestration_id,)).fetchone()
+    return json.loads(row["value"]) if row else None
 
 
 _NODE_COMPLETION_RULES = {
@@ -154,6 +459,10 @@ def can_complete_run(plan, ro, orchestration_id, end_state=False,
                                             r["review_key"])
                             for r in rejected)),
                     objective_id)
+        left = [c for c in reviewed_changes(plan, nodes)
+                if c["state"] != CHANGE_ACCEPTED]
+        if left:
+            return False, left_changes_words(left), objective_id
         blocked = no_command_units(plan, ro, store, nodes)
         if blocked:
             return (False,
@@ -176,13 +485,21 @@ def _is_review_unit(node):
     return (node.get("organizational_role") or "").lower() == "reviewer"
 
 
-def _research_units(nodes):
+def _research_units(nodes, plan=None):
     # A retired unit needs no review: it was given up, with its reason.
+    # Work order 7: a research-fabric stream's unit is evidence for the
+    # Engineer and the Delegator, read through its question's
+    # CorroborationView, never an accepted result a review must cover.
+    fabric = set()
+    if plan is not None:
+        from .research_fabric import research_node_ids
+        fabric = research_node_ids(plan)
     return [n for n in nodes
             if n.get("realization_kind") == "TASK_CONTRACT"
             and n.get("work_profile") == "RESEARCH"
             and n.get("status") != "CANCELLED"
-            and not _is_review_unit(n)]
+            and not _is_review_unit(n)
+            and n["node_id"] not in fabric]
 
 
 def _judged_reviews(plan, nodes):
@@ -200,6 +517,12 @@ def _judged_reviews(plan, nodes):
             continue
         judgment = review_judgment_of_sequence(plan, sequence_id)
         if judgment is None:
+            continue
+        # Work order 6 (D-TF-114): a review bound to an obligation governs
+        # only once its facts were grounded; one whose facts did not hold
+        # stays on record and governs nothing.
+        from .review_policy import review_governs
+        if not review_governs(plan, sequence_id):
             continue
         inbound = plan.edges_for_node(node["node_id"], "inbound")
         reviewed = [e for e in inbound
@@ -284,7 +607,7 @@ def unreviewed_research_units(plan, nodes):
     granularities of OPEN-8 cover every unit. A review that said
     NOT_EXAMINED, nothing, or no judgment covers none. A unit its review
     rejected is not listed here: ``rejected_research_units`` names it."""
-    research = _research_units(nodes)
+    research = _research_units(nodes, plan)
     if not research:
         return []
     judged = _judged_reviews(plan, nodes)
@@ -305,7 +628,7 @@ def rejected_research_units(plan, nodes):
     """DEC-25 (I-25, I-26): the research units whose newest examined review
     of them judged REJECT, each with that review: ``{"node", "review",
     "review_key", "review_sequence_id"}``, in node order."""
-    research = _research_units(nodes)
+    research = _research_units(nodes, plan)
     if not research:
         return []
     newest = _newest_judgments(_judged_reviews(plan, nodes))
@@ -317,6 +640,136 @@ def rejected_research_units(plan, nodes):
         out.append({"node": node, "review": review["node"],
                     "review_key": review["node"].get("node_key"),
                     "review_sequence_id": review["sequence_id"]})
+    return out
+
+
+def _change_units(nodes):
+    """The source changes of a run: its contract units whose profile makes
+    them SOURCE_MODIFYING (workstream_bridge), reviews and units given up
+    excepted."""
+    from autobot.work_profile import default_finalization_class
+    return [n for n in nodes
+            if n.get("realization_kind") == "TASK_CONTRACT"
+            and n.get("status") != "CANCELLED"
+            and not _is_review_unit(n)
+            and n.get("work_profile")
+            and default_finalization_class(n["work_profile"]) ==
+            "SOURCE_MODIFYING"]
+
+
+def _live_reviews(plan, nodes, node):
+    """The review units of a run that review ``node`` directly and were not
+    retired."""
+    from .outcomes import _reviews_unit, live_edges
+    by_id = {n["node_id"]: n for n in nodes}
+    out = []
+    for edge in live_edges(plan, node["node_id"], "outbound"):
+        review = by_id.get(edge["target_node_id"])
+        if review is not None and review.get("status") != "CANCELLED" and \
+                _reviews_unit(plan, review, edge):
+            out.append(review)
+    return out
+
+
+def reviewed_changes(plan, nodes):
+    """D-TF-100: each source change of an orchestrated run that its reviews
+    govern, in node order: one the run had reviewed, and every one of the
+    standing objective's work, which must be (``required``). Its newest
+    finished review that examined it and stated a judgment makes it
+    ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES) or REJECTED; without one it is
+    UNREVIEWED. A change run again is reviewed again: its reviews' bindings
+    follow it, so an earlier result's judgment never counts for it."""
+    changes = _change_units(nodes)
+    if not changes:
+        return []
+    from autobot import review_evidence as rev
+    from .problems import review_before_publication
+    from .review_policy import change_policy_result, policy_of
+    judged = _judged_reviews(plan, nodes)
+    newest = _newest_judgments(judged)
+    out = []
+    for node in changes:
+        run = plan.orchestration_run(node.get("orchestration_id") or "") \
+            if hasattr(plan, "orchestration_run") else None
+        objective_id = (run or {}).get("objective_id")
+        required = review_before_publication(plan, objective_id)
+        if not required and not _live_reviews(plan, nodes, node):
+            continue
+        binding = plan.authority_binding_for_node(node["node_id"]) or {}
+        review = newest.get(node["node_id"])
+        policy_id = policy_of(plan, objective_id)
+        result = None
+        if policy_id != rev.ONE_REVIEW:
+            # Work order 6 (D-TF-116): a policy of more than one review is
+            # satisfied by each of its slots' governing reviews, by
+            # reviewers independent of the change and of each other.
+            mine = [r for r in judged if node["node_id"] in r["reviews"]]
+            authors = [row[0] for row in plan.conn.execute(
+                "SELECT specialist_id FROM project_assignments WHERE"
+                " sequence_id = ? AND status != 'ABANDONED'",
+                (binding.get("sequence_id"),)).fetchall()]
+            result = change_policy_result(plan, mine, policy_id, authors)
+            state = {rev.SATISFIED: CHANGE_ACCEPTED,
+                     rev.REJECTED: CHANGE_REJECTED}.get(
+                         result["result"], CHANGE_UNREVIEWED)
+        elif review is None:
+            state = CHANGE_UNREVIEWED
+        elif review["judgment"] in ACCEPTING_JUDGMENTS:
+            state = CHANGE_ACCEPTED
+        else:
+            state = CHANGE_REJECTED
+        entry = {
+            "node": node, "state": state, "required": required,
+            "sequence_id": binding.get("sequence_id"),
+            "record_hash": binding.get("record_hash"),
+            "review": review["node"] if review else None,
+            "review_key": review["node"].get("node_key") if review else None,
+            "review_sequence_id": review["sequence_id"] if review else None,
+            "judgment": review["judgment"] if review else None,
+            "policy": policy_id}
+        if result is not None:
+            entry["policy_result"] = result
+        out.append(entry)
+    return out
+
+
+def left_changes_words(changes):
+    """Why source changes hold a run open, in words."""
+    unreviewed = [c["node"].get("node_key") or c["node"]["node_id"]
+                  for c in changes if c["state"] == CHANGE_UNREVIEWED]
+    rejected = ["%s (by %s)" % (c["node"].get("node_key"), c["review_key"])
+                for c in changes if c["state"] == CHANGE_REJECTED]
+    words = []
+    if unreviewed:
+        words.append("%d source change(s) without an EXAMINED review that"
+                     " accepts it: %s" % (len(unreviewed),
+                                          ", ".join(unreviewed)))
+    if rejected:
+        words.append("%d source change(s) their review rejected: %s" % (
+            len(rejected), ", ".join(rejected)))
+    return "; ".join(words)
+
+
+def change_review_basis(changes):
+    """What a completed run records of its reviewed changes (D-TF-100): the
+    policy, and each change with the review that governs it."""
+    out = {"policy": CHANGE_REVIEW_POLICY, "changes": []}
+    for c in changes:
+        entry = {"node_key": c["node"].get("node_key"),
+                 "sequence_id": c["sequence_id"],
+                 "record_hash": c["record_hash"],
+                 "required": c["required"], "state": c["state"],
+                 "review_key": c["review_key"],
+                 "review_sequence_id": c["review_sequence_id"],
+                 "judgment": c["judgment"]}
+        # Work order 6 (D-TF-116): the review policy, and under one of more
+        # than one review its result, with the exact obligations, reviews
+        # and judgments that decided it.
+        if c.get("policy"):
+            entry["review_policy"] = c["policy"]
+        if c.get("policy_result"):
+            entry["policy_result"] = c["policy_result"]
+        out["changes"].append(entry)
     return out
 
 
@@ -393,6 +846,44 @@ def record_judgment(plan, node_id, record_hash):
     return best[1] if best else None
 
 
+def design_judgment(plan, ro, sequence_id):
+    """D-TF-106: the newest judgment a finished, examined review stated on
+    exactly the record of work no orchestration unit realizes (the
+    Engineer's own), with that review's sequence: ``{"judgment",
+    "review_sequence_id"}``; None when none did. Whether a later design
+    replaced it plays no part: a demonstration is of that result."""
+    if ro is None or not sequence_id:
+        return None
+    mine = ro.execute("SELECT record_hash FROM sequences WHERE sequence_id"
+                      " = ?", (sequence_id,)).fetchone()
+    if mine is None or not mine["record_hash"]:
+        return None
+    best = None
+    for p in plan.conn.execute(
+            "SELECT sequence_id, body FROM proposals WHERE class = ? AND"
+            " sequence_id IS NOT NULL ORDER BY created_utc, rowid",
+            (REVIEW_CLASS,)).fetchall():
+        try:
+            review_of = (json.loads(p["body"] or "{}") or {}).get("review_of")
+        except (TypeError, ValueError):
+            continue
+        if isinstance(review_of, dict):
+            review_of = review_of.get("record_hash")
+        if review_of != mine["record_hash"]:
+            continue
+        state = ro.execute("SELECT state FROM sequences WHERE sequence_id"
+                           " = ?", (p["sequence_id"],)).fetchone()
+        if state is None or state["state"] != "COMPLETED" or \
+                review_verdict_of_sequence(
+                    plan, p["sequence_id"]) != "EXAMINED":
+            continue
+        judgment = review_judgment_of_sequence(plan, p["sequence_id"])
+        if judgment is not None:
+            best = {"judgment": judgment,
+                    "review_sequence_id": p["sequence_id"]}
+    return best
+
+
 def can_complete_objective(plan, ro, objective_id):
     """Whether an objective may be marked COMPLETE.
 
@@ -410,19 +901,42 @@ def _binding_of_sequence(plan, sequence_id):
     return plan.authority_binding_for_sequence(sequence_id)
 
 
+def attempts_in_flight(item):
+    """The attempts of one admitted contract (a ``query.task`` row) whose
+    outcome is still coming: a session launched or running, or a finished
+    attempt on its way through evidence and verification.
+
+    Authority moves nothing of a halted sequence again by itself, so a
+    finished attempt of one is not in flight. A halt in verification (t-s12:
+    an environment mismatch, an inconclusive assertion) leaves its attempt
+    EVIDENCE_COMPLETE for good; counted as in flight, the sequence the plan
+    replaced would never be discharged and its run could never complete
+    (the B26 production run, 2026-12-01: "3 unfinished").
+
+    O18 (2026-12-03): an attempt FINISHED beside a sequence still EXECUTING
+    froze no candidate, and nothing moves it again; counted as in flight,
+    the unit the plan retired or revised would hold its run open (the
+    realization proof's implement-fix, "1 unfinished")."""
+    from .outcomes import (
+        IN_FLIGHT_ATTEMPTS, SESSION_ATTEMPTS, SESSION_ONLY_SEQUENCES)
+    coming = SESSION_ATTEMPTS \
+        if item.get("state") in SESSION_ONLY_SEQUENCES \
+        else IN_FLIGHT_ATTEMPTS
+    return [a for a in item.get("attempts") or []
+            if a.get("state") in coming]
+
+
 def discharged(plan, item):
     """DEC-20: whether one admitted contract (a ``query.task`` row) needs
     nothing more — COMPLETED or authority-terminal, or replaced or retired
     by the plan with no attempt of it in flight."""
-    from .outcomes import (
-        DISCHARGING_STATES, IN_FLIGHT_ATTEMPTS, REPLACED_BINDINGS)
+    from .outcomes import DISCHARGING_STATES, REPLACED_BINDINGS
     if item.get("state") in DISCHARGING_STATES:
         return True
     binding = _binding_of_sequence(plan, item.get("sequence_id"))
     if binding is None or binding.get("status") not in REPLACED_BINDINGS:
         return False
-    return not any(a.get("state") in IN_FLIGHT_ATTEMPTS
-                   for a in item.get("attempts") or [])
+    return not attempts_in_flight(item)
 
 
 def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
@@ -451,6 +965,7 @@ def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
     unreviewed = []
     rejected = []
     blocked = []
+    changes = []
     if hasattr(plan, "active_orchestration_runs"):
         for run in plan.active_orchestration_runs(objective_id):
             nodes = plan.orchestration_nodes(run["orchestration_id"])
@@ -472,12 +987,17 @@ def _full_obligations(plan, ro, objective_id, end_state=False, store=None):
                 blocked.extend(
                     b["node"].get("node_key") or b["node"]["node_id"]
                     for b in no_command_units(plan, ro, store, nodes))
+                for c in reviewed_changes(plan, nodes):
+                    if c["state"] != CHANGE_ACCEPTED:
+                        changes.append(c)
     if pending_nodes:
         result["pending_nodes"] = pending_nodes
         result["eligible"] = False
     named = False
     for key, units in (("unreviewed_research", unreviewed),
                        ("rejected_research", rejected),
+                       ("unaccepted_changes", [left_changes_words(changes)]
+                        if changes else []),
                        ("no_command_units", blocked)):
         if units:
             result[key] = units
@@ -510,6 +1030,8 @@ def _format_reasons(obligations):
     if obligations.get("rejected_research"):
         reasons.append("research its review rejected: %s" % ", ".join(
             obligations["rejected_research"]))
+    if obligations.get("unaccepted_changes"):
+        reasons += obligations["unaccepted_changes"]
     if obligations.get("no_command_units"):
         reasons.append("units whose session admitted no command: %s"
                        % ", ".join(obligations["no_command_units"]))

@@ -1,0 +1,135 @@
+{
+ "authority_journal_head": [
+  8966,
+  "sha256:c70ec5bc9f0f90ab5c819736977d58207d4a6c0ab314246ca106aea3e37c108c",
+  "2026-12-02T01:43:45.249Z"
+ ],
+ "bounds": {
+  "autobot.db": {
+   "attempt_artifacts": [
+    68,
+    68
+   ],
+   "attempt_receipts": [
+    68,
+    68
+   ],
+   "attempt_verifications": [
+    252,
+    252
+   ],
+   "attempts": [
+    69,
+    69
+   ],
+   "instance_lease": [
+    1,
+    1
+   ],
+   "journal_head": [
+    8966,
+    "sha256:c70ec5bc9f0f90ab5c819736977d58207d4a6c0ab314246ca106aea3e37c108c"
+   ],
+   "records": [
+    74,
+    74
+   ],
+   "sequences": [
+    74,
+    74
+   ],
+   "transition_journal": [
+    8966,
+    8966
+   ]
+  },
+  "intelligence.db": {
+   "cycles": [
+    43,
+    43
+   ],
+   "driver_lease": [
+    null,
+    0
+   ],
+   "findings": [
+    224,
+    224
+   ],
+   "objectives": [
+    7,
+    7
+   ],
+   "orchestration_authority_bindings": [
+    74,
+    74
+   ],
+   "orchestration_nodes": [
+    49,
+    49
+   ],
+   "orchestration_reasoning": [
+    112,
+    112
+   ],
+   "orchestration_runs": [
+    7,
+    7
+   ],
+   "planning_events": [
+    8966,
+    443
+   ],
+   "project_assignments": [
+    69,
+    69
+   ],
+   "proposals": [
+    104,
+    104
+   ],
+   "workforce_events": [
+    688,
+    162
+   ]
+  }
+ },
+ "copies": {
+  "autobot.db": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans\\drv-20261202T014410Z-end\\snapshots\\autobot.db",
+  "intelligence.db": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans\\drv-20261202T014410Z-end\\snapshots\\intelligence.db"
+ },
+ "document": "snapshot_identity.json",
+ "freeze": {
+  "basis": "no driver lease row in the copy",
+  "class": "lease-absent"
+ },
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "guard": {
+  "by": null,
+  "moved": [],
+  "note": "an earlier capture: no bounds were recorded with its copies",
+  "result": "UNGUARDED"
+ },
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/snapshot"
+ },
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "snapshot": {
+  "autobot.db": {
+   "byte_count": 12267520,
+   "page_count": 2995,
+   "page_size": 4096,
+   "schema_version": "10",
+   "sha256": "sha256:3c7dc5a0c9ebe32dc313c811eecc59bd6aed0b0fcd197b5d90667dd7b4406390"
+  },
+  "intelligence.db": {
+   "byte_count": 5296128,
+   "page_count": 1293,
+   "page_size": 4096,
+   "schema_version": "8",
+   "sha256": "sha256:3442faf03a065c239e53f3125adef6440780669641bbb93eda5824ba7aea90ab"
+  }
+ }
+}

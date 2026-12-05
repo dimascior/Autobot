@@ -1,0 +1,34 @@
+{
+ "id": "D-TF-100",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 4, 11, 24 and 29: independent review is a semantic gate, not advisory evidence, and fulfillment is reported truthfully. D-TF-94 made it so for an engineering objective's designs; this is the orchestrated path's source changes.",
+ "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+ "requirement": "In an ORCHESTRATOR_ELEVATED run, a source change the run had reviewed is governed by the newest finished review that examined it and stated a judgment, read from durable state alone: ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES), REJECTED, or UNREVIEWED when there is none. A change of the standing objective's work, under a scope that states the review rule, must be reviewed. While one is REJECTED or UNREVIEWED the Delegator's COMPLETE_RUN is refused, and it is an outcome the Delegator decides on (O15: REVISE_UNIT, REQUEST_REVIEW, RETIRE_UNIT; O12: REQUEST_REVIEW, RETIRE_UNIT). A run ended over one is never FULFILLED: its record names the policy (change-review/v1) and each change with its state and the review that governs it. A change run again is reviewed again; an earlier result's judgment never counts for it.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def reviewed_changes(plan, nodes):"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "return False, left_changes_words(left), objective_id"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "outcome[\"basis\"][\"change_review\"] = change_review_basis(changes)"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "changes = [dict(c, change=True) for c in reviewed_changes(plan, nodes)"}
+ ],
+ "tests": [
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_an_accepted_change_completes_fulfilled",
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_a_rejected_change_is_not_fulfilled",
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_a_rejected_change_asks_the_delegator_for_a_decision",
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_a_delegator_cannot_complete_over_a_rejected_change",
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_a_change_nobody_reviewed_is_governed_by_no_review",
+  "tests/autobot/test_reviewed_publication.py::ChangesAreGovernedTests::test_a_received_change_nobody_reviewed_is_not_fulfilled"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "CHANGE_REVIEW", "era_basis": "run_completed",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "Only research was governed (closure.unreviewed_research_units and rejected_research_units read RESEARCH units): a run whose review rejected a source change could be completed by the Delegator and was recorded FULFILLED. No run had such a rejection; every completed run with a reviewed source change names no review that governs it. CHANGE_REVIEW FAIL for each.",
+  "after": "Every completed orchestrated run with a governed source change: its record names the policy, and the change states and reviews are the ones the reviews give. CHANGE_REVIEW PASS (the self-repair proof)."
+ }
+}

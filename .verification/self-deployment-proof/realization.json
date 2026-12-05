@@ -1,0 +1,555 @@
+{
+ "document": "realization.json",
+ "family": [
+  "obj-cand-c00be70f04329bac",
+  "obj-sr-20261203201758"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "facts": {
+   "document": "facts/realization.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/realization"
+  }
+ },
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "package": "scan-package/v1",
+ "readings": {
+  "CANDIDATE_CONSTRAINTS": {
+   "items": [],
+   "requirement": "D-TF-108",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-108]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "DESIGN_CONSTRAINTS": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=130][objective_id=obj-sr-20261203201758]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 130,
+        "objective_id": "obj-sr-20261203201758"
+       },
+       "row_sha256": "sha256:185d2aec0608b1ff0c84a1ddea1d5b3da0b017839860c2766d0ec19181e914ef",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-sr-20261203201758@cycle:130]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-sr-20261203201758@cycle:130",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:18:00.480Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=131][objective_id=obj-sr-20261203201758]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 131,
+        "objective_id": "obj-sr-20261203201758"
+       },
+       "row_sha256": "sha256:3170df24041bb405e0589d7fbb8f26abe907d156970db1ff19152a5d7c14b992",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-sr-20261203201758@cycle:131]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-sr-20261203201758@cycle:131",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:19:30.270Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=132][objective_id=obj-sr-20261203201758]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 132,
+        "objective_id": "obj-sr-20261203201758"
+       },
+       "row_sha256": "sha256:7b768743eda57991b5a4c8cc570a4b67d4559ec435797dd917e6025e90597a0e",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-sr-20261203201758@cycle:132]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-sr-20261203201758@cycle:132",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:19:45.858Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=133][objective_id=obj-sr-20261203201758]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 133,
+        "objective_id": "obj-sr-20261203201758"
+       },
+       "row_sha256": "sha256:b4c3cb86679d08aeb4fc76c69264be8b91ac336d51b6d0839d06e0c24a00f28f",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-sr-20261203201758@cycle:133]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-sr-20261203201758@cycle:133",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/planning_inputs[cycle_id=134][objective_id=obj-sr-20261203201758]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "cycle_id": 134,
+        "objective_id": "obj-sr-20261203201758"
+       },
+       "row_sha256": "sha256:06aa8957e80604f1ce7f040e4959f96119c46b725b99eb2d1a781b87be5fd6de",
+       "table": "planning_design_inputs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=obj-sr-20261203201758@cycle:134]"
+      }
+     },
+     "problems": [],
+     "subject": "obj-sr-20261203201758@cycle:134",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:58:44.821Z"
+    }
+   ],
+   "requirement": "D-TF-86",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-86]"
+   },
+   "verdict": "PASS"
+  },
+  "ENGINEERING_REASONING_APPLIED": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/design_requests[request_id=edr_92281c200b817d9cafa26fac768b718d]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "engineering_request_id": "edr_92281c200b817d9cafa26fac768b718d"
+       },
+       "row_sha256": "sha256:039fbd68ffb4ae928e556728998ec50277034764435388889a233eff2f166ff6",
+       "table": "orchestration_engineering_bindings"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=edr_92281c200b817d9cafa26fac768b718d]"
+      }
+     },
+     "problems": [],
+     "subject": "edr_92281c200b817d9cafa26fac768b718d",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:18:00.480Z"
+    }
+   ],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "PASS"
+  },
+  "ENGINEERING_ROUTE": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/runs[orchestration_id=run_a1bd59e89e4034bedf627b8d5d55a729]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "orchestration_id": "run_a1bd59e89e4034bedf627b8d5d55a729"
+       },
+       "row_sha256": "sha256:b6ad5de239cc8d3c66bf53f46d412f80b98e26ff4cf821394bd5db8fce2e3f71",
+       "table": "orchestration_runs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=run_a1bd59e89e4034bedf627b8d5d55a729]"
+      }
+     },
+     "problems": [],
+     "subject": "run_a1bd59e89e4034bedf627b8d5d55a729",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:18:00.480Z"
+    }
+   ],
+   "requirement": "D-TF-85",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-85]"
+   },
+   "verdict": "PASS"
+  },
+  "FINDING_OWNERSHIP": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/findings[finding_id=fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "finding_id": "fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499"
+       },
+       "row_sha256": "sha256:75485aabf08880d90712ea2e5aae55af93b2d686123b78fe3342dbbc6e8dbe6d",
+       "table": "findings"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499]"
+      }
+     },
+     "problems": [],
+     "subject": "fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:23.717Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/findings[finding_id=fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "finding_id": "fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8"
+       },
+       "row_sha256": "sha256:5566c0ec76f70f242a0c0434951cbfbdc8b374161d08cb716aa25fb1ae85472c",
+       "table": "findings"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8]"
+      }
+     },
+     "problems": [],
+     "subject": "fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:23.717Z"
+    }
+   ],
+   "requirement": "D-TF-88",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-88]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_CANDIDATE": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/candidates[candidate_id=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "candidate_id": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1"
+       },
+       "row_sha256": "sha256:66bd2e1a2964b063f66fdb372e8835448d26f7e11e00e63bbc0595394607e2ab",
+       "table": "objective_candidates"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      }
+     },
+     "problems": [],
+     "subject": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    }
+   ],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_DEDUPLICATION": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/candidates[candidate_id=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "candidate_id": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1"
+       },
+       "row_sha256": "sha256:66bd2e1a2964b063f66fdb372e8835448d26f7e11e00e63bbc0595394607e2ab",
+       "table": "objective_candidates"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      }
+     },
+     "problems": [],
+     "subject": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    }
+   ],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_PROMOTION": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/candidates[candidate_id=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "candidate_id": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1"
+       },
+       "row_sha256": "sha256:66bd2e1a2964b063f66fdb372e8835448d26f7e11e00e63bbc0595394607e2ab",
+       "table": "objective_candidates"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1]"
+      }
+     },
+     "problems": [],
+     "subject": "oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    }
+   ],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_REALIZATION": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/decisions[decision_id=cd_a576af43e8132f22e2b75535801fcca2]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "decision_id": "cd_a576af43e8132f22e2b75535801fcca2"
+       },
+       "row_sha256": "sha256:007dfc1e379a94d2a085bb75e454d90bc61228aadcf9bacc95051128a0615235",
+       "table": "coordinator_decisions"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=cd_a576af43e8132f22e2b75535801fcca2]"
+      }
+     },
+     "problems": [],
+     "subject": "cd_a576af43e8132f22e2b75535801fcca2",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:18:00.480Z"
+    },
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/decisions[decision_id=cd_dac8588424b9327098630665ab8e8485]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "decision_id": "cd_dac8588424b9327098630665ab8e8485"
+       },
+       "row_sha256": "sha256:34e6b799f5f106f4926664b1a700d1b8dc069339e592ec596dd81de1b8c44c1e",
+       "table": "coordinator_decisions"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=cd_dac8588424b9327098630665ab8e8485]"
+      }
+     },
+     "problems": [],
+     "subject": "cd_dac8588424b9327098630665ab8e8485",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:58:44.821Z"
+    }
+   ],
+   "requirement": "D-TF-84",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-84]"
+   },
+   "verdict": "PASS"
+  },
+  "OBJECTIVE_RECURRENCE": {
+   "items": [],
+   "requirement": "D-TF-95",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-95]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "OBJECTIVE_RELATION": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/relations[relation_id=or_c86ec00b27f7fdf1949438561ef61bc2]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "relation_id": "or_c86ec00b27f7fdf1949438561ef61bc2"
+       },
+       "row_sha256": "sha256:217cc2b5bba708211f246617dc22d48b7632e5e61abd21ecaa81c11e6b181352",
+       "table": "objective_relations"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=or_c86ec00b27f7fdf1949438561ef61bc2]"
+      }
+     },
+     "problems": [],
+     "subject": "or_c86ec00b27f7fdf1949438561ef61bc2",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:56:30.681Z"
+    }
+   ],
+   "requirement": "D-TF-89",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-89]"
+   },
+   "verdict": "PASS"
+  },
+  "ORCHESTRATION_ROUTE": {
+   "items": [
+    {
+     "located": {
+      "fact": {
+       "document": "facts/realization.json",
+       "pointer": "/runs[orchestration_id=run_303326ca26018d393ea6fe48da75af43]"
+      },
+      "source": {
+       "database": "intelligence.db",
+       "primary_key": {
+        "orchestration_id": "run_303326ca26018d393ea6fe48da75af43"
+       },
+       "row_sha256": "sha256:392290cf0874fcc75cb7120261c1469814e5d65bf4d9c00fbce2e36559a9fe17",
+       "table": "orchestration_runs"
+      },
+      "verdict": {
+       "document": "verdicts/objectives.json",
+       "pointer": "/realization[subject=run_303326ca26018d393ea6fe48da75af43]"
+      }
+     },
+     "problems": [],
+     "subject": "run_303326ca26018d393ea6fe48da75af43",
+     "verdict": "PASS",
+     "when": "2026-12-03T20:58:44.821Z"
+    }
+   ],
+   "requirement": "D-TF-87",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-87]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "realization": {
+  "obj-cand-c00be70f04329bac": {
+   "declared": "ORCHESTRATOR_ELEVATED",
+   "held": [],
+   "routed": [
+    [
+     "cd_dac8588424b9327098630665ab8e8485",
+     "declared-realization/v1",
+     "ORCHESTRATOR_ELEVATED"
+    ]
+   ]
+  },
+  "obj-sr-20261203201758": {
+   "declared": "ENGINEER_ELEVATED",
+   "held": [],
+   "routed": [
+    [
+     "cd_a576af43e8132f22e2b75535801fcca2",
+     "declared-realization/v1",
+     "ENGINEER_ELEVATED"
+    ]
+   ]
+  }
+ },
+ "subjects": 14,
+ "verdict": "PASS"
+}

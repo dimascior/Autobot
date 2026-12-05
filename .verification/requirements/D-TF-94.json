@@ -1,0 +1,56 @@
+{
+ "id": "D-TF-94",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 3 to 6: Engineer semantic completion. PROJECT_COMPLETE, an independent review's ACCEPT and the objective's FULFILLED are three different facts; independent review is a semantic gate, not advisory evidence.",
+ "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+ "requirement": "An ENGINEER_ELEVATED objective whose completion policy requires independent review reaches semantic fulfillment only when the required review judgment satisfies that policy. Once the objective subjected a design to an independent review (engineering-review/v1), each current design (one no later design answered a review of: its proposal names one of that review's findings in its provenance, or was made in the Engineer cycle that consumed one) is governed by its newest applicable review (finished, EXAMINED, with a judgment, of a design record of the objective). The run's fulfillment record counts a current design REJECTED as rejected work (COMPLETED_WITH_REJECTED_WORK, or LIMIT_EXHAUSTED when a budget refused what it needed) and one with no applicable review as unreviewed work; it is FULFILLED only when every current design is ACCEPTED. The record names the policy, the objective, its projects, and each design with the review that governs it. The Engineer's PROJECT_COMPLETE still closes the organizational work.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "ENGINEERING_REVIEW_POLICY = \"engineering-review/v1\""},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def engineering_review_state(plan, work):"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def _answers(row, found, cycle):"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "outcome[\"basis\"][\"completion_policy\"] = ENGINEERING_REVIEW_POLICY"},
+  {"path": "src/intelligence/policy.py",
+   "commit_contains": "Completing the project is not the objective"}
+ ],
+ "tests": [
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_design_completed_over_a_reject_is_rejected_work",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_revision_answering_its_review_then_accepted_is_fulfilled",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_revision_rejected_again_is_rejected_work",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_three_rejects_closed_at_the_budget_boundary_stay_truthful",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_the_newest_review_of_a_design_governs",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_review_of_work_outside_the_objective_is_not_acceptance",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_review_that_did_not_examine_the_work_is_not_acceptance",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_the_record_names_the_policy_and_the_governing_review",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_the_realization_proofs_shape_is_not_fulfilled",
+  "tests/autobot/test_engineering_review.py::DerivationTests::test_every_derivation_is_the_same",
+  "tests/autobot/test_engineering_review.py::DerivationTests::test_the_engineer_is_told_completion_is_not_fulfillment",
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_work_with_no_review_keeps_the_lifecycle_rule",
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_given_up_work_is_still_the_runs_retired_work",
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_an_accepted_design_is_still_fulfilled",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_review_of_a_superseded_design_does_not_count",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_revision_naming_the_findings_in_its_provenance_answers",
+  "tests/autobot/test_engineering_review.py::DerivationTests::test_a_restart_between_review_and_completion_reads_the_same"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_work_with_no_review_keeps_the_lifecycle_rule",
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_given_up_work_is_still_the_runs_retired_work",
+  "tests/autobot/test_engineering_review.py::LifecycleGuardTests::test_an_accepted_design_is_still_fulfilled",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_review_of_a_superseded_design_does_not_count",
+  "tests/autobot/test_engineering_review.py::SemanticCompletionTests::test_a_revision_naming_the_findings_in_its_provenance_answers",
+  "tests/autobot/test_engineering_review.py::DerivationTests::test_a_restart_between_review_and_completion_reads_the_same"
+ ],
+ "production": [
+  {"check": "ENGINEERING_FULFILLMENT", "era_basis": "run_completed",
+   "expect_before": "FAIL"},
+  {"check": "ENGINEERING_REVIEW_CURRENT", "era_basis": "run_completed",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "The realization proof's design objective (obj-eng-20261202180811, .verification/realization-proof, b8f45f3): three designs, each reviewed REJECT, each answered by a revision proposed in the Engineer cycle that consumed the review's findings; the Engineer's PROJECT_COMPLETE (cycle 71) closed it and its run recorded FULFILLED with no review named as governing. ENGINEERING_FULFILLMENT FAIL (recorded FULFILLED, the reviews give COMPLETED_WITH_REJECTED_WORK) and ENGINEERING_REVIEW_CURRENT FAIL (no governing review recorded), dated by the run's completion.",
+  "after": "A review-governed engineering run completed after this commit records the policy and each design's governing review, and a fulfillment the reviews give: both PASS. OPEN until such a run completes in production (work order 5, section 7: a design objective whose first review rejects and whose revision is accepted)."
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "cycles": [],
+ "design_requests": [],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-direct-20261203053905"
+ ],
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "planning_inputs": [],
+ "proposals": [
+  {
+   "assessed": [
+    [
+     "er_86a55e0fb796bfd951c30d0398bdd76b",
+     "READY",
+     "2026-12-03T05:39:06.825Z"
+    ]
+   ],
+   "class": "INVESTIGATE",
+   "created_utc": "2026-12-03T05:39:06.825Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-direct-20261203053905",
+   "origin_id": "nd_1fbbf8866951dcfd18fde32680cc639f",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:06f190f51559d2a543f3689e058099c9918898c155acf89c81cfc337b19329e3",
+   "sequence_id": "sq_43f7483dc1e25109116dcf8fc4240577",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:06f190f51559d2a543f3689e058099c9918898c155acf89c81cfc337b19329e3"
+    },
+    "row_sha256": "sha256:8d328119b2d3a94bed2f329ca7fa13371da48551f2c05871f8db2fae05ea05ec",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  }
+ ]
+}

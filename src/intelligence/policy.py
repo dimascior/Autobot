@@ -91,6 +91,10 @@ ROUTINE_WORKFORCE_EVENTS = frozenset((
     # reaches the Delegator through the problem's state, not the Engineer.
     "standing_permit", "self_update", "self_update_failed",
     "self_update_blocked",
+    # Work order 5: the standing scope, its receipts and a deployed fix's
+    # effect are records, not decisions anyone must take.
+    "standing_scope", "standing_receipt", "self_update_effective",
+    "self_update_effect_error",
 ))
 
 # The order a batch is applied in, whatever order the model wrote it in:
@@ -101,6 +105,7 @@ _APPLY_ORDER = {"OPEN_PROJECT": 0, "RETAIN_SPECIALIST": 1,
                 "RELEASE_SPECIALIST": 1, "CREATE_TASK": 2,
                 "DECOMPOSE_TASK": 2, "INVESTIGATE": 2, "REQUEST_REVIEW": 2,
                 "REPAIR_TASK": 2, "ASSIGN_SPECIALIST": 3,
+                "PROPOSE_OBJECTIVE": 4,
                 "WAIT_FOR_AUTHORITY": 4, "PROJECT_COMPLETE": 5}
 
 SYSTEM_PROMPT = (
@@ -135,6 +140,13 @@ How to reason
   a project may draw on, and each objective's budget.
 - Propose only what the objective needs. Each workstream must be one
   coherent engineering activity a single specialist can complete.
+- An objective's "constraints" are design constraints its author stated
+  with it: every proposal for that objective respects them, and its
+  rationale names the constraints it answers to. An objective that carries
+  a "design_request" (realization ENGINEER_ELEVATED) was handed to you for
+  engineering design: you plan it, and you manage its work as its Project
+  Manager. Its constraints never change while it is active; a changed
+  constraint is a new objective.
 - Independent activities should be proposed together so they run
   concurrently. An activity that needs another's ACCEPTED result must
   declare the dependency; it then waits until authority releases it.
@@ -146,6 +158,14 @@ How to reason
   needs, propose that work and cite the finding in provenance.findings.
   When verified findings change what the project should do, adjust the
   plan — add, repair or re-scope workstreams — and say why.
+- A finding that reveals work OUTSIDE the objective it came from (another
+  component's defect, a missing capability the objective does not need)
+  is not work for this objective. Propose it as an objective candidate
+  (PROPOSE_OBJECTIVE), citing the findings it rests on. Admission decides,
+  without you, whether it becomes a new objective or joins an equivalent
+  one; objectives[].follow_on lists the candidates already proposed.
+  Use relation REQUIRED_BY only when this objective cannot be fulfilled
+  without that work; otherwise DISCOVERED_BY.
 - A finding whose role is "engineer" is your own diagnosis of an
   engineering problem one of the organization's runs hit: a unit that is
   stuck until the fix its statement describes is in effect. Its follow-up
@@ -254,6 +274,15 @@ Completion
   membership persists.
 - When every workstream is COMPLETED and nothing more is needed, do not
   leave the project open: complete it.
+- Completing the project is not the objective fulfilled. Once a design
+  has an independent review, the objective is fulfilled only when the
+  newest examined review of each current design judged ACCEPT or
+  ACCEPT_WITH_NOTES. A design stops being current when a later design
+  answers its review: the later design's proposal carries that review's
+  findings in its provenance. You may still complete the project after a
+  REJECT, for instance when no budget is left for another revision; the
+  objective is then recorded COMPLETED_WITH_REJECTED_WORK (or
+  LIMIT_EXHAUSTED when a budget refused what it needed), never FULFILLED.
 - A review counts only when it examined the work. A review workstream
   shows "review_verdict": "EXAMINED" when the reviewer read the work and
   the source it must agree with, "NOT_EXAMINED" when the reviewer says it
@@ -264,7 +293,10 @@ Completion
   the same "review_of", under a new workstream key, with guidance that
   avoids what stopped the first one) before you complete the project.
   PROJECT_COMPLETE is refused while a reviewed workstream has only
-  NOT_EXAMINED reviews.
+  NOT_EXAMINED reviews and no later design has replaced it. A workstream
+  shows "superseded_by" when a later design answers a review of it: it
+  needs no review of its own any more. A later design answers a review by
+  carrying that review's findings in its provenance.
 - A workstream shown as REJECTED with no sequence_id was refused at
   admission and never became work: it is nothing to complete. Decide
   whether the objective still needs that work in another form (under a
@@ -302,7 +334,11 @@ Classes and their extra fields:
 - REQUEST_REVIEW (READ_ONLY review of other work): as INVESTIGATE, plus
     "review_of": {"workstream": "<key of the workstream to review>"}. The
     reviewed workstream must already be in the project; the review waits
-    for its acceptance automatically.
+    for its acceptance automatically. In work the standing engineering
+    objective received, and its own, a SOURCE_MODIFYING workstream must be
+    reviewed and its review comes first: it waits for the verified change,
+    examines it before it is published, and the organization's registered
+    allowance publishes only a change its review accepted.
 - DECOMPOSE_TASK (several workstreams at once, with dependencies BETWEEN
     them): "parts": [{"part_id": "<short-lowercase-key: it is the
     workstream key>", "requirement": {as CREATE_TASK},
@@ -330,6 +366,17 @@ Classes and their extra fields:
     one of %(release_reasons)s, "disposition": "RELEASE" | "DEACTIVATE"
 - WAIT_FOR_AUTHORITY: "reason", "subject_id"
 - PROJECT_COMPLETE: no extra fields
+- PROPOSE_OBJECTIVE (an objective candidate from findings of this
+    objective's work): "candidate": {"objective": "<the new objective's
+    text>", "realization": "DIRECT" | "ENGINEER_ELEVATED" |
+    "ORCHESTRATOR_ELEVATED", "constraints": ["<design constraint>", ...],
+    "target": {"component": "<repo-relative path or subsystem>",
+    "requirements": ["<requirement id>", ...]}, "scope_delta": "<why this
+    is not work of the current objective>", "relation": "DISCOVERED_BY" |
+    "REQUIRED_BY", "findings": [finding_id, ...]}
+    "constraints" only with ENGINEER_ELEVATED: you alone read them. The
+    planner, the builders and the reviewers of any other objective read its
+    text, so its rules go there, in full.
 
 Capabilities: %(capabilities)s
 Finding classes you may see: %(finding_classes)s
@@ -360,7 +407,18 @@ The session that does a unit:
   in the repository and reads through commands that only read, in its own
   shell; every command is admitted by the Helios command gate, and the gate
   file each refusal describes is the only file it writes;
-- works on this machine only: no web, no connectors, no other agents;
+- works on this machine only: no web, no connectors, no other agents
+  (a browser research stream, below, is the one session that searches the
+  web);
+- when the unit is a research stream (capability research, a stream role
+  such as librarian, historian, source_tracer, state_reviewer, tester,
+  challenger or browser_primary), is one of several sessions answering the
+  same research question, each from its own kind of source: your guidance
+  keeps the unit's question, subquestions and method as they are, and adds
+  only where to look. Its research packet contract, its context profile
+  (.autobot/inputs/CONTEXT.md) and its query recipes
+  (.autobot/inputs/research_query.py) are added for it; it holds no
+  terminal;
 - may, where the unit names it, use this machine's CODEAPI terminal
   bridge: gated requests from its own shell to 127.0.0.1 reach a visible
   terminal in the operator's VS Code window, where it runs the unit's
@@ -388,6 +446,12 @@ The session that does a unit:
   previous result and the reviews guide the revision;
 - reports structured findings and, for research, claims that cite what it
   read.
+
+When UNITS holds "research", it is what the run's research streams have
+already reported, as corroboration views: which streams support or
+contradict each subquestion, over which kinds of evidence. Use it as
+evidence for your guidance, never as authority, and never as a substitute
+for the session reading the sources itself.
 
 Your guidance is the session's task in full: what to find out or produce,
 from which sources (paths, databases, commands that only read) and what the
@@ -453,6 +517,10 @@ For each problem decide what it needs:
 Rules:
 - Base each diagnosis on the facts given and say what you could not
   determine.
+- A problem's facts.environment is the code's own reading of an
+  environment halt: its classification, the interpreter the contract
+  required and the one that ran, the constraint, the receipt and exactly
+  what differs. Diagnose from those facts; a diagnosis never changes them.
 - A fix never changes a frozen authority surface
   (frozen_authority_paths): a problem that needs one is EXTERNAL.
 - A fix stays inside the delegated scope (ENVIRONMENT).
@@ -467,6 +535,54 @@ Answer with exactly one JSON object:
 One diagnosis for every problem listed. confidence is low, medium or high.
 """
 
+
+# The Engineer's mailbox (PROP-41, DEC-51; work order 2026-12-01, the
+# second, phase 4): asked once per batch of new mail, under its own system
+# prompt. Its answer is typed per message (engineer_mail.ACTIONS).
+MAIL_SYSTEM_PROMPT = (
+    "You are the Engineer of Autobot, answering the mail of one objective:"
+    " questions and reports from the sessions working on it, messages the"
+    " Delegator forwarded or sent, and evidence the organization's own"
+    " systems sent you. You do not execute work, you do not choose"
+    " providers, models, specialists or routes, and you cannot change"
+    " authority state or any unit's task. Answer with exactly one JSON"
+    " object and nothing else."
+)
+
+MAIL_INSTRUCTIONS = """\
+These messages arrived in your mailbox (MAIL, below). Decide one action for
+each message:
+- ANSWER: you can clarify what it asks: the instruction's sources, the
+  procedure, facts about the environment. Give "body", your answer, and
+  "sources", what you relied on. It goes to whoever sent the message.
+- FORWARD: it is about scope or planning (what a unit covers, which units
+  exist, their order): the Delegator decides those. Give "reason".
+- DECLINE: it asks for something no answer may give: a change to the task,
+  to what is accepted, or to the contract's rules. Give "body", which says
+  why, and "reason".
+- ACKNOWLEDGE: nothing needs answering (a report, a notice). Give "reason".
+- RAISE_PROBLEM: it reports a fault in the organization's own code,
+  configuration or environment that needs fixing. Give "reason" and
+  "problem": {"summary", "finding_class" (implementation_defect,
+  external_dependency, verification_gap, documentation_mismatch,
+  architectural_defect or missing_requirement), "affected_paths",
+  "acceptance"}. It becomes an engineering problem for the standing
+  engineering objective, and the sender is told.
+
+Rules:
+- An answer never widens or changes a unit's task, its acceptance or the
+  contract's rules. Base each answer on facts; say what you cannot tell.
+- A message whose "replyable" is false came from the organization's own
+  systems: ACKNOWLEDGE it, FORWARD it, or RAISE_PROBLEM.
+- Never name a provider, a model, a specialist or a route, and never put a
+  credential in a message.
+- Nobody waits for your answer: sessions carry on with what they can.
+
+Answer with exactly one JSON object:
+{"actions": [{"message_id": "<id>", "action": "ANSWER", "body": "<text>",
+  "sources": ["<what you relied on>"], "reason": "<why>"}]}
+One action for every message listed.
+"""
 
 # The Engineer as steward of the Taskforce for orchestrated work (design
 # addendum §11, DEC-22): asked once at the driver's end state, under its own
@@ -516,6 +632,19 @@ from its demonstrations.
 - Each decision is charged to the retention budget of the objective named in
   the candidate's charged_to (budgets, below); a decision past a budget is
   refused.
+- A candidate with "support_review": true already holds a seat ("seat"), and
+  the support the organization last acknowledged for it lost demonstrations
+  (lost_support): a later review rejected the very results it stood on.
+  current_support lists the demonstrations that count now, each in
+  "demonstrations" with how it stands ("support": SUPPORTED,
+  REJECTED_BY_REVIEW, SUPERSEDED, UNREVIEWED or HELD). The roster already
+  moved an established seat whose current support is below
+  established_threshold back to RETAINED. Decide whether the organization
+  keeps this specialist in this capability and role: RETAIN_SPECIALIST keeps
+  the seat on what counts now (bind demonstrations that count);
+  RELEASE_SPECIALIST lets it go ("poor_performance" when its reviewed work
+  was rejected, "capacity" or "obsolete_capability" when the seat is not
+  needed). This decision is not charged to a budget.
 - Name specialists by specialist_id only.
 
 Answer with exactly one JSON object:
@@ -686,7 +815,7 @@ def render_projection(view, context=None):
         # dependencies; the engineering section keeps the results.
         engineering.pop("workstreams", None)
         engineering.pop("dependencies", None)
-        objectives.append({
+        entry = {
             "objective_id": objective_id,
             "text": objective["text"],
             "constraints": _loads(objective.get("constraints"), []),
@@ -698,7 +827,21 @@ def render_projection(view, context=None):
                 or {"project_id": None, "workstreams": [], "team": [],
                     "needs_staffing": []}),
             "engineering": engineering,
-        })
+        }
+        # DESIGN_CONSTRAINTS_CONSUMED (work order 2026-12-02, phase 7): an
+        # objective the Coordinator routed to the Engineer carries its
+        # declared realization, its constraints' identity and its design
+        # request; an objective without them is shown exactly as before.
+        if objective.get("realization"):
+            entry["realization"] = objective["realization"]
+        if objective.get("design_request"):
+            entry["constraints_sha256"] = objective.get("constraints_sha256")
+            entry["design_request"] = objective["design_request"]
+        # OBJECTIVE_CANDIDATE (phase 10): the candidates already proposed
+        # from this objective's findings, and what admission made of them.
+        if objective.get("follow_on"):
+            entry["follow_on"] = objective["follow_on"]
+        objectives.append(entry)
     events = []
     for event in view.events:
         entry = {"seq": event["journal_seq"], "kind": event["event_kind"],
@@ -785,7 +928,8 @@ class ReasoningEngineerPolicy(EngineerPolicy):
 
     def __init__(self, reasoner, context=None, max_attempts=2,
                  max_proposals=12, assessment_reasoner=None,
-                 diagnosis_reasoner=None, stewardship_reasoner=None):
+                 diagnosis_reasoner=None, stewardship_reasoner=None,
+                 mail_reasoner=None):
         """``reasoner`` is a callable ``prompt -> text``. ``context`` is
         static plain data the model should know about the environment
         (the repository, the delegated scope) — never a handle.
@@ -799,6 +943,7 @@ class ReasoningEngineerPolicy(EngineerPolicy):
             self.assessment_reasoner
         self.stewardship_reasoner = stewardship_reasoner or \
             self.assessment_reasoner
+        self.mail_reasoner = mail_reasoner or self.assessment_reasoner
         self.context = dict(context or {})
         self.max_attempts = max_attempts
         self.max_proposals = max_proposals
@@ -806,6 +951,7 @@ class ReasoningEngineerPolicy(EngineerPolicy):
         self.last_assessment_exchange = None
         self.last_diagnosis_exchange = None
         self.last_stewardship_exchange = None
+        self.last_mail_exchange = None
 
     # ---------------------------------------------------- deterministic
 
@@ -1160,6 +1306,14 @@ class ReasoningEngineerPolicy(EngineerPolicy):
                     return None
                 proposal["review_of"] = {
                     "record_hash": target["record_hash"]}
+                # Work order 6 (D-TF-115): a deliberate further review of
+                # the same record names its independence slot; without one
+                # it is the record's first (a restart that proposes it
+                # again converges on the same obligation).
+                if isinstance(review_of.get("slot"), int) and \
+                        not isinstance(review_of.get("slot"), bool) and \
+                        review_of["slot"] >= 1:
+                    proposal["review_of"]["slot"] = review_of["slot"]
             batch["work"].add(objective_id)
         elif cls == "DECOMPOSE_TASK":
             parts = []
@@ -1301,6 +1455,40 @@ class ReasoningEngineerPolicy(EngineerPolicy):
             proposal["reason"] = raw.get("reason")
             proposal["subject_id"] = raw.get("subject_id")
             sequence_id = raw.get("subject_id")
+        elif cls == "PROPOSE_OBJECTIVE":
+            given = raw.get("candidate") if isinstance(
+                raw.get("candidate"), dict) else {}
+            known = {f["finding_id"] for f in view.findings}
+            for engineering in view.engineering.values():
+                for question in engineering.get("open_questions", {}).get(
+                        "unaddressed_findings", []):
+                    known.add(question["finding_id"])
+            for objective in view.objectives:
+                known.update(objective.get("owned_findings") or [])
+            cited = [f for f in (given.get("findings") or (
+                raw.get("provenance") or {}).get("findings") or [])
+                if isinstance(f, str)]
+            unknown = [f for f in cited if f not in known]
+            if unknown:
+                errors.append("%s: findings %s are not findings shown to"
+                              " you" % (label, unknown))
+                return None
+            target = given.get("target") if isinstance(
+                given.get("target"), dict) else {}
+            proposal["candidate"] = {
+                "proposed_text": given.get("objective"),
+                "proposed_realization": given.get("realization"),
+                "design_constraints": [c for c in given.get("constraints")
+                                       or [] if isinstance(c, str) and c],
+                "target": {"component": target.get("component") or "",
+                           "requirements": [r for r in target.get(
+                               "requirements") or []
+                               if isinstance(r, str)]},
+                "scope_delta": given.get("scope_delta"),
+                "relation": given.get("relation"),
+                "finding_ids": cited,
+                "evidence_refs": [r for r in given.get("evidence_refs")
+                                  or [] if isinstance(r, str)]}
         proposal["provenance"] = self._provenance(raw, view, sequence_id)
         if cls == "RETAIN_SPECIALIST":
             proposal["provenance"].setdefault("workforce", {})[
@@ -1580,6 +1768,67 @@ class ReasoningEngineerPolicy(EngineerPolicy):
                      if p["problem_id"] in merged]
         exchange["diagnosed"] = len(diagnoses)
         return diagnoses
+
+    def answer_mail(self, view):
+        """The Engineer's answer to a batch of its mail (PROP-41): one
+        typed action per message (``engineer_mail.ACTIONS``). Asked only
+        when mail exists. An unusable answer is returned to the model once
+        with its problems; messages still without an action are asked
+        again when their batch changes."""
+        from .engineer_mail import validate_action
+        messages = view.get("messages", [])
+        by_id = {m["message_id"]: m for m in messages}
+        base_prompt = MAIL_INSTRUCTIONS
+        if self.context:
+            base_prompt += "\nENVIRONMENT\n" + json.dumps(
+                self.context, sort_keys=True, indent=1, default=str)
+        base_prompt += "\nMAIL\n" + json.dumps(
+            view, sort_keys=True, indent=1, default=str)
+        prompt = base_prompt
+        exchange = {"policy_id": self.policy_id, "kind": "mail",
+                    "attempts": []}
+        self.last_mail_exchange = exchange
+        merged = {}
+        for attempt in range(self.max_attempts):
+            errors = []
+            entry = {"prompt_sha256": _sha256(prompt)}
+            exchange["attempts"].append(entry)
+            try:
+                answer = self.mail_reasoner(prompt)
+            except ReasonerError as exc:
+                entry["error"] = str(exc)
+                continue
+            entry["response_sha256"] = _sha256(answer or "")
+            entry["response"] = (answer or "")[:20000]
+            parsed = extract_json_object(answer)
+            if parsed is None or not isinstance(parsed.get("actions"),
+                                                list):
+                errors.append("the answer is not one JSON object with an"
+                              " actions list")
+            else:
+                for raw in parsed["actions"]:
+                    item, problem = validate_action(raw, by_id)
+                    if problem:
+                        errors.append(problem)
+                        continue
+                    merged[item["message_id"]] = raw
+                missing = sorted(set(by_id) - set(merged))
+                if missing:
+                    errors.append("no action for %s" % missing)
+            entry["errors"] = errors
+            if not errors:
+                break
+            prompt = (base_prompt + "\n\nYOUR PREVIOUS ANSWER WAS NOT"
+                      " USABLE AS GIVEN. Problems:\n- " + "\n- ".join(errors)
+                      + "\nAnswer again with one corrected JSON object.")
+        if not any("response_sha256" in entry
+                   for entry in exchange["attempts"]):
+            raise ReasonerError("no mail answer: %s" % "; ".join(
+                entry.get("error", "?") for entry in exchange["attempts"]))
+        actions = [merged[m["message_id"]] for m in messages
+                   if m["message_id"] in merged]
+        exchange["answered"] = len(actions)
+        return actions
 
     def steward(self, view):
         """The Engineer's stewardship of the Taskforce for orchestrated work

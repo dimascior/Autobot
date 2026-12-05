@@ -1,0 +1,4095 @@
+{
+ "also_open_to_both": [
+  "files of the repository at the frozen revision",
+  "commands either may run"
+ ],
+ "document": "citation_visibility.json",
+ "failing_lines": [
+  7,
+  21,
+  104,
+  106,
+  122,
+  127,
+  192,
+  203,
+  204,
+  213,
+  218,
+  232,
+  233,
+  237,
+  247,
+  276,
+  301,
+  352,
+  354,
+  355,
+  362,
+  426,
+  603,
+  608,
+  640,
+  644
+ ],
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-73",
+ "reviewer": {
+  "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80",
+  "binding": 7,
+  "sequence_id": "sq_b1740aa0e513651adbc6359f77d85027"
+ },
+ "revision": {
+  "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b",
+  "binding": [
+   "command_synthesis",
+   7
+  ],
+  "result": {
+   "byte_count": 77388,
+   "cas": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063",
+   "present": true,
+   "produced_by": {
+    "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b"
+   },
+   "sha256": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063"
+  },
+  "sequence_id": "sq_85b49b9ee7d80e525b4b0fc8c33cc666"
+ },
+ "rows": [
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 417,
+   "cites": "review 6",
+   "kind": "review",
+   "line": 7,
+   "line_sha256": "sha256:da362deac557ee3911d96514080fd8c3a6cb9be145119cf02c85d7d84c26f1a0",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 933,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 19,
+   "line_sha256": "sha256:3d0fcadb78ccd44f1021ae607fc058bb2a4e57092e676cfd64a7c37bbe4118f7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Reviews 1",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 1",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 2",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 3",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 4",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 5",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "show --help",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "--config CONFIG",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "query search",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "query tree",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "attest failures",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "query text",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": "query artifact-map",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1396,
+   "cites": ", common metavariable placeholder names, and formatting options to show the argument structure. Where installed metavariables differ from the shorthand (e.g.,",
+   "kind": "command",
+   "line": 21,
+   "line_sha256": "sha256:c2aa605cedbfd39bc533db12d8584d8243a0a3021a90c5ccd3eae938bb737bff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3617,
+   "cites": "| I(record_and_trace), S(prior), R3, R4, R5, R6 | rendered,",
+   "kind": "command",
+   "line": 32,
+   "line_sha256": "sha256:594c7390079e593445a62bae68b5f4e0fbdaf9f0fbda6706e1758e1f7bcaed3d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3617,
+   "cites": "| Identity → candidate resolution, authority, continuation, digest, evidence, provenance, snapshot |",
+   "kind": "command",
+   "line": 32,
+   "line_sha256": "sha256:594c7390079e593445a62bae68b5f4e0fbdaf9f0fbda6706e1758e1f7bcaed3d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3617,
+   "cites": "exposes structured fields; rendered abbreviates long strings. Omits digest-tree traversal (use",
+   "kind": "command",
+   "line": 32,
+   "line_sha256": "sha256:594c7390079e593445a62bae68b5f4e0fbdaf9f0fbda6706e1758e1f7bcaed3d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4136,
+   "cites": "| I(record_and_trace) | rendered,",
+   "kind": "command",
+   "line": 33,
+   "line_sha256": "sha256:27264892f4055d0fd10e7fd1e7fc1977431b1696133dea2cab8aab47e5d6e18f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4625,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 34,
+   "line_sha256": "sha256:7589b311009a4b6ecd7a9ff8c9f518631d9cacd2d58e276e8a51bcec48d81543",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4625,
+   "cites": "query trace identity",
+   "kind": "command",
+   "line": 34,
+   "line_sha256": "sha256:7589b311009a4b6ecd7a9ff8c9f518631d9cacd2d58e276e8a51bcec48d81543",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4890,
+   "cites": "query correlation",
+   "kind": "command",
+   "line": 35,
+   "line_sha256": "sha256:bedea22413f9a8b8a78d1418b86847397c9ed25599d85d92278ef9cc133c3410",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4890,
+   "cites": "query correlation correlation_id",
+   "kind": "command",
+   "line": 35,
+   "line_sha256": "sha256:bedea22413f9a8b8a78d1418b86847397c9ed25599d85d92278ef9cc133c3410",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5087,
+   "cites": "query gate",
+   "kind": "command",
+   "line": 36,
+   "line_sha256": "sha256:4ecef5725acb78da96a2da7835b32ed4a93bb818f29b5e1132fb59b6b74b9bae",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5087,
+   "cites": "query gate correlation_id",
+   "kind": "command",
+   "line": 36,
+   "line_sha256": "sha256:4ecef5725acb78da96a2da7835b32ed4a93bb818f29b5e1132fb59b6b74b9bae",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5283,
+   "cites": "cli.py:1044",
+   "kind": "repository",
+   "line": 37,
+   "line_sha256": "sha256:03b7af20fbce179da5458494a309ba6ccda0aa81e73587e1813e020399e766b1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5283,
+   "cites": "query gate-trace",
+   "kind": "command",
+   "line": 37,
+   "line_sha256": "sha256:03b7af20fbce179da5458494a309ba6ccda0aa81e73587e1813e020399e766b1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5283,
+   "cites": "query gate-trace identity",
+   "kind": "command",
+   "line": 37,
+   "line_sha256": "sha256:03b7af20fbce179da5458494a309ba6ccda0aa81e73587e1813e020399e766b1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5490,
+   "cites": "query tool-use",
+   "kind": "command",
+   "line": 38,
+   "line_sha256": "sha256:0217ecbe904d1927c95820bfb020c60e44719e96302abf7abf5b07e4f43f5422",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5490,
+   "cites": "query tool-use tool_use_id",
+   "kind": "command",
+   "line": 38,
+   "line_sha256": "sha256:0217ecbe904d1927c95820bfb020c60e44719e96302abf7abf5b07e4f43f5422",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5680,
+   "cites": "execution-query-contract",
+   "kind": "file",
+   "line": 39,
+   "line_sha256": "sha256:af64880070927c6baa9568e22fab55cf60265a9cee3d008d8ceaa489ee1154e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5680,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 39,
+   "line_sha256": "sha256:af64880070927c6baa9568e22fab55cf60265a9cee3d008d8ceaa489ee1154e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5680,
+   "cites": "query execution execution_key",
+   "kind": "command",
+   "line": 39,
+   "line_sha256": "sha256:af64880070927c6baa9568e22fab55cf60265a9cee3d008d8ceaa489ee1154e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5956,
+   "cites": "query execution-trace",
+   "kind": "command",
+   "line": 40,
+   "line_sha256": "sha256:7cc2e4c1b455840d6f26f09a32a5a3bf55aab216225c202fe1b5ad9c8da102bd",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5956,
+   "cites": "query execution-trace execution_key",
+   "kind": "command",
+   "line": 40,
+   "line_sha256": "sha256:7cc2e4c1b455840d6f26f09a32a5a3bf55aab216225c202fe1b5ad9c8da102bd",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5956,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 40,
+   "line_sha256": "sha256:7cc2e4c1b455840d6f26f09a32a5a3bf55aab216225c202fe1b5ad9c8da102bd",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6203,
+   "cites": "query operation",
+   "kind": "command",
+   "line": 41,
+   "line_sha256": "sha256:f1a49d8710d82fd1067869be3129e2472dd4e6858bbcd4e824f5c2589824f01d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6203,
+   "cites": "query operation execution_key",
+   "kind": "command",
+   "line": 41,
+   "line_sha256": "sha256:f1a49d8710d82fd1067869be3129e2472dd4e6858bbcd4e824f5c2589824f01d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6430,
+   "cites": "search-query-contract",
+   "kind": "file",
+   "line": 42,
+   "line_sha256": "sha256:33874af05a78a39f55225b5fd7fd05838ceb3ddfb147915f8d48d9939be0bb4d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6430,
+   "cites": "query search",
+   "kind": "command",
+   "line": 42,
+   "line_sha256": "sha256:33874af05a78a39f55225b5fd7fd05838ceb3ddfb147915f8d48d9939be0bb4d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6430,
+   "cites": "query search [--source {helios,akashic,catalog,digest}] [--schema SCHEMA] [--field FIELD] [--match {substring,exact,text,regex}] [--format {json,summary,tree}] [--limit LIMIT] [--full] pattern",
+   "kind": "command",
+   "line": 42,
+   "line_sha256": "sha256:33874af05a78a39f55225b5fd7fd05838ceb3ddfb147915f8d48d9939be0bb4d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6430,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 42,
+   "line_sha256": "sha256:33874af05a78a39f55225b5fd7fd05838ceb3ddfb147915f8d48d9939be0bb4d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6934,
+   "cites": "query text",
+   "kind": "command",
+   "line": 43,
+   "line_sha256": "sha256:060a9a09beb0de92e78e4ca1affa75694c5c51d296181b72cba48625965b2b31",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 6934,
+   "cites": "query text query [--limit LIMIT]",
+   "kind": "command",
+   "line": 43,
+   "line_sha256": "sha256:060a9a09beb0de92e78e4ca1affa75694c5c51d296181b72cba48625965b2b31",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7125,
+   "cites": "query commands",
+   "kind": "command",
+   "line": 44,
+   "line_sha256": "sha256:ae7c47275aaaa81fcf4b9f22ca7d37a9711e4c54cab98dd8bc7fd206163ebf78",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7125,
+   "cites": "query commands pattern [--match {substring,exact,regex,normalized,behavior}] [--group-by {tool,risk-tier}] [--format {json,summary,tree}] [--limit LIMIT]",
+   "kind": "command",
+   "line": 44,
+   "line_sha256": "sha256:ae7c47275aaaa81fcf4b9f22ca7d37a9711e4c54cab98dd8bc7fd206163ebf78",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7466,
+   "cites": "query digest-search",
+   "kind": "command",
+   "line": 45,
+   "line_sha256": "sha256:e43d42c2bd1b582f1da8b96b1540440be147239d9934db083efcfa63dc0c2d43",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7466,
+   "cites": "query digest-search query [--limit LIMIT]",
+   "kind": "command",
+   "line": 45,
+   "line_sha256": "sha256:e43d42c2bd1b582f1da8b96b1540440be147239d9934db083efcfa63dc0c2d43",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7663,
+   "cites": "search-query-contract",
+   "kind": "file",
+   "line": 46,
+   "line_sha256": "sha256:52c1fa5f6eac969cc6bbfa598ae0aa725bcb19cf8c7d806b7dda2420db0c9e72",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7663,
+   "cites": "query gates",
+   "kind": "command",
+   "line": 46,
+   "line_sha256": "sha256:52c1fa5f6eac969cc6bbfa598ae0aa725bcb19cf8c7d806b7dda2420db0c9e72",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7663,
+   "cites": "query gates [--need NEED] [--command-contains COMMAND_CONTAINS] [--limit LIMIT]",
+   "kind": "command",
+   "line": 46,
+   "line_sha256": "sha256:52c1fa5f6eac969cc6bbfa598ae0aa725bcb19cf8c7d806b7dda2420db0c9e72",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7663,
+   "cites": "query search",
+   "kind": "command",
+   "line": 46,
+   "line_sha256": "sha256:52c1fa5f6eac969cc6bbfa598ae0aa725bcb19cf8c7d806b7dda2420db0c9e72",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7663,
+   "cites": "--limit 1",
+   "kind": "command",
+   "line": 46,
+   "line_sha256": "sha256:52c1fa5f6eac969cc6bbfa598ae0aa725bcb19cf8c7d806b7dda2420db0c9e72",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7958,
+   "cites": "DIGEST_PROFILES",
+   "kind": "file",
+   "line": 47,
+   "line_sha256": "sha256:3991b5b54553af605b0ca179800b48b595f335db8c3c1b50e7cb81f8e0b6c0ff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7958,
+   "cites": "query fact",
+   "kind": "command",
+   "line": 47,
+   "line_sha256": "sha256:3991b5b54553af605b0ca179800b48b595f335db8c3c1b50e7cb81f8e0b6c0ff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 7958,
+   "cites": "query fact kind value",
+   "kind": "command",
+   "line": 47,
+   "line_sha256": "sha256:3991b5b54553af605b0ca179800b48b595f335db8c3c1b50e7cb81f8e0b6c0ff",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8134,
+   "cites": "query digest",
+   "kind": "command",
+   "line": 48,
+   "line_sha256": "sha256:45501f7754ce96c405cfe6659bf10771db8de5f9edb3669ef4207b2a784dc2fb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8134,
+   "cites": "query digest digest_key",
+   "kind": "command",
+   "line": 48,
+   "line_sha256": "sha256:45501f7754ce96c405cfe6659bf10771db8de5f9edb3669ef4207b2a784dc2fb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8252,
+   "cites": "query tree",
+   "kind": "command",
+   "line": 49,
+   "line_sha256": "sha256:00e136208ba0bd3f1945f3374f4e7ce14fe084e12a09e5282885778f208d5665",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8252,
+   "cites": "query tree [--depth DEPTH] [--format {json,tree,summary}] [--type FILTER_TYPE] [--digest-type FILTER_DIGEST_TYPE] [--status FILTER_STATUS] [--boundary FILTER_BOUNDARY] [--hide-artifacts] digest_key",
+   "kind": "command",
+   "line": 49,
+   "line_sha256": "sha256:00e136208ba0bd3f1945f3374f4e7ce14fe084e12a09e5282885778f208d5665",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8755,
+   "cites": "cli.py:360",
+   "kind": "repository",
+   "line": 50,
+   "line_sha256": "sha256:e969de4573efadaf2dc0803fbe4994d99d14b428a4fbe44fce6d1ac3562016c3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8755,
+   "cites": "query ancestors",
+   "kind": "command",
+   "line": 50,
+   "line_sha256": "sha256:e969de4573efadaf2dc0803fbe4994d99d14b428a4fbe44fce6d1ac3562016c3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8755,
+   "cites": "query ancestors digest_key [--depth DEPTH]",
+   "kind": "command",
+   "line": 50,
+   "line_sha256": "sha256:e969de4573efadaf2dc0803fbe4994d99d14b428a4fbe44fce6d1ac3562016c3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8755,
+   "cites": "for record IDs (parser expects digest key,",
+   "kind": "command",
+   "line": 50,
+   "line_sha256": "sha256:e969de4573efadaf2dc0803fbe4994d99d14b428a4fbe44fce6d1ac3562016c3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8984,
+   "cites": "query descendants",
+   "kind": "command",
+   "line": 51,
+   "line_sha256": "sha256:6ecb9a3b1b844329ada1a0ebf004bc4b4c3a54bf4cb0f616fa3a5f4dd10ded74",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8984,
+   "cites": "query descendants digest_key [--depth DEPTH] [--format {json,tree,summary}] [--type ...] [--digest-type ...] [--status ...] [--boundary ...] [--hide-artifacts]",
+   "kind": "command",
+   "line": 51,
+   "line_sha256": "sha256:6ecb9a3b1b844329ada1a0ebf004bc4b4c3a54bf4cb0f616fa3a5f4dd10ded74",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 8984,
+   "cites": "query tree",
+   "kind": "command",
+   "line": 51,
+   "line_sha256": "sha256:6ecb9a3b1b844329ada1a0ebf004bc4b4c3a54bf4cb0f616fa3a5f4dd10ded74",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9295,
+   "cites": "query edges",
+   "kind": "command",
+   "line": 52,
+   "line_sha256": "sha256:afcde1fa598dc1f4c37de390e529730dd577e628475b34eec0685367d15ed28a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9295,
+   "cites": "query edges digest_key [--edge-type EDGE_TYPE]",
+   "kind": "command",
+   "line": 52,
+   "line_sha256": "sha256:afcde1fa598dc1f4c37de390e529730dd577e628475b34eec0685367d15ed28a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9501,
+   "cites": "query members",
+   "kind": "command",
+   "line": 53,
+   "line_sha256": "sha256:8b6ca56c1661541fd9ac10621586563ec228233e1605c871ac22472b3c3e21db",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9501,
+   "cites": "query members digest_key [--type TYPE] [--limit LIMIT] [--cursor CURSOR]",
+   "kind": "command",
+   "line": 53,
+   "line_sha256": "sha256:8b6ca56c1661541fd9ac10621586563ec228233e1605c871ac22472b3c3e21db",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9742,
+   "cites": "query artifact-map",
+   "kind": "command",
+   "line": 54,
+   "line_sha256": "sha256:6063ee88ea07ec0cb9f14d9fb6fc5fb6530dc575c41fe03c02d819bb4a2eae9b",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9742,
+   "cites": "query artifact-map artifact_sha256",
+   "kind": "command",
+   "line": 54,
+   "line_sha256": "sha256:6063ee88ea07ec0cb9f14d9fb6fc5fb6530dc575c41fe03c02d819bb4a2eae9b",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9984,
+   "cites": "query artifact-trace",
+   "kind": "command",
+   "line": 55,
+   "line_sha256": "sha256:a8f1d313edf91240c587be061ef6df058d57b29c04107d4ac549f38a5099e0b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 9984,
+   "cites": "query artifact-trace artifact_sha256",
+   "kind": "command",
+   "line": 55,
+   "line_sha256": "sha256:a8f1d313edf91240c587be061ef6df058d57b29c04107d4ac549f38a5099e0b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10258,
+   "cites": "DIGEST_ARCHITECTURE",
+   "kind": "file",
+   "line": 56,
+   "line_sha256": "sha256:5c0b2f921bbfbb762b740b39bd57aa7906cb73ea03e7f6a50b14deaa414f2f86",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10258,
+   "cites": "cli.py:1010",
+   "kind": "repository",
+   "line": 56,
+   "line_sha256": "sha256:5c0b2f921bbfbb762b740b39bd57aa7906cb73ea03e7f6a50b14deaa414f2f86",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10258,
+   "cites": "query chain",
+   "kind": "command",
+   "line": 56,
+   "line_sha256": "sha256:5c0b2f921bbfbb762b740b39bd57aa7906cb73ea03e7f6a50b14deaa414f2f86",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10258,
+   "cites": "query chain correlation_key",
+   "kind": "command",
+   "line": 56,
+   "line_sha256": "sha256:5c0b2f921bbfbb762b740b39bd57aa7906cb73ea03e7f6a50b14deaa414f2f86",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10492,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 57,
+   "line_sha256": "sha256:87c5479837f559e70f94ddec88d2d3d7ed7751c7a5c5e41abdaa1fe7028857b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10492,
+   "cites": "cli.py:1006",
+   "kind": "repository",
+   "line": 57,
+   "line_sha256": "sha256:87c5479837f559e70f94ddec88d2d3d7ed7751c7a5c5e41abdaa1fe7028857b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10492,
+   "cites": "query timeline",
+   "kind": "command",
+   "line": 57,
+   "line_sha256": "sha256:87c5479837f559e70f94ddec88d2d3d7ed7751c7a5c5e41abdaa1fe7028857b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10492,
+   "cites": "query timeline start_utc end_utc",
+   "kind": "command",
+   "line": 57,
+   "line_sha256": "sha256:87c5479837f559e70f94ddec88d2d3d7ed7751c7a5c5e41abdaa1fe7028857b9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10742,
+   "cites": "digest profiles",
+   "kind": "command",
+   "line": 58,
+   "line_sha256": "sha256:f8a21696e6255254252ebf65d7234d966bd0ab13285d6bcc448209e8093f121f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 10904,
+   "cites": "digest status",
+   "kind": "command",
+   "line": 59,
+   "line_sha256": "sha256:1db961a42f84104d03259cc5f18cfbba5c7f5fb9fa993810af05d8ec741e8f65",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11116,
+   "cites": "status [--config CONFIG]",
+   "kind": "command",
+   "line": 60,
+   "line_sha256": "sha256:2930b61d7f8bc45c40dbb59a3b9d58ec16dd75bcc4b6d4e32902af89d23e74cc",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11338,
+   "cites": "doctor [--config CONFIG] [--fix]",
+   "kind": "command",
+   "line": 61,
+   "line_sha256": "sha256:221ec8f3186faba48ed1c3aa71ca7af6132e96c65e39441c95b8ae0380c75cd5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11549,
+   "cites": "attest status",
+   "kind": "command",
+   "line": 62,
+   "line_sha256": "sha256:c938b2c029af9889bdb72471c79ac1c722b8317b8b83b61c5b2cf7b5588df62e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11694,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 63,
+   "line_sha256": "sha256:53924f8c4b4a08762dd58a3c1b90b09fd7fb043134dc0fae4cd2aa7e45bd5ba7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11694,
+   "cites": "attest failures",
+   "kind": "command",
+   "line": 63,
+   "line_sha256": "sha256:53924f8c4b4a08762dd58a3c1b90b09fd7fb043134dc0fae4cd2aa7e45bd5ba7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 11694,
+   "cites": "attest failures [--state {unattested,unavailable,mismatch,stale,error}] [--limit LIMIT]",
+   "kind": "command",
+   "line": 63,
+   "line_sha256": "sha256:53924f8c4b4a08762dd58a3c1b90b09fd7fb043134dc0fae4cd2aa7e45bd5ba7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12025,
+   "cites": "attest artifact",
+   "kind": "command",
+   "line": 64,
+   "line_sha256": "sha256:31b4f95a466850598a9f63941cc827a6debc06d4775a8517dae469dcff688b93",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12025,
+   "cites": "attest artifact --sha256 SHA256",
+   "kind": "command",
+   "line": 64,
+   "line_sha256": "sha256:31b4f95a466850598a9f63941cc827a6debc06d4775a8517dae469dcff688b93",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12170,
+   "cites": "attest observation",
+   "kind": "command",
+   "line": 65,
+   "line_sha256": "sha256:596206390b1977534691ecf38d36aee705b571d588725b017174375288cc3660",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12170,
+   "cites": "attest observation --observation-key OBSERVATION_KEY",
+   "kind": "command",
+   "line": 65,
+   "line_sha256": "sha256:596206390b1977534691ecf38d36aee705b571d588725b017174375288cc3660",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12337,
+   "cites": "runtime correlation",
+   "kind": "command",
+   "line": 66,
+   "line_sha256": "sha256:72551ec213a5a9457bea29caf11b916319f1390d96fa39a367c7c56175e8b3d3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12337,
+   "cites": "runtime correlation correlation_id",
+   "kind": "command",
+   "line": 66,
+   "line_sha256": "sha256:72551ec213a5a9457bea29caf11b916319f1390d96fa39a367c7c56175e8b3d3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12489,
+   "cites": "runtime chain",
+   "kind": "command",
+   "line": 67,
+   "line_sha256": "sha256:54e02b71a868280cb781ae78172de82723bdec04286476d99a30a257d17f3ff8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12489,
+   "cites": "runtime chain [--events EVENTS] chain_id",
+   "kind": "command",
+   "line": 67,
+   "line_sha256": "sha256:54e02b71a868280cb781ae78172de82723bdec04286476d99a30a257d17f3ff8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12676,
+   "cites": "runtime events",
+   "kind": "command",
+   "line": 68,
+   "line_sha256": "sha256:505fb9d7ce6bf3285a8f225e6e6761f5085cc4ef20863d837b35b1cc80c0c753",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12676,
+   "cites": "runtime events [--limit LIMIT] chain_id",
+   "kind": "command",
+   "line": 68,
+   "line_sha256": "sha256:505fb9d7ce6bf3285a8f225e6e6761f5085cc4ef20863d837b35b1cc80c0c753",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12822,
+   "cites": "runtime reservations",
+   "kind": "command",
+   "line": 69,
+   "line_sha256": "sha256:e444c2870eb9060d595dbb65822f57e3b9b903c3d79274e0b3d065686049ba16",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12984,
+   "cites": "runtime bootstrap plan --summary",
+   "kind": "command",
+   "line": 70,
+   "line_sha256": "sha256:7f6a9b3b2a081595d6f9b6b3951f3b94484230660ff60a71b4c10b0cf956b340",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 12984,
+   "cites": "runtime bootstrap plan [--summary]",
+   "kind": "command",
+   "line": 70,
+   "line_sha256": "sha256:7f6a9b3b2a081595d6f9b6b3951f3b94484230660ff60a71b4c10b0cf956b340",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 13382,
+   "cites": "--config CONFIG",
+   "kind": "command",
+   "line": 73,
+   "line_sha256": "sha256:ba8ae6a30f616c5209fa8ff7304dc9aaf76d0cf9f10a3f38f5afc83126e5eef8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 13446,
+   "cites": "runtime bootstrap plan --summary",
+   "kind": "command",
+   "line": 74,
+   "line_sha256": "sha256:d6d604fc8910575301ebc905f152d94d9bd47365506c979060075676e540d039",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 13791,
+   "cites": "README",
+   "kind": "file",
+   "line": 81,
+   "line_sha256": "sha256:7829e35bbe9a6c75c6584a856a408f6afe91907e2315a8e13ff635fe94664dd3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 13791,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 81,
+   "line_sha256": "sha256:7829e35bbe9a6c75c6584a856a408f6afe91907e2315a8e13ff635fe94664dd3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 13791,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 81,
+   "line_sha256": "sha256:7829e35bbe9a6c75c6584a856a408f6afe91907e2315a8e13ff635fe94664dd3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 16142,
+   "cites": "README",
+   "kind": "file",
+   "line": 97,
+   "line_sha256": "sha256:4727c4e549907a4dbbcfdfb4ba42a416be1098f7abe4e7622610b8d13dee9a9e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 16689,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 104,
+   "line_sha256": "sha256:e78f6fc0d67c22b1309fc668bb8c362870a5b5cf473458ad21644b14ad610646",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 16689,
+   "cites": "show --namespace record_id 303583 --json --limit 5",
+   "kind": "command",
+   "line": 104,
+   "line_sha256": "sha256:e78f6fc0d67c22b1309fc668bb8c362870a5b5cf473458ad21644b14ad610646",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 16946,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 106,
+   "line_sha256": "sha256:8072f9ec459b49d0e70691526684f3daff98d703a1ee590a9e0b462f2ab35219",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17115,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 108,
+   "line_sha256": "sha256:7b37047da32220d232783ed0eb2d53f981998c0f3434a7e36f5e44dcdbc81c81",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17464,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 116,
+   "line_sha256": "sha256:1958c541f3ce594316018ff6d266b8e63a40e68cee4fdf847b7edd0f8c47aefe",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17464,
+   "cites": "query correlation",
+   "kind": "command",
+   "line": 116,
+   "line_sha256": "sha256:1958c541f3ce594316018ff6d266b8e63a40e68cee4fdf847b7edd0f8c47aefe",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17464,
+   "cites": "query gate",
+   "kind": "command",
+   "line": 116,
+   "line_sha256": "sha256:1958c541f3ce594316018ff6d266b8e63a40e68cee4fdf847b7edd0f8c47aefe",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17861,
+   "cites": "query chain",
+   "kind": "command",
+   "line": 117,
+   "line_sha256": "sha256:13cad50d2b818390c9d8c65751069c7bab55a9fdf26da2fa53034d3fb61925c6",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 17861,
+   "cites": "query gate",
+   "kind": "command",
+   "line": 117,
+   "line_sha256": "sha256:13cad50d2b818390c9d8c65751069c7bab55a9fdf26da2fa53034d3fb61925c6",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18111,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 118,
+   "line_sha256": "sha256:0c30bbb0430abcf516b52ff74672ab5b884c5bafbfefab4a87f65343010547c1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18111,
+   "cites": "query gate-trace",
+   "kind": "command",
+   "line": 118,
+   "line_sha256": "sha256:0c30bbb0430abcf516b52ff74672ab5b884c5bafbfefab4a87f65343010547c1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18111,
+   "cites": "query fact chain.previous_correlation_id",
+   "kind": "command",
+   "line": 118,
+   "line_sha256": "sha256:0c30bbb0430abcf516b52ff74672ab5b884c5bafbfefab4a87f65343010547c1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18487,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 119,
+   "line_sha256": "sha256:d1832502486ea92587ac7c5a692ef515ec317e5ded734a289428e87c1fba22c7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18487,
+   "cites": "query execution-trace",
+   "kind": "command",
+   "line": 119,
+   "line_sha256": "sha256:d1832502486ea92587ac7c5a692ef515ec317e5ded734a289428e87c1fba22c7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18487,
+   "cites": "query operation",
+   "kind": "command",
+   "line": 119,
+   "line_sha256": "sha256:d1832502486ea92587ac7c5a692ef515ec317e5ded734a289428e87c1fba22c7",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18862,
+   "cites": "query artifact-map",
+   "kind": "command",
+   "line": 120,
+   "line_sha256": "sha256:9d316a0d0a4428be4c08127b9d7cb7db7b1f0b0f9384e0c70152c56498e5b9c9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 18862,
+   "cites": "query artifact-trace",
+   "kind": "command",
+   "line": 120,
+   "line_sha256": "sha256:9d316a0d0a4428be4c08127b9d7cb7db7b1f0b0f9384e0c70152c56498e5b9c9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "query tree",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "query descendants",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "query ancestors",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "query edges",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "query members",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19307,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 121,
+   "line_sha256": "sha256:207dc3eaf55e0f078a84db436f08f037cb91933a5f8046de3e2aa6545180e52d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 19810,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 122,
+   "line_sha256": "sha256:4c046de757d02774a0100f059649fff5c111ec068ddc6461411bbc92f2da1e22",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19810,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 122,
+   "line_sha256": "sha256:4c046de757d02774a0100f059649fff5c111ec068ddc6461411bbc92f2da1e22",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19810,
+   "cites": "query timeline",
+   "kind": "command",
+   "line": 122,
+   "line_sha256": "sha256:4c046de757d02774a0100f059649fff5c111ec068ddc6461411bbc92f2da1e22",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19810,
+   "cites": "query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z",
+   "kind": "command",
+   "line": 122,
+   "line_sha256": "sha256:4c046de757d02774a0100f059649fff5c111ec068ddc6461411bbc92f2da1e22",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 19810,
+   "cites": "on 2026-11-01 (",
+   "kind": "command",
+   "line": 122,
+   "line_sha256": "sha256:4c046de757d02774a0100f059649fff5c111ec068ddc6461411bbc92f2da1e22",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 20199,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 123,
+   "line_sha256": "sha256:4826482c9c4eb0d0cc9074f33c4c574e76a97e6c5475a71040d89476b81587ba",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 20199,
+   "cites": "query timeline",
+   "kind": "command",
+   "line": 123,
+   "line_sha256": "sha256:4826482c9c4eb0d0cc9074f33c4c574e76a97e6c5475a71040d89476b81587ba",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 20593,
+   "cites": "query search",
+   "kind": "command",
+   "line": 124,
+   "line_sha256": "sha256:f2528c4ef8949fd58c011358dd594f58d2af7415bfd17be2d752af620687ac2f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 20878,
+   "cites": "query search",
+   "kind": "command",
+   "line": 125,
+   "line_sha256": "sha256:bebf6d8fbfaf891fc1e6ce4e4a43047ecec0b43cd0856cc705723b69e4d04e97",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 20878,
+   "cites": "--field command_sha256",
+   "kind": "command",
+   "line": 125,
+   "line_sha256": "sha256:bebf6d8fbfaf891fc1e6ce4e4a43047ecec0b43cd0856cc705723b69e4d04e97",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 21360,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 127,
+   "line_sha256": "sha256:8b955ff58fff0380e8f8103adcf93616e06637a044ed60353cca302c5fed433f",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 22332,
+   "cites": "covers_execution: false",
+   "kind": "command",
+   "line": 141,
+   "line_sha256": "sha256:c36c57422a85a9cbed37fd719f45312785a5bae1d694652878730663858103a1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 22497,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 143,
+   "line_sha256": "sha256:268ba5a1bd33a0372dd7b167a1bb27033f7312d4fcaaf03898562665c086cbb6",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 22687,
+   "cites": "CAUSAL_DIGEST_PROFILE",
+   "kind": "file",
+   "line": 145,
+   "line_sha256": "sha256:46a4c4a0ad60c35324b180eefe2994a5849182e4e379d8321a383393b22c07ae",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 23231,
+   "cites": "query ancestors",
+   "kind": "command",
+   "line": 147,
+   "line_sha256": "sha256:168c3569f969e7def7be019c0bf7b748c8f621d04d11276ba7727b6dda159798",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 23231,
+   "cites": "query artifact-trace",
+   "kind": "command",
+   "line": 147,
+   "line_sha256": "sha256:168c3569f969e7def7be019c0bf7b748c8f621d04d11276ba7727b6dda159798",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24348,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 157,
+   "line_sha256": "sha256:f858c3338a7b4a13dc724c7fe324df4ba672c97fce4843be0d0d306e28526b73",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24481,
+   "cites": "query artifact-map",
+   "kind": "command",
+   "line": 159,
+   "line_sha256": "sha256:24a68840fbd1a84e794869a66d2f14910d80401de47bc12713c636c5d8a01150",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24651,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 165,
+   "line_sha256": "sha256:d5f11832d2658a961b365631d34bc1f6fe310a1dedc9b258fb3775f1aee77c96",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24806,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 169,
+   "line_sha256": "sha256:490eba634b10c63f2d486a8e65d7817efd34aaa0117f2edf4cc1b4c2eb8e9a37",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24806,
+   "cites": "641b40e931c97c25c908caa264e9a5f2877a075927c55963b462ad088801325f",
+   "kind": "store",
+   "line": 169,
+   "line_sha256": "sha256:490eba634b10c63f2d486a8e65d7817efd34aaa0117f2edf4cc1b4c2eb8e9a37",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24992,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 170,
+   "line_sha256": "sha256:c71aa98def627fa60e33e527c9c629feccdfd742d230fa5d7a0d8c061c964e79",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24992,
+   "cites": "1aaddf520398fdc70a01c1c7c4b468d074c144f662c293e03e6b2d24a3fb4e9b",
+   "kind": "store",
+   "line": 170,
+   "line_sha256": "sha256:c71aa98def627fa60e33e527c9c629feccdfd742d230fa5d7a0d8c061c964e79",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24992,
+   "cites": "ceafd9e5a57e346dbcb6f91eea3aef44276d7d3ad70dff1e9913cb7099e32dc4",
+   "kind": "store",
+   "line": 170,
+   "line_sha256": "sha256:c71aa98def627fa60e33e527c9c629feccdfd742d230fa5d7a0d8c061c964e79",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 24992,
+   "cites": "630e9dbb49ec1e6c78e60bdd858743c125cef0d6bb57902fa5413d72d8025e6d",
+   "kind": "store",
+   "line": 170,
+   "line_sha256": "sha256:c71aa98def627fa60e33e527c9c629feccdfd742d230fa5d7a0d8c061c964e79",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25314,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 171,
+   "line_sha256": "sha256:7b30b994e89c71e8b485f54a193d2551271db98b8fb58908194f54745cbbae28",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25470,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 172,
+   "line_sha256": "sha256:bb236c9c307e72463edaba8bb50b5bcd2d57af3a742aa0d454ee6198839064a0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25608,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 173,
+   "line_sha256": "sha256:75095b51116ae5d3a24b2b74d5456bed3a7657831c267968583fbb8599692e76",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25608,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 173,
+   "line_sha256": "sha256:75095b51116ae5d3a24b2b74d5456bed3a7657831c267968583fbb8599692e76",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25797,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 174,
+   "line_sha256": "sha256:f3256085c5049580ae5df1d0fcf6fa5e488d11a47b2c224acadf140c7feebde2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25797,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 174,
+   "line_sha256": "sha256:f3256085c5049580ae5df1d0fcf6fa5e488d11a47b2c224acadf140c7feebde2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 25982,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 175,
+   "line_sha256": "sha256:d0f62d3f5af121ecd2737f58bad5847de4a7c640fefdf5758951c91527b694bf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 26146,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 177,
+   "line_sha256": "sha256:10f350dcea9dd67c9fe962afa022037735c4b1f50f8aa4bb76c5dbd3e3ff568b",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 26859,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 181,
+   "line_sha256": "sha256:414fd24cc8bd529f322f75e6f0da3d8da33a5470b5d6050fa7a0e5be48a6ed1f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 27320,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 188,
+   "line_sha256": "sha256:d2fc60b7b63ef42cc258eb0c3731b5272c8d35d2c621614db3ba065731117182",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 27320,
+   "cites": "query text",
+   "kind": "command",
+   "line": 188,
+   "line_sha256": "sha256:d2fc60b7b63ef42cc258eb0c3731b5272c8d35d2c621614db3ba065731117182",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 27555,
+   "cites": "runtime chain",
+   "kind": "command",
+   "line": 189,
+   "line_sha256": "sha256:2b84d630448d47e3a8fbb572512a70c65252a894628c3db13efe6e53475b6f26",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 27555,
+   "cites": "runtime events",
+   "kind": "command",
+   "line": 189,
+   "line_sha256": "sha256:2b84d630448d47e3a8fbb572512a70c65252a894628c3db13efe6e53475b6f26",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 27831,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 192,
+   "line_sha256": "sha256:3c7106fd835ce92ae4d92dbdb78aa2a600b1ba84cb72cb80d0347ff15ea58df4",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 27999,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 194,
+   "line_sha256": "sha256:d0e398c51930037e5ff451abf277b6bf6fc227282a172d1263dcc24922c59d8d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 28309,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 200,
+   "line_sha256": "sha256:eeef78be33e5578a1760a0328db2a006e762dde196f9bf69783d17e55d055b9f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 28546,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 201,
+   "line_sha256": "sha256:1c581ca591ab3356edf5a4fd70aac87cf4cdbad43fc55ab5615a980c5a88ec5f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 28770,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 202,
+   "line_sha256": "sha256:3d9be6915326311807531104e654cbe105e60534f9a06bc2d10eb9dd47da99f1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 28770,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 202,
+   "line_sha256": "sha256:3d9be6915326311807531104e654cbe105e60534f9a06bc2d10eb9dd47da99f1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 29135,
+   "cites": "Review 4",
+   "kind": "review",
+   "line": 203,
+   "line_sha256": "sha256:94ec53b6391f51693dc55c61d869dfb19e71e7db9496a575aeede6983ceda48e",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29135,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 203,
+   "line_sha256": "sha256:94ec53b6391f51693dc55c61d869dfb19e71e7db9496a575aeede6983ceda48e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29135,
+   "cites": "query trace 20261031-q2-missing-valid-001",
+   "kind": "command",
+   "line": 203,
+   "line_sha256": "sha256:94ec53b6391f51693dc55c61d869dfb19e71e7db9496a575aeede6983ceda48e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 29531,
+   "cites": "Review 4",
+   "kind": "review",
+   "line": 204,
+   "line_sha256": "sha256:5c6fd10f778c16a0e64e2207860ec97847c2fcea5135470885b24a7a2ce48dcf",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29531,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 204,
+   "line_sha256": "sha256:5c6fd10f778c16a0e64e2207860ec97847c2fcea5135470885b24a7a2ce48dcf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29531,
+   "cites": "query trace 20261031-q7-dotnet-002",
+   "kind": "command",
+   "line": 204,
+   "line_sha256": "sha256:5c6fd10f778c16a0e64e2207860ec97847c2fcea5135470885b24a7a2ce48dcf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29929,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 205,
+   "line_sha256": "sha256:a7d656f898b5aa8dadf967b7f9f2be503c2c25e363dd3d492869520007c4a185",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 29929,
+   "cites": "show 247739",
+   "kind": "command",
+   "line": 205,
+   "line_sha256": "sha256:a7d656f898b5aa8dadf967b7f9f2be503c2c25e363dd3d492869520007c4a185",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30196,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 206,
+   "line_sha256": "sha256:eabcb42394ab8d26798756d3a0e96bf8fd17aa52ea5b90750fe9821be1706cee",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30196,
+   "cites": "show 247819",
+   "kind": "command",
+   "line": 206,
+   "line_sha256": "sha256:eabcb42394ab8d26798756d3a0e96bf8fd17aa52ea5b90750fe9821be1706cee",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30434,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 207,
+   "line_sha256": "sha256:8f23ea2d948002b4254f827457357be93f15756d54909778e9bbb34a4ee03352",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30434,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 207,
+   "line_sha256": "sha256:8f23ea2d948002b4254f827457357be93f15756d54909778e9bbb34a4ee03352",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30823,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 208,
+   "line_sha256": "sha256:ab8344387ee21332337fb58c714777d2dcdf2f8094df1889d187216ed7b7144a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 30823,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 208,
+   "line_sha256": "sha256:ab8344387ee21332337fb58c714777d2dcdf2f8094df1889d187216ed7b7144a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31030,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 209,
+   "line_sha256": "sha256:c4b164649b97f807d0567d89466b9d88107677b8e15f1b418da482aa8e6a928d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31030,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 209,
+   "line_sha256": "sha256:c4b164649b97f807d0567d89466b9d88107677b8e15f1b418da482aa8e6a928d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31270,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 210,
+   "line_sha256": "sha256:574dfc811ccceaecbc9b500d87b2af689e7d7db7f2351a94de67148477d3c378",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31270,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 210,
+   "line_sha256": "sha256:574dfc811ccceaecbc9b500d87b2af689e7d7db7f2351a94de67148477d3c378",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31615,
+   "cites": "search-query-contract",
+   "kind": "file",
+   "line": 211,
+   "line_sha256": "sha256:de34c7adcca88c21e56ef4a0b6a411112d4a3998a72282267eeff907f104a2e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31615,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 211,
+   "line_sha256": "sha256:de34c7adcca88c21e56ef4a0b6a411112d4a3998a72282267eeff907f104a2e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31615,
+   "cites": "schema 'decision' does not exist under source 'helios'",
+   "kind": "command",
+   "line": 211,
+   "line_sha256": "sha256:de34c7adcca88c21e56ef4a0b6a411112d4a3998a72282267eeff907f104a2e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31615,
+   "cites": "query search invalid-probe --source helios --schema decision",
+   "kind": "command",
+   "line": 211,
+   "line_sha256": "sha256:de34c7adcca88c21e56ef4a0b6a411112d4a3998a72282267eeff907f104a2e5",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31989,
+   "cites": "cli.py:395",
+   "kind": "repository",
+   "line": 212,
+   "line_sha256": "sha256:58ece0a3dbf622cfca2bd6aa0bcdd28d2e57998d824d578b101c9a942a96ec0a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 31989,
+   "cites": "start_utc end_utc",
+   "kind": "command",
+   "line": 212,
+   "line_sha256": "sha256:58ece0a3dbf622cfca2bd6aa0bcdd28d2e57998d824d578b101c9a942a96ec0a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 32201,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 213,
+   "line_sha256": "sha256:c064753d22ecbfd1e6d6810eab2817c06be5eb686a36cfcd7f1437205e0d94cb",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32201,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 213,
+   "line_sha256": "sha256:c064753d22ecbfd1e6d6810eab2817c06be5eb686a36cfcd7f1437205e0d94cb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32201,
+   "cites": "query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z",
+   "kind": "command",
+   "line": 213,
+   "line_sha256": "sha256:c064753d22ecbfd1e6d6810eab2817c06be5eb686a36cfcd7f1437205e0d94cb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32854,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 214,
+   "line_sha256": "sha256:24836c03ce97dc15963386ef7f85279a2bb57488d76251fad0eaa8114d1cbef0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32854,
+   "cites": "cli.py:360",
+   "kind": "repository",
+   "line": 214,
+   "line_sha256": "sha256:24836c03ce97dc15963386ef7f85279a2bb57488d76251fad0eaa8114d1cbef0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32854,
+   "cites": "| 3632 | FAIL | **Explained.**",
+   "kind": "command",
+   "line": 214,
+   "line_sha256": "sha256:24836c03ce97dc15963386ef7f85279a2bb57488d76251fad0eaa8114d1cbef0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32854,
+   "cites": "requires a digest key; record IDs were supplied. With the correct L3 digest key",
+   "kind": "command",
+   "line": 214,
+   "line_sha256": "sha256:24836c03ce97dc15963386ef7f85279a2bb57488d76251fad0eaa8114d1cbef0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 32854,
+   "cites": ", ancestors returned L3→L4→L5. |",
+   "kind": "command",
+   "line": 214,
+   "line_sha256": "sha256:24836c03ce97dc15963386ef7f85279a2bb57488d76251fad0eaa8114d1cbef0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33144,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 215,
+   "line_sha256": "sha256:2547f5b4d421c319fc75526161c8ff4a9533472e2447588b4e0eca6087d53236",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33144,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 215,
+   "line_sha256": "sha256:2547f5b4d421c319fc75526161c8ff4a9533472e2447588b4e0eca6087d53236",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33144,
+   "cites": "digest status",
+   "kind": "command",
+   "line": 215,
+   "line_sha256": "sha256:2547f5b4d421c319fc75526161c8ff4a9533472e2447588b4e0eca6087d53236",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33144,
+   "cites": "source_current: false",
+   "kind": "command",
+   "line": 215,
+   "line_sha256": "sha256:2547f5b4d421c319fc75526161c8ff4a9533472e2447588b4e0eca6087d53236",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33351,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 216,
+   "line_sha256": "sha256:c0423a87003f016688f462fc4254ad63f6aa57b61a8d929988abbdaaa3194501",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33351,
+   "cites": "digest facts",
+   "kind": "command",
+   "line": 216,
+   "line_sha256": "sha256:c0423a87003f016688f462fc4254ad63f6aa57b61a8d929988abbdaaa3194501",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 33633,
+   "cites": "Review 4",
+   "kind": "review",
+   "line": 218,
+   "line_sha256": "sha256:f1ec23cb1baadaff982414a082fa3988111f80372982dad1df24b683493c22aa",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33633,
+   "cites": "query trace 20261031-q2-missing-valid-001",
+   "kind": "command",
+   "line": 218,
+   "line_sha256": "sha256:f1ec23cb1baadaff982414a082fa3988111f80372982dad1df24b683493c22aa",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 33633,
+   "cites": "query trace 20261031-q7-dotnet-002",
+   "kind": "command",
+   "line": 218,
+   "line_sha256": "sha256:f1ec23cb1baadaff982414a082fa3988111f80372982dad1df24b683493c22aa",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34068,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 220,
+   "line_sha256": "sha256:0590188d62501713b0d5d932f55c16e159798becd584e8e2730960a371dc9fa3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34068,
+   "cites": "search-query-contract",
+   "kind": "file",
+   "line": 220,
+   "line_sha256": "sha256:0590188d62501713b0d5d932f55c16e159798becd584e8e2730960a371dc9fa3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34465,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 222,
+   "line_sha256": "sha256:91d5c1a527780d4e907ce14feba78e30ebcf72dcacf377a8f2052681c63e2c42",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34656,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 226,
+   "line_sha256": "sha256:d8ef4aa0f9b84b1a87a863d91727d5f0a38a41c8c4c68923d6422dde512ee012",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 34871,
+   "cites": "Reviews 3",
+   "kind": "review",
+   "line": 232,
+   "line_sha256": "sha256:977a0b75126077601a84f41fd375d14dde51ea379bfa56720fb4c4f22c377f2c",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34871,
+   "cites": "--config CONFIG",
+   "kind": "command",
+   "line": 232,
+   "line_sha256": "sha256:977a0b75126077601a84f41fd375d14dde51ea379bfa56720fb4c4f22c377f2c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 34871,
+   "cites": "show --help",
+   "kind": "command",
+   "line": 232,
+   "line_sha256": "sha256:977a0b75126077601a84f41fd375d14dde51ea379bfa56720fb4c4f22c377f2c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "Review 4",
+   "kind": "review",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "attest status",
+   "kind": "command",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "attest failures [--state {unattested,unavailable,mismatch,stale,error}] [--limit LIMIT]",
+   "kind": "command",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "attest artifact --sha256 SHA256",
+   "kind": "command",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35033,
+   "cites": "attest observation --observation-key OBSERVATION_KEY",
+   "kind": "command",
+   "line": 233,
+   "line_sha256": "sha256:9d44e3d726811ec5ecf852df08795509fcf3b02d719d9cf7541ff7e31958c3e0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35449,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 234,
+   "line_sha256": "sha256:34211152d8be1683669ab0bfbbd0ff92833f9b46773b1e4eaf973ade95bb53e9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35449,
+   "cites": "query artifact-map",
+   "kind": "command",
+   "line": 234,
+   "line_sha256": "sha256:34211152d8be1683669ab0bfbbd0ff92833f9b46773b1e4eaf973ade95bb53e9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35449,
+   "cites": "query artifact-trace",
+   "kind": "command",
+   "line": 234,
+   "line_sha256": "sha256:34211152d8be1683669ab0bfbbd0ff92833f9b46773b1e4eaf973ade95bb53e9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35698,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 235,
+   "line_sha256": "sha256:cded69d846e1da6cd51fc16a0d2772a5ba9b5d68b4fc51033736541a71eb4fa0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35698,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 235,
+   "line_sha256": "sha256:cded69d846e1da6cd51fc16a0d2772a5ba9b5d68b4fc51033736541a71eb4fa0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "cli.py:395",
+   "kind": "repository",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "cli.py:360",
+   "kind": "repository",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "query timeline",
+   "kind": "command",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "start_utc end_utc",
+   "kind": "command",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 35947,
+   "cites": "query ancestors",
+   "kind": "command",
+   "line": 236,
+   "line_sha256": "sha256:0711d9c4cfc14f5a3e5a632473d78e18242c9958151170f05318f74af961daed",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 36290,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 237,
+   "line_sha256": "sha256:61d971575cc68e87a4160c259d66f6f7c3b13d28183a125f288a0feb510a8129",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 36290,
+   "cites": "query timeline 2026-10-31T23:46:00Z 2026-10-31T23:48:00Z",
+   "kind": "command",
+   "line": 237,
+   "line_sha256": "sha256:61d971575cc68e87a4160c259d66f6f7c3b13d28183a125f288a0feb510a8129",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 36570,
+   "cites": "fea11e99c87f54f8a4509e1e5c0d7f4692d08934d3f1a8ab89834038c3ef15d3",
+   "kind": "store",
+   "line": 243,
+   "line_sha256": "sha256:7a244522d3da99d822c296421f92c14d52197f1ee2f4ca5ce8a9bd499c55c609",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 36839,
+   "cites": "Review 1",
+   "kind": "review",
+   "line": 247,
+   "line_sha256": "sha256:756c22a93b06e60d86d7dde3a2ef6ca7de95fc1c97125a9d4c79605176da097f",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 36839,
+   "cites": "Review 2",
+   "kind": "review",
+   "line": 247,
+   "line_sha256": "sha256:756c22a93b06e60d86d7dde3a2ef6ca7de95fc1c97125a9d4c79605176da097f",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 36839,
+   "cites": "Review 5",
+   "kind": "review",
+   "line": 247,
+   "line_sha256": "sha256:756c22a93b06e60d86d7dde3a2ef6ca7de95fc1c97125a9d4c79605176da097f",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 37599,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 251,
+   "line_sha256": "sha256:e9265e048e2209161c89d3f1ac28cb8999b19f52635ed00827c494e4169b4667",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 38088,
+   "cites": "604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566",
+   "kind": "store",
+   "line": 255,
+   "line_sha256": "sha256:9cff71b9ab717d3e6e2ba17f450bf8aaa4bab771baf479e2b9976c85424af924",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 40293,
+   "cites": "query text",
+   "kind": "command",
+   "line": 274,
+   "line_sha256": "sha256:aebcfa795fa7986165eda0d3356441cf5b6e828e41970007df78f54a75e85675",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 40559,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 276,
+   "line_sha256": "sha256:ae1f97590d8c2bb0c37e176bb5796487868fec7db0d9fd3ba1d3d60407343095",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 40889,
+   "cites": "runtime chain",
+   "kind": "command",
+   "line": 278,
+   "line_sha256": "sha256:4443a4f9bbd2eb10c3cdba3a3f6e4395b3c5c8804079a436d359bf223e994286",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 40889,
+   "cites": "runtime events",
+   "kind": "command",
+   "line": 278,
+   "line_sha256": "sha256:4443a4f9bbd2eb10c3cdba3a3f6e4395b3c5c8804079a436d359bf223e994286",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 41598,
+   "cites": "closed: true",
+   "kind": "command",
+   "line": 282,
+   "line_sha256": "sha256:e442069b9e46309d6f87f07c39ae86d143a3e9fa951396f47ec3443418fc28d1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 41964,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 288,
+   "line_sha256": "sha256:11ce973da604e8e63a5f7fa5669dd53b0aa49d1be75202a3eb46dacca022fd6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 42453,
+   "cites": "Reviews 1",
+   "kind": "review",
+   "line": 301,
+   "line_sha256": "sha256:1da08ae3ab23f45e033b509a5f5ccf90aeea255e6d280f177774ade267a45fb1",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 42453,
+   "cites": "cli.py:203",
+   "kind": "repository",
+   "line": 301,
+   "line_sha256": "sha256:1da08ae3ab23f45e033b509a5f5ccf90aeea255e6d280f177774ade267a45fb1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 42910,
+   "cites": "cli.py:203",
+   "kind": "repository",
+   "line": 303,
+   "line_sha256": "sha256:f69e0526ad6132a3c76857df73c58339a9946286732231500415bf103f0f6b77",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 42910,
+   "cites": "<operation> --help",
+   "kind": "command",
+   "line": 303,
+   "line_sha256": "sha256:f69e0526ad6132a3c76857df73c58339a9946286732231500415bf103f0f6b77",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 43693,
+   "cites": "cli.py:203",
+   "kind": "repository",
+   "line": 309,
+   "line_sha256": "sha256:c07453be1616966e8676c5aae2743a5c752b2311d24ce567d0ad703bce57313e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44058,
+   "cites": "3709013072649c99ed3a67d09f781b1a9fcf8f2f07575d3882a3f73081b814e3",
+   "kind": "store",
+   "line": 318,
+   "line_sha256": "sha256:7a78de9b79384a84c714aace5264048f4a6f3d9790cf457eba450c862c6bc428",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44058,
+   "cites": "e0ff97d5c1b78f207c0cdaeccf588927f86084efa6f22a2a75335b93f956e197",
+   "kind": "store",
+   "line": 318,
+   "line_sha256": "sha256:7a78de9b79384a84c714aace5264048f4a6f3d9790cf457eba450c862c6bc428",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44058,
+   "cites": "ad5e91da5cdfe85e61c607c2625d612923eb9134e2e15e11382d78263806220c",
+   "kind": "store",
+   "line": 318,
+   "line_sha256": "sha256:7a78de9b79384a84c714aace5264048f4a6f3d9790cf457eba450c862c6bc428",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44058,
+   "cites": "show --namespace correlation_id <seed> --json",
+   "kind": "command",
+   "line": 318,
+   "line_sha256": "sha256:7a78de9b79384a84c714aace5264048f4a6f3d9790cf457eba450c862c6bc428",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44516,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 320,
+   "line_sha256": "sha256:512f2aa2524eaa2777fd8843efa5b98956621253c97782894f14ff4ed8cdd26c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44516,
+   "cites": "show --namespace correlation_id 20261127-synthesis-001 --json",
+   "kind": "command",
+   "line": 320,
+   "line_sha256": "sha256:512f2aa2524eaa2777fd8843efa5b98956621253c97782894f14ff4ed8cdd26c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44516,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 320,
+   "line_sha256": "sha256:512f2aa2524eaa2777fd8843efa5b98956621253c97782894f14ff4ed8cdd26c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44516,
+   "cites": "query trace",
+   "kind": "command",
+   "line": 320,
+   "line_sha256": "sha256:512f2aa2524eaa2777fd8843efa5b98956621253c97782894f14ff4ed8cdd26c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 44718,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 321,
+   "line_sha256": "sha256:347e484de6dd1a1ea83751b57ec59e84273c0e25a2042554c9210095311e2940",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 45752,
+   "cites": "digest_state: DIGESTED",
+   "kind": "command",
+   "line": 335,
+   "line_sha256": "sha256:fd018697c61939f26bfc7f6f54a0e7b5822511f4f847ec8b943fbc687247d4cf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 45752,
+   "cites": "covers_execution: true",
+   "kind": "command",
+   "line": 335,
+   "line_sha256": "sha256:fd018697c61939f26bfc7f6f54a0e7b5822511f4f847ec8b943fbc687247d4cf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 45752,
+   "cites": "covers_execution: false",
+   "kind": "command",
+   "line": 335,
+   "line_sha256": "sha256:fd018697c61939f26bfc7f6f54a0e7b5822511f4f847ec8b943fbc687247d4cf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 46055,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 337,
+   "line_sha256": "sha256:6b8be9a2bf5b183c1900cdd24ff12449286df83f7489a175b06c632d64e2b186",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 46055,
+   "cites": "query execution <key>",
+   "kind": "command",
+   "line": 337,
+   "line_sha256": "sha256:6b8be9a2bf5b183c1900cdd24ff12449286df83f7489a175b06c632d64e2b186",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 46914,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 343,
+   "line_sha256": "sha256:b0d031e1386f23f20c56badeef1500aa0c64a3ca6d926ea062dc002bbdba74ce",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 47294,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 352,
+   "line_sha256": "sha256:8e954ebec048a9abd6152fdff9f2f56ba0634f4156303e325a7309b0c65e6175",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 47294,
+   "cites": "701d078e92bf517910b8f6e4bddc16aa4908cac281514003b97d7c207ad83b6a",
+   "kind": "store",
+   "line": 352,
+   "line_sha256": "sha256:8e954ebec048a9abd6152fdff9f2f56ba0634f4156303e325a7309b0c65e6175",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 47294,
+   "cites": "physical_count: 0",
+   "kind": "command",
+   "line": 352,
+   "line_sha256": "sha256:8e954ebec048a9abd6152fdff9f2f56ba0634f4156303e325a7309b0c65e6175",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 47294,
+   "cites": "execution status: NONE",
+   "kind": "command",
+   "line": 352,
+   "line_sha256": "sha256:8e954ebec048a9abd6152fdff9f2f56ba0634f4156303e325a7309b0c65e6175",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "query search 701d078e…ad83b6a --source akashic --schema decision --field command_sha256 --match exact --format summary --limit 10",
+   "kind": "command",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "--schema blocked",
+   "kind": "command",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "query search 701d078e…ad83b6a --source akashic --schema decision --field reason --match substring --format summary --limit 10",
+   "kind": "command",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "show --namespace record_id <id> --json",
+   "kind": "command",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 48080,
+   "cites": "show 303583",
+   "kind": "command",
+   "line": 354,
+   "line_sha256": "sha256:4be47102b964cf51ff67b0d33744bf599b8dee33edbf3927a6a951c35b4707c8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 48955,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 355,
+   "line_sha256": "sha256:fffd3eeb995b0d220f877eff44eeaabd25b6234b3befdd1bc3efa766c41f29cc",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 49237,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 356,
+   "line_sha256": "sha256:a1353259a5a9b3ed54526307e5724f04b8b3bd84798d880eef3f16a9f57b2851",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 50380,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 362,
+   "line_sha256": "sha256:7ec1638a910ea5e89fc48bc2c92e96ce38ad02c5020f5874b2a00d79b275ab43",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51322,
+   "cites": "current: false",
+   "kind": "command",
+   "line": 373,
+   "line_sha256": "sha256:cf641db18b01ad076a93fd46341a25f4667d311b695236140a533a707589199c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51322,
+   "cites": "covers_execution: false",
+   "kind": "command",
+   "line": 373,
+   "line_sha256": "sha256:cf641db18b01ad076a93fd46341a25f4667d311b695236140a533a707589199c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51771,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 375,
+   "line_sha256": "sha256:e53505bfc4843ace1a963b9712726884689308d3237a4742f7d5d07a3817cda2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51771,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 375,
+   "line_sha256": "sha256:e53505bfc4843ace1a963b9712726884689308d3237a4742f7d5d07a3817cda2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51771,
+   "cites": "digest --profile .../causal-command.json status",
+   "kind": "command",
+   "line": 375,
+   "line_sha256": "sha256:e53505bfc4843ace1a963b9712726884689308d3237a4742f7d5d07a3817cda2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 51771,
+   "cites": "query execution",
+   "kind": "command",
+   "line": 375,
+   "line_sha256": "sha256:e53505bfc4843ace1a963b9712726884689308d3237a4742f7d5d07a3817cda2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 52686,
+   "cites": "covers_execution: false",
+   "kind": "command",
+   "line": 381,
+   "line_sha256": "sha256:005445a8dd6623d7033a9733b69d4b722f91fbc3717c16735bf22cfb2d3a7db0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 53301,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 392,
+   "line_sha256": "sha256:6888dbdb37ad270dfe1126bb16ecbe187b8cb4751e105ff9367ab8a69d8a8c83",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 53797,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 394,
+   "line_sha256": "sha256:04f56d483251ef93f919205b7a37f6755c50d88acc28c5c56ca909fb9de9ded4",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 53797,
+   "cites": "Get-Content -Raw INSTALL_MANIFEST.json",
+   "kind": "command",
+   "line": 394,
+   "line_sha256": "sha256:04f56d483251ef93f919205b7a37f6755c50d88acc28c5c56ca909fb9de9ded4",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 53797,
+   "cites": "digest status",
+   "kind": "command",
+   "line": 394,
+   "line_sha256": "sha256:04f56d483251ef93f919205b7a37f6755c50d88acc28c5c56ca909fb9de9ded4",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 54799,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 409,
+   "line_sha256": "sha256:b9b475874bfba833e1b3feb6e0989557543ca5201509ab40a0a78b691110f93e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 55049,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 411,
+   "line_sha256": "sha256:329f5428a9b6eb4586eafe612df04e643c8be603277eeee5499732876765a1e2",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 55252,
+   "cites": "integrity.closed: true",
+   "kind": "command",
+   "line": 414,
+   "line_sha256": "sha256:fd4a1590b4b9fb25830532ba617df87532879d3126dfac2ddd975470e66a689a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 55955,
+   "cites": "Review 1",
+   "kind": "review",
+   "line": 426,
+   "line_sha256": "sha256:857d005f55fab0a648bb5c3b8bebe41588946467553293d39938fc52bc0dbceb",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 55955,
+   "cites": "Review 2",
+   "kind": "review",
+   "line": 426,
+   "line_sha256": "sha256:857d005f55fab0a648bb5c3b8bebe41588946467553293d39938fc52bc0dbceb",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 55955,
+   "cites": "Review 5",
+   "kind": "review",
+   "line": 426,
+   "line_sha256": "sha256:857d005f55fab0a648bb5c3b8bebe41588946467553293d39938fc52bc0dbceb",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 56421,
+   "cites": "sqlite3 -readonly 'C:\\Users\\dimas\\swarm-coordinator\\autobot.db' \"<adjacency query>\"",
+   "kind": "command",
+   "line": 428,
+   "line_sha256": "sha256:93f6ddd271f75c610d9b178bf1d6c7ff6db60a39ade662b3ff0c4655107d063b",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 57765,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 444,
+   "line_sha256": "sha256:2c20c594c6edfafc0cec4d584414e9a020295de1b4dded2868b466f45f47afbd",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 57905,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 445,
+   "line_sha256": "sha256:e4773b5bebad7784f85f141056161d5ea092129d53f7347aeeef095fee0ecb0f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 57905,
+   "cites": "show --namespace correlation_id 20261127-synthesis-001 --json",
+   "kind": "command",
+   "line": 445,
+   "line_sha256": "sha256:e4773b5bebad7784f85f141056161d5ea092129d53f7347aeeef095fee0ecb0f",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 59119,
+   "cites": "604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566",
+   "kind": "store",
+   "line": 462,
+   "line_sha256": "sha256:17fc7f2508c2f013b9229858132a36018e08f2b39784e89d0530a5c5998e1373",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 59119,
+   "cites": "Get-Content -Raw 'C:\\Users\\dimas\\swarm-coordinator\\store\\objects\\60\\604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566'",
+   "kind": "command",
+   "line": 462,
+   "line_sha256": "sha256:17fc7f2508c2f013b9229858132a36018e08f2b39784e89d0530a5c5998e1373",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60208,
+   "cites": "attest status",
+   "kind": "command",
+   "line": 479,
+   "line_sha256": "sha256:d59e5e296aa2481f3d306d50d429f322b71dfb54900e3b02ec08f0227760307d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60208,
+   "cites": "attest failures",
+   "kind": "command",
+   "line": 479,
+   "line_sha256": "sha256:d59e5e296aa2481f3d306d50d429f322b71dfb54900e3b02ec08f0227760307d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60208,
+   "cites": ". The first seed's gate artifact and observation were also unattested with",
+   "kind": "command",
+   "line": 479,
+   "line_sha256": "sha256:d59e5e296aa2481f3d306d50d429f322b71dfb54900e3b02ec08f0227760307d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60688,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 481,
+   "line_sha256": "sha256:62694a19a54756906c4d1d37ed26fcbf139d07acd8925107722ffc7cff577d6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60688,
+   "cites": "attest status",
+   "kind": "command",
+   "line": 481,
+   "line_sha256": "sha256:62694a19a54756906c4d1d37ed26fcbf139d07acd8925107722ffc7cff577d6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60688,
+   "cites": "attest failures --state <state>",
+   "kind": "command",
+   "line": 481,
+   "line_sha256": "sha256:62694a19a54756906c4d1d37ed26fcbf139d07acd8925107722ffc7cff577d6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60688,
+   "cites": "attest artifact --sha256 cc49af18…66eb5",
+   "kind": "command",
+   "line": 481,
+   "line_sha256": "sha256:62694a19a54756906c4d1d37ed26fcbf139d07acd8925107722ffc7cff577d6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 60688,
+   "cites": "attest observation --observation-key fad7274f…ce065",
+   "kind": "command",
+   "line": 481,
+   "line_sha256": "sha256:62694a19a54756906c4d1d37ed26fcbf139d07acd8925107722ffc7cff577d6a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 61519,
+   "cites": "attest status",
+   "kind": "command",
+   "line": 487,
+   "line_sha256": "sha256:538e67146e8dbb2bfcc6a719651766216f3802e79fa8c4601793ff0d3f89e948",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 61816,
+   "cites": "runtime correlation",
+   "kind": "command",
+   "line": 496,
+   "line_sha256": "sha256:97185342f8c1935013a9d40e6355ee498be68981af46b3079731c27db21b7edf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 61816,
+   "cites": "chain: null",
+   "kind": "command",
+   "line": 496,
+   "line_sha256": "sha256:97185342f8c1935013a9d40e6355ee498be68981af46b3079731c27db21b7edf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 61816,
+   "cites": "runtime reservations",
+   "kind": "command",
+   "line": 496,
+   "line_sha256": "sha256:97185342f8c1935013a9d40e6355ee498be68981af46b3079731c27db21b7edf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 61816,
+   "cites": "at 2026-11-28T21:51:31Z.",
+   "kind": "command",
+   "line": 496,
+   "line_sha256": "sha256:97185342f8c1935013a9d40e6355ee498be68981af46b3079731c27db21b7edf",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 62272,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 498,
+   "line_sha256": "sha256:2a4d5bc5d3ae5b6e58e33956704c891927ad4f613eeb0ba59b67a29f97c938d0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 62272,
+   "cites": "runtime correlation <seed>",
+   "kind": "command",
+   "line": 498,
+   "line_sha256": "sha256:2a4d5bc5d3ae5b6e58e33956704c891927ad4f613eeb0ba59b67a29f97c938d0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 62272,
+   "cites": "runtime reservations",
+   "kind": "command",
+   "line": 498,
+   "line_sha256": "sha256:2a4d5bc5d3ae5b6e58e33956704c891927ad4f613eeb0ba59b67a29f97c938d0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 62272,
+   "cites": "runtime bootstrap plan --summary",
+   "kind": "command",
+   "line": 498,
+   "line_sha256": "sha256:2a4d5bc5d3ae5b6e58e33956704c891927ad4f613eeb0ba59b67a29f97c938d0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63014,
+   "cites": "runtime correlation",
+   "kind": "command",
+   "line": 504,
+   "line_sha256": "sha256:3b0704c3f1eb49fe80f075968b6b73a54997e537595751ab344b5486edb50f7c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63167,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 506,
+   "line_sha256": "sha256:b7b1732ac38332139004d7f178827a76afbf45cdd390d45eeba8a977e1c0a415",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63591,
+   "cites": "query edges",
+   "kind": "command",
+   "line": 515,
+   "line_sha256": "sha256:46ca81ac4b0f842bdf02e636e45fe8542fde2d7d0a17c3127ccd97c97fa599d9",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63975,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 517,
+   "line_sha256": "sha256:bee58a8fc680cd5cb680b4e1fe88ea6d21a818b02d77d23292630aaba133422c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63975,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 517,
+   "line_sha256": "sha256:bee58a8fc680cd5cb680b4e1fe88ea6d21a818b02d77d23292630aaba133422c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63975,
+   "cites": "query edges 47997636…4cfe368c",
+   "kind": "command",
+   "line": 517,
+   "line_sha256": "sha256:bee58a8fc680cd5cb680b4e1fe88ea6d21a818b02d77d23292630aaba133422c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 63975,
+   "cites": "query edges b7b589fe…1c4ac1ebf",
+   "kind": "command",
+   "line": 517,
+   "line_sha256": "sha256:bee58a8fc680cd5cb680b4e1fe88ea6d21a818b02d77d23292630aaba133422c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 64304,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 520,
+   "line_sha256": "sha256:a3284e11419ba82a3debc1341c65e78883182afb7e4e8a506104dda935cf21f4",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 64993,
+   "cites": "query fact gate.tool_use_id toolu_01SBuo4q9cFecb9cSPNtcx4q",
+   "kind": "command",
+   "line": 532,
+   "line_sha256": "sha256:5ebc6fdf6b6cb88662ce4e649875e626cc213bcd72f814d83d3f1bc7c160424a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 64993,
+   "cites": "query fact gate.command_sha256 701d078e…ad83b6a",
+   "kind": "command",
+   "line": 532,
+   "line_sha256": "sha256:5ebc6fdf6b6cb88662ce4e649875e626cc213bcd72f814d83d3f1bc7c160424a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 64993,
+   "cites": "query fact chain.previous_correlation_id 20261127-synthesis-001",
+   "kind": "command",
+   "line": 532,
+   "line_sha256": "sha256:5ebc6fdf6b6cb88662ce4e649875e626cc213bcd72f814d83d3f1bc7c160424a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 65442,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 534,
+   "line_sha256": "sha256:e5bb920ba4c2d0c33444ac0fc64e7a00eab2f20d8c440049281ca57fb2720b1a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 65442,
+   "cites": "query fact",
+   "kind": "command",
+   "line": 534,
+   "line_sha256": "sha256:e5bb920ba4c2d0c33444ac0fc64e7a00eab2f20d8c440049281ca57fb2720b1a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 65709,
+   "cites": "DIGEST_PROFILES",
+   "kind": "file",
+   "line": 537,
+   "line_sha256": "sha256:c7980ca735542f4689ecf05b729d56fe1c1e673567d15bb25bdc7221190073a8",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66012,
+   "cites": "query fact",
+   "kind": "command",
+   "line": 540,
+   "line_sha256": "sha256:b336df52458d0465d45f922daad3621f9923d53d140fbc148a9e885888aa7f33",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66360,
+   "cites": "query text 20261127-synthesis-001 --limit 5",
+   "kind": "command",
+   "line": 549,
+   "line_sha256": "sha256:9496113cbf82618c59a88e1f5ee16151aea9842b97546d3386fcbbeea9f3f0da",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66360,
+   "cites": "physical_count: 1",
+   "kind": "command",
+   "line": 549,
+   "line_sha256": "sha256:9496113cbf82618c59a88e1f5ee16151aea9842b97546d3386fcbbeea9f3f0da",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66932,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 551,
+   "line_sha256": "sha256:5021e95876978c2d81e6a674a7adb1addcc30ad0364ca8b213996ae51dac2338",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66932,
+   "cites": "query text 20261127-synthesis-001 --limit 5",
+   "kind": "command",
+   "line": 551,
+   "line_sha256": "sha256:5021e95876978c2d81e6a674a7adb1addcc30ad0364ca8b213996ae51dac2338",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 66932,
+   "cites": "show --namespace record_id 305873 --json --limit 5",
+   "kind": "command",
+   "line": 551,
+   "line_sha256": "sha256:5021e95876978c2d81e6a674a7adb1addcc30ad0364ca8b213996ae51dac2338",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 67206,
+   "cites": "query text",
+   "kind": "command",
+   "line": 552,
+   "line_sha256": "sha256:08be50c985450aedbd85ca3f839d5375348f0b25f9ec7f709c83c37e25a0ed3c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 67206,
+   "cites": "show 305873",
+   "kind": "command",
+   "line": 552,
+   "line_sha256": "sha256:08be50c985450aedbd85ca3f839d5375348f0b25f9ec7f709c83c37e25a0ed3c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 67386,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 553,
+   "line_sha256": "sha256:56110ebed4288c5b1fd89cb6ac8f8d9b2bd03f4f61a7e38b1c8f0f5ca0b93967",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 67519,
+   "cites": "7c2728969a2029925614ba20a2328afcaf81e36388ff68e4b7e3fc9429eeb58a",
+   "kind": "store",
+   "line": 554,
+   "line_sha256": "sha256:64f6ce3f2743c70e753d7e199f291b81be0066361d1e4eb5aaa76136e6ec9de0",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 67943,
+   "cites": "query text",
+   "kind": "command",
+   "line": 556,
+   "line_sha256": "sha256:293ac3584a946eb4b242a2f8d46e371843b5d9e321fac2c23ccc2554729fce7a",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 68253,
+   "cites": "show 305873",
+   "kind": "command",
+   "line": 559,
+   "line_sha256": "sha256:82ab21e6743d1f44fef6d6cc1dbaf2d734f8bafeb22567f08766c4e1db1d9598",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69292,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 578,
+   "line_sha256": "sha256:129d032e0fa8dad2fc92c0402a7eaf018896a2305230a6461cdefff6f64c8c03",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69292,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 578,
+   "line_sha256": "sha256:129d032e0fa8dad2fc92c0402a7eaf018896a2305230a6461cdefff6f64c8c03",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69292,
+   "cites": "CAUSAL_DIGEST_PROFILE",
+   "kind": "file",
+   "line": 578,
+   "line_sha256": "sha256:129d032e0fa8dad2fc92c0402a7eaf018896a2305230a6461cdefff6f64c8c03",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69454,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 582,
+   "line_sha256": "sha256:7a9040dd5727734b3b672caebbb888a5c772c16d99b44b39404a8848fe83f826",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69945,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 588,
+   "line_sha256": "sha256:1ef9e6734d5d6536b10167710ad5d36a2cc1dc910966f802b5c5c42c2c9b439c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 69945,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 588,
+   "line_sha256": "sha256:1ef9e6734d5d6536b10167710ad5d36a2cc1dc910966f802b5c5c42c2c9b439c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 70084,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 592,
+   "line_sha256": "sha256:a3018dc56d6e8b0dfdcd8a6a675e104cf7e40be7248104398bd6f36497450503",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 70430,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 598,
+   "line_sha256": "sha256:e096493f1551dc535a4001113d937b6a1845e5775ba8ac16e58bae4201f7b130",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 70430,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 598,
+   "line_sha256": "sha256:e096493f1551dc535a4001113d937b6a1845e5775ba8ac16e58bae4201f7b130",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 70635,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 603,
+   "line_sha256": "sha256:7eb45cd5626d001067526cb150f948a98bf2c2001800c80b38dc46570f135b4d",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 71064,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 608,
+   "line_sha256": "sha256:14502355a250cd705f6561e29091bd3d41922309a49e2739abdfeec9cce489f3",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 71064,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 608,
+   "line_sha256": "sha256:14502355a250cd705f6561e29091bd3d41922309a49e2739abdfeec9cce489f3",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 71641,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 618,
+   "line_sha256": "sha256:15c20461f2ea350b6f98756badcc8583b7bbf5fd13896dbf50f943b1c0af7111",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72304,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 628,
+   "line_sha256": "sha256:a85be993c1dfc0955f41008f882de8d9808e251a0fc154b581308a850e56dd1d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72304,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 628,
+   "line_sha256": "sha256:a85be993c1dfc0955f41008f882de8d9808e251a0fc154b581308a850e56dd1d",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72432,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 637,
+   "line_sha256": "sha256:6b30a465462b0d99dc91714c7de37459f7a18b0f04002db3567e252f0e88a84c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72432,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 637,
+   "line_sha256": "sha256:6b30a465462b0d99dc91714c7de37459f7a18b0f04002db3567e252f0e88a84c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72432,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 637,
+   "line_sha256": "sha256:6b30a465462b0d99dc91714c7de37459f7a18b0f04002db3567e252f0e88a84c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72432,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 637,
+   "line_sha256": "sha256:6b30a465462b0d99dc91714c7de37459f7a18b0f04002db3567e252f0e88a84c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72432,
+   "cites": "cli.py:203",
+   "kind": "repository",
+   "line": 637,
+   "line_sha256": "sha256:6b30a465462b0d99dc91714c7de37459f7a18b0f04002db3567e252f0e88a84c",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 72818,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 638,
+   "line_sha256": "sha256:a85a842c7118e4a047b47714fab5caf0894dbedad3f153dd17a3a3e0fd158dfa",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 73143,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 639,
+   "line_sha256": "sha256:bc32c0a0cef78b1fec7626d04baed5804314dae2895fc3ed86ae021d2f3b7ef6",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 73421,
+   "cites": "Review 6",
+   "kind": "review",
+   "line": 640,
+   "line_sha256": "sha256:a54e4e25db7f7d65ff4b5ae2c8fff0b3c0fdf5576d526610242496c79bf235ac",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 73421,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 640,
+   "line_sha256": "sha256:a54e4e25db7f7d65ff4b5ae2c8fff0b3c0fdf5576d526610242496c79bf235ac",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 73421,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 640,
+   "line_sha256": "sha256:a54e4e25db7f7d65ff4b5ae2c8fff0b3c0fdf5576d526610242496c79bf235ac",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 73974,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 641,
+   "line_sha256": "sha256:5832bde65d2b4c7dfdc7c952588ad54b35b74ec41fe869db85a01322e13f7539",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 73974,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 641,
+   "line_sha256": "sha256:5832bde65d2b4c7dfdc7c952588ad54b35b74ec41fe869db85a01322e13f7539",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 74297,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 642,
+   "line_sha256": "sha256:5f6d23fe06bbd03db240e7a99848ef93b630dfdbff3b63d59ae4ce2dce30bdad",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 74297,
+   "cites": "DATABASE",
+   "kind": "file",
+   "line": 642,
+   "line_sha256": "sha256:5f6d23fe06bbd03db240e7a99848ef93b630dfdbff3b63d59ae4ce2dce30bdad",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 74697,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 643,
+   "line_sha256": "sha256:4c23efc55b4b7fdbfb5fba0ac95a510a2099be77d55ced5a64509e1d7dd37c89",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 74697,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 643,
+   "line_sha256": "sha256:4c23efc55b4b7fdbfb5fba0ac95a510a2099be77d55ced5a64509e1d7dd37c89",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": false,
+   "available_to_the_revision": true,
+   "byte_offset": 74958,
+   "cites": "Reviews 1",
+   "kind": "review",
+   "line": 644,
+   "line_sha256": "sha256:81ec95515498b0d5d68c733d41a6277daabf41f665edda2cc9d6dc0d4997c9a5",
+   "verdict": "FAIL"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 75226,
+   "cites": "record_and_trace",
+   "kind": "input",
+   "line": 645,
+   "line_sha256": "sha256:c95ea65099dce17d9c3e98f3e2eb16fe13db35be5f1451d89868035c5f2005ba",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 75226,
+   "cites": "command-awareness",
+   "kind": "file",
+   "line": 645,
+   "line_sha256": "sha256:c95ea65099dce17d9c3e98f3e2eb16fe13db35be5f1451d89868035c5f2005ba",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 75462,
+   "cites": "604012043e14911dffbead5a90ff675397f818d1858a74a2cd702685b8a13566",
+   "kind": "store",
+   "line": 646,
+   "line_sha256": "sha256:9acd1a9d6277f179e18b21004cfe80cbb17ec61069fe2722054ee288106233b1",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 75772,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 647,
+   "line_sha256": "sha256:61744b011e5a2a2dec00be87a0ef48c67fdcfd8d43e0a05b5687dfbdfffd78a6",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 76080,
+   "cites": "currency_and_runtime",
+   "kind": "input",
+   "line": 648,
+   "line_sha256": "sha256:c8824b355ddd663c940ea14918dd70d14183182bb7445d0cc036d69c97e69d31",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 76367,
+   "cites": "digest_traversal",
+   "kind": "input",
+   "line": 649,
+   "line_sha256": "sha256:7192170fbe6c0d7fc8b6dd950c67d82051ce5488b37ea66282929a2857e46cae",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 76612,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 650,
+   "line_sha256": "sha256:962e3a8c274ca025d63f7687b15874e8a1f5ad2782e24edc22051c23e0c1c726",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 76870,
+   "cites": "search_surfaces",
+   "kind": "input",
+   "line": 651,
+   "line_sha256": "sha256:e4b1d41a2a46b8ab5972c1e863b1810f087b5c24e512c3a7f41530666f28241a",
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "a citation passes when its source is open to the reviewer: an input given to it (by name, or by the same content address), a file named by path, a store object or a command; a review is open to it only when given. A .md name is a staged input only when it is under .autobot/inputs or among the revision's inputs",
+ "sources_given_to_its_reviewer": {
+  "command_synthesis.given.currency_and_runtime.md": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+  "command_synthesis.given.digest_traversal.md": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+  "command_synthesis.given.record_and_trace.md": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+  "command_synthesis.given.search_surfaces.md": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+  "command_synthesis.md": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063"
+ },
+ "sources_given_to_the_revision": {
+  "command_synthesis.previous.md": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+  "currency_and_runtime.md": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+  "digest_traversal.md": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+  "record_and_trace.md": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+  "review_command_synthesis.1.md": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+  "review_command_synthesis.2.md": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+  "review_command_synthesis.3.md": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+  "review_command_synthesis.4.md": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+  "review_command_synthesis.5.md": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+  "review_command_synthesis.6.md": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011",
+  "search_surfaces.md": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850"
+ },
+ "verdict": "FAIL"
+}

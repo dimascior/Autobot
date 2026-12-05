@@ -1,0 +1,345 @@
+{
+ "document": "revision_inputs.json",
+ "era_start_utc": "2026-11-29T14:09:52Z",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-72",
+ "revisions": [
+  {
+   "OBSERVED_READ": {
+    "coverage_by_reads_naming_it": {
+     "denominator": 289,
+     "numerator": 289,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "coverage_in_any_output": {
+     "denominator": 289,
+     "numerator": 289,
+     "percent": 100.0,
+     "unit": "distinct folded lines of at least 12 characters"
+    },
+    "floor": 0.95,
+    "per_part": [
+     {
+      "coverage": {
+       "denominator": 70,
+       "numerator": 70,
+       "percent": 100.0,
+       "unit": "distinct folded lines of at least 12 characters"
+      },
+      "name": "command_synthesis.previous.part1.md",
+      "reads": [
+       {
+        "line": 222,
+        "line_sha256": "sha256:9eb0158c4f29078c792c0af3490e5216e30a5e4087eeadcd31364f97ee0a72e7",
+        "names": [
+         "command_synthesis.previous.part1.md"
+        ],
+        "output_line": 225
+       },
+       {
+        "line": 228,
+        "line_sha256": "sha256:672ef195f265c2969b24f94a45c4505cab85fb9bcc758118d363fffc8a366a9d",
+        "names": [
+         "command_synthesis.previous.part1.md"
+        ],
+        "output_line": 231
+       },
+       {
+        "line": 234,
+        "line_sha256": "sha256:8901dac76f468003a57889f9b25f7a791377eeb88282aefe05c0f2e1039aee9e",
+        "names": [
+         "command_synthesis.previous.part1.md"
+        ],
+        "output_line": 237
+       },
+       {
+        "line": 243,
+        "line_sha256": "sha256:3ebf930b5a11f9b369aeef5afd340d9ea19c420ddb9d6fe015e193fd2c5c2278",
+        "names": [
+         "command_synthesis.previous.part1.md"
+        ],
+        "output_line": 249
+       }
+      ]
+     },
+     {
+      "coverage": {
+       "denominator": 108,
+       "numerator": 108,
+       "percent": 100.0,
+       "unit": "distinct folded lines of at least 12 characters"
+      },
+      "name": "command_synthesis.previous.part2.md",
+      "reads": [
+       {
+        "line": 257,
+        "line_sha256": "sha256:03df2dca5258d9313edab8daf9cc405a37c503e6451d685e042e223ab2075ea4",
+        "names": [
+         "command_synthesis.previous.part2.md"
+        ],
+        "output_line": 260
+       },
+       {
+        "line": 263,
+        "line_sha256": "sha256:37f61de67680f76cefe14a947c1769d6ae72303900bf0a9d974e2753a0ebdb45",
+        "names": [
+         "command_synthesis.previous.part2.md"
+        ],
+        "output_line": 266
+       },
+       {
+        "line": 269,
+        "line_sha256": "sha256:684214185ab02f67dd9b9dd4c7ef01a4f936d916e4360b9541e453dbbe462e24",
+        "names": [
+         "command_synthesis.previous.part2.md"
+        ],
+        "output_line": 272
+       },
+       {
+        "line": 275,
+        "line_sha256": "sha256:02aca4734cd5977a71fcd8f09c0502add7002369d21fa1fd54d9e2c63fef9c3d",
+        "names": [
+         "command_synthesis.previous.part2.md"
+        ],
+        "output_line": 285
+       }
+      ]
+     },
+     {
+      "coverage": {
+       "denominator": 113,
+       "numerator": 113,
+       "percent": 100.0,
+       "unit": "distinct folded lines of at least 12 characters"
+      },
+      "name": "command_synthesis.previous.part3.md",
+      "reads": [
+       {
+        "line": 292,
+        "line_sha256": "sha256:d0b99d65e961fd79857d96898df3015e17e2be9b3fbe4549043f7bead46930bd",
+        "names": [
+         "command_synthesis.previous.part3.md"
+        ],
+        "output_line": 295
+       },
+       {
+        "line": 298,
+        "line_sha256": "sha256:a7212cdf3d67cf45f1be3605d92358acd5da3c4dbaf1a69d73686a2f564f4401",
+        "names": [
+         "command_synthesis.previous.part3.md"
+        ],
+        "output_line": 301
+       },
+       {
+        "line": 304,
+        "line_sha256": "sha256:6f1f9b7a626cadd0e819ce063b0467e8f01aaa1c0656568b9604e1dbca9da3fa",
+        "names": [
+         "command_synthesis.previous.part3.md"
+        ],
+        "output_line": 307
+       },
+       {
+        "line": 310,
+        "line_sha256": "sha256:7e25b66af12ebcec1678279fdeb16441f1c6a86f763fc07f40d19a8801ca6abe",
+        "names": [
+         "command_synthesis.previous.part3.md"
+        ],
+        "output_line": 316
+       }
+      ]
+     }
+    ],
+    "reads": [
+     {
+      "line": 222,
+      "line_sha256": "sha256:9eb0158c4f29078c792c0af3490e5216e30a5e4087eeadcd31364f97ee0a72e7",
+      "names": [
+       "command_synthesis.previous.part1.md"
+      ],
+      "output_line": 225
+     },
+     {
+      "line": 228,
+      "line_sha256": "sha256:672ef195f265c2969b24f94a45c4505cab85fb9bcc758118d363fffc8a366a9d",
+      "names": [
+       "command_synthesis.previous.part1.md"
+      ],
+      "output_line": 231
+     },
+     {
+      "line": 234,
+      "line_sha256": "sha256:8901dac76f468003a57889f9b25f7a791377eeb88282aefe05c0f2e1039aee9e",
+      "names": [
+       "command_synthesis.previous.part1.md"
+      ],
+      "output_line": 237
+     },
+     {
+      "line": 243,
+      "line_sha256": "sha256:3ebf930b5a11f9b369aeef5afd340d9ea19c420ddb9d6fe015e193fd2c5c2278",
+      "names": [
+       "command_synthesis.previous.part1.md"
+      ],
+      "output_line": 249
+     },
+     {
+      "line": 257,
+      "line_sha256": "sha256:03df2dca5258d9313edab8daf9cc405a37c503e6451d685e042e223ab2075ea4",
+      "names": [
+       "command_synthesis.previous.part2.md"
+      ],
+      "output_line": 260
+     },
+     {
+      "line": 263,
+      "line_sha256": "sha256:37f61de67680f76cefe14a947c1769d6ae72303900bf0a9d974e2753a0ebdb45",
+      "names": [
+       "command_synthesis.previous.part2.md"
+      ],
+      "output_line": 266
+     },
+     {
+      "line": 269,
+      "line_sha256": "sha256:684214185ab02f67dd9b9dd4c7ef01a4f936d916e4360b9541e453dbbe462e24",
+      "names": [
+       "command_synthesis.previous.part2.md"
+      ],
+      "output_line": 272
+     },
+     {
+      "line": 275,
+      "line_sha256": "sha256:02aca4734cd5977a71fcd8f09c0502add7002369d21fa1fd54d9e2c63fef9c3d",
+      "names": [
+       "command_synthesis.previous.part2.md"
+      ],
+      "output_line": 285
+     },
+     {
+      "line": 292,
+      "line_sha256": "sha256:d0b99d65e961fd79857d96898df3015e17e2be9b3fbe4549043f7bead46930bd",
+      "names": [
+       "command_synthesis.previous.part3.md"
+      ],
+      "output_line": 295
+     },
+     {
+      "line": 298,
+      "line_sha256": "sha256:a7212cdf3d67cf45f1be3605d92358acd5da3c4dbaf1a69d73686a2f564f4401",
+      "names": [
+       "command_synthesis.previous.part3.md"
+      ],
+      "output_line": 301
+     },
+     {
+      "line": 304,
+      "line_sha256": "sha256:6f1f9b7a626cadd0e819ce063b0467e8f01aaa1c0656568b9604e1dbca9da3fa",
+      "names": [
+       "command_synthesis.previous.part3.md"
+      ],
+      "output_line": 307
+     },
+     {
+      "line": 310,
+      "line_sha256": "sha256:7e25b66af12ebcec1678279fdeb16441f1c6a86f763fc07f40d19a8801ca6abe",
+      "names": [
+       "command_synthesis.previous.part3.md"
+      ],
+      "output_line": 316
+     }
+    ],
+    "verdict": "PASS"
+   },
+   "SELECTED": {
+    "accepted_artifact_of_that_binding": "sha256:6e3a62455a8c1cb132283b3dbc2e8a817e90bf4d3a21c81f085b6449413784ce",
+    "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca",
+    "binding": [
+     "command_synthesis",
+     2
+    ],
+    "content_sha256": "sha256:6e3a62455a8c1cb132283b3dbc2e8a817e90bf4d3a21c81f085b6449413784ce",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_09e7a4acc45e851ad4e28ef94c9745de"
+     },
+     "row_sha256": "sha256:887ac632de23b8f03cb5a6708e9f0738a44ea691bf1b0f4eaf6f9aa770344596",
+     "table": "project_assignments"
+    },
+    "name": "command_synthesis.previous.md",
+    "object": {
+     "byte_count": 46311,
+     "cas": "sha256:6e3a62455a8c1cb132283b3dbc2e8a817e90bf4d3a21c81f085b6449413784ce",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca",
+      "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2"
+     },
+     "sha256": "sha256:6e3a62455a8c1cb132283b3dbc2e8a817e90bf4d3a21c81f085b6449413784ce"
+    },
+    "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+    "verdict": "PASS"
+   },
+   "STAGED": {
+    "joined_parts_sha256": "sha256:6e3a62455a8c1cb132283b3dbc2e8a817e90bf4d3a21c81f085b6449413784ce",
+    "names_match_the_rule": true,
+    "object_bytes": 46311,
+    "parts": [
+     {
+      "by_rule": {
+       "byte_count": 15991,
+       "sha256": "sha256:aac600d1e040d4c8b22fe61427551d2c6b541f6ae8593615bc3d4fda62310265"
+      },
+      "name": "command_synthesis.previous.part1.md",
+      "on_disk": null,
+      "recorded_bytes": 15991,
+      "recorded_sha256": "sha256:aac600d1e040d4c8b22fe61427551d2c6b541f6ae8593615bc3d4fda62310265"
+     },
+     {
+      "by_rule": {
+       "byte_count": 15964,
+       "sha256": "sha256:eda9f40f9f7fc85f1a3f06c53567503d32602fadc9d323b08cfd35931ce1c516"
+      },
+      "name": "command_synthesis.previous.part2.md",
+      "on_disk": null,
+      "recorded_bytes": 15964,
+      "recorded_sha256": "sha256:eda9f40f9f7fc85f1a3f06c53567503d32602fadc9d323b08cfd35931ce1c516"
+     },
+     {
+      "by_rule": {
+       "byte_count": 14356,
+       "sha256": "sha256:627ae5d3307d043e523eb6661380b4494a58c329ad24d13258e74c86c0dc5bf7"
+      },
+      "name": "command_synthesis.previous.part3.md",
+      "on_disk": null,
+      "recorded_bytes": 14356,
+      "recorded_sha256": "sha256:627ae5d3307d043e523eb6661380b4494a58c329ad24d13258e74c86c0dc5bf7"
+     }
+    ],
+    "parts_by_rule": 3,
+    "reconstructs_the_object": true,
+    "recorded_bytes_total": 46311,
+    "recorded_hashes_match_the_rule": true,
+    "verdict": "PASS",
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "attempt_id": "at_7285daa5840be8a1075d0aa68301942f",
+   "binding": 3,
+   "in_era": true,
+   "located": {
+    "document": "facts/staging.json",
+    "pointer": "/stagings[attempt_id=at_7285daa5840be8a1075d0aa68301942f]"
+   },
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "verdict": "PASS"
+  }
+ ],
+ "verdict": "PASS",
+ "verdict_of": "at_7285daa5840be8a1075d0aa68301942f"
+}

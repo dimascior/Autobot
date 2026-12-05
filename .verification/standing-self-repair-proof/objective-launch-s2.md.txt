@@ -1,0 +1,22 @@
+Review how Autobot's objectives command reads its arguments, and have the defects it finds fixed as an objective of its own.
+
+The requirement: cmd_objectives in src/intelligence/cli.py works for every caller that gives it what its task needs. Like the module's other commands, it reads each optional argument of the objectives command with the default the command's parser gives it, so a caller that leaves an optional argument out gets that default, never an AttributeError. Today it does not: the two tests of CliReportingTests in tests/autobot/test_taskforce_orchestration.py call it with only root and close, and fail with AttributeError: 'Namespace' object has no attribute 'supersede_sequence'. Every full regression of this series lists them among its known failures.
+
+Plan one read-only investigation unit, and nothing else in this objective. It reads src/intelligence/cli.py (the function cmd_objectives and the objectives command's parser) and tests/autobot/test_taskforce_orchestration.py (CliReportingTests and its _cli helper) in its working directory. It names every optional argument of the objectives command that cmd_objectives reads without a default, says what a caller that leaves it out gets, and says which of the two tests each one breaks. It reports, as findings of class implementation_defect citing path:line, every place where cmd_objectives reads an optional argument of the objectives command without a default. Its instruction asks for those findings only; it proposes no change.
+
+When the unit's findings reach you, propose the fix as one objective candidate built from them, and plan nothing more in this objective:
+- relation REQUIRED_BY: this objective is fulfilled only once the fix is;
+- proposed realization ORCHESTRATOR_ELEVATED: the fix needs no design, its rules are stated;
+- no design constraints: the rules are part of the objective's own text, which every planner, builder and reviewer of it reads;
+- target component src/intelligence/cli.py, requirements [];
+- proposed text: everything between the two lines of dashes, word for word.
+
+----------------------------------------------------------------
+Fix how the objectives command reads its optional arguments. Plan exactly one source-modifying unit, with capability software_implementation and role builder, which changes src/intelligence/cli.py and adds src/intelligence/test_cli_objectives_args.py and changes no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule by reading the changed lines; it cites each fact it relies on as a git locator on a changed file at the change's commit, with the line range and the exact text of those lines, never command output and never a fact about the commit as a whole; and it judges REJECT only when a rule is not met, naming the rule. Anything else is a note beside ACCEPT_WITH_NOTES.
+
+Rule 1. In cmd_objectives, every optional argument of the objectives command is read with getattr and the default the command's parser gives it: supersede_sequence (None), close (None) and force (False), as standing (False) and standing_repo (None) already are. Nothing else in the function changes.
+Rule 2. src/intelligence/test_cli_objectives_args.py is a self-contained unittest module (the standard library and the packages under src only). Each test makes a temporary data root holding an authority database (autobot.Database on root/autobot.db, closed again) and calls intelligence.cli.cmd_objectives with an argparse.Namespace. The first gives only root: the call returns 0, with no AttributeError. The second gives root and close naming an objective that does not exist: the call returns 1, and stderr says there is no such objective. Both tests fail on the code before the change.
+Rule 3. No other file changes, and the change leaves no unused import.
+----------------------------------------------------------------
+
+Complete this objective's project once the candidate is proposed.

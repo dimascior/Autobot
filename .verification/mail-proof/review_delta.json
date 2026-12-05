@@ -1,0 +1,26 @@
+{
+ "counts": {
+  "INSTRUCTION_CARRY": 0,
+  "NEW": 1,
+  "RECURRENCE": 0,
+  "REFINEMENT": 0
+ },
+ "document": "review_delta.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "latest_review_binding": 1,
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "reviewed_binding": 3,
+ "reviewed_instruction": "prop:34ec6a47f04350beccf6f913a9374c635f51940aef8580578f5f3b1cd41df6bd",
+ "rows": [
+  {
+   "classification": "NEW",
+   "earlier": [],
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:1b39a8bf24d4b7a0923c1a6a404e6763b09100d297248abb7505db903a10d64a",
+   "statement": "At line 9, the result says the current input inventory maps the predecessor to `readme_facts.md`, but the supplied inventory names `runbook_sections.given.readme_facts.md` at line 6. The result shows scope awareness of readme_facts but does not summarize its repository identity and run-start findings.",
+   "tokens": []
+  }
+ ],
+ "rule": "an earlier finding matches when both name a claim id or record (in statement, follow-up or component), or their statement and follow-up content words overlap by at least 50% of the smaller set. NEW: no match. INSTRUCTION_CARRY: a match the instruction for the reviewed revision did not carry. RECURRENCE: a carried match of the same class with a shared token or at least 60% overlap. REFINEMENT: any other match."
+}

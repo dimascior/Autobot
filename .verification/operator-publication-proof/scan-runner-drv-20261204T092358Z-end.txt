@@ -1,0 +1,12 @@
+
+$ C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\python.exe C:\Users\dimas\autobot-o19-run\verification\scan\extract.py --repo C:\Users\dimas\swarm-coordinator --scan E:\Users\dimas\autobot-proof-snapshots\scans\drv-20261204T092358Z-end --from-snapshot E:\Users\dimas\autobot-proof-snapshots\scans\drv-20261204T092358Z-end\snapshots --gate-root C:\Users\dimas\Desktop\MythosJustAFable\.command-gate
+Traceback (most recent call last):
+  File "C:\Users\dimas\autobot-o19-run\verification\scan\extract.py", line 4112, in <module>
+    sys.exit(main())
+  File "C:\Users\dimas\autobot-o19-run\verification\scan\extract.py", line 4108, in main
+    return build(p.parse_args(argv))
+  File "C:\Users\dimas\autobot-o19-run\verification\scan\extract.py", line 3952, in build
+    authority = ledger.authority()
+  File "C:\Users\dimas\autobot-o19-run\verification\scan\extract.py", line 2787, in authority
+    data = self.store.get(obj["content_address"]) if obj else None
+AttributeError: 'Store' object has no attribute 'get'

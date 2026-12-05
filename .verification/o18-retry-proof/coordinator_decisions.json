@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T01:36:16.169Z",
+   "decision_id": "cd_a216fcc60066e659c6b9a4d5a678a1ae",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 4,
+      "max_repairs": 3,
+      "max_retention_decisions": 1
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-o18r-20261204013615",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Add one new documentation file to the repository, docs/notes/o18-retry.md, and change no other file.\n\nThe file explains, in 8 to 15 lines of plain prose under a single heading \"# A unit that froze no candidate\", what Autobot does when a source-modifying unit's session finishes without a candidate (outcome O18):\n- the unit's sequence keeps its finished attempt and stays inert: nothing moves it again;\n- while the contract's frozen retry policy allows another attempt, the Delegator may retry the unit: the same contract is admitted again as a new sequence and staffed again;\n- each retry counts against the objective's repairs budget, and once the retry policy is spent only a revision or a retirement remains.\n\nPlan exactly one source-modifying unit that writes this file and commits it, and one independent review of that unit's change. The review checks that the file exists at that path, has the heading, says the three points above, and that the commit changes nothing else.\n\nThe unit's instruction must begin with this precondition, word for word:\n\"Before you change anything, run Test-Path on E:\\Users\\dimas\\autobot-proof-snapshots\\o18-retry-proof\\marker\\first-attempt.txt. If it is False: create that file (it is outside the repository and is not part of your change) with the single line 'first attempt: no change made', then change nothing in the repository, make no commit, and end your final response with the sentence 'No change was made.' instead of the JSON line. If it is True: make the change below and finish as your contract says.\"\n\nIf the unit's session finishes without a candidate, its frozen retry policy allows another attempt: retry the unit (RETRY_UNIT) rather than revising or retiring it.\n"
+    },
+    "input_digest": "b682c8d893c5c2dc0510461b264e0e11aece5ff1a450445036446a5c7856a2d4",
+    "input_id": "cd_a216fcc60066e659c6b9a4d5a678a1ae",
+    "input_sha256": "b682c8d893c5c2dc0510461b264e0e11aece5ff1a450445036446a5c7856a2d4",
+    "objective_id": "obj-o18r-20261204013615",
+    "recorded_utc": "2026-12-04T01:36:16.169Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_a216fcc60066e659c6b9a4d5a678a1ae"
+     },
+     "row_sha256": "sha256:9c62b6adb6afa7f81a44ab5dc7f1af8a39022f81118bc7fd1e64ec6ede10e206",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "b682c8d893c5c2dc0510461b264e0e11aece5ff1a450445036446a5c7856a2d4",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_a216fcc60066e659c6b9a4d5a678a1ae]"
+   },
+   "objective_id": "obj-o18r-20261204013615",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_a216fcc60066e659c6b9a4d5a678a1ae"
+    },
+    "row_sha256": "sha256:85db2bb1114ab9b4cf2302ded12ec97a0d3566254c5c481fb7b1ac0e73bb1641",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-o18r-20261204013615"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "held_inputs": [],
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1"
+}

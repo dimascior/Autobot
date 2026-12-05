@@ -1,0 +1,99 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "oc_ff48e109a933fff164a4c81760da796b",
+   "constraints_sha256": "sha256:aa22977bb9fd1a6a5f92b6ef700f824cfb9ac47549290e6e17bac21d8cbedece",
+   "content_digest": "sha256:ff48e109a933fff164a4c81760da796b614fb8ec8fb104ffa50b5ccc9b1c40b9",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-03T08:44:16.415Z",
+   "decided_utc": "2026-12-03T08:44:16.415Z",
+   "decision_note": "minted objective obj-cand-c237ab4d7da6e644",
+   "dedup_key": "ock_c237ab4d7da6e644faa604c668453e8c",
+   "design_constraints": [
+    "Read-only investigation: determine the design but do not modify source files.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The design must not break the standing-allowance path or any other existing publication mechanism."
+   ],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:16ddda31ad6ecf0e2ca76a0f72d5f9a84704d2b4fb13c207e8088ebca754c19f"
+   ],
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "originating_attempt_id": "at_eea95af93b2fead38197616f9203d611",
+   "originating_node_id": null,
+   "originating_run_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "originating_sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+   "parent_objective_id": "obj-eng-20261203081704",
+   "proposed_realization": "DIRECT",
+   "proposed_text": "Investigate how engineer --authorize-publication can be limited to grant a publication permit only to the sequence(s) the operator explicitly names, rather than to every VERIFIED sequence of every active objective. The current implementation at src/intelligence/cli.py:618-623,842,890-895 collects all proposal sequence IDs from all active objectives, intersects with VERIFIED, and grants permits to all matches. Determine the minimal change to scope the grant to operator-specified sequences and document the design.",
+   "proposer_ref": "cycle:79",
+   "relation": "DISCOVERED_BY",
+   "scope_delta": "The current objective designs the runbook procedure for granting a publication permit. The defect in _grant_permits — that it authorizes all VERIFIED sequences rather than a named one — is a code-level implementation issue whose investigation and fix are outside the runbook-documentation scope.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_ff48e109a933fff164a4c81760da796b"
+    },
+    "row_sha256": "sha256:4690051c0c65d7aab1e0d26b0ae27e8b82e2b05d34573a1cad83700cc3571788",
+    "table": "objective_candidates"
+   },
+   "status": "MINTED",
+   "target": {
+    "component": "src/intelligence/cli.py",
+    "requirements": []
+   }
+  },
+  {
+   "candidate_id": "oc_e2781e7bcf21c8c05eb35438af75a7c2",
+   "constraints_sha256": "sha256:aa22977bb9fd1a6a5f92b6ef700f824cfb9ac47549290e6e17bac21d8cbedece",
+   "content_digest": "sha256:e2781e7bcf21c8c05eb35438af75a7c297e9d1d2fd84dffa32b123e2f604e831",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-03T12:58:10.835Z",
+   "decided_utc": "2026-12-03T12:58:10.835Z",
+   "decision_note": "equivalent to candidate oc_ff48e109a933fff164a4c81760da796b (key ock_c237ab4d7da6e644faa604c668453e8c): linked to objective obj-cand-c237ab4d7da6e644",
+   "dedup_key": "ock_c237ab4d7da6e644faa604c668453e8c",
+   "design_constraints": [
+    "Read-only investigation: determine the design but do not modify source files.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The design must not break the standing-allowance path or any other existing publication mechanism."
+   ],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:7d361b0e6beedc58a0607ac86dc747e3659b249071e47b2bd9bd4b223eb5c912"
+   ],
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "originating_attempt_id": "at_e9a49524dfd27423c2b7e57acd4e3a1e",
+   "originating_node_id": null,
+   "originating_run_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "originating_sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+   "parent_objective_id": "obj-eng-20261203123216",
+   "proposed_realization": "DIRECT",
+   "proposed_text": "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names.",
+   "proposer_ref": "cycle:105",
+   "relation": "DISCOVERED_BY",
+   "scope_delta": "The current objective designs the operator's publication-permit runbook section as read-only research. The _grant_permits scope defect is an implementation problem in cli.py that requires its own investigation and potentially a code change — work the current objective neither plans nor budgets for.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_e2781e7bcf21c8c05eb35438af75a7c2"
+    },
+    "row_sha256": "sha256:8648d4ed63a2c1b0d9002e6e02b4d5815b5f6f33fee9215e9533bf18e075fd89",
+    "table": "objective_candidates"
+   },
+   "status": "LINKED",
+   "target": {
+    "component": "src/intelligence/cli.py",
+    "requirements": []
+   }
+  }
+ ],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1"
+}

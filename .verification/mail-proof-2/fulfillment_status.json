@@ -1,0 +1,103 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:79911b2599932f2ea5bfaa0b1c1c6e3f7ece960e46cb79013661ad049ff6035f"
+   },
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:4342e9e761e2c9f0d9d649aae9e9fabe4932c24808c195453be2ba9183006ec7"
+   }
+  ],
+  "contracts_refused_for_budget": [],
+  "limits": {
+   "max_attempts": 12,
+   "max_contracts": 8,
+   "max_outside_specialists": 8,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": {
+   "judgment": null,
+   "review_binding": 1,
+   "sequence_id": "sq_b7b65951575bcefcdac9cd13e87f8bc6"
+  },
+  "refused_for_budget": [
+   "prop:79911b2599932f2ea5bfaa0b1c1c6e3f7ece960e46cb79013661ad049ff6035f",
+   "prop:4342e9e761e2c9f0d9d649aae9e9fabe4932c24808c195453be2ba9183006ec7"
+  ],
+  "retired_units": [
+   "prop:16ffe15d001cdc889f5a321798a3e4ba8d53b706b6e094426bed121a98908ebd",
+   "prop:0ab60def610cc10f5574b8e4797ff3dc7abbb6515f4cef91283c8cf958b51e20"
+  ],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 8,
+   "repairs": 2
+  }
+ },
+ "complete_is_not_fulfilled": true,
+ "document": "fulfillment_status.json",
+ "fulfillment": "LIMIT_EXHAUSTED",
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-eng-20261202045442",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "no_command_units": [],
+   "refused_for_budget": [
+    {
+     "class": "REVISE_UNIT",
+     "note": "the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run",
+     "proposal_id": "prop:79911b2599932f2ea5bfaa0b1c1c6e3f7ece960e46cb79013661ad049ff6035f"
+    },
+    {
+     "class": "RETRY_UNIT",
+     "note": "the objective's repairs budget is spent: RETRY_UNIT is refused for the rest of the run",
+     "proposal_id": "prop:4342e9e761e2c9f0d9d649aae9e9fabe4932c24808c195453be2ba9183006ec7"
+    }
+   ],
+   "rejected": [],
+   "retired": [
+    "review_runbook_sections_2",
+    "runbook_sections"
+   ],
+   "unreviewed": []
+  },
+  "fulfillment": "LIMIT_EXHAUSTED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_f9716e68b31a8ac1c16d70c856c82476"
+   },
+   "row_sha256": "sha256:3ea17bc206e4eaa330a8686923fdfd749f4b63463e8529a829db73b4d0f58445",
+   "table": "meta"
+  }
+ },
+ "requirement": "D-TF-75"
+}

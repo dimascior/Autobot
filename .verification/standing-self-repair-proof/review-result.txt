@@ -1,0 +1,108 @@
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT_WITH_NOTES
+
+## Rule 1 — Pass
+
+All accesses to `supersede_sequence`, `close`, and `force` use the specified `getattr` defaults. The `standing` and `standing_repo` getters are present with their existing defaults. The focused diff contains only replacements of direct accesses for those three optional arguments.
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1429-L1430: \`        if getattr(args, "supersede_sequence", None):\`\`
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1429-L1430: \`            seq_id = getattr(args, "supersede_sequence", None)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1521-L1522: \`        if getattr(args, "close", None):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1521-L1522: \`            row = plan.objective(getattr(args, "close", None))\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1524-L1524: \`                print("no objective %r" % getattr(args, "close", None), file=sys.stderr)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1535-L1536: \`            eligible, reason = can_complete_objective(plan, ro, getattr(args, "close", None))\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1535-L1536: \`            if not eligible and not getattr(args, "force", False):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1540-L1540: \`            if not eligible and getattr(args, "force", False):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1545-L1546: \`                plan.complete_objective(getattr(args, "close", None), now)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1545-L1546: \`                print("closed: %s" % getattr(args, "close", None))\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1554-L1554: \`                        (getattr(args, "close", None),)).fetchall():\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1565-L1565: \`                print("already %s: %s" % (row["status"], getattr(args, "close", None)))\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1474-L1474: \`        if getattr(args, "standing", False):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1498-L1499: \`            repo = getattr(args, "standing_repo", None) or \``
+
+## Rule 2 — Pass
+
+The module imports only standard-library modules and the `autobot` and `intelligence` packages under `src`. It defines `unittest` tests; both make a temporary root, create and close `autobot.Database` at `autobot.db`, and call `cmd_objectives` with an `argparse.Namespace`. Test 1 passes only if the call returns `0` without raising `AttributeError`. Test 2 supplies a nonexistent `close` objective, expects return `1`, and checks stderr for the diagnostic printed by `cmd_objectives`. The two namespaces omit `supersede_sequence`, which the parent version read directly before reaching either test’s expected result; the new default getter covers that access.
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L8-L16: \`import argparse\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L19-L19: \`class TestCmdObjectivesArgs(unittest.TestCase):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L21-L26: \`    def _make_root(self, tmpdir):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L30-L34: \`            args = argparse.Namespace(root=tmpdir)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L30-L34: \`            result = intelligence.cli.cmd_objectives(args)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L30-L34: \`            self.assertEqual(result, 0)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L39-L51: \`            args = argparse.Namespace(root=tmpdir,\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L39-L51: \`                                      close="nonexistent_objective_xyz")\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L39-L51: \`                result = intelligence.cli.cmd_objectives(args)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L39-L51: \`            self.assertEqual(result, 1)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L39-L51: \`            self.assertIn("no objective", captured.getvalue())\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1524-L1524: \`                print("no objective %r" % getattr(args, "close", None), file=sys.stderr)\``
+
+## Rule 3 — Pass
+
+The `git diff --name-only` check listed only `src/intelligence/cli.py` and `src/intelligence/test_cli_objectives_args.py`. I checked the import sections and their uses in both files; none is unused. The changed file paths are also identified by these source locators:
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1429-L1429: \`        if getattr(args, "supersede_sequence", None):\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/test_cli_objectives_args.py L1-L1: \`"""Tests that cmd_objectives reads its optional arguments with getattr.\``
+
+The `cli.py` import section and representative uses include:
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L27-L37: \`import argparse\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L48-L48: \`    here = Path(__file__).resolve()\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L121-L121: \`              file=sys.stderr)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L186-L186: \`                    autoswarm_home = os.environ.get("AUTOSWARM_HOME", "")\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L282-L282: \`    return PlanStore(intelligence_db), readonly_view(authority_db)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L515-L516: \`        rt = AuthorityRuntime.bootstrap(project_root=args.root)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L651-L651: \`                json.dump(report, fh, indent=1, sort_keys=True, default=str)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L689-L689: \`            p for p in query.projects_report(plan, ro,\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L911-L911: \`            guidance = guidance + (SOURCE_MODIFYING_CONTRACT % allow_paths)\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L1678-L1679: \`    out = {"command": command, "log": os.path.basename(log_path),\``
+
+`0a09af6be4f837eced4b191b155bd2d79e78cb19:src/intelligence/cli.py L2659-L2659: \`    parser = argparse.ArgumentParser(\``
+
+### Notes
+
+This was a source review; I did not execute the tests. The assigned terminal’s `git show` invocation remains at its pager. I left it untouched because it was still running and completed the Git reads through the default shell.
+
+AUTOBOT_REVIEW_EVIDENCE_BEGIN
+{"subject":{"revision":"0a09af6be4f837eced4b191b155bd2d79e78cb19"},"observations":[{"observation_id":"o1","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1429-L1430"},"quote":"        if getattr(args, \"supersede_sequence\", None):\n            seq_id = getattr(args, \"supersede_sequence\", None)","statement":"Both supersede_sequence reads use getattr with default None."},{"observation_id":"o2","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1521-L1522"},"quote":"        if getattr(args, \"close\", None):\n            row = plan.objective(getattr(args, \"close\", None))","statement":"The close guard and objective lookup use getattr with default None."},{"observation_id":"o3","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1524-L1524"},"quote":"                print(\"no objective %r\" % getattr(args, \"close\", None), file=sys.stderr)","statement":"The missing-objective path reads close with default None and writes the diagnostic to stderr."},{"observation_id":"o4","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1535-L1536"},"quote":"            eligible, reason = can_complete_objective(plan, ro, getattr(args, \"close\", None))\n            if not eligible and not getattr(args, \"force\", False):","statement":"Closure eligibility reads close with default None and force with default False."},{"observation_id":"o5","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1540-L1540"},"quote":"            if not eligible and getattr(args, \"force\", False):","statement":"The override branch reads force with default False."},{"observation_id":"o6","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1545-L1546"},"quote":"                plan.complete_objective(getattr(args, \"close\", None), now)\n                print(\"closed: %s\" % getattr(args, \"close\", None))","statement":"Completion and its success message read close with default None."},{"observation_id":"o7","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1554-L1554"},"quote":"                        (getattr(args, \"close\", None),)).fetchall():","statement":"The orchestration query parameter reads close with default None."},{"observation_id":"o8","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1565-L1565"},"quote":"                print(\"already %s: %s\" % (row[\"status\"], getattr(args, \"close\", None)))","statement":"The already-completed message reads close with default None."},{"observation_id":"o9","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1474-L1474"},"quote":"        if getattr(args, \"standing\", False):","statement":"The existing standing getter uses default False."},{"observation_id":"o10","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1498-L1499"},"quote":"            repo = getattr(args, \"standing_repo\", None) or \\\n                authority.get(\"repo_path\")","statement":"The existing standing_repo getter uses default None."},{"observation_id":"o11","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L8-L16"},"quote":"import argparse\nimport io\nimport os\nimport sys\nimport tempfile\nimport unittest\n\nimport autobot\nimport intelligence.cli","statement":"The test imports standard-library modules and packages under src only."},{"observation_id":"o12","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L19-L19"},"quote":"class TestCmdObjectivesArgs(unittest.TestCase):","statement":"The module defines a unittest test class."},{"observation_id":"o13","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L21-L26"},"quote":"    def _make_root(self, tmpdir):\n        \"\"\"Create the authority database the command expects.\"\"\"\n        db_path = os.path.join(tmpdir, \"autobot.db\")\n        db = autobot.Database(db_path)\n        db.close()\n        return tmpdir","statement":"The helper creates autobot.Database at the temporary root's autobot.db path and closes it."},{"observation_id":"o14","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L30-L34"},"quote":"        with tempfile.TemporaryDirectory() as tmpdir:\n            self._make_root(tmpdir)\n            args = argparse.Namespace(root=tmpdir)\n            result = intelligence.cli.cmd_objectives(args)\n            self.assertEqual(result, 0)","statement":"Test 1 creates a temporary root, passes a Namespace containing only root, calls cmd_objectives, and expects zero."},{"observation_id":"o15","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L39-L51"},"quote":"        with tempfile.TemporaryDirectory() as tmpdir:\n            self._make_root(tmpdir)\n            args = argparse.Namespace(root=tmpdir,\n                                      close=\"nonexistent_objective_xyz\")\n            captured = io.StringIO()\n            old_stderr = sys.stderr\n            sys.stderr = captured\n            try:\n                result = intelligence.cli.cmd_objectives(args)\n            finally:\n                sys.stderr = old_stderr\n            self.assertEqual(result, 1)\n            self.assertIn(\"no objective\", captured.getvalue())","statement":"Test 2 passes root and a nonexistent close objective, captures stderr, calls cmd_objectives, expects one, and checks for the diagnostic."},{"observation_id":"o16","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L3-L5"},"quote":"    Before the fix, calling cmd_objectives with an argparse.Namespace that\n    lacks supersede_sequence, close or force raises AttributeError.  After,\n    getattr supplies the parser's default and the call completes normally.","statement":"The test module describes the missing-attribute failure addressed by the change."},{"observation_id":"o17","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L27-L37"},"quote":"import argparse\nimport hashlib\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nfrom . import query\nfrom .planstore import PlanStore, readonly_view\nfrom .prompts import SOURCE_MODIFYING_CONTRACT\nfrom .runtime import AuthorityRuntime, ConfigError","statement":"The cli.py import section contains these module and package imports."},{"observation_id":"o18","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L48-L48"},"quote":"    here = Path(__file__).resolve()","statement":"Path is used in cli.py."},{"observation_id":"o19","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L121-L121"},"quote":"              file=sys.stderr)","statement":"sys is used in cli.py."},{"observation_id":"o20","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L186-L186"},"quote":"                    autoswarm_home = os.environ.get(\"AUTOSWARM_HOME\", \"\")","statement":"os is used in cli.py."},{"observation_id":"o21","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L282-L282"},"quote":"    return PlanStore(intelligence_db), readonly_view(authority_db)","statement":"PlanStore and readonly_view are used in cli.py."},{"observation_id":"o22","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L515-L516"},"quote":"        rt = AuthorityRuntime.bootstrap(project_root=args.root)\n    except ConfigError as exc:","statement":"AuthorityRuntime and ConfigError are used in cli.py."},{"observation_id":"o23","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L651-L651"},"quote":"                json.dump(report, fh, indent=1, sort_keys=True, default=str)","statement":"json is used in cli.py."},{"observation_id":"o24","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L689-L689"},"quote":"            p for p in query.projects_report(plan, ro,","statement":"query is used in cli.py."},{"observation_id":"o25","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L911-L911"},"quote":"            guidance = guidance + (SOURCE_MODIFYING_CONTRACT % allow_paths)","statement":"SOURCE_MODIFYING_CONTRACT is used in cli.py."},{"observation_id":"o26","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1678-L1679"},"quote":"    out = {\"command\": command, \"log\": os.path.basename(log_path),\n           \"log_sha256\": hashlib.sha256(raw).hexdigest(),","statement":"os and hashlib are used in cli.py."},{"observation_id":"o27","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L2659-L2659"},"quote":"    parser = argparse.ArgumentParser(","statement":"argparse is used in cli.py."},{"observation_id":"o28","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/cli.py","location":"L1429-L1429"},"quote":"        if getattr(args, \"supersede_sequence\", None):","statement":"The changed CLI file path is src/intelligence/cli.py."},{"observation_id":"o29","locator":{"domain":"git","version":"0a09af6be4f837eced4b191b155bd2d79e78cb19","object":"src/intelligence/test_cli_objectives_args.py","location":"L1-L1"},"quote":"\"\"\"Tests that cmd_objectives reads its optional arguments with getattr.","statement":"The added test file path is src/intelligence/test_cli_objectives_args.py."}]} 
+AUTOBOT_REVIEW_EVIDENCE_END
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx9bjjrk10

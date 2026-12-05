@@ -1,0 +1,36 @@
+{
+ "id": "D-TF-106",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 29 and 30 (organizational learning: demonstrations, retention and release, established seats), and DEC-25: a demonstration whose result its review rejected does not count toward a seat.",
+ "commit": "063f8ae4b7c560bc6fb16ddd8790b0bd38575ab1",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+ "requirement": "A demonstration does not count toward a seat while the newest finished, examined, judged review of exactly the result it demonstrates rejected it, whichever path the work came from: an orchestration unit's (as before), or the Engineer's own. It stays a recorded fact.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def design_judgment(plan, ro, sequence_id):"},
+  {"path": "src/intelligence/facts.py",
+   "commit_contains": "judged = design_judgment(plan, ro, sequence_id)"}
+ ],
+ "tests": [
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_a_rejected_design_counts_toward_no_seat",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_the_newest_judgment_of_the_same_result_governs",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_an_accepted_design_counts",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_an_unreviewed_design_counts",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_a_review_of_another_result_does_not_hold_it",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_a_review_that_examined_nothing_holds_nothing"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_an_accepted_design_counts",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_an_unreviewed_design_counts",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_a_review_of_another_result_does_not_hold_it",
+  "tests/autobot/test_engineering_review.py::DemonstrationTests::test_a_review_that_examined_nothing_holds_nothing"
+ ],
+ "production": [
+  {"check": "SEAT_EVIDENCE", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "facts.demonstration_hold returned nothing for work with no orchestration unit, so a design the Engineer planned and its review rejected counted; the tests show that path, and no decision of the ledger has given a seat on it. SEAT_EVIDENCE reads each decision that gave a seat against the judgments stated before it. Two of the ledger's eight FAIL: the architecture builder's RETAIN and ESTABLISH of 2026-11-28T17:05:16Z rest on three results, two of which their reviews had rejected (sq_4be1e43398d782499c8c5425ac15bb2d at 09:38:42Z, sq_9ce485530d61b4d5f649a09e45fcef3b at 14:40:01Z). Those are orchestration units' results, and the decisions are older than DEC-25's hold.",
+  "after": "Every decision that gives a seat rests on qualifying work of exactly that specialist, capability and role, of results no review had rejected by then; an established seat on three units of it. SEAT_EVIDENCE PASS."
+ }
+}

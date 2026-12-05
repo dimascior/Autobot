@@ -1,0 +1,429 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1",
+ "projects": [
+  {
+   "closed_utc": "2026-12-03T12:06:11.398Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_337872da10667445aed4a96de5bd8177"
+    },
+    "row_sha256": "sha256:e246a865154b8d348a0bfb2f8896f3d24f1f2c19a45edde749118d8a3ae9d6a4",
+    "table": "projects"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:a43febbc00a5d313f2070563d1b8e6b8457d1c9643deb63c8470b55082c61e20",
+   "opened_utc": "2026-12-03T08:17:05.865Z",
+   "project_id": "pj_337872da10667445aed4a96de5bd8177",
+   "status": "COMPLETED",
+   "title": "cap-36 publication permit runbook section",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_2c91f51600971d3c9d4016258c88073d"
+      },
+      "row_sha256": "sha256:bf3c09abff20de74ce1d8417701ea5bcda4d76e0713dcacc836810bb9a7e6057",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:a3c93b712d6a9f62d7bdba0aea62951cf5b33cb854d8b1bbcc76b9f7fa17898e",
+     "workstream_key": "review-v1"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_83442ed0d519a596e5279e9744b42199"
+      },
+      "row_sha256": "sha256:c826d4e3fe95122fb0415797a5f8bdf206d591911f82279041dd208aee28ac95",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:a117f78a4d242d8633fff3fdf3691b687f25f0448c7acf36fc634f94b94e6625",
+     "workstream_key": "draft-v1"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_47889e598cd5820ae74b6c4783c066ff"
+      },
+      "row_sha256": "sha256:8a3772867add94879d5a2596c440fdedaab1e100a0136ad8733c1a10dd5b29d4",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:6dd41e97f6090fbcac66c82f3265d976d8e45014d436e09ff6ba16d4c9ad163f",
+     "workstream_key": "draft-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_a86085e282c24ee870eb9405a9743e92"
+      },
+      "row_sha256": "sha256:ecd9b04b947cf83fdd41940dbf93120c29b8ba47467479378600d1513f3053e5",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:81d5954979bd742a75f6ee510cbfaf0fb97d9a23d0c42b8df524b7c76b31f7a4",
+     "workstream_key": "review-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_01484ae36574e8efcc77b5fd2c20bd47"
+      },
+      "row_sha256": "sha256:28e636475483cb44878d67c1fcc6d77236c7119690467ffdbcdf425a0cc19881",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:c37d91da33004fe40f6bef6558f1c673e0f59ea6850a43abfa6384ccff4afe8c",
+     "workstream_key": "draft-v3"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_629f23fbf00094e4a4bbfb8024268165"
+      },
+      "row_sha256": "sha256:7b4d80f85c3c3ef4c984f2b8fa6377470f7e4d58d3e5517a2059ff9f1e556c2b",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:a1f260b6a9db37324a658e93d74d7b06600a06e41ebdf0973333ee1f3483ff2f",
+     "workstream_key": "review-v3"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_28345879b8380d57dda87763662fbbb1"
+      },
+      "row_sha256": "sha256:dda14da9d1c6161b7f4bc82b69ab340ea6f6a77f449452dafa7e39524bc679b9",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:92b4fd247be5f60a5ca8a17f2b6da00342a377246c21cb49c7fad845d9e79a3f",
+     "workstream_key": "review-v3b"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_64f9cc5af1e9dd4033dc1e17b22b4825"
+      },
+      "row_sha256": "sha256:7ebbe160cda08eac418be4917137918c4ce1d86d0e1bb3a578132229f8f99a27",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:091cf4cd2fb0e22aa85bb988cac9feefb329062dd6713d67ddf2e284ed346968",
+     "workstream_key": "review-v3c"
+    }
+   ]
+  },
+  {
+   "closed_utc": "2026-12-03T15:10:05.193Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_b1a957ae6d55b831f22e86a610382fdc"
+    },
+    "row_sha256": "sha256:d05c26748a4bc4a5f4d71a136ddd04000abaab3b41930b130065b0628a397885",
+    "table": "projects"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:6e6576fb4d0461ddd2ac0c317181857fe34a21ea6fb6ab922d947f734daeac20",
+   "opened_utc": "2026-12-03T12:32:17.245Z",
+   "project_id": "pj_b1a957ae6d55b831f22e86a610382fdc",
+   "status": "COMPLETED",
+   "title": "Publication-permit runbook section",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_1af8573a562a5116ff13df2a5ce6d8f0"
+      },
+      "row_sha256": "sha256:cc794e3404ce651758993c5f1a0a56e18b9451e5ffc1a55b41df1c6105b856bc",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:0a2f5694d3c67e5e9990700a7009b3e1008259bb5b52287e077d0ea19ef18cc2",
+     "workstream_key": "draft-v1"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_ea9070c1d38b6698737dd8d8dec0ef59"
+      },
+      "row_sha256": "sha256:fbf2f8465e957c35480dd92f4e3012a800012adfe8da2106d587c578c01e9954",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:8edf2bbf23b69a6ed78940bde4c938a33c7795c0f720a9152f0728a1aee30fc1",
+     "workstream_key": "review-v1"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_be1e369752fd903742e65ceeae2281b3"
+      },
+      "row_sha256": "sha256:448aed6da80f2480a0dfad42b9a0f4a9f0bfdf1fc4bf9036d1836dca90280ccd",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:e07fe91e4f08e2fe50dbb05b9864d7fe511eb0d46b8ebc9c55648a4960e875ca",
+     "workstream_key": "review-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_cfa2de24505057739913ea49a6005ba8"
+      },
+      "row_sha256": "sha256:1774118ec26d54ba035adf22cfbc504fb5ed93cda8de73514cfb0991fac1aa21",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:bf7b4610b0e236b6a5c24377d124d772ff31a99d688dea699049b097e5a956b6",
+     "workstream_key": "draft-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_a3b6683a7840135af73baefb49e039fb"
+      },
+      "row_sha256": "sha256:b8ea91203d0c2c9955a5976d72574e9c559c26f5535afa3320cb6069ebae7ed5",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:0a2a8b60e0dc5652fc03b8cce6228022dea1239bd168f1c1dbfe3c365224d0da",
+     "workstream_key": "draft-v3"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_c24ebd5afb7b6ad76ac1cf646fb2eab0"
+      },
+      "row_sha256": "sha256:ea784880d76af8ebca02c7c89b42f2da263890958a1df78e27c928392f57b5f4",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:b6666473ca55ec8a600f2f93226d8acbc8bef7dc1dc100e2c6ad16f7651791e7",
+     "workstream_key": "review-v3"
+    }
+   ]
+  }
+ ]
+}

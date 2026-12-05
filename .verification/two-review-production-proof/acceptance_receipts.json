@@ -1,0 +1,83 @@
+{
+ "acceptances": [
+  {
+   "appended_utc": "2026-12-04T17:30:28.725Z",
+   "binding": [
+    "review_2",
+    1
+   ],
+   "entry_hash": "sha256:c3179427e5fd9068a0dca8f1e7d550e95cbcc969cc8bd82c91d79836a04f6288",
+   "journal_seq": 12877,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12877
+    },
+    "row_sha256": "sha256:d32471911b2d75d5da43352a6477aa656393ac4e39c838c859bd36cfd1a8b289",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_059bdb0516cfb04813559e8b590f2484"
+  },
+  {
+   "appended_utc": "2026-12-04T17:07:04.968Z",
+   "binding": [
+    "write_policy_doc",
+    1
+   ],
+   "entry_hash": "sha256:12017ab84ed150294e7b53b4c211447c3b9d65658ff4be1feb1691b00900803d",
+   "journal_seq": 12793,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12793
+    },
+    "row_sha256": "sha256:e9ec3491d0b4e5c3e3e7e517ec72e259a762905dd3c122d2c94e845279cfde0e",
+    "table": "transition_journal"
+   },
+   "rule": "t-s20",
+   "sequence_id": "sq_ba4003727ef515c25099e4c08458129e"
+  },
+  {
+   "appended_utc": "2026-12-04T17:16:22.909Z",
+   "binding": [
+    "review_1",
+    1
+   ],
+   "entry_hash": "sha256:dc411cf08400130c9e4fe317d1ad4e52edf1f5bb70188c868a26e5cde62e8d28",
+   "journal_seq": 12834,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12834
+    },
+    "row_sha256": "sha256:791f80594040896edb91a7201602b81916f2342783ffca989e5f96a8f99ef839",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_e728ad64efb0ede3ebfbd75a273abb21"
+  }
+ ],
+ "document": "acceptance_receipts.json",
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1"
+}

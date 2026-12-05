@@ -1,0 +1,367 @@
+{
+ "document": "generation.json",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": ""
+ },
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "record": {
+  "authority_journal_head": [
+   5194,
+   "sha256:b17467003f167da4fe1e6c2b923c71198cb9cdc3574374b49985f9f0b10f77aa",
+   "2026-11-29T21:31:42.512Z"
+  ],
+  "bounds": {
+   "autobot.db": {
+    "attempt_artifacts": [
+     45,
+     45
+    ],
+    "attempt_receipts": [
+     45,
+     45
+    ],
+    "attempt_verifications": [
+     172,
+     172
+    ],
+    "attempts": [
+     45,
+     45
+    ],
+    "instance_lease": [
+     1,
+     1
+    ],
+    "journal_head": [
+     5194,
+     "sha256:b17467003f167da4fe1e6c2b923c71198cb9cdc3574374b49985f9f0b10f77aa"
+    ],
+    "records": [
+     47,
+     47
+    ],
+    "sequences": [
+     47,
+     47
+    ],
+    "transition_journal": [
+     5194,
+     5194
+    ]
+   },
+   "intelligence.db": {
+    "cycles": [
+     35,
+     35
+    ],
+    "driver_lease": [
+     null,
+     0
+    ],
+    "findings": [
+     163,
+     163
+    ],
+    "objectives": [
+     4,
+     4
+    ],
+    "orchestration_authority_bindings": [
+     47,
+     47
+    ],
+    "orchestration_nodes": [
+     33,
+     33
+    ],
+    "orchestration_reasoning": [
+     65,
+     65
+    ],
+    "orchestration_runs": [
+     4,
+     4
+    ],
+    "planning_events": [
+     5194,
+     296
+    ],
+    "project_assignments": [
+     45,
+     45
+    ],
+    "proposals": [
+     63,
+     63
+    ],
+    "workforce_events": [
+     633,
+     113
+    ]
+   }
+  },
+  "capture_utc": "2026-11-30T00:54:19Z",
+  "ending": null,
+  "extractor": "scan-extractor/v2",
+  "freeze": {
+   "basis": "no driver lease row in the copy",
+   "class": "lease-absent"
+  },
+  "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+  "generation_id": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+  "guard": {
+   "by": "the extractor",
+   "copied_utc": [
+    "2026-11-30T00:54:19Z",
+    "2026-11-30T00:54:19Z"
+   ],
+   "copy_matches_post": true,
+   "moved": [],
+   "post": {
+    "autobot.db": {
+     "attempt_artifacts": [
+      45,
+      45
+     ],
+     "attempt_receipts": [
+      45,
+      45
+     ],
+     "attempt_verifications": [
+      172,
+      172
+     ],
+     "attempts": [
+      45,
+      45
+     ],
+     "data_version": 2,
+     "instance_lease": [
+      1,
+      1
+     ],
+     "journal_head": [
+      5194,
+      "sha256:b17467003f167da4fe1e6c2b923c71198cb9cdc3574374b49985f9f0b10f77aa"
+     ],
+     "records": [
+      47,
+      47
+     ],
+     "sequences": [
+      47,
+      47
+     ],
+     "transition_journal": [
+      5194,
+      5194
+     ]
+    },
+    "intelligence.db": {
+     "cycles": [
+      35,
+      35
+     ],
+     "data_version": 2,
+     "driver_lease": [
+      null,
+      0
+     ],
+     "findings": [
+      163,
+      163
+     ],
+     "objectives": [
+      4,
+      4
+     ],
+     "orchestration_authority_bindings": [
+      47,
+      47
+     ],
+     "orchestration_nodes": [
+      33,
+      33
+     ],
+     "orchestration_reasoning": [
+      65,
+      65
+     ],
+     "orchestration_runs": [
+      4,
+      4
+     ],
+     "planning_events": [
+      5194,
+      296
+     ],
+     "project_assignments": [
+      45,
+      45
+     ],
+     "proposals": [
+      63,
+      63
+     ],
+     "workforce_events": [
+      633,
+      113
+     ]
+    }
+   },
+   "pre": {
+    "autobot.db": {
+     "attempt_artifacts": [
+      45,
+      45
+     ],
+     "attempt_receipts": [
+      45,
+      45
+     ],
+     "attempt_verifications": [
+      172,
+      172
+     ],
+     "attempts": [
+      45,
+      45
+     ],
+     "data_version": 2,
+     "instance_lease": [
+      1,
+      1
+     ],
+     "journal_head": [
+      5194,
+      "sha256:b17467003f167da4fe1e6c2b923c71198cb9cdc3574374b49985f9f0b10f77aa"
+     ],
+     "records": [
+      47,
+      47
+     ],
+     "sequences": [
+      47,
+      47
+     ],
+     "transition_journal": [
+      5194,
+      5194
+     ]
+    },
+    "intelligence.db": {
+     "cycles": [
+      35,
+      35
+     ],
+     "data_version": 2,
+     "driver_lease": [
+      null,
+      0
+     ],
+     "findings": [
+      163,
+      163
+     ],
+     "objectives": [
+      4,
+      4
+     ],
+     "orchestration_authority_bindings": [
+      47,
+      47
+     ],
+     "orchestration_nodes": [
+      33,
+      33
+     ],
+     "orchestration_reasoning": [
+      65,
+      65
+     ],
+     "orchestration_runs": [
+      4,
+      4
+     ],
+     "planning_events": [
+      5194,
+      296
+     ],
+     "project_assignments": [
+      45,
+      45
+     ],
+     "proposals": [
+      63,
+      63
+     ],
+     "workforce_events": [
+      633,
+      113
+     ]
+    }
+   },
+   "result": "STABLE"
+  },
+  "previous_generation": "gen:sha256:a0e60b3d6d0c3ad59a1c685eb4f177d44437183978dcdcf56e7f54a8248a64c7",
+  "previous_scan": "b26-gen-1",
+  "request": null,
+  "runtime_code": null,
+  "scan_id": "b26-gen-2",
+  "schema": "scan-generation/v1",
+  "snapshot": {
+   "autobot.db": {
+    "byte_count": 7200768,
+    "page_count": 1758,
+    "page_size": 4096,
+    "schema_version": "10",
+    "sha256": "sha256:3418364428338b3cd01a1a08972fe5032c74beb02368ede7489d11282d802cf5"
+   },
+   "intelligence.db": {
+    "byte_count": 2998272,
+    "page_count": 732,
+    "page_size": 4096,
+    "schema_version": "8",
+    "sha256": "sha256:98bb3660fff8b12233456a59bbede70b491f5b324c901d0c09aed6d9d58110c4"
+   }
+  },
+  "source": {
+   "branch": "autobot/research-org-b15-b22",
+   "commit": "1ac266f51bb8d47a418cebc7fa1d0bb60524826f",
+   "root": "C:\\Users\\dimas\\swarm-coordinator",
+   "tree": "3f10f9f025e7e716707676a4c50b81f019d7127d",
+   "working_tree": {
+    "clean": false,
+    "diff_sha256": "sha256:f770218d6df956fb9202cc2429da7d49b8d4170d78c946a0f99066cb344b33ca",
+    "dirty": [
+     " M src/intelligence/dashboard/__main__.py",
+     " M src/intelligence/dashboard/events.py",
+     " M src/intelligence/dashboard/model.py",
+     " M src/intelligence/dashboard/views.py"
+    ]
+   }
+  },
+  "taken_by": "this extraction",
+  "tools": {
+   "checkout": {
+    "branch": "autobot/b26-evidence",
+    "commit": "d80011526ee8dc1fc29ef7d23c70122f0291bf2d",
+    "root": "C:\\Users\\dimas\\autobot-b26",
+    "tree": "d8e4a3b987892ac27bc55c964319c49c3ad8022a",
+    "working_tree": {
+     "clean": true,
+     "diff_sha256": null,
+     "dirty": []
+    }
+   },
+   "extractor": {
+    "id": "scan-extractor/v2",
+    "path": "C:\\Users\\dimas\\autobot-b26\\verification\\scan\\extract.py",
+    "sha256": "sha256:31813b0ee00ae50381f9245fe16fc38a265342d892146a21453f22f84399c27f"
+   }
+  }
+ }
+}

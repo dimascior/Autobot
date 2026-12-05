@@ -1,0 +1,48 @@
+{
+ "id": "D-TF-99",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 16 and 29: the gate-id collision stays historical evidence (D-TF-77), and current sessions' route identity must be healthy. The Engineer review proof showed the collision again, twice.",
+ "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, as for D-TF-82 (whose row states the basis). This commit fills one more placeholder of a route's arguments in the transport adapter src/autobot/autoswarm_transport.py, which is no authority surface.",
+ "requirement": "The ids a session gives its command-gate files are its own. They begin with the name of the worktree made for that session, which no other session has: the Luna route's text says so with {gate_ids}, filled for each session at launch (a workspace other sessions share fills none, and the launch stops), and every contract says it to a session of any provider. No id a session's gates admitted is another session's, and the gate refuses a session no id because another session used it.",
+ "mechanism": [
+  {"path": "config.toml",
+   "commit_contains": "Count up: {gate_ids}-001, {gate_ids}-002 and so on."},
+  {"path": "src/intelligence/prompts.py",
+   "commit_contains": "so every id of yours begins with the name of the last folder"},
+  {"path": "src/intelligence/routing.py",
+   "commit_contains": "\"{workspace}\", \"{gate_ids}\")"},
+  {"path": "src/autobot/autoswarm_transport.py",
+   "commit_contains": "\"{gate_ids}\": Path(workspace).name"}
+ ],
+ "tests": [
+  "tests/autobot/test_route_instructions.py::TransportTests::test_a_sessions_gate_ids_begin_with_its_own_worktree",
+  "tests/autobot/test_route_instructions.py::TransportTests::test_a_shared_workspace_begins_no_sessions_ids",
+  "tests/autobot/test_route_instructions.py::ConfiguredTextTests::test_it_gives_each_session_gate_ids_of_its_own",
+  "tests/autobot/test_route_instructions.py::ConfiguredTextTests::test_the_contract_says_it_to_every_provider",
+  "tests/autobot/test_route_instructions.py::RouteKeyTests::test_a_name_in_braces_must_be_one_a_session_can_fill",
+  "tests/autobot/test_route_instructions.py::TransportTests::test_every_other_argument_is_filled_as_before",
+  "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_route_instructions.py::TransportTests::test_every_other_argument_is_filled_as_before",
+  "tests/autobot/test_route_instructions.py::TransportTests::test_the_text_becomes_the_sessions_project_layer"
+ ],
+ "production": [
+  {"check": "OWN_GATE_IDS", "era_basis": "attempt_created",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "Sessions chose their own ids, '<date>-<your unit>-001' by the route's text, and sessions on the same work chose the same ones. The Engineer review proof's two reviewers of the third draft (at_4a70f500…, at_c352cad1…) were refused '20261203-review-001', which an earlier reviewer had used, for every command; both reviews said NOT_EXAMINED. The second mail proof's session at_0b6b7ed2… was refused the same way (D-TF-77). OWN_GATE_IDS FAIL for each.",
+  "after": "Every session: OWN_GATE_IDS PASS. D-TF-77's ROUTE_IDENTITY then loses no session to another's ids."
+ }
+}

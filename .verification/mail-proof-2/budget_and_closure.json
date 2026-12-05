@@ -1,0 +1,268 @@
+{
+ "assessment_of_the_revised_unit": {
+  "adopted_utc": "2026-12-02T06:59:26.000Z",
+  "created_utc": "2026-12-02T06:59:26.000Z",
+  "decision_id": "ed_7010916943ffa6629293012abe9ef3aa",
+  "decision_object": {
+   "byte_count": 5914,
+   "cas": "sha256:7010916943ffa6629293012abe9ef3aa72b8036d86a20112d91b151b5ca2d227",
+   "present": true,
+   "produced_by": null,
+   "sha256": "sha256:7010916943ffa6629293012abe9ef3aa72b8036d86a20112d91b151b5ca2d227"
+  },
+  "engineering_request_id": "er_74d0f9b324f2ba05295afea03fb7326f",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "accepted_inputs",
+    "adopted_utc",
+    "constraints",
+    "content_sha256",
+    "created_utc",
+    "engineering_decision_id",
+    "engineering_request_id",
+    "input_digest",
+    "node_id",
+    "orchestration_id",
+    "question",
+    "required_decision_shape",
+    "resource_context",
+    "route_metadata"
+   ],
+   "primary_key": {
+    "engineering_request_id": "er_74d0f9b324f2ba05295afea03fb7326f"
+   },
+   "row_sha256": "sha256:dc46031b6c1848e6e337a00d504ac618eb30d08bc1a33e19263dcb8cb961bd19",
+   "table": "orchestration_engineering_bindings"
+  },
+  "verdict": "READY"
+ },
+ "bindings_of_the_revised_unit": [
+  {
+   "binding_ordinal": 1,
+   "sequence_id": "sq_5945038c93ce909e53456adaa1f17ca8"
+  },
+  {
+   "binding_ordinal": 2,
+   "sequence_id": "sq_c05c7de25dd850cdea0ad2e4787f0233"
+  },
+  {
+   "binding_ordinal": 3,
+   "sequence_id": "sq_230b6934cc35e7b623f11f033550ecea"
+  }
+ ],
+ "contract_refused_for_budget": [],
+ "contracts_before_the_last_revision": 7,
+ "document": "budget_and_closure.json",
+ "end_state": {
+  "closing_asked": [
+   {
+    "key": "closing:run_f49825df5255662255a48bdc9a8a89af:b811ca05f715fb90aea175d6d7fb9211",
+    "value": "2026-11-29T21:35:27.512Z"
+   },
+   {
+    "key": "closing:run_3c5ebf0feda72889d2752de843c6f819:4f53cda18c2baa0c0354bb5f9a3ecbe5",
+    "value": "2026-12-01T03:11:42.973Z"
+   },
+   {
+    "key": "closing:run_145035a75b28e2e5abe6dcf91dc3cbc5:cc0a7f87dce91c95dfdb3afe3aab7516",
+    "value": "2026-12-01T16:30:25.133Z"
+   }
+  ],
+  "complete_run_refused": [],
+  "retired": [
+   {
+    "class": "RETIRE_UNIT",
+    "created_utc": "2026-12-02T07:57:25.643Z",
+    "decided_utc": "2026-12-02T07:57:25.643Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "class",
+      "created_utc",
+      "decided_utc",
+      "note",
+      "sequence_id",
+      "status"
+     ],
+     "primary_key": {
+      "proposal_id": "prop:16ffe15d001cdc889f5a321798a3e4ba8d53b706b6e094426bed121a98908ebd"
+     },
+     "row_sha256": "sha256:16a9bcff712bc9f089d1e913cee9fb4563776e985c68ef6a1b1270275df8b3bb",
+     "table": "proposals"
+    },
+    "note": null,
+    "proposal_id": "prop:16ffe15d001cdc889f5a321798a3e4ba8d53b706b6e094426bed121a98908ebd",
+    "rationale": "The Engineer confirmed the gate policy that blocks all bash commands for RESEARCH review sessions on the codex provider is outside what the organization may change. No revision of the instruction can overcome this constraint, and the unit cannot certify any result without governed reads.",
+    "sequence_id": "sq_b7b65951575bcefcdac9cd13e87f8bc6",
+    "status": "APPLIED"
+   },
+   {
+    "class": "RETIRE_UNIT",
+    "created_utc": "2026-12-02T08:04:09.678Z",
+    "decided_utc": "2026-12-02T08:04:09.678Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "class",
+      "created_utc",
+      "decided_utc",
+      "note",
+      "sequence_id",
+      "status"
+     ],
+     "primary_key": {
+      "proposal_id": "prop:0ab60def610cc10f5574b8e4797ff3dc7abbb6515f4cef91283c8cf958b51e20"
+     },
+     "row_sha256": "sha256:73ab378bad9ead1732e745f8e8d94d3257f5a3fec7a03a61b76a23193bc3793c",
+     "table": "proposals"
+    },
+    "note": null,
+    "proposal_id": "prop:0ab60def610cc10f5574b8e4797ff3dc7abbb6515f4cef91283c8cf958b51e20",
+    "rationale": "The review rejected the result for omitting README run-start details (legacy coordinator Python 3.11 requirement, resume behavior, run command) and missing one-sentence section summaries. Both RETRY_UNIT and REVISE_UNIT are refused because the repairs budget is spent. No contracts remain to REQUEST_REVIEW (budget projection pj_dbaa64cc398525db10920784264cdaab was refused with 0 contracts remaining). The objective's purpose—exercising the mail system end to end—has been achieved: the QUESTION was sent by readme_facts, forwarded by the Engineer, and answered by the Delegator; the NOTICE was posted to the run and answered by runbook_sections. Retiring the unit to allow run completion.",
+    "sequence_id": "sq_230b6934cc35e7b623f11f033550ecea",
+    "status": "APPLIED"
+   }
+  ]
+ },
+ "final": {
+  "objective": {
+   "completed_utc": "2026-12-02T08:04:09.678Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "status"
+    ],
+    "primary_key": {
+     "objective_id": "obj-eng-20261202045442"
+    },
+    "row_sha256": "sha256:a87ed558af6b3c98f85f7301675ef15b90baef90b05a2d0a7b706e72891713dd",
+    "table": "objectives"
+   },
+   "status": "COMPLETE"
+  },
+  "runs": [
+   {
+    "completed_utc": "2026-12-02T08:04:09.678Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "completed_utc",
+      "status"
+     ],
+     "primary_key": {
+      "orchestration_id": "run_f9716e68b31a8ac1c16d70c856c82476"
+     },
+     "row_sha256": "sha256:3a8efbcae76fc99038ffc1b1cfac100dae1ca135dd98f348f99f7442364fe723",
+     "table": "orchestration_runs"
+    },
+    "orchestration_id": "run_f9716e68b31a8ac1c16d70c856c82476",
+    "status": "COMPLETED"
+   }
+  ]
+ },
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "last_review": {
+  "judgment": null,
+  "review_binding": 1,
+  "sequence_id": "sq_b7b65951575bcefcdac9cd13e87f8bc6"
+ },
+ "last_revision_decision": {
+  "class": "REVISE_UNIT",
+  "created_utc": "2026-12-02T06:59:26.000Z",
+  "decided_utc": "2026-12-02T06:59:26.000Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "class",
+    "created_utc",
+    "decided_utc",
+    "note",
+    "sequence_id",
+    "status"
+   ],
+   "primary_key": {
+    "proposal_id": "prop:8eacaa4b7d0fa98a683e37c02cf8534ab3d9407d683b47955c9fb3190bd4d166"
+   },
+   "row_sha256": "sha256:5ac7c35aaf5baa8e1081340a3cda5b8d6fa33778f5cb108cd15a806ec034c185",
+   "table": "proposals"
+  },
+  "note": null,
+  "proposal_id": "prop:8eacaa4b7d0fa98a683e37c02cf8534ab3d9407d683b47955c9fb3190bd4d166",
+  "sequence_id": "sq_c05c7de25dd850cdea0ad2e4787f0233",
+  "status": "APPLIED"
+ },
+ "limits": {
+  "max_attempts": 12,
+  "max_contracts": 8,
+  "max_outside_specialists": 8,
+  "max_repairs": 2,
+  "max_retention_decisions": 2
+ },
+ "next_binding_admitted": false,
+ "objective_id": "obj-eng-20261202045442",
+ "package": "scan-package/v1",
+ "refused_for_budget": [
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-02T07:45:43.581Z",
+   "decided_utc": "2026-12-02T07:45:43.581Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:79911b2599932f2ea5bfaa0b1c1c6e3f7ece960e46cb79013661ad049ff6035f"
+    },
+    "row_sha256": "sha256:a0a7f2ead5b18a15ac08816a393375afafa988affdb8b07b49116e4ecd4f12a3",
+    "table": "proposals"
+   },
+   "note": "the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run",
+   "proposal_id": "prop:79911b2599932f2ea5bfaa0b1c1c6e3f7ece960e46cb79013661ad049ff6035f",
+   "sequence_id": "sq_230b6934cc35e7b623f11f033550ecea",
+   "status": "REJECTED"
+  },
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "RETRY_UNIT",
+   "created_utc": "2026-12-02T08:01:09.279Z",
+   "decided_utc": "2026-12-02T08:01:09.279Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:4342e9e761e2c9f0d9d649aae9e9fabe4932c24808c195453be2ba9183006ec7"
+    },
+    "row_sha256": "sha256:6d7481ea6e2ff108aa40d5b223ebe8e98ca8b69195ceb045abb3a623dd29f2d7",
+    "table": "proposals"
+   },
+   "note": "the objective's repairs budget is spent: RETRY_UNIT is refused for the rest of the run",
+   "proposal_id": "prop:4342e9e761e2c9f0d9d649aae9e9fabe4932c24808c195453be2ba9183006ec7",
+   "sequence_id": "sq_230b6934cc35e7b623f11f033550ecea",
+   "status": "REJECTED"
+  }
+ ],
+ "usage": {
+  "contracts": 8,
+  "repairs": 2
+ }
+}

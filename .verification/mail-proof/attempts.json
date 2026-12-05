@@ -1,0 +1,240 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_b612b2371ce9f32ab90244c2550b4fc8",
+   "binding": [
+    "runbook_sections",
+    1
+   ],
+   "created_utc": "2026-12-01T22:49:19.588Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_b612b2371ce9f32ab90244c2550b4fc8"
+    },
+    "row_sha256": "sha256:9718691787cb9c57a20b44965a626cf238a98081c2f1fd7e15d1300c2437f4a0",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_136828914269d195738f55985cbe08c4",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_68eb7c98ef697511df6a27fa8db902d7",
+   "binding": [
+    "readme_facts",
+    1
+   ],
+   "created_utc": "2026-12-01T22:36:58.535Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_68eb7c98ef697511df6a27fa8db902d7"
+    },
+    "row_sha256": "sha256:ef0ca32d00f09a10a04c28e9df16aee6b2aa1062653547e7310ca2b819de8edc",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_78bf24599b2b8ccde5876cfeaefc4a9c",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_58ebd762ef56ed65b69108ea2325610f",
+   "binding": [
+    "runbook_sections",
+    3
+   ],
+   "created_utc": "2026-12-02T00:30:49.424Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_58ebd762ef56ed65b69108ea2325610f"
+    },
+    "row_sha256": "sha256:4c9855fc9a1d2066ec5cb46227e42bf4968506e9a305807f4393c211eb40ffff",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_7a67be9e69ebc36e93c82d3e4facb4ff",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_5aa7c987a4e3df37664a4db749592967",
+   "binding": [
+    "review_runbook_v2",
+    1
+   ],
+   "created_utc": "2026-12-02T01:22:19.805Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_5aa7c987a4e3df37664a4db749592967"
+    },
+    "row_sha256": "sha256:2318988889eaf2307bfdcfdb14edd2ad7095b8a31a3b02986f1924cc45799b10",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_a17c7f87dbe982fbe3684d19a61d3587",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_8af09bd14551bee358e72ceac05d244e",
+   "binding": [
+    "review_both",
+    3
+   ],
+   "created_utc": "2026-12-02T00:55:56.634Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_8af09bd14551bee358e72ceac05d244e"
+    },
+    "row_sha256": "sha256:fb1a658958dc01a7e5472aae82d72a3adb2391f06de6e3ab175ef2117ff1f091",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_cac89e2c311f532a0feb86e4d42dd9bb",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_a20b5234792dfaf18320d95e5b96a55e",
+   "binding": [
+    "review_both",
+    2
+   ],
+   "created_utc": "2026-12-01T23:59:58.425Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_a20b5234792dfaf18320d95e5b96a55e"
+    },
+    "row_sha256": "sha256:38243c272ac78a641300a6e2ba591eefba35bbb9ad85463fc2d1591d90839996",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_dd7b30b4448480ce18080bcaa636aea6",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_8b2acfaf6d8772748c55b6c6a396e9ff",
+   "binding": [
+    "runbook_sections",
+    2
+   ],
+   "created_utc": "2026-12-01T23:31:02.424Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_8b2acfaf6d8772748c55b6c6a396e9ff"
+    },
+    "row_sha256": "sha256:47ba73d0d46393116c70193e0881de9cde7776e636c1a209f213a076ec7be3bb",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_eff51f1c14eb1e4f048713382d2a64cb",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_666e670a827a6a669b7ebdacd72d9b31",
+   "binding": [
+    "review_both",
+    1
+   ],
+   "created_utc": "2026-12-01T23:04:14.186Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_666e670a827a6a669b7ebdacd72d9b31"
+    },
+    "row_sha256": "sha256:880da88aa8c5faec93c1f0329b19ab67545f26cafa7dca084b450fa4eafdc630",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_f9e76a628211531bf0a066ca54e43444",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1"
+}

@@ -1,0 +1,195 @@
+{
+ "also_open_to_both": [
+  "files of the repository at the frozen revision",
+  "commands either may run"
+ ],
+ "document": "citation_visibility.json",
+ "failing_lines": [],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-73",
+ "reviewer": {
+  "attempt_id": "at_a8ff175e202e2e2574473e189dd96710",
+  "binding": 4,
+  "sequence_id": "sq_b9771148fac49af0316895f107227ca6"
+ },
+ "revision": {
+  "attempt_id": "at_5e1665ea9362e805da38ff50b839fae6",
+  "binding": [
+   "fix_recurrence",
+   4
+  ],
+  "result": {
+   "byte_count": 5662,
+   "cas": "sha256:da47905ee5961ee84662b65e06864093287bef0637d0dbe85fa6f8704c8fd039",
+   "present": true,
+   "produced_by": {
+    "attempt_id": "at_5e1665ea9362e805da38ff50b839fae6"
+   },
+   "sha256": "sha256:da47905ee5961ee84662b65e06864093287bef0637d0dbe85fa6f8704c8fd039"
+  },
+  "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a"
+ },
+ "rows": [
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 1724,
+   "cites": "\"obj-cand-\" + key[4:][:16]",
+   "kind": "command",
+   "line": 41,
+   "line_sha256": "sha256:1dbd978a7adc490f56965bd47a95d7fcec4c5f0a02ba31065844ec2824e51d42",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 2589,
+   "cites": "python -I -m pytest src/intelligence/test_candidate_recurrence.py -v",
+   "kind": "command",
+   "line": 57,
+   "line_sha256": "sha256:764546d3f3b9fdedd26aeb2fe69e90fa24ea5f4abfad8dd25434936a3277d217",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 2747,
+   "cites": "objective_id = \"obj-cand-\" + dedup_key[4:][:16]",
+   "kind": "command",
+   "line": 61,
+   "line_sha256": "sha256:81d3032962513adfdfcdbc133f23b499de1502c9fb3501fd8c67af0e34ba5c56",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3402,
+   "cites": "test_candidate_recurrence.py:81",
+   "kind": "repository",
+   "line": 65,
+   "line_sha256": "sha256:0abc175ac980e0ef1d8d1de606fdb0b0d5df19ececd13ab991dc80ac1dcb316e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3402,
+   "cites": "src/intelligence/test_candidate_recurrence.py:81",
+   "kind": "repository",
+   "line": 65,
+   "line_sha256": "sha256:0abc175ac980e0ef1d8d1de606fdb0b0d5df19ececd13ab991dc80ac1dcb316e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3402,
+   "cites": "test_candidate_recurrence.py:101",
+   "kind": "repository",
+   "line": 65,
+   "line_sha256": "sha256:0abc175ac980e0ef1d8d1de606fdb0b0d5df19ececd13ab991dc80ac1dcb316e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3402,
+   "cites": "src/intelligence/test_candidate_recurrence.py:101",
+   "kind": "repository",
+   "line": 65,
+   "line_sha256": "sha256:0abc175ac980e0ef1d8d1de606fdb0b0d5df19ececd13ab991dc80ac1dcb316e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3402,
+   "cites": "expected_id = \"obj-cand-\" + key[len(\"ock_\"):][:16]",
+   "kind": "command",
+   "line": 65,
+   "line_sha256": "sha256:0abc175ac980e0ef1d8d1de606fdb0b0d5df19ececd13ab991dc80ac1dcb316e",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3830,
+   "cites": "candidates.py:384",
+   "kind": "repository",
+   "line": 67,
+   "line_sha256": "sha256:9a4bb6f80aa0731126e6e9182b30d140b73eeeb8c83629aa0652e872105285cb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 3830,
+   "cites": "src/intelligence/candidates.py:384",
+   "kind": "repository",
+   "line": 67,
+   "line_sha256": "sha256:9a4bb6f80aa0731126e6e9182b30d140b73eeeb8c83629aa0652e872105285cb",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4345,
+   "cites": "candidates.py:362",
+   "kind": "repository",
+   "line": 73,
+   "line_sha256": "sha256:ea0c84633e0ff3dc9f23e54ac6197e312d06176e85c5f8f130619c224a69b650",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4345,
+   "cites": "src/intelligence/candidates.py:362",
+   "kind": "repository",
+   "line": 73,
+   "line_sha256": "sha256:ea0c84633e0ff3dc9f23e54ac6197e312d06176e85c5f8f130619c224a69b650",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 4749,
+   "cites": "TERMINAL",
+   "kind": "file",
+   "line": 75,
+   "line_sha256": "sha256:4a13ca9211e555c04c899c5cf5330a14025f4db357bb4608ebe03cc7e2ec7289",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5021,
+   "cites": "git diff --name-only 0a20d83cc0f8dbc834142f1812fe82424f48cd4c HEAD",
+   "kind": "command",
+   "line": 79,
+   "line_sha256": "sha256:c4f5aa7018c3c64cab94f92b9d18f111545636e453da6f84ec9b2660483a7677",
+   "verdict": "PASS"
+  },
+  {
+   "available_to_its_reviewer": true,
+   "available_to_the_revision": true,
+   "byte_offset": 5220,
+   "cites": "git status --porcelain",
+   "kind": "command",
+   "line": 80,
+   "line_sha256": "sha256:931d991f19087430c8c3f9ca1e2a2b1ddda3639cd0905473185bd1e9a5e00434",
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "a citation passes when its source is open to the reviewer: an input given to it (by name, or by the same content address), a file named by path, a store object or a command; a review is open to it only when given. A .md name is a staged input only when it is under .autobot/inputs or among the revision's inputs",
+ "sources_given_to_its_reviewer": {},
+ "sources_given_to_the_revision": {
+  "fix_recurrence.previous.md": "sha256:ca16df4f1f32de63f1d5a56f626d114e4898bc1e83762048b5ed7fda708bed3d",
+  "review_fix.1.md": "sha256:1c324db4eaf8d5cf96a8eebb1b8ba5fcf5d998a024b694226140931a2fd4002e",
+  "review_fix.2.md": "sha256:590da4b1dcfe15dc6f13a3923440c7fee5ef982a655a507c68bd33d3ea3c6ca2",
+  "review_fix.3.md": "sha256:25ee137412ea4c285f6c5fb24b2419aeca1bd1d283f9a4a764457e357ddb1ec6"
+ },
+ "verdict": "PASS"
+}

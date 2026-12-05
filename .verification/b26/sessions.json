@@ -1,0 +1,2647 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2",
+   "binding": [
+    "command_synthesis",
+    5
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-r_krc4ra",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_74d0f23443e5f291abded53623f8c9f2]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 37,
+   "governed_calls": 37,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2"
+    },
+    "row_sha256": "sha256:948069649d09bfa23e93307ba8733da98d972c3abc341376a72f02e437e29efe",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 69592,
+    "cas": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2"
+    },
+    "sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e"
+   },
+   "role": "builder",
+   "sequence_id": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "session_id": "51216764-1b95-4e18-9071-9d9f28a78a0e",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    },
+    {
+     "content_sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+     "kind": "previous",
+     "name": "command_synthesis.previous.md"
+    },
+    {
+     "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+     "kind": "review",
+     "name": "review_command_synthesis.1.md"
+    },
+    {
+     "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+     "kind": "review",
+     "name": "review_command_synthesis.2.md"
+    },
+    {
+     "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+     "kind": "review",
+     "name": "review_command_synthesis.3.md"
+    },
+    {
+     "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+     "kind": "review",
+     "name": "review_command_synthesis.4.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx1d3s7hk"
+    ],
+    "lent_calls": 12,
+    "probes": [
+     [
+      153,
+      "sha256:2c6c6a961a59928cbe7f84015f6cee59f0e50067957b8454e3e572c51f54b178",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      167,
+      "sha256:289aed1b9fce31fa4e8a0ea2095ed75508a644eb360f2eb17cd3f031c248e3e8",
+      [
+       ".autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      199,
+      "sha256:0e38b58931407c87d1c39b6316aa2356733aa42faf95c62e27c4f889847445b3",
+      [
+       ".autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1d3s7hk"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx1d3s7hk"
+    ]
+   },
+   "transcript": {
+    "byte_count": 2265647,
+    "cas": "sha256:31b980b821399a23228812f8e7bc35ce81da75b64502608461bbd24e0ab032d4",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_74d0f23443e5f291abded53623f8c9f2"
+    },
+    "sha256": "sha256:31b980b821399a23228812f8e7bc35ce81da75b64502608461bbd24e0ab032d4"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_37b05fccb7a27572a835480e02090783",
+   "binding": [
+    "digest_traversal",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-67ax7dj3",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_37b05fccb7a27572a835480e02090783]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 301,
+   "governed_calls": 125,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783"
+    },
+    "row_sha256": "sha256:5c7185bd34d6bcd7cb977d9f7b74aed130d2bebf25247011250a965541a1b8f9",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 28234,
+    "cas": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783"
+    },
+    "sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_2ef5ef56d741fbf95c72b8868713f235",
+   "session_id": "01a223be-7017-7260-8b91-49e6644cd89b",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [
+     [
+      "tmx0umblsd",
+      430,
+      "sha256:e415c35459bf8f999455472125b1368e7735fbd01fa5e53b43a86b48638744b5"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmwzr6v4g2"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      278,
+      "sha256:7d23c9cd158c617676d2523984a4702aecc4855fe7fd0fa5ed5ef5c1defe92c9",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      285,
+      "sha256:06886f3522f776b50efeb1ab5929772d858173565f2b58543667ec548ea25720",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      298,
+      "sha256:9c9d63784545c97e2f8098ba9a004d780ad3dfb41ab2db14f48cda490de37a99",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      338,
+      "sha256:daf3ff643194329073d9aa8d57f15aa54888f89e1f389615795eb55101465419",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      345,
+      "sha256:41e6d2d3edcd409dc61730191530fe2150dc025cceef8be8cc7cf8c49354aeff",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      358,
+      "sha256:fd46090cd31dbf8a1df10bec11c107ec8b7a259520baca131f9010ae368fedee",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0umblsd"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx0umblsd"
+    ]
+   },
+   "transcript": {
+    "byte_count": 11808773,
+    "cas": "sha256:6363580001e8c36184c1fd7d1a973f11f5615e9b215cb21c77e73189820a9cfa",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_37b05fccb7a27572a835480e02090783"
+    },
+    "sha256": "sha256:6363580001e8c36184c1fd7d1a973f11f5615e9b215cb21c77e73189820a9cfa"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f",
+   "binding": [
+    "command_synthesis",
+    2
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_71c39a09edf65585f7bc2bd3e9a3f14f]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 44,
+   "governed_calls": 44,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f"
+    },
+    "row_sha256": "sha256:e5617a250489173c8bd585e38b8f0e3f776396cd0d2b303a25e75d2157254e33",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 59369,
+    "cas": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f"
+    },
+    "sha256": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289"
+   },
+   "role": "builder",
+   "sequence_id": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "session_id": "dd4c9531-d507-40bb-8fb6-d881c8246b03",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "lent_calls": 23,
+    "probes": [
+     [
+      35,
+      "sha256:921c3095967e2d1a4bb73e1d2d7bccb0f58ebb441c8f7ed6e2f1c13b69c9e8a7",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      53,
+      "sha256:208fab46e011bd7432c350f4f568bedfc296cc0a976b19dcd6264b96435acb96",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      58,
+      "sha256:ddcf7075937b7904c92120173c64258b9fa0b073041a5f6707081db855133b60",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      68,
+      "sha256:2d84a9aced7d9ca8e25189445b09ae247ade53a6a0e764d3c43ebb526424a214",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      82,
+      "sha256:33eb58495180869441a8ac74adedc0463d5c3bf7c449d2748944849f4bfba50e",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      87,
+      "sha256:df83565019f91ed7fc3f368bcc8a5c514ae4fe24425b44a9b1b82028299cbbb6",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      96,
+      "sha256:a36293ee1fab0baa453864a76d8461c3e534c6c99a01cf85eb4dc345c3f1edf8",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      116,
+      "sha256:d8825186f99cd345fea2f515813b1d3afc04c757617378a97baeadd958d56b54",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      127,
+      "sha256:674fe5e596de5d5cfe22841c22bdc3dca4b46e348adb422eb085b6e62d285660",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      133,
+      "sha256:e47c916f50d81ae32c4a207a52592b6df50baf0d0ee74065813561e88472abe0",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      139,
+      "sha256:d88f234fb35ce29986e18bd4454c69f9cd331645eb69fc813dc09fb6c97203f6",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      148,
+      "sha256:b62aaa57dc4fe4dacfa0ca398fc04b4afc93a57b5086360953724f3dc2b6f851",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_x7aq1lw\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx0z7ry2g"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1961265,
+    "cas": "sha256:3601be924d289cbe1fc1d7c7db60777eff3bf8125cc7150c6d0e01ed6dc2e027",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_71c39a09edf65585f7bc2bd3e9a3f14f"
+    },
+    "sha256": "sha256:3601be924d289cbe1fc1d7c7db60777eff3bf8125cc7150c6d0e01ed6dc2e027"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a",
+   "binding": [
+    "record_and_trace",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-tay1s4z1",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_c95eddfc2e82cd0588d04e616f0cac2a]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 221,
+   "governed_calls": 104,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a"
+    },
+    "row_sha256": "sha256:ba60a9da3b05575576fd0e10c93d9d9621324d024e8582f66b1b7d825b908155",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 24800,
+    "cas": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a"
+    },
+    "sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_3ba19b540c5cc82e57943a701c61c576",
+   "session_id": "01a223be-85dd-7df1-abf7-96a3c76becad",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [
+     [
+      "tmx0ukizec",
+      339,
+      "sha256:2e16692dce568cbf0908e697f1b07da63c4208e6cf8acae2a58e92fae2850e0b"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmwzr7van3"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      84,
+      "sha256:ae4295966cabe1f60c4fa7fc7de489229063c3f39c00abf951ac76183d480e10",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      90,
+      "sha256:382371fc758a7d5cf26766e0cb0ad6ff1cddf2fd022ebdd160389b54c19ed603",
+      [
+       "C:\\Users\\dimas\\Desktop\\MythosJustAFable\\.command-gate\\pending\\get-content-raw-c-users-dimas-swarm-coordinator-.autobot-terminal.md",
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      95,
+      "sha256:a13e21cf13607ccea2bdf28807f8f0cace9422efa0caf82c26cb879b5d4d263f",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      105,
+      "sha256:eacf000599749ba645585f6f4cf10e1632bb37e2af10ab29def7bf76904f0d56",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      110,
+      "sha256:b1b08b0b6e2f84a7afd87143c2d1629fd173e74e5fbaced4f0b311b91a6691fc",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      122,
+      "sha256:92f2766a1a6c7ddbaad13fa0ad6a8a3b2d0f2ecac5df932e6f3d8288329972ce",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      128,
+      "sha256:839ef80ccd754014408687b96cb82db7f5b4623179550ec97c5cb84bbd6dfebe",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      134,
+      "sha256:e935933ebe6117972449c4f59ae7d03ff1319c1e4d338e5066be9da6ffd22689",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0ukizec"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx0ukizec"
+    ]
+   },
+   "transcript": {
+    "byte_count": 12050674,
+    "cas": "sha256:f6b910e7eb9ea80a554e8e26b327c5ea38c62d000099e38e2cf6b0dcdc4f0015",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_c95eddfc2e82cd0588d04e616f0cac2a"
+    },
+    "sha256": "sha256:f6b910e7eb9ea80a554e8e26b327c5ea38c62d000099e38e2cf6b0dcdc4f0015"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6",
+   "binding": [
+    "review_command_synthesis",
+    4
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-cyoq39jx",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_455a21fd6e0de2e84f92690d10e9a5a6]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 140,
+   "governed_calls": 117,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6"
+    },
+    "row_sha256": "sha256:5c3824f84a539991a4e9b306cdabe683d82300b8cab1339c2ffd85d54d124819",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 26925,
+    "cas": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6"
+    },
+    "sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_40489d0862235f6f0553874d860382bc",
+   "session_id": "01a2259e-b018-7793-8eaf-51692a3848c7",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx1d3s7hk",
+      179,
+      "sha256:0fc89ac2a4f25b9f67f11da31f6e72f1d1c18e3d78e5bcf61c3b52849da054de"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx1bdnjrj"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      156,
+      "sha256:841ff2453c1296c36ab9057107a7ecab1d52276665f22011e5af1584e6ca327e",
+      [
+       ".autobot/TERMINAL.md"
+      ],
+      [
+       ".autobot/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1d3s7hk"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx1d3s7hk"
+    ]
+   },
+   "transcript": {
+    "byte_count": 8378709,
+    "cas": "sha256:fe8e5c117d4005497947412ff6e0b2dfbd400ad7b1e5389d623f23729f5d1beb",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_455a21fd6e0de2e84f92690d10e9a5a6"
+    },
+    "sha256": "sha256:fe8e5c117d4005497947412ff6e0b2dfbd400ad7b1e5389d623f23729f5d1beb"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84",
+   "binding": [
+    "command_synthesis",
+    4
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_ae0362f07662772e7df72eacbbafbe84]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 51,
+   "governed_calls": 51,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84"
+    },
+    "row_sha256": "sha256:64381dbf88923e5fb68a16c26396ebef09cec847581f02486081c989abcba20c",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 46261,
+    "cas": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84"
+    },
+    "sha256": "sha256:12321728c0bd0deec38389fef60ced5915ff95e9e623e9d9501dfa1fcfea3ed6"
+   },
+   "role": "builder",
+   "sequence_id": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "session_id": "3b234165-6ad3-4272-b421-0d89786d0771",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx1bdnjrj",
+      534,
+      "sha256:62ce134da8182631cb6e36f3b4b9a9d83f6a40c820fa09d0a9146671f8930e2d"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx18ulvgi"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      36,
+      "sha256:22ce60c9a9691604915802e0d897cbe6f8c2f2f4414bfa7dda6b94cda11405cc",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      55,
+      "sha256:84e2deda5550c2dd63ec91fbdb3b3e03f9294bd3ad2235b1abb7d9e188e56cac",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      58,
+      "sha256:d40cafb170aaff41851b77db3f249a142c6d5ec7677d02b39221c8001bda0fbf",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      69,
+      "sha256:aa5debf6740de454eac7f567680c3eca03d1999aceeef4c16338e3352234d27f",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      84,
+      "sha256:04054d698a3dfb41090229ded98bb94160eca68a98e3a97916177d354c01f552",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      87,
+      "sha256:9e20630aa6fd803d852722c5a7fa8441067e0ff6d77efdd766d89e6d0af4441f",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      96,
+      "sha256:9f38b282fd3a1b660d797f1e7d6f4914762ca8132f52429017659a8e8215c365",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-14mi13ew\\.autobot\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1bdnjrj"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx1bdnjrj"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1944110,
+    "cas": "sha256:221f43b67833a49c26b9a50b03dc58c4b05ce8a75404cad79a2ed7916c72873b",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ae0362f07662772e7df72eacbbafbe84"
+    },
+    "sha256": "sha256:221f43b67833a49c26b9a50b03dc58c4b05ce8a75404cad79a2ed7916c72873b"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b",
+   "binding": [
+    "review_command_synthesis",
+    6
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-cvy57190",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_337f3c033fe7d3cdf719a5b04308567b]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 146,
+   "governed_calls": 73,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b"
+    },
+    "row_sha256": "sha256:0d50d81c6ca124c5b0e6f11dccb34f85ce7d72c2325701aca7074afd7993378e",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 21117,
+    "cas": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b"
+    },
+    "sha256": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_45ebcf7c8e5a87775211485eb790b26d",
+   "session_id": "01a22666-ae8e-7902-875a-046e5a975a2d",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx1l62hrm",
+      371,
+      "sha256:5d6203114f60628b39ff3a489e4a059eb7fb314aa0907797a88e9d3c33903849"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx1hnwrtl"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      207,
+      "sha256:8e8766281ba5d55d9c889ce788efe1552c18557028979063c7ddaa977fd52790",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      213,
+      "sha256:5146a19bb2e1b8c451af67d3573e1c696664c124b734b36c766adcf414236ad2",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      218,
+      "sha256:e29237a6c30bf45515c71563a84ef68d0a3c2d185b7b8ebdacd254e62a64cd01",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      224,
+      "sha256:d9014d4e7377641a9fd9c091a42f0bbdd43c20847caa511bf4a72c6789f7526e",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      229,
+      "sha256:be4eabaae7eb3e1732c04866b2d36b3105e4fa08d9e5f82f5e0fe26e8c743391",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1l62hrm"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx1l62hrm"
+    ]
+   },
+   "transcript": {
+    "byte_count": 7639722,
+    "cas": "sha256:9c5141fe8669dbe6f0bc606eef64f922f19d852a4989d72057b20a1a43e5e8ea",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_337f3c033fe7d3cdf719a5b04308567b"
+    },
+    "sha256": "sha256:9c5141fe8669dbe6f0bc606eef64f922f19d852a4989d72057b20a1a43e5e8ea"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5",
+   "binding": [
+    "review_command_synthesis",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-jt7j7rno",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_0f31ccde7485638ade1b9530f53508b5]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 166,
+   "governed_calls": 78,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5"
+    },
+    "row_sha256": "sha256:6382311bf0648f127f46d60a27f1f29749fb7ccba06bacec29694f4db9ef7847",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 21016,
+    "cas": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5"
+    },
+    "sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_47ad487da930672a5c98cf81d908f343",
+   "session_id": "01a22466-4358-7e03-9bf5-0e590bd1a09f",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "lent_calls": 47,
+    "probes": [
+     [
+      70,
+      "sha256:946e1151ad7111f10cfbbfbf48e4a46b1bd5a66cfd7fc8d422fca89f16fa5ebd",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      76,
+      "sha256:fbfc60992d3f1151295a9800113a8649ce7b5722167ac257c06fd03292ccef6e",
+      [
+       "../../Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-inputs-terminal.md",
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "../../Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-inputs-terminal.md",
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      82,
+      "sha256:a7ac45464165cde8a2e269e0634375156a6f8b341e7b5c162b32a01d6ce58552",
+      [
+       "../../Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-inputs-terminal.md",
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "../../Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-inputs-terminal.md",
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      89,
+      "sha256:07af8c4bf87c4b6358ae6ac4a5725e46b465caf3cb0a4c2033e6728d6b94177b",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      95,
+      "sha256:a17f51da3ffc015f203eec94b7b39d5a84de0f5e74482c6f4be87b5dbfda62e2",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      100,
+      "sha256:4b325228bdc8532081bdeafa92a09a6c76e759a2a337a41a95c918bdda7b37d9",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      118,
+      "sha256:bbd177ab8d726d540bdfe782ad1fffcc61b77ec0691cd1085067fc535693b74d",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      159,
+      "sha256:2cbb9cece73fe49847553eec63a892d069b39a216b61db86db2bfecfb4f88c64",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx0z7ry2g"
+    ]
+   },
+   "transcript": {
+    "byte_count": 7414863,
+    "cas": "sha256:73031a7db2e6c4e71cdf1e55b9d0838682bb6baa2024f7ee8ff52934ed947af7",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_0f31ccde7485638ade1b9530f53508b5"
+    },
+    "sha256": "sha256:73031a7db2e6c4e71cdf1e55b9d0838682bb6baa2024f7ee8ff52934ed947af7"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b",
+   "binding": [
+    "review_command_synthesis",
+    2
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-49kwwcaf",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_6e8ac82f3a35e1d428007c82398baf3b]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 110,
+   "governed_calls": 88,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b"
+    },
+    "row_sha256": "sha256:9e9ffdb321a7dd41328b17e413215829422a841859b67a4f9ddf8ab52a433303",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 18388,
+    "cas": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b"
+    },
+    "sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_4d806db9ecd2acb95b8326034997a452",
+   "session_id": "01a224dc-ff14-7942-8535-945794a37040",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:c1b319dfde18cbb9340a4a89ed7f3ca289bdb3348e9783cba61bddee1e828289",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx15gi0hh",
+      119,
+      "sha256:d5719a566088212af98d12e8faf37d71ce13da6506ac019cd58fa49444c5c0e6"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      53,
+      "sha256:1caf4dcdd1da34cf3cce34d8f3209fbfaaa742aa09922e4b257e70e5f279e36a",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      59,
+      "sha256:02d7f649b34bf01e321436ac5bc62995aacb3ba7808dc6d69e8d19b9506f4d6e",
+      [
+       ".autobot\\TERMINAL.md",
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      64,
+      "sha256:381b93b26aabd6d5efe63c08e615f513e16d9bd531110209842848f74319212e",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      70,
+      "sha256:9a38df55afecdaf9bba9efd447514327c3ec233b7a35749c1e5798f15f8dcaea",
+      [
+       ".autobot\\TERMINAL.md",
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      75,
+      "sha256:70f0d77972526f198a176cff9432a94806e02dd5fe8d16e12d8f782e8c326c5f",
+      [
+       ".autobot\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx15gi0hh"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx15gi0hh"
+    ]
+   },
+   "transcript": {
+    "byte_count": 6898557,
+    "cas": "sha256:0b7017683e43c8bfee2e7c00f5370a557ed15e5d8f83a7950fe9015b8383e6df",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_6e8ac82f3a35e1d428007c82398baf3b"
+    },
+    "sha256": "sha256:0b7017683e43c8bfee2e7c00f5370a557ed15e5d8f83a7950fe9015b8383e6df"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720",
+   "binding": [
+    "currency_and_runtime",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-dxj81ef2",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_cf745adbc44ed2e1c4d665d0bbfc2720]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 317,
+   "governed_calls": 111,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720"
+    },
+    "row_sha256": "sha256:1796d9498b9e8a7fc9fc7740a2dfbc27f463d7aa4c91909127c3dd1f22c372a1",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 18949,
+    "cas": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720"
+    },
+    "sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_5114244a9f044161a5ee271cf3c666b2",
+   "session_id": "01a223be-989c-7f51-9801-1da73644efbb",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [
+     [
+      "tmx0uog0de",
+      298,
+      "sha256:95ea1630f304cc9ff356d5a52c74fe9795b63edb83ef4ff492df62b0637a1b6c"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmwzrjgip4"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      263,
+      "sha256:e20acb757a09a8eafbe0571a7c4b76e3d9bf4f718c3de83a67dbdd24f3a23d0d",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      []
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0uog0de"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx0uog0de"
+    ]
+   },
+   "transcript": {
+    "byte_count": 9563483,
+    "cas": "sha256:3f42aafbf1b62367a32e9cdfb699b1a63fa8fef9430b75364d889d0b79f1041a",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_cf745adbc44ed2e1c4d665d0bbfc2720"
+    },
+    "sha256": "sha256:3f42aafbf1b62367a32e9cdfb699b1a63fa8fef9430b75364d889d0b79f1041a"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b",
+   "binding": [
+    "command_synthesis",
+    7
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-0gcfitlm",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_3622a9fdfd45415cb63fc86e3bac395b]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 39,
+   "governed_calls": 39,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b"
+    },
+    "row_sha256": "sha256:bf257fa4455cc820b0f6c7cbede12bfdd6d1173ecbfd26129cf54072f347ac9b",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 77388,
+    "cas": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b"
+    },
+    "sha256": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063"
+   },
+   "role": "builder",
+   "sequence_id": "sq_85b49b9ee7d80e525b4b0fc8c33cc666",
+   "session_id": "cfe6ef58-b813-45e2-b007-ac377d1f8a00",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    },
+    {
+     "content_sha256": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+     "kind": "previous",
+     "name": "command_synthesis.previous.md"
+    },
+    {
+     "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+     "kind": "review",
+     "name": "review_command_synthesis.1.md"
+    },
+    {
+     "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+     "kind": "review",
+     "name": "review_command_synthesis.2.md"
+    },
+    {
+     "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+     "kind": "review",
+     "name": "review_command_synthesis.3.md"
+    },
+    {
+     "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+     "kind": "review",
+     "name": "review_command_synthesis.4.md"
+    },
+    {
+     "content_sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+     "kind": "review",
+     "name": "review_command_synthesis.5.md"
+    },
+    {
+     "content_sha256": "sha256:01761156bf34e9f3aa80b80a448a18098bfcf06f61b38597e48e9c92082f4011",
+     "kind": "review",
+     "name": "review_command_synthesis.6.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx1l62hrm"
+    ],
+    "lent_calls": 24,
+    "probes": [
+     [
+      138,
+      "sha256:f3dead62cd7f918693167064c532530f54086780e7a1ad9560dd6b72daff2a9f",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      148,
+      "sha256:e5f4c787285e70e4104c89cf5b09e7ad4f3cd3e41e5b4b6aa3aae20764f08f99",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      162,
+      "sha256:78193e4b5c03e3c236014bb425ed2a8f01c897c46da6f00e62af9169463c8e12",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1l62hrm"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx1l62hrm"
+    ]
+   },
+   "transcript": {
+    "byte_count": 2060171,
+    "cas": "sha256:bcd033d6bcbf2e466b702ac925ac78587fe8dd3de36a2fc15a211280a1986aa3",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_3622a9fdfd45415cb63fc86e3bac395b"
+    },
+    "sha256": "sha256:bcd033d6bcbf2e466b702ac925ac78587fe8dd3de36a2fc15a211280a1986aa3"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f",
+   "binding": [
+    "review_command_synthesis",
+    5
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_w422dxp",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_cbe5456e7aca4a4fe32563e93fa33a0f]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 81,
+   "governed_calls": 51,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f"
+    },
+    "row_sha256": "sha256:0336b7e8b902aab8feff03bc50f1f6480be2a7aff623dd31cfde0f1753c55858",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 21588,
+    "cas": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f"
+    },
+    "sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_8cd9f78c89d8511d0c5f22a4be2ba135",
+   "session_id": "01a22612-842c-7401-b182-bda49b231d82",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx1hnwrtl",
+      208,
+      "sha256:705182a4e32604e10b11e4a2221e3a59514363f31853979ae57d3f216adbcf71"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx1d3s7hk"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      167,
+      "sha256:547b696fef87862db4ca85853bc4de78f39d29fd4725b2848f531e64d1233272",
+      [
+       ".autobot/TERMINAL.md",
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-terminal.md"
+      ],
+      [
+       ".autobot/TERMINAL.md"
+      ]
+     ],
+     [
+      172,
+      "sha256:55c53695255d5da043192af7b1b19e9ba9f133e36c54b24c040901fe2bba49de",
+      [
+       ".autobot/TERMINAL.md"
+      ],
+      [
+       ".autobot/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1hnwrtl"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx1hnwrtl"
+    ]
+   },
+   "transcript": {
+    "byte_count": 5352900,
+    "cas": "sha256:d383f9964fdea48dbfcf404bcb7399171e10a06cdad6fefec151de791eec4cb7",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_cbe5456e7aca4a4fe32563e93fa33a0f"
+    },
+    "sha256": "sha256:d383f9964fdea48dbfcf404bcb7399171e10a06cdad6fefec151de791eec4cb7"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80",
+   "binding": [
+    "review_command_synthesis",
+    7
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-lu786k4k",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_a32bcf3c9ab9b21b1d7050ff4a34cf80]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 126,
+   "governed_calls": 67,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80"
+    },
+    "row_sha256": "sha256:368856dfcde57e3f861536d562118c36ce12dbdf3e012d34fb773ff5be926bd5",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 21498,
+    "cas": "sha256:3499746dfcc3f8f375529cc5d21af5707983e630f2e79f31c1be048475ab74ea",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80"
+    },
+    "sha256": "sha256:3499746dfcc3f8f375529cc5d21af5707983e630f2e79f31c1be048475ab74ea"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_b1740aa0e513651adbc6359f77d85027",
+   "session_id": "01a228e6-41a9-7333-b584-b54cdd9b66b5",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:14bb363592209d276bc891287aeeb5eb6cad4f7e87b56ad1f30717d48463f063",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx1l62hrm"
+    ],
+    "lent_calls": 63,
+    "probes": [
+     [
+      61,
+      "sha256:82cb49b22342a14df29db75ce7e0959f6f45f1896ffaf0c21bd0b86717b61fa0",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      69,
+      "sha256:024fd73c55dadcc91f0f2c75ff61ac0df53ae56aeb60d5d36cc2aeecf12042cc",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-literalpath-.autobot-inputs-terminal.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      74,
+      "sha256:01138ebc2fa2be1d29cba8a0374fe0eb4332ee5884f52ec33267724fc74c7f0b",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      80,
+      "sha256:ddae1248d7895c33189477cc5a1c354dd0cf663be965d602887e1e3fff49ff8a",
+      [
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-literalpath-.autobot-inputs-terminal.md"
+      ],
+      []
+     ],
+     [
+      85,
+      "sha256:f62aa6fcc9a7a7148e02e00204ec5ad3dd82f59ac8f5538f8deabf821a7acb4e",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      91,
+      "sha256:491c78325eb8918674b3862226444b26d91318537f175453ff8b8dd947b5a9b8",
+      [
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-literalpath-.autobot-inputs-terminal.md"
+      ],
+      []
+     ],
+     [
+      96,
+      "sha256:afc5017e41a44a1b3a35e927703b5971d73762d1b9f77af4044ad850c1a07327",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      110,
+      "sha256:3b29366932b82cb80785b89ccdaed4bc1e9e609d59098f8bf6f9c89e65707dee",
+      [
+       "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-literalpath-.autobot-inputs-terminal.md"
+      ],
+      []
+     ],
+     [
+      115,
+      "sha256:355be06e310a71e8066ebba250ffff0cb7475f9772293065cad1ccd77a1883d5",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1l62hrm"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx1l62hrm"
+    ]
+   },
+   "transcript": {
+    "byte_count": 7935800,
+    "cas": "sha256:692c14864eb7951b1d9cd3998468f6974c470b24c276b3c398d9278c429e489d",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a32bcf3c9ab9b21b1d7050ff4a34cf80"
+    },
+    "sha256": "sha256:692c14864eb7951b1d9cd3998468f6974c470b24c276b3c398d9278c429e489d"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0",
+   "binding": [
+    "review_command_synthesis",
+    3
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-1scvuh1z",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_e73141b67685e188e4ef4e0867ec38e0]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 104,
+   "governed_calls": 65,
+   "judgment": "REJECT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0"
+    },
+    "row_sha256": "sha256:972b0a6cb382692e19021e93f4ca62db4e72bd851c6ee94919725b15deb1af30",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 24180,
+    "cas": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0"
+    },
+    "sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_b3ac1af7bc0ceac7023b2f4b5d3cfe02",
+   "session_id": "01a2252f-032b-7a93-9118-9490e954e288",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5",
+     "kind": "predecessor",
+     "name": "command_synthesis.md"
+    },
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "given",
+     "name": "command_synthesis.given.search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "given",
+     "name": "command_synthesis.given.digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "given",
+     "name": "command_synthesis.given.currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "given",
+     "name": "command_synthesis.given.record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [
+     [
+      "tmx18ulvgi",
+      281,
+      "sha256:be8236378ff966f26a3c7c7cf6a3fec69fcad123eaf472e9553828d4744ac810"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmx15gi0hh"
+    ],
+    "lent_calls": 0,
+    "probes": [],
+    "reported": [
+     47338,
+     "tmx18ulvgi"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx18ulvgi"
+    ]
+   },
+   "transcript": {
+    "byte_count": 5780426,
+    "cas": "sha256:06e3019c65311986fdd0145f89eb0ce9530ba436c9085e1df9ab690ca937bd0f",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_e73141b67685e188e4ef4e0867ec38e0"
+    },
+    "sha256": "sha256:06e3019c65311986fdd0145f89eb0ce9530ba436c9085e1df9ab690ca937bd0f"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5",
+   "binding": [
+    "search_surfaces",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-yp749cbe",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_75f78135d72fc0f052470ba97819bcb5]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 268,
+   "governed_calls": 182,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5"
+    },
+    "row_sha256": "sha256:74065ea050ffe9d61f00e4318f1d2751c6499e29db9e44f900ccb140a2fe1cc9",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 20824,
+    "cas": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5"
+    },
+    "sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_d537d55869ecdffc985a25cd75a760f1",
+   "session_id": "01a223be-b115-7fb3-89f4-5b066be7c7ed",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [
+     [
+      "tmx0uu8vwf",
+      479,
+      "sha256:db0c32705cc845c6898ef8f033346bb7813af7f1f8f4ce42db9cf0e119129ef2"
+     ],
+     [
+      "tmx0z7ry2g",
+      2948,
+      "sha256:be8464954865efcc47e516e15718ce8b0cb84c4f977df3ea1dd356bf7c9a10e0"
+     ]
+    ],
+    "lent": [
+     47338,
+     "tmwzt3gks5"
+    ],
+    "lent_calls": 0,
+    "probes": [
+     [
+      428,
+      "sha256:1dd7307c14287bb3774e7bef1135101944ad6474c1d9a38ab526b971f18d19a0",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      434,
+      "sha256:1cf9ed0843c19e02096d7acb791f794c110dfeacddff1fa1793e80f394aa369d",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ],
+     [
+      439,
+      "sha256:51687c21cfeb7a764854c7511788a30a240ec8021e826d7f3c59ab73d9871c09",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\.autobot\\TERMINAL.md"
+      ],
+      []
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "result": "MISMATCH",
+    "stated": [
+     47338,
+     "tmx0z7ry2g"
+    ]
+   },
+   "transcript": {
+    "byte_count": 14169170,
+    "cas": "sha256:8e7aae72af007f5db2c516492f772bd197f8fe717b7e48d4ceb5ad106c54d781",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_75f78135d72fc0f052470ba97819bcb5"
+    },
+    "sha256": "sha256:8e7aae72af007f5db2c516492f772bd197f8fe717b7e48d4ceb5ad106c54d781"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a",
+   "binding": [
+    "command_synthesis",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_1695ef48a3fdd5523d8fa14fa2e4da3a]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 39,
+   "governed_calls": 39,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a"
+    },
+    "row_sha256": "sha256:a6a75d481f43b7c81c6d8995827c36c8a158fad2123b16d6e51ee8361ba7d81e",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 48591,
+    "cas": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a"
+    },
+    "sha256": "sha256:9f7c7773361b36548f5ed4630841fe8ddfb14e61a4e5dfc5d5e50d330d2e9fa1"
+   },
+   "role": "builder",
+   "sequence_id": "sq_de7d29283e4800726651be044d2e44fc",
+   "session_id": "f95b610a-8d73-443d-a052-3f6fcec25496",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "lent_calls": 6,
+    "probes": [
+     [
+      36,
+      "sha256:23567050b0688caf7b6bbe5cbf0694d5b4682d9d06dc2eaebc93b6d0d2f55417",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      55,
+      "sha256:c15d38a4cc513ed2727f0d6d6536aab90776bcf8ccf7684fc1f5083b93ff5544",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      58,
+      "sha256:3b1442e179fff1e448fca218cf5e062c684205f8d39b35141bcca8556a921ead",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      69,
+      "sha256:889a4eba37c8aca97a55dd66827d880b192228570f3ccda10527d91d1f13d840",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      84,
+      "sha256:5471c3cae7379d0e62286a3f44c00363776640938cf80a08a81c8e46c6b0a8c1",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      87,
+      "sha256:b673e14f18b010e4371a4db04582b9f4ea5e574fb3bfe78bf6736a986aeeedda",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      96,
+      "sha256:4d9f2adeb39e127265ecca3b320d07b87424650b1736e58eed4ce6cf3bca5c22",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\TERMINAL.md"
+      ]
+     ],
+     [
+      119,
+      "sha256:8a4d928fa77c75fed53732117ef244bf58a7d485efa7f91dc9f03910031b6085",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      463,
+      "sha256:ab66932937929e8b5e6898891a46cd6a772f0dcb07fc6036c7a9ae4932bcb868",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      469,
+      "sha256:1acad436a329f670de3d10a34bb4ef963045baf021d2fe20c5d6b4d781b16500",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      475,
+      "sha256:e3d2cb1eb1f3200f739df1c2049aab1c62aefad6e4009599820907871d30330a",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      485,
+      "sha256:b19dc3abdb1e4261724dc260efbca1bbb674ba4e55f5b43c2d8f84f386cbbb14",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qwjiv5k3\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx0z7ry2g"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx0z7ry2g"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1766709,
+    "cas": "sha256:d174931763b6d5844e9ba4c6ea7929ceed12ed97ba5f6062f401a7b1d7183b7f",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_1695ef48a3fdd5523d8fa14fa2e4da3a"
+    },
+    "sha256": "sha256:d174931763b6d5844e9ba4c6ea7929ceed12ed97ba5f6062f401a7b1d7183b7f"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_a9c59772e2aa53dd572da893b9019660",
+   "binding": [
+    "command_synthesis",
+    6
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-_b5b5yk0",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_a9c59772e2aa53dd572da893b9019660]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 44,
+   "governed_calls": 44,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_a9c59772e2aa53dd572da893b9019660"
+    },
+    "row_sha256": "sha256:0ed8aafee68a7878379e1a4fa96ba5542843a6acdf031979fd13468e6b5a64c4",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 68651,
+    "cas": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a9c59772e2aa53dd572da893b9019660"
+    },
+    "sha256": "sha256:def6e51dcd3d2d0e0461f068fe2643e371c9fee85b6a4e22c3349bee36f47cdc"
+   },
+   "role": "builder",
+   "sequence_id": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "session_id": "aa37c0ab-83e8-4414-affa-dff433c28479",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    },
+    {
+     "content_sha256": "sha256:f7e635ba422bc2d49dba7f63b652637e38c4561c0c4e19471bd1cec938ca683e",
+     "kind": "previous",
+     "name": "command_synthesis.previous.md"
+    },
+    {
+     "content_sha256": "sha256:b1549e5bdc8a3c766809e807ebb1f6826918e986b36a45dbbad3c3b6ae986777",
+     "kind": "review",
+     "name": "review_command_synthesis.1.md"
+    },
+    {
+     "content_sha256": "sha256:9a15ac94e372ca8586eec85208cdfc09a658df5d85a183c77dc5c8434e17cddf",
+     "kind": "review",
+     "name": "review_command_synthesis.2.md"
+    },
+    {
+     "content_sha256": "sha256:0e285390ad4619eea6c3170ad209bde0b84ded97ac04d489893bb3800d277a3c",
+     "kind": "review",
+     "name": "review_command_synthesis.3.md"
+    },
+    {
+     "content_sha256": "sha256:e7988780d33b5bb2061560f84a279e08cb128f51467cdb42c8c20984dc6a0334",
+     "kind": "review",
+     "name": "review_command_synthesis.4.md"
+    },
+    {
+     "content_sha256": "sha256:96e345a91ded272b72598d59b0581c9c1a4de1060485911c87080c72996444de",
+     "kind": "review",
+     "name": "review_command_synthesis.5.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx1hnwrtl"
+    ],
+    "lent_calls": 12,
+    "probes": [
+     [
+      179,
+      "sha256:4dcc9a1d1e572be8409b2dd4de6f04cd935e7ff6aa2a3c2841dc7cee2c803ae8",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      185,
+      "sha256:dc98a73264da7b9caa16916607598762db6ce4c9f544e342bf92d0d358ca8af8",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      193,
+      "sha256:c9a1b766abeb6e90299bbcced49c291bce2003580fa1c442b08f57f2899b73b4",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      202,
+      "sha256:714b0af3e1e4a7f87835a5ccc0c0397396b484402a3e50f10545fcec8d52b4a6",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ],
+     [
+      216,
+      "sha256:451f89ecfba56f7c7f6ffa7ea783fdfcf0ec5848eeac57ef96cc316811bc8e8b",
+      [
+       ".autobot/inputs/TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx1hnwrtl"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx1hnwrtl"
+    ]
+   },
+   "transcript": {
+    "byte_count": 2599108,
+    "cas": "sha256:63c04c7b55b424d10deb32bcce9b088ab4602aaac03f9d681396dc53867cb716",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a9c59772e2aa53dd572da893b9019660"
+    },
+    "sha256": "sha256:63c04c7b55b424d10deb32bcce9b088ab4602aaac03f9d681396dc53867cb716"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0",
+   "binding": [
+    "command_synthesis",
+    3
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_4ba892bfc21c0261c829d517c2b980d0]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 28,
+   "governed_calls": 28,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0"
+    },
+    "row_sha256": "sha256:1d96bb0912e78704e98aa4fe1a469dbaf052d54f57ac7f970d041019437b7d5d",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 50851,
+    "cas": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0"
+    },
+    "sha256": "sha256:5114268b642d7bfed1ec9bc64890ed072af72d798e56ae9ed0cbb39267b665b5"
+   },
+   "role": "builder",
+   "sequence_id": "sq_fb832135fea0c253136015b7b62fc28b",
+   "session_id": "72f65e60-90d7-4284-b9f5-1bfa6d7b0a75",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:1697af2d056f1a31199da3cc6280449343119e5aeb3e807d39632b46bdf18850",
+     "kind": "predecessor",
+     "name": "search_surfaces.md"
+    },
+    {
+     "content_sha256": "sha256:51a1e700010f705d66be83f20e6c00558422168931a3aa18041ffcd5e346497c",
+     "kind": "predecessor",
+     "name": "digest_traversal.md"
+    },
+    {
+     "content_sha256": "sha256:9794fd384617c2a7bf2234d21ab0a6c5a5ca9206ede6101bcb692babe35100b7",
+     "kind": "predecessor",
+     "name": "currency_and_runtime.md"
+    },
+    {
+     "content_sha256": "sha256:ae053ea6c48522f834d94e807c935a6bfc8add50264c539a83aa5d44019e6b61",
+     "kind": "predecessor",
+     "name": "record_and_trace.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx15gi0hh"
+    ],
+    "lent_calls": 4,
+    "probes": [
+     [
+      81,
+      "sha256:b55d687240ef5a2d78be384ca324a0a47f1d334bb43300ad8ccb076a8faa06f0",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      126,
+      "sha256:c4ff877aee5c8556a618c54786cf1757392f3c77e6cc872e1dee7e69cb89b814",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      132,
+      "sha256:7d67484995358acefedc921daddb4dc81ee600579de7c5b6a3aba0d6d1461f26",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      138,
+      "sha256:28d20468a431fa6546f3e1c8e1db760cbf21bd20be6c6a9eb49490e18d31d6c2",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md",
+       "TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ],
+     [
+      147,
+      "sha256:36ed28b7fbe4c024d6baf6fe45dfb4a1832e8403697259beed5ca55e239542b4",
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-4dlzzsgp\\.autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx15gi0hh"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx15gi0hh"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1560430,
+    "cas": "sha256:254a99d9ea3ff054712f6e459cb8ca6f4404f4802ca4fa93543002f2a243825f",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_4ba892bfc21c0261c829d517c2b980d0"
+    },
+    "sha256": "sha256:254a99d9ea3ff054712f6e459cb8ca6f4404f4802ca4fa93543002f2a243825f"
+   },
+   "worktree": null
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "continuity": {
+  "head": [
+   12879,
+   "sha256:178c5a4f13c66b9da6ace53c379636c83b79ca776bee15be2bd43ca903881105"
+  ],
+  "previous_head": [
+   12879,
+   "sha256:178c5a4f13c66b9da6ace53c379636c83b79ca776bee15be2bd43ca903881105"
+  ],
+  "problem_count": 0,
+  "problems": [],
+  "snapshot": {
+   "autobot.db": "sha256:c9e9e1a853155dba975b1c19977dffff0581da117bc4052468d67afe9c1b8386",
+   "intelligence.db": "sha256:0b0bb113a4b870d0a3a6416c52ceb2fe4eea761792f8a10fa7e4874447a1def2"
+  },
+  "verdict": "PASS",
+  "verified_utc": "2026-12-04T17:53:52Z",
+  "verifier": "scan-verifier/v9"
+ },
+ "document": "continuity.json",
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "located": {
+  "document": "verdicts/continuity.json",
+  "pointer": ""
+ },
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1",
+ "previous_generation": "gen:sha256:4fb646ae78f16d33f714fa7bca519ae1d3802a962a33f71e87c66b4ed3b72199",
+ "previous_scan": "drv-20261204T173034Z-boundary"
+}

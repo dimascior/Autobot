@@ -1,0 +1,10 @@
+commit 8eda94e7cb99aaca7926d86c16bcad9de739825c
+tree 87a97ec7efb928580b2fb3efabc679f1110fb88a
+parent b628647c03abbd0175e500d069f30987c22bfd48
+
+    Fix publication-flags documentation in RUNBOOK.md
+
+
+ docs/architecture/orchestration/RUNBOOK.md   | 26 ++++++------
+ src/intelligence/test_runbook_publication.py | 62 ++++++++++++++++++++++++++++
+ 2 files changed, 75 insertions(+), 13 deletions(-)

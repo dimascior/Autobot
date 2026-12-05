@@ -1,0 +1,231 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_88c25e06fcad2cfa426ce1a161bf0bc1",
+   "binding": [
+    "review_2",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-ogxwopte",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_88c25e06fcad2cfa426ce1a161bf0bc1]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 24,
+   "governed_calls": 19,
+   "judgment": "ACCEPT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_88c25e06fcad2cfa426ce1a161bf0bc1"
+    },
+    "row_sha256": "sha256:7d6bcc35939a569fe3059d9d7d164b217b896a481994f60d8cfa3ba6c0edbc79",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 3620,
+    "cas": "sha256:f151a38f133942a188d905ffb87e7d91c2eb11bd3060fd7cd30267be22dd1665",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_88c25e06fcad2cfa426ce1a161bf0bc1"
+    },
+    "sha256": "sha256:f151a38f133942a188d905ffb87e7d91c2eb11bd3060fd7cd30267be22dd1665"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_059bdb0516cfb04813559e8b590f2484",
+   "session_id": "01a24206-8815-7492-8bbd-c23734880c0c",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:a844ede39823d12fcfca07c718cf0332023a36bfb02b29af29c3731fb6701d17",
+     "kind": "predecessor",
+     "name": "write_policy_doc.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx8v42k5y"
+    ],
+    "lent_calls": 4,
+    "probes": [
+     [
+      63,
+      "sha256:3e1d4f7a1878e9d03954424b73dfc7281718d0d40161c562a7b8039318e41f8e",
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ],
+      [
+       ".autobot/inputs/TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx8v42k5y"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx8v42k5y"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1180495,
+    "cas": "sha256:29fbccaced0ab4a121309c266b75cffb556a5f3e4e97b55cb28309c5c3a4fa75",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_88c25e06fcad2cfa426ce1a161bf0bc1"
+    },
+    "sha256": "sha256:29fbccaced0ab4a121309c266b75cffb556a5f3e4e97b55cb28309c5c3a4fa75"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9",
+   "binding": [
+    "write_policy_doc",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-qd4m4itd",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_ffbd96f3445fc2ac6bef389ba3c79ee9]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 20,
+   "governed_calls": 22,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9"
+    },
+    "row_sha256": "sha256:7553e6f92cabe8e3f9690055748d0f5db47b779fc6d09014c431d6637e9bacdd",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 1317,
+    "cas": "sha256:a844ede39823d12fcfca07c718cf0332023a36bfb02b29af29c3731fb6701d17",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9"
+    },
+    "sha256": "sha256:a844ede39823d12fcfca07c718cf0332023a36bfb02b29af29c3731fb6701d17"
+   },
+   "role": "builder",
+   "sequence_id": "sq_ba4003727ef515c25099e4c08458129e",
+   "session_id": "a503cc5c-6c32-4ac9-b8d9-ef136b5c3d3e",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 866147,
+    "cas": "sha256:d8a5e61f9e9ea90fd3c4ff63dc631e5adc6dcc9a5c3a1da488162cdebc744e98",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9"
+    },
+    "sha256": "sha256:d8a5e61f9e9ea90fd3c4ff63dc631e5adc6dcc9a5c3a1da488162cdebc744e98"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_c06966c44c3e75da1211a270d7f2529a",
+   "binding": [
+    "review_1",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-u8esl7_u",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_c06966c44c3e75da1211a270d7f2529a]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 10,
+   "governed_calls": 10,
+   "judgment": "ACCEPT",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_c06966c44c3e75da1211a270d7f2529a"
+    },
+    "row_sha256": "sha256:830ce4d1f890d94a0335c491b8fbcf1d73cff47651bc472fa5dbfddd82e73e1b",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 4401,
+    "cas": "sha256:72203c387a8fcc0f52765bfd572e9c07aa1eaed4328d800add4dda617cdfbdb8",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_c06966c44c3e75da1211a270d7f2529a"
+    },
+    "sha256": "sha256:72203c387a8fcc0f52765bfd572e9c07aa1eaed4328d800add4dda617cdfbdb8"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_e728ad64efb0ede3ebfbd75a273abb21",
+   "session_id": "01a24206-aa03-79d1-bb6b-d40efb89e586",
+   "staged_inputs": [
+    {
+     "content_sha256": "sha256:a844ede39823d12fcfca07c718cf0332023a36bfb02b29af29c3731fb6701d17",
+     "kind": "predecessor",
+     "name": "write_policy_doc.md"
+    }
+   ],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx4wfzp1t"
+    ],
+    "lent_calls": 5,
+    "probes": [
+     [
+      59,
+      "sha256:a4ac8d4d91f21a3eb732f800fa4305584a082f1879a6581d5e25eae353f2392f",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx4wfzp1t"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx4wfzp1t"
+    ]
+   },
+   "transcript": {
+    "byte_count": 538213,
+    "cas": "sha256:19c86752fb695bba9a633fc1950faa9b413435cea065f3f3f55b43cb4e32d39b",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_c06966c44c3e75da1211a270d7f2529a"
+    },
+    "sha256": "sha256:19c86752fb695bba9a633fc1950faa9b413435cea065f3f3f55b43cb4e32d39b"
+   },
+   "worktree": null
+  }
+ ]
+}

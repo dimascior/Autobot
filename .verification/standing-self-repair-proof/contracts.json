@@ -1,0 +1,127 @@
+{
+ "contracts": [
+  {
+   "body": {
+    "byte_count": 3569,
+    "cas": "sha256:695b75aa2bf3be7acf8a539a572baf7c3311f2bd59b2825143b5797597423057",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_340d3ac05f2b477f3d807813102ae23f"
+    },
+    "sha256": "sha256:695b75aa2bf3be7acf8a539a572baf7c3311f2bd59b2825143b5797597423057"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE"
+   ],
+   "finalization_class": "READ_ONLY",
+   "frozen_utc": "2026-12-04T20:00:02.127Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_340d3ac05f2b477f3d807813102ae23f]"
+   },
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "objective_sha256": "sha256:3d7bc031002cfad6d67cad25b6e641365347950186936e2de0a9ab453d88720d",
+   "proposal": {
+    "class": "REQUEST_REVIEW",
+    "objective_id": "obj-cand-2baf8d64fb40686e",
+    "proposal_id": "prop:sha256:ce3ea060d0f31169b7a00c4e51edbdadb9318cfd4812af2837bb9960378514b5",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:sha256:ce3ea060d0f31169b7a00c4e51edbdadb9318cfd4812af2837bb9960378514b5"
+     },
+     "row_sha256": "sha256:389ac98cbe78350f168fc0ba10399077d9d32f939bd6118501b51ee70bf80c68",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:b7ec50511f6f60c829cc8c789b57d9914ae812ef29949837d70835ec857cbc2a",
+   "sequence_id": "sq_340d3ac05f2b477f3d807813102ae23f"
+  },
+  {
+   "body": {
+    "byte_count": 3326,
+    "cas": "sha256:30ebd24194f0e885c99ad239ef6c4155863b69d55316c30d2d08a773a754167e",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_922b96fc7ceeb80c33848ed7496dc823"
+    },
+    "sha256": "sha256:30ebd24194f0e885c99ad239ef6c4155863b69d55316c30d2d08a773a754167e"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE",
+    "SESSION_TRANSCRIPT"
+   ],
+   "finalization_class": "SOURCE_MODIFYING",
+   "frozen_utc": "2026-12-04T20:00:02.076Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_922b96fc7ceeb80c33848ed7496dc823]"
+   },
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "objective_sha256": "sha256:d321bc1583be40b77f31b4fef01831e0bfded2348d654b05903c72675b07d77d",
+   "proposal": {
+    "class": "CREATE_TASK",
+    "objective_id": "obj-cand-2baf8d64fb40686e",
+    "proposal_id": "prop:sha256:89a2769963426cbb3bae751464b613572f2e541aabda8f9f7614d97214fdce5a",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:sha256:89a2769963426cbb3bae751464b613572f2e541aabda8f9f7614d97214fdce5a"
+     },
+     "row_sha256": "sha256:186e93f77c300440e7408e24e218b489170e13e69970649342c7d14d8b08bb1d",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:a58ce945812423be0d35979f40e83f5475b22e00e4f45512e7190fee39c7b8dc",
+   "sequence_id": "sq_922b96fc7ceeb80c33848ed7496dc823"
+  },
+  {
+   "body": {
+    "byte_count": 2360,
+    "cas": "sha256:a34819c70cd2eed20522703931fb2251b2f75dfd53f1636ad87515716ed8230b",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d"
+    },
+    "sha256": "sha256:a34819c70cd2eed20522703931fb2251b2f75dfd53f1636ad87515716ed8230b"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE"
+   ],
+   "finalization_class": "READ_ONLY",
+   "frozen_utc": "2026-12-04T19:38:40.521Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_1b048453f3e67a1ec88d02fba90bd91d]"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "objective_sha256": "sha256:d747cea203b45c89f5a271431acff5937b12914f2c0b62ec473b36a4898e0126",
+   "proposal": {
+    "class": "INVESTIGATE",
+    "objective_id": "obj-sr7b-20261204193714",
+    "proposal_id": "prop:sha256:58e3f6f22c8d6a29f4ec360910850f25c786867dfaf956150cb723d23106a50b",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:sha256:58e3f6f22c8d6a29f4ec360910850f25c786867dfaf956150cb723d23106a50b"
+     },
+     "row_sha256": "sha256:449398667a550c1e4a64d609d05a7eb3e7d609f1182966054d7c547b74e892f5",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:b265f277ff899fa21e24d4500fb33c900a0c3a55f17991a76b2b67f1c44aabd7",
+   "sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d"
+  }
+ ],
+ "document": "contracts.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1"
+}

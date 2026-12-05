@@ -1,0 +1,30 @@
+{
+ "id": "D-TF-87",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phases 5 and 8: Engineer.Assessment for DIRECT, Orchestrator and Engineer.Planning units alike, with no provider, model or specialist; route-boundary tests for the orchestration loop",
+ "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+ "requirement": "Every executable unit, whatever planned it, passes the Engineer's assessment before admission, on the same research-assessment/v1 view: a DIRECT or delegated unit through its assessment request, a unit Engineer.Planning planned in its own cycle. Only a unit assessed READY goes on, seeded with the assessment's guidance; any other is refused and the Engineer told. No frozen contract names who executes it. The Engineer never plans an ORCHESTRATOR_ELEVATED or DIRECT objective, and the Delegator never plans a DIRECT one.",
+ "mechanism": [
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "def _assess_planned_units(self, proposals, cycle_id, objectives, now):"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "proposals, refused, unit_map = self._assess_planned_units("},
+  {"path": "src/intelligence/design.py",
+   "commit_contains": "def record_unit_assessment(plan, cur, row, now):"}
+ ],
+ "tests": [
+  "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_a_ready_unit_is_admitted_seeded_with_its_assessment",
+  "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_an_infeasible_unit_is_refused_and_the_engineer_told",
+  "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_a_unit_awaiting_the_operator_is_not_admitted",
+  "tests/autobot/test_realization_routes.py::DesignAssessmentTests::test_the_assessment_names_no_execution_identity",
+  "tests/autobot/test_realization_routes.py::OrchestrationRouteTests::test_the_engineer_never_plans_an_orchestrated_objective",
+  "tests/autobot/test_realization_routes.py::OrchestrationRouteTests::test_every_delegated_unit_is_assessed_before_admission"
+ ],
+ "production": [
+  {"check": "ORCHESTRATION_ROUTE", "era_basis": "run_created"}
+ ],
+ "expectations": {
+  "before": "A DIRECT or ORCHESTRATOR_ELEVATED run before the era was routed by the keyword or passthrough policy; its units were assessed through their assessment requests, so ORCHESTRATION_ROUTE reads them on the same rule (a FAIL there names a unit admitted with no READY assessment, or Engineer planning of a routed objective).",
+  "after": "Every ORCHESTRATOR_ELEVATED and DIRECT run PASS: no design request, no Engineer.Planning, every admitted unit with a READY assessment adopted before its proposal, no execution identity, and no Delegator for a DIRECT objective. FAIL names the unit or cycle."
+ }
+}

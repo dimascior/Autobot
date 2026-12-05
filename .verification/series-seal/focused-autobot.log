@@ -1,0 +1,23 @@
+........................................................................ [ 12%]
+....................FF.................................................. [ 25%]
+......................................................F........F........ [ 38%]
+.............F................................F......................... [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+......................................................                   [100%]
+================================== FAILURES ===================================
+C:\Users\dimas\autobot-b27-series\src\intelligence\cli.py:1267: AttributeError: 'Namespace' object has no attribute 'supersede_sequence'
+C:\Users\dimas\autobot-b27-series\src\intelligence\cli.py:1267: AttributeError: 'Namespace' object has no attribute 'supersede_sequence'
+C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\lib\unittest\case.py:765: AssertionError: False is not true
+C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\lib\unittest\case.py:905: AssertionError: True != False : [{'sequence_id': 'sq_x', 'state': 'COMPLETED'}, {'sequence_id': None, 'state': 'QUEUED_FOR_YOU'}]
+C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\lib\unittest\case.py:905: AssertionError: 8 != 6
+C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10\lib\unittest\case.py:753: AssertionError: 'REFUSED' != 'APPLIED'
+=========================== short test summary info ===========================
+FAILED test_taskforce_orchestration.py::CliReportingTests::test_an_objective_closes_only_when_its_work_is_completed
+FAILED test_taskforce_orchestration.py::CliReportingTests::test_reports_and_queries_from_the_command_line
+FAILED test_chief_engineer_policy.py::ReasonedLoopTests::test_completion_is_guarded_deterministically
+FAILED test_chief_engineer_policy.py::PolicyUnitTests::test_a_refused_proposal_is_not_work_to_complete
+FAILED test_orchestration_architecture.py::TestSchemaV6::test_schema_version_is_6
+FAILED test_orchestration_architecture.py::TestApplicatorWithNodes::test_complete_node_decision
+6 failed, 552 passed in 299.79s (0:04:59)

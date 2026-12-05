@@ -1,0 +1,90 @@
+No messages. All verification complete.
+
+---
+
+## Summary
+
+**SOURCE_REVISION:** `0a20d83cc0f8dbc834142f1812fe82424f48cd4c`
+**NEW_VALUE:** `5ba37a77e1f151465b95b5080403ae786d6c42ae`
+
+### 1. Changes to `src/intelligence/candidates.py`
+
+Three changes, all within `admit_candidates` and its helper:
+
+**A. `_objective_is_complete` helper** (lines 333–337): Returns True when an objective exists and has status COMPLETE.
+
+**B. COMPLETE-skip dedup filter** (line 362–363): The `earlier` list comprehension now excludes prior candidates whose objective is COMPLETE:
+```python
+and not _objective_is_complete(plan, r.get("objective_id"))
+```
+
+**C. Recurrence-counter ID derivation** (lines 384–393): After deriving the base objective ID from the dedup key, if that ID belongs to a COMPLETE objective, a monotonic counter suffix (`-1`, `-2`, ...) is appended until a free or non-COMPLETE slot is found:
+```python
+if existing is not None and existing.get("status") == "COMPLETE":
+    counter = 1
+    while True:
+        recurrence_id = objective_id + "-%d" % counter
+        existing = plan.objective(recurrence_id)
+        if existing is None \
+                or existing.get("status") != "COMPLETE":
+            objective_id = recurrence_id
+            break
+        counter += 1
+```
+
+### 2. Complete `src/intelligence/test_candidate_recurrence.py`
+
+127 lines. Three tests, two helpers (`_seed_finding`, `_make_candidate`), all called. Imports: `os`, `tempfile`, `unittest`, `PlanStore`, `candidates`, `ownership` — all used. Zero dead code.
+
+The COMPLETE recurrence test (`test_recurrence_after_complete_is_visible`) is fully end-to-end:
+1. Seeds a finding with ownership, proposes and admits an initial candidate → MINTED
+2. Asserts the first objective ID matches the production formula (`"obj-cand-" + key[4:][:16]`)
+3. Completes that objective, verifies status is COMPLETE
+4. Seeds a second finding, proposes a recurrence with the same dedup key (verified by assertion)
+5. Admits the recurrence → MINTED with a **different** objective ID
+6. Asserts the new objective is ACTIVE (visible)
+
+### 3. Passing pytest output
+
+```
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_first_time_candidate_admitted PASSED [ 33%]
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_after_complete_is_visible PASSED [ 66%]
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_during_active_is_linked PASSED [100%]
+
+============================== 3 passed in 0.52s ==============================
+```
+
+Command run: `python -I -m pytest src/intelligence/test_candidate_recurrence.py -v` via gate `autobot-wt-6t70hq8p-2`.
+
+### 4. How the ID-collision fix works
+
+The production formula derives `objective_id = "obj-cand-" + dedup_key[4:][:16]` — deterministic from the dedup key. When a recurrence arrives after COMPLETE, the dedup filter (change B) lets it through as new. But the mint path would derive the same ID and link to the completed objective. Change C detects this: if `plan.objective(objective_id)` returns a COMPLETE objective, it appends a counter suffix (`-1`, `-2`, ...) until it finds an ID that is either unused or belongs to a non-COMPLETE objective. The recurrence then mints (or links to) that distinct ID, producing a new ACTIVE objective visible for work.
+
+### 5. Review correction checklist
+
+1. **Finding 1 (review_fix binding 1, verification_gap):** The test now seeds the completed objective under the production-formula ID (`expected_id = "obj-cand-" + key[len("ock_"):][:16]`) and asserts the recurrence gets a different ID. See [test_candidate_recurrence.py:81–84](src/intelligence/test_candidate_recurrence.py:81) and [test_candidate_recurrence.py:101–103](src/intelligence/test_candidate_recurrence.py:101).
+
+2. **Finding 2 (review_fix binding 1, implementation_defect):** The recurrence-counter loop at [candidates.py:384–393](src/intelligence/candidates.py:384) assigns a distinct ID when the base ID belongs to a COMPLETE objective.
+
+3. **Finding 3 (review_fix binding 2, unused imports):** No `json` or `_digest` import in the test file. All seven imports are used.
+
+4. **Finding 4 (review_fix binding 3, dead code):** No `realization` import, no `_unit` helper. Every function and import in the test file is called.
+
+5. **Finding 5 (review_fix binding 3, verification_gap):** The COMPLETE test admits an initial candidate through `propose` + `admit_candidates` (creating a MINTED row), completes its objective, then admits a same-dedup-key recurrence. The changed dedup filter at [candidates.py:362–363](src/intelligence/candidates.py:362) is exercised because the earlier MINTED candidate exists but is filtered out.
+
+6. **Finding 6 (review_fix binding 3, verification_gap):** The pytest command ran successfully via gate `autobot-wt-6t70hq8p-2`, output included above. No assigned terminal was available (TERMINAL.md absent), so the command ran in this session's shell.
+
+### Verification
+
+- `git diff --name-only 0a20d83cc0f8dbc834142f1812fe82424f48cd4c HEAD` → exactly `src/intelligence/candidates.py` and `src/intelligence/test_candidate_recurrence.py` (gate `autobot-wt-6t70hq8p-6`)
+- `git status --porcelain` → empty (clean worktree) (gate `autobot-wt-6t70hq8p-7`)
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_b5508247000d450998a500023c1c725a DONE
+AUTOBOT_PART pt_9c5c3453109d0b0529c3b18c3ff21ec7 DONE
+AUTOBOT_PART pt_0e5e7860d72d62cd9b7ee9b7d9c874d8 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"0a20d83cc0f8dbc834142f1812fe82424f48cd4c","new_value":"5ba37a77e1f151465b95b5080403ae786d6c42ae"}

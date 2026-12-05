@@ -1,0 +1,58 @@
+{
+ "acceptances": [
+  {
+   "appended_utc": "2026-12-03T21:39:27.166Z",
+   "binding": [
+    "review_recurrence",
+    1
+   ],
+   "entry_hash": "sha256:4e805cca294be95462aaa4742c5fb4d98c33bc9eb1453dfd22909c3306ed2781",
+   "journal_seq": 12072,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12072
+    },
+    "row_sha256": "sha256:211728435974280d1c2012a79f2768a12901102c8d3ba54a3c870f4843566930",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_1bf4bf327787f87cdf6d9f939c94d18a"
+  },
+  {
+   "appended_utc": "2026-12-03T21:39:46.990Z",
+   "binding": [
+    "impl_recurrence",
+    1
+   ],
+   "entry_hash": "sha256:dd73f0999c371d2f2695215929fd9b39284f9936d9ba59fc2feaa1eaf1eab3de",
+   "journal_seq": 12081,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12081
+    },
+    "row_sha256": "sha256:bc0a241ec67361c2265533030dc8961da0560eb118c65f6ba0dfb765e52d667f",
+    "table": "transition_journal"
+   },
+   "rule": "t-s20",
+   "sequence_id": "sq_d4f1590b2c7109c80841d3bc3210e0d9"
+  }
+ ],
+ "document": "acceptance_receipts.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "package": "scan-package/v1"
+}

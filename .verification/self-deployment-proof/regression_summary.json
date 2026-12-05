@@ -1,0 +1,77 @@
+{
+ "document": "regression_summary.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "package": "scan-package/v1",
+ "runs": [
+  {
+   "commit": "8392b3bfd4204866f85edba7a58490b826fc164a",
+   "counts": {
+    "failed": 34,
+    "passed": 1946
+   },
+   "elapsed_seconds": 1039.77,
+   "failed": [
+    "test_autoswarm_transport.py::LaunchProjectionTests::test_launch_resolves_projection_and_calls_cli",
+    "test_chief_engineer_policy.py::PolicyUnitTests::test_a_refused_proposal_is_not_work_to_complete",
+    "test_chief_engineer_policy.py::ReasonedLoopTests::test_completion_is_guarded_deterministically",
+    "test_dashboard_agent.py::ActivityScrollTests::test_a_gives_activity_the_whole_screen",
+    "test_dashboard_agent.py::ActivityScrollTests::test_following_shows_the_newest_and_the_keys",
+    "test_dashboard_agent.py::ActivityScrollTests::test_page_down_goes_back_and_holds_while_new_events_arrive",
+    "test_dashboard_agent.py::AgentViewTests::test_a_part_too_long_for_the_row_moves_whole",
+    "test_dashboard_agent.py::AgentViewTests::test_activity_band_merges_every_layer_with_full_times",
+    "test_dashboard_agent.py::AgentViewTests::test_an_expired_lease_with_work_in_flight_is_flagged",
+    "test_dashboard_agent.py::AgentViewTests::test_authority_box_uses_full_state_names_and_trust_facts",
+    "test_dashboard_agent.py::AgentViewTests::test_coordinator_box_shows_admissions_and_feature_sources",
+    "test_dashboard_agent.py::AgentViewTests::test_dag_band_draws_the_project_work_graph",
+    "test_dashboard_agent.py::AgentViewTests::test_engineer_box_shows_cycle_projects_waits_and_staffing",
+    "test_dashboard_agent.py::AgentViewTests::test_executing_band_lists_live_sessions_only",
+    "test_dashboard_agent.py::AgentViewTests::test_from_200_columns_the_four_boxes_share_one_row",
+    "test_dashboard_agent.py::AgentViewTests::test_orchestrator_box_says_what_each_run_is_doing",
+    "test_dashboard_agent.py::AgentViewTests::test_taskforce_box_lists_every_seat_and_who_works_now",
+    "test_dashboard_agent.py::AgentViewTests::test_taskforce_box_names_the_model_each_seat_runs_on",
+    "test_dashboard_agent.py::FollowsActivityTests::test_new_cycle_transition_and_attempt_reach_every_part",
+    "test_dashboard_agent.py::StreamTests::test_every_tenth_second_the_frame_is_drawn_whole",
+    "test_dashboard_agent.py::StreamTests::test_keys_expand_activity_and_q_quits",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_a_codex_session_shows_what_its_own_record_says",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_a_released_seat_dates_from_its_release",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_a_session_that_wrote_its_result_has_a_stopped_clock",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_a_t_s12_halt_is_named_in_words",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_activity_names_task_work_and_folds_repeats",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_at_230_columns_every_live_session_fits",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_dag_draws_the_plans_tasks_by_their_keys",
+    "test_dashboard_orchestrator.py::OrchestratorWorkTests::test_working_now_includes_members_outside_their_seats",
+    "test_model_routing.py::EscalationColumnMigrationTests::test_a_v2_store_gains_the_escalation_column_and_keeps_its_rows",
+    "test_orchestration_architecture.py::TestApplicatorWithNodes::test_complete_node_decision",
+    "test_orchestration_architecture.py::TestSchemaV6::test_schema_version_is_6",
+    "test_taskforce_orchestration.py::CliReportingTests::test_an_objective_closes_only_when_its_work_is_completed",
+    "test_taskforce_orchestration.py::CliReportingTests::test_reports_and_queries_from_the_command_line"
+   ],
+   "gate": {
+    "byte_count": 3874,
+    "command": "cd /c/Users/dimas/autobot-b27-series && date -u +%Y-%m-%dT%H:%M:%SZ > /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log && git -c safe.directory='*' rev-parse HEAD HEAD^{tree} >> /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log && git -c safe.directory='*' status --porcelain >> /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log && /c/Users/dimas/.pyenv/pyenv-win/versions/3.8.10/python.exe -V >> /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log 2>&1 && cd tests/autobot && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=C:/Users/dimas/autobot-b27-series/src /c/Users/dimas/.pyenv/pyenv-win/versions/3.8.10/python.exe -m pytest -q -p no:cacheprovider --tb=line -rf >> /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log 2>&1; date -u +%Y-%m-%dT%H:%M:%SZ >> /e/Users/dimas/autobot-proof-snapshots/b27-series/wo5/regression-series-8392b3b.log",
+    "command_sha256": "6ff0fd34742f1242af1ee57dab9e3b48b0fec100293b50e02cc9f4c139f890f9",
+    "correlation_id": "20261127-roimpl-886",
+    "file": "20261204-20261127-roimpl-886.gate.json",
+    "sha256": "sha256:fa7604e6afb33c5bca2503abe78b85f31aefd7f7149860e8bca936f6af00af1e"
+   },
+   "known_failures": {
+    "byte_count": 3258,
+    "count": 34,
+    "file": "known-failures-34.txt",
+    "sha256": "sha256:e926b161df3e7b62b1e304b4b147a09e929a2439b132d0abb8d0498aba76ea75"
+   },
+   "known_not_failing": [],
+   "log": {
+    "byte_count": 75807,
+    "file": "regression-series-8392b3b.log",
+    "sha256": "sha256:1651bf60ae84ded2356876d4208557bba3483f7a8052ca97cfa31225c95bb6ff"
+   },
+   "new_failures": [],
+   "python": "Python 3.8.10",
+   "started_utc": "2026-12-04T01:37:53Z",
+   "tree": "6a10f9206aeaf61a1d43cd7b57b47b5f73c4628e",
+   "verdict": "PASS"
+  }
+ ]
+}

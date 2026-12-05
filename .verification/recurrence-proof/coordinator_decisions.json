@@ -1,0 +1,127 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T00:12:40.016Z",
+   "decision_id": "cd_72c4a3de937b50de8ffa3dec95f53d3a",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 4,
+      "max_contracts": 2,
+      "max_outside_specialists": 3,
+      "max_repairs": 1,
+      "max_retention_decisions": 1
+     },
+     "constraints": [
+      "Read-only investigation: no session of this objective edits a file.",
+      "Every claim about the code cites path:line in the working directory."
+     ],
+     "constraints_sha256": "sha256:f76f30c79d0b80578092edba0bf563e461de2f1ca94eeaeec6395caa067d3a0e",
+     "objective_id": "obj-rec-20261204001238",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Read src/intelligence/cli.py in your working directory and report which sequences engineer --authorize-publication grants a publication permit to.\n\nPlan one read-only investigation unit, and nothing else in this objective. It reads cli._grant_permits and the code that calls it, and reports one finding of class implementation_defect, citing path:line, that says which sequences the flag grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. It proposes no change.\n\nWhen the finding reaches you, propose it as one objective candidate and plan nothing more in this objective: relation DISCOVERED_BY, declared DIRECT, target component src/intelligence/cli.py and no requirements, no design constraints, and this proposed text, word for word: \"Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names. Determine the design and modify no file. Every claim about the code cites path:line in the working directory. The design must not break the standing allowance or any other existing publication mechanism.\"\n\nThen complete this objective's project.\n"
+    },
+    "input_digest": "f4b2cc561fc3722db05e217c8728bd933fc6278fabe1b81ce75caff235b781f0",
+    "input_id": "cd_72c4a3de937b50de8ffa3dec95f53d3a",
+    "input_sha256": "f4b2cc561fc3722db05e217c8728bd933fc6278fabe1b81ce75caff235b781f0",
+    "objective_id": "obj-rec-20261204001238",
+    "recorded_utc": "2026-12-04T00:12:40.016Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_72c4a3de937b50de8ffa3dec95f53d3a"
+     },
+     "row_sha256": "sha256:9ead20e6e2a0d1a2053f7cebd3c8e85d724e5616e0ae54cbd0c182bd12d0ef10",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "f4b2cc561fc3722db05e217c8728bd933fc6278fabe1b81ce75caff235b781f0",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_72c4a3de937b50de8ffa3dec95f53d3a]"
+   },
+   "objective_id": "obj-rec-20261204001238",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_72c4a3de937b50de8ffa3dec95f53d3a"
+    },
+    "row_sha256": "sha256:8da278b5aa1aebd8361417ff0d890c06ea800d67a7b1bd21c77620b4171dfafb",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-04T00:35:06.113Z",
+   "decision_id": "cd_ab1d7141250fdb17882fc3ead3c18cbc",
+   "elevation_mode": "DIRECT",
+   "input": {
+    "context": {
+     "active_projects": 1,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "candidate:oc_f63f14a3f6409e26673ac78b8c92b63b",
+     "budget": {
+      "max_attempts": 24,
+      "max_contracts": 12,
+      "max_outside_specialists": 6,
+      "max_repairs": 6,
+      "max_retention_decisions": 12
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-cand-8ab197953290f8b7-r2",
+     "realization": "DIRECT",
+     "shape": "coordinator-input/v1",
+     "text": "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names. Determine the design and modify no file. Every claim about the code cites path:line in the working directory. The design must not break the standing allowance or any other existing publication mechanism."
+    },
+    "input_digest": "e43847adf8b210f0031f9c626283b1718b43d0df3301da201f263e28359e5245",
+    "input_id": "cd_ab1d7141250fdb17882fc3ead3c18cbc",
+    "input_sha256": "e43847adf8b210f0031f9c626283b1718b43d0df3301da201f263e28359e5245",
+    "objective_id": "obj-cand-8ab197953290f8b7-r2",
+    "recorded_utc": "2026-12-04T00:35:06.113Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_ab1d7141250fdb17882fc3ead3c18cbc"
+     },
+     "row_sha256": "sha256:ab3e0dff3d083ace754a36b6d298c92734ad26917adf679ba9c96969fbed2e8a",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "e43847adf8b210f0031f9c626283b1718b43d0df3301da201f263e28359e5245",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_ab1d7141250fdb17882fc3ead3c18cbc]"
+   },
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_ab1d7141250fdb17882fc3ead3c18cbc"
+    },
+    "row_sha256": "sha256:409d58fd82fc03de6610dd69b5a07c9787861f2591dc0dac83275b84d49c8ff5",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-cand-8ab197953290f8b7-r2",
+  "obj-rec-20261204001238"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "held_inputs": [],
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1"
+}

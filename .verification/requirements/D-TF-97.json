@@ -1,0 +1,38 @@
+{
+ "id": "D-TF-97",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 11 and 22: self-deployment, proven apart from source publication, through the existing deployment architecture (DEC-38).",
+ "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+ "requirement": "A fix the standing objective received is put in effect only once its objective is FULFILLED (its independent review accepted it). The driver moves its clean checkout to the canonical ref's commit holding every such published fix, and the start-up check imports the driver and runs the tests the fixes changed; a failure moves the checkout back and is recorded. The restart runs the deployed checkout's own code and writes its own closing record beside the first. The restarted driver, the deployed version, runs those tests from its own code as its first act and records the result once per deployed revision (self_update_effective).",
+ "mechanism": [
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "def record_self_update_effect(self, now=None):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "if entry[\"fulfilled\"] and entry[\"commit\"] not in pending:"},
+  {"path": "src/intelligence/deployment.py",
+   "commit_contains": "def code_env(root, base=None):"},
+  {"path": "src/intelligence/deployment.py",
+   "commit_contains": "def resume_argv(argv, python=None, report_suffix=None):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "report_suffix=str(restart.get(\"to\"))[:12]"}
+ ],
+ "tests": [
+  "tests/autobot/test_standing_self_repair.py::DeploymentGateTests::test_an_unfulfilled_received_fix_is_not_deployed",
+  "tests/autobot/test_standing_self_repair.py::DeploymentGateTests::test_a_fulfilled_received_fix_is_deployed_after_its_tests",
+  "tests/autobot/test_standing_self_repair.py::DeploymentGateTests::test_a_fix_whose_tests_fail_is_moved_back",
+  "tests/autobot/test_standing_self_repair.py::RestartTests::test_a_restart_keeps_its_report_beside_the_first",
+  "tests/autobot/test_standing_self_repair.py::RestartTests::test_the_restart_imports_the_deployed_code",
+  "tests/autobot/test_standing_self_repair.py::RestartTests::test_the_fix_tests_are_the_test_files_it_changed",
+  "tests/autobot/test_standing_self_repair.py::RestartTests::test_the_deployed_driver_records_its_effect_once",
+  "tests/autobot/test_standing_self_repair.py::RestartTests::test_a_deployment_with_no_tests_is_not_called_effective"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "SELF_UPDATE_DEPLOYMENT", "era_basis": "event_recorded"},
+  {"check": "SELF_UPDATE_EFFECTIVE", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No self-update ever happened in production: [deployment] self_update was never on. A restart dropped --report (no closing record for the resumed run) and set no PYTHONPATH (the child imported whatever copy of intelligence its interpreter found). Nothing before the era to read.",
+  "after": "The self-deployment proof: a received fix, FULFILLED, put in effect by a checked restart into the published revision; a launch of that revision; and its record that the fix's tests passed from the deployed code (SELF_UPDATE_DEPLOYMENT and SELF_UPDATE_EFFECTIVE PASS after the era)."
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "document": "orchestration_run.json",
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1",
+ "runs": [
+  {
+   "completed_utc": "2026-12-03T15:10:05.193Z",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "completion_policy",
+     "coordinator_decision_id",
+     "created_by",
+     "created_utc",
+     "mode",
+     "objective_id",
+     "orchestration_id",
+     "status"
+    ],
+    "primary_key": {
+     "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4"
+    },
+    "row_sha256": "sha256:8988fad245225bb4dcd01b1bcb04d1d368a6d4bca002ea1d1f952c1df1594f36",
+    "table": "orchestration_runs"
+   },
+   "mode": "ENGINEER_ELEVATED",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "status": "COMPLETED"
+  }
+ ]
+}

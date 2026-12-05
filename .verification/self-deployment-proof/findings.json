@@ -1,0 +1,52 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-cand-c00be70f04329bac",
+  "obj-sr-20261203201758"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-03T20:56:23.717Z",
+   "affected_component": "src/intelligence/candidates.py",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "consumed_in_cycle": 133,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:54dde3d30b6e2a64ef1d603e44512a765e61e3cef9f3e2845264c123841c0499"
+    },
+    "row_sha256": "sha256:75485aabf08880d90712ea2e5aae55af93b2d686123b78fe3342dbbc6e8dbe6d",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr-20261203201758",
+   "role": "investigator",
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+   "statement": "Evidence admitted before or at a completed objective's completed_utc is treated as a recurrence and creates new work. The candidate is MINTED to a new suffixed objective instead of LINKED to the completed objective with a reuse note."
+  },
+  {
+   "admitted_utc": "2026-12-03T20:56:23.717Z",
+   "affected_component": "src/intelligence/candidates.py",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "consumed_in_cycle": 133,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:59456e0375fa6f0a7b815cf4883017e517aebc5e1ee9d00c032294c7708a14a8"
+    },
+    "row_sha256": "sha256:5566c0ec76f70f242a0c0434951cbfbdc8b374161d08cb716aa25fb1ae85472c",
+    "table": "findings"
+   },
+   "objective_id": "obj-sr-20261203201758",
+   "role": "investigator",
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+   "statement": "A post-completion recurrence gets a new MINTED objective, but admission creates no durable record identifying it as a recurrence linked to the prior completed objective."
+  }
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "package": "scan-package/v1"
+}

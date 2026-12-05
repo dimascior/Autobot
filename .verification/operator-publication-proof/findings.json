@@ -1,0 +1,31 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-auth-20261204091410"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-04T10:54:32.217Z",
+   "affected_component": "review sq_ca21b1ca05aed01fddc209ac152ffc82 (obligation ro_d7a2a12f584ad24aece79337a1a1081b)",
+   "attempt_id": "at_3e4dbedc4ef66f82e4c06a4526033fc8",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:bc24eb5fec6fa64497996703ac6fd84ee07dce5ef6bc290e0a0e2df5bc7d2503",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bc24eb5fec6fa64497996703ac6fd84ee07dce5ef6bc290e0a0e2df5bc7d2503"
+    },
+    "row_sha256": "sha256:05f78a56cc7264bf979b43e28bb4233b212d1a6c595b4047b474ff221f3bbcc0",
+    "table": "findings"
+   },
+   "objective_id": "obj-auth-20261204091410",
+   "role": "review_evidence_verifier",
+   "sequence_id": "sq_ca21b1ca05aed01fddc209ac152ffc82",
+   "statement": "The review's factual evidence did not hold at 1a2688a81bb4 (REVIEW_EVIDENCE_MISMATCH): o2: no resolver for domain 'command'; o3: no resolver for domain 'command'; o4: no resolver for domain 'command'"
+  }
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204091410",
+ "package": "scan-package/v1"
+}

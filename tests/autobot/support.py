@@ -724,6 +724,34 @@ def drive_to_verified(rt, admitted_result, role="builder", runner=None):
     return info
 
 
+TEST_LAUNCH = "ln_" + "0" * 31 + "1"
+
+
+def standing_allowance(driver, repo, launch_id=TEST_LAUNCH, uses=None):
+    """Establish a StandingPublicationAllowance on a driver the way a driver
+    start does (work order 6, D-TF-111): a recorded launch whose frozen
+    configuration turns ``[deployment] self_update`` on and publishes to
+    ``repo``, read back from the content store by the authority plane.
+    ``uses`` replaces the allowance's three uses (a spent allowance is 0)."""
+    from unittest import mock
+    config = {"authority": {"repo_path": str(repo),
+                            "repository_id": "autobot"},
+              "deployment": {"self_update": True}}
+    data = json.dumps(config, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
+    address = driver.taskforce.store.put(data)
+    launch = {"launch_id": launch_id, "configuration_address": address,
+              "configuration": {"effective_sha256": "sha256:"
+                                + hashlib.sha256(data).hexdigest()}}
+    publication = driver.taskforce.publication
+    publication.current_launch = launch_id
+    delegation = driver.engineer.environment.delegation_hash
+    if uses is None:
+        return publication.establish_standing_allowance(launch, delegation)
+    with mock.patch("autobot.publication_authority.STANDING_USES", uses):
+        return publication.establish_standing_allowance(launch, delegation)
+
+
 def init_git_repo(path):
     """A disposable real Git repository for the M5 effect tests: branch
     ``refs/heads/main`` at commit A (the expected old value) with commit B

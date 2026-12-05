@@ -218,9 +218,9 @@ def backfill_review_judgments(plan, ro, store):
 def demonstration_hold(plan, ro, store, demo):
     """Why one demonstration does not count toward a seat, or None: the
     examined review of exactly the result it demonstrates rejected it
-    (DEC-25), or its session's every command was refused at the gate
-    (DEC-41)."""
-    from .closure import record_judgment
+    (DEC-25; on the Engineer's path too, D-TF-106), or its session's every
+    command was refused at the gate (DEC-41)."""
+    from .closure import design_judgment, record_judgment
     if not demo:
         return None
     row = plan.conn.execute(
@@ -236,6 +236,10 @@ def demonstration_hold(plan, ro, store, demo):
                                  binding.get("record_hash"))
         if judged and judged["judgment"] == JUDGMENT_REJECT:
             return "its review %s rejected it" % judged["review_key"]
+    elif sequence_id:
+        judged = design_judgment(plan, ro, sequence_id)
+        if judged and judged["judgment"] == JUDGMENT_REJECT:
+            return "its review %s rejected it" % judged["review_sequence_id"]
     commands = commands_of(ro, store, row["attempt_id"])
     if no_command_admitted(commands):
         return ("its session's every command was refused at the gate (%s)"

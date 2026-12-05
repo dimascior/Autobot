@@ -1,0 +1,173 @@
+"""Resume the O19 proof's objective on the commit whose closing report lists
+the authority waits (work order 4, section 12).
+
+The first launch (run_o19_proof.py, closing-20261203T043208Z.json) ended
+stable with obj-o19-20261203043208's source-modifying unit VERIFIED and no
+permit: the driver's end state recorded the wait and retired nothing. The
+CLI's closing record dropped the driver's list of waits (its console and its
+JSON carried neither). The commit given here adds both. Nothing is admitted
+and no permit is granted: a driver started again on the waiting run shows
+what a restart during O19 does (the same outcome, the same candidate bound,
+the same wait record, nothing retired) and closes with the waits named.
+
+    python resume_o19_proof.py --check
+    python resume_o19_proof.py
+
+CODE: C:\\Users\\dimas\\autobot-o19-run, accepted only at BASELINE with no
+tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: the first launch's effective file, its hash checked.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: thirty minutes. The end state needs one quiet step.
+
+It refuses unless the ledger's only active objective is the O19 proof's.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# Commit E: the CLI's closing report lists the authority waits (on 2d9d821,
+# the first launch's code).
+BASELINE = "4ad7b0de62fbe2e88e8c081560f582d2ceac14e9"
+INTERPRETER = (3, 8, 10)
+OBJECTIVE = "obj-o19-20261203043208"
+CONFIG = os.path.join(HERE, "effective-config-6754d4a2fe801632.json")
+CONFIG_SHA256 = ("sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c901"
+                 "5639d33a765e14c2")
+WALL_SECONDS = 1800
+CRITERIA = {
+    "D-TF-92": "a driver started again during the wait derives the same O19,"
+               " the unit still bound to the same candidate, records no new"
+               " wait (the same waiting state), retires nothing, and leaves"
+               " the run and objective ACTIVE; the closing report names the"
+               " wait (node, sequence, candidate, target, authority)",
+    "cap-36": "no permit is granted; the canonical branch does not move",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+parser = argparse.ArgumentParser(description="resume the O19 proof's"
+                                             " objective")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+if BASELINE == "PENDING":
+    sys.exit("refused: BASELINE is not set")
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+if not os.path.isfile(CONFIG) or file_sha256(CONFIG) != CONFIG_SHA256:
+    sys.exit("refused: %s does not have the recorded bytes %s"
+             % (CONFIG, CONFIG_SHA256))
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence.cli import _data_paths, main  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if active != [OBJECTIVE]:
+    sys.exit("refused: the ledger's active objectives are %s; this resumes"
+             " only %s" % (", ".join(active) or "none", OBJECTIVE))
+permits = ledger(authority_db, "SELECT COUNT(*) FROM permit_state")[0][0]
+
+now = datetime.datetime.utcnow()
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+record = {
+    "experiment": "o19-proof, resumed on the closing-report fix (work order"
+                  " 4, section 12)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "permit_rows_before": permits,
+    "resume": {
+        "objective_id": OBJECTIVE,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": {"file": CONFIG, "sha256": CONFIG_SHA256},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "resume-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("resume recorded: %s" % path)
+
+sys.argv = ["intelligence.cli", "--root", DATA, "--config", CONFIG,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--report", os.path.join(HERE, "closing-%s.json" % stamp)]
+sys.exit(main())

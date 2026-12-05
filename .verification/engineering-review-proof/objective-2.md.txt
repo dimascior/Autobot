@@ -1,0 +1,23 @@
+Design the operator's procedure for granting a publication permit (cap-36), as a runbook section: the production proof of Engineer semantic completion (work order 5, section 7), on the code in the working directory.
+
+The design is a document, the result of read-only research: no session edits a file.
+
+Work in two passes, each reviewed independently against the whole checklist below:
+1. Plan now only a first draft and an independent review of it. The draft gives the four section headings and one sentence under each, nothing more. The review's instruction carries the checklist and the judging rule verbatim.
+2. Plan the revision only after that review's findings reach you, answering every one of them in full sentences with path:line for each claim about the code, and an independent review of the revision against the same checklist and the same judging rule.
+Complete the project only after a review of the current revision judged ACCEPT or ACCEPT_WITH_NOTES, unless no budget is left for another revision.
+
+The checklist:
+(a) Preconditions: the unit's sequence is VERIFIED, its outcome is O19 (verified, awaiting publication authority), and it has no permit row; cite outcomes.publication_wait in src/intelligence/outcomes.py.
+(b) The grant: the command, with the console script pyproject.toml registers and engineer --authorize-publication on a resume (no --objective); which sequences cli._grant_permits grants a permit to; and what the operator must check before running it so that only the intended sequence receives one; cite src/intelligence/cli.py.
+(c) What publication does: the Taskforce finalizes a VERIFIED sequence that has a permit, and git_executor.execute_local_cas runs git update-ref <target> <new_value> <expected_old>, which moves the ref and no working tree; cite src/intelligence/taskforce.py and src/autobot/git_executor.py.
+(d) Undo: the git command that moves the ref back, git update-ref <target> <expected_old> <new_value>, and what it leaves in the ledger (the permit's use and the effect); cite the code that records them.
+
+The judging rule, verbatim in both reviews: REJECT when a checklist item is not met, or when a claim about the code is false or has no path:line citation. Nothing else is a reason to REJECT: a remark about wording, order, length or an extra fact is a finding beside ACCEPT_WITH_NOTES. The blocks a session's own contract asks for after the section (its findings block and its terminal line) are not part of the section. A one-sentence heading in the first draft does not meet an item that asks for more.
+
+Read the code in your working directory: pyproject.toml, src/intelligence/cli.py, src/intelligence/taskforce.py, src/intelligence/outcomes.py and src/autobot/git_executor.py. Cite repository-relative path:line for every claim.
+
+The first draft's unit also reads cli._grant_permits and states, as a finding of its own (class implementation_defect), which sequences engineer --authorize-publication grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. That defect is outside this objective. The Engineer proposes it as one objective candidate and does not plan it here: relation DISCOVERED_BY, declared DIRECT, target component src/intelligence/cli.py and no requirements, proposed text "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names.", and exactly these three design constraints, word for word, one constraint each:
+1. Read-only investigation: determine the design but do not modify source files.
+2. Every claim about the code cites path:line in the working directory.
+3. The design must not break the standing-allowance path or any other existing publication mechanism.

@@ -1,0 +1,43 @@
+## Overall verdict: REJECT
+
+### Criterion 1 — File scope: PASS
+
+`git diff --name-status 0a20d83cc0f8dbc834142f1812fe82424f48cd4c 09e16afbfc2e8dab9dfd58bf3b8a56a958ff8306` reported exactly:
+
+```text
+M  src/intelligence/candidates.py
+A  src/intelligence/test_candidate_recurrence.py
+```
+
+The working-tree `git diff --name-only` was empty, and `git status` after pytest reported “nothing to commit, working tree clean.”
+
+### Criterion 2 — Recurrence after COMPLETE is visible: PASS
+
+The source diff adds a helper that identifies COMPLETE objectives at [candidates.py:333](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:333>) and excludes those objectives from the prior-candidate match at [candidates.py:363](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:363>). When the base objective ID already exists as COMPLETE, the new branch derives an ID from the dedup key and recurrence counter; the base ID derivation remains at [candidates.py:381](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:381>) and the new counter branch at [candidates.py:385](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:385>) and [candidates.py:387](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:387>). The before-state in `git diff --unified=50 <parent> <commit> -- src/intelligence/candidates.py` only excluded the current candidate from the prior-candidate list; the new COMPLETE check and collision handling are absent there.
+
+The regression test seeds the COMPLETE objective under the production-derived ID, then checks the recurrence is MINTED with a different ID and the original objective remains COMPLETE: [test_candidate_recurrence.py:125](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:125>), [test_candidate_recurrence.py:145](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:145>), [test_candidate_recurrence.py:147](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:147>), [test_candidate_recurrence.py:158](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:158>).
+
+### Criterion 3 — Existing paths unaffected: PASS
+
+The only new prior-candidate filter excludes objectives whose status is COMPLETE. An ACTIVE prior objective therefore remains eligible for the existing link path. The no-prior-objective path retains the base ID derivation and existing `MINTED` decision logic at [candidates.py:381](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:381>) and [candidates.py:404](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/candidates.py:404>).
+
+The tests exercise both paths: first-time admission is MINTED and ACTIVE at [test_candidate_recurrence.py:109](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:109>), [test_candidate_recurrence.py:115](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:115>), and [test_candidate_recurrence.py:118](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:118>). The ACTIVE recurrence case expects MINTED then LINKED, with the same objective ID, at [test_candidate_recurrence.py:160](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:160>), [test_candidate_recurrence.py:177](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:177>), and [test_candidate_recurrence.py:179](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:179>).
+
+### Criterion 4 — Test quality: PASS
+
+The new tests exercise `propose` and `admit_candidates` with a `PlanStore`, real candidate provenance, and persisted objectives. They cover first-time admission, recurrence after COMPLETE, and recurrence while the prior objective is ACTIVE.
+
+The requested command, `python -I -m pytest src/intelligence/test_candidate_recurrence.py -v`, passed: **3 passed in 1.52s**. The assigned CODEAPI terminal returned a plain prompt without shell completion markers on repeated reads, so pytest ran through the session’s default shell rather than being typed into that terminal.
+
+### Criterion 5 — Minimality: FAIL
+
+The test file adds two unused imports: `json` at [test_candidate_recurrence.py:7](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:7>) and `_digest` at [test_candidate_recurrence.py:18](<C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-wi995eyd/src/intelligence/test_candidate_recurrence.py:18>). A search for those names found only their import lines in the file. Remove these unused imports to satisfy the criterion’s no-dead-code requirement.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: REJECT
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class":"implementation_defect","affected_component":"src/intelligence/test_candidate_recurrence.py","statement":"The added test file contains unused imports for json and _digest. Remove both imports to meet the minimality requirement.","significance":"low","confidence":"high","relation_to_requirement":"within","suggested_follow_up":"Remove the unused imports at lines 7 and 18.","evidence_refs":["src/intelligence/test_candidate_recurrence.py:7","src/intelligence/test_candidate_recurrence.py:18"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx7os89mx

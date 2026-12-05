@@ -1,0 +1,281 @@
+{
+ "c8_demonstrated": false,
+ "document": "instruction_carry.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "instructions": [
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:47:36.013Z",
+   "findings": [],
+   "instruction_sha256": "sha256:967f3bae6fcd7885b6fa0b9538e573937aaf0275bb4770e4682daf1bcdb6380a",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:30e82e8704feae47ae5d8967861440ef540196fdc8479eb8a5c6887444749f74"
+    },
+    "row_sha256": "sha256:c148283a9fd9078705c35652bbe5f2139d08baec7bb4a6d409a01181527baf17",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:30e82e8704feae47ae5d8967861440ef540196fdc8479eb8a5c6887444749f74",
+   "provenance": null,
+   "replaced_sequence": "sq_fd50b4625466281f3add362f377d05c6",
+   "revises_binding": [
+    "currency_and_runtime",
+    1
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:47:36.013Z",
+   "findings": [],
+   "instruction_sha256": "sha256:25b723371d256a3e5de4160b54d4c833ef1ee3c2c0f433bfe1f3c3cd8aa7f1bc",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:6400d79666d4bd906c1d65e0f865d8fd534fd126cbfe6e91774964847df6bc39"
+    },
+    "row_sha256": "sha256:eca1cc046474827ef38060acc5b67822daa51e89d331d43fd4a8a30bf0f5ba87",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:6400d79666d4bd906c1d65e0f865d8fd534fd126cbfe6e91774964847df6bc39",
+   "provenance": null,
+   "replaced_sequence": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "revises_binding": [
+    "search_surfaces",
+    1
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:47:36.013Z",
+   "findings": [],
+   "instruction_sha256": "sha256:8eeb848811a2c40dd49e86fd5bcd7922e6041d44b980f70326af5c97add67940",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:e495e56dcfa3f72d5cc51a1f329de7282328f1de4f8ba59509e989492d7520b6"
+    },
+    "row_sha256": "sha256:9eeb006acc802202266cd6832e41892d06a35d80b4045fd572ebd0b0d5753274",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:e495e56dcfa3f72d5cc51a1f329de7282328f1de4f8ba59509e989492d7520b6",
+   "provenance": null,
+   "replaced_sequence": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "revises_binding": [
+    "digest_traversal",
+    1
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:55:55.725Z",
+   "findings": [],
+   "instruction_sha256": "sha256:9d07cd31207f268a6b3d82065bdff85233d0ada4cb41e7443bd1122f382b52c5",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:13a1e0c06e0b4482e1f96de809613b1f148ac7a340f26201530ebe9b6f1d676b"
+    },
+    "row_sha256": "sha256:a45be014b6a228fb675799083a9928affec2ad7bb59d92bf4447f841d07b7b38",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:13a1e0c06e0b4482e1f96de809613b1f148ac7a340f26201530ebe9b6f1d676b",
+   "provenance": null,
+   "replaced_sequence": null,
+   "revises_binding": null
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:55:55.725Z",
+   "findings": [],
+   "instruction_sha256": "sha256:fa71c116a4c957b57103c1e9ac04cda61369eecaeaf365474f3270c45988e74f",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:291c4dea562b48471d480621de6e087f9a5761885b1341c0fc14a1e6a551f721"
+    },
+    "row_sha256": "sha256:18f1884e46ff1868ad012f11d616281b790a272b4b71a0660217390334681752",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:291c4dea562b48471d480621de6e087f9a5761885b1341c0fc14a1e6a551f721",
+   "provenance": null,
+   "replaced_sequence": null,
+   "revises_binding": null
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-30T13:55:55.725Z",
+   "findings": [],
+   "instruction_sha256": "sha256:9aab718f58a7bd48f7ba4d27d970e2dfbdc96f4aa22971a57df81db9921b7117",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:44db9bff2a3d8a28658afc273306eb0597db660866d140c9b739e0b218e95b77"
+    },
+    "row_sha256": "sha256:e0557d523324eadd4a712ca395b20ce27a449f8f9887b1642a61395ca5088142",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:44db9bff2a3d8a28658afc273306eb0597db660866d140c9b739e0b218e95b77",
+   "provenance": null,
+   "replaced_sequence": null,
+   "revises_binding": null
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-12-01T01:06:36.001Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:20c5f912de2681e091608ec811d3ccef3692f940ce0bc2e20c687c9c8353acd5",
+     "follow_up_share": 0.364,
+     "review_binding": 2,
+     "statement_share": 0.875,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5cce02a8f3e0503cf990469076daf56f0a5daeaf009c9d0ac5d1cd0f5c063de3",
+     "follow_up_share": 0.9,
+     "review_binding": 2,
+     "statement_share": 0.619,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:90374d2dfe944a32e3a401a9109d8838bca90868d8cdb9e713482c6ae773b5b5",
+     "follow_up_share": 0.545,
+     "review_binding": 2,
+     "statement_share": 0.722,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:95f2232010264418245281e808aa4cfa3334679035bacac1ba82a86c5de7685d",
+     "follow_up_share": 0.636,
+     "review_binding": 2,
+     "statement_share": 0.679,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:7343dc761ad14a6c2a4c9b162fdfc9e0f7c6c3b0e5b6b08a0d6330b226b22bf3",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:30187e07b2cdd8caf1ebcba794bf04058afae4b06ebad3c0839fcde4cfd65a94"
+    },
+    "row_sha256": "sha256:c126aec332f74107da3994cf6d96f35cce32da95fb09ea198f717c73e9ac62e6",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:30187e07b2cdd8caf1ebcba794bf04058afae4b06ebad3c0839fcde4cfd65a94",
+   "provenance": null,
+   "replaced_sequence": "sq_394655faaf4d8e4c7f071de7148de3d2",
+   "revises_binding": [
+    "command_synthesis",
+    2
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-12-01T03:09:10.447Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:20c5f912de2681e091608ec811d3ccef3692f940ce0bc2e20c687c9c8353acd5",
+     "follow_up_share": 0.455,
+     "review_binding": 2,
+     "statement_share": 0.688,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5cce02a8f3e0503cf990469076daf56f0a5daeaf009c9d0ac5d1cd0f5c063de3",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.619,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:90374d2dfe944a32e3a401a9109d8838bca90868d8cdb9e713482c6ae773b5b5",
+     "follow_up_share": 0.727,
+     "review_binding": 2,
+     "statement_share": 0.833,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:95f2232010264418245281e808aa4cfa3334679035bacac1ba82a86c5de7685d",
+     "follow_up_share": 0.545,
+     "review_binding": 2,
+     "statement_share": 0.75,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:1c5b66a5b95bd60d0b7ad37e57e6b43843a1c0dc9dd190b505ec2284c8b29587",
+     "follow_up_share": 0.727,
+     "review_binding": 3,
+     "statement_share": 0.737,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5785ab9d60ff06586439f4252646bd8c019cbb26bfbf712486ce6d5bc7774621",
+     "follow_up_share": 0.9,
+     "review_binding": 3,
+     "statement_share": 0.714,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:c803fbd7048d700a267db3f05a903655f28f49940dadabb6768921aa9efd1cb0",
+     "follow_up_share": 0.929,
+     "review_binding": 3,
+     "statement_share": 0.538,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:3e0a8e77a743254cf613ef304a5401b91bb1b27cbf0e923065eb4b88a03a0643",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3"
+    },
+    "row_sha256": "sha256:566b956251e6511a5993df35a5b67866aff9380c9b841364d4124feac150efef",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3",
+   "provenance": null,
+   "replaced_sequence": null,
+   "revises_binding": null
+  }
+ ],
+ "instructions_with_absent_findings": [],
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "rule": "an instruction carries a finding of a REJECT review accepted before it when at least 50% of the content words (four or more characters, less a stop list) of the finding's statement or of its follow-up are in the instruction, or the instruction names a claim id or six-digit record its statement, follow-up or component names. A paraphrase below the share reads absent: an instruction without provenance cannot be proved to carry what it rewords"
+}

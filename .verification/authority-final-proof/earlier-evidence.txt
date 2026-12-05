@@ -1,0 +1,102 @@
+earlier folders, the tree at 99724fd (where work order 6 began) then the tree at 7be60d6
+.verification/b23
+1644bf675fb04ebcb11531872d32d6a27b357235
+1644bf675fb04ebcb11531872d32d6a27b357235
+.verification/b24
+015e0c9b0f170987d3a4cbf5f68953d6c9bc77d1
+015e0c9b0f170987d3a4cbf5f68953d6c9bc77d1
+.verification/b25
+281820e09163b245fed9123ba34fb4259903ec91
+281820e09163b245fed9123ba34fb4259903ec91
+.verification/b26-production
+490c9f73a37017cf0d5ced78cec4d7bf5eb752ed
+490c9f73a37017cf0d5ced78cec4d7bf5eb752ed
+.verification/b26
+451e27634d9f238ae3bf3d4e74daea4275da6f44
+451e27634d9f238ae3bf3d4e74daea4275da6f44
+.verification/b27-measurement
+f2faa75b8151e601c10ffb5d1fad5c0e1af3a4d7
+f2faa75b8151e601c10ffb5d1fad5c0e1af3a4d7
+.verification/corrections
+cdc4dc16e58beb48dcd8546587557cbf0c01648f
+a5279f73e1e1833b0cdcaf6c48ec342a9096d7e1
+.verification/direct-proof
+14ba184551f1f29939f9b28ffc42d5ea53477947
+14ba184551f1f29939f9b28ffc42d5ea53477947
+.verification/engineering-review-proof
+8e999bfc4e4578035cf8bbd0b3d389cb14b4092d
+8e999bfc4e4578035cf8bbd0b3d389cb14b4092d
+.verification/final-proof
+76084f5c7e0e8685e33d331766710ccfe13fe018
+76084f5c7e0e8685e33d331766710ccfe13fe018
+.verification/mail-proof-2
+3c90a463a3609bae57a2caae97565503a712fe36
+3c90a463a3609bae57a2caae97565503a712fe36
+.verification/mail-proof
+8534e2d285f689f53ce88988cca5b4b0b577bff0
+8534e2d285f689f53ce88988cca5b4b0b577bff0
+.verification/o18-proof
+bc20ead716b19a857b05fa265332c627ff1866b6
+bc20ead716b19a857b05fa265332c627ff1866b6
+.verification/o18-retry-proof
+5bb91cf33426cc9ea4d8bd319ca09bddaab2d323
+5bb91cf33426cc9ea4d8bd319ca09bddaab2d323
+.verification/o18-retry-publication
+2b000a662e19d2975fad7cbe7cab3f571371e862
+2b000a662e19d2975fad7cbe7cab3f571371e862
+.verification/o19-proof
+d7288f272941d3d62ccbeeb82d73d94f7250721c
+d7288f272941d3d62ccbeeb82d73d94f7250721c
+.verification/o19-publication
+ca269e19dc2f12e2b8b22c1808d553620ba61d29
+ca269e19dc2f12e2b8b22c1808d553620ba61d29
+.verification/objective-relation-proof
+6c1a6c517ccad56dec2e0cdac664edd49c67a9f1
+6c1a6c517ccad56dec2e0cdac664edd49c67a9f1
+.verification/realization-proof
+eac6cea121080d461cfc8bd93a9ee5ccd2da1f09
+eac6cea121080d461cfc8bd93a9ee5ccd2da1f09
+.verification/recurrence-proof
+c50577a48328d8b8d2249da131f5b988300c206b
+c50577a48328d8b8d2249da131f5b988300c206b
+.verification/requirements
+436d6ea863ab761dc829006e2aff663640e01f5e
+59ecef7c0a85ec798d46ce49c063cf9edd34d790
+.verification/scan-phase1
+e02506c2401837e5428416a40768b8288896a2e8
+e02506c2401837e5428416a40768b8288896a2e8
+.verification/scan-phase2
+8ba0f114a990e8470e34a49495633428901eb26f
+8ba0f114a990e8470e34a49495633428901eb26f
+.verification/self-deployment-proof
+c1a2fccd6495315a7ff3f5787b24ea41a4013dda
+c1a2fccd6495315a7ff3f5787b24ea41a4013dda
+.verification/self-repair-proof-1
+8dbeedb45d7d8d21eb1661869739ab5620729416
+8dbeedb45d7d8d21eb1661869739ab5620729416
+.verification/self-repair-proof
+58abef7802f621f9127a5e07731a461c51ad22dd
+58abef7802f621f9127a5e07731a461c51ad22dd
+.verification/series-seal
+eaa0c18e7d9367f25398ceba03744c00f1da3aef
+eaa0c18e7d9367f25398ceba03744c00f1da3aef
+.verification/stewardship-trigger
+4ed537673882dbfd74c69e1e2dea072b5d45f03d
+4ed537673882dbfd74c69e1e2dea072b5d45f03d
+the registers, changes from 99724fd to 7be60d6
+M	.verification/corrections/README.md
+A	.verification/requirements/D-TF-110.json
+A	.verification/requirements/D-TF-111.json
+A	.verification/requirements/D-TF-112.json
+A	.verification/requirements/D-TF-113.json
+A	.verification/requirements/D-TF-114.json
+A	.verification/requirements/D-TF-115.json
+A	.verification/requirements/D-TF-116.json
+A	.verification/requirements/D-TF-117.json
+A	.verification/requirements/D-TF-118.json
+A	.verification/requirements/D-TF-119.json
+A	.verification/requirements/D-TF-120.json
+A	.verification/requirements/D-TF-121.json
+A	.verification/requirements/D-TF-122.json
+corrections register, lines added and removed from 99724fd to 7be60d6
+186	0	.verification/corrections/README.md

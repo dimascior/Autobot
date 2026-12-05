@@ -1,0 +1,61 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "oc_e55391da580f57d156d1111991f500ff",
+   "constraints_sha256": "sha256:076ed231f4dab31fe6514740757f1103f7e12186e2016ba4b106a9bd4fc3b52d",
+   "content_digest": "sha256:e55391da580f57d156d1111991f500ffc6b800457140509652fd9e93c1612cf3",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-03T16:53:47.365Z",
+   "decided_utc": "2026-12-03T16:53:47.365Z",
+   "decision_note": "minted objective obj-cand-67febadee8a11794",
+   "dedup_key": "ock_67febadee8a117941576caec9d3d2e8a",
+   "design_constraints": [
+    "In admit_candidates, when earlier candidates with the same dedup_key were promoted (MINTED or LINKED), take the objective that the newest of them names (newest by decided_utc, then candidate_id).",
+    "If that objective's status is COMPLETE, its completed_utc is set, and at least one of this candidate's findings was admitted (findings.admitted_utc) after that completed_utc, the candidate is a recurrence: mint a new objective whose id is \"obj-cand-\" followed by the first 16 hex characters of the dedup_key after \"ock_\", then \"-r\" and n, where n is 1 plus the number of distinct objectives already promoted for this dedup_key; give it the candidate's text, realization and design constraints; decide the candidate MINTED with that objective; and relate it to the parent as the candidate declares.",
+    "Record each recurrence in a new append-only table objective_recurrences, created on first use, with the columns recurrence_id (\"rc_\" followed by the first 32 hex characters of the sha256 of the candidate id), candidate_id, dedup_key, prior_objective_id, prior_completed_utc, finding_id (the earliest of the candidate's findings admitted after the completion, by admitted_utc then finding_id), finding_admitted_utc, objective_id (the new objective) and created_utc.",
+    "Otherwise decide as before: LINKED to that objective, or REFUSED when it is the candidate's parent. When that objective is COMPLETE and every finding of the candidate was admitted at or before its completion, the LINKED decision note says that the completed objective's result is reused.",
+    "Add tests in the new file src/intelligence/test_candidate_recurrence.py, self-contained (the standard library, unittest, and modules of the intelligence package only; a temporary file for the plan store), one per case: the same problem while its objective is ACTIVE is LINKED; a recurrence after the objective is COMPLETE mints the \"-r2\" objective and records its recurrence row; a second recurrence after the \"-r2\" objective completes mints the \"-r3\" objective; findings that all predate the completion are LINKED with the reuse note and no recurrence row; admitting again changes nothing. Each test fails on the code before the change that concerns it.",
+    "Change no other file."
+   ],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:bb8e735b3e6cbcb39e316eae4c6cc86f2b3aa2fdad0ee50f3171792425046a85"
+   ],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "originating_attempt_id": "at_1b0c84f43f4b24e32224640a2c87f1e8",
+   "originating_node_id": null,
+   "originating_run_id": "run_ebf053edf90316ae376546bb4d319414",
+   "originating_sequence_id": "sq_9db51045e950c4afa24d02ae86d194e6",
+   "parent_objective_id": "obj-sr-20261203164817",
+   "proposed_realization": "ORCHESTRATOR_ELEVATED",
+   "proposed_text": "Fix the objective admission so that a recurrence after a COMPLETE objective is visible (D-TF-95). Plan exactly one source-modifying unit that changes src/intelligence/candidates.py and adds src/intelligence/test_candidate_recurrence.py, and no other file, as the design constraints state, and one independent review of that unit's change against the same constraints.",
+   "proposer_ref": "cycle:124",
+   "relation": "REQUIRED_BY",
+   "scope_delta": "This objective reviewed the code read-only and identified the defect; the fix requires source modifications to src/intelligence/candidates.py and a new test file, which is outside this read-only objective's constraints.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_e55391da580f57d156d1111991f500ff"
+    },
+    "row_sha256": "sha256:9fb4bc23ecb76108295b2ad0c37d071f98920ff2a73018a566b023d7c0210122",
+    "table": "objective_candidates"
+   },
+   "status": "MINTED",
+   "target": {
+    "component": "src/intelligence/candidates.py",
+    "requirements": [
+     "D-TF-95"
+    ]
+   }
+  }
+ ],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-cand-67febadee8a11794",
+  "obj-sr-20261203164817"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "recurrences": []
+}

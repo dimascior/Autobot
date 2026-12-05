@@ -1,0 +1,327 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_17f2d23f6e478ba5178231525dacf511",
+   "binding": [
+    "review_command_synthesis",
+    2
+   ],
+   "created_utc": "2026-11-30T23:44:39.010Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_17f2d23f6e478ba5178231525dacf511"
+    },
+    "row_sha256": "sha256:d3d6f5af305acb96cb5629ad31481adeda6709c3df6120db4cd485bca0ae8f10",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_20b8608b8d13009c00a83ade28d10c57",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_dff491005e497a79d90663de43e7c412",
+   "binding": [
+    "review_command_synthesis",
+    3
+   ],
+   "created_utc": "2026-12-01T01:42:17.640Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_dff491005e497a79d90663de43e7c412"
+    },
+    "row_sha256": "sha256:424af1e4f2ef8b821b14dbc61d36eb581542e5063c58c10b3708fbfbd516d71b",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_fec40dec7a76feec5b7291c88e2c1565",
+   "binding": [
+    "currency_and_runtime",
+    2
+   ],
+   "created_utc": "2026-11-30T13:57:48.759Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_fec40dec7a76feec5b7291c88e2c1565"
+    },
+    "row_sha256": "sha256:2cf7fcf7bbfb367b7f43860dc7d91e68c290339832ffd86d1ee4a5f9ffcc1a4f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_301828279a7f8143537996cd0fffef35",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca",
+   "binding": [
+    "command_synthesis",
+    2
+   ],
+   "created_utc": "2026-11-30T18:41:38.297Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca"
+    },
+    "row_sha256": "sha256:af57453184a5eaf8b63fc5c255e83fa4e25622587cdff6b2cb5632655d6db1e8",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_7285daa5840be8a1075d0aa68301942f",
+   "binding": [
+    "command_synthesis",
+    3
+   ],
+   "created_utc": "2026-12-01T01:09:18.192Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_7285daa5840be8a1075d0aa68301942f"
+    },
+    "row_sha256": "sha256:862c8e1add01bb157a5c834868f7a70c18aff8f88ff91d1f0bc4e8b8437cbf78",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_cc1c106830fe775e4a79453d3d3764eb",
+   "binding": [
+    "record_and_trace",
+    1
+   ],
+   "created_utc": "2026-11-30T08:10:29.173Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_cc1c106830fe775e4a79453d3d3764eb"
+    },
+    "row_sha256": "sha256:54005b0afc5e1ae5fed05d8a721dadea0960ac9768fc308713d971af8ed4f171",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_5a2994fec7caa5d6550cfc7bb0ab9254",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_edcd596c578c398f37c4c88b0cdec7d0",
+   "binding": [
+    "digest_traversal",
+    1
+   ],
+   "created_utc": "2026-11-30T08:10:32.693Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_edcd596c578c398f37c4c88b0cdec7d0"
+    },
+    "row_sha256": "sha256:3b61a36ce5be7ea59aa3bf71118562f52e2709ab40319fe19e5eeafbe0d98af2",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "sequence_state": "HALTED",
+   "state": "EVIDENCE_COMPLETE"
+  },
+  {
+   "attempt_id": "at_e0dea26611106cfdcb6440f319171735",
+   "binding": [
+    "search_surfaces",
+    1
+   ],
+   "created_utc": "2026-11-30T08:10:35.266Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_e0dea26611106cfdcb6440f319171735"
+    },
+    "row_sha256": "sha256:11a985ac762f63db4af9084bc7e9fa93b98fd3a92b67ce22d262ca7c398e63a3",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "sequence_state": "HALTED",
+   "state": "EVIDENCE_COMPLETE"
+  },
+  {
+   "attempt_id": "at_9bc4749134e44af8ec511ec173c55262",
+   "binding": [
+    "digest_traversal",
+    2
+   ],
+   "created_utc": "2026-11-30T13:57:52.690Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_9bc4749134e44af8ec511ec173c55262"
+    },
+    "row_sha256": "sha256:7896beacb0d44e717e05e932ea37a8a26daf5e8b676fbac9cdba51232dc6bf5f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_c2fac5ae0c942dffd6452ed9a2811641",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_11aef9ebff69b7845177bc9393b4e245",
+   "binding": [
+    "search_surfaces",
+    2
+   ],
+   "created_utc": "2026-11-30T13:57:56.860Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_11aef9ebff69b7845177bc9393b4e245"
+    },
+    "row_sha256": "sha256:3eb8eb30e3611858d686dd71c23b82321721174b8c56bebda36ff9ffa86a8dbb",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_c4e8b3410bb3742b369ef72336761d82",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_8f00e375522c6604564309b16e49d26c",
+   "binding": [
+    "currency_and_runtime",
+    1
+   ],
+   "created_utc": "2026-11-30T08:10:38.478Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_8f00e375522c6604564309b16e49d26c"
+    },
+    "row_sha256": "sha256:5d5fb9f2d0ef1a95417f649d50c430ebde4dd346558286b7b0078297f01ab1ab",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_fd50b4625466281f3add362f377d05c6",
+   "sequence_state": "HALTED",
+   "state": "EVIDENCE_COMPLETE"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1"
+}

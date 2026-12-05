@@ -1,0 +1,44 @@
+{
+ "document": "objective_relations.json",
+ "family": [
+  "obj-cand-8ab197953290f8b7-r2",
+  "obj-rec-20261204001238"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "outcomes": [
+  {
+   "completed_utc": "2026-12-04T00:35:06.113Z",
+   "fulfillment": "FULFILLED",
+   "objective_id": "obj-rec-20261204001238",
+   "orchestration_id": "run_7bcb379930afc9f5c8211481ed12fb61",
+   "required_objectives": []
+  },
+  {
+   "completed_utc": "2026-12-04T01:18:55.951Z",
+   "fulfillment": "FULFILLED",
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "orchestration_id": "run_4ca030f90ae3ca338ddb2fe282be0b39",
+   "required_objectives": []
+  }
+ ],
+ "package": "scan-package/v1",
+ "relations": [
+  {
+   "candidate_id": "oc_f63f14a3f6409e26673ac78b8c92b63b",
+   "child_objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "created_utc": "2026-12-04T00:33:57.578Z",
+   "kind": "DISCOVERED_BY",
+   "parent_objective_id": "obj-rec-20261204001238",
+   "relation_id": "or_c0a65008dab247b94d37ed093b40625d",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "relation_id": "or_c0a65008dab247b94d37ed093b40625d"
+    },
+    "row_sha256": "sha256:6864e88eb01a5d721dbe3f6301ad6b64c750537e0fe3274820f52e13fff1166c",
+    "table": "objective_relations"
+   }
+  }
+ ]
+}

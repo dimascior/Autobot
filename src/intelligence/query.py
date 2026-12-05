@@ -159,7 +159,52 @@ def review_authors(plan, ro, work):
                 " sequence_id = ? AND status != 'ABANDONED'",
                 (row["sequence_id"],)).fetchall():
             authors.add(assignment["specialist_id"])
+    # Work order 6 (D-TF-116): under a policy of reviews independent of
+    # each other, a review is also staffed apart from whoever did the
+    # other reviews of the same record.
+    from autobot.review_evidence import POLICIES
+    obligation = (work["body"].get("review_of") or {}).get("obligation") \
+        or {}
+    policy = POLICIES.get(obligation.get("review_policy")) or {}
+    if policy.get("independence") == "distinct-from-author-and-each-other":
+        mine = work["proposal"].get("sequence_id")
+        for row in plan.conn.execute(
+                "SELECT sequence_id, body FROM proposals WHERE class ="
+                " 'REQUEST_REVIEW' AND status = 'ADMITTED' AND sequence_id"
+                " IS NOT NULL").fetchall():
+            if row["sequence_id"] == mine or ((_loads(row["body"], {}) or {})
+                                              .get("review_of") or {}).get(
+                    "record_hash") != record_hash:
+                continue
+            for assignment in plan.conn.execute(
+                    "SELECT specialist_id, execution FROM project_assignments"
+                    " WHERE sequence_id = ? AND status != 'ABANDONED'",
+                    (row["sequence_id"],)).fetchall():
+                if _counts_for_nothing(
+                        _loads(assignment["execution"], {}) or {}):
+                    # Work order 6 (launch B, D-TF-121): the policy asks for
+                    # a reviewer not yet counted. A reviewer whose finished
+                    # review counts for nothing (its facts did not hold, or
+                    # it judged nothing) is one; barring them left the
+                    # missing review with no one to staff it.
+                    continue
+                authors.add(assignment["specialist_id"])
     return sorted(authors)
+
+
+def _counts_for_nothing(execution):
+    """Whether a collected review counts toward no review policy: it did
+    not examine the work, stated no judgment, or its facts did not hold
+    (``review_evidence.grounding_governs``). A review still running, or one
+    that counts, is False."""
+    from autobot.review_evidence import (REVIEW_EXAMINED, REVIEW_JUDGMENTS,
+                                         grounding_governs)
+    said = execution.get("review")
+    if not isinstance(said, dict):
+        return False
+    return not (said.get("verdict") == REVIEW_EXAMINED
+                and said.get("judgment") in REVIEW_JUDGMENTS
+                and grounding_governs(execution))
 
 
 def _assignment_summary(row):
@@ -235,17 +280,112 @@ def review_judgment_of_sequence(plan, sequence_id):
               " ORDER BY attempt_ordinal", (sequence_id,))])
 
 
+REVIEW_CLASS = "REQUEST_REVIEW"
+
+
+def _findings_of(plan, sequence_ids):
+    """The findings the sessions of ``sequence_ids`` reported, each with
+    the Engineer cycle that consumed it (None while none has)."""
+    ids = sorted(s for s in sequence_ids if s)
+    if not ids:
+        return {}
+    return {r["finding_id"]: r["consumed_in_cycle"] for r in plan.conn.execute(
+        "SELECT finding_id, consumed_in_cycle FROM findings WHERE"
+        " sequence_id IN (%s)" % _marks(ids), tuple(ids)).fetchall()}
+
+
+def _names_one(row, found):
+    """Whether design ``row``'s proposal names one of ``found``'s findings
+    in its provenance."""
+    provenance = row.get("provenance") or {}
+    named = provenance.get("findings") if isinstance(provenance, dict) \
+        else None
+    return bool(set(found) & {f for f in (named or [])
+                              if isinstance(f, str)})
+
+
+def design_answers(plan, work):
+    """Which of an objective's designs later designs replaced, read from
+    its admitted work alone (``tasks`` rows, in proposal order):
+    {record_hash: the record hashes of the later designs that answer a
+    review of it, in order}.
+
+    A design is a non-review contract that froze a record. A later design
+    answers a review of it when its proposal names one of that review's
+    findings in its provenance, or when it was made in the Engineer cycle
+    that consumed one (findings.consumed_in_cycle; proposals.cycle_id) and
+    that review examined the work and judged it. A review that could not
+    examine the work is answered only by naming its findings: what stopped
+    it is often answered by another review and not by a design, so the
+    cycle alone says nothing (D-TF-98). A review that reported no finding
+    cannot be answered."""
+    designs, order = {}, {}
+    for index, row in enumerate(work):
+        if row.get("class") == REVIEW_CLASS or not row.get("record_hash") \
+                or not row.get("sequence_id"):
+            continue
+        designs[row["record_hash"]] = row
+        order[row["record_hash"]] = index
+    judged, unjudged = {}, {}
+    for row in work:
+        target = row.get("reviews_record")
+        if row.get("class") != REVIEW_CLASS or target not in designs \
+                or row.get("state") != "COMPLETED":
+            continue
+        kind = judged if row.get("review_verdict") == "EXAMINED" and \
+            row.get("review_judgment") is not None else unjudged
+        kind.setdefault(target, []).append(row.get("sequence_id"))
+    if not (judged or unjudged):
+        return {}
+    cycles = {}
+    for record, row in designs.items():
+        found = plan.conn.execute(
+            "SELECT cycle_id FROM proposals WHERE proposal_id = ?",
+            (row.get("proposal_id"),)).fetchone()
+        cycles[record] = found["cycle_id"] if found else None
+    out = {}
+    for record in sorted(set(judged) | set(unjudged),
+                         key=lambda r: order[r]):
+        examined = _findings_of(plan, judged.get(record) or [])
+        unexamined = _findings_of(plan, unjudged.get(record) or [])
+        consuming = {c for c in examined.values() if c is not None}
+        for later in sorted(designs, key=lambda r: order[r]):
+            if order[later] <= order[record]:
+                continue
+            row = designs[later]
+            if _names_one(row, examined) or _names_one(row, unexamined) \
+                    or (cycles[later] is not None
+                        and cycles[later] in consuming):
+                out.setdefault(record, []).append(later)
+    return out
+
+
+def superseded_by(plan, work):
+    """{record_hash: the sequence of the design that first replaced it}
+    for the replaced designs of ``work`` (``design_answers``)."""
+    sequences = {row.get("record_hash"): row.get("sequence_id")
+                 for row in work if row.get("class") != REVIEW_CLASS}
+    return {record: sequences.get(answers[0])
+            for record, answers in design_answers(plan, work).items()}
+
+
 def unexamined_reviews(workstreams):
     """The reviewed records whose reviews are finished and none of which
     examined the work: for each such record, the review workstreams that
     said NOT_EXAMINED. A record with any EXAMINED review is reviewed; a
     record whose reviews only say nothing is the Engineer's to judge and
-    is not listed. ``workstreams`` are task rows (``task`` /
+    is not listed. A design a later design replaced (``superseded_by``)
+    needs no examined review of its own (D-TF-98): the later design is the
+    one to review. ``workstreams`` are task rows (``task`` /
     ``engineering_view``)."""
+    replaced = {row.get("record_hash") for row in workstreams
+                if row.get("superseded_by")}
     by_record = {}
     for row in workstreams:
-        if row.get("class") != "REQUEST_REVIEW" or \
+        if row.get("class") != REVIEW_CLASS or \
                 row.get("state") != "COMPLETED":
+            continue
+        if row.get("reviews_record") in replaced:
             continue
         by_record.setdefault(row.get("reviews_record"), []).append(row)
     out = []
@@ -292,17 +432,25 @@ def task(plan, ro, proposal_row):
         if sequence_id else []
     predecessors = list(requirement.get("predecessors", []))
     reviewed = (body.get("review_of") or {}).get("record_hash")
-    if proposal_row["class"] == "REQUEST_REVIEW" and reviewed:
+    if proposal_row["class"] == "REQUEST_REVIEW" and reviewed and \
+            not (body.get("review_of") or {}).get("before_publication"):
         # The edge the compiler adds for a review: it waits on the
-        # reviewed record's acceptance.
+        # reviewed record's acceptance. (A review before publication,
+        # D-TF-101, has none: it waits for the record's candidate.)
         predecessors.append({
             "edge_id": "review-of", "edge_kind": "RECORD",
             "target": reviewed, "observation_requirement": "ACCEPTANCE"})
+    governs = None
+    if proposal_row["class"] == "REQUEST_REVIEW" and sequence_id:
+        # Work order 6 (D-TF-114): whether this review's facts held.
+        from .review_policy import review_governs
+        governs = review_governs(plan, sequence_id)
     return {
         "review_verdict": review_verdict(assignments)
         if proposal_row["class"] == "REQUEST_REVIEW" else None,
         "review_judgment": review_judgment(assignments)
         if proposal_row["class"] == "REQUEST_REVIEW" else None,
+        "review_governs": governs,
         "proposal_id": proposal_row["proposal_id"],
         "class": proposal_row["class"],
         "proposal_status": proposal_row["status"],
@@ -333,9 +481,16 @@ def task(plan, ro, proposal_row):
 
 
 def tasks(plan, ro, objective_id):
-    return [task(plan, ro, row) for row in contract_proposals(
+    """The objective's contract work in proposal order. Each row says which
+    later design replaced it, if one did (``superseded_by``)."""
+    rows = [task(plan, ro, row) for row in contract_proposals(
         plan, objective_id=objective_id)
         if row["status"] in ("ADMITTED", "QUEUED_FOR_YOU", "REJECTED")]
+    replaced = superseded_by(plan, rows)
+    for row in rows:
+        row["superseded_by"] = replaced.get(row["record_hash"]) \
+            if row["class"] != REVIEW_CLASS else None
+    return rows
 
 
 def completion_obligations_from_work(work):
@@ -622,6 +777,7 @@ def engineering_view(plan, ro, objectives):
                 "reviews_record": entry["reviews_record"],
                 "review_verdict": entry["review_verdict"],
                 "review_judgment": entry.get("review_judgment"),
+                "superseded_by": entry.get("superseded_by"),
                 "attempts": len(entry["attempts"]),
                 "repairs_used": entry["repairs_used"],
                 "staffing": [
@@ -1164,7 +1320,64 @@ def artifact_graph(plan, ro, objective_id):
 
 # ------------------------------------------------------ taskforce report
 
-def taskforce_report(plan):
+OCCUPANCY_RULE = "assignment-occupancy/v1"
+WAITING_AUTHORITY_STATES = ("VERIFIED", "COMMITTING", "COMMITTED")
+
+
+def assignment_occupancy(plan, ro):
+    """Work order 6 (D-TF-119, correction C25): every assignment in one of
+    four places, none dropped.
+
+    CURRENT_OCCUPANCY     the specialist is occupied by it now (SELECTED,
+                          DISPATCHED, EXECUTING): availability reads these
+    WAITING_AUTHORITY     its session is done and collected, and its unit
+                          waits at the authority boundary (the sequence is
+                          VERIFIED, COMMITTING or COMMITTED, not replaced)
+    STRANDED_HISTORICAL   collected, and its unit was replaced or retired
+                          by its run (binding SUPERSEDED or FAILED): kept
+                          for evidence, occupying nobody
+    SETTLED_HISTORY       every other assignment: its attempt concluded
+
+    A COLLECTED assignment occupies no specialist; the Taskforce report
+    used to list every one as active."""
+    from .workforce import BUSY_STATES
+    out = {"rule": OCCUPANCY_RULE, "current_occupancy": [],
+           "waiting_authority": [], "stranded_historical": [],
+           "settled_history": []}
+    for row in plan.conn.execute(
+            "SELECT * FROM project_assignments ORDER BY rowid").fetchall():
+        a = dict(row)
+        entry = {k: a.get(k) for k in (
+            "assignment_id", "sequence_id", "attempt_id", "specialist_id",
+            "capability", "role", "status")}
+        if a["status"] in BUSY_STATES:
+            out["current_occupancy"].append(entry)
+            continue
+        state = None
+        if ro is not None and a.get("sequence_id"):
+            seq = ro.execute("SELECT state FROM sequences WHERE sequence_id"
+                             " = ?", (a["sequence_id"],)).fetchone()
+            state = seq["state"] if seq else None
+        binding = plan.authority_binding_for_sequence(a["sequence_id"]) \
+            if a.get("sequence_id") and hasattr(
+                plan, "authority_binding_for_sequence") else None
+        entry.update(sequence_state=state,
+                     binding_status=(binding or {}).get("status"))
+        if a["status"] != "COLLECTED":
+            out["settled_history"].append(entry)
+        elif (binding or {}).get("status") in ("SUPERSEDED", "FAILED"):
+            out["stranded_historical"].append(entry)
+        elif state in WAITING_AUTHORITY_STATES:
+            out["waiting_authority"].append(entry)
+        else:
+            out["settled_history"].append(entry)
+    out["counts"] = {k: len(out[k]) for k in (
+        "current_occupancy", "waiting_authority", "stranded_historical",
+        "settled_history")}
+    return out
+
+
+def taskforce_report(plan, ro=None):
     """The PERSISTENT organization's state report: the Taskforce's
     members and the seats they hold (and, for every one, the evidence it
     was retained on), established and inactive seats, available retained
@@ -1205,6 +1418,9 @@ def taskforce_report(plan):
             for s in roster.specialists()],
         "established_threshold": view["established_threshold"],
         "open_assignments": len(roster.assignments(statuses=OPEN_STATES)),
+        # D-TF-119: the assignments by what they are now; the authority
+        # reader tells a unit waiting for authority from a replaced one.
+        "assignment_occupancy": assignment_occupancy(plan, ro),
     }
 
 
@@ -1329,6 +1545,7 @@ def project_state(plan, ro, project_id, roster=None, store=None):
     key_of_record = {entry["record_hash"]: workstream["workstream_key"]
                      for workstream, entry in entries
                      if entry["record_hash"]}
+    replaced = superseded_by(plan, [entry for _w, entry in entries])
     workstreams = []
     for workstream, entry in entries:
         sequence_id = entry["sequence_id"]
@@ -1343,6 +1560,11 @@ def project_state(plan, ro, project_id, roster=None, store=None):
             if entry["reviews_record"] else None,
             "review_verdict": entry["review_verdict"],
             "review_judgment": entry.get("review_judgment"),
+            # The workstream whose design replaced this one, if one did:
+            # it answers a review of this one, so this one needs no more.
+            "superseded_by": key_of_sequence.get(
+                replaced.get(entry["record_hash"]))
+            if entry["class"] != REVIEW_CLASS else None,
             "capability": entry["capability"],
             "role": entry["roles"][0] if entry["roles"] else None,
             "finalization_class": entry["finalization_class"],

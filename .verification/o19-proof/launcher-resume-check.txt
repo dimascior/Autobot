@@ -1,0 +1,81 @@
+4ad7b0de62fbe2e88e8c081560f582d2ceac14e9 ba33f78617012f8f592b5aa05cc2f2f42752da75
+{
+ "active_objectives": [
+  "obj-o19-20261203043208"
+ ],
+ "criteria": {
+  "D-TF-92": "a driver started again during the wait derives the same O19, the unit still bound to the same candidate, records no new wait (the same waiting state), retires nothing, and leaves the run and objective ACTIVE; the closing report names the wait (node, sequence, candidate, target, authority)",
+  "cap-36": "no permit is granted; the canonical branch does not move"
+ },
+ "experiment": "o19-proof, resumed on the closing-report fix (work order 4, section 12)",
+ "permit_rows_before": 0,
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-03T04:51:52Z",
+ "resume": {
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "4ad7b0de62fbe2e88e8c081560f582d2ceac14e9",
+   "tracked_changes": [],
+   "tree": "ba33f78617012f8f592b5aa05cc2f2f42752da75"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+   "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:3e3a1a1d96d82ddf1deb7c728d92d283c6d728aea69a97f2c9351c36b7c02935",
+  "max_wall_seconds": 1800,
+  "objective_id": "obj-o19-20261203043208",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "id": "D-TF-93",
+ "build": "B27-series",
+ "decision": "The user's work order 4 (2026-12-03), section 9: complete D-TF-81's diagnosis path at runtime (observed environment, comparison, deterministic diagnosis, durable source record, extractor, independent verifier, requirement result)",
+ "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+ "requirement": "Each piece of environment evidence the runtime records (a launch's check, an env_mismatch halt) gets the code's own diagnosis, derived from the evidence's recorded facts alone and recorded once in its own table, apart from the evidence and from the Engineer's diagnosis: its cause (NONE, INTERPRETER or OTHER), words that name the live interpreter and each closure or contract concerned (or the versions a halt's contract required and its verification ran), what follows from it, and the digest of the exact facts it diagnoses.",
+ "mechanism": [
+  {"path": "src/intelligence/environment.py",
+   "commit_contains": "def diagnose(kind, verdict, facts):"},
+  {"path": "src/intelligence/environment.py",
+   "commit_contains": "def record_diagnosis(plan, now, kind, subject):"},
+  {"path": "src/intelligence/environment.py",
+   "commit_contains": "DIAGNOSER = \"environment-diagnosis/v1\""},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "environment.record_diagnosis(rt.plan, now, environment.LAUNCH, launch_id)"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "environment.record_diagnosis(self.plan, now, environment.HALT,"}
+ ],
+ "tests": [
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_consistent_launch_is_diagnosed_nothing_differs",
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_launch_no_closure_accepts_is_diagnosed_the_interpreter",
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_halt_on_another_interpreter_is_diagnosed_the_interpreter",
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_halt_whose_interpreter_is_admitted_is_not_the_interpreter",
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_the_diagnosis_is_recorded_once_and_apart_from_the_evidence",
+  "tests/autobot/test_environment_evidence.py::RuntimeDiagnosisTests::test_a_subject_with_no_evidence_has_no_diagnosis",
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_on_the_pinned_interpreter_is_consistent",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once",
+  "tests/autobot/test_environment_evidence.py::IncidentRegressionTests::test_the_classification_stands_whatever_the_engineer_says"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_environment_evidence.py::FactsTests::test_a_launch_on_the_pinned_interpreter_is_consistent",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_launch_records_its_check",
+  "tests/autobot/test_environment_evidence.py::RecordTests::test_the_halt_records_its_evidence_apart_once",
+  "tests/autobot/test_environment_evidence.py::IncidentRegressionTests::test_the_classification_stands_whatever_the_engineer_says"
+ ],
+ "production": [
+  {"check": "ENVIRONMENT_DIAGNOSIS", "era_basis": "launch_started",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "The B26 run's three env_mismatch halts (2026-11-30): no evidence, and the Engineer's diagnoses named a sandboxed provider (FAIL). Every launch since D-TF-81 recorded evidence but no diagnosis: those launches read OPEN, there being no claim to read.",
+  "after": "Each launch after this commit records the runtime's diagnosis of its evidence; the verifier derives the cause from the launch's own facts (a closure pinning another interpreter, or a contract frozen for another, is the interpreter; else nothing differs) and checks the diagnosis names the live interpreter and what concerns it, bound to the recorded facts: PASS. D-TF-81's own ENVIRONMENT_DIAGNOSIS reading, whose era began at 5dab6b3, reads the same items."
+ }
+}

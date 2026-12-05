@@ -1,0 +1,16 @@
+at_6ae12ada9d90e sq_5918eb239d5cd: 140 commands, 2 refused (0 before the first admitted at 1.46 min), 1.6 min in refused cycles, 106.69 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.46, "refusal": 1.6, "terminal_replacement": 1.4, "useful_execution": 102.22}
+at_5255601034587 sq_5a0ec2f4f70fb: 89 commands, 0 refused (0 before the first admitted at 1.5 min), 0.0 min in refused cycles, 65.8 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.5, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 64.3}
+at_6a28f9667e6e7 sq_7b4647d20f5ae: 153 commands, 0 refused (0 before the first admitted at 1.43 min), 0.0 min in refused cycles, 114.0 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.43, "refusal": 0.0, "terminal_replacement": 0.71, "useful_execution": 111.87}
+at_566116a6ed078 sq_7c57657c92799: 122 commands, 2 refused (2 before the first admitted at 2.56 min), 1.04 min in refused cycles, 87.42 min in all; route identity PASS
+  split: {"gate_learning": 1.04, "provider_runtime": 1.52, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 84.85}
+unit sq_4569b42c2aeaf review_command_synthesis (): 0 session(s), ready None, staffing wait None min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_5918eb239d5cd search_surfaces (luna-6-max): 1 session(s), ready 2026-12-01T14:34:51.038000+00:00, staffing wait 0.14 min, between sessions 0 min, verification/collection 0.23 min, accepted 2026-12-01T16:21:55.003Z
+unit sq_5a0ec2f4f70fb currency_and_runtime (luna-6-max): 1 session(s), ready 2026-12-01T14:34:51.193000+00:00, staffing wait 0.28 min, between sessions 0 min, verification/collection 0.27 min, accepted 2026-12-01T15:41:11.905Z
+unit sq_7b4647d20f5ae digest_traversal (luna-6-max): 1 session(s), ready 2026-12-01T14:34:51.132000+00:00, staffing wait 0.37 min, between sessions 0 min, verification/collection 0.08 min, accepted 2026-12-01T16:29:18.169Z
+unit sq_7c57657c92799 record_and_trace (luna-6-max): 1 session(s), ready 2026-12-01T14:34:50.908000+00:00, staffing wait 0.45 min, between sessions 0 min, verification/collection 0.19 min, accepted 2026-12-01T16:02:54.594Z
+unit sq_7de3f75037a09 command_synthesis (opus-4-6-1m): 1 session(s), ready 2026-12-01T16:29:18.169000+00:00, staffing wait 0.23 min, between sessions 0 min, verification/collection None min, accepted None
+objective: {"completed_utc": "2026-12-01T16:30:27.889Z", "created_utc": "2026-12-01T14:22:50.974Z", "planning": 12.0, "span": 127.62}
+totals: {"admitted": 500, "duration_minutes": 373.91, "governed_commands": 504, "refusals_before_first_admitted": 2, "refusals_in_all": 4, "refused_cycle_minutes": 2.64, "split": {"gate_learning": 1.04, "provider_runtime": 5.91, "refusal": 1.6, "terminal_replacement": 2.11, "useful_execution": 363.24}}

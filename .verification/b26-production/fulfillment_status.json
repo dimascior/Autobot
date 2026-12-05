@@ -1,0 +1,83 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "contracts_refused_for_budget": [],
+  "limits": {
+   "max_attempts": 24,
+   "max_contracts": 16,
+   "max_outside_specialists": 16,
+   "max_repairs": 4,
+   "max_retention_decisions": 4
+  },
+  "newest_review_of_the_revised_unit": {
+   "judgment": "REJECT",
+   "review_binding": 3,
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f"
+  },
+  "refused_for_budget": [
+   "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3",
+   "prop:3eda24c241b6403b2cd83dd8b1e35b201c7450c2b40b33688ca42ff4473ae27b"
+  ],
+  "retired_units": [
+   "prop:4fe187ad60ff05d3e8e0312bae747cf0c9900876ad8def38330d56ef063530bf"
+  ],
+  "unresolved_reviewed_work": true,
+  "usage": {
+   "contracts": 13,
+   "repairs": 4
+  }
+ },
+ "complete_is_not_fulfilled": true,
+ "document": "fulfillment_status.json",
+ "fulfillment": "LIMIT_EXHAUSTED",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "no_command_units": [],
+   "refused_for_budget": [
+    {
+     "class": "REVISE_UNIT",
+     "note": "the objective's repairs budget is spent: REVISE_UNIT is refused for the rest of the run",
+     "proposal_id": "prop:614bc3c3fa0ce72dba72dc3375ff93a71dc4b37d15722bd3dab9cddec0696ba3"
+    },
+    {
+     "class": "RETRY_UNIT",
+     "note": "the objective's repairs budget is spent: RETRY_UNIT is refused for the rest of the run",
+     "proposal_id": "prop:3eda24c241b6403b2cd83dd8b1e35b201c7450c2b40b33688ca42ff4473ae27b"
+    }
+   ],
+   "rejected": [],
+   "retired": [
+    "command_synthesis"
+   ],
+   "unreviewed": []
+  },
+  "fulfillment": "LIMIT_EXHAUSTED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_3c5ebf0feda72889d2752de843c6f819"
+   },
+   "row_sha256": "sha256:909c5314f9c2fc4142dbba09a29489c7afdc802d0ae0b9877ea30fb2e421778d",
+   "table": "meta"
+  }
+ },
+ "requirement": "D-TF-75"
+}

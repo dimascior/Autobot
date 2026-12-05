@@ -1,0 +1,24 @@
+## Judgment
+
+REJECT
+
+- **(a) Correct.** The section correctly describes the VERIFIED sequence, O19, and missing permit row. `outcomes.publication_wait` defines the VERIFIED wait with no permit use available or reserved, and `_publication_outcome` assigns O19: `src/intelligence/outcomes.py:614`, `:621`, `:634`, `:703`. The permit-row check matches `_grant_permits`: `src/intelligence/cli.py:743`, `:746`, `:747`.
+
+- **(b) Correct.** The console script and engineer option are registered, and omitting `--objective` resumes active objectives: `pyproject.toml:12`, `src/intelligence/cli.py:2522`, `:2625`, `:2628`, `:2630`, `:983`, `:984`. On a stable authorized resume, the CLI gathers contract proposal sequences across active objectives, filters them to VERIFIED sequences, then calls `_grant_permits`; the helper grants one use only when no permit row exists: `src/intelligence/cli.py:1106`, `:1209`, `:1212`, `:1213`, `:1217`, `:1220`, `:1221`, `:742`–`:747`. The operator check described in the section covers this scope.
+
+- **(c) Correct.** Taskforce considers VERIFIED sequences and proceeds with source modifying finalization when a permit is available or the standing permit applies. On a HAPPENED result, it commits the sequence and reports it as finalized: `src/intelligence/taskforce.py:2005`, `:2020`, `:2021`, `:2046`, `:2048`–`:2051`. The executor invokes the stated `git update-ref` CAS and observes the ref afterward: `src/autobot/git_executor.py:9`–`:11`, `:128`, `:133`–`:137`; the code does not check out files or change the working tree.
+
+- **(d) Incorrect citation.** The undo paragraph cites `src/intelligence/sequencer.py`, which does not exist; the sequencer module is `src/autobot/sequencer.py`. At the actual path, lines `4203`, `4207`, `4219`, `4222`, `4225`, and `4234` store the receipt, mark the reservation CONSUMED, journal that transition, and record the receipt address. Lines `4902`, `4906`, and `4908` update the effect intent to the observed result and journal that transition. The substance is supported, but the cited paths are wrong, which requires REJECT under the judging rule.
+
+I read `.autobot/inputs/draft-v2.md:15`, `pyproject.toml:12`, `src/intelligence/outcomes.py:614`, `src/intelligence/cli.py:737`, `src/intelligence/taskforce.py:2005`, `src/autobot/git_executor.py:128`, and the actual ledger implementation at `src/autobot/sequencer.py:4203` and `:4867`.
+
+The lent terminal (`47338`, `tmx6t6i0sw`) returned a prompt without shell markers and remained busy during repeated checks. I left it at its prompt and completed the repository reads with gated default-shell commands.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: REJECT
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class":"documentation_mismatch","affected_component":".autobot/inputs/draft-v2.md","statement":"Item (d) cites eight ledger claims to src/intelligence/sequencer.py, a path that does not exist. The relevant permit consumption, receipt, and effect transition records are in src/autobot/sequencer.py at the cited line numbers.","significance":"low","confidence":"high","relation_to_requirement":"within","suggested_follow_up":"Correct the item (d) citations to src/autobot/sequencer.py.","evidence_refs":[".autobot/inputs/draft-v2.md:15","src/autobot/sequencer.py:4203","src/autobot/sequencer.py:4207","src/autobot/sequencer.py:4219","src/autobot/sequencer.py:4225","src/autobot/sequencer.py:4234","src/autobot/sequencer.py:4902","src/autobot/sequencer.py:4906","src/autobot/sequencer.py:4908"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx6t6i0sw

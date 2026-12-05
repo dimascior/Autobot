@@ -1,0 +1,37 @@
+{
+ "document": "finding_ownership.json",
+ "family": [
+  "obj-auth-20261204083628"
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204083628",
+ "owners": [
+  {
+   "assigned_utc": "2026-12-04T08:49:02.627Z",
+   "finding_id": "fnd:ea5fe709b5c0bb153f01727b5bb21694d9d854edcaa139540660093efd55e996",
+   "objective_id": "obj-auth-20261204083628",
+   "orchestration_id": "run_8f2845e4c05a6700b0fe82240571ea94",
+   "owner": "ORCHESTRATOR@run_8f2845e4c05a6700b0fe82240571ea94",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ea5fe709b5c0bb153f01727b5bb21694d9d854edcaa139540660093efd55e996"
+    },
+    "row_sha256": "sha256:9acf7777b2cae9131e07c14b1e98f2ceb6b53c1b48983d05c2f449e92ad566fb",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:1a336a07d1c67629c469cfa7490d96fc5b058f582c8ee32991ac6b1002f7d9a9"
+    ]
+   ]
+  }
+ ],
+ "package": "scan-package/v1",
+ "unowned": [
+  "fnd:d6482fb9fe029f4b19fb4d0ec78633bbc4505415493af49f994fd4bee12113fe"
+ ]
+}

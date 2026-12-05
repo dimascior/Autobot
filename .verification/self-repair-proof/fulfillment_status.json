@@ -1,0 +1,87 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": null,
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 4,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 1,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": true,
+ "document": "fulfillment_status.json",
+ "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-sr-20261203201758",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "completed_by": "prop:f1c89d44909ae941cdd8a18e53fd0100449cd5c6e8d65f4fcf5e40d7e99d6df2",
+   "no_command_units": [],
+   "nodes_not_done": [],
+   "own_fulfillment": "FULFILLED",
+   "refused_for_budget": [],
+   "rejected": [],
+   "required_objectives": [
+    {
+     "fulfillment": null,
+     "objective_id": "obj-cand-c00be70f04329bac"
+    }
+   ],
+   "retired": [],
+   "review_judgments": [],
+   "unreviewed": []
+  },
+  "fulfillment": "AWAITING_REQUIRED_OBJECTIVES",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_a1bd59e89e4034bedf627b8d5d55a729"
+   },
+   "row_sha256": "sha256:90aeb37a1db940125c847416047dae502324a45e7dd1c5d8c124698954d99d00",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [
+  {
+   "at_completion": null,
+   "objective_id": "obj-cand-c00be70f04329bac",
+   "since": "FULFILLED",
+   "since_utc": "2026-12-03T21:39:52.308Z"
+  }
+ ],
+ "requirement": "D-TF-75"
+}

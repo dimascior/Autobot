@@ -14,11 +14,13 @@
  "guard_tests": [],
  "production": [
   {"check": "CONTRACT_MARK", "era_basis": "record_frozen",
-   "applies_to": "governed",
+   "applies_to": "governed_read_only",
+   "scope_basis": "Correction C11 (work order 5, section 16). The mark is in prompts.TERMINAL_BRIDGE_RULES, which only the governed READ_ONLY contract carries (prompts.READ_ONLY_GOVERNED_CONTRACT, chosen by prompts.compose_specialist_prompt); only that work is lent a terminal (intelligence/terminals.py). Source-modifying governed work gets SHELL_NOTE, which has no terminal clause.",
    "mark": ".autobot/inputs/TERMINAL.md, in your working directory"},
   {"check": "TERMINAL_CLAIM", "era_basis": "record_frozen",
    "applies_to": "lent", "expect_before": "FAIL"},
   {"check": "TERMINAL_EXACT_PATH", "era_basis": "record_frozen",
-   "applies_to": "lent", "path": ".autobot/inputs/TERMINAL.md"}
+   "applies_to": "lent", "path": ".autobot/inputs/TERMINAL.md",
+   "scope_basis": "Correction C11 (work order 5, section 16). The check judges where a lent session looked for the lent terminal's note. A lent session that used no terminal (it read no TERMINAL.md, addressed no terminal, created none and reported none) never looked, so it is NOT_APPLICABLE and named beside the row (verify.terminal_used). A lent session that made a terminal of its own, or addressed the lent one, without reading the note at the exact path still fails."}
  ]
 }

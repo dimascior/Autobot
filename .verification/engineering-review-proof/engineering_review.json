@@ -1,0 +1,191 @@
+{
+ "document": "engineering_review.json",
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "located": {
+  "facts": {
+   "document": "facts/engineering.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/engineering"
+  }
+ },
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1",
+ "readings": {
+  "ENGINEERING_CLOSURE": {
+   "items": [],
+   "requirement": "D-TF-98",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-98]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_FULFILLMENT": {
+   "items": [
+    {
+     "subject": "run_4222e3831cfd335bee77783407c69fa4",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "PASS"
+  },
+  "ENGINEERING_REVIEW_CURRENT": {
+   "items": [
+    {
+     "subject": "run_4222e3831cfd335bee77783407c69fa4",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "runs": [
+  {
+   "checks": {
+    "ENGINEERING_CLOSURE": "NOT_APPLICABLE",
+    "ENGINEERING_FULFILLMENT": "PASS",
+    "ENGINEERING_REVIEW_CURRENT": "PASS"
+   },
+   "derived": {
+    "designs": [
+     {
+      "current": false,
+      "judgment": "ACCEPT_WITH_NOTES",
+      "review_sequence_id": "sq_16e909b435c8d8fd52a30ef30c8eb307",
+      "sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+      "state": "ACCEPTED",
+      "superseded_by": "sq_3ee43834ae8fba1c6d25f8909362e724"
+     },
+     {
+      "current": false,
+      "judgment": "REJECT",
+      "review_sequence_id": "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+      "sequence_id": "sq_3ee43834ae8fba1c6d25f8909362e724",
+      "state": "REJECTED",
+      "superseded_by": "sq_d43a6bdaac647d7e39e044766ec43d03"
+     },
+     {
+      "current": true,
+      "judgment": "ACCEPT_WITH_NOTES",
+      "review_sequence_id": "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+      "sequence_id": "sq_d43a6bdaac647d7e39e044766ec43d03",
+      "state": "ACCEPTED",
+      "superseded_by": null
+     }
+    ],
+    "fulfillment": "FULFILLED",
+    "required": true
+   },
+   "designs": [
+    [
+     "sq_41779887f432d246b4ca6112e6a1d42a",
+     "sha256:d58ad89f7608ab82eb1df250d88cf5d1025b61c8cd1bd91ac853eadf8e651d38",
+     102
+    ],
+    [
+     "sq_3ee43834ae8fba1c6d25f8909362e724",
+     "sha256:1b3283119f734f4cd26d19e66acd8fa727c1c9a5ef5e90550fb827cb4fa394ce",
+     108
+    ],
+    [
+     "sq_d43a6bdaac647d7e39e044766ec43d03",
+     "sha256:e9976e455cb9e3fa29a92f9c54cd2938f7ebaca5827f162ac6c04da22e9c067f",
+     114
+    ]
+   ],
+   "held_waits": [],
+   "located": {
+    "fact": {
+     "document": "facts/engineering.json",
+     "pointer": "/runs[orchestration_id=run_4222e3831cfd335bee77783407c69fa4]"
+    },
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "key": "outcome:run_4222e3831cfd335bee77783407c69fa4"
+     },
+     "row_sha256": "sha256:68cb3766f76b6833f28180964e1001bcb56cd9add64de2b9f70ed728d4348349",
+     "table": "meta"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/engineering[subject=run_4222e3831cfd335bee77783407c69fa4]"
+    }
+   },
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "problems": [],
+   "recorded": {
+    "completion_policy": "engineering-review/v1",
+    "designs": [
+     {
+      "current": false,
+      "judgment": "ACCEPT_WITH_NOTES",
+      "review_sequence_id": "sq_16e909b435c8d8fd52a30ef30c8eb307",
+      "sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+      "state": "ACCEPTED",
+      "superseded_by": "sq_3ee43834ae8fba1c6d25f8909362e724"
+     },
+     {
+      "current": false,
+      "judgment": "REJECT",
+      "review_sequence_id": "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+      "sequence_id": "sq_3ee43834ae8fba1c6d25f8909362e724",
+      "state": "REJECTED",
+      "superseded_by": "sq_d43a6bdaac647d7e39e044766ec43d03"
+     },
+     {
+      "current": true,
+      "judgment": "ACCEPT_WITH_NOTES",
+      "review_sequence_id": "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+      "sequence_id": "sq_d43a6bdaac647d7e39e044766ec43d03",
+      "state": "ACCEPTED",
+      "superseded_by": null
+     }
+    ],
+    "fulfillment": "FULFILLED",
+    "own_fulfillment": null,
+    "rejected": [],
+    "retired": [],
+    "unreviewed": []
+   },
+   "refused_for_budget": [],
+   "reviews": [
+    [
+     "sq_16e909b435c8d8fd52a30ef30c8eb307",
+     "sha256:d58ad89f7608ab82eb1df250d88cf5d1025b61c8cd1bd91ac853eadf8e651d38",
+     "EXAMINED",
+     "ACCEPT_WITH_NOTES"
+    ],
+    [
+     "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+     "sha256:1b3283119f734f4cd26d19e66acd8fa727c1c9a5ef5e90550fb827cb4fa394ce",
+     "EXAMINED",
+     "REJECT"
+    ],
+    [
+     "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+     "sha256:e9976e455cb9e3fa29a92f9c54cd2938f7ebaca5827f162ac6c04da22e9c067f",
+     "EXAMINED",
+     "ACCEPT_WITH_NOTES"
+    ]
+   ],
+   "run_completed_utc": "2026-12-03T15:10:05.193Z",
+   "run_status": "COMPLETED",
+   "waits": []
+  }
+ ],
+ "verdict": "PASS"
+}

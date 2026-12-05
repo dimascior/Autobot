@@ -402,7 +402,8 @@ class MembershipConformanceTests(ConformanceTestCase):
         self.assertEqual(
             sorted(set(SEAT_TRANSITIONS.values())),
             ["deactivation_decision", "established_threshold",
-             "release_decision", "retention_decision"])
+             "release_decision", "retention_decision",
+             "support_below_threshold"])
 
     def test_verified_outside_work_creates_a_capability_demonstration(
             self):

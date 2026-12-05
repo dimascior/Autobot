@@ -1,0 +1,106 @@
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT
+
+AUTOBOT_REVIEW_EVIDENCE_BEGIN
+{
+  "subject": {
+    "revision": "a7477767c732ced95d52e73733f54b3c3b348c62"
+  },
+  "observations": [
+    {
+      "observation_id": "o1",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L1-L1"
+      },
+      "quote": "# How two independent reviews are counted",
+      "statement": "Line 1 is the specified heading."
+    },
+    {
+      "observation_id": "o2",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L2-L2"
+      },
+      "quote": "1. A change under the two-independent-reviews policy needs two reviews that accept it.",
+      "statement": "Numbered line 1 says the policy requires two accepting reviews."
+    },
+    {
+      "observation_id": "o3",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L3-L3"
+      },
+      "quote": "2. Each review fills its own obligation, which has its own independence slot.",
+      "statement": "Numbered line 2 describes each review's obligation and independence slot."
+    },
+    {
+      "observation_id": "o4",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L4-L4"
+      },
+      "quote": "3. The two reviews come from two different reviewers, and neither of them built the change.",
+      "statement": "Numbered line 3 describes reviewer independence from each other and from building the change."
+    },
+    {
+      "observation_id": "o5",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L5-L5"
+      },
+      "quote": "4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.",
+      "statement": "Numbered line 4 says cited facts must appear verbatim at the reviewed commit for a review to count."
+    },
+    {
+      "observation_id": "o6",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L6-L6"
+      },
+      "quote": "5. A review whose facts do not hold counts for nothing, and its reviewer may review again.",
+      "statement": "Numbered line 5 describes the consequence of unsupported facts and allows the reviewer to try again."
+    },
+    {
+      "observation_id": "o7",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L7-L7"
+      },
+      "quote": "6. The objective is complete only when the policy reads two accepting reviews that count.",
+      "statement": "Numbered line 6 says completion requires two accepting reviews that count."
+    },
+    {
+      "observation_id": "o8",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L1-L7"
+      },
+      "quote": "# How two independent reviews are counted\n1. A change under the two-independent-reviews policy needs two reviews that accept it.\n2. Each review fills its own obligation, which has its own independence slot.\n3. The two reviews come from two different reviewers, and neither of them built the change.\n4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.\n5. A review whose facts do not hold counts for nothing, and its reviewer may review again.\n6. The objective is complete only when the policy reads two accepting reviews that count.",
+      "statement": "These are the seven lines: the specified heading followed by numbered lines 1 through 6, each describing an aspect of how two independent reviews are counted."
+    }
+  ]
+}
+AUTOBOT_REVIEW_EVIDENCE_END
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx4wfzp1t

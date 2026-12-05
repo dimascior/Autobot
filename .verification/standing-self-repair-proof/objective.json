@@ -1,0 +1,32 @@
+{
+ "budget": null,
+ "document": "objective.json",
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective": {
+  "completed_utc": "2026-12-04T20:38:37.346Z",
+  "created_utc": "2026-12-04T19:56:30.851Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "authored_by",
+    "completed_utc",
+    "constraints",
+    "consumed_in_cycle",
+    "created_utc",
+    "objective_id",
+    "realization",
+    "status",
+    "text"
+   ],
+   "primary_key": {
+    "objective_id": "obj-cand-2baf8d64fb40686e"
+   },
+   "row_sha256": "sha256:9b9855afd58c14dcde8c5687a4d37719b1ff0a5ee55ec5f8840c4b6f0a972d5e",
+   "table": "objectives"
+  },
+  "status": "COMPLETE",
+  "text_sha256": "sha256:3e5d373df85ca92227f1e223ff9d0b6654f5b13623dc39ceb507925248467178"
+ },
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1"
+}

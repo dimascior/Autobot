@@ -1,0 +1,49 @@
+**Review result: Accept.** I compared the committed file at `docs/notes/publication-authority.md` lines 1–8 with the eight-line requirement in the supplied Engineering Context. All five checks pass: the file exists at the commit, has the exact heading and seven numbered lines, contains exactly eight lines, ends with a newline, and is the only path changed.
+
+The bare `wc` command was unavailable in PowerShell, so I ran the same count using Git’s `wc.exe`; it returned `8`.
+
+AUTOBOT_REVIEW: EXAMINED
+
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT
+
+AUTOBOT_REVIEW_EVIDENCE_BEGIN
+{
+  "subject": {
+    "revision": "1a2688a81bb431c93adaff1b20915fc635b4737f"
+  },
+  "observations": [
+    {
+      "observation_id": "o1",
+      "locator": {
+        "domain": "git",
+        "version": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+        "object": "docs/notes/publication-authority.md",
+        "location": "L1-L8"
+      },
+      "quote": "# How a publication is authorized\n1. A verified change does not publish itself.\n2. The Taskforce records a publication request naming the exact commit, its tree, the repository, the target ref and the value that ref must still have.\n3. Only an authority object that already exists can allow it: an operator's authorization naming that exact sequence, or a standing allowance made from the frozen configuration.\n4. The authority plane derives a one-use permit from that object and records which object it came from.\n5. The Sequencer consumes the permit, and the effect plane moves the ref by compare-and-swap.\n6. If the ref moved in the meantime, the swap fails and nothing is published.\n7. Two reviews in the same words are still two obligations, because each has its own independence slot.",
+      "statement": "The committed file exists at this path. Line 1 is the required heading, and lines 2–8 are seven numbered lines describing the publication request, preexisting authority, permit, compare-and-swap, failure on a moved ref, and review obligations.",
+      "supporting_command_outputs": [
+        {
+          "command": "git show 1a2688a81bb431c93adaff1b20915fc635b4737f:docs/notes/publication-authority.md | wc -l",
+          "execution_note": "PowerShell did not resolve bare wc; the same command was run with M:\\Git\\usr\\bin\\wc.exe.",
+          "quote": "8"
+        },
+        {
+          "command": "git diff-tree --no-commit-id --name-only -r 1a2688a81bb431c93adaff1b20915fc635b4737f",
+          "quote": "docs/notes/publication-authority.md"
+        },
+        {
+          "command": "git diff --no-ext-diff --unified=0 2be7bbd1dfe83bccbaeacc6eef9393e613a76d53 1a2688a81bb431c93adaff1b20915fc635b4737f -- docs/notes/publication-authority.md",
+          "quote": "diff --git a/docs/notes/publication-authority.md b/docs/notes/publication-authority.md\nnew file mode 100644\nindex 0000000..006189f\n--- /dev/null\n+++ b/docs/notes/publication-authority.md\n@@ -0,0 +1,8 @@\n+# How a publication is authorized\n+1. A verified change does not publish itself.\n+2. The Taskforce records a publication request naming the exact commit, its tree, the repository, the target ref and the value that ref must still have.\n+3. Only an authority object that already exists can allow it: an operator's authorization naming that exact sequence, or a standing allowance made from the frozen configuration.\n+4. The authority plane derives a one-use permit from that object and records which object it came from.\n+5. The Sequencer consumes the permit, and the effect plane moves the ref by compare-and-swap.\n+6. If the ref moved in the meantime, the swap fails and nothing is published.\n+7. Two reviews in the same words are still two obligations, because each has its own independence slot.\n"
+        }
+      ]
+    }
+  ]
+}
+AUTOBOT_REVIEW_EVIDENCE_END
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx8v42k5y

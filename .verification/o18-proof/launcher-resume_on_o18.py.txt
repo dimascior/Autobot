@@ -1,0 +1,180 @@
+"""Resume the realization proof's candidate objective on the O18 code (the
+user's "Yes, resume it", 2026-12-03).
+
+The production proof of the engineering-design route left one objective
+active: obj-cand-48d747df2c7c1a21, the candidate objective. At
+00:33:36.735Z on 2026-12-03 the driver's end state retired its stranded
+unit implement-fix and that unit's review. The stranded attempt still
+counted as in flight, so the run could not be ended ("1 unfinished";
+correction C5). 3c8f6ac (O18, D-TF-91) corrects that.
+
+This resumes the objective on 9d3b2bd, the series head that carries the
+fix, with the proof's own frozen configuration. Nothing new is admitted.
+
+    python resume_on_o18.py --check
+    python resume_on_o18.py
+
+CODE: C:\\Users\\dimas\\autobot-o18-run, a worktree of its own, accepted
+only at BASELINE with no tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: the proof's effective file, its hash checked. The live root's
+files are read, never written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: one hour. The end state needs one step.
+
+It refuses unless the ledger's only active objective is the candidate
+objective. The resume record and the closing record are written beside this
+file. --verify writes the supervisor's scans to
+E:\\Users\\dimas\\autobot-proof-snapshots\\scans.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o18-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The series head carrying O18 (3c8f6ac) and its row (9d3b2bd).
+BASELINE = "9d3b2bd25bf2973d3f5a06aea29745d93b7dc00e"
+INTERPRETER = (3, 8, 10)
+OBJECTIVE = "obj-cand-48d747df2c7c1a21"
+CONFIG = (r"E:\Users\dimas\autobot-proof-snapshots\realization-proof"
+          r"\effective-config-6754d4a2fe801632.json")
+CONFIG_SHA256 = ("sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c901"
+                 "5639d33a765e14c2")
+WALL_SECONDS = 3600
+CRITERIA = {
+    "D-TF-91": "the candidate objective's run, whose units are all done or"
+               " retired and whose stranded attempt is not in flight, is"
+               " COMPLETED: END_STATE_CONVERGED PASS after 3c8f6ac's era",
+    "D-TF-79": "the same run, with nothing in flight and no driver after"
+               " this launch, is COMPLETED",
+    "D-TF-80": "the launch identity recorded before the first step",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+parser = argparse.ArgumentParser(description="resume the realization"
+                                             " proof's candidate objective on"
+                                             " the O18 code")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+if not os.path.isfile(CONFIG) or file_sha256(CONFIG) != CONFIG_SHA256:
+    sys.exit("refused: %s does not have the recorded bytes %s"
+             % (CONFIG, CONFIG_SHA256))
+
+# The driver's reasoners and the Opus route call the claude CLI. Launched
+# from a terminal a Claude Code session started, the environment can carry
+# that session's own variables, which a nested claude reads as its own.
+# They are removed for the run, by name; the names are recorded, never the
+# values.
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence.cli import _data_paths, main  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % plan_db.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+active = [row[0] for row in ledger(
+    "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if active != [OBJECTIVE]:
+    sys.exit("refused: the ledger's active objectives are %s; this resumes"
+             " only %s" % (", ".join(active) or "none", OBJECTIVE))
+
+now = datetime.datetime.utcnow()
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+record = {
+    "experiment": "the realization proof's candidate objective, resumed on"
+                  " the O18 code (the user's 'Yes, resume it', 2026-12-03)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "resume": {
+        "objective_id": OBJECTIVE,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": {"file": CONFIG, "sha256": CONFIG_SHA256},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "resume-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("resume recorded: %s" % path)
+
+sys.argv = ["intelligence.cli", "--root", DATA, "--config", CONFIG,
+            "engineer", "--coordinator", "--orchestrator", "--trace",
+            "--max-wall-seconds", str(WALL_SECONDS),
+            "--verify", "--verify-dir", SCANS,
+            "--report", os.path.join(HERE, "closing-%s.json" % stamp)]
+sys.exit(main())

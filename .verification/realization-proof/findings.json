@@ -1,0 +1,1152 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "docs/architecture/orchestration/RUNBOOK.md objective close procedure",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c"
+    },
+    "row_sha256": "sha256:21117e516cd526ecdb8bcab758fbd3f9618cbb6aead3a7d5626487ee70a06981",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "The runbook describes close refusal for unfinished sequenced tasks but omits the CLI's --force override that can bypass that guard."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "ProductionCoordinatorPolicy.evaluate",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0"
+    },
+    "row_sha256": "sha256:42b066b40d0ec095ff9927e6f3d8300625216adf3e897af6abdb08b5a905b56c",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "PlanStore serializes constraint lists as JSON text and returns the raw row; the policy applies len() to that string, so its threshold counts serialized characters rather than constraint entries."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "Engineer PROJECT_COMPLETE path",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "architectural_defect",
+   "finding_id": "fnd:ae20df17ae2ffebfe92a986346e564f822a70c33edc96b4988514a60881afd1e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ae20df17ae2ffebfe92a986346e564f822a70c33edc96b4988514a60881afd1e"
+    },
+    "row_sha256": "sha256:23edd2d17ec31095a3f0d7ee39bc1f68748cadd9842b6354c325e2b13e519e09",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "The PROJECT_COMPLETE handler skips objective eligibility checks when no authority reader is supplied, then calls PlanStore completion, which leaves sequence state unchanged."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "objective close path and authority sequencer",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "architectural_defect",
+   "finding_id": "fnd:c0b86ff2252f61fd22241cb7b86a07114f4c8ddc5d366129d046202493f524b1",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c0b86ff2252f61fd22241cb7b86a07114f4c8ddc5d366129d046202493f524b1"
+    },
+    "row_sha256": "sha256:67e7ec5ef955b175307319f4e1c3187b5080c75a8cc66af3569bfa4b84dda55b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "The CLI force-close path can complete an objective with a READY sequence, while PlanStore completion does not change that sequence's authority state. No existing READY-to-retired transition is implemented."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "Taskforce and orchestration-run lifecycle",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:cabd13e2cdf0fd529544552c4e7100507d370be9774d64628d4783b444a7fc37",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:cabd13e2cdf0fd529544552c4e7100507d370be9774d64628d4783b444a7fc37"
+    },
+    "row_sha256": "sha256:7381fcdcf31e26d4c197ecb625146d8e4b86781dd7b5834ee05fbe0f1147e678",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "Taskforce scans READY sequences without objective status filtering, while the driver can revisit active orchestration runs whose objective row still exists after completion. Post-close dispatch and run behavior needs an explicit policy."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:03:32.855Z",
+   "affected_component": "retirement decision and objective fulfillment model",
+   "attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "consumed_in_cycle": 51,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:fd8f9a6d04e00f1f4acc3e696a1dc58c218ccbdd34e7764dad28c7bc23f02064",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fd8f9a6d04e00f1f4acc3e696a1dc58c218ccbdd34e7764dad28c7bc23f02064"
+    },
+    "row_sha256": "sha256:3164b1950c3b1ca1df595cc73a623ac9684e0b84fe59f7430ce74db7c3dd4ac6",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "investigator",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "statement": "The inspected code defines no typed retirement decision, pre-apply record, or fulfillment field containing retired sequence IDs and outcomes."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "src/intelligence/planstore.py",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:0e0fea07fc81bf520918616c887dc3d1af5d42325f5b89ed1eddd2c95340cbdf",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0e0fea07fc81bf520918616c887dc3d1af5d42325f5b89ed1eddd2c95340cbdf"
+    },
+    "row_sha256": "sha256:2bcc753ad8ced4c37e6be883c062b93bf6ab46b4511e546f1ee0c5e60f4a7cdb",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "No retirement_decisions table or fulfillment record exists. The design requires a new table in intelligence.db to record typed retirement decisions before they are applied, and an augmentation to complete_objective() or a new fulfillment table to record retired sequences in the objective's closure."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "cross-store ordering (intelligence.db and autobot.db)",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "external_dependency",
+   "finding_id": "fnd:32311aa3ee3f4006c027cf2a9c174e7b373e1721d2f132fbfbf44dada645004a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:32311aa3ee3f4006c027cf2a9c174e7b373e1721d2f132fbfbf44dada645004a"
+    },
+    "row_sha256": "sha256:6b509cc0ae4421d161e083747f6ee76dcd6f6dcc561386dd1bb06066deec3713",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "The retirement decision (intelligence.db) and the authority transition (autobot.db) are in separate databases with no two-phase commit. A crash between the decision write and the transition application leaves the decision recorded but unapplied, requiring a recovery scan."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "src/intelligence/taskforce.py",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:446d1e27ea37cae0b5f22bcf51b4a7fc81867101ab8920c227dc590fb692f2e6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:446d1e27ea37cae0b5f22bcf51b4a7fc81867101ab8920c227dc590fb692f2e6"
+    },
+    "row_sha256": "sha256:4bf2ab5886edea544cb7041acd8458260180ce8bad7e0adc06564db8da28f98d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "Taskforce.allocate_ready() scans all READY sequences via _sequences_in(['READY']) without filtering by objective status. A READY sequence belonging to a closed objective remains eligible for staffing until it is retired at the authority level."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "src/autobot/sequencer.py",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:657b17b077912d86894780c9680945287e1354bc60320354f7f1ca656aa7ce5e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:657b17b077912d86894780c9680945287e1354bc60320354f7f1ca656aa7ce5e"
+    },
+    "row_sha256": "sha256:3447e85594d7cce6a82a1d701626785f2b6ae7106343816d0ff5a5969e5964d9",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "No existing authority transition retires a READY sequence. The design requires a new t-s46 READY->RETIRED transition and a RETIRED terminal state in src/autobot/models.py, both on the frozen surface that requires operator action."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "docs/architecture/orchestration/RUNBOOK.md",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:aba1498e3e8ef20524ecbfa47c2307ceb785bafb6648dd29de2e31fae5d55d21",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:aba1498e3e8ef20524ecbfa47c2307ceb785bafb6648dd29de2e31fae5d55d21"
+    },
+    "row_sha256": "sha256:b9b1e20c861f6e3afc4cfad2b631f400571272c884585551ab108370ea590d99",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "The runbook describes objective close as refusing when unfinished sequenced work exists, but omits the CLI --force override and does not document the READY-sequence-survival path or the retirement procedure."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "src/intelligence/engineer.py and src/intelligence/cli.py",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "architectural_defect",
+   "finding_id": "fnd:bd7d16d9837e6685cc92ed9ae367576c230a99314a11d43496ab3278dc37fe5e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bd7d16d9837e6685cc92ed9ae367576c230a99314a11d43496ab3278dc37fe5e"
+    },
+    "row_sha256": "sha256:85d4a0e11b773fe269e15da7cb3e00372919ff068c2543b9c1481bc2c99848a0",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "Both objective-completion paths (Engineer PROJECT_COMPLETE and CLI --close --force) call PlanStore.complete_objective() without first retiring READY sequences. The Engineer path also skips the closure check entirely when ro_conn is None."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:44:49.666Z",
+   "affected_component": "src/intelligence/coordinator.py",
+   "attempt_id": "at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "consumed_in_cycle": 54,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:e93f0ebead043ee9b3bc98c57e2b6c7c042c20bdc0d9cf63ea53cea83c4564af",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e93f0ebead043ee9b3bc98c57e2b6c7c042c20bdc0d9cf63ea53cea83c4564af"
+    },
+    "row_sha256": "sha256:05d2114d6c25f49bef8673b050504277a12df264d3b212aefcb1fa976f37cb11",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "statement": "ProductionCoordinatorPolicy.evaluate() applies len() to the JSON-serialized constraints string rather than decoding it first, so its threshold (>3) counts serialized characters, not constraint entries. This is outside this objective; proposed as an objective candidate (DISCOVERED_BY, ORCHESTRATOR_ELEVATED)."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:48:58.198Z",
+   "affected_component": "src/intelligence/coordinator.py",
+   "attempt_id": "at_66153723025095c0a9e26717fd6726c4",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d"
+    },
+    "row_sha256": "sha256:000ea4703b06c7552a4219e0a3c649cd2b5280e9258762ea896d0ea4d4f8b751",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "investigator",
+   "sequence_id": "sq_824ec0b85c56c0d1dbed7866a33c62b7",
+   "statement": "ProductionCoordinatorPolicy.evaluate applies len() to the raw JSON text returned in the objective row, so its greater-than-three branch can classify two constraints based on serialized character count rather than entry count."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:48:58.198Z",
+   "affected_component": "tests/autobot/test_orchestration_architecture.py",
+   "attempt_id": "at_66153723025095c0a9e26717fd6726c4",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:fdbffe783108ff018bc34307412d17ad7acfcfb8b4a3eb2fa15bf29878ba4a68",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fdbffe783108ff018bc34307412d17ad7acfcfb8b4a3eb2fa15bf29878ba4a68"
+    },
+    "row_sha256": "sha256:3fe543a73e3322d041e45774c5439863f908f071782720ea589cca3de2ca09c3",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "investigator",
+   "sequence_id": "sq_824ec0b85c56c0d1dbed7866a33c62b7",
+   "statement": "The existing policy tests cover routing, determinism, valid modes, and active-run complexity, but do not exercise the constraint threshold with serialized input or varied constraint text lengths."
+  },
+  {
+   "admitted_utc": "2026-12-02T19:59:54.231Z",
+   "affected_component": "tests/autobot/test_orchestration_architecture.py",
+   "attempt_id": "at_fd62b082035d5a3917a87d36c3ffe4ba",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:02c14ddd730975c862fcd3cc4c5062596fb2f621a7b699ca84006e6e924103a7",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:02c14ddd730975c862fcd3cc4c5062596fb2f621a7b699ca84006e6e924103a7"
+    },
+    "row_sha256": "sha256:7b1cbc1f2357fc85f1940b26714f61f01820cbdfdd77e910e7596c77c916d991",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "builder",
+   "sequence_id": "sq_aa79ac9614d028046b13f3cbf7190fc9",
+   "statement": "TestApplicatorWithNodes::test_complete_node_decision fails pre-existing (expects APPLIED, gets REFUSED at line 845). Unrelated to the constraint fix."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Retirement decision schema and recovery",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:11b72b0ab3bfc59e52ff73dacc5de5e421c7c51ba4f521aa0418a57eddce7964",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:11b72b0ab3bfc59e52ff73dacc5de5e421c7c51ba4f521aa0418a57eddce7964"
+    },
+    "row_sha256": "sha256:fa4ae8f441f7d49de05c051bc8a0834f4192b82cdab65e1c01922d391291b70e",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: Recovery says to mark a decision superseded, but the specified table has no status field for that state. A crash after the authority transition succeeds but before `applied_utc` is committed will be mistaken for supersession because recovery only retries READY sequences."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Transition comparison and retirement tests",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:24160f8b24963ee4119d1067729bf7f0a77f5d1fe90803a42bb9f1a3fe6d6f11",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:24160f8b24963ee4119d1067729bf7f0a77f5d1fe90803a42bb9f1a3fe6d6f11"
+    },
+    "row_sha256": "sha256:8b8d1fe53f374fabb2b8cd7d94d35942a6b877039b8669b27ad978ae2b3bd0db",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: Tests cover the listed basic cases but omit post-transition crash recovery, staffing-in-progress, late admission, and shared-sequence cases. The transition comparison also does not explicitly evaluate t-s45, although it reaches HALTED from CANDIDATE_FROZEN."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "HALTED sequence audit semantics",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:5c16353083c4fe76c84ead007202cde46db717bd17b2650bf22656ea2112f3de",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:5c16353083c4fe76c84ead007202cde46db717bd17b2650bf22656ea2112f3de"
+    },
+    "row_sha256": "sha256:d757dee209e3fe1c4a8d587f820af9542e0f30c7f6c28ae436886cd4f9d8b44b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: The design treats HALTED as terminal and says t-s45 implies an attempt reached VERIFYING, but HALTED is absent from `SEQUENCE_TERMINAL` and t-s45 starts from CANDIDATE_FROZEN."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Taskforce staffing and retirement transition",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:803263cab7907606cf3982ed959465db12aeb034ccad50852c7b04352c37a716",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:803263cab7907606cf3982ed959465db12aeb034ccad50852c7b04352c37a716"
+    },
+    "row_sha256": "sha256:e61576e5b32e39b330c933a0923820527779df198cb15339eed78b89c027864b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: Taskforce may create or reuse a staffing assignment after selecting a READY sequence but before its execution-start transition. If retirement wins the state CAS during that interval, the design does not specify how the assignment is cleaned up or audited."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Objective close, sequence admission, and shared sequence ownership",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:a4c030bd591254d6ed341a59f2e983cbdb0bf4d1ec2e26549e030f13ffa71a2c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a4c030bd591254d6ed341a59f2e983cbdb0bf4d1ec2e26549e030f13ffa71a2c"
+    },
+    "row_sha256": "sha256:f3b464f2cd032679496ed85cdc0ccbab16da3f9148a742d715239f227314c919",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: The design has no closure fence across detection and objective completion, leaving admission in that interval unspecified. It also does not define behavior if one sequence is associated with proposals for multiple objectives; PlanStore does not enforce a unique proposal-to-sequence mapping."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Retirement design citations",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:ba38df557b81c2a305ab395927c3e5d9c280af0003bdf372079c41163591ae8e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ba38df557b81c2a305ab395927c3e5d9c280af0003bdf372079c41163591ae8e"
+    },
+    "row_sha256": "sha256:a1ccce0ac09f31aa931b7bc2ac2d04e1d53c559cf53c31eb3dc70d0f73f6af8d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MINOR: The design cites `query.py:83` for `contract_proposals`, whose definition starts at line 95; `driver.py:~290+` is approximate, and the journal reference at part1 line 131 has no line number."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Engineer objective closure and retirement detection",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:bfba3e57599f4f4c79e75aee94a7a7a59c940fcdbaac2c5a61cb50c59432c10c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bfba3e57599f4f4c79e75aee94a7a7a59c940fcdbaac2c5a61cb50c59432c10c"
+    },
+    "row_sha256": "sha256:988f919e40d6dfdee9dfaa2adff8c0be4fd302e7c9dfb03ee17e2db3588be63b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "BLOCKING: The proposed Engineer hook runs after the closure check, which rejects READY sequences as unfinished; the `ro_conn is None` bypass also leaves no connection for the proposed detector. Only the CLI force path clearly reaches retirement for this case."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "Objective fulfillment persistence",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:c147ae0bd288e4903ecb65bc2de6f90d2df606fee362e77113355f3413942a48",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c147ae0bd288e4903ecb65bc2de6f90d2df606fee362e77113355f3413942a48"
+    },
+    "row_sha256": "sha256:976fe8b5b01b310618d1c568a0ef39160d958e114eca5a33be06328f98a0c7ee",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: The design leaves the fulfillment storage shape undecided and allows the no-work case to omit the field, so the objective’s retirement record and its empty-state semantics are not fully specified."
+  },
+  {
+   "admitted_utc": "2026-12-02T20:54:43.344Z",
+   "affected_component": "READY sequence retirement eligibility",
+   "attempt_id": "at_c90a4e66d147aee123f2b736722a69e2",
+   "consumed_in_cycle": 57,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:eca9f4960b61c154439af4af13953181d94ba87459d181c3c0ee355bd8f45e92",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:eca9f4960b61c154439af4af13953181d94ba87459d181c3c0ee355bd8f45e92"
+    },
+    "row_sha256": "sha256:0eca9f3b8cfbd1e20ab0b22d06665c0a3f20bc6a6e05c675e5ba15dc0e4e39fe",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "statement": "MATERIAL: READY is re-entered after execution, verification, and commit retry paths, but the proposed detector has no attempt-history check. It could retire previously attempted work despite the design’s RETIRED invariant that no attempts exist."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "src/autobot/sequencer.py and src/autobot/models.py",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "external_dependency",
+   "finding_id": "fnd:05aec5c3ca6f0b52be37a0ba8719f4879360b806d687a819d4e5093188d16bb6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:05aec5c3ca6f0b52be37a0ba8719f4879360b806d687a819d4e5093188d16bb6"
+    },
+    "row_sha256": "sha256:040614b8244937b83783f75da07ebf126ec7bfdd4f8463ea8db2f38b86451e36",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "The design requires a new t-s46 READY→RETIRED transition and RETIRED added to SEQUENCE_TERMINAL. Both files are frozen surfaces requiring operator action."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "Driver recovery scan",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:1d18e5b25089428716098c598b92dd7b03aa162bc1184e3afb53fca143e36a94",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1d18e5b25089428716098c598b92dd7b03aa162bc1184e3afb53fca143e36a94"
+    },
+    "row_sha256": "sha256:b17e74ff62816bbb39d07b9b70bbd2d4806926a551d33b1287f5621f56ba88cf",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "The design requires a recovery scan for PENDING retirement decisions at driver startup or step cycle. The driver (driver.py:166-216) does not currently scan for unapplied retirement decisions."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "src/intelligence/coordinator.py",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:68e3887c904bbe685322657421dd9bf31da284af4bb8c62e99f371e647447c0a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:68e3887c904bbe685322657421dd9bf31da284af4bb8c62e99f371e647447c0a"
+    },
+    "row_sha256": "sha256:fbce8f703e54104187bc2bf7539a743621cb3712fc8e1d861e97e9e8ec847cb4",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "ProductionCoordinatorPolicy.evaluate() at coordinator.py:162-164 applies len() to JSON-serialized constraints string rather than decoded list, counting serialized characters. Outside this objective; proposed as an objective candidate (DISCOVERED_BY, ORCHESTRATOR_ELEVATED)."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "src/intelligence/engineer.py:585",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "architectural_defect",
+   "finding_id": "fnd:7139ce9e9162fec3defa161f2f7aa4adab608ffa6ad903cf13c4836ff68e7f43",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:7139ce9e9162fec3defa161f2f7aa4adab608ffa6ad903cf13c4836ff68e7f43"
+    },
+    "row_sha256": "sha256:92c90efa7ccd8b6509c38fe5bed4dbfe5cbc311a8a1e8169e48b94354d3d2b60",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "The ro_conn is None bypass at engineer.py:585 allows objective completion without authority reads. The design requires this bypass to be closed: refuse completion when ro_conn is None, since both retirement and closure require authority context."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "src/intelligence/query.py:318 and src/intelligence/closure.py:72",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:bf3fea2bc12214d776b705fbb32e036af98d3ba4a58ae3b5f8f9bc04e0da8cde",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bf3fea2bc12214d776b705fbb32e036af98d3ba4a58ae3b5f8f9bc04e0da8cde"
+    },
+    "row_sha256": "sha256:f625226a7edec8ded408abb3e5da43f90362ffd8f311cfd1454953510855727b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "The closure predicates must treat RETIRED as organizationally settled. completion_obligations_from_work at query.py:318 currently classifies any state != COMPLETED as unfinished. can_complete_node at closure.py:72 requires state == COMPLETED for TASK_CONTRACT nodes."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "Taskforce READY sequence scanning",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:ce1fadcca40109bae66f21afcb724eae15b578de98b0e00a408b9b3352c4f052",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ce1fadcca40109bae66f21afcb724eae15b578de98b0e00a408b9b3352c4f052"
+    },
+    "row_sha256": "sha256:51c289a7d4c0a08063c42b3f82ada2ee3b77b5a3f487d56b6aff321c50a9ebbb",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "Taskforce.allocate_ready at taskforce.py:847-875 scans all READY sequences without filtering by objective status. After an objective is COMPLETE, a READY sequence that was not retirement-eligible (has prior attempts) remains visible to Taskforce until manually resolved."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:29:24.091Z",
+   "affected_component": "src/intelligence/planstore.py objectives table",
+   "attempt_id": "at_22ffb24c2d93c01fe3a60db655fe2537",
+   "consumed_in_cycle": 60,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:e6381a09ce2d791fd00b0cff0be6c8bd13c5dae2757736b3e81bd018a96921be",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e6381a09ce2d791fd00b0cff0be6c8bd13c5dae2757736b3e81bd018a96921be"
+    },
+    "row_sha256": "sha256:39191064e504097e12517b2e521333ae1b7c913ae0405274294ad04c751b77ae",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "statement": "The objectives table (planstore.py:45-51) has no fulfillment column. The design adds a TEXT column for JSON fulfillment records and augments complete_objective (planstore.py:858) to accept and persist it."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:36:32.908Z",
+   "affected_component": ".autobot/inputs/investigate-constraint-bug.md option (b) caller inventory",
+   "attempt_id": "at_b1ab61171f3432ad94624e025f1e44e8",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:51a21e91cbe470a5c71dfdca503c05daf08f5e5c8bc80445d83cae5ac51c141d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:51a21e91cbe470a5c71dfdca503c05daf08f5e5c8bc80445d83cae5ac51c141d"
+    },
+    "row_sha256": "sha256:6576a9b73f77c062c5e47786885d8f1dbbb08b62ceb953b08a1cc68ea912532b",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "reviewer",
+   "sequence_id": "sq_88177a9b1f12399dfb4affd97a3a110c",
+   "statement": "The inventory categorizes runtime.py:668 and runtime.py:816 as objective() retrievals even though both call active_objectives(), and it omits the active_objectives() call in engineer.py:334."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:36:32.908Z",
+   "affected_component": "E:\\Users\\dimas\\autobot-proof-snapshots\\b27-production",
+   "attempt_id": "at_b1ab61171f3432ad94624e025f1e44e8",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:a3ad0548c09b76d06d55a8fc6ccaa94c934d42bb7b516e904ff41e5146b3b4b3",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a3ad0548c09b76d06d55a8fc6ccaa94c934d42bb7b516e904ff41e5146b3b4b3"
+    },
+    "row_sha256": "sha256:44771d22ca13c726208b9357548b39d879fb7c386cb87f7f7fdb9d3b6ddcb54f",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "reviewer",
+   "sequence_id": "sq_88177a9b1f12399dfb4affd97a3a110c",
+   "statement": "The requested snapshot contains no src directory, so its source files could not be read directly; code claims were checked against the available checkout at the same frozen revision."
+  },
+  {
+   "admitted_utc": "2026-12-02T21:36:32.908Z",
+   "affected_component": "src/intelligence/coordinator.py",
+   "attempt_id": "at_b1ab61171f3432ad94624e025f1e44e8",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:ed4b3d339fe77172fd45f54a6666c05e7e572bca54f4d3f9edea4fa1cc2d6aea",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ed4b3d339fe77172fd45f54a6666c05e7e572bca54f4d3f9edea4fa1cc2d6aea"
+    },
+    "row_sha256": "sha256:efe35429b4f50c95086f66d9a69f5c77299d2cd8f442902516e79f07b6170773",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "role": "reviewer",
+   "sequence_id": "sq_88177a9b1f12399dfb4affd97a3a110c",
+   "statement": "ProductionCoordinatorPolicy.evaluate() applies len() to the raw JSON constraint string returned by PlanStore, so the threshold can depend on serialized character count instead of entry count."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Retirement design citations",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:0504178d8dd879338381acc8b7bd41556e1cdbc9e11a282bbecd6a82c6d5702a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0504178d8dd879338381acc8b7bd41556e1cdbc9e11a282bbecd6a82c6d5702a"
+    },
+    "row_sha256": "sha256:234e0336830152707d45f11df28e0c2f9f19cd91a03f9b69be3ceae47c0de893",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "Some v2 citations point to adjacent but different code: closure.py:72 checks for a missing sequence while the state comparison is at line 74, and cli.py:1029 is inside the force warning rather than the insertion point (.autobot/inputs/retirement-design-v2.part1.md:168-181; src/intelligence/closure.py:69-76; src/intelligence/cli.py:1027-1032)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "READY sequence retirement eligibility",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:07f404423fe606adac374b4e7713bba11ac0063cfb7498cccc967be41728da62",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:07f404423fe606adac374b4e7713bba11ac0063cfb7498cccc967be41728da62"
+    },
+    "row_sha256": "sha256:6adf00494577d0fc38aa4553dd9d4656f6b3e50e12576fba26894d7daf1ce831",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "V2 checks attempt_count only during detection; t-s46's listed guards and recovery retry do not re-check attempts, while t-s08, t-s11, and t-s18 can return attempted sequences to READY (.autobot/inputs/retirement-design-v2.part1.md:98-104; .autobot/inputs/retirement-design-v2.part2.md:31-36; src/autobot/sequencer.py:180-204,355-388,3852-3866,4294-4341)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Objective closure and admission fencing",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:82fcd30f057354c42b4b438987535dbfcfdcd383312fcae45ce1d6dbfb743c39",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:82fcd30f057354c42b4b438987535dbfcfdcd383312fcae45ce1d6dbfb743c39"
+    },
+    "row_sha256": "sha256:deec7ff8cebc81021ac2380fedc7797b03db25aacf5fda9f9dff1f98610b7a64",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "The final re-query leaves an interval before completion, and the CLI's driver-lease check is not atomic with close; a driver can begin admission after the check (.autobot/inputs/retirement-design-v2.part2.md:153-157; docs/architecture/orchestration/RUNBOOK.md:140-147; src/intelligence/cli.py:1013-1032; src/intelligence/driver.py:135-139,181-216)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Retirement decision recovery and authority journal lookup",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:98e17df93151f07265b407bf36c2b439dfd67706ba8e11e59896e19ce6127269",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:98e17df93151f07265b407bf36c2b439dfd67706ba8e11e59896e19ce6127269"
+    },
+    "row_sha256": "sha256:0d9de40d0bbbe5e3ea8faafafd7698e74154f54ba8c91222526b40e9951a665a",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "The v2 recovery query names `transition_records` and a `facts` column, but the journal stores canonical JSON in `transition_journal.payload`, with facts nested in that payload; the post-transition recovery query therefore cannot run as written (.autobot/inputs/retirement-design-v2.part2.md:55-64; src/autobot/journal.py:23-39,42-55)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Taskforce assignment settlement during retirement",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:bfbf35002ab9135465ff8c0b0ae795f1d5cd454f7c37a2c75b288d70c94cd776",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bfbf35002ab9135465ff8c0b0ae795f1d5cd454f7c37a2c75b288d70c94cd776"
+    },
+    "row_sha256": "sha256:88393b654852344a668019c560f45cc5ccc4c7f2be53e4de86108f55f722cc18",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "The v2 cleanup path handles a ConflictError if _drive reaches start_execution, but settlement returns no result when an assignment has no attempt yet, so an interruption after staffing and before _drive can leave the assignment open (.autobot/inputs/retirement-design-v2.part2.md:147-151; src/intelligence/taskforce.py:764-776,868-875,1333-1352; src/intelligence/demonstrations.py:373-380)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Objective completion with unresolved sequences and orchestration nodes",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:d99d9204a2cbd0e96f51f70aa8207a87b41259a48d23cb7d9806db73e21cea4a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:d99d9204a2cbd0e96f51f70aa8207a87b41259a48d23cb7d9806db73e21cea4a"
+    },
+    "row_sha256": "sha256:93baae0f4c7fcb628b67801ae2ce97d29ad74bd14c546c31832680f729438f05",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "V2 allows attempted READY work to remain unresolved and require --force, but Taskforce still scans READY sequences without checking objective status; it also only proposes to relax node eligibility, while pending nodes continue to block closure until explicitly completed (.autobot/inputs/retirement-design-v2.part1.md:168-179; .autobot/inputs/retirement-design-v2.part2.md:165-169; src/intelligence/taskforce.py:847-875; src/intelligence/closure.py:140-152; src/intelligence/orchestrator.py:818-845)."
+  },
+  {
+   "admitted_utc": "2026-12-02T22:35:42.088Z",
+   "affected_component": "Retirement race and closure tests",
+   "attempt_id": "at_bf4184f83b093e0d240b76bf2e172a0d",
+   "consumed_in_cycle": 64,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:ee72d1f651c68b64b9e1505b118d48e46025537fec7194fe6491ef571f21dd7e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ee72d1f651c68b64b9e1505b118d48e46025537fec7194fe6491ef571f21dd7e"
+    },
+    "row_sha256": "sha256:9ad97c8c84cd2536707d2f280e43c14c60e2587176e047ce2d159f0ef309475d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "statement": "Tests 6 and 9 expect objective completion while their sequences remain EXECUTING or READY, but the current closure predicate treats all sequenced work other than COMPLETED as unfinished; Test 8 does not exercise admission after the final re-query (.autobot/inputs/retirement-design-v2.part2.md:141-163; src/intelligence/query.py:318-332)."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "Driver recovery scan",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:003a314fdf7235ace43a4ecdea16e7ae31e2c117de09216a01a70fdc51708f20",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:003a314fdf7235ace43a4ecdea16e7ae31e2c117de09216a01a70fdc51708f20"
+    },
+    "row_sha256": "sha256:b5248c5bf785bb8be7c92f374b7b44f1b19911012a20409d0c5d08d2cc72f4c0",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "The driver (driver.py:166-216) does not currently scan for unapplied retirement decisions. A recovery step is needed at driver startup or in the step cycle to reconcile PENDING decisions against authority state and journal evidence, with re-validation of attempt_count=0 before retry."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/intelligence/coordinator.py",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:14ac8f38cd2defa4a294fa8fb3765d9072c3de177c08bbe217e1967a36e407aa",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:14ac8f38cd2defa4a294fa8fb3765d9072c3de177c08bbe217e1967a36e407aa"
+    },
+    "row_sha256": "sha256:68b8920b6711dd3349e0031d3958dcbfe5c887c855bec006bed86e51c42b09c3",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "ProductionCoordinatorPolicy.evaluate() at coordinator.py:162-164 applies len() to a JSON-serialized constraints string rather than decoding first. The > 3 threshold counts serialized characters, not constraint entries. Outside this objective; proposed as an objective candidate (DISCOVERED_BY, ORCHESTRATOR_ELEVATED)."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/intelligence/taskforce.py allocate_ready",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:313201a1175fe34504bf9671424b5e6f1149ac3026dd2b3bbcb6ee4311bb2d55",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:313201a1175fe34504bf9671424b5e6f1149ac3026dd2b3bbcb6ee4311bb2d55"
+    },
+    "row_sha256": "sha256:c67172eafc6690f3c83f46ffd7efa1c7d7bc002e1f37cb8601023fbe0b584510",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "allocate_ready at taskforce.py:847-875 scans all READY sequences without filtering by objective status. As defense-in-depth, it should skip sequences whose owning objectives are non-ACTIVE, to handle the edge case where --force was used to close an objective with unresolvable READY sequences."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/autobot/sequencer.py and src/autobot/models.py",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "external_dependency",
+   "finding_id": "fnd:47c36a4dd83a2c105655b4bf8f9ba71fbc28051b407be84eb98959d5aec66b99",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:47c36a4dd83a2c105655b4bf8f9ba71fbc28051b407be84eb98959d5aec66b99"
+    },
+    "row_sha256": "sha256:34f9f573e58d34b8e438ea9e261d49172175d6e84a35cbde7127164773a945ba",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "The design requires a new t-s46 READY→RETIRED transition with an attempt_count=0 SQL WHERE subquery guard, and RETIRED added to SEQUENCE_TERMINAL. Both files are frozen authority surfaces requiring operator action to implement."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/intelligence/query.py:318 and src/intelligence/closure.py:74",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:61a9f31abb74bcb3b9b2e6df8a4b5969d5729f5367a97b6e8b00b3cb9e826e59",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:61a9f31abb74bcb3b9b2e6df8a4b5969d5729f5367a97b6e8b00b3cb9e826e59"
+    },
+    "row_sha256": "sha256:7c434d0510c45b5ef7ecb4d2e7e5102b6ef0f72d82f9ba90ba5e7737d05df453",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "The closure predicates must treat RETIRED as organizationally settled. completion_obligations_from_work at query.py:318 classifies any state != COMPLETED as unfinished. can_complete_node at closure.py:74 (not :72, which is the missing-sequence check) requires state == COMPLETED."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/intelligence/planstore.py objectives table",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:aae4720bcff10bcc68d982af0d858e86c9fa4261a28798bbd88ee5f1d3165866",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:aae4720bcff10bcc68d982af0d858e86c9fa4261a28798bbd88ee5f1d3165866"
+    },
+    "row_sha256": "sha256:ef76bb7313347325acb62f5266a5a60b17c6769fc0b92edaef93a92c9e74d32e",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "The objectives table (planstore.py:45-51) has no fulfillment column. The design requires a TEXT column for the JSON fulfillment record and augmentation of complete_objective (planstore.py:858) to persist it."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "Orchestration node completion for retired sequences",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:b9bd3c6265bd823808b4d99779dff978292cc56e5eca506fa8bf5ecbef91583f",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:b9bd3c6265bd823808b4d99779dff978292cc56e5eca506fa8bf5ecbef91583f"
+    },
+    "row_sha256": "sha256:9597871db6e2aaa1e432679c8bb7f70dc26d9cc07a9aaf61a0fc8cefffdf2827",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "Orchestration nodes bound to retired sequences must be explicitly completed after retirement. closure.py:146 blocks on nodes where status not in ('COMPLETED',). _apply_complete_node at orchestrator.py:828-830 calls can_complete_node, which must accept RETIRED (closure.py:74 revised). The retirement procedure must invoke node completion after t-s46 and assignment settlement."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "Assignment settlement during retirement",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:c5ac005416366199a04de48943293f71de5af6c55281edba07ab3591e98cc2af",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c5ac005416366199a04de48943293f71de5af6c55281edba07ab3591e98cc2af"
+    },
+    "row_sha256": "sha256:5b0245383c647065b7ba20d246ed2e566d055f1a6ef89d56a1c6bed02dfad883",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "Staffed-but-unattempted assignments are not settled when their sequence retires. _settle_one at demonstrations.py:378 returns None when no attempt exists. The retirement procedure must explicitly mark these assignments ABANDONED with outcome SEQUENCE_RETIRED."
+  },
+  {
+   "admitted_utc": "2026-12-02T23:18:26.733Z",
+   "affected_component": "src/intelligence/cli.py close-objective path",
+   "attempt_id": "at_b94347d244b55a81e89c86ce6932377f",
+   "consumed_in_cycle": 68,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:e18894e3e26b547e4aaffd1e9e68f73df97b46e5f4712ccecc2cb17f07052e53",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e18894e3e26b547e4aaffd1e9e68f73df97b46e5f4712ccecc2cb17f07052e53"
+    },
+    "row_sha256": "sha256:aea6191f7f1cbdf75887595873b5fd8435b8e3f87e02bbfe49c7c835835bd1c2",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "builder",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "statement": "The CLI objectives --close command must acquire the driver lease (plan.acquire_driver_lease) before retirement and completion to serialize with driver admission. The current lease check at cli.py:1015 is non-atomic with the close (RUNBOOK.md:147). The insertion point for retirement is after line 1030 (end of force warning print), not at line 1029 (inside the warning string)."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Retirement design source citations",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:04d2b338343e0f9a744101ad081340bba115375d643c237fc52a50f1bf91fc8d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:04d2b338343e0f9a744101ad081340bba115375d643c237fc52a50f1bf91fc8d"
+    },
+    "row_sha256": "sha256:d58b431117b37daa4bd8c2048f78ec0b388a6eff98e904557e4348ed250ea594",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "Several citations outside Finding 1 remain off by adjacent lines: the pending-node condition is at closure.py:145, _assert_lease is called at sequencer.py:253, _staff() is called at taskforce.py:869, and driver.step() calls _acquire() at driver.py:171. V3 cites 146, 249, 870 and 170 respectively."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Objective fulfillment recovery",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:1055d12c0c135e126890b9946ff6ed3f39af4f2e0b7bb68ca657eb40c0d89874",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1055d12c0c135e126890b9946ff6ed3f39af4f2e0b7bb68ca657eb40c0d89874"
+    },
+    "row_sha256": "sha256:cd483a54fe5a98c08a6f64aff6e766a3caa06e1368510915b9c6988f378be19e",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "Scenario C says a completion retry after APPLIED decisions records an empty retirement result. That conflicts with the fulfillment contract, where an empty retired_sequences list means no retirement occurred, so a crash before objective completion can erase retired work from the objective record."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Taskforce allocate_ready objective-status filter",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:3349f31d4fc4c54561778dcd660d2af5c19195aec1dbfb7728646bf23dc6ae67",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3349f31d4fc4c54561778dcd660d2af5c19195aec1dbfb7728646bf23dc6ae67"
+    },
+    "row_sha256": "sha256:4d6e3280b165cf4c934fd9261ef8df65a0e92f26b73361fead5702ef701cfb6f",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "Section 10 filters contract_proposals results by objective_status, but contract_proposals selects proposal rows only and the proposals schema has no objective_status field. The shown filter therefore finds no active proposals and skips READY sequences; it needs an explicit objective join or lookup."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Objective closure admission fence",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:3a34f7467639bf7bd9385f7fd3b324598130dda0547f6da5846fb9a588d4252a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3a34f7467639bf7bd9385f7fd3b324598130dda0547f6da5846fb9a588d4252a"
+    },
+    "row_sha256": "sha256:c0f2ff5e77b41f245450b79ed1c8e3884ad5f026b3c7b24f37f0232aac589411",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "The closure fence relies on a driver lease but specifies no expiry or renewal rule. The current driver lease defaults to 3600 seconds, and PlanStore allows a different holder to acquire the lease after expiry, so a long-running step or close can reopen the admission window."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Orchestration node resolution for retired sequences",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:d9809a930ba18fcdfdb2921e3a81d959fb34b98f95c8393061d5fb890c67f930",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:d9809a930ba18fcdfdb2921e3a81d959fb34b98f95c8393061d5fb890c67f930"
+    },
+    "row_sha256": "sha256:912a6e6247393dc611d64419c598232d4f6f76334afcffb193d28a249afb6b9b",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "Section 11 imports Orchestrator and calls an undefined orchestrator variable, while the source method belongs to OrchestrationApplicator. The pseudocode also calls nodes_for_sequence, whereas the existing PlanStore method is node_for_sequence with LIMIT 1."
+  },
+  {
+   "admitted_utc": "2026-12-03T00:29:03.563Z",
+   "affected_component": "Admission-race test specification",
+   "attempt_id": "at_ea75bbb23f8fcaba46efaffc06e77c53",
+   "consumed_in_cycle": 71,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:f0251a631fafdd025849de099db09eeb92c30ffe52812ac9c669968481e22008",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:f0251a631fafdd025849de099db09eeb92c30ffe52812ac9c669968481e22008"
+    },
+    "row_sha256": "sha256:e3eb5a4482994f76e7e3f0e4a665a9aa53f36d54db94dc16270c2890cfdfafe8",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "role": "reviewer",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "statement": "Test 11 describes the final re-query/completion window but does not specify a synchronization point or an actual concurrent admission attempt. It asserts that the lease prevents the race instead of testing that property at the boundary."
+  }
+ ],
+ "generation": "gen:sha256:8451f592a66d9957b5087e6f78184f769e16b4c8a72c8ac8e6bdbe9cb4f149ac",
+ "objective_id": "obj-eng-20261202180811",
+ "package": "scan-package/v1"
+}

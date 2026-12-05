@@ -1,0 +1,312 @@
+{
+ "document": "finding_ownership.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "owners": [
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:0200a0463a41832bb3587c97e068513c0a87df4e3e7bcd400b60cc3bd942e80e",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0200a0463a41832bb3587c97e068513c0a87df4e3e7bcd400b60cc3bd942e80e"
+    },
+    "row_sha256": "sha256:8186f79430ca78ed9b7933f226efe870befbbb623cc034856e1a8891297ddaef",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:0e1b76892f3c59041adc3a6c0eeb8ba50cf9c59d56595052585aca7f80e2c5e9",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0e1b76892f3c59041adc3a6c0eeb8ba50cf9c59d56595052585aca7f80e2c5e9"
+    },
+    "row_sha256": "sha256:2a3f91bc1304ce1cec8fdf684497d5ca3312a1b8d99f66acd17f7f5c69f84670",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:1357b08e6414d4c540c838c6c34276ea930b9f0a75c10c9a8a5dec18f44d59ee",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1357b08e6414d4c540c838c6c34276ea930b9f0a75c10c9a8a5dec18f44d59ee"
+    },
+    "row_sha256": "sha256:ca3242c99c897eb69c60fba20a6ba8b270bf838e0a302791d160fd8b11e9572e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:1729ebcf1fa5ba366ecfcb81a48cb13e05b1c547f9ee8d942f6de37fe8668b96",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1729ebcf1fa5ba366ecfcb81a48cb13e05b1c547f9ee8d942f6de37fe8668b96"
+    },
+    "row_sha256": "sha256:3c594c1fc7ea7d0b617c807c84c4f5f646580a0fa9589b9d9d7204249e4e463e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:231678cc9515b43fc3b29415ec5913ef6b01ad7bd29733ddfa40ec6dc418e1aa",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:231678cc9515b43fc3b29415ec5913ef6b01ad7bd29733ddfa40ec6dc418e1aa"
+    },
+    "row_sha256": "sha256:c4eb9eba36820cdd4c0c0d8f56a1cd05cb6d8ec0620cf97a5f0d99c09efd6d91",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:2fec6900c100c7f92d9c2fbc54591a0551be5483561149eabfe255ed74c3afc3",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:2fec6900c100c7f92d9c2fbc54591a0551be5483561149eabfe255ed74c3afc3"
+    },
+    "row_sha256": "sha256:f8ffab3de1a3ea34ef278c28b0dcbb8decdd3015edf23ca64dbea7d139e56a2d",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:8d453410f7e21b530e5bc1c81f9ed8b45f7e802bfa81fbc5dd3658cc0091096d",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8d453410f7e21b530e5bc1c81f9ed8b45f7e802bfa81fbc5dd3658cc0091096d"
+    },
+    "row_sha256": "sha256:944901ea6d0ce97ae1d195e45643cb960196b374bc6975a46f606956b132e21c",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:8f98a681f8d71d6160f18ad2ecc8d07068fe1d4ac016205e30bb63e149708ae6",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8f98a681f8d71d6160f18ad2ecc8d07068fe1d4ac016205e30bb63e149708ae6"
+    },
+    "row_sha256": "sha256:4f7ea23b304fedc9bf34b33719e3bb51110bb4307705c40133bb3bbfef7da39f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:9aca1e183f091a37cf548e54f2fc3c14c0daf41053dd9f79999a6ba2d684e00d",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:9aca1e183f091a37cf548e54f2fc3c14c0daf41053dd9f79999a6ba2d684e00d"
+    },
+    "row_sha256": "sha256:d157100babdb9593d1aacca225b39892382b7c1f6593921292d9b0d9410ffed6",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:ac4f2e90b55a3a627684e27e5920ad694850222b4ed17b6eb910da9591b1399d",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ac4f2e90b55a3a627684e27e5920ad694850222b4ed17b6eb910da9591b1399d"
+    },
+    "row_sha256": "sha256:e585a04c06f342e6a785ac9d78cfce5bd8feb5b47848edf5f5b1a1725edd54f5",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:ac70466c6c512c7a76b345cebb8fb1332fa87dd510188e0264d870e53702f551",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ac70466c6c512c7a76b345cebb8fb1332fa87dd510188e0264d870e53702f551"
+    },
+    "row_sha256": "sha256:109206f1df7dd983951898923a2e34dde60e1242102891777693b9715a3dd38e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T19:56:30.851Z",
+   "finding_id": "fnd:c1eab47451a41641afdd764e858e4a09f8a7c015c9c886b7a8c9a1eb562c6233",
+   "objective_id": "obj-sr7b-20261204193714",
+   "orchestration_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "owner": "ENGINEER@obj-sr7b-20261204193714",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c1eab47451a41641afdd764e858e4a09f8a7c015c9c886b7a8c9a1eb562c6233"
+    },
+    "row_sha256": "sha256:177ffe14869a537b495709309b7afa5c6f3138cb42e78f72ebb9104bbb555f11",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:164"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T20:14:50.132Z",
+   "finding_id": "fnd:62dd4709cc451d73f54dc5e33f14784631c6ab5943b1820838ad69fce914f468",
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "orchestration_id": "run_7aa7965bc706099dc86946211d32aa1a",
+   "owner": "ORCHESTRATOR@run_7aa7965bc706099dc86946211d32aa1a",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:62dd4709cc451d73f54dc5e33f14784631c6ab5943b1820838ad69fce914f468"
+    },
+    "row_sha256": "sha256:a7ac99fc919ef55805645523da80d1797535449f83caab364210c38195d27a8f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:f9238d40d0bdb263b5e41d243540488fd96f7c1fcf27fce24284fc37c00c3989"
+    ]
+   ]
+  }
+ ],
+ "package": "scan-package/v1",
+ "unowned": []
+}

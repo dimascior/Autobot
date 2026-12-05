@@ -1,0 +1,7 @@
+2be7bbd1dfe83bccbaeacc6eef9393e613a76d53
+refs/heads/autobot/research-org-b15-b22
+90e9730495a9f139b0b4115cb21c6df0952bfac4
+2be7bbd refs/heads/main@{2026-12-03 23:03:29 -0500}: 
+3257db5 refs/heads/main@{2026-12-03 01:34:22 -0500}: 
+202d25f refs/heads/main@{2026-11-25 17:55:11 -0500}: commit: reset: fix routing validation and lock handling for clean reset
+A	docs/notes/o18-retry.md

@@ -22,7 +22,8 @@ import json
 
 from .orchestrator import (
     OrchestratorPolicy,
-    validate_orchestration_decisions,
+    _backfill_context,
+    decision_problem,
     ORCHESTRATOR_DECISION_CLASSES,
     REALIZATION_KINDS,
 )
@@ -67,6 +68,15 @@ CREATE_NODE: one unit of work.
     OBSERVATION, ARTIFACT_PRODUCTION, EXTERNAL_EFFECT (read-only research
     only observes); identity is a path, a database file or an address;
     constraints is an object and may be {}.
+  parts (optional): the unit's independent items (operations, seeds,
+    files or questions), as a list of objects. Each has "name" (a short
+    lowercase key, unique in the unit) and, as they apply, "purpose" (what
+    the item establishes), "expected_result" (what the result must hold
+    for it), "acceptance" (how to tell it is done), "scope" (where it
+    applies), "depends_on" (names of this unit's parts it needs first) and
+    "order". "replaces": "<unit key>/<part name>" takes over a part of a
+    retired unit. Each part is recorded with its own identity, the session
+    is given exactly these parts, and it reports each one.
 
 ADD_EDGE: a dependency between two units.
   source_node, target_node (required): node keys. The target needs the
@@ -83,9 +93,34 @@ REQUEST_ENGINEERING_DECISION: a technical question for the Engineer.
   node_id (required): the key of the unit it concerns.
   question (required).
 
+REQUEST_RESEARCH: a research question for the research streams. Each stream
+  is its own read-only session that collects evidence from one kind of
+  source. What they report comes back to you, and to the Engineer, under
+  "## Research" as a corroboration view: which streams support or
+  contradict each subquestion, over how many kinds of evidence and how many
+  distinct sources. It is evidence for your reasoning, never authority.
+  question_key (required): a short lowercase key, unique in the run.
+  question (required): what the run needs to know.
+  subquestions (required): 1 to 8 questions, as {"key": "q1", "text":
+    "..."}; each is answered by every stream.
+  streams (required): "all", "internal", "browser", or a list of names.
+    Internal: documentation, history, source, state, evidence, runtime,
+    resources, requirements, tester, challenge. Browser (web): web_primary,
+    web_technical, web_field. Pick the streams the question needs.
+  question_type (optional): CURRENT_BEHAVIOR (default),
+    INTENDED_REQUIREMENT, PRODUCTION_HISTORY or EXTERNAL_PROMISE: which
+    evidence counts most.
+  evidence_priorities (optional): a list of what evidence you value most.
+  Research spends its own budget, shown under "## Research", never the
+  objective's contracts or attempts. A research stream's unit needs no
+  review and does not hold the run open: retire a stuck one when the run
+  can do without it. A finding that rests only on web sources needs local
+  evidence before it changes code.
+
 COMPLETE_RUN: the objective is achieved; every unit is complete or retired,
-  and every research result that was not retired has a review that
-  examined it and accepts it (ACCEPT or ACCEPT_WITH_NOTES).
+  and every research result that was not retired, and every source change
+  you had reviewed, has a review that examined it and accepts it (ACCEPT or
+  ACCEPT_WITH_NOTES).
   orchestration_id (required): the run's id, as the view lists it.
   rationale (required).
 
@@ -106,6 +141,8 @@ REVISE_UNIT: give the unit a new instruction. The Engineer assesses it
   description (required): the new instruction, as for CREATE_NODE.
   capability, organizational_role (optional): when the unit needs another
     pair.
+  parts (optional): the unit's parts restated, as for CREATE_NODE. A part
+    named again keeps its identity; a part left out is dropped.
   rationale (required): what was wrong with the old instruction.
 
 RETIRE_UNIT: give the unit up. Its reviews are retired with it, and the
@@ -146,6 +183,32 @@ unit's instruction caused it, or that it is outside what the organization
 may change, REVISE_UNIT or RETIRE_UNIT. "Open engineering problems" lists
 what a new unit on the same route would still hit.
 
+A unit "verified, awaiting publication authority" (O19) is not stuck: its
+change passed verification, and publishing it needs a publication permit,
+which is granted on the authority plane and never by a decision. It takes
+no decision of yours (a retry, revision or retirement of it is refused),
+and the run waits for it: once a permit is granted, the same verified
+change is published and the units after it proceed.
+
+A unit whose "publication refused" (O20) is stuck: the branch had moved past
+the commit its verified change was made from (or would not move), so nothing
+was published and nobody can publish that change. RETRY_UNIT runs the same
+contract again from the branch as it is now, REVISE_UNIT gives it a new
+description, RETIRE_UNIT gives it up. What used its result, its reviews
+included, runs again with the new one.
+
+In work the standing engineering objective received (a fix of Autobot's own
+code), a source change must be reviewed, and its review comes first: it
+examines the verified change before it is published, and the organization's
+registered allowance publishes only a change its review accepted. Plan the
+review with REQUEST_REVIEW as always. Until the change is verified the review
+waits ("waiting for staffing"), and while it runs the change shows as
+"verified, awaiting publication authority"; neither takes a decision. A
+change its review rejected is "review rejected" (O15) whether or not it is
+published: REVISE_UNIT, REQUEST_REVIEW for a second review when the first was
+mistaken, or RETIRE_UNIT. A fix never changes a frozen authority surface: a
+session whose change does finishes without a candidate (O18).
+
 When the view says "The run cannot move by itself", every remaining unit
 is stuck and nothing is coming: retire what the run can do without and
 complete the run, or give the decisions that move it. If you give none,
@@ -158,8 +221,8 @@ Rules:
 2. A unit that combines other units' results (a synthesis) has an ADD_EDGE
    from each of them.
 3. Research results are independently reviewed (REQUEST_REVIEW) before the
-   run completes, and a result its review rejected is revised, run again,
-   reviewed again or retired.
+   run completes, and a result or a source change its review rejected is
+   revised, run again, reviewed again or retired.
 4. Never name a provider, a model, a specialist or a route, and never say
    how a session should work or which tools it uses: that is decided
    elsewhere.
@@ -169,7 +232,48 @@ Rules:
    the operator: decide what the run needs with the decisions you have,
    and base each decision on the cause the view states, not on a guess.
 7. A decision the view lists as refused was not applied; its reason says
-   why. Decide again only if something has changed.
+   why. One refused as not well formed: give it again, written as the
+   reason says. Decide any other again only if something has changed.
+8. A unit whose parts are independent and many is better as several
+   units. Declare parts on every research unit that has them.
+9. A plan is admitted only when the run's whole work graph fits the
+   objective's budget; the view shows each budget projection. A refused
+   plan created none of its units: plan again within what remains.
+10. Every message in your mailbox is closed by a decision: answered
+   (SEND_MESSAGE with in_reply_to and a body: the answer goes to whoever
+   sent it, and for a forwarded message to the session that first sent
+   it), acknowledged with a reason (ACKNOWLEDGE with message_ids and a
+   reason), or forwarded to the Engineer when it is about engineering:
+   the instruction's sources, the procedure or the environment
+   (FORWARD_MESSAGE with message_id and a reason). Mail informs your
+   decisions; it changes nothing by itself: a change to the graph or a
+   unit is its own decision. Nothing waits for mail, and nobody outside
+   the organization answers it.
+11. SEND_MESSAGE may also ask the Engineer ("to": "ENGINEER", kind
+   QUESTION), or tell a scope a NOTICE: "scope" "unit" with the unit's
+   key as "target", "line" with "capability:role", or "run". A notice
+   stays in effect for a bounded time; renew it ("renews": notice id) or
+   withdraw it ("withdraws": notice id, with a "reason") when the fact it
+   states changes. A message never names a provider, model, route or
+   specialist, never carries a credential, and never changes a unit's
+   task: revise the unit for that.
+12. A pace or deadline message from the driver says which units run long
+   and what they block. Decide from the view, not from guesses about
+   speed.
+13. A finding of this run that reveals work OUTSIDE its objective is not a
+   unit of this run. Propose it as an objective candidate:
+   {"class": "PROPOSE_OBJECTIVE", "candidate": {"proposed_text": "<the new
+   objective's text>", "proposed_realization": "DIRECT" |
+   "ENGINEER_ELEVATED" | "ORCHESTRATOR_ELEVATED", "design_constraints":
+   [...], "target": {"component": "<path or subsystem>", "requirements":
+   [...]}, "scope_delta": "<why it is not this objective's work>",
+   "relation": "DISCOVERED_BY" | "REQUIRED_BY", "finding_ids":
+   ["<finding id from the view>", ...]}}. Admission, not you, decides
+   whether it becomes a new objective or joins an equivalent one; the view
+   lists the candidates already proposed. REQUIRED_BY only when this
+   objective cannot be fulfilled without that work. Design constraints only
+   with ENGINEER_ELEVATED, whose planner reads them; every other objective's
+   rules go in its text, in full.
 """
 
 # The answer an unusable reply is returned with, once (the Engineer's rule
@@ -222,6 +326,19 @@ def _render_orchestrator_view(view):
                 run.get("orchestration_id", "?"),
                 run.get("mode", "?"),
                 run.get("status", "?")))
+            # PROP-36: the budget projections the run's plans were
+            # admitted or refused on, newest last.
+            for p in run.get("projections") or []:
+                line = ("  budget projection %s: %s units %s; needs %s;"
+                        " remaining %s" % (
+                            p.get("projection_id", "?"),
+                            p.get("verdict", "?"),
+                            ", ".join(p.get("new_units") or []) or "-",
+                            json.dumps(p.get("need"), sort_keys=True),
+                            json.dumps(p.get("headroom"), sort_keys=True)))
+                if p.get("reason"):
+                    line += " (%s)" % p["reason"]
+                prompt_parts.append(line)
 
     verdicts = {}
     for binding in data.get("engineering_bindings", []) or []:
@@ -246,6 +363,11 @@ def _render_orchestrator_view(view):
                     nd.get("organizational_role") or "-",
                     nd.get("status", "?"),
                     verdicts.get(nd.get("node_id"), "-")))
+            # PROP-36: the unit's declared parts and their plan status.
+            if nd.get("parts"):
+                prompt_parts.append("  parts: %s" % ", ".join(
+                    "%s (%s)" % (p.get("name", "?"), p.get("status", "?"))
+                    for p in nd["parts"]))
 
     if edges:
         prompt_parts.append("\n## Edges\n")
@@ -299,9 +421,18 @@ def _render_orchestrator_view(view):
                     earlier.get("judgment", "?"),
                     (" and found: %s" % _findings_words(earlier["findings"]))
                     if earlier.get("findings") else "")
-            line += "; you may decide: %s" % (
-                ", ".join(oc.get("permits") or []) or
-                "nothing (it follows the unit it waits on)")
+            if oc.get("resolution_class") == "AUTHORITY":
+                # O19 (D-TF-92): verified work at the publication boundary.
+                line += ("; you may decide: nothing (it waits for a %s on"
+                         " the authority plane; once one is granted, the"
+                         " same verified candidate is published and the"
+                         " units after it proceed)"
+                         % (oc.get("authority_requirement")
+                            or "publication permit"))
+            else:
+                line += "; you may decide: %s" % (
+                    ", ".join(oc.get("permits") or []) or
+                    "nothing (it follows the unit it waits on)")
             prompt_parts.append(line)
 
     open_problems = data.get("open_problems", []) or []
@@ -326,12 +457,38 @@ def _render_orchestrator_view(view):
             " decisions that move it. Units still stuck after this answer"
             " are retired and the run completes with its gaps named.")
 
+    # PROP-34, PROP-40: the run's mailbox, each open message with its
+    # sender by role and unit (never by specialist), and the notices in
+    # effect with the time each has left.
+    mail_view = data.get("mail") or {}
+    if mail_view.get("messages"):
+        prompt_parts.append("\n## Mail\n")
+        for m in mail_view["messages"]:
+            prompt_parts.append("- %s from %s: %s%s%s%s%s\n  %s" % (
+                m.get("message_id"), m.get("sender_words") or m.get(
+                    "sender"), m.get("kind"),
+                " \"%s\"" % m["subject"] if m.get("subject") else "",
+                " (in reply to %s)" % m["in_reply_to"]
+                if m.get("in_reply_to") else "",
+                " (forwarding %s, first sent by %s)" % (
+                    m["forward_of"], m.get("first_sender_words") or "?")
+                if m.get("forward_of") else "",
+                "; it asks a response" if m.get("requires_response")
+                else "",
+                (m.get("body") or "")[:1500]))
+    if mail_view.get("notices"):
+        prompt_parts.append("\n## Your notices in effect\n")
+        for n in mail_view["notices"]:
+            prompt_parts.append("- %s to %s %s, %d minutes left: %s" % (
+                n.get("notice_id"), n.get("scope"), n.get("target"),
+                n.get("minutes_left", 0), (n.get("body") or "")[:300]))
+
     refusals = data.get("refusals", []) or []
     if refusals:
         prompt_parts.append("\n## Refused decisions\n")
         for r in refusals:
             prompt_parts.append("- %s %s: %s" % (
-                r.get("class", "?"), r.get("node_key", "?"),
+                r.get("class", "?"), r.get("node_key") or "-",
                 (r.get("reason") or "")[:400]))
 
     findings = data.get("findings", [])
@@ -344,6 +501,42 @@ def _render_orchestrator_view(view):
                     f.get("finding_class", "?"),
                     f.get("significance", "?"),
                     (f.get("statement") or "")[:300]))
+
+    # OBJECTIVE_CANDIDATE (work order 2026-12-02, phase 10): the
+    # candidates already proposed from this run's objective.
+    follow_on = data.get("follow_on") or []
+    if follow_on:
+        prompt_parts.append("\n## Objective candidates already proposed\n")
+        for c in follow_on:
+            prompt_parts.append("- %s (%s, %s%s): %s" % (
+                c.get("candidate_id"), c.get("relation"), c.get("status"),
+                " -> %s" % c["objective_id"] if c.get("objective_id")
+                else "", (c.get("objective") or "")[:200]))
+
+    # Work order 7: what the run's research streams reported, as compact
+    # corroboration views, and the research capacity and budget.
+    research = data.get("research") or {}
+    if research:
+        prompt_parts.append("\n## Research\n")
+        cap = research.get("capacity") or {}
+        lines = []
+        for kind in ("INTERNAL", "BROWSER"):
+            c = cap.get(kind) or {}
+            if c.get("capacity"):
+                lines.append("%s streams: %d of %d sessions free" % (
+                    kind.lower(), c.get("free", 0), c["capacity"]))
+        budget = research.get("budget") or {}
+        limits, used = budget.get("limits") or {}, budget.get("used") or {}
+        if limits:
+            lines.append(
+                "Research budget (apart from the engineering budget):"
+                " %d of %d questions asked; %d of %d packets"
+                % (used.get("questions", 0), limits.get("max_questions", 0),
+                   used.get("packets", 0), limits.get("max_packets", 0)))
+        prompt_parts += lines
+        for v in research.get("views") or []:
+            prompt_parts.append("")
+            prompt_parts.append(v.get("text") or "")
 
     taskforce = data.get("taskforce", {})
     if taskforce:
@@ -360,6 +553,27 @@ def _render_orchestrator_view(view):
                 if caps:
                     prompt_parts.append("Capabilities: %s" %
                                         ", ".join(sorted(caps)))
+        # PROP-46 (DEC-56): capacity by pool, never by name. A pool is one
+        # worker's sessions, shown once however many kinds it offers.
+        capacity = taskforce.get("capacity") or {}
+        if capacity.get("pools") or capacity.get("none_offered"):
+            prompt_parts.append("\n## Capacity\n")
+            for pool in capacity.get("pools") or []:
+                prompt_parts.append("Pool %d: %d of %d sessions free; offers %s"
+                                    % (pool["pool"], pool["free"],
+                                       pool["total"], ", ".join(
+                                           "%s:%s (%s)" % (
+                                               k["capability"], k["role"],
+                                               "inside" if k["inside"]
+                                               else "outside")
+                                           for k in pool["kinds"])))
+            for kind in capacity.get("none_offered") or []:
+                prompt_parts.append("No pool offers %s:%s." % (
+                    kind["capability"], kind["role"]))
+            if capacity.get("outside_specialists_headroom") is not None:
+                prompt_parts.append(
+                    "Outside specialists left in this objective's budget:"
+                    " %s" % capacity["outside_specialists_headroom"])
 
     prompt_parts.append(
         "\n## Decision Classes\n"
@@ -369,7 +583,8 @@ def _render_orchestrator_view(view):
         "BIND_NODE_TO_PROJECT, COMPLETE_NODE, COMPLETE_RUN, "
         "RESTRUCTURE_RUN, REQUEST_ENGINEERING_DECISION, "
         "REQUEST_CAPABILITY, REQUEST_REVIEW, RETRY_UNIT, REVISE_UNIT, "
-        "RETIRE_UNIT\n")
+        "RETIRE_UNIT, SEND_MESSAGE, ACKNOWLEDGE, FORWARD_MESSAGE, "
+        "PROPOSE_OBJECTIVE\n")
 
     prompt_parts.append(
         "\nReturn a JSON array of decisions. "
@@ -423,16 +638,45 @@ def _parse_decisions(text):
         return None
 
 
-def _problems(decisions):
+NOT_A_DECISION = "NOT_A_DECISION"
+
+
+def _entries(decisions):
+    """A parsed answer as decisions: an entry that is not an object, or
+    names no class, is one nobody can apply (D-TF-109: it is refused with
+    the reason, never dropped)."""
+    out = []
+    for decision in decisions:
+        if not isinstance(decision, dict):
+            out.append({"class": NOT_A_DECISION,
+                        "entry": str(decision)[:300]})
+        elif not isinstance(decision.get("class"), str):
+            out.append(dict(decision, **{"class": NOT_A_DECISION}))
+        else:
+            out.append(decision)
+    return out
+
+
+def _problems(decisions, objectives):
     """What makes a parsed answer unusable: an entry that is not an object,
-    or a decision class nobody can apply."""
+    a decision class nobody can apply, or a decision that is not well formed
+    (D-TF-109), as the application would read it."""
     problems = []
     for index, decision in enumerate(decisions):
         if not isinstance(decision, dict):
             problems.append("entry %d is not an object" % index)
-        elif decision.get("class") not in ORCHESTRATOR_DECISION_CLASSES:
+            continue
+        if not isinstance(decision.get("class"), str) or \
+                decision["class"] not in ORCHESTRATOR_DECISION_CLASSES:
             problems.append("entry %d has unknown class %r"
                             % (index, decision.get("class")))
+            continue
+        read = dict(decision)
+        _backfill_context([read], objectives)
+        why = decision_problem(read)
+        if why is not None:
+            problems.append("entry %d (%s) is not well formed: %s"
+                            % (index, decision["class"], why))
     return problems
 
 
@@ -469,9 +713,10 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
     def interpret(self, view):
         """Invoke Opus to interpret the organizational state and
         return typed orchestration decisions. An unusable answer (no JSON
-        array, an entry that is not a decision, an unknown class) is
-        returned to the model once with its problems; what still cannot
-        be used is dropped."""
+        array, an entry that is not a decision, an unknown class, a decision
+        that is not well formed) is returned to the model once with its
+        problems; an entry that still cannot be used is kept, and refused
+        with the reason (D-TF-109)."""
         prompt = _render_orchestrator_view(view)
         self._last_prompt = prompt
 
@@ -488,7 +733,8 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
 
         raw_decisions = _parse_decisions(response)
         problems = (["it held no JSON array of decisions"]
-                    if raw_decisions is None else _problems(raw_decisions))
+                    if raw_decisions is None
+                    else _problems(raw_decisions, view.objectives))
         if problems:
             try:
                 response = reasoner(SECOND_TRY % ("; ".join(problems),
@@ -497,24 +743,7 @@ class OpusOrchestratorPolicy(OrchestratorPolicy):
             except Exception:
                 return []
             raw_decisions = _parse_decisions(response)
-        if not raw_decisions:
-            return []
-
-        valid = []
-        for d in raw_decisions:
-            if not isinstance(d, dict):
-                continue
-            cls = d.get("class")
-            if cls not in ORCHESTRATOR_DECISION_CLASSES:
-                continue
-            valid.append(d)
-
-        try:
-            validated = validate_orchestration_decisions(valid)
-        except Exception:
-            return valid
-
-        return validated
+        return _entries(raw_decisions or [])
 
     def should_delegate_to_engineer(self, view, project):
         """The Opus Orchestrator explicitly delegates to the Engineer

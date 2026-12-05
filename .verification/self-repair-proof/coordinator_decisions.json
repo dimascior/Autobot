@@ -1,0 +1,128 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-03T20:18:00.480Z",
+   "decision_id": "cd_a576af43e8132f22e2b75535801fcca2",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 4,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [
+      "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+      "Every claim about the code cites path:line in the working directory.",
+      "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose text is the objective's passage between its two lines of dashes, word for word, and which states no design constraints."
+     ],
+     "constraints_sha256": "sha256:cc8b864e621fd94c4bc2572332fcc5eed30411520b91007e6c9dcd11ded21bb5",
+     "objective_id": "obj-sr-20261203201758",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Review Autobot's objective admission against one requirement, and have the defects it finds fixed as an objective of its own.\n\nThe requirement (D-TF-95): a completed objective must not hide a later recurrence of the problem it answered, and is not answered again for evidence it already answered. It concerns an admitted ObjectiveCandidate that names the same problem (the same dedup key) as an earlier promoted candidate whose objective is now COMPLETE. If it rests on a finding admitted after that completion, the admission makes the recurrence visible as new work: a new objective, with a durable record that says it is a recurrence. If every finding it rests on was admitted at or before that completion, nothing has recurred: it is linked to the completed objective, and its decision says that the completed result is reused. Deduplication of the same problem while its objective is still open stays as it is.\n\nPlan one read-only investigation unit, and nothing else in this objective. It reads src/intelligence/candidates.py (admit_candidates, _admit, dedup_key), src/intelligence/planstore.py (add_objective), src/intelligence/test_candidate_recurrence.py and tests/autobot/test_objective_candidates.py in its working directory. It follows what admit_candidates does, step by step, with a candidate whose dedup key an earlier candidate promoted to the objective \"obj-cand-\" followed by the first 16 hex characters of that key, when that objective is COMPLETE, in two cases: the new candidate rests on a finding admitted after the completion; and every finding it rests on was admitted before the completion. For each case it says which objective the candidate gets, which status and note it is decided with, and which durable record says whether it is a recurrence. It reports, as findings of class implementation_defect citing path:line, every way admit_candidates violates the requirement. Its instruction asks for those findings only; it proposes no change.\n\nWhen the unit's findings reach you, propose the fix as one objective candidate built from them, and plan nothing more in this objective:\n- relation REQUIRED_BY: this objective is fulfilled only once the fix is;\n- proposed realization ORCHESTRATOR_ELEVATED: the fix needs no design, its rules are stated;\n- no design constraints: the rules are part of the objective's own text, which every planner, builder and reviewer of it reads;\n- target component src/intelligence/candidates.py, requirements [\"D-TF-95\"];\n- proposed text: everything between the two lines of dashes, word for word.\n\n----------------------------------------------------------------\nFix the objective admission so that a recurrence after a COMPLETE objective is recorded, and evidence a COMPLETE objective already answered makes no new one (D-TF-95). Plan exactly one source-modifying unit, which changes src/intelligence/candidates.py and src/intelligence/test_candidate_recurrence.py and no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule, by reading the code and by following one recurrence and one candidate with older findings through admit_candidates step by step, and judges REJECT only when a rule is not met, naming the rule; anything else is a note beside ACCEPT_WITH_NOTES.\n\nRule 1. In admit_candidates, when earlier candidates with the same dedup_key were promoted (MINTED or LINKED), take the objective that the newest of them names (newest by decided_utc, then candidate_id), whatever that objective's status is.\nRule 2. If that objective's status is COMPLETE, its completed_utc is set, and at least one of this candidate's findings was admitted (findings.admitted_utc) after that completed_utc, the candidate is a recurrence: mint a new objective whose id is \"obj-cand-\" followed by the first 16 hex characters of the dedup_key after \"ock_\", then \"-r\" and n, where n is 1 plus the number of distinct objectives already promoted for this dedup_key; give it the candidate's text, realization and design constraints; decide the candidate MINTED with that objective; and relate it to the parent as the candidate declares. This replaces the \"-1\", \"-2\" ids the code makes now.\nRule 3. Record each recurrence in a new append-only table objective_recurrences, created on first use, with the columns recurrence_id (\"rc_\" followed by the first 32 hex characters of the sha256 of the candidate id), candidate_id, dedup_key, prior_objective_id, prior_completed_utc, finding_id (the earliest of the candidate's findings admitted after the completion, by admitted_utc then finding_id), finding_admitted_utc, objective_id (the new objective) and created_utc. The row is written in the transaction that decides the candidate and records its relation (the function _admit).\nRule 4. Otherwise decide as the code did before the recurrence change: LINKED to the objective of Rule 1, or REFUSED when that objective is the candidate's parent. When that objective is COMPLETE, the LINKED decision's note says that the completed objective's result is reused.\nRule 5. The tests are in src/intelligence/test_candidate_recurrence.py, rewritten: self-contained (the standard library, unittest, and modules of the intelligence package only; a real intelligence.planstore.PlanStore on a temporary file, not a stand-in for it), one per case: the same problem while its objective is ACTIVE is LINKED; a recurrence after the objective is COMPLETE mints the \"-r2\" objective and records its recurrence row, every column of it checked; a second recurrence after the \"-r2\" objective completes mints the \"-r3\" objective; findings that were all admitted before the completion are LINKED with the reuse note, with no recurrence row and no new objective; admitting again changes nothing. In each, the earlier objective is made by admit_candidates itself, with the id it gives, and each finding has an admitted_utc before or after the completion as its case needs. The second, third and fourth of these tests fail on the code before the change.\nRule 6. No other file changes, and the change leaves no unused import or function.\n----------------------------------------------------------------\n\nComplete this objective's project once the candidate is proposed.\n"
+    },
+    "input_digest": "8631e17d52a5f5869f9f228bbacecc0c57bdd4df252eb015d68d0ef0ac284ef3",
+    "input_id": "cd_a576af43e8132f22e2b75535801fcca2",
+    "input_sha256": "8631e17d52a5f5869f9f228bbacecc0c57bdd4df252eb015d68d0ef0ac284ef3",
+    "objective_id": "obj-sr-20261203201758",
+    "recorded_utc": "2026-12-03T20:18:00.480Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_a576af43e8132f22e2b75535801fcca2"
+     },
+     "row_sha256": "sha256:318b10105c31853f4eabc4c81ab36b98c2cf11dbeb925503612f2792e0aea294",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "8631e17d52a5f5869f9f228bbacecc0c57bdd4df252eb015d68d0ef0ac284ef3",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_a576af43e8132f22e2b75535801fcca2]"
+   },
+   "objective_id": "obj-sr-20261203201758",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_a576af43e8132f22e2b75535801fcca2"
+    },
+    "row_sha256": "sha256:007dfc1e379a94d2a085bb75e454d90bc61228aadcf9bacc95051128a0615235",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-03T20:58:44.821Z",
+   "decision_id": "cd_dac8588424b9327098630665ab8e8485",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 1,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "candidate:oc_9dea0d3c7b4eb4b74a3dbaeb23bb34c1",
+     "budget": {
+      "max_attempts": 24,
+      "max_contracts": 12,
+      "max_outside_specialists": 6,
+      "max_repairs": 6,
+      "max_retention_decisions": 12
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-cand-c00be70f04329bac",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Fix the objective admission so that a recurrence after a COMPLETE objective is recorded, and evidence a COMPLETE objective already answered makes no new one (D-TF-95). Plan exactly one source-modifying unit, which changes src/intelligence/candidates.py and src/intelligence/test_candidate_recurrence.py and no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule, by reading the code and by following one recurrence and one candidate with older findings through admit_candidates step by step, and judges REJECT only when a rule is not met, naming the rule; anything else is a note beside ACCEPT_WITH_NOTES.\n\nRule 1. In admit_candidates, when earlier candidates with the same dedup_key were promoted (MINTED or LINKED), take the objective that the newest of them names (newest by decided_utc, then candidate_id), whatever that objective's status is.\nRule 2. If that objective's status is COMPLETE, its completed_utc is set, and at least one of this candidate's findings was admitted (findings.admitted_utc) after that completed_utc, the candidate is a recurrence: mint a new objective whose id is \"obj-cand-\" followed by the first 16 hex characters of the dedup_key after \"ock_\", then \"-r\" and n, where n is 1 plus the number of distinct objectives already promoted for this dedup_key; give it the candidate's text, realization and design constraints; decide the candidate MINTED with that objective; and relate it to the parent as the candidate declares. This replaces the \"-1\", \"-2\" ids the code makes now.\nRule 3. Record each recurrence in a new append-only table objective_recurrences, created on first use, with the columns recurrence_id (\"rc_\" followed by the first 32 hex characters of the sha256 of the candidate id), candidate_id, dedup_key, prior_objective_id, prior_completed_utc, finding_id (the earliest of the candidate's findings admitted after the completion, by admitted_utc then finding_id), finding_admitted_utc, objective_id (the new objective) and created_utc. The row is written in the transaction that decides the candidate and records its relation (the function _admit).\nRule 4. Otherwise decide as the code did before the recurrence change: LINKED to the objective of Rule 1, or REFUSED when that objective is the candidate's parent. When that objective is COMPLETE, the LINKED decision's note says that the completed objective's result is reused.\nRule 5. The tests are in src/intelligence/test_candidate_recurrence.py, rewritten: self-contained (the standard library, unittest, and modules of the intelligence package only; a real intelligence.planstore.PlanStore on a temporary file, not a stand-in for it), one per case: the same problem while its objective is ACTIVE is LINKED; a recurrence after the objective is COMPLETE mints the \"-r2\" objective and records its recurrence row, every column of it checked; a second recurrence after the \"-r2\" objective completes mints the \"-r3\" objective; findings that were all admitted before the completion are LINKED with the reuse note, with no recurrence row and no new objective; admitting again changes nothing. In each, the earlier objective is made by admit_candidates itself, with the id it gives, and each finding has an admitted_utc before or after the completion as its case needs. The second, third and fourth of these tests fail on the code before the change.\nRule 6. No other file changes, and the change leaves no unused import or function."
+    },
+    "input_digest": "3a940be8e18a6764a2e425d8f36578ee82c0284b20564f675785f6ab7cf7e54b",
+    "input_id": "cd_dac8588424b9327098630665ab8e8485",
+    "input_sha256": "3a940be8e18a6764a2e425d8f36578ee82c0284b20564f675785f6ab7cf7e54b",
+    "objective_id": "obj-cand-c00be70f04329bac",
+    "recorded_utc": "2026-12-03T20:58:44.821Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_dac8588424b9327098630665ab8e8485"
+     },
+     "row_sha256": "sha256:73e19e4c5b336b37e6705c7d5b79e92f1244690250746f4bf4d1eb14d2cfe49b",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "3a940be8e18a6764a2e425d8f36578ee82c0284b20564f675785f6ab7cf7e54b",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_dac8588424b9327098630665ab8e8485]"
+   },
+   "objective_id": "obj-cand-c00be70f04329bac",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_dac8588424b9327098630665ab8e8485"
+    },
+    "row_sha256": "sha256:34e6b799f5f106f4926664b1a700d1b8dc069339e592ec596dd81de1b8c44c1e",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-cand-c00be70f04329bac",
+  "obj-sr-20261203201758"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "held_inputs": [],
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1"
+}

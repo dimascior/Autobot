@@ -1,0 +1,37 @@
+{
+ "id": "D-TF-88",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phase 9: FINDING_OWNERSHIP, each finding's owner from the route of the work it came from, and each planner's stimulus recorded once",
+ "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+ "requirement": "Every finding is given one owner before either planner looks at it, from the route its sequence realizes: the Delegator of its run for ORCHESTRATOR_ELEVATED work, Engineer.Planning of its objective for ENGINEER_ELEVATED or Engineer-driven work, Engineer.Planning of the standing objective for the Engineer's own diagnosis, and no planner for DIRECT work. Only the owner takes a finding as its planning stimulus, recorded once with the reasoning it was in: the planning cycle that consumed it, or the Delegator's first recorded reasoning that was shown it. A finding of work the Engineer does not plan is handed over, never consumed by a planning cycle.",
+ "mechanism": [
+  {"path": "src/intelligence/ownership.py",
+   "commit_contains": "def owner_of(plan, finding):"},
+  {"path": "src/intelligence/ownership.py",
+   "commit_contains": "def assign_owners(plan, now):"},
+  {"path": "src/intelligence/ownership.py",
+   "commit_contains": "def record_stimuli(plan, cur, finding_ids, planner, reasoning_ref, now):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "owned = ownership.assign_owners(self.plan, now)"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "ownership.ENGINEER, \"cycle:%s\" % cycle_id, now)"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_an_orchestrated_unit_is_the_delegators",
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_engineer_planned_work_is_the_engineers",
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_direct_units_finding_has_no_planner",
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_finding_of_no_known_work_is_named_ownerless",
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_each_planner_is_stimulated_once_by_a_finding",
+  "tests/autobot/test_objective_candidates.py::OwnershipTests::test_a_consumed_finding_is_never_given_an_owner_later",
+  "tests/autobot/test_finding_promotion.py::OwnerStimulusTests::test_a_design_routes_finding_stimulates_engineer_planning_once",
+  "tests/autobot/test_finding_promotion.py::OwnerStimulusTests::test_an_orchestrated_finding_stimulates_the_delegator_once"
+ ],
+ "production": [
+  {"check": "FINDING_OWNERSHIP", "era_basis": "finding_admitted",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "FINDING_OWNERSHIP FAIL for every finding consumed before the era: none had a recorded owner, so nothing showed which planner it informed.",
+  "after": "Every finding PASS: one owner, the one its route gave it when assigned; only that planner's stimulus, under a reasoning record that exists; consumed by Engineer.Planning only when it owns the finding, handed over otherwise; taken by the Delegator when it reasoned over its run after the finding was admitted. An unconsumed finding not yet assigned is OPEN. FAIL names the owner, planner or cycle."
+ }
+}

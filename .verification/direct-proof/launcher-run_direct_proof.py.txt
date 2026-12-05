@@ -1,0 +1,292 @@
+"""Launch the production proof of the DIRECT path (work order 4, 2026-12-03,
+section 20: the completion standard's first path) on the series head.
+
+One objective, declared DIRECT: objective.md beside this file, a read-only
+question about the repository. What it must show:
+- Coordinator -> DIRECT, from the declaration alone (declared-realization/v1);
+- the Coordinator's one TASK_CONTRACT unit (direct-work) is assessed by
+  Engineer.Assessment and admitted only READY; no Delegator plans it and no
+  Engineer.Planning runs for it;
+- the Taskforce staffs and executes it; its result verifies;
+- with its unit done, the run completes by itself (the driver's
+  _close_realized_runs, "DIRECT: every unit of the run is done") and the
+  objective with it.
+The O19 proof's objective (obj-o19-20261203043208) is the one active
+objective and stays so: its run keeps waiting at the authority boundary.
+This launch is a second restart during that wait: the same O19, no new wait
+record, nothing retired. Nothing here grants a permit.
+
+    python run_direct_proof.py --check
+    python run_direct_proof.py
+
+CODE: the run checkout, C:\\Users\\dimas\\autobot-o19-run, a worktree of its
+own, accepted only at BASELINE with no tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only (the B26 incident, env_mismatch).
+
+CONFIGURATION: one frozen effective file, written before the first step:
+the live root's config.toml with config.local.toml merged one level deep,
+as the runtime reads them, and BASELINE's Luna route text over it. Mail is
+not turned on. The live root's files are read, never written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator.
+
+WALL: one hour.
+
+--verify writes the supervisor's scans to
+E:\\Users\\dimas\\autobot-proof-snapshots\\scans.
+
+It refuses unless the ledger's only active objective is the O19 proof's.
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The series head: commit F (the sealed O19 proof). Its src, tests and
+# verification trees are commit E's (4ad7b0d), whose regression is of record.
+BASELINE = "d78b00ca5d4da2c863dc5cd7cbd5022986babe08"
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+OBJECTIVE_FILE = os.path.join(HERE, "objective.md")
+REALIZATION = "DIRECT"
+WAITING = "obj-o19-20261203043208"
+BUDGET = [("--max-contracts", 2), ("--max-attempts", 3),
+          ("--max-outside-specialists", 2),
+          ("--max-retention-decisions", 1), ("--max-repairs", 1)]
+WALL_SECONDS = 3600
+CRITERIA = {
+    "D-TF-84": "the Coordinator routes the objective from its declaration"
+               " (DIRECT): OBJECTIVE_REALIZATION PASS",
+    "D-TF-87": "the Coordinator's direct unit is assessed READY by"
+               " Engineer.Assessment before admission; no Delegator and no"
+               " Engineer.Planning: ORCHESTRATION_ROUTE PASS for the DIRECT"
+               " run",
+    "DIRECT closure": "with its unit done, the DIRECT run completes by itself"
+                      " and its objective with it",
+    "D-TF-92": "the O19 run, also active, still waits: the same O19, no new"
+               " authority_wait record, nothing retired; it stays ACTIVE",
+    "D-TF-93": "the launch's environment evidence is diagnosed by the"
+               " runtime: ENVIRONMENT_DIAGNOSIS PASS",
+    "D-TF-80": "the launch identity recorded before the first step",
+    "cap-36": "no permit is granted by anyone in this launch; the canonical"
+              " branch does not move",
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="the production proof of the"
+                                             " DIRECT path")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+
+# The driver's reasoners and the Opus route call the claude CLI. Launched
+# from a terminal a Claude Code session started, the environment can carry
+# that session's own variables, which a nested claude reads as its own.
+# They are removed for the run, by name; the names are recorded, never the
+# values.
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    """(path, sha256, record): the live root's configuration as the
+    runtime reads it, with BASELINE's Luna route text over it, written
+    once as canonical JSON under its own hash."""
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    routes = (base.get("routing") or {}).get("routes") or {}
+    if ROUTE not in routes:
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    effective = copy.deepcopy(base)
+    effective["routing"]["routes"][ROUTE]["developer_instructions"] = text
+    if (effective.get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on, so a standing"
+                 " permit could publish; this proof needs none")
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": {"source": "%s:config.toml" % BASELINE,
+                    "source_sha256": sha256(git("show",
+                                                "HEAD:config.toml",
+                                                raw=True)),
+                    "keys": ["routing.routes.%s.developer_instructions"
+                             % ROUTE],
+                    "text": dict(instruction_identity(
+                        text.replace("\r\n", "\n").replace("\r", "\n")
+                        .strip()), route=ROUTE)},
+        "mail": (effective.get("mail") or {}).get("enabled", False),
+        "self_update": bool((effective.get("deployment") or {}).get(
+            "self_update")),
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if active != [WAITING]:
+    sys.exit("refused: the ledger's active objectives are %s; this adds a"
+             " DIRECT objective only beside %s" % (", ".join(active) or "none",
+                                                  WAITING))
+permits = ledger(authority_db, "SELECT COUNT(*) FROM permit_state")[0][0]
+waits = [row[0] for row in ledger(
+    plan_db, "SELECT key FROM meta WHERE key LIKE 'authority_wait:%'"
+             " ORDER BY key")]
+with open(OBJECTIVE_FILE, "r", encoding="utf-8") as fh:
+    objective = fh.read()
+objective_id = "obj-direct-%s" % now.strftime("%Y%m%d%H%M%S")
+if ledger(plan_db, "SELECT 1 FROM objectives WHERE objective_id = ?",
+          (objective_id,)):
+    sys.exit("refused: %s exists already; launch again" % objective_id)
+
+config_path, config_sha, config_record = effective_configuration()
+record = {
+    "experiment": "direct-proof (work order 4, section 20: the DIRECT path)",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "active_objectives": active,
+    "permit_rows_before": permits,
+    "authority_wait_records_before": waits,
+    "production": {
+        "objective_id": objective_id,
+        "realization": REALIZATION,
+        "constraints": [],
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "workload": {"file": OBJECTIVE_FILE,
+                     "text_sha256": sha256(objective.encode("utf-8"))},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": {flag[2:].replace("-", "_"): value
+                   for flag, value in BUDGET},
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-%s.json" % objective_id)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+argv = ["intelligence.cli", "--root", DATA, "--config", config_path,
+        "engineer", "--coordinator", "--orchestrator", "--trace",
+        "--max-wall-seconds", str(WALL_SECONDS),
+        "--verify", "--verify-dir", SCANS,
+        "--report", os.path.join(
+            HERE, "closing-%s.json" % now.strftime("%Y%m%dT%H%M%SZ"))]
+for flag, value in BUDGET:
+    argv += [flag, str(value)]
+argv += ["--realization", REALIZATION]
+argv += ["--objective-id", objective_id, "--objective", objective]
+sys.argv = argv
+sys.exit(main())

@@ -1,0 +1,2 @@
+Previous HEAD position was d78b00c .verification/o19-proof: O19 in production; correction C10
+HEAD is now at 9a1076e .verification/direct-proof: the DIRECT path in production; reconciliation

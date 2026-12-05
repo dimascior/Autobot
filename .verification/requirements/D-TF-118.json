@@ -1,0 +1,36 @@
+{
+ "id": "D-TF-118",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 22 to 24: a change in a seat's support reaches the organizational planner through a StewardshipTrigger, and reconciliation goes on whenever governing evidence changes.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "At every driver start and before every stewardship pass, each seat's current support is reconciled. A seat that lost support it was acknowledged on is recorded once: the roster's rule (back to RETAINED below the threshold), one DEMONSTRATION_INVALIDATED trigger whose identity is a digest of its kind, the support before and after and the seat's pair, and the acknowledgment. The trigger is in scope for the planner even for a held seat; the planner decides RETAIN_SPECIALIST or RELEASE_SPECIALIST, and the decision is validated against the frozen input and applied by the roster. Reconciling again, or after a restart, changes nothing.",
+ "mechanism": [
+  {"path": "src/intelligence/seat_support.py",
+   "commit_contains": "def reconcile_seat_support(plan, ro, roster, now):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "def reconcile_seats(self, now=None):"}
+ ],
+ "tests": [
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_a_seat_below_the_threshold_stands_retained_again",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_the_trigger_asks_the_planner_about_the_seat",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_reconciling_again_changes_nothing",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_a_restart_reconciles_to_the_same_state",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_the_same_change_mints_the_same_trigger_identity",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_gaining_support_is_no_loss",
+  "tests/autobot/test_seat_support.py::ReconciliationTests::test_a_later_loss_is_a_new_change",
+  "tests/autobot/test_seat_support.py::PlannerDecisionTests::test_keeping_the_seat_is_recorded_on_what_counts_now",
+  "tests/autobot/test_seat_support.py::PlannerDecisionTests::test_keeping_it_on_a_rejected_result_is_refused",
+  "tests/autobot/test_seat_support.py::PlannerDecisionTests::test_releasing_the_seat_releases_it",
+  "tests/autobot/test_seat_support.py::PlannerDecisionTests::test_establishment_is_never_the_planners"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "STEWARDSHIP_TRIGGER", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No StewardshipTrigger existed: OPEN.",
+  "after": "Launch A's trigger for ts_b6f1c94d names the support before and after, recomputes its identity, and was answered by the planner (RELEASE_SPECIALIST, applied): PASS."
+ }
+}

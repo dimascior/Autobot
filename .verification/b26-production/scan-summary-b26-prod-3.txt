@@ -1,0 +1,65 @@
+scan b26-prod-3  verified 2026-12-01T14:07:49Z by scan-verifier/v2
+snapshot freeze: lease-absent; journal head 7884
+generation: gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937; pair guard STABLE
+integrity failures: 0 []
+faults caught: 30 of 30, covering 25 check kinds
+time: derivation 14.5 s, comparison and checks 2.3 s, the rest (tests, matrix, writing) 280.6 s
+ledger: 5 objectives, 60 sequences, 56 sessions
+
+checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+  ARTIFACT_IN_STORE      56 / 0 / 0 / 0
+  AUTHORITY_PATH         51 / 0 / 0 / 9
+  CORRECTIONS_CARRIED    1 / 7 / 0 / 7
+  GATE_COVERAGE          54 / 0 / 1 / 1
+  INPUTS_AS_ACCEPTED     32 / 0 / 0 / 24
+  INPUTS_READ            25 / 6 / 1 / 24
+  REASONING_APPLIED      66 / 0 / 0 / 54
+  REVIEW_JUDGMENT        18 / 0 / 0 / 38
+  REVISION_SELECTION     4 / 3 / 0 / 0
+  SESSION_IDENTITY       55 / 0 / 0 / 1
+  STAGED_PARTS           6 / 0 / 0 / 50
+  TERMINAL_CLAIM         15 / 10 / 1 / 30
+  TERMINAL_EXACT_PATH    19 / 10 / 0 / 27
+  UNIT_CHAIN             10 / 1 / 0 / 4
+  CONTINUITY             PASS
+  JOURNAL_CHAIN          PASS
+  ORPHAN_SEQUENCE        PASS
+  SNAPSHOT_FREEZE        PASS
+
+requirements (mechanism, fix shown, proof):
+  D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      CONTRACT_MARK            era consistent PASS (56 units)
+      TERMINAL_CLAIM           before FAIL after FAIL (12/14)  defect shown  not applicable: 0 before, 3 after
+  D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      REVISION_SELECTION       before FAIL after PASS (3/4)  defect shown
+      INPUTS_AS_ACCEPTED       before OPEN after PASS (0/4)
+      INPUTS_READ              before OPEN after FAIL (0/4)
+      CORRECTIONS_CARRIED      before FAIL after FAIL (3/8)
+  D-TF-71   B24  mechanism PASS fix PASS proof PASS  (era from 2026-11-29T14:09:52Z)
+      CONTRACT_MARK            era consistent PASS (56 units)
+      TERMINAL_CLAIM           before FAIL after PASS (16/10)  defect shown  not applicable: 0 before, 3 after
+      TERMINAL_EXACT_PATH      before FAIL after PASS (16/13)
+  D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+      STAGED_PARTS             before FAIL after PASS (26/6)  defect shown
+      INPUTS_READ              before FAIL after FAIL (2/2)  defect shown
+  D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+      NOTE_MARK                era consistent PASS (7 units)
+      RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/2)  defect shown
+  D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+      CORRECTIONS_LEDGER       before FAIL after PASS (7/1)  defect shown  not applicable: 0 before, 3 after
+  D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+      FULFILLMENT_RECORDED     before FAIL after PASS (4/1)  defect shown
+  D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+      SCAN_LIFECYCLE           before OPEN after PASS (0/40)
+  D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+      END_STATE_CONVERGED      before PASS after PASS (4/1)
+
+first failing session checks:
+  INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+  INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+  TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+  TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+  TERMINAL_CLAIM at_c95eddfc2e82cd0588d04e616f0cac2a
+  TERMINAL_EXACT_PATH at_c95eddfc2e82cd0588d04e616f0cac2a
+  INPUTS_READ at_7285daa5840be8a1075d0aa68301942f
+  TERMINAL_CLAIM at_455a21fd6e0de2e84f92690d10e9a5a6

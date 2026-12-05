@@ -1,0 +1,772 @@
+{
+ "cycles": [
+  {
+   "cycle_id": 121,
+   "input_digest": "4061c45f3a164febc25ca619ad018f1df643caa4b57b81fe2c97dd7166778903",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-sr-20261203164817"
+    ],
+    [
+     "INVESTIGATE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:74c4e8d4438a26c1982924bdb90c3c3d04d3bd1b0816bf3514789b47685c74f9",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:48:19.474Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 121
+    },
+    "row_sha256": "sha256:5250fab6e14e85b018ad63995c0841e40ce6d886e3f3c674935883f461205f08",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 122,
+   "input_digest": "5ea863324bea4aa4244b0b88eafd85b539fd850e672271e4cc00880d42a14e8c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:49:35.748Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 122
+    },
+    "row_sha256": "sha256:dc90807d0d031fd1ad20932bef99d49ccfa680f9c0e3bf6da922b0d9ca65d7fd",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 123,
+   "input_digest": "0c405b6ee6ab0dbfee59c84885c156096feaee2cf64d988c8dc20466a8b34bfc",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:49:40.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 123
+    },
+    "row_sha256": "sha256:1cb82e2fc0a44eef1c27428c4b24bd8b0f75395f241c0261ffefdc3b5481d48e",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 124,
+   "input_digest": "3d4e6c457cb737070e1af964ad3978e0b3fc2914cc532361a0fd9c8e7e2b2994",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:b9a53eb2d09baf721d4f961781d37f1e5e41a48b50322a339dcfe30135e5d893",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:53:47.365Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 124
+    },
+    "row_sha256": "sha256:49cef4d86140fe5f7eb0a50369eb6ff256e1bda100c64a7611331ef5ae0be66c",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 125,
+   "input_digest": "bfaf0b0c77d46c590619faa6c4dbfaee40b7322a559215711418bdbfb24cd26e",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-sr-20261203164817"
+    ]
+   ],
+   "proposals_sha256": "sha256:2972b8af7055c385781560e65b6f8ea14297f9f3009f91ab8c36b7ca7c1217a8",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T16:55:55.830Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 125
+    },
+    "row_sha256": "sha256:eaeb64432d43582d24c8e5f8f2fb2b25e17d75d458835d8e910399f3eda47990",
+    "table": "cycle_reasoning"
+   }
+  }
+ ],
+ "design_requests": [
+  {
+   "adopted_utc": "2026-12-03T16:48:19.474Z",
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "content_sha256": "sha256:74c4e8d4438a26c1982924bdb90c3c3d04d3bd1b0816bf3514789b47685c74f9",
+   "created_utc": "2026-12-03T16:48:19.474Z",
+   "decision_id": "cycle:121",
+   "node_id": "nd_e146df66adce71f88d868aea52ca7f2c",
+   "node_status": "COMPLETED",
+   "objective_id": "obj-sr-20261203164817",
+   "orchestration_id": "run_ebf053edf90316ae376546bb4d319414",
+   "outputs": [
+    [
+     "ENGINEERING_DECISION",
+     "cycle:121",
+     "sha256:74c4e8d4438a26c1982924bdb90c3c3d04d3bd1b0816bf3514789b47685c74f9"
+    ]
+   ],
+   "realization": "ENGINEER_ELEVATED",
+   "request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "shape": "engineering-design-request/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "engineering_request_id": "edr_291c92db8114f8d5d6860112bf38df4b"
+    },
+    "row_sha256": "sha256:130785d96fa5fc58d08ec1bd2572e65d792faa5b6fd5f743911da074c31c1d03",
+    "table": "orchestration_engineering_bindings"
+   }
+  }
+ ],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-cand-67febadee8a11794",
+  "obj-sr-20261203164817"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "planning_inputs": [
+  {
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "cycle_id": 121,
+   "design_request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "objective_id": "obj-sr-20261203164817",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T16:48:19.474Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 121,
+     "objective_id": "obj-sr-20261203164817"
+    },
+    "row_sha256": "sha256:7e6502e4abe364af87aa0a7316fc26127c7e83034ea6a45f3c25fa78c0161787",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "cycle_id": 122,
+   "design_request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "objective_id": "obj-sr-20261203164817",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T16:49:35.748Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 122,
+     "objective_id": "obj-sr-20261203164817"
+    },
+    "row_sha256": "sha256:fe43c4dd31f94360c423c8a859b1893cce990018c9bd24580b1bf1e0419c031c",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "cycle_id": 123,
+   "design_request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "objective_id": "obj-sr-20261203164817",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T16:49:40.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 123,
+     "objective_id": "obj-sr-20261203164817"
+    },
+    "row_sha256": "sha256:ac475aa0b5732f4d9043bd4bbe3b5231f7ec8c4015799efbdf51a1403043cd9d",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "cycle_id": 124,
+   "design_request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "objective_id": "obj-sr-20261203164817",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T16:53:47.365Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 124,
+     "objective_id": "obj-sr-20261203164817"
+    },
+    "row_sha256": "sha256:e859179cac7600e7b65723a836bac3c9b665f9b030bf194164db9d09db5e176b",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/candidates.py, requirement D-TF-95) whose design constraints are the objective's six rules, word for word."
+   ],
+   "constraints_sha256": "sha256:b28856ed5db3a61a6e059a3a98ab3dd1f6080f8fd5ec0ef546ae001e10fcfaa5",
+   "cycle_id": 125,
+   "design_request_id": "edr_291c92db8114f8d5d6860112bf38df4b",
+   "objective_id": "obj-sr-20261203164817",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T16:55:55.830Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 125,
+     "objective_id": "obj-sr-20261203164817"
+    },
+    "row_sha256": "sha256:b4f02607668db409c18ac23b76c540d498e4dc3ee97fd3203702a270fff16c96",
+    "table": "planning_design_inputs"
+   }
+  }
+ ],
+ "proposals": [
+  {
+   "assessed": [],
+   "class": "OPEN_PROJECT",
+   "created_utc": "2026-12-03T16:48:19.474Z",
+   "cycle_id": 121,
+   "execution_identity_keys": [],
+   "objective_id": "obj-sr-20261203164817",
+   "origin_id": "121",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:325ff4be08d8c8f30c3b1675e3406f46966e341f776ad4336961bf98b960ef86",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:325ff4be08d8c8f30c3b1675e3406f46966e341f776ad4336961bf98b960ef86"
+    },
+    "row_sha256": "sha256:b57ee95c35c3a60b34f8bd7cfbea53c25fa07606a6e58a96b980a1c2af3bc2cf",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "INVESTIGATE",
+   "created_utc": "2026-12-03T16:48:19.474Z",
+   "cycle_id": 121,
+   "execution_identity_keys": [],
+   "objective_id": "obj-sr-20261203164817",
+   "origin_id": "121",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:82547e5c0cc6c6a169ee07047eff4868f288ec7cd1a990ad0c52ad7a4c3f3806",
+   "sequence_id": "sq_9db51045e950c4afa24d02ae86d194e6",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:82547e5c0cc6c6a169ee07047eff4868f288ec7cd1a990ad0c52ad7a4c3f3806"
+    },
+    "row_sha256": "sha256:be48280fcd5be15aa13c14e2c10bb152335965aa0a95fd696856d665bdcf60f4",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROPOSE_OBJECTIVE",
+   "created_utc": "2026-12-03T16:53:47.365Z",
+   "cycle_id": 124,
+   "execution_identity_keys": [],
+   "objective_id": "obj-sr-20261203164817",
+   "origin_id": "124",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:938066c9c8cc4fa9ebe5cbb68cfab448c7742f4776ba43fcdafe637a89112eb9",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:938066c9c8cc4fa9ebe5cbb68cfab448c7742f4776ba43fcdafe637a89112eb9"
+    },
+    "row_sha256": "sha256:d31a97c0d3caf1e9d32db0419d894a58e007ff610e4237d1d717916b0aeafca8",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "PROJECT_COMPLETE",
+   "created_utc": "2026-12-03T16:55:55.830Z",
+   "cycle_id": 125,
+   "execution_identity_keys": [],
+   "objective_id": "obj-sr-20261203164817",
+   "origin_id": "125",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:f6f91244fa743d6f2d89228a44a7f1a36f1619e7bd3f395a589ad207d0a70d6a",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:f6f91244fa743d6f2d89228a44a7f1a36f1619e7bd3f395a589ad207d0a70d6a"
+    },
+    "row_sha256": "sha256:db4630d82a8dcf60e6480358e50786c0157faeb3923a251933d2bb169c41b58b",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_ef8ca913032410c70a434a1ef7ac336f",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T16:55:55.830Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_2fd13ffacb7e71587009e6aa07150e30",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:c5f136ba8b69fb29e02b57b29bcf4137da61bc84e2e97f30be315b130c95a955",
+   "sequence_id": "sq_9f78a016613be1d1ed1536e49e2d8689",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:c5f136ba8b69fb29e02b57b29bcf4137da61bc84e2e97f30be315b130c95a955"
+    },
+    "row_sha256": "sha256:7d02904577af05cd5edaf98ea0a99a78d2fd4afe1b3eb7dd217e21d2485cbfda",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T16:55:55.830Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:fecc7a880c8d1110f15087eb0df4af34bb8ca61fb3f4c911611a825a0046370d",
+   "sequence_id": "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:fecc7a880c8d1110f15087eb0df4af34bb8ca61fb3f4c911611a825a0046370d"
+    },
+    "row_sha256": "sha256:0ef5a6ccac2afe95f5e447c8cb5563aaabd002b42da7eb49cc6dcc1cb1a2ec88",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_ef8ca913032410c70a434a1ef7ac336f",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T17:29:22.261Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_2fd13ffacb7e71587009e6aa07150e30",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:1237014cf7cfd8c6d62693e06d2cc95a961c5e096a9a89ea0c910fe0a33cb0f0",
+   "sequence_id": "sq_686d561d422b81ecebe8b5d379bb9cae",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:1237014cf7cfd8c6d62693e06d2cc95a961c5e096a9a89ea0c910fe0a33cb0f0"
+    },
+    "row_sha256": "sha256:2ef7bd10e0df914dfd57f4aa37ca6590eb2c1ee525b380706908594b6d9d42c9",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T17:29:22.261Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:19115383392b9fbeb34904d14d6b7ad731e6631f9f5e5c8fdf4fc9ed3c5e61ba",
+   "sequence_id": "sq_1415819a28159002465b1c780a11f233",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:19115383392b9fbeb34904d14d6b7ad731e6631f9f5e5c8fdf4fc9ed3c5e61ba"
+    },
+    "row_sha256": "sha256:26e42e710ca2542e420b14aa78d22d599dddbc642e305f217b84adc3066434ac",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-03T17:29:22.261Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:7126d9362e2356cb5323b8e86f6daf6a0ab29db68e697a9323db2bd93957a113",
+   "sequence_id": "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:7126d9362e2356cb5323b8e86f6daf6a0ab29db68e697a9323db2bd93957a113"
+    },
+    "row_sha256": "sha256:7f38a2fb240bacbb0f80c458614539de50061985ea899ae33f0a136716f9c53b",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T18:10:58.093Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:2f6773fcc808dd87a1b1f8fb7c5441719f7d79430537255845a2432cce574483",
+   "sequence_id": "sq_5c21c034466544c22b61b5fe91475da6",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:2f6773fcc808dd87a1b1f8fb7c5441719f7d79430537255845a2432cce574483"
+    },
+    "row_sha256": "sha256:f91a8da9797b0d047b0ea4f353856976b3b6e143a09f7e01b2fb929a02b166ad",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-03T18:10:58.093Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:9b6cd3d9a1435c3a2d751d459d46cdd09a99e46b6b800e45d0e8ee3ffd719db7",
+   "sequence_id": "sq_1415819a28159002465b1c780a11f233",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:9b6cd3d9a1435c3a2d751d459d46cdd09a99e46b6b800e45d0e8ee3ffd719db7"
+    },
+    "row_sha256": "sha256:355e52814e23f49463c53169397b9a55e1f15888b51aa8518c436034959fe603",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_ef8ca913032410c70a434a1ef7ac336f",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T18:10:58.093Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_2fd13ffacb7e71587009e6aa07150e30",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:caad4dada1e296991c5c19ff768bce84449003f7b07908349d1a98365733b102",
+   "sequence_id": "sq_b59f8f34c1b269a80e31dd044064094d",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:caad4dada1e296991c5c19ff768bce84449003f7b07908349d1a98365733b102"
+    },
+    "row_sha256": "sha256:55117bcf057b6c0e8b16bf49a8bef446f3465d2a32a781753650ac734fb17636",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_ef8ca913032410c70a434a1ef7ac336f",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T18:55:24.410Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_2fd13ffacb7e71587009e6aa07150e30",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:5226ff613568cbd0f40ee786025580468e1611403438045ca74dce79470218f3",
+   "sequence_id": "sq_b9771148fac49af0316895f107227ca6",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:5226ff613568cbd0f40ee786025580468e1611403438045ca74dce79470218f3"
+    },
+    "row_sha256": "sha256:14d5789adaeb75d3de1eea3e808f1572a905142024ca29ec9ed34a329cd9d47a",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T18:55:24.410Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:52c1d369b7cd0d94c7c47f88ce24a8c621a860a13d55d4afdca4df00439ea07c",
+   "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:52c1d369b7cd0d94c7c47f88ce24a8c621a860a13d55d4afdca4df00439ea07c"
+    },
+    "row_sha256": "sha256:9d272284edde2274ec0043ec43abf8678187439e98927522fe0f3ceeeafee020",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_e9c8002495f91fd53ae8d744b44568db",
+     "READY",
+     "2026-12-03T16:55:55.830Z"
+    ],
+    [
+     "er_8cac9771f23b84c8885e8df388e7f132",
+     "READY",
+     "2026-12-03T17:29:22.261Z"
+    ],
+    [
+     "er_49b8924f5f3d07919358d116d4865d99",
+     "READY",
+     "2026-12-03T18:10:58.093Z"
+    ],
+    [
+     "er_d0c500a722d680eadbed54b414ad6812",
+     "READY",
+     "2026-12-03T18:55:24.410Z"
+    ]
+   ],
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-03T18:55:24.410Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "nd_99e61a27bfd0674b8fd47ad952e7908a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:d39aa8c6ae3f5f256d0b2d7dab3fe600db8ac8e542fb6676526086a1070efdf6",
+   "sequence_id": "sq_5c21c034466544c22b61b5fe91475da6",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:d39aa8c6ae3f5f256d0b2d7dab3fe600db8ac8e542fb6676526086a1070efdf6"
+    },
+    "row_sha256": "sha256:697ce7b10b17ff903fa063a1554a714f55fe8380086882c94fd6fac39e53448e",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "RETAIN_SPECIALIST",
+   "created_utc": "2026-12-03T19:49:17.411Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-67febadee8a11794",
+   "origin_id": "c51b065cb4a0b47e6c2ff58428518598",
+   "origin_kind": "STEWARDSHIP",
+   "proposal_id": "prop:0900fad128e24c57e6f4e657c38cd6107892b79e85c69ec96f53a434807cba2b",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:0900fad128e24c57e6f4e657c38cd6107892b79e85c69ec96f53a434807cba2b"
+    },
+    "row_sha256": "sha256:0e68bbca04b273b6b9841a459ec885c5f81b2059a308fb8cd533adc047fb7110",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  }
+ ]
+}

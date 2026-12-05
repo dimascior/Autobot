@@ -1,0 +1,2 @@
+Previous HEAD position was 9a1076e .verification/direct-proof: the DIRECT path in production; reconciliation
+HEAD is now at fdd8139 scan: Engineer semantic completion read independently; row D-TF-94

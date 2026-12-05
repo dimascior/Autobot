@@ -1,0 +1,44 @@
+{
+ "agrees_with_the_runtime": null,
+ "basis": {
+  "budget_exhaustion": [],
+  "contracts_refused_for_budget": [],
+  "limits": {
+   "max_attempts": 4,
+   "max_contracts": 3,
+   "max_outside_specialists": 3,
+   "max_repairs": 1,
+   "max_retention_decisions": 1
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 2,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "NOT_TERMINATED",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "lifecycle": {
+  "objective": "ACTIVE",
+  "runs": [
+   "ACTIVE"
+  ],
+  "terminated": false
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": null,
+ "requirement": "D-TF-75"
+}

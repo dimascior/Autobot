@@ -1,0 +1,30 @@
+commit 2be7bbd1dfe83bccbaeacc6eef9393e613a76d53
+tree 4cde7e171cfd042842d51aad463858a4432e22ca
+parent 3257db58c966419a7d2fe0ed62544102e3a02557
+date 2026-12-03T20:49:36-05:00
+
+Add docs/notes/o18-retry.md: explain O18 retry behaviour
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+
+
+diff --git a/docs/notes/o18-retry.md b/docs/notes/o18-retry.md
+new file mode 100644
+index 0000000..fabe4d2
+--- /dev/null
++++ b/docs/notes/o18-retry.md
+@@ -0,0 +1,14 @@
++# A unit that froze no candidate
++
++When a source-modifying unit's session finishes without producing a candidate, the outcome is recorded as O18.
++The unit's sequence retains its finished attempt exactly as it ended and becomes inert.
++No mechanism within the system will move that sequence forward again; it has reached a terminal state for its current run.
++
++The contract attached to the unit carries a frozen retry policy that may permit additional attempts.
++If the policy still allows another attempt, the Delegator may retry the unit.
++A retry does not revive the original sequence but instead admits the same contract again as a new sequence, which is then staffed independently.
++
++Each retry counts against the objective's repairs budget, a finite allowance shared across all units under that objective.
++Once the retry policy is spent and no further attempts remain, the Delegator has only two paths forward.
++It can issue a revision, changing the contract's terms so that a future unit approaches the work differently.
++Alternatively, it can retire the contract, removing it from active consideration entirely.

@@ -1,0 +1,95 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_a98453c156139fe837f972a667f8542f",
+   "binding": [
+    "review-pub-auth-1",
+    1
+   ],
+   "created_utc": "2026-12-04T10:38:51.305Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_a98453c156139fe837f972a667f8542f"
+    },
+    "row_sha256": "sha256:d75bb125d854fab889ae9c62f077f1799814a53fc0de1cbd5e935f1a686898bf",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_4e110413c5c2156afade837fb309a2a7",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_3e4dbedc4ef66f82e4c06a4526033fc8",
+   "binding": [
+    "review-pub-auth-2",
+    1
+   ],
+   "created_utc": "2026-12-04T10:38:55.535Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_3e4dbedc4ef66f82e4c06a4526033fc8"
+    },
+    "row_sha256": "sha256:6f486769100ac5d0234ca4041a4f5a4c280d7b8d735bf2d584283272eafb3739",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_ca21b1ca05aed01fddc209ac152ffc82",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_ae10819b3e437faba4dec3fe3e8a05d7",
+   "binding": [
+    "write-pub-auth-doc",
+    1
+   ],
+   "created_utc": "2026-12-04T09:15:46.744Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_ae10819b3e437faba4dec3fe3e8a05d7"
+    },
+    "row_sha256": "sha256:f9cc136ae2db045ea3872a227f01109aafabc421c8576cb861d1d60284c804a9",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_d04ade0323bde8c1e6f31e0b04ef5aca",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204091410",
+ "package": "scan-package/v1"
+}

@@ -1,0 +1,70 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "projects": [
+  {
+   "closed_utc": "2026-12-04T19:58:27.666Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_39b2360b86b1d1f02dda97a25881d03a"
+    },
+    "row_sha256": "sha256:e3155553b5cced4e018f0b11a791dcec24368dd7648995c9037bc6a7ca600b61",
+    "table": "projects"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:5b1a065012ce684b919e8fb743e7fade5c5d70bd321617361f6354422e1e0949",
+   "opened_utc": "2026-12-04T19:37:18.097Z",
+   "project_id": "pj_39b2360b86b1d1f02dda97a25881d03a",
+   "status": "COMPLETED",
+   "title": "objectives-cmd-args-review",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_654c2ffc3eaff1a45d847f7196d77df4"
+      },
+      "row_sha256": "sha256:a9fa47213c56c3add73065cff84c097d63f540e43c6c31fef0dde766f0e8cf5b",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:58e3f6f22c8d6a29f4ec360910850f25c786867dfaf956150cb723d23106a50b",
+     "workstream_key": "investigate-args"
+    }
+   ]
+  }
+ ]
+}

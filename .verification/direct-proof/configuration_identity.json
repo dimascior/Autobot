@@ -1,0 +1,75 @@
+{
+ "configuration": {
+  "address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+  "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+  "holds": true,
+  "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03"
+ },
+ "document": "configuration_identity.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "launch": {
+  "code": {
+   "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "revision": "d78b00ca5d4da2c863dc5cd7cbd5022986babe08",
+   "tree": "a0c0c16e8757a7e1307f5412a77fff5f73062c77"
+  },
+  "launch_id": "ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd",
+  "started_utc": "2026-12-03T05:39:06.236Z"
+ },
+ "launches": [
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "d78b00ca5d4da2c863dc5cd7cbd5022986babe08",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "a0c0c16e8757a7e1307f5412a77fff5f73062c77"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16142,
+      "provider": "codex",
+      "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+     }
+    },
+    "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\direct-proof\\effective-config-6754d4a2fe801632.json",
+      "role": "effective",
+      "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+     }
+    ]
+   },
+   "configuration_address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "configuration_holds": true,
+   "launch_id": "ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16142,
+     "provider": "codex",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd"
+    },
+    "row_sha256": "sha256:b1b5d94db2419aac33a5c220daaa3a4b910a3a589b32cc356c63be4cebda24ec",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T05:39:06.236Z"
+  }
+ ],
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/configuration"
+ },
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1"
+}

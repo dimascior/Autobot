@@ -1,0 +1,59 @@
+## Overall verdict: **REJECT**
+
+I examined the reviewed commit against its recorded parent, read the full new test module, and checked `PlanStore.add_objective` to verify how an existing objective is handled. The COMPLETE-case change skips the prior candidate in the dedup filter, but the later mint path still resolves to the same deterministic objective ID and links the recurrence to the completed objective.
+
+## Review criteria
+
+1. **PASS — File scope.** `git diff --name-only` returned no worktree changes, and `git status` ended with `nothing to commit, working tree clean`. Comparing the reviewed commit with its parent using `git diff --name-only 0a20d83cc0f8dbc834142f1812fe82424f48cd4c 1df3c84ac8503253557b8cec7d0150031eda9bd4` listed exactly `src/intelligence/candidates.py` and `src/intelligence/test_candidate_recurrence.py`.
+
+2. **FAIL — Recurrence after COMPLETE is not surfaced as a new objective.** The changed filter excludes a prior COMPLETE candidate ([candidates.py:363](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/candidates.py:363)), but the subsequent path derives the objective ID from the same dedup key ([candidates.py:381](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/candidates.py:381)). If that ID already exists, admission sets the result to `LINKED` ([candidates.py:394](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/candidates.py:394)). `PlanStore.add_objective` returns an existing matching objective without replacing it ([planstore.py:916](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/planstore.py:916)); `complete_objective` changes its status to COMPLETE rather than removing it ([planstore.py:947](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/planstore.py:947)). Thus a real recurrence can still link to the completed objective instead of receiving a new one.
+
+3. **PASS — Existing admission paths remain unchanged.** The commit diff adds the completion check to the `earlier` filter; it does not change the first-time mint path or the existing link branch. A prior ACTIVE objective fails the new COMPLETE check and remains eligible for linking. The first-time and ACTIVE tests also pass in the required pytest run.
+
+4. **FAIL — The COMPLETE test uses an unrealistic fixture and misses the defect.** The test seeds the prior objective as `obj-earlier-complete` ([test_candidate_recurrence.py:97](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/test_candidate_recurrence.py:97)), while the test’s dedup key would produce `obj-cand-testcomplete0001` under the production ID formula. The fake plan therefore sees no existing objective for the ID admission calculates, allowing the test to assert MINTED ([test_candidate_recurrence.py:108](/C:/Users/dimas/autobot-selfdeploy-repo/autobot-wt-mvrmd9qk/src/intelligence/test_candidate_recurrence.py:108)) without exercising the real collision.
+
+   The required command, `python -I -m pytest src/intelligence/test_candidate_recurrence.py -v`, passed all three tests in 0.58 seconds. That passing result does not cover the production COMPLETE recurrence case.
+
+5. **PASS — Minimality.** The source diff adds a small helper and the completion predicate; the added test module contains the three requested cases and uses standard-library test/setup tools. The parent-to-commit path list shows no other changed files.
+
+**Required correction:** Make recurrence after COMPLETE produce a distinct new objective that is not linked to the completed one. Update the COMPLETE test to seed the deterministic objective ID for its dedup key and assert that the recurrence receives a distinct objective ID.
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "implementation_defect",
+    "affected_component": "src/intelligence/candidates.py",
+    "statement": "After the new filter skips a COMPLETE prior candidate, the mint path derives the same objective ID from the recurrence's dedup key. When that completed objective exists, admission links the recurrence to it instead of creating a new visible objective.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Ensure a recurrence after COMPLETE is assigned and persists a distinct objective ID, then verify its admission result and objective status.",
+    "evidence_refs": [
+      "src/intelligence/candidates.py:363",
+      "src/intelligence/candidates.py:381",
+      "src/intelligence/candidates.py:394",
+      "src/intelligence/planstore.py:916",
+      "src/intelligence/planstore.py:947"
+    ]
+  },
+  {
+    "finding_class": "verification_gap",
+    "affected_component": "src/intelligence/test_candidate_recurrence.py",
+    "statement": "The COMPLETE test seeds an objective ID that does not match the deterministic ID generated from its dedup key. The test therefore takes the no-existing-object path and passes without checking the production collision.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "Seed the completed objective under the ID derived by the production formula and assert the recurrence gets a different objective ID.",
+    "evidence_refs": [
+      "src/intelligence/test_candidate_recurrence.py:96",
+      "src/intelligence/test_candidate_recurrence.py:97",
+      "src/intelligence/test_candidate_recurrence.py:108",
+      "src/intelligence/candidates.py:381"
+    ]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_REVIEW: EXAMINED
+AUTOBOT_REVIEW_JUDGMENT: REJECT
+AUTOBOT_TERMINAL: 47338 tmx7os89mx

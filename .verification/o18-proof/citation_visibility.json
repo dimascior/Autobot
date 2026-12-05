@@ -1,0 +1,39 @@
+{
+ "also_open_to_both": [
+  "files of the repository at the frozen revision",
+  "commands either may run"
+ ],
+ "document": "citation_visibility.json",
+ "failing_lines": [],
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-73",
+ "reviewer": {
+  "attempt_id": null,
+  "binding": 2,
+  "sequence_id": "sq_9a6f1cb802660580e53e7cc5ff335297"
+ },
+ "revision": {
+  "attempt_id": null,
+  "binding": [
+   "implement-fix-v2",
+   2
+  ],
+  "result": {
+   "byte_count": null,
+   "cas": null,
+   "present": false,
+   "produced_by": {
+    "attempt_id": null
+   },
+   "sha256": null
+  },
+  "sequence_id": "sq_36d3f632a0e9c51c20b2b611f7b1813b"
+ },
+ "rows": [],
+ "rule": "a citation passes when its source is open to the reviewer: an input given to it (by name, or by the same content address), a file named by path, a store object or a command; a review is open to it only when given. A .md name is a staged input only when it is under .autobot/inputs or among the revision's inputs",
+ "sources_given_to_its_reviewer": {},
+ "sources_given_to_the_revision": {},
+ "verdict": "OPEN"
+}

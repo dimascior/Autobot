@@ -1,0 +1,76 @@
+{
+ "document": "engineering_assessments.json",
+ "family": [
+  "obj-o18r-20261204013615"
+ ],
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/unit_assessments"
+ },
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "unit_assessments": [],
+ "unit_assessments_of_routed_units": [
+  {
+   "assessed": [
+    [
+     "er_a3464f35132b7d7a4352e842008ae54f",
+     "READY",
+     "2026-12-04T01:36:16.169Z"
+    ]
+   ],
+   "objective_id": "obj-o18r-20261204013615",
+   "origin_id": "nd_3d3f5cdc735c66465d650066c4807565",
+   "proposal_id": "prop:sha256:114afbd8cc489fd6cf7e8fe623d5e904c2ad2cefb469b2a771b25f8d9ce3fc75"
+  },
+  {
+   "assessed": [
+    [
+     "er_d2e48852d0604259e10a48f0fdbdc376",
+     "READY",
+     "2026-12-04T01:36:16.169Z"
+    ]
+   ],
+   "objective_id": "obj-o18r-20261204013615",
+   "origin_id": "nd_2c2e20ae3259b686e0f4b1b4d84c9c39",
+   "proposal_id": "prop:sha256:e44ed060774f448a6a7a365dec20754a91c032247c0d948f840ec994d3ae4297"
+  },
+  {
+   "assessed": [
+    [
+     "er_d2e48852d0604259e10a48f0fdbdc376",
+     "READY",
+     "2026-12-04T01:36:16.169Z"
+    ]
+   ],
+   "objective_id": "obj-o18r-20261204013615",
+   "origin_id": "nd_2c2e20ae3259b686e0f4b1b4d84c9c39",
+   "proposal_id": "prop:1bfb00f3d587f4c98eeb8fb34f59ba5662ac459020a5abdebf2262c16b2e7303"
+  },
+  {
+   "assessed": [
+    [
+     "er_a3464f35132b7d7a4352e842008ae54f",
+     "READY",
+     "2026-12-04T01:36:16.169Z"
+    ]
+   ],
+   "objective_id": "obj-o18r-20261204013615",
+   "origin_id": "nd_3d3f5cdc735c66465d650066c4807565",
+   "proposal_id": "prop:a1425e477dd958b7ead9a91f4b8dea73219aa8c85e7763a83d0c5134cc8f68dc"
+  },
+  {
+   "assessed": [
+    [
+     "er_d2e48852d0604259e10a48f0fdbdc376",
+     "READY",
+     "2026-12-04T01:36:16.169Z"
+    ]
+   ],
+   "objective_id": "obj-o18r-20261204013615",
+   "origin_id": "nd_2c2e20ae3259b686e0f4b1b4d84c9c39",
+   "proposal_id": "prop:e0f6ff61a915da4fb3a7ef996e5b26943088d5f26bd71457b56ebd6c99660ced"
+  }
+ ]
+}

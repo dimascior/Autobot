@@ -82,6 +82,12 @@ class AutoSwarmTransport(Transport):
     # Where the accepted results a call's work depends on are placed
     # inside its isolated worktree (never tracked: see _exclude_inputs).
     INPUTS_DIR = (".autobot", "inputs")
+    # A session's mail (PROP-39): its inbox, written by Autobot only, and
+    # its outbox, written by the session only; collected files move to
+    # the outbox's sent folder. Both are under the git-excluded .autobot/.
+    INBOX_DIR = (".autobot", "inbox")
+    OUTBOX_DIR = (".autobot", "outbox")
+    SENT_DIR = "sent"
     HANDOFF_CONTEXT_START = "AUTOSWARM_HANDOFF_CONTEXT_V1"
     HANDOFF_CONTEXT_END = "END_AUTOSWARM_HANDOFF_CONTEXT_V1"
     HANDOFF_CONTEXT_SCHEMA = "autobot.codex_handoff.v1"
@@ -91,6 +97,7 @@ class AutoSwarmTransport(Transport):
                  codex_sessions_root=None,
                  autoswarm_argv=None):
         self._staged = {}
+        self._mail_staged = {}
         self._session = {}
         self._store = store
         self._home = Path(autoswarm_home)
@@ -333,6 +340,11 @@ class AutoSwarmTransport(Transport):
             staged = self._staged.pop(call_id, None)
             if staged and self._is_own_worktree(Path(workspace)):
                 self._write_inputs(Path(workspace), staged)
+            # Its inbox, the same way: the exact bytes the caller recorded,
+            # and an empty outbox beside it.
+            mail = self._mail_staged.pop(call_id, None)
+            if mail and self._is_own_worktree(Path(workspace)):
+                self._write_mail(Path(workspace), mail)
             # The rest of the route — its reasoning effort and its native
             # session arguments (a sandbox mode, an approval policy) — is
             # session configuration the caller staged for this call. The
@@ -340,6 +352,11 @@ class AutoSwarmTransport(Transport):
             # session is actually launched in.
             effort, session_args = self._session_config(
                 call_id, workspace, provider)
+            # What the command line cannot carry goes into the session's
+            # project configuration layer (the route's developer
+            # instructions).
+            session_args = self._place_project_settings(
+                provider, session_args, workspace)
             if self._is_codex(provider):
                 prompt = self._codex_handoff_prompt(
                     prompt, call_id=call_id, provider=provider,
@@ -388,9 +405,14 @@ class AutoSwarmTransport(Transport):
     # Placeholders a route's native arguments may carry. The command-gate
     # pending directory has two: the path as configured and the path it
     # resolves to (the gate root may sit behind a junction, and a sandbox
-    # compares resolved paths).
+    # compares resolved paths). ``{gate_ids}`` is the name of the session's
+    # own worktree: the beginning of its command-gate ids, which no other
+    # session's ids have (D-TF-99). On 2026-12-03 two reviewers took the id
+    # an earlier reviewer had used ("20261203-review-001"); the gate refused
+    # every command of both, and neither read the work under review.
     SESSION_PLACEHOLDERS = ("{repo_git}", "{gate_pending}",
-                            "{gate_pending_real}", "{workspace}")
+                            "{gate_pending_real}", "{workspace}",
+                            "{gate_ids}")
 
     def stage_session(self, call_id, provider_args=(), effort=None,
                       provider=None):
@@ -442,8 +464,11 @@ class AutoSwarmTransport(Transport):
             args += ["--model", route["model"]]
         if route.get("effort"):
             args += ["--effort", route["effort"]]
-        for native in self._expand_session_args(
-                route.get("provider_args") or [], str(worktree)):
+        for native in self._place_project_settings(
+                route["provider"],
+                self._expand_session_args(
+                    route.get("provider_args") or [], str(worktree)),
+                str(worktree)):
             args.append("--provider-arg=" + native)
         args += ["--no-parent", "--background", "--cwd", str(worktree),
                  "--input", "-"]
@@ -476,9 +501,20 @@ class AutoSwarmTransport(Transport):
             "{gate_pending_real}": os.path.realpath(
                 str(self._gate_root / "pending"))
             if self._gate_root is not None else None,
+            # A shared workspace's name is shared with other sessions, so
+            # it begins no session's own ids.
+            "{gate_ids}": Path(workspace).name
+            if self._is_own_worktree(Path(workspace)) else None,
         }
         out = []
+        previous = None
         for arg in staged:
+            # A setting whose value is a TOML basic string ("...") reads a
+            # backslash as an escape, and a Windows path is full of them:
+            # there a placeholder is filled with its value escaped for
+            # that string. Everywhere else (a literal string, a bare
+            # argument) the value goes in as it is.
+            basic = self._is_basic_string_setting(previous, arg)
             for placeholder in self.SESSION_PLACEHOLDERS:
                 if placeholder in arg:
                     value = values.get(placeholder)
@@ -486,15 +522,102 @@ class AutoSwarmTransport(Transport):
                         raise RuntimeError(
                             "route argument %r needs %s, which this"
                             " transport has no value for"
-                            % (arg, placeholder))
+                            % (arg[:200], placeholder))
+                    if basic:
+                        value = json.dumps(value, ensure_ascii=False)[1:-1]
                     arg = arg.replace(placeholder, value)
             out.append(arg)
+            previous = arg
         return out
+
+    @staticmethod
+    def _is_basic_string_setting(previous, arg):
+        """Whether ``arg`` is a provider configuration setting whose value
+        is one TOML basic string: it follows ``-c`` or ``--config`` and
+        reads ``key="..."``."""
+        if previous not in ("-c", "--config"):
+            return False
+        _key, sep, value = arg.partition("=")
+        return bool(sep) and len(value) >= 2 \
+            and value.startswith('"') and value.endswith('"')
 
     def _is_own_worktree(self, path):
         return path.name.startswith(self.WORKTREE_PREFIX) \
             and os.path.normcase(str(path.parent)) == os.path.normcase(
                 str(self._workspace)) and path.is_dir()
+
+    # Codex settings a command line cannot carry, and where they go
+    # instead. AutoSwarm starts Codex through its launcher script
+    # (codex.CMD on Windows), so every native argument passes cmd.exe: a
+    # line is capped at 8,191 characters, and outside its own quotes cmd
+    # reads <, >, | and & as its own. A route's developer instructions are
+    # pages of text with all of them. 2026-11-30, route probe
+    # call_a0651ac9...: handed over as `-c developer_instructions="..."`,
+    # the launch ended with "The command line is too long." before Codex
+    # started. Codex reads the same settings from a project configuration
+    # layer, `.codex/config.toml` in the session's working directory (its
+    # configuration precedence: command-line overrides, then project
+    # files, then the user's own file), so the setting is written there
+    # for the session and left off the command line. Codex loads that
+    # layer only in a project the operator's Codex configuration trusts.
+    PROJECT_LAYER_SETTINGS = ("developer_instructions",)
+    PROJECT_LAYER = (".codex", "config.toml")
+    PROJECT_LAYER_MARK = ("# Written by Autobot at launch: this session's"
+                          " route settings. Not part of the repository.")
+
+    def _place_project_settings(self, provider, args, workspace):
+        """Hand a Codex session the settings its command line cannot
+        carry: take each ``-c <setting>=<value>`` named in
+        ``PROJECT_LAYER_SETTINGS`` out of the native arguments and write it
+        as the session's project configuration layer. The value is already
+        a TOML assignment, placeholders filled. Returns the arguments that
+        stay on the command line.
+
+        Only an isolated worktree this transport made is written: a shared
+        workspace never is, and a checkout that carries a configuration
+        layer of its own is left as it is. Either stops the launch, since
+        a session started without its route's instructions would be
+        another session than the one configured."""
+        if not self._is_codex(provider):
+            return args
+        kept, layered, index = [], [], 0
+        while index < len(args):
+            setting = args[index + 1] if index + 1 < len(args) else ""
+            if args[index] in ("-c", "--config") and setting.partition(
+                    "=")[0].strip() in self.PROJECT_LAYER_SETTINGS:
+                layered.append(setting)
+                index += 2
+                continue
+            kept.append(args[index])
+            index += 1
+        if not layered:
+            return args
+        names = ", ".join(s.partition("=")[0].strip() for s in layered)
+        worktree = Path(workspace)
+        if not self._is_own_worktree(worktree):
+            raise RuntimeError(
+                "the route's %s travel(s) as the session's project"
+                " configuration layer, and this session has no isolated"
+                " worktree to hold one (its workspace is %s)"
+                % (names, workspace))
+        target = worktree.joinpath(*self.PROJECT_LAYER)
+        if target.is_file():
+            try:
+                first = target.read_text(encoding="utf-8",
+                                         errors="replace").split("\n")[0]
+            except OSError:
+                first = ""
+            if first.strip() != self.PROJECT_LAYER_MARK:
+                raise RuntimeError(
+                    "%s is the checkout's own configuration layer; the"
+                    " route's %s cannot be written over it"
+                    % (target, names))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(str(target), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(self.PROJECT_LAYER_MARK + "\n"
+                     + "".join(setting + "\n" for setting in layered))
+        self._exclude(self.PROJECT_LAYER[0] + "/")
+        return kept
 
     def _write_inputs(self, worktree, staged):
         target = worktree.joinpath(*self.INPUTS_DIR)
@@ -505,16 +628,120 @@ class AutoSwarmTransport(Transport):
             (target / (safe + ".md")).write_bytes(data)
         self._exclude_inputs()
 
+    def stage_mail(self, call_id, files):
+        """Accept a session's inbox, (name, bytes) pairs the caller has
+        recorded, to be written into ``.autobot/inbox/`` of its isolated
+        worktree when the session is launched. Held in memory until then;
+        this adapter originates nothing."""
+        self._mail_staged[call_id] = [(str(name), bytes(data))
+                                      for name, data in files]
+
+    @staticmethod
+    def _mail_name(name):
+        return "".join(ch if ch.isalnum() or ch in "._-" else "_"
+                       for ch in str(name))[:120] or "message"
+
+    def _write_mail(self, worktree, files):
+        inbox = worktree.joinpath(*self.INBOX_DIR)
+        inbox.mkdir(parents=True, exist_ok=True)
+        for name, data in files:
+            (inbox / self._mail_name(name)).write_bytes(data)
+        worktree.joinpath(*self.OUTBOX_DIR).mkdir(parents=True,
+                                                  exist_ok=True)
+        self._exclude_inputs()
+
+    def _call_worktree(self, call_id):
+        """The isolated worktree this transport made for a call, or None."""
+        task = _read_json(self._call_dir(call_id) / "task.json")
+        if not isinstance(task, dict) or not task.get("workspace"):
+            return None
+        worktree = Path(task["workspace"])
+        return worktree if self._is_own_worktree(worktree) else None
+
+    def deliver_mail(self, call_id, files):
+        """Write files into a running session's inbox. Only an isolated
+        worktree this transport made is ever written; returns whether
+        the files were written."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return False
+        self._write_mail(worktree, files)
+        return True
+
+    def read_outbox(self, call_id):
+        """What a session has written in its outbox and was not collected
+        yet: (name, bytes) for each file directly in it."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return []
+        outbox = worktree.joinpath(*self.OUTBOX_DIR)
+        if not outbox.is_dir():
+            return []
+        out = []
+        for path in sorted(outbox.iterdir(), key=lambda p: p.name):
+            if path.is_file():
+                try:
+                    out.append((path.name, path.read_bytes()))
+                except OSError:
+                    continue
+        return out
+
+    def mark_sent(self, call_id, name, message_id=None):
+        """Move one collected outbox file to the outbox's sent folder,
+        named with the message id it became (or "unsent")."""
+        worktree = self._call_worktree(call_id)
+        if worktree is None:
+            return False
+        outbox = worktree.joinpath(*self.OUTBOX_DIR)
+        source = outbox / Path(str(name)).name
+        if not source.is_file():
+            return False
+        target = outbox / self.SENT_DIR / self._mail_name(
+            "%s-%s" % (message_id or "unsent", source.name))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.replace(str(source), str(target))
+        except OSError:
+            return False
+        return True
+
+    def read_transcript(self, call_id):
+        """A running session's provider-native record as it stands: the
+        bytes obj-13 admits when the session ends, as far as the provider
+        has written them, found as ``collect`` finds them (the session id
+        from AutoSwarm's handle.json, or result.json once written). None
+        when there is no session id or no record yet. Read only; this
+        adapter originates nothing (D-TF-83)."""
+        directory = self._call_dir(call_id)
+        session_id = None
+        for name in ("result.json", "handle.json"):
+            try:
+                record = _read_json(directory / name)
+            except (ValueError, OSError):
+                record = None
+            if isinstance(record, dict) and record.get("native_session_id"):
+                session_id = record["native_session_id"]
+                break
+        if not session_id:
+            return None
+        try:
+            return self._collect_transcript(directory, session_id)
+        except OSError:
+            return None
+
     def _exclude_inputs(self):
         """Keep the inputs directory out of Git's view of every worktree
         (the repository's own info/exclude, which is local and never
         committed): a SOURCE_MODIFYING specialist's worktree must still
         read as clean, and the files can never be staged by accident."""
+        self._exclude(self.INPUTS_DIR[0] + "/")
+
+    def _exclude(self, line):
+        """Add one line to the repository's own info/exclude, once."""
         git_dir = self._workspace / ".git"
         if not git_dir.is_dir():
             return
         exclude = git_dir / "info" / "exclude"
-        line = self.INPUTS_DIR[0] + "/"
         try:
             text = exclude.read_text(encoding="utf-8") \
                 if exclude.is_file() else ""

@@ -1,0 +1,56 @@
+{
+ "id": "D-TF-101",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 8, 10, 11, 22 and 23: a verified self-fix, its independent review's ACCEPT, then publication authority, publication and deployment, in that order, through the existing standing allowance.",
+ "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+ "requirement": "In the standing objective's work, its own and the work it received, under a recorded scope that states the rule (review-before-publication/v1), a review of a source change comes before the change is published. Its contract waits for no acceptance and its frozen prompt names the reviewed record; it is not staffed until the change is verified, and then works from the candidate's own commit, with the candidate named on its assignment. The standing allowance grants a use only for the exact candidate (attempt and commit) the newest such review accepted (EXAMINED, ACCEPT or ACCEPT_WITH_NOTES), by a specialist who did not make it, and the grant names that review. A verified candidate its review did not accept waits for no permit: it is O15 or O12, and the end state retires it when nobody decides. Neither the allowance nor the operator's --authorize-publication reaches a sequence the run replaced or retired. Elsewhere a review still follows its work's acceptance.",
+ "mechanism": [
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "REVIEW_BEFORE_PUBLICATION = \"review-before-publication/v1\""},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "def _review_timing(self, proposal, ro_conn, classes=None):"},
+  {"path": "src/intelligence/compiler.py",
+   "commit_contains": "not proposal[\"review_of\"].get(\"before_publication\"):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _candidate_under_review(self, work):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _accepting_review(self, sequence_id, att, effect):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "def _unaccepted_candidates(plan, ro, nodes):"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "no permit: %s was replaced or retired by its run"}
+ ],
+ "tests": [
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_an_accepted_candidate_is_published_after_its_review",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_the_reviews_contract_waits_for_no_acceptance",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_the_reviewer_is_given_the_candidate_and_its_commit",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_the_review_waits_unstaffed_until_the_change_is_verified",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_rejected_candidate_is_not_published",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_rejected_candidate_nobody_decides_on_waits_for_no_permit",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_revision_after_a_rejection_is_reviewed_again_and_published",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_review_that_examined_nothing_publishes_nothing",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_second_review_may_accept_what_the_first_rejected",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_an_accepted_candidate_waits_at_the_boundary_without_allowance",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_restart_between_the_review_and_the_grant_decides_the_same",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_review_of_another_candidate_accepts_nothing",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_review_by_the_candidates_own_author_accepts_nothing",
+  "tests/autobot/test_reviewed_publication.py::ReviewBeforePublicationTests::test_a_retired_candidate_is_never_published",
+  "tests/autobot/test_reviewed_publication.py::WhereTheRuleDoesNotHoldTests::test_work_nobody_received_is_reviewed_after_its_acceptance",
+  "tests/autobot/test_reviewed_publication.py::WhereTheRuleDoesNotHoldTests::test_a_scope_without_the_rule_keeps_the_review_after",
+  "tests/autobot/test_reviewed_publication.py::WhereTheRuleDoesNotHoldTests::test_the_scope_states_the_rule",
+  "tests/autobot/test_reviewed_publication.py::ContractTests::test_the_prompt_names_the_record_and_not_accepted_work",
+  "tests/autobot/test_reviewed_publication.py::ContractTests::test_another_record_is_another_contract",
+  "tests/autobot/test_reviewed_publication.py::ContractTests::test_the_operators_word_skips_a_replaced_sequence",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_without_an_accepting_review_nothing_is_granted",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_the_standing_objectives_own_work_needs_one_too"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "REVIEW_BEFORE_PUBLICATION", "era_basis": "event_recorded"},
+  {"check": "SELF_UPDATE_REVIEWED", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "The standing allowance asked for no review (taskforce._standing_permit), and a review of a source change could not start before the change was published: its edge waits for the reviewed record's acceptance, which follows the publication. No standing grant had been made. Nothing before the era to read.",
+  "after": "The self-repair proof: the fix's review examined the verified candidate from its own commit before it was published, its contract waiting for no acceptance (REVIEW_BEFORE_PUBLICATION PASS), and the standing grant names that review, which accepted exactly the granted attempt and commit (SELF_UPDATE_REVIEWED PASS)."
+ }
+}

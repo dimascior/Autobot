@@ -1,0 +1,37 @@
+{
+ "id": "D-TF-107",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 9, 10, 29 and 30 (objective relations and standing receipts that hold across a restart; the final adversarial review), and phases 10 and 11 of their work order of 2026-12-02 (a REQUIRED_BY child holds its parent back).",
+ "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+ "requirement": "An admitted candidate's decision, its relation to its parent and the standing objective's receipt of it are one transaction: a process that ends during an admission leaves the candidate PROPOSED, and the next admission makes all three. An objective this very candidate had already added is the one it mints.",
+ "mechanism": [
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def _admit(plan, row, status, objective_id, note, now):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "status = MINTED if existing is None or existing[\"authored_by\"] == \\"},
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "def receive_candidate(plan, row, now, cur=None):"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_an_admission_that_ends_midway_is_made_again_whole",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_an_admission_that_ends_at_the_receipt_is_received_next_time",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_an_objective_another_author_added_is_joined_not_minted",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_a_replayed_admission_records_one_receipt"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_an_objective_another_author_added_is_joined_not_minted",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_a_replayed_admission_records_one_receipt"
+ ],
+ "production": [
+  {"check": "OBJECTIVE_PROMOTION", "era_basis": "candidate_decided"},
+  {"check": "OBJECTIVE_RELATION", "era_basis": "relation_created"}
+ ],
+ "expectations": {
+  "before": "Three transactions, read in the code. No driver has ended between them in production, so OBJECTIVE_PROMOTION, which holds every admitted candidate to its relation, PASSES before too; the tests end a process at each step and show what was lost.",
+  "after": "Every admitted candidate has its relation and, where the standing rule receives it, its receipt (STANDING_RECEIPT reads that for D-TF-96). PASS."
+ }
+}
