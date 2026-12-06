@@ -1,0 +1,191 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-rfb-20261204234644"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-05T00:19:32.814Z",
+   "affected_component": "docs/architecture/orchestration/RUNBOOK.md publication flag guidance",
+   "attempt_id": "at_ff989803481c960291ae49618f084d4f",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:c30c00f48de5ee2dc267de8a2869b44d01ef7dc95fe89c9bc655e006a5d26794",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c30c00f48de5ee2dc267de8a2869b44d01ef7dc95fe89c9bc655e006a5d26794"
+    },
+    "row_sha256": "sha256:4ef14f59a431dc95991344094c71e55157e0475aee0984c76947321042c161d9",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "librarian",
+   "sequence_id": "sq_88ca8ae8a726cd129febb8b59b9e9901",
+   "statement": "The runbook says --authorize-publication grants permits for every qualifying verified sequence after a stable round, while correction C33 says the post-work-order-6 behavior requires an operator word, names exact sequences, and grants no permit itself. C33 records the runbook defect as still open."
+  },
+  {
+   "admitted_utc": "2026-12-05T00:51:46.684Z",
+   "affected_component": "Publication request outcome for docs/notes/publication-authority.md",
+   "attempt_id": "at_4383187f32d2078cc10d6c4fe5840151",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:6d71ff2b62a95413e38eaed4d8bd0629134c3136e174872eb37c946085831cff",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:6d71ff2b62a95413e38eaed4d8bd0629134c3136e174872eb37c946085831cff"
+    },
+    "row_sha256": "sha256:8c1d33f79537f16d8125c322e0311172a52308cb7589afb952bcdd5694122c99",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "source_tracer",
+   "sequence_id": "sq_4bf6386323b07e9d3ceafb2c62d89534",
+   "statement": "Request pq_c30486dfe20b820a3e2a4374eb10236f binds candidate commit 1a2688a81bb431c93adaff1b20915fc635b4737f, and its permit counter shows one consumed use, but the document path is absent from the canonical main tree at 90e9730495a9f139b0b4115cb21c6df0952bfac4. The available source and snapshot do not show whether the file was later removed or the current tree diverged from that candidate."
+  },
+  {
+   "admitted_utc": "2026-12-05T00:55:01.793Z",
+   "affected_component": ".verification/requirements/D-TF-110.json and .verification/authority-final-proof/CHAINS.md",
+   "attempt_id": "at_706c425b5c9cf16df6eefad1f4686e76",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:965e40706b6664c5ee772fcaf4d6da99f6cd80ed791762f0ad9cb7004d254f57",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:965e40706b6664c5ee772fcaf4d6da99f6cd80ed791762f0ad9cb7004d254f57"
+    },
+    "row_sha256": "sha256:a22f011f4e564c9d6625274f9854d1a41853a5b005fe332b4b1681658ba265e6",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "historian",
+   "sequence_id": "sq_76ce1e848e601e772dbbd11d1b38a755",
+   "statement": "The same request pq_c30486dfe20b820a3e2a4374eb10236f is labeled Launch A2 in the D-TF-110 production expectation and launch B in the final chain map. The request ID, sequence, and candidate agree, but the artifacts do not explain the label change."
+  },
+  {
+   "admitted_utc": "2026-12-05T01:35:26.971Z",
+   "affected_component": "tests/autobot/test_review_evidence.py and review evidence grounding",
+   "attempt_id": "at_eb3c64b13a7a84b8dd2907adfbac07a4",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:a763660a98c2c575674fc59bee9bc23081e3a137f64d2c2241607610e808faa1",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a763660a98c2c575674fc59bee9bc23081e3a137f64d2c2241607610e808faa1"
+    },
+    "row_sha256": "sha256:8dfb14bd46ad59dc6647508182cc1dba4441e3abbbb43823da5dee648269f620",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "tester",
+   "sequence_id": "sq_e495b37cc2ddcd5443ea55aa02696423",
+   "statement": "The suite tests a mismatched quote and a generic unsupported `plc` domain, but does not directly exercise the `command`-domain observations that caused launch B review 2 to mismatch. It also has no direct whole-commit citation case, while current grounding resolves file lines and artifact pointers."
+  },
+  {
+   "admitted_utc": "2026-12-05T02:12:15.547Z",
+   "affected_component": "Historical review staffing in src/intelligence/query.py before D-TF-121",
+   "attempt_id": "at_9060c7ee5121c0525caffd7393d9dced",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:083fff19b002a9569cdf0346f24f8e72d73c90b2b5227c4ff24e2b59aa9f6e14",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:083fff19b002a9569cdf0346f24f8e72d73c90b2b5227c4ff24e2b59aa9f6e14"
+    },
+    "row_sha256": "sha256:2dde6c0e64e771c9c027da09b7443afb79c842c225d4555266c91683bd683a88",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "source_tracer",
+   "sequence_id": "sq_4fafee12fa6829116b19f36ad7b4b2a3",
+   "statement": "In launch B, staffing barred luna-investigator even though that review did not count, leaving the policy’s missing reviewer slot unfilled. The running code skips reviewers whose reviews count for nothing, and its regression test assigns the next review to the same uncounted reviewer."
+  },
+  {
+   "admitted_utc": "2026-12-05T02:12:15.547Z",
+   "affected_component": "src/autobot/review_evidence.py / review-evidence-grounding/v1",
+   "attempt_id": "at_dfa11e6a2c45b047957e10f40e63029c",
+   "consumed_in_cycle": 1,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:62200da96b746cd3c22241843ce7a6f5e72f6c83893864d6749195cb40a6217e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:62200da96b746cd3c22241843ce7a6f5e72f6c83893864d6749195cb40a6217e"
+    },
+    "row_sha256": "sha256:907d5c5033b83202d73e9032997b53bdeaed96c54db20d748d81a39d2bbfd2f3",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "evidence_reviewer",
+   "sequence_id": "sq_99b78fb00e9259dd97ab1f63f1ccc167",
+   "statement": "The review evidence model supports file-based git evidence and stored-artifact pointers, but no whole-commit locator for facts such as the set of changed paths. The later review instructions avoid this gap by prohibiting commit-wide claims."
+  },
+  {
+   "admitted_utc": "2026-12-05T02:12:15.547Z",
+   "affected_component": "review retry path / D-TF-121 production verification",
+   "attempt_id": "at_dfa11e6a2c45b047957e10f40e63029c",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:6e6bd13f4e090539d0007c541f122dcb94b8c0d303e0165c19075c31d0420290",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:6e6bd13f4e090539d0007c541f122dcb94b8c0d303e0165c19075c31d0420290"
+    },
+    "row_sha256": "sha256:2e76598d4f63ce94bee53cc2eca7abc0c114eb003be0fbdfe17558ae73ce98d1",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "evidence_reviewer",
+   "sequence_id": "sq_99b78fb00e9259dd97ab1f63f1ccc167",
+   "statement": "The focused regression shows that a reviewer whose evidence did not hold can review again, and a later production run satisfies the two-review policy with valid reviews. No production record shows a mismatched review followed by a new review assigned to that same reviewer."
+  },
+  {
+   "admitted_utc": "2026-12-05T02:12:15.547Z",
+   "affected_component": "src/autobot/review_evidence.py (review-evidence-grounding/v1)",
+   "attempt_id": "at_6b32a80bae39ee48158e482da9962f3e",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:b389f399e7e0077f7f9e96a06b6d532b52075dcc53b7da9da10a0bb6687a51ed",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:b389f399e7e0077f7f9e96a06b6d532b52075dcc53b7da9da10a0bb6687a51ed"
+    },
+    "row_sha256": "sha256:3a354d3c9ff7a015579bd88a48b163f7e4df2208cea6c033f06eb9dec70cb4d6",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "challenger",
+   "sequence_id": "sq_dda55951be0aaa0cd05258e120d24173",
+   "statement": "The current resolver supports Git file content and stored artifact JSON pointers, but cannot ground whole-commit facts such as the changed-path set. This remains material because a file-line observation can ground while an extra, unchecked field asserts a commit-wide fact."
+  },
+  {
+   "admitted_utc": "2026-12-05T02:12:15.547Z",
+   "affected_component": "src/autobot/review_evidence.py",
+   "attempt_id": "at_f4a990166e829a002150b8467c5e4e85",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:c8c9d73d8a793c026a0fde3e2647f2567ad2b713d58cbe3969cf7d89fde56efe",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c8c9d73d8a793c026a0fde3e2647f2567ad2b713d58cbe3969cf7d89fde56efe"
+    },
+    "row_sha256": "sha256:c3b252f4ff3202269cc26ad0602e0f704c670865a1a1652956337b3beb011f74",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "role": "runtime_reconstructor",
+   "sequence_id": "sq_b24fac67dee2d3d5f2eeba94b4d7e41f",
+   "statement": "At running revision 4b9c3485f30b65b828a5b0a61e8a23706f4c96ed, review evidence has resolvers for file lines at a Git commit and JSON pointers into artifacts. The corrections register leaves a commit-level locator for facts such as changed paths and tree entries open, so those whole-commit claims still cannot be grounded."
+  }
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfb-20261204234644",
+ "package": "scan-package/v1"
+}

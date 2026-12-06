@@ -1,0 +1,331 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-rfd-20261205024604"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-05T03:47:54.884Z",
+   "affected_component": "READ_ONLY worktree and database change detection",
+   "attempt_id": "at_a1240895d090924b5129baa51dff38b5",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:05b17c201f6c90ce7924230ed78a71c458a01b290bda578ea7fb6261bddcac0e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:05b17c201f6c90ce7924230ed78a71c458a01b290bda578ea7fb6261bddcac0e"
+    },
+    "row_sha256": "sha256:34c8977f629f79d84b6204d96e2ecc401ea69049b56381a47e5a6e7181719f96",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "librarian",
+   "sequence_id": "sq_1499d5ffe68145a9823c569ace6e879a",
+   "statement": "The documented sandbox allows a session to write files in its worktree, with candidate-scope refusal occurring after execution, and the reviewed package set does not show a complete before/after repository and database audit for each READ_ONLY attempt."
+  },
+  {
+   "admitted_utc": "2026-12-05T03:47:54.884Z",
+   "affected_component": "docs/architecture/orchestration/ARCHITECTURE.md at the frozen source revision versus the running-code documentation",
+   "attempt_id": "at_a1240895d090924b5129baa51dff38b5",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:cbd2f7f5541697d00c6b3f0a15c297c32de4afdb954dff639611bb5d52e1ed4b",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:cbd2f7f5541697d00c6b3f0a15c297c32de4afdb954dff639611bb5d52e1ed4b"
+    },
+    "row_sha256": "sha256:29468fe33eaea95e4aa444bd4437dac4a7f53cb0be650cfde58e0f71c3f4fc57",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "librarian",
+   "sequence_id": "sq_1499d5ffe68145a9823c569ace6e879a",
+   "statement": "The frozen source revision retains D-TF-12's no-command READ_ONLY wording, while current documentation revises that row under D-TF-40 and requires governed commands for READ_ONLY work."
+  },
+  {
+   "admitted_utc": "2026-12-05T03:47:54.884Z",
+   "affected_component": "Codex READ_ONLY tool governance",
+   "attempt_id": "at_a1240895d090924b5129baa51dff38b5",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:f348b42a52a6f19772dbef74cb6f584e2ffc0024254c732d87a253098fba57f4",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:f348b42a52a6f19772dbef74cb6f584e2ffc0024254c732d87a253098fba57f4"
+    },
+    "row_sha256": "sha256:a869be5bc91e814c0ff18051a7980166dc1f47208cec4e41e41b6b75179614e5",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "librarian",
+   "sequence_id": "sq_1499d5ffe68145a9823c569ace6e879a",
+   "statement": "The deployment architecture says Read/Grep/Glob bypass Helios, while the cited explicit disallow rule is described for Claude; the reviewed text does not establish equivalent Codex-specific treatment for non-shell tools."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:11:09.856Z",
+   "affected_component": "READ_ONLY assignment evidence and sealed verification packages",
+   "attempt_id": "at_85549bf7944c5ec6d004f9a44ad61b87",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:692b4505e50c828fa22238c6e7f3d5a76cf05f8246af14ca5d05bdf437b5616b",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:692b4505e50c828fa22238c6e7f3d5a76cf05f8246af14ca5d05bdf437b5616b"
+    },
+    "row_sha256": "sha256:901f751f6f5ff872b5664833ca2645be03d9fd40fb23f9b8fcd3a83a08d0f91d",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "resource_mapper",
+   "sequence_id": "sq_bad54a5a7cfa8de1acc223d55c55d8fc",
+   "statement": "The inspected records establish lifecycle completion, bounded database-freeze stability, and terminal-path checks for selected units, but do not establish per-assignment repository and database no-mutation across completed READ_ONLY sessions."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:41:49.816Z",
+   "affected_component": "RESEARCH execution boundary: Taskforce, AutoSwarmTransport, and runtime/provider configuration",
+   "attempt_id": "at_79f66d9daac15cf676569b0438faf20a",
+   "consumed_in_cycle": 1,
+   "finding_class": "security_issue",
+   "finding_id": "fnd:599887d391adb41ba25c56f2b12f1bc0d56c05500cd25fcf89209ef052e6fdc7",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:599887d391adb41ba25c56f2b12f1bc0d56c05500cd25fcf89209ef052e6fdc7"
+    },
+    "row_sha256": "sha256:639f4c9094188aef2bb9fae510a1a67f220b09d8a3aa3871ca51ce8858a72763",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "source_tracer",
+   "sequence_id": "sq_8b0496b1aebd21de3925a62aeac4fe94",
+   "statement": "Read-only enforcement depends on command-governance policy and conditional worktree isolation. Production runtime defaults isolation on, but configuration can override it and the direct Taskforce constructor defaults it off; the research reach policy also allows machine-local shell and file activity."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:41:49.816Z",
+   "affected_component": ".verification/b26-production",
+   "attempt_id": "at_22329e49f6cddbe7bb7af8990892822c",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:a26234fede7de13f3db2153440650a187ca8fb933109918f18c1759377bc959c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a26234fede7de13f3db2153440650a187ca8fb933109918f18c1759377bc959c"
+    },
+    "row_sha256": "sha256:b6f7fbd2e10ec0178ee809cc48872f12b66fc9f869e1549548f834925e4aa6e8",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "requirements_reconciler",
+   "sequence_id": "sq_719af7844f55579f1f06be26fcec4b81",
+   "statement": "The production package records governed call and gate-decision counts plus terminal-check results, but the reviewed artifacts do not contain per-session repository and database before/after state comparisons. They therefore cannot establish that read-only sessions changed nothing."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:41:49.816Z",
+   "affected_component": ".verification/b26-production and D-TF-40 production verification",
+   "attempt_id": "at_79f66d9daac15cf676569b0438faf20a",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:e6cf106ff25be31a22efab0a379310981caa0b35da12050e7950fa25ef0697ae",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e6cf106ff25be31a22efab0a379310981caa0b35da12050e7950fa25ef0697ae"
+    },
+    "row_sha256": "sha256:3b19e51606b22464367bc4b7dc6590862081cd53ca6a732fd5b2d19859a222e5",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "source_tracer",
+   "sequence_id": "sq_8b0496b1aebd21de3925a62aeac4fe94",
+   "statement": "The sealed production package records D-TF-71 terminal-use outcomes and adjacent contract failures, but it does not establish that sessions left repository and live database state unchanged. The supplied runtime snapshot has no current attempt for this stream."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:41:49.816Z",
+   "affected_component": "src/intelligence/planstore.py",
+   "attempt_id": "at_22329e49f6cddbe7bb7af8990892822c",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:f624bb1b53246192527119225e4d6bcaa67aca5ab5b9474013f24922e6b1e738",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:f624bb1b53246192527119225e4d6bcaa67aca5ab5b9474013f24922e6b1e738"
+    },
+    "row_sha256": "sha256:062d203d3ed4ada6c097bfcef5fd1bf76d25b5776de459e8c1e3f82f1be7b353",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "requirements_reconciler",
+   "sequence_id": "sq_719af7844f55579f1f06be26fcec4b81",
+   "statement": "The reporting PlanStore path opens a writable SQLite connection, enables WAL, and invokes schema migration inside an immediate transaction. This creates database writes in code used by reporting paths despite the runbook's explicit statement that those commands are not strictly read-only."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:41:49.816Z",
+   "affected_component": "src/autobot/execution_reach.py and src/intelligence/taskforce.py",
+   "attempt_id": "at_22329e49f6cddbe7bb7af8990892822c",
+   "consumed_in_cycle": 1,
+   "finding_class": "security_issue",
+   "finding_id": "fnd:fefca396780f17e845eec515547c36f1e5d2515f28b8c1b0412277a6138a8550",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fefca396780f17e845eec515547c36f1e5d2515f28b8c1b0412277a6138a8550"
+    },
+    "row_sha256": "sha256:ea3e3b569ae8500b31b7960fcf7fb3b011d5cf71b05d19bd174c6e34d31affb1",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "requirements_reconciler",
+   "sequence_id": "sq_719af7844f55579f1f06be26fcec4b81",
+   "statement": "RESEARCH work authorizes MACHINE_LOCAL reach, including shell commands and assignment-machine file writes, while the READ_ONLY tool restriction is only injected for Claude Code. The reviewed Codex path leaves its session arguments unchanged, so the read-only contract is not a universal runtime write barrier."
+  },
+  {
+   "admitted_utc": "2026-12-05T04:46:16.622Z",
+   "affected_component": "RESEARCH provider supervision, workspace isolation, and database access",
+   "attempt_id": "at_7c1af4397c57626d57d2f32d57901593",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:60b581a5055c41b59437f0738005d0b74844c41391edc66c2502559e51e291f6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:60b581a5055c41b59437f0738005d0b74844c41391edc66c2502559e51e291f6"
+    },
+    "row_sha256": "sha256:29c93a91832e490db44a6ed52a0b0bb87e0ee947954e2d7cd3ea85cf6379b400",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "tester",
+   "sequence_id": "sq_582fc2ce288883f43bd0cbbe16ff78eb",
+   "statement": "Current tests verify supervisor decisions, selected SQLite handles, and no-tree candidate receipts, but do not exercise a provider's actual repository or database write attempt in a RESEARCH session. The sealed records inspected do not bind a completed read-only session to a before-and-after checkout or database comparison."
+  },
+  {
+   "admitted_utc": "2026-12-05T05:37:18.058Z",
+   "affected_component": "src/intelligence/cli.py::_open_read_only and src/intelligence/planstore.py::PlanStore",
+   "attempt_id": "at_650b7784abeaf6ad8e223f106f0fc219",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:1a6dd1e34892e7a677ff24256d58df62f691c165abd1ce471090f6a11abdbdd2",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1a6dd1e34892e7a677ff24256d58df62f691c165abd1ce471090f6a11abdbdd2"
+    },
+    "row_sha256": "sha256:f218ea87051f9695c686ffb66d73fdb05816e95153528b19f014b3befd979b67",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "evidence_reviewer",
+   "sequence_id": "sq_d26a9ceac29cbdb6bc19cff80bc4e36e",
+   "statement": "The reporting path returns a normal writable PlanStore for intelligence.db; its initialization sets WAL mode and runs migrations, and it can create the database if it is missing. The authority database handle is physically read-only, but the reporting path as a whole is not."
+  },
+  {
+   "admitted_utc": "2026-12-05T05:37:18.058Z",
+   "affected_component": ".command-gate/hooks/helios_pretooluse.ps1 and local CodeAPI terminal path",
+   "attempt_id": "at_f72415241c9414730ad97ef616101ad1",
+   "consumed_in_cycle": 1,
+   "finding_class": "security_issue",
+   "finding_id": "fnd:1faa914d725fd70bfa511b40b869c9520dfc5b18b8ff9a6151f7992578138e82",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1faa914d725fd70bfa511b40b869c9520dfc5b18b8ff9a6151f7992578138e82"
+    },
+    "row_sha256": "sha256:54689ec321843889cae5c93e50e93fc68b8dbfd97a69d8e096892992cb0cab54",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "challenger",
+   "sequence_id": "sq_b04b1d8e9c9470224bfea6aceeea2601",
+   "statement": "The active PreToolUse hook logs and rethrows gate-validation exceptions, while the gate's own bypass analysis says a non-zero hook error is fail-open and records a prior BOM crash that produced orphan evidence. The local CodeAPI terminal handler forwards posted data to the terminal without a READ_ONLY check; neither observation establishes that a read-only repository or database write occurred."
+  },
+  {
+   "admitted_utc": "2026-12-05T05:37:18.058Z",
+   "affected_component": "src/autobot/autoswarm_transport.py and execution manifest schema",
+   "attempt_id": "at_f72415241c9414730ad97ef616101ad1",
+   "consumed_in_cycle": 1,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:7f7dd577a14f1414066e1bc01d047ef91abb4311aa55fc0cd8260f9690e0b879",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:7f7dd577a14f1414066e1bc01d047ef91abb4311aa55fc0cd8260f9690e0b879"
+    },
+    "row_sha256": "sha256:592f60b50234f51cf7cc7396897aa5bd8d31ccf7b623264039315d2597928eb7",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "challenger",
+   "sequence_id": "sq_b04b1d8e9c9470224bfea6aceeea2601",
+   "statement": "A READ_ONLY launch without source_revision runs in the shared workspace; the schema permits that input and a regression test codifies the fallback. If the shell sandbox permits writes there, the session can modify the checkout or create Git side effects."
+  },
+  {
+   "admitted_utc": "2026-12-05T05:37:18.058Z",
+   "affected_component": "READ_ONLY transport isolation and production evidence packages",
+   "attempt_id": "at_650b7784abeaf6ad8e223f106f0fc219",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:c95197f35fb4ac8b8b2a5d073d25b9ef15df1121aee13195ec71d0959596ef57",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c95197f35fb4ac8b8b2a5d073d25b9ef15df1121aee13195ec71d0959596ef57"
+    },
+    "row_sha256": "sha256:1743cd53c7b54e7af9233490cf39788009efcd85b99b8afc3cb5d9c76c40f973",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "evidence_reviewer",
+   "sequence_id": "sq_d26a9ceac29cbdb6bc19cff80bc4e36e",
+   "statement": "Without a source revision, the READ_ONLY transport test expects the shared workspace; the route configuration uses workspace-write. The reviewed production packages contain bounded DIRECT file-change statements and lifecycle or terminal records, but do not prove that every RESEARCH session left the repository and both databases unchanged."
+  },
+  {
+   "admitted_utc": "2026-12-05T05:43:56.896Z",
+   "affected_component": "Taskforce READ_ONLY dispatch, AutoSwarmTransport worktree selection, and production no-change verification",
+   "attempt_id": "at_ff5087d08963c2b9ede6bbaa6ab101e0",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:fcec663ae8c63827412fa0cf8a035dbb29ad9493666d966284bdcbd564669a4c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fcec663ae8c63827412fa0cf8a035dbb29ad9493666d966284bdcbd564669a4c"
+    },
+    "row_sha256": "sha256:dc4584009952c8bdeeb4ceec7666af97ed515a5eb6aa863b3f8b36f893796586",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "historian",
+   "sequence_id": "sq_df10ade346127612af20f53a78cd3680",
+   "statement": "Runtime configuration defaults to READ_ONLY isolation, but the lower-level Taskforce API defaults it off and the transport deliberately uses the shared workspace if no source revision is present. Existing evidence states a tracked-file acceptance check, while the requirement rows located cover transcript reads and publication waits rather than a universal no-mutation invariant."
+  },
+  {
+   "admitted_utc": "2026-12-05T07:21:36.230Z",
+   "affected_component": "READ_ONLY finalization, isolated worktree and environment_probe",
+   "attempt_id": "at_0ef0f6d2c9b829f94578b4532da3585e",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:4070888333d2f4f93b33e8cf63e401116f522d9a1bff93f1195fe25f50488c8b",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:4070888333d2f4f93b33e8cf63e401116f522d9a1bff93f1195fe25f50488c8b"
+    },
+    "row_sha256": "sha256:2311a9fb17787ebc776d46999cfd16eb6844416ab3952fe355399678830884fc",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "role": "runtime_reconstructor",
+   "sequence_id": "sq_f9e20c88b07f73813050f53547228942",
+   "statement": "The inspected READ_ONLY candidate path does not capture a repository tree, and the environment probe records interpreter, platform, declared environment variables and tools rather than worktree or database state. Because a specialist can write inside its assigned worktree, these records alone do not demonstrate that the worktree or protected databases stayed unchanged."
+  }
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfd-20261205024604",
+ "package": "scan-package/v1"
+}

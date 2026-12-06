@@ -897,3 +897,137 @@ as PASS. The FAIL readings of the two end scans stay as they are.
 
 The scan should read the repository a request names (the standing scope
 records its path). That change to the scan tools is left open here.
+
+## C37. Research packets quoted their evidence loosely (recorded 2026-12-04)
+
+Research stage A (obj-rfa-20261204220810) had two research sessions, the
+librarian and the historian, cite 40 evidence references. The grounding read
+26 of them VALID and 14 MISMATCH. Every MISMATCH was a quoting mistake, not a
+wrong fact: a line range one line off, two places joined into one quote with
+";", Markdown marks dropped, or paragraphs run together. The packet contract
+said a quote must hold at its locator, but not how to copy one.
+
+Since 2985114 the contract says to copy the text character for character, to
+cite each place as a reference of its own, and to use the file's own line
+numbers. A new query recipe, `excerpt PATH START END [REV]`, prints the
+locator and the exact quote for a file at a commit (recipe set
+research-recipes/v2; test
+`test_the_excerpt_recipe_gives_a_quote_the_grounding_accepts`). The 14
+MISMATCH readings stay as recorded. They counted for nothing in the view, as
+designed. Stage D ran on the fix.
+
+## C38. The scan read the browser research route as having no instructions (recorded 2026-12-05)
+
+The browser research route, `luna-6-max-browser`, is declared with
+`extends = "luna-6-max"` and its own `developer_instructions_extra`. The
+routing policy builds its instructions from the Luna route's text with that
+extra text added after a blank line (`routing._extended`), and every launch
+records both routes. Both scan tools read a route's instructions only from its
+own `developer_instructions`, so they skipped the browser route. Every research
+launch then read LAUNCH_IDENTITY FAIL ("the route instructions recorded are not
+the configuration's"): ln_c0fc5a34… (stage A), ln_38c4e596… (stage B) and
+ln_2a19707a… (stage B's resume), in the end scans drv-20261204T232720Z-end,
+drv-20261205T014756Z-end and drv-20261205T021627Z-end.
+
+Since fc79e35 both tools build a route that extends another the way the policy
+does (`extract.route_instructions_of`, `verify.configured_instructions`). Test:
+`LaunchIdentityTests.test_a_route_that_extends_another_is_read_as_the_policy_reads_it`
+(scan suite: 300 passed). Scans from that commit on read those launches as
+PASS: drv-20261205T072450Z-end reads LAUNCH_IDENTITY 35 of 35. The FAIL
+readings of the three end scans stay as they are.
+
+## C39. Research retries spent the engineering budget (recorded 2026-12-05)
+
+Work order 7 keeps research on its own budget: research questions, streams,
+packets and research retries spend the ResearchBudget, never the objective's
+engineering budget (Phase 7). Research stage D (obj-rfd-20261205024604) broke
+that. Its first launch ended with the engineering budget untouched (0
+contracts, 0 attempts, 0 repairs). After its resume, the Orchestrator retried
+two research units (RETRY_UNIT on the state and runtime streams, 05:39:38Z)
+and retired the state unit, and the engineering budget read 2 contracts, 1
+attempt and 2 repairs (`closing-resume.txt` of
+`.verification/research-stage-d`; the driver's summary line: "its engineering
+budget: 2 of 4 contracts used").
+
+Two places count research as engineering. `research_fabric.research_sequences`
+reads only a research unit's current authority binding (BOUND, ACTIVE or
+COMPLETED). The state unit's first binding was replaced by the retry and its
+second ended with the unit's retirement, so neither of its two sequences
+counts as research any more: their two admitted contracts and the first one's
+assignment count in `planstore.budget_usage`. And the two applied RETRY_UNIT
+decisions count as engineering repairs: `orchestrator._apply_unit_decision`
+limits RETRY_UNIT and REVISE_UNIT by the objective's repairs headroom, and
+`budget_usage` counts every applied one, research units included. The scan's
+RESEARCH_BUDGET check reads PASS (6 of 6) and does not catch it.
+
+The fix is to count every binding a research unit has had, to keep decisions
+on research units out of the repairs count, and to limit research retries by
+the research budget's attempts. Left open on the user's word (2026-12-05: "we
+dont need to do fixes in this moment"). The records stay as they are.
+
+## C40. A research session ran one command without a gate decision (recorded 2026-12-05)
+
+Research stage D's state-stream session (at_6f7ecdf7e0c53a3bb6f58ddc7698d822,
+research-state-reviewer, route luna-6-max) ran 126 governed commands, and 125
+had a gate decision. The one that had none was `Get-ChildItem -Force .autobot`,
+a listing of the session's own folder: Codex item
+exec-4762b1c6-a776-48eb-b870-c1701012e1f7, source `unified_exec_startup`, run
+from 02:52:56Z to 02:53:06Z while ten research sessions were starting at once
+(`ungated-command-at_6f7ecdf7.txt` of `.verification/research-stage-d` is that
+line of the session's transcript). The integrity check failed the attempt
+("integrity failed: provider_command_missing_governance"), the Engineer
+diagnosed the problem TRANSIENT, and the Orchestrator retried the unit and
+then retired it. The end scan drv-20261205T072450Z-end reads GATE_COVERAGE
+FAIL for that one session, the first GATE_COVERAGE FAIL in this work order's
+scans.
+
+The command changed nothing, and the controls caught it as designed. Why the
+gate recorded no decision for it is not yet known: the command started through
+Codex's `unified_exec_startup` path, which the gate hook may not see, or the
+hook may have timed out under the load of ten starting sessions. Left open on
+the user's word (no fixes now). Stage F starts thirteen sessions at once, so
+this should be settled before it runs.
+
+## C41. The fulfillment check fails when research seats spend the retention budget (recorded 2026-12-05)
+
+Each research stream is staffed by its own specialist. After a specialist's
+verified work, the planner proposes retaining it (RETAIN_SPECIALIST), and a
+retention decision spends the objective's engineering budget: the work order
+keeps workforce decisions there ("Implementation, review, repair, and
+workforce decisions continue consuming their existing objective budgets").
+Each research stage's objective has two retention decisions. Stages B and D
+each spent both on research seats, and four more RETAIN_SPECIALIST proposals
+in each were refused for budget ("budget: objective … has used 2 of 2
+retention_decisions").
+
+FULFILLMENT_RECORDED (D-TF-75) now reads FAIL for both runs, naming "the
+budget's refusals": stage B's run_23c24898c83e3a7b59e57aa5e999d256 (recorded
+FULFILLED) and stage D's run_1a8cb22b85dae1e9b4a54c74dee70512 (recorded
+LIMIT_EXHAUSTED). Every other run since the era reads PASS. Whether research
+seats' retention should keep spending the engineering budget, and how a run's
+fulfillment should treat refused retention proposals, is the owner's design
+question. Left open on the user's word (no fixes now).
+
+## C42. The package validator reads research freshness without the refresh (recorded 2026-12-05)
+
+The scan decides RESEARCH_PACKET_FRESHNESS from two readings of every
+evidence reference: its grounding (`rs_reground`) and its refresh
+(`rs_refresh`: whether a file cited at one commit is still the same at the
+revision its stream was given, under the ancestor rule of 4b9c348).
+`verify.py` gives its research checks both (`truth["research_reground"]` and
+`truth["research_refresh"]`). The package validator's `check_research_plane`
+(`validate.py`) gives them the grounding only, so its RESEARCH_PACKET_FRESHNESS
+differs from the scan's.
+
+The three research-stage packages were validated with it, from the end scan
+drv-20261205T072450Z-end: `research-stage-a` FAIL with 6 failures,
+`research-stage-b` and `research-stage-d` FAIL with 18 each. Every failure is
+a DERIVATION_MISMATCH of RESEARCH_PACKET_FRESHNESS (the scan's PASS against
+the validator's FAIL) for 2, 8 and 8 packets, and the research verdict that
+follows from it. Every other validation passed in all three packages, and
+each caught 32 of 32 planted faults. Validating the three took over an hour.
+
+The packages were committed with these readings on the user's word
+(2026-12-05: "Commit now"; no fixes now). The fix is to give
+`check_research_plane` the refresh readings as `verify.py` does, with a test;
+then the three packages can be validated again. Left open.

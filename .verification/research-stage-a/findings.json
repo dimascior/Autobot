@@ -1,0 +1,51 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-rfa-20261204220810"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-04T22:39:35.741Z",
+   "affected_component": "docs/architecture/orchestration/RUNBOOK.md and the publication authorization requirements",
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:1dcdd33f5bebb366c4e43d8c2638dd20c585ba8fb7a598ae52024015ce0c37fe",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1dcdd33f5bebb366c4e43d8c2638dd20c585ba8fb7a598ae52024015ce0c37fe"
+    },
+    "row_sha256": "sha256:d656de98ae3cd65ff3147ccb8284e3e2c53e480746686465deaedb257e663c6d",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfa-20261204220810",
+   "role": "librarian",
+   "sequence_id": "sq_fa42b5503348a80a9acac3c5f6eaf882",
+   "statement": "The runbook documents the bare --authorize-publication flag as granting permits to every qualifying verified sequence, while D-TF-113 requires explicit sequence arguments and operator words. The requirement's recorded before-state treats the broad flag behavior as prior behavior, suggesting the runbook needs reconciliation with the newer flow."
+  },
+  {
+   "admitted_utc": "2026-12-04T23:26:09.532Z",
+   "affected_component": "docs/notes/publication-authority.md and src/intelligence/cli.py on refs/heads/main",
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "consumed_in_cycle": 1,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:97a5eb62f9888553aa7121c1551e80aeb8946a05061b9ca9505d41f9ff8f2d8b",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:97a5eb62f9888553aa7121c1551e80aeb8946a05061b9ca9505d41f9ff8f2d8b"
+    },
+    "row_sha256": "sha256:85f83db9ad2d0b733429eb0b5594196fdb0e5ec964b7afe61c0d9b98c30490d0",
+    "table": "findings"
+   },
+   "objective_id": "obj-rfa-20261204220810",
+   "role": "historian",
+   "sequence_id": "sq_8a86378295288e9c9e5a3741715b9520",
+   "statement": "The authority note on frozen main says publication is authorized by an object naming an exact sequence, but main's CLI still exposes a boolean `--authorize-publication` flag and grants permits through the broad verified-sequence path. The exact authorization object and D-TF-113 requirement exist on autobot/b27-series, which is not reachable from the frozen main tip."
+  }
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1"
+}

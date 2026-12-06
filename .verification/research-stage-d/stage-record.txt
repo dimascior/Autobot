@@ -1,0 +1,88 @@
+# Research stages A to F: what each stage measured (work order 7, Phase 21)
+
+Each stage records the nine numbers the work order names. Sources: the
+stage's closing record (closing-<stage>-*.json), its end scan, and
+measure.py on that scan (measure-<stage>.json / .txt).
+
+## Stage A: librarian + git history (one question)
+
+- Objective obj-rfa-20261204220810, code 4b9c348, config 3313b70e.
+- Question rq_b4a9021c9d9c9c6de1c49fca815bf801 ("operator-word"), view cv_02dbbc435a3295e6560c49747651fabe.
+- End scan drv-20261204T232720Z-end: integrity 0, 177/177 faults caught (96 check kinds); all 15 research check kinds with items PASS.
+
+| Measure | Stage A |
+|---|---|
+| Wall time | 78.2 min (22:08:10Z to 23:26:22Z); planning 1.25 min |
+| Sessions | 2 (rs-documentation 29.9 min, rs-history 76.5 min) |
+| Governed commands | 142 (33 + 109) |
+| Gate refusals | 0 |
+| Time to first evidence | 31.5 min (documentation packet accepted 22:39:39Z) |
+| Packet completeness | 1.0 for each stream (answers resting on grounded evidence) |
+| Evidence-surface diversity | 4 surfaces: DOCUMENT 7, GIT 5, SOURCE 7, VERIFICATION 7 |
+| Terminal conflicts | 0 (research sessions get no CODEAPI terminal; terminal replacement 0 min) |
+| Database conflicts | 0 (one snapshot, both databases stable: same hash and data_version [2, 2] before and after) |
+
+Result: 1 subquestion MULTI_SURFACE_CORROBORATED, 1 SINGLE_STREAM;
+positions 3 SUPPORTS, 1 INCONCLUSIVE. The Orchestrator read the view 3
+times; the Engineer 0. Research budget used: 1 question, 2 packets, 2
+research attempts. Engineering budget used: 0 contracts, 0 attempts.
+
+Finding used for the next stages: of 40 cited references, 26 grounded
+VALID and 14 MISMATCH. All 14 were quoting mistakes (line ranges off by
+one, separate places joined with ";", Markdown marks dropped). Fix:
+commit 2985114 (packet contract says how to quote; new excerpt recipe
+prints the exact quote). Stages D, E and F run on 2985114.
+
+## Stage B: librarian + git + source + database (questions B and C)
+
+- Objective obj-rfb-20261204234644, code 4b9c348, config 3313b70e, started 23:46:44Z.
+- First launch: the two-hour wall stopped it at 01:46:44Z (closing-B-20261204T234644Z.json, timed_out true, 4 attempts in flight). End scan drv-20261205T014756Z-end.
+  - Question B (stage-b-request, 4 streams): all 4 units COMPLETED, 4 packets; 3 of 3 subquestions MULTI_SURFACE_CORROBORATED; positions 9 SUPPORTS, 3 INCONCLUSIVE; surfaces DATABASE 156, SOURCE 23, DOCUMENT 17, GIT 7, VERIFICATION 2; read by the Orchestrator 9 times, the Engineer once.
+  - Question C (stage-c-review, 6 streams): 2 COMPLETED, 4 still running at the wall; view so far 1 MULTI_SURFACE_CORROBORATED, 2 SINGLE_STREAM.
+  - Research budget: 2 questions, 10 internal streams, 6 packets. Engineering budget: 0 contracts, 0 attempts; both retention decisions went to research seats (source tracer, state reviewer); the tester stayed an outside specialist with no retention decision.
+- Finding used for the next stages: two questions asked one after the other do not fit one two-hour launch. Stage D and stage E become separate launches with one question each; stage F gets three hours.
+- Resume: the same objective, code and configuration run again (run_research_stage.py --resume) after the end scan, to collect the four sessions and finish question C.
+- Resumed launch (closing-B-resume-20261205T021210Z.json; record experiment-obj-rfb-20261204234644-resume-20261205T021210Z.json): typed 02:12:10Z, ended in 4 driver steps, stable, not timed out. The four sessions had finished while no driver ran; the restarted driver adopted and collected them (all four VERIFIED_ACCEPTED, QUALIFYING) in its first step, and the Orchestrator completed the run in its second (02:13:45Z). This is restart reconstruction of research state in production.
+  - Question C final: 6 of 6 streams COMPLETED, 6 packets; 2 subquestions MULTI_SURFACE_CORROBORATED and 1 CONTESTED (the first contested subquestion in production); positions 15 SUPPORTS, 1 CONTRADICTS, 2 INCONCLUSIVE; 6 surfaces: VERIFICATION 45, SOURCE 31, DATABASE 27, TEST 13, DOCUMENT 12, GIT 1. Read by the Orchestrator 4 times.
+  - Question B: read by the Orchestrator 11 times in all, the Engineer once.
+  - Research budget at the end: 2 questions, 10 internal streams, 10 packets, 10 research attempts. Engineering budget: 0 contracts, 0 attempts, 2 retention decisions.
+  - End scan drv-20261205T021627Z-end: integrity 0, 177/177 faults caught, pair guard STABLE. It read LAUNCH_IDENTITY FAIL for all three research launches; the cause was the scan's own reading of the browser route (correction C38, fixed in fc79e35).
+
+| Measure | Stage B (both launches) |
+|---|---|
+| Wall time | 146.6 min from start to completion (23:46:45Z to 02:13:22Z), including the stop at the wall, the end scan and the resume; planning 1.87 min |
+| Sessions | 10 (4 for question B, 6 for question C), 24 to 66 min each |
+| Governed commands | 548 (532 admitted) |
+| Gate refusals | 16, all after a session's first admitted command; 9.9 min spent in refused cycles |
+| Time to first evidence | 32.0 min (state packet accepted 00:18:47Z) |
+| Packet completeness | 1.0 for every stream |
+| Evidence-surface diversity | question B: 5 surfaces; question C: 6 surfaces |
+| Terminal conflicts | 0 (no terminal lent; terminal replacement 0 min) |
+| Database conflicts | 0 (one stable snapshot per question) |
+
+## Stage D: the ten internal streams at once (one question)
+
+- Objective obj-rfd-20261205024604, code fc79e35 (exact quoting, the excerpt recipe, the scan's extends fix), config 3313b70e, started 02:46:04Z. All ten contracts were admitted in the first cycle (02:46:09Z).
+- First launch: the two-hour wall stopped it at 04:46Z (closing-D-20261205T024604Z.json): 5 of 10 units COMPLETED, 5 still running; view so far 2 MULTI_SURFACE_CORROBORATED, 1 CONTESTED, 1 INSUFFICIENT_EVIDENCE over 5 packets. End scan drv-20261205T044821Z-end.
+- Budget: the planner retained two more research seats (resource mapper, requirements reconciler) and its third retention (the tester) was refused: "objective obj-rfd-20261205024604 has used 2 of 2 retention_decisions". Workforce decisions stay on the engineering budget, as the work order says.
+- Finding used for the next stages: ten sessions at once run longer than two hours. Stage F (thirteen streams, then a build unit) gets a four-hour wall; stage D is resumed like stage B.
+- Resumed launch (closing-D-resume-20261205T053713Z.json): typed 05:37:13Z, ended 07:22:21Z, stable. Its first step collected the five sessions: two VERIFIED and accepted; the runtime stream's attempt REJECTED by verification; the state stream's attempt FAILED for integrity ("provider_command_missing_governance"). The Engineer diagnosed the integrity problem as TRANSIENT; the Orchestrator retried both units, then retired the state unit before its retry was staffed. The runtime retry was accepted at 07:21:44Z and the run completed.
+  - Final: 9 units COMPLETED, 1 CANCELLED (state), 11 packets; view 2 MULTI_SURFACE_CORROBORATED, 1 CONTESTED, 1 SINGLE_STREAM; 7 surfaces: SOURCE 67, VERIFICATION 38, DOCUMENT 32, TEST 30, DATABASE 17, GIT 12, RUNTIME 12. Read by the Orchestrator 15 times.
+  - End scan drv-20261205T072450Z-end (07:48:25Z): integrity 0, 177/177 faults caught; LAUNCH_IDENTITY 35/0 (correction C38 holds); RETRY_CONTRACT reads PASS after its era for the first time.
+
+| Measure | Stage D (both launches) |
+|---|---|
+| Wall time | 275.8 min (02:46:04Z to 07:21:49Z), including the stop at the wall, a 47-min end scan and the resume; planning 3.5 min |
+| Sessions | 11 (the ten streams and one retry of the runtime stream) |
+| Governed commands | 1,357 (1,320 admitted) |
+| Gate refusals | 37, all after a session's first admitted command; 26.2 min in refused cycles |
+| Time to first evidence | 62.4 min (documentation packet verified 03:48:28Z): about twice stages A and B, with ten sessions starting at once |
+| Packet completeness | 1.0 for every accepted packet; the state stream's packet is empty (its blocks were not valid JSON: "Extra data") and scores 0 |
+| Evidence-surface diversity | 7 surfaces |
+| Terminal conflicts | 0 (no terminal lent) |
+| Database conflicts | 0 (RESEARCH_DATABASE_SNAPSHOT PASS for all four snapshots so far) |
+
+Open findings of stage D, recorded and not fixed (the user's word, 2026-12-05: "we dont need to do fixes in this moment"):
+- C39: research retries spent the engineering budget (2 contracts, 1 attempt, 2 repairs).
+- C40: one command of the state stream's session ran with no gate decision: `Get-ChildItem -Force .autobot` (Codex item exec-4762b1c6…, source unified_exec_startup, 02:52:56Z to 02:53:06Z, while ten sessions started). GATE_COVERAGE FAIL 1; the integrity check failed the attempt as designed. Cause not yet found.
+- C41: FULFILLMENT_RECORDED (D-TF-75) fails for the runs of stages B and D: each had RETAIN_SPECIALIST proposals refused because the objective's two retention decisions were spent by research seats.

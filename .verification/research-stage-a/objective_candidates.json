@@ -1,0 +1,11 @@
+{
+ "candidates": [],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-rfa-20261204220810"
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1",
+ "recurrences": []
+}

@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-05T02:46:09.151Z",
+   "decision_id": "cd_2677eceb14b975b29f6227989abdfc5f",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 2,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-rfd-20261205024604",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Research one question with the ten internal research streams at once, and change nothing. This objective plans no unit of its own: its only work is the research below.\n\nAsk this research question of all ten internal streams with one REQUEST_RESEARCH decision, exactly as written here:\n{\"class\": \"REQUEST_RESEARCH\", \"question_key\": \"stage-d-read-only\", \"question\": \"Where does Autobot make sure that read-only work changes nothing, and what shows that this held in production?\", \"subquestions\": [{\"key\": \"q1\", \"text\": \"Which code and configuration keep a read-only session from changing the repository or the databases?\"}, {\"key\": \"q2\", \"text\": \"Which durable records show what read-only sessions did, and did any of them change something?\"}, {\"key\": \"q3\", \"text\": \"Which requirement rows, tests and sealed packages cover this boundary?\"}, {\"key\": \"q4\", \"text\": \"Where could a read-only session still change something, and what would show it?\"}], \"streams\": [\"internal\"], \"question_type\": \"CURRENT_BEHAVIOR\"}\n\nWhen the research view of that question lists all ten streams as reporting, or you retired the unit of a stream that cannot move, complete the run with COMPLETE_RUN, and name in its rationale the state the view gives each subquestion. Retry a stuck research unit at most once; after that, retire it.\n"
+    },
+    "input_digest": "b6b3a2fe8f0e8a96ba2e7420f930118960f4e96bb8f8767f091344a71db8d30f",
+    "input_id": "cd_2677eceb14b975b29f6227989abdfc5f",
+    "input_sha256": "b6b3a2fe8f0e8a96ba2e7420f930118960f4e96bb8f8767f091344a71db8d30f",
+    "objective_id": "obj-rfd-20261205024604",
+    "recorded_utc": "2026-12-05T02:46:09.151Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_2677eceb14b975b29f6227989abdfc5f"
+     },
+     "row_sha256": "sha256:6c5b3be8046674284b42b623a91f9c78564ad29104badaa9a5f16aac12a6b628",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "b6b3a2fe8f0e8a96ba2e7420f930118960f4e96bb8f8767f091344a71db8d30f",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_2677eceb14b975b29f6227989abdfc5f]"
+   },
+   "objective_id": "obj-rfd-20261205024604",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_2677eceb14b975b29f6227989abdfc5f"
+    },
+    "row_sha256": "sha256:175981b36aeff7f4859c5604bbd8a93705929cba6c35ee9018e2204988a82261",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-rfd-20261205024604"
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "held_inputs": [],
+ "objective_id": "obj-rfd-20261205024604",
+ "package": "scan-package/v1"
+}

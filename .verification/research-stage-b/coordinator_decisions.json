@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T23:46:49.099Z",
+   "decision_id": "cd_a46260521b73298e8eace320cdc50325",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 2,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-rfb-20261204234644",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Research two questions with the research streams, one after the other, and change nothing. This objective plans no unit of its own beyond what the second question's answer asks for below.\n\nFirst, ask this research question with one REQUEST_RESEARCH decision, exactly as written here:\n{\"class\": \"REQUEST_RESEARCH\", \"question_key\": \"stage-b-request\", \"question\": \"Does the Taskforce record a publication request before any permit exists for a verified source change, and where is that request kept?\", \"subquestions\": [{\"key\": \"q1\", \"text\": \"Which code records the publication request, and at which point of a unit's life does it run?\"}, {\"key\": \"q2\", \"text\": \"Which rows in the databases hold the publication requests made so far, and what does each one bind?\"}, {\"key\": \"q3\", \"text\": \"Which documents, requirement rows and commits describe the publication request?\"}], \"streams\": [\"documentation\", \"history\", \"source\", \"state\"], \"question_type\": \"CURRENT_BEHAVIOR\"}\n\nWhen the research view of that question lists all four streams as reporting, or you retired the unit of a stream that cannot move, ask the second question with one REQUEST_RESEARCH decision, exactly as written here:\n{\"class\": \"REQUEST_RESEARCH\", \"question_key\": \"stage-c-review\", \"question\": \"Why did the second review of work order 6's launch B count for nothing, and does the current code still lose such a review?\", \"subquestions\": [{\"key\": \"q1\", \"text\": \"What did that review cite as its evidence, and what did its grounding record?\"}, {\"key\": \"q2\", \"text\": \"Which code decides that a review whose evidence does not hold counts for nothing, and what happens to its reviewer next?\"}, {\"key\": \"q3\", \"text\": \"Which tests and sealed packages show this, and how is a fact about a whole commit cited today?\"}], \"streams\": [\"source\", \"state\", \"runtime\", \"evidence\", \"tester\", \"challenge\"], \"question_type\": \"PRODUCTION_HISTORY\"}\n\nWhen the second question's view lists all six streams as reporting, or you retired the unit of a stream that cannot move, complete the run with COMPLETE_RUN, and name in its rationale the state each view gives each subquestion. Retry a stuck research unit at most once; after that, retire it.\n"
+    },
+    "input_digest": "8ce08cad46fd9025ee63c66b4b32f2aa8112819c3de20da062afb9de1cb48533",
+    "input_id": "cd_a46260521b73298e8eace320cdc50325",
+    "input_sha256": "8ce08cad46fd9025ee63c66b4b32f2aa8112819c3de20da062afb9de1cb48533",
+    "objective_id": "obj-rfb-20261204234644",
+    "recorded_utc": "2026-12-04T23:46:49.099Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_a46260521b73298e8eace320cdc50325"
+     },
+     "row_sha256": "sha256:ac71cc6d93cb89d354cab7716708a200d209ae9a73ce8a67017fb9286922563a",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "8ce08cad46fd9025ee63c66b4b32f2aa8112819c3de20da062afb9de1cb48533",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_a46260521b73298e8eace320cdc50325]"
+   },
+   "objective_id": "obj-rfb-20261204234644",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_a46260521b73298e8eace320cdc50325"
+    },
+    "row_sha256": "sha256:0ce025f07dd973f9212333a0d8a51f30f92bca3c7ce19991735b61469274df7e",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-rfb-20261204234644"
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "held_inputs": [],
+ "objective_id": "obj-rfb-20261204234644",
+ "package": "scan-package/v1"
+}

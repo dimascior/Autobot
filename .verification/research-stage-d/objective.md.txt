@@ -1,0 +1,6 @@
+Research one question with the ten internal research streams at once, and change nothing. This objective plans no unit of its own: its only work is the research below.
+
+Ask this research question of all ten internal streams with one REQUEST_RESEARCH decision, exactly as written here:
+{"class": "REQUEST_RESEARCH", "question_key": "stage-d-read-only", "question": "Where does Autobot make sure that read-only work changes nothing, and what shows that this held in production?", "subquestions": [{"key": "q1", "text": "Which code and configuration keep a read-only session from changing the repository or the databases?"}, {"key": "q2", "text": "Which durable records show what read-only sessions did, and did any of them change something?"}, {"key": "q3", "text": "Which requirement rows, tests and sealed packages cover this boundary?"}, {"key": "q4", "text": "Where could a read-only session still change something, and what would show it?"}], "streams": ["internal"], "question_type": "CURRENT_BEHAVIOR"}
+
+When the research view of that question lists all ten streams as reporting, or you retired the unit of a stream that cannot move, complete the run with COMPLETE_RUN, and name in its rationale the state the view gives each subquestion. Retry a stuck research unit at most once; after that, retire it.

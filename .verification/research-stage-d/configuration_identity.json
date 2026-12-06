@@ -1,0 +1,143 @@
+{
+ "configuration": {
+  "address": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+  "effective_sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+  "holds": true,
+  "routing_sha256": "sha256:8b3aa172c8330b77f2bec99c7c56c82755848b79e68b6984f5232b3e43ecadd4"
+ },
+ "document": "configuration_identity.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "launch": {
+  "code": {
+   "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "revision": "fc79e35ed3411b1cfd17675f281560eeaf7fab99",
+   "tree": "6b13b279b31ed548a7064fe5069bcebd2b45161e"
+  },
+  "launch_id": "ln_9a3fb9fbfbe60914eee93785f56ee486",
+  "started_utc": "2026-12-05T05:37:14.212Z"
+ },
+ "launches": [
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "fc79e35ed3411b1cfd17675f281560eeaf7fab99",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "6b13b279b31ed548a7064fe5069bcebd2b45161e"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     },
+     "luna-6-max-browser": {
+      "characters": 17291,
+      "provider": "codex",
+      "sha256": "sha256:10384be1b26508da144e804a58335c57ce43aa39532c4de9de2cd539faf6ff2c"
+     }
+    },
+    "routing_sha256": "sha256:8b3aa172c8330b77f2bec99c7c56c82755848b79e68b6984f5232b3e43ecadd4",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\effective-config-3313b70e48541b3a.json",
+      "role": "effective",
+      "sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331"
+     }
+    ]
+   },
+   "configuration_address": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+   "configuration_holds": true,
+   "launch_id": "ln_beb82ca8efc2838b13d01cb6fb75df77",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    },
+    "luna-6-max-browser": {
+     "characters": 17291,
+     "provider": "codex",
+     "sha256": "sha256:10384be1b26508da144e804a58335c57ce43aa39532c4de9de2cd539faf6ff2c"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_beb82ca8efc2838b13d01cb6fb75df77"
+    },
+    "row_sha256": "sha256:7fb12298e5977ba028a64801f94b3532e3905c556e9b6a5128c54eddbfe1c270",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-05T02:46:05.073Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "fc79e35ed3411b1cfd17675f281560eeaf7fab99",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "6b13b279b31ed548a7064fe5069bcebd2b45161e"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16261,
+      "provider": "codex",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     },
+     "luna-6-max-browser": {
+      "characters": 17291,
+      "provider": "codex",
+      "sha256": "sha256:10384be1b26508da144e804a58335c57ce43aa39532c4de9de2cd539faf6ff2c"
+     }
+    },
+    "routing_sha256": "sha256:8b3aa172c8330b77f2bec99c7c56c82755848b79e68b6984f5232b3e43ecadd4",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\effective-config-3313b70e48541b3a.json",
+      "role": "effective",
+      "sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331"
+     }
+    ]
+   },
+   "configuration_address": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331",
+   "configuration_holds": true,
+   "launch_id": "ln_9a3fb9fbfbe60914eee93785f56ee486",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    },
+    "luna-6-max-browser": {
+     "characters": 17291,
+     "provider": "codex",
+     "sha256": "sha256:10384be1b26508da144e804a58335c57ce43aa39532c4de9de2cd539faf6ff2c"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_9a3fb9fbfbe60914eee93785f56ee486"
+    },
+    "row_sha256": "sha256:316d47ac95bdb78007b45771344ad10017e5ac3578f73f0dc7545b17ba8d0ab3",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-05T05:37:14.212Z"
+  }
+ ],
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/configuration"
+ },
+ "objective_id": "obj-rfd-20261205024604",
+ "package": "scan-package/v1"
+}

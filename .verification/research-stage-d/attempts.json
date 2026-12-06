@@ -1,0 +1,327 @@
+{
+ "attempts": [
+  {
+   "attempt_id": "at_a1240895d090924b5129baa51dff38b5",
+   "binding": [
+    "stage-d-read-only-documentation",
+    1
+   ],
+   "created_utc": "2026-12-05T02:49:45.866Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_a1240895d090924b5129baa51dff38b5"
+    },
+    "row_sha256": "sha256:bde81ebb60176783a2f3715c2c1deccbec55ddda258782ddf9199744d1b6caa5",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_1499d5ffe68145a9823c569ace6e879a",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_7c1af4397c57626d57d2f32d57901593",
+   "binding": [
+    "stage-d-read-only-tester",
+    1
+   ],
+   "created_utc": "2026-12-05T02:49:49.962Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_7c1af4397c57626d57d2f32d57901593"
+    },
+    "row_sha256": "sha256:fd91e5202bd3a7ad08e39cb261a973352537cc0d05691b34ea73ad1c06cf0f5f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_582fc2ce288883f43bd0cbbe16ff78eb",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_22329e49f6cddbe7bb7af8990892822c",
+   "binding": [
+    "stage-d-read-only-requirements",
+    1
+   ],
+   "created_utc": "2026-12-05T02:49:54.391Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_22329e49f6cddbe7bb7af8990892822c"
+    },
+    "row_sha256": "sha256:63e8006ee3a60fe51aad4ca5011d52b8e3fbe596a367cf80836d7c20ab01303c",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_719af7844f55579f1f06be26fcec4b81",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_79f66d9daac15cf676569b0438faf20a",
+   "binding": [
+    "stage-d-read-only-source",
+    1
+   ],
+   "created_utc": "2026-12-05T02:49:58.706Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_79f66d9daac15cf676569b0438faf20a"
+    },
+    "row_sha256": "sha256:1760823e498f2d3446f929aee47ed44e3b70d708520c263b1562c06dd0e0a380",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_8b0496b1aebd21de3925a62aeac4fe94",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_f72415241c9414730ad97ef616101ad1",
+   "binding": [
+    "stage-d-read-only-challenge",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:03.112Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_f72415241c9414730ad97ef616101ad1"
+    },
+    "row_sha256": "sha256:887afb6ef39d22b6bfccf12e33e7213d1c59a5d45ee459537fc769a27aac743f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_b04b1d8e9c9470224bfea6aceeea2601",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_85549bf7944c5ec6d004f9a44ad61b87",
+   "binding": [
+    "stage-d-read-only-resources",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:06.391Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_85549bf7944c5ec6d004f9a44ad61b87"
+    },
+    "row_sha256": "sha256:ad5f2d495432f492c6d884023530aba0f716880184017c39ffdec01913d11beb",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_bad54a5a7cfa8de1acc223d55c55d8fc",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_650b7784abeaf6ad8e223f106f0fc219",
+   "binding": [
+    "stage-d-read-only-evidence",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:11.249Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_650b7784abeaf6ad8e223f106f0fc219"
+    },
+    "row_sha256": "sha256:06ee38d598646ec7d381ffc69c639bfd1e1b0bfaa6b757ccd56b9150bc86639f",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_d26a9ceac29cbdb6bc19cff80bc4e36e",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_6f7ecdf7e0c53a3bb6f58ddc7698d822",
+   "binding": [
+    "stage-d-read-only-state",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:15.155Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_6f7ecdf7e0c53a3bb6f58ddc7698d822"
+    },
+    "row_sha256": "sha256:49ac9a11564427658c25aeba588d83e4927a645b72fbc5d21f84153efd507aa4",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_ddb17770787734710cfe4bcb5c5170b4",
+   "sequence_state": "HALTED",
+   "state": "FAILED"
+  },
+  {
+   "attempt_id": "at_ff5087d08963c2b9ede6bbaa6ab101e0",
+   "binding": [
+    "stage-d-read-only-history",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:20.672Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_ff5087d08963c2b9ede6bbaa6ab101e0"
+    },
+    "row_sha256": "sha256:d1ea4ab640c8a49bf87301cb8c515f29a545500958bdfa73bc923c0e40b93815",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_df10ade346127612af20f53a78cd3680",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  },
+  {
+   "attempt_id": "at_3142ce4235d18b157eb98a54f6ab97ab",
+   "binding": [
+    "stage-d-read-only-runtime",
+    1
+   ],
+   "created_utc": "2026-12-05T02:50:24.269Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_3142ce4235d18b157eb98a54f6ab97ab"
+    },
+    "row_sha256": "sha256:ae8b274275fab8d899a06a7ea7ca9a668550e7ae1ec000b7c8c477bcc7bfc70e",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_f9e20c88b07f73813050f53547228942",
+   "sequence_state": "COMPLETED",
+   "state": "REJECTED"
+  },
+  {
+   "attempt_id": "at_0ef0f6d2c9b829f94578b4532da3585e",
+   "binding": [
+    "stage-d-read-only-runtime",
+    1
+   ],
+   "created_utc": "2026-12-05T05:39:41.230Z",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "attempt_contract_hash",
+     "attempt_id",
+     "created_utc",
+     "fence",
+     "sequence_id",
+     "state",
+     "updated_utc",
+     "version"
+    ],
+    "primary_key": {
+     "attempt_id": "at_0ef0f6d2c9b829f94578b4532da3585e"
+    },
+    "row_sha256": "sha256:306d68a7633196021be84a83e05c1bfa1477579555fc790cacfa6293bb0c2bbc",
+    "table": "attempts"
+   },
+   "sequence_id": "sq_f9e20c88b07f73813050f53547228942",
+   "sequence_state": "COMPLETED",
+   "state": "VERIFIED"
+  }
+ ],
+ "document": "attempts.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfd-20261205024604",
+ "package": "scan-package/v1"
+}

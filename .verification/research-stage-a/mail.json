@@ -1,0 +1,110 @@
+{
+ "counts": {
+  "by_kind": {
+   "DEADLINE": 1
+  },
+  "by_mailbox": {
+   "ORCHESTRATOR": 1
+  },
+  "collected": 0,
+  "deliveries": 0,
+  "messages": 1,
+  "notices": 0,
+  "observed_reads": 1
+ },
+ "directions": {
+  "delegator_to_later_session": {
+   "missing": [
+    "a Delegator's run-scope NOTICE copied to a session"
+   ],
+   "shown": false
+  },
+  "session_to_engineer_to_delegator": {
+   "missing": [
+    "a session's QUESTION in the Engineer's mailbox"
+   ],
+   "shown": false
+  }
+ },
+ "document": "mail.json",
+ "failing": [],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "located": {
+  "facts": {
+   "document": "facts/mail.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/mail"
+  }
+ },
+ "messages": [
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_a65910b524626082cef32136fa42e7ad",
+     "mr_f4c8a5eab80a9f49b2858f7b84a11c5e",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:5e850783c10c836bf06fbafa3d29322c31975442b0978027dc4f952621762be3",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "DEADLINE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_c3ea9d119a47f7c1d417dc450e13fbb2]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_c3ea9d119a47f7c1d417dc450e13fbb2]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_a65910b524626082cef32136fa42e7ad",
+   "message_id": "mm_c3ea9d119a47f7c1d417dc450e13fbb2",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:DRIVER",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_c3ea9d119a47f7c1d417dc450e13fbb2"
+    },
+    "row_sha256": "sha256:d68ff026444dbdf2cf7d287b0604a414688c657163b0b536b21ddc5e7e77a47a",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  }
+ ],
+ "notices": [],
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1",
+ "unchecked": [],
+ "verdict": "OPEN"
+}

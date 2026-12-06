@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T22:08:14.228Z",
+   "decision_id": "cd_898f73f502b2fcaed87f6e24d6e9defe",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 2,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-rfa-20261204220810",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Research one question with the research streams, and change nothing. This objective plans no unit of its own: its only work is the research below.\n\nAsk this research question with one REQUEST_RESEARCH decision, exactly as written here:\n{\"class\": \"REQUEST_RESEARCH\", \"question_key\": \"operator-word\", \"question\": \"How does Autobot record an operator's word to publish one exact sequence, and where did that behavior come from?\", \"subquestions\": [{\"key\": \"q1\", \"text\": \"Which documents and requirement rows describe how an operator authorizes the publication of one exact sequence?\"}, {\"key\": \"q2\", \"text\": \"Which commits introduced the operator publication authorization, and which later commits corrected it?\"}], \"streams\": [\"documentation\", \"history\"], \"question_type\": \"INTENDED_REQUIREMENT\"}\n\nThe research view under \"## Research\" shows what the streams report. Once it lists both streams as reporting, or a stream's unit cannot move and you retired it, complete the run with COMPLETE_RUN, and name in its rationale the state the view gives each subquestion. Retry a stuck research unit at most once; after that, retire it.\n"
+    },
+    "input_digest": "5cf49aa76192845c9877d2ef8c6e954a09288044bf389f2c55700eea3014210b",
+    "input_id": "cd_898f73f502b2fcaed87f6e24d6e9defe",
+    "input_sha256": "5cf49aa76192845c9877d2ef8c6e954a09288044bf389f2c55700eea3014210b",
+    "objective_id": "obj-rfa-20261204220810",
+    "recorded_utc": "2026-12-04T22:08:14.228Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_898f73f502b2fcaed87f6e24d6e9defe"
+     },
+     "row_sha256": "sha256:64dc8aa550150a90d9f244b52a88c21794adebe39a537b66e965399bf822882f",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "5cf49aa76192845c9877d2ef8c6e954a09288044bf389f2c55700eea3014210b",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_898f73f502b2fcaed87f6e24d6e9defe]"
+   },
+   "objective_id": "obj-rfa-20261204220810",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_898f73f502b2fcaed87f6e24d6e9defe"
+    },
+    "row_sha256": "sha256:4fb95e37e959dbe198b0f69dd6a0a941ec9d70535f567c6d7020ceb467b4961e",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-rfa-20261204220810"
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "held_inputs": [],
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1"
+}

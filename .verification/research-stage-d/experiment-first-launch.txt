@@ -1,0 +1,139 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering",
+  "obj-cand-b42c954667add949"
+ ],
+ "allowed_beside": [
+  "obj-cand-b42c954667add949",
+  "obj-standing-engineering"
+ ],
+ "experiment": "wo7-research-fabric, stage D (work order 7, Phase 21)",
+ "live_main": "a7477767c732ced95d52e73733f54b3c3b348c62",
+ "production": {
+  "budget": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 2,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "fc79e35ed3411b1cfd17675f281560eeaf7fab99",
+   "tracked_changes": [],
+   "tree": "6b13b279b31ed548a7064fe5069bcebd2b45161e"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\effective-config-3313b70e48541b3a.json",
+   "overlay": [
+    {
+     "browser_extra_sha256": "sha256:b42034dc23f47bfd235560a0782ea21f75d492f9ef3b7295f381794a45e0f8b7",
+     "keys": [
+      "routing.routes.luna-6-max.developer_instructions",
+      "routing.routes.luna-6-max-browser",
+      "specialists.research-challenger",
+      "specialists.research-evidence-reviewer",
+      "specialists.research-historian",
+      "specialists.research-librarian",
+      "specialists.research-requirements-reconciler",
+      "specialists.research-resource-mapper",
+      "specialists.research-runtime-reconstructor",
+      "specialists.research-source-tracer",
+      "specialists.research-state-reviewer",
+      "specialists.research-tester",
+      "specialists.research-web-field",
+      "specialists.research-web-primary",
+      "specialists.research-web-technical",
+      "research"
+     ],
+     "source": "fc79e35ed3411b1cfd17675f281560eeaf7fab99:config.toml",
+     "source_sha256": "sha256:53e87fc9aca13832709b8eb7a69fa3cfeee8f89b8f13a932edf2f00451b402b8",
+     "text": {
+      "characters": 16261,
+      "route": "luna-6-max",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    {
+     "keys": [
+      "research.interfaces",
+      "research.interpreter",
+      "research.repositories",
+      "research.runtime_logs",
+      "research.scan_index"
+     ],
+     "source": "this launcher",
+     "why": "this machine's research surfaces for the research catalog (work order 7, Phase 0); never a credential"
+    }
+   ],
+   "research_specialists": [
+    "research-challenger",
+    "research-evidence-reviewer",
+    "research-historian",
+    "research-librarian",
+    "research-requirements-reconciler",
+    "research-resource-mapper",
+    "research-runtime-reconstructor",
+    "research-source-tracer",
+    "research-state-reviewer",
+    "research-tester",
+    "research-web-field",
+    "research-web-primary",
+    "research-web-technical"
+   ],
+   "routing_sha256": "sha256:8b3aa172c8330b77f2bec99c7c56c82755848b79e68b6984f5232b3e43ecadd4",
+   "self_update": false,
+   "sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:df34499060d16dd96d31794d334f33c03dd272057a355ca0d192867d8f76b407",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-rfd-20261205024604",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:9bfa68dea3e041f0c2a3f1007c230c2ea034d03e78ce7a49cd7e4f2a630a6a47",
+   "scan_id": "drv-20261205T021627Z-end"
+  },
+  "python": "3.8.10",
+  "realization": "ORCHESTRATOR_ELEVATED",
+  "research_budget": {
+   "max_browser_streams": 3,
+   "max_internal_streams": 10,
+   "max_packets": 39,
+   "max_questions": 3,
+   "max_refreshes": 1,
+   "max_research_attempts": 2
+  },
+  "stage": "D",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\stage-D.md",
+   "text_sha256": "sha256:67a006cec86d042953bacda7be4da2b4e426670ec898cb6ae81ed4843bc368a5"
+  }
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-05T02:46:04Z",
+ "research_questions_before": 3
+}
