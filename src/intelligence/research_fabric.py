@@ -535,13 +535,22 @@ def _rows(plan, query, params=()):
 
 def research_sequences(plan):
     """The sequence ids of every research unit: what the engineering budget
-    leaves out (work order 7, phase 7)."""
+    leaves out (work order 7, phase 7). Every binding a research unit has
+    had counts, the ones a retry replaced and the one its retirement ended
+    included (C39): each of those sequences was a research attempt, and
+    reading only the current binding gave them back to the engineering
+    budget."""
     out = set()
     for row in _rows(plan, "SELECT node_id FROM research_units"):
-        binding = plan.authority_binding_for_node(row["node_id"]) \
-            if hasattr(plan, "authority_binding_for_node") else None
-        if binding and binding.get("sequence_id"):
-            out.add(binding["sequence_id"])
+        if hasattr(plan, "authority_bindings_for_node"):
+            bindings = plan.authority_bindings_for_node(row["node_id"])
+        else:
+            binding = plan.authority_binding_for_node(row["node_id"]) \
+                if hasattr(plan, "authority_binding_for_node") else None
+            bindings = [binding] if binding else []
+        for binding in bindings:
+            if binding and binding.get("sequence_id"):
+                out.add(binding["sequence_id"])
     return out
 
 
@@ -734,10 +743,12 @@ def unit_description(question_row, stream_id):
     if request.get("evidence_priorities"):
         lines += ["", "Evidence the requester values most: %s." % "; ".join(
             request["evidence_priorities"])]
-    lines += ["", "Answer every subquestion in your research packet, each"
-                  " with a position (SUPPORTS, CONTRADICTS, INCONCLUSIVE or"
-                  " NOT_APPLICABLE). You observe and report: you change"
-                  " nothing."]
+    lines += ["", "Answer each subquestion your sources speak to in your"
+                  " research packet, with a position (SUPPORTS, CONTRADICTS,"
+                  " INCONCLUSIVE or NOT_APPLICABLE) and the sources you read"
+                  " for it. A subquestion none of your sources speaks to gets"
+                  " no answer: name it under unknowns. You observe and"
+                  " report: you change nothing."]
     return "\n".join(lines)
 
 
@@ -780,7 +791,7 @@ def packet_contract(question_row, stream_id):
         " .autobot/inputs/%s. It names your database snapshot, your query"
         " recipes (.autobot/inputs/%s) and the running code's commit."
         % (CONTEXT_FILE, RECIPES_FILE),
-        "Subquestions (answer each one):"]
+        "Subquestions (answer each one your sources speak to):"]
     lines += ["- %s: %s" % (subquestion_id(qid, s["key"]), s["text"])
               for s in question_row["request"]["subquestions"]]
     lines += [
@@ -807,6 +818,11 @@ def packet_contract(question_row, stream_id):
         "Evidence shapes:"]
     lines += list(EVIDENCE_SHAPES)
     lines += [
+        "Every claim lists in \"sources\" at least one source you read for"
+        " it (for INCONCLUSIVE, what you checked): the research checker"
+        " fails the whole result when any claim cites no source. A"
+        " subquestion none of your sources speaks to gets no claim: name it,"
+        " and why, under unknowns.",
         "Every reference is checked against its locator: a quote that is not"
         " there counts for nothing. Say SUPPORTS or CONTRADICTS only with"
         " evidence; otherwise INCONCLUSIVE. OBSERVED is what you read,"
@@ -828,7 +844,10 @@ def packet_contract(question_row, stream_id):
             " objective name, or anything else from this machine. Prefer"
             " %s sources. Every web reference records its URL, title,"
             " publisher, publication or update date, the date you"
-            " retrieved it and its category." % stream["web_category"]]
+            " retrieved it and its category." % stream["web_category"],
+            "A subquestion only this machine's own code, records or"
+            " databases can answer is not a web question: give it no claim"
+            " and name it under unknowns. The internal streams answer it."]
     lines.append("--- END CONTRACT ---")
     return "\n".join(lines)
 

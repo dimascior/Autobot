@@ -1631,9 +1631,22 @@ class OrchestrationApplicator:
         outcome = next((o for o in stuck_outcomes(
             self.plan, self._ro, self.plan.orchestration_nodes(orch_id),
             self._context) if o["node_id"] == node["node_id"]), None)
-        headroom = self.plan.budget_headroom(run["objective_id"], "repairs") \
-            if cls in units.REPAIR_CLASSES else None
-        why = units.refusal(cls, node, outcome, headroom)
+        # A research unit's retry or revision is a research attempt: the
+        # research budget limits it, per question and stream, and it spends
+        # none of the objective's engineering repairs (C39).
+        from . import research_fabric as rf
+        headroom, budget = None, units.REPAIRS_BUDGET
+        if cls in units.REPAIR_CLASSES:
+            research = rf.unit_of_node(self.plan, node["node_id"])
+            if research is not None:
+                headroom = rf.research_attempts_left(
+                    self.plan, run["objective_id"], research["question_id"],
+                    research["stream_id"])
+                budget = units.RESEARCH_ATTEMPTS_BUDGET
+            else:
+                headroom = self.plan.budget_headroom(run["objective_id"],
+                                                     "repairs")
+        why = units.refusal(cls, node, outcome, headroom, budget=budget)
         if outcome is not None:
             result["outcome"] = outcome["outcome"]
         if why is not None:

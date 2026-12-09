@@ -208,7 +208,8 @@ class ContinuousDriver:
                  orchestrator_policy=None,
                  coordinator_policy=None,
                  tracer=None, self_update=False, mail_settings=None,
-                 launch=None, review_obligations=False):
+                 launch=None, review_obligations=False,
+                 start_spacing_seconds=0):
         """``pool`` is the specialist catalog (``SpecialistPool``): the
         workers that exist, whether or not any is a Taskforce member.
         ``freeze_prompts`` makes every contract
@@ -237,7 +238,8 @@ class ContinuousDriver:
             clock, self.ro, repo_path=repo_path,
             repository_context=repository_context,
             established_threshold=established_threshold,
-            gate_root=gate_root, isolate_read_only=isolate_read_only)
+            gate_root=gate_root, isolate_read_only=isolate_read_only,
+            start_spacing_seconds=start_spacing_seconds)
         self.engineer = EngineerService(
             plan, registry, environment, clock, policy,
             max_proposals_per_cycle=max_proposals_per_cycle,
@@ -560,7 +562,8 @@ class ContinuousDriver:
             # A quiet step waits for specialists only while one is in
             # flight; otherwise nothing is left for this step to do.
             t.step_end(quiet, waiting=not quiet
-                       or bool(self.taskforce.in_flight()))
+                       or bool(self.taskforce.in_flight())
+                       or bool(self.taskforce.paced()))
 
         return {"coordinator": coordinator_report,
                 "orchestration": orchestration,
@@ -2752,7 +2755,8 @@ class ContinuousDriver:
             steps.append(report)
             quiet = quiet + 1 if report["quiet"] else 0
             if quiet >= quiet_steps:
-                if end_state and not self.taskforce.in_flight():
+                if end_state and not self.taskforce.in_flight() \
+                        and not self.taskforce.paced():
                     ended = self.end_state()
                     if _moved(ended):
                         quiet = 0
@@ -2810,7 +2814,9 @@ class ContinuousDriver:
                         "no stable state within %d active steps (runaway"
                         " loop guard)" % max_active_steps)
                 continue
-            if self.taskforce.in_flight():
+            # C43: READY work held back to space session starts is waited
+            # for like a session in flight: the loop sleeps and sweeps again.
+            if self.taskforce.in_flight() or self.taskforce.paced():
                 quiet = 0
                 elapsed = (self.clock.now() - started).total_seconds()
                 if elapsed >= max_wall_seconds:

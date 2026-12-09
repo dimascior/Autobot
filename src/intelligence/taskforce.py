@@ -296,8 +296,16 @@ class Taskforce:
                  pool=None, clock=None, ro_conn=None, repo_path=None,
                  repository_context=None, collector=None,
                  established_threshold=3, gate_root=None,
-                 isolate_read_only=False):
+                 isolate_read_only=False, start_spacing_seconds=0):
         self.plan = plan
+        # C43 ([taskforce] start_spacing_seconds): the least time between
+        # two session starts. Thirteen research sessions started within
+        # about 25 seconds drew HTTP 429 from the provider (stage F); with a
+        # spacing, a sweep starts one session and the READY work behind it
+        # waits for a later sweep (``paced``). 0 starts everything at once.
+        self.start_spacing_seconds = max(0, int(start_spacing_seconds or 0))
+        self._last_start = None
+        self._paced = []
         # Whether READ_ONLY specialists also work from a frozen source
         # revision in an isolated worktree (the production setting).
         self.isolate_read_only = isolate_read_only
@@ -2069,6 +2077,7 @@ class Taskforce:
         dependency readiness is authority's (only READY work is ever
         staffed)."""
         allocated = []
+        self._paced = []
         for seq_row in self._sequences_in(["READY"]):
             if seq_row["current_attempt_id"] is not None:
                 continue
@@ -2081,6 +2090,11 @@ class Taskforce:
             if assignment is not None and \
                     assignment["status"] == "ABANDONED":
                 continue  # authority refused this attempt; the planner knows
+            if self._spacing_holds():
+                # C43: a session started less than the spacing ago; this
+                # one starts on a later sweep, staffed then.
+                self._paced.append(seq_row["sequence_id"])
+                continue
             if assignment is None:
                 assignment = self._staff(seq_row, ordinal, request, now)
                 if assignment is None:
@@ -2088,7 +2102,22 @@ class Taskforce:
             entry = self._drive(seq_row, assignment, request, ordinal, now)
             if entry is not None:
                 allocated.append(entry)
+                if self.start_spacing_seconds and self.clock is not None:
+                    self._last_start = self.clock.now()
         return allocated
+
+    def _spacing_holds(self):
+        """Whether the last session start was less than the spacing ago."""
+        if not self.start_spacing_seconds or self._last_start is None \
+                or self.clock is None:
+            return False
+        return (self.clock.now() - self._last_start).total_seconds() < \
+            self.start_spacing_seconds
+
+    def paced(self):
+        """The READY sequences the last sweep held back to space session
+        starts (C43). While any wait, the loop is waiting, not stable."""
+        return list(self._paced)
 
     def resume_interrupted(self, now):
         """Continue allocations a previous process left between stages:

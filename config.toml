@@ -572,6 +572,13 @@ browser_route = "luna-6-max-browser"
 
 [taskforce]
 established_threshold = 3
+# The least time between two session starts, in seconds (C43). Stage F of
+# work order 7 (2026-12-06) started thirteen research sessions within about
+# 25 seconds; the first five ran and each of the next eight ended within 5
+# seconds on the provider's HTTP 429. With a spacing, one sweep starts one
+# session and the READY work behind it starts on later sweeps (the driver
+# waits for it as for a session in flight). 0 starts everything at once.
+start_spacing_seconds = 30
 
 [triggers]
 timer_floor_minutes = 15

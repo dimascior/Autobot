@@ -329,8 +329,11 @@ class AuthorityRuntime:
                  engineer_model=None, repository_context=None,
                  isolate_read_only=True, chief_engineer_model=None,
                  self_update=False, mail_settings=None,
-                 research_settings=None):
+                 research_settings=None, start_spacing_seconds=0):
         self.isolate_read_only = isolate_read_only
+        # C43: [taskforce] start_spacing_seconds, the least time between two
+        # session starts (0: every READY unit starts in the same sweep).
+        self.start_spacing_seconds = max(0, int(start_spacing_seconds or 0))
         # Work order 7: the [research] section, with the databases a
         # research snapshot copies and where the copies go.
         self.research_settings = dict(research_settings or {})
@@ -434,6 +437,12 @@ class AuthorityRuntime:
         pool = build_pool(file_config)
         established_threshold = int(taskforce_section.get(
             "established_threshold", 3))
+        start_spacing = taskforce_section.get("start_spacing_seconds", 0)
+        if not (isinstance(start_spacing, int)
+                and not isinstance(start_spacing, bool)
+                and start_spacing >= 0):
+            raise ConfigError("[taskforce] start_spacing_seconds must be a"
+                              " whole number of seconds, 0 or more")
         # The Engineer's reasoning model is configuration ([engineer]
         # model; [chief_engineer] model is the earlier spelling), falling
         # back to the organization's planner model. Nothing here picks
@@ -478,6 +487,7 @@ class AuthorityRuntime:
             authority_db_path=authority_db_path, repo_path=repo_path,
             holder=holder, lease_seconds=lease_ttl,
             established_threshold=established_threshold,
+            start_spacing_seconds=start_spacing,
             engineer_model=engineer_model,
             isolate_read_only=bool(authority_section.get(
                 "isolate_read_only", True)),
@@ -630,7 +640,8 @@ class AuthorityRuntime:
             # from and valid for (set by the command before the first run).
             launch=getattr(self, "launch", None),
             # D-TF-114, D-TF-115: the production setting.
-            review_obligations=True)
+            review_obligations=True,
+            start_spacing_seconds=self.start_spacing_seconds)
         if self.research_settings:
             self._start_research(self._driver)
         return self._driver

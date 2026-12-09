@@ -1421,8 +1421,9 @@ class PlanStore:
         conn = self.conn
         # Work order 7 (phase 7): research units spend the objective's
         # research budget, never its engineering budget.
-        from .research_fabric import research_sequences
+        from .research_fabric import research_node_ids, research_sequences
         research = research_sequences(self)
+        research_nodes = research_node_ids(self)
         contracts = len({r["sequence_id"] for r in conn.execute(
             "SELECT DISTINCT sequence_id FROM proposals"
             " WHERE objective_id = ? AND status = 'ADMITTED'"
@@ -1439,12 +1440,18 @@ class PlanStore:
             " AND selection_path = 'OUTSIDE_SPECIALIST'",
             (objective_id,)).fetchall() if r["sequence_id"] not in research)
         # The Engineer's REPAIR_TASK and the Delegator's RETRY_UNIT and
-        # REVISE_UNIT are repairs alike (design addendum I-24, DEC-16).
-        repairs = conn.execute(
-            "SELECT COUNT(*) AS n FROM proposals WHERE objective_id = ?"
+        # REVISE_UNIT are repairs alike (design addendum I-24, DEC-16). A
+        # decision on a research unit is not: its retry is a research
+        # attempt, limited by the research budget (C39). Unit decisions name
+        # their unit as their origin.
+        repairs = sum(1 for r in conn.execute(
+            "SELECT origin_kind, origin_id FROM proposals WHERE"
+            " objective_id = ?"
             " AND class IN ('REPAIR_TASK','RETRY_UNIT','REVISE_UNIT')"
             " AND status = 'APPLIED'",
-            (objective_id,)).fetchone()["n"]
+            (objective_id,)).fetchall()
+            if not (r["origin_kind"] == "ORCHESTRATION_NODE"
+                    and r["origin_id"] in research_nodes))
         retention = conn.execute(
             "SELECT COUNT(*) AS n FROM retention_decisions"
             " WHERE objective_id = ? AND decided_by = 'planner'",

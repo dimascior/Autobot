@@ -152,6 +152,10 @@ REQUEST_REVIEW = "REQUEST_REVIEW"
 UNIT_DECISION_CLASSES = (RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT)
 # What the objective's ``repairs`` budget counts besides REPAIR_TASK (I-24).
 REPAIR_CLASSES = (RETRY_UNIT, REVISE_UNIT)
+# Which budget limits a repair class: the objective's repairs, or for a
+# research unit its stream's research attempts (C39).
+REPAIRS_BUDGET = "repairs"
+RESEARCH_ATTEMPTS_BUDGET = "research_attempts"
 
 LABELS = {
     "O4": "waiting for a repair word",
@@ -1208,9 +1212,12 @@ def digest_entries(outcomes):
                   o.get("resolution_class") == AUTHORITY_RESOLUTION)
 
 
-def refusal(cls, node, outcome, repairs_headroom=None):
+def refusal(cls, node, outcome, repairs_headroom=None,
+            budget=REPAIRS_BUDGET):
     """Why the Delegator's ``cls`` decision on ``node`` is refused, or None
-    when it may be applied (DEC-16, DEC-19)."""
+    when it may be applied (DEC-16, DEC-19). ``repairs_headroom`` is what
+    the limiting budget has left: the objective's repairs, or for a research
+    unit its stream's research attempts (``budget``, C39)."""
     key = node.get("node_key") or node["node_id"]
     if outcome is None:
         return ("%s is not stuck: no outcome of it permits %s"
@@ -1233,6 +1240,10 @@ def refusal(cls, node, outcome, repairs_headroom=None):
     if cls in REPAIR_CLASSES and repairs_headroom is not None and \
             repairs_headroom <= 0:
         # DEC-35: no grant is awaited; the limit was set before the run.
+        if budget == RESEARCH_ATTEMPTS_BUDGET:
+            return ("the research budget allows this stream no further"
+                    " attempt at its question: %s is refused for the rest"
+                    " of the run" % cls)
         return ("the objective's repairs budget is spent: %s is refused"
                 " for the rest of the run" % cls)
     return None

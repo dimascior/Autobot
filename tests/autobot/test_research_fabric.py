@@ -902,6 +902,196 @@ class BudgetDrivenTests(_ResearchCase):
         del now
 
 
+def _retry_research(view):
+    """RETRY_UNIT for the first stuck research unit that permits it, then
+    complete the run once everything is done or retired."""
+    for outcome in view.unit_outcomes:
+        if "RETRY_UNIT" in outcome["permits"]:
+            return [{"class": "RETRY_UNIT", "node_key": outcome["node_key"],
+                     "rationale": "the evidence pipeline lost a witness"}]
+    return _complete_when_done(view)
+
+
+class ResearchRetryBudgetTests(_ResearchCase):
+    """C39: a research unit's retry is a research attempt. Every sequence a
+    research unit has had stays out of the engineering budget, its retry
+    spends no repair, and the research budget alone limits it."""
+
+    def _flaky(self, role):
+        """The stream's first session lacks its governance witness (its
+        attempt halts once the evidence window passes); its retry reports a
+        good packet."""
+        calls = []
+
+        def answer(row):
+            calls.append(row["question_id"])
+            if len(calls) == 1:
+                return _result(governed=False)
+            return _result(_packet_text(
+                row["question_id"],
+                [("q1", rf.SUPPORTS, "two.txt holds it", ["e1"])],
+                [_source("e1", self.sha_new,
+                         "docs/architecture/chapter1/two.txt", "L1",
+                         "two")]).encode("utf-8"))
+        self.transport.answers[role] = answer
+
+    def _retries(self):
+        return [a for a in self._applied("RETRY_UNIT")]
+
+    def test_a_retried_stream_spends_no_engineering_budget(self):
+        self._flaky("librarian")
+        self._git_answer("historian")
+        self._drive(_Delegator([_request()], _retry_research), {},
+                    budget={"max_contracts": 1, "max_attempts": 1,
+                            "max_repairs": 1})
+        retries = self._retries()
+        self.assertEqual([r["status"] for r in retries], ["APPLIED"],
+                         self._snapshot())
+        unit = [u for u in rf.units(self.plan, self._question()[
+            "question_id"]) if u["stream_id"] == "rs-documentation"][0]
+        bindings = self.plan.authority_bindings_for_node(unit["node_id"])
+        self.assertEqual(len(bindings), 2, self._snapshot())
+        self.assertTrue({b["sequence_id"] for b in bindings}
+                        <= rf.research_sequences(self.plan))
+        used = self.plan.budget_usage(OBJECTIVE)
+        self.assertEqual((used["contracts"], used["attempts"],
+                          used["outside_specialists"], used["repairs"]),
+                         (0, 0, 0, 0), self._snapshot())
+        self.assertEqual(rf.research_attempts_left(
+            self.plan, OBJECTIVE, unit["question_id"], unit["stream_id"]),
+            rf.DEFAULT_BUDGET["max_research_attempts"] - 2)
+
+    def test_spent_repairs_do_not_stop_a_research_retry(self):
+        self._flaky("librarian")
+        self._git_answer("historian")
+        self._drive(_Delegator([_request()], _retry_research), {},
+                    budget={"max_repairs": 0})
+        self.assertEqual([r["status"] for r in self._retries()],
+                         ["APPLIED"], self._snapshot())
+
+    def test_the_research_budget_limits_a_research_retry(self):
+        self._flaky("librarian")
+        self._git_answer("historian")
+        original = rf.DEFAULT_BUDGET["max_research_attempts"]
+        rf.DEFAULT_BUDGET["max_research_attempts"] = 1
+        try:
+            self._drive(_Delegator([_request()], _after_research(
+                _retry_then_retire)), {}, budget={"max_repairs": 5})
+        finally:
+            rf.DEFAULT_BUDGET["max_research_attempts"] = original
+        refused = [r for r in self._retries() if r["status"] == "REFUSED"]
+        self.assertTrue(refused, self._snapshot())
+        self.assertIn("research budget allows this stream no further",
+                      refused[0]["reason"])
+        self.assertEqual(self.plan.budget_usage(OBJECTIVE)["repairs"], 0)
+
+
+def _retry_then_retire(view):
+    """RETRY_UNIT a stuck unit once; once that was refused, retire it."""
+    refused = {r.get("node_key") for r in view.refusals or []}
+    for outcome in view.unit_outcomes:
+        if outcome["node_key"] in refused and \
+                "RETIRE_UNIT" in outcome["permits"]:
+            return [{"class": "RETIRE_UNIT", "node_key": outcome["node_key"],
+                     "rationale": "no research attempt is left"}]
+        if "RETRY_UNIT" in outcome["permits"]:
+            return [{"class": "RETRY_UNIT", "node_key": outcome["node_key"],
+                     "rationale": "the evidence pipeline lost a witness"}]
+    return []
+
+
+class UngroundedSubquestionTests(unittest.TestCase):
+    """C44: the research checker fails a result any claim of which cites no
+    source, so a stream is told to give no claim for a subquestion none of
+    its sources speaks to, and a browser stream that a subquestion only
+    this machine's records answer is not its own."""
+
+    def test_a_stream_gives_no_claim_without_a_source(self):
+        row = _row(_request())
+        for stream_id in ("rs-documentation", "rs-web_primary"):
+            contract = rf.packet_contract(row, stream_id)
+            self.assertIn("fails the whole result when any claim cites no"
+                          " source", contract)
+            self.assertIn("gets no claim: name it, and why, under unknowns",
+                          contract)
+            description = rf.unit_description(dict(row, question_id="rq_t"),
+                                              stream_id)
+            self.assertIn("gets no answer: name it under unknowns",
+                          description)
+            self.assertNotIn("Answer every subquestion", description)
+
+    def test_a_browser_stream_leaves_local_subquestions_to_the_others(self):
+        row = _row(_request())
+        web = rf.packet_contract(row, "rs-web_field")
+        self.assertIn("is not a web question", web)
+        self.assertNotIn("is not a web question",
+                         rf.packet_contract(row, "rs-history"))
+
+
+class _TimedTransport(_ResearchTransport):
+    """Records the clock at every session start."""
+
+    def __init__(self, plan_of, clock):
+        _ResearchTransport.__init__(self, plan_of)
+        self.clock = clock
+        self.started = []
+
+    def launch_manifest(self, manifest_address, manifest, *,
+                        manifest_bytes=None):
+        self.started.append(self.clock.now())
+        return _ResearchTransport.launch_manifest(
+            self, manifest_address, manifest, manifest_bytes=manifest_bytes)
+
+
+class StartSpacingTests(_ResearchCase):
+    """C43: with [taskforce] start_spacing_seconds, sessions start at least
+    that far apart, and the loop waits for the READY work it held back
+    instead of ending."""
+
+    def _run_spaced(self, spacing, streams):
+        from intelligence import ContinuousDriver
+        from intelligence.coordinator import DeterministicCoordinatorPolicy
+        self.transport = _TimedTransport(lambda: self.plan, self.clock)
+        for stream in rf.STREAMS:
+            self._good(stream["role"])
+        now = instant(self.clock.now())
+        self.plan.add_objective(OBJECTIVE, "Map the authority plane.",
+                                "operator", now)
+        runner = world._PassRunner()
+        runner.sequencer = self.rt.sequencer
+        self.driver = ContinuousDriver(
+            self.plan, self.rt.registry, self.rt.sequencer, self.rt.store,
+            self.env, self.clock, world._Engineer(), self.transport,
+            runner, self.pool, self.dir / "autobot.db", repo_path=self.repo,
+            repository_context="start spacing test",
+            coordinator_policy=DeterministicCoordinatorPolicy(
+                mode="ORCHESTRATOR_ELEVATED"),
+            orchestrator_policy=_Delegator(
+                [_request(streams=list(streams))], _after_research()),
+            start_spacing_seconds=spacing)
+        return self.driver.run(max_wall_seconds=3600, poll_seconds=15,
+                               sleep=lambda s: self.clock.advance(s))
+
+    def test_sessions_start_the_spacing_apart_and_the_run_completes(self):
+        closing = self._run_spaced(30, ("documentation", "history",
+                                        "source"))
+        starts = self.transport.started
+        self.assertEqual(len(starts), 3, self._snapshot())
+        gaps = [(b - a).total_seconds() for a, b in zip(starts, starts[1:])]
+        self.assertTrue(all(g >= 30 for g in gaps), gaps)
+        self.assertTrue(closing["stable"], closing.get("timed_out"))
+        self.assertEqual(self._run()["status"], "COMPLETED",
+                         self._snapshot())
+        self.assertEqual(len(rf.packets(self.plan, self._question()[
+            "question_id"])), 3)
+
+    def test_without_a_spacing_every_session_starts_in_one_sweep(self):
+        self._run_spaced(0, ("documentation", "history", "source"))
+        starts = self.transport.started
+        self.assertEqual(len(starts), 3)
+        self.assertEqual(len(set(starts)), 1, starts)
+
+
 class PartialFanOutTests(_ResearchCase):
     """A stream that reports nothing usable is visible; the view is built
     from the packets that came, and the run is not held open by research."""
