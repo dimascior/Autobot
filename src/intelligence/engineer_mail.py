@@ -239,6 +239,12 @@ def raise_problem(plan, message, item, standing_objective, now):
         return None, str(exc)[:300]
 
 
+def _is_open(plan, message_id):
+    row = plan.conn.execute("SELECT status FROM mail_messages WHERE"
+                            " message_id = ?", (message_id,)).fetchone()
+    return row is not None and row["status"] in mail.OPEN
+
+
 def apply_action(router, plan, now, item, message, reasoning_id, objective,
                  standing_objective=None):
     """Carry one validated action out through the router, as the Engineer
@@ -262,7 +268,14 @@ def apply_action(router, plan, now, item, message, reasoning_id, objective,
                               action_reason=item.get("reason"),
                               origin={"kind": "reasoning",
                                       "reasoning_id": reasoning_id})
-            if out["refused"] and not out["messages"]:
+            # C46 (2026-12-09): the router mints a reply it refuses (I-37)
+            # REFUSED and a reply to a session that has finished EXPIRED,
+            # and neither disposes of the message. Left open, it is in the
+            # next step's view again: the step replays this record, sends
+            # the reply again, and counts that as activity, so the driver
+            # never waits and its runaway guard ends it. A refused reply
+            # closes the message with why, whatever the router minted.
+            if out["refused"] and _is_open(plan, mid):
                 router.close(now, mid, mail.ACKNOWLEDGED,
                              "the %s was refused: %s" % (
                                  item["action"].lower(), out["refused"]),
@@ -302,7 +315,7 @@ def apply_action(router, plan, now, item, message, reasoning_id, objective,
                               origin={"kind": "reasoning",
                                       "reasoning_id": reasoning_id,
                                       "finding_id": finding_id})
-            if out["refused"] and not out["messages"]:
+            if out["refused"] and _is_open(plan, mid):  # C46, as above
                 router.close(now, mid, mail.ACKNOWLEDGED, words, actor=box,
                              reasoning_id=reasoning_id,
                              action="RAISE_PROBLEM")

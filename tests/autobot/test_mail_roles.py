@@ -15,7 +15,8 @@ design 2026-11-30 revision 3, PROP-37 to PROP-43 and PROP-48).
 - OBSERVED_READ from a session's transcript (the INPUTS_READ rule) and
   from a role's reasoning record.
 - The Engineer's typed actions, each recorded with the message, the
-  reasoning, what was sent, to whom and why; its mail budget.
+  reasoning, what was sent, to whom and why; its mail budget. An answer
+  the router refuses or expires closes its question with why (C46).
 - The contract's mail clause, and the transport's inbox and outbox.
 
 Fixture (test_mail): objective obj_1 with run run_1 (units inv, inv2,
@@ -580,9 +581,10 @@ class _MailPolicy(object):
 
 class EngineerMailTests(_RoleCase):
 
-    def _driver(self, policy, settings=None):
+    def _driver(self, policy, settings=None, forbidden=()):
         router = lambda objective: mail.Router(  # noqa: E731
-            self.plan, settings=settings, store=self.store)
+            self.plan, forbidden_words=forbidden, settings=settings,
+            store=self.store)
         return Namespace(plan=self.plan, taskforce=Namespace(store=self.store),
                          engineer=Namespace(policy=policy),
                          mail_router=router, _tracer=None,
@@ -714,6 +716,86 @@ class EngineerMailTests(_RoleCase):
         self.assertEqual((self._row(q)["status"], self._row(p)["status"]),
                          (mail.RESPONDED, mail.ACKNOWLEDGED))
         self.assertEqual(engineer_mail.answers_used(self.plan, "obj_1"), 0)
+
+    def _replies(self, mid):
+        return [dict(r) for r in self.plan.conn.execute(
+            "SELECT * FROM mail_messages WHERE in_reply_to = ?", (mid,))]
+
+    def test_an_answer_to_a_session_that_has_finished_closes_it(self):
+        """C46 (2026-12-09): the session asked, then finished before the
+        Engineer answered. The router mints the answer EXPIRED; the
+        question is closed with why, so the next step has nothing to
+        replay: no second answer, no activity (stage F's resume sent 512
+        answers to each of three questions in 17 minutes)."""
+        q = self._send("SESSION@at_inv", "QUESTION", "Which view?",
+                       recipient="ENGINEER@obj_1")
+        self.plan.conn.execute("UPDATE project_assignments SET status ="
+                               " 'SETTLED' WHERE attempt_id = 'at_inv'")
+        policy = _MailPolicy(lambda view: [{
+            "message_id": q, "action": "ANSWER", "body": "The digest view.",
+            "reason": "a procedure question"}])
+        out = self._answer(self._driver(policy), _at(1))
+        self.assertEqual(out[0]["applied"][0]["refused"],
+                         "the session has finished")
+        row = self._row(q)
+        self.assertEqual(row["status"], mail.ACKNOWLEDGED)
+        self.assertEqual(row["status_reason"],
+                         "the answer was refused: the session has finished")
+        self.assertEqual([r["status"] for r in self._replies(q)],
+                         [mail.EXPIRED])
+        self.assertEqual(self._answer(self._driver(policy), _at(2)), [])
+        self.assertEqual(len(self._replies(q)), 1)
+        self.assertEqual(len(policy.views), 1)
+
+    def test_an_answer_the_router_refuses_closes_its_question(self):
+        """C46: the answer names a route, which mail never carries (I-37).
+        The router mints it REFUSED; the question is closed with why
+        instead of being answered again on every later step."""
+        q = self._send("SESSION@at_inv", "QUESTION", "Which settings apply?",
+                       recipient="ENGINEER@obj_1")
+        policy = _MailPolicy(lambda view: [{
+            "message_id": q, "action": "ANSWER",
+            "body": "The luna-6-max route sets them.",
+            "reason": "a settings question"}])
+        out = self._answer(self._driver(policy, forbidden=("luna-6-max",)),
+                           _at(1))
+        self.assertIn("(I-37)", out[0]["applied"][0]["refused"])
+        row = self._row(q)
+        self.assertEqual(row["status"], mail.ACKNOWLEDGED)
+        self.assertIn("(I-37)", row["status_reason"])
+        self.assertEqual([r["status"] for r in self._replies(q)],
+                         [mail.REFUSED])
+        self.assertEqual(self._answer(
+            self._driver(policy, forbidden=("luna-6-max",)), _at(2)), [])
+        self.assertEqual(len(self._replies(q)), 1)
+
+    def test_a_raised_problem_for_a_finished_session_closes_it(self):
+        """C46: the problem is recorded once; its answer cannot reach the
+        session that has finished, and the question is closed with what
+        was recorded instead of raising it again on every later step."""
+        q = self.router.collect_outbox(_at(0), "at_inv", "call_1", [(
+            "p.json", json.dumps({
+                "type": "QUESTION", "to": "ENGINEER",
+                "body": "The gate refuses every Get-Content."}).encode())])[
+            0]["message_id"]
+        self.plan.conn.execute("UPDATE project_assignments SET status ="
+                               " 'SETTLED' WHERE attempt_id = 'at_inv'")
+        policy = _MailPolicy(lambda view: [{
+            "message_id": q, "action": "RAISE_PROBLEM",
+            "reason": "a fault in the gate's configuration",
+            "problem": {"summary": "The gate refuses Get-Content.",
+                        "finding_class": "implementation_defect",
+                        "affected_paths": ["config.toml"],
+                        "acceptance": ["a Get-Content is admitted"]}}])
+        out = self._answer(self._driver(policy), _at(1))
+        finding_id = out[0]["applied"][0]["finding_id"]
+        self.assertTrue(finding_id)
+        row = self._row(q)
+        self.assertEqual(row["status"], mail.ACKNOWLEDGED)
+        self.assertIn(finding_id, row["status_reason"])
+        self.assertEqual(self._answer(self._driver(policy), _at(2)), [])
+        self.assertEqual(self.plan.conn.execute(
+            "SELECT COUNT(*) FROM findings").fetchone()[0], 1)
 
     def test_an_unusable_action_is_refused_by_its_validation(self):
         v = {"m1": {"message_id": "m1", "replyable": False,
