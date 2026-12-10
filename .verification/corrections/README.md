@@ -1198,3 +1198,199 @@ for ANSWER, DECLINE and RAISE_PROBLEM (`src/intelligence/engineer_mail.py`,
 - Scan: drv-20261210T042921Z-end reads MAIL_REPLY 73 PASS (70 before: the
   three disposed questions), no mail check FAIL, integrity failures 0,
   planted faults 178 of 178.
+
+## C47. A verified candidate whose branch moved on before its publication waited for a permit nobody could grant (recorded 2026-12-10)
+
+The runbook fix of obj-cand-b42c954667add949 (unit fix_runbook, sequence
+sq_003d972f29fc9e35106445d64541c47f, attempt
+at_2f896ff1732a660eb38f8e0ef5fd3c75) was verified on 2026-12-04 in launch S
+of work order 7 as commit 8eda94e7cb99aaca7926d86c16bcad9de739825c (tree
+87a97ec7efb928580b2fb3efabc679f1110fb88a), made from b628647 for the proof
+repository's main. No authority covered it (its findings were
+documentation_mismatch, which the standing objective does not receive: C35),
+so it waited at the publication boundary (O19) with request
+pq_4ed1d33acf65b9fdac54bd145679a4c9. That evening launch S2 published
+0a09af6b onto the proof repository's main, and from then on every permit
+source refused the request: the operator's authorization and the standing
+allowance both require the target at the candidate's expected old value
+(`publication_authority._operator_reasons`, `_standing_reasons`). The
+authority's last evaluation reads "the target is at 0a09af6be4f8, not the
+expected old value b628647c03ab" (pe_baadb3320e5c9f9045e4e90eb327917a,
+2026-12-04T20:54:53Z).
+
+O19 permits no decision (D-TF-92: the same verified candidate is published
+once a permit is granted), so the unit waited for good, and every later
+launch that allowed the objective resumed the same wait. O20 (D-TF-104)
+already names a candidate that "can be published by nobody" because the
+branch had moved, but it was derived only once a publication had begun. The
+Stage F closure work order (2026-12-10) authorized publishing A after its
+live durable binding was confirmed; it could not be confirmed, and the
+user's answer was "Rebuild A on main". The fix belongs on the proof
+repository's main: the live root's main (c13d54cd) still has the old
+store_true --authorize-publication, so the runbook text A replaces is right
+there (gate 20261209-autobot-next-060).
+
+Commit ce41a38c1ff9f715682a8276cb688361464f892f (parent c2efb33): after a
+publication request no authority covers, the Taskforce reads the target
+(observation only, as its re-entry of an interrupted publication does) and,
+when the target names another commit that descends from the candidate's
+base, records that once for the verified attempt: workforce event
+`publication_target_moved:<sequence>:<attempt>` with the target, the base,
+the commit observed and the candidate (`taskforce._observe_moved_target`). A
+target at a commit that does not descend from the base, another line of
+history under the same name, is not recorded: the candidate keeps waiting.
+A recorded candidate is O20 (`outcomes._stale_candidate`), with a refused
+publication's permissions: REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT while
+the contract's frozen retry policy allows another attempt; it is no longer a
+publication wait (`publication_wait`). The Orchestrator's policy says O20
+covers a branch that moved before the publication began. The replaced
+candidate stays VERIFIED in the ledger, inert (`taskforce._replaced`).
+
+The scan reads the record (scan-extractor/v20): each publication wait states
+it, with whether Git shows the observed commit descending from the base (in
+the repository the standing scope names, then the scan's own). A wait ends
+at a record that holds (how TARGET), so a decision after it is not one taken
+while it waited; a record that does not hold ends nothing and fails
+PUBLICATION_WAIT_OUTCOME. One new planted fault.
+
+- Tests: `tests/autobot/test_publication_authority.py` StaleCandidateTests,
+  five driven tests (the branch moved on: O20 and nothing published; one
+  record, no longer a wait; nobody decides: the unit is given up; a retry
+  rebuilds it from the branch as it is and the operator's word publishes the
+  rebuilt candidate; a branch on another line: still O19, nothing recorded);
+  `verification/scan/test_scan.py` four and the names check. Python 3.8.10:
+  test_publication_authority.py and test_publication_wait.py 75 passed (gate
+  20261209-autobot-next-069); eleven runtime modules with only the three
+  known failures (-064, -069); test_scan.py 295 passed (-064). Against
+  c2efb33's own tree the five fail (-067): three because the name they read,
+  outcomes.TARGET_MOVED_KIND, does not exist there, and two on behaviour: a
+  run whose branch moved stays ACTIVE ('ACTIVE' != 'COMPLETED') and no retry
+  binds a second sequence.
+- Production: the rebuild launcher
+  (`E:\Users\dimas\autobot-proof-snapshots\wo7-rebuild-a\run_rebuild_a.py`,
+  bytes kept as run_rebuild_a-r1.py) resumed the objective on ce41a38 with
+  [authority] repo_path and workspace set to the proof repository
+  (C:\Users\dimas\autobot-selfdeploy-repo, main 0a09af6b), launch
+  ln_84bd9d13216d055ed1cef12a7c4ae129
+  (`experiment-obj-cand-b42c954667add949-rebuild-20261210T140516Z.json`).
+  Its first step recorded the target moved at 14:05:21.025Z (observed
+  0a09af6b); fix_runbook was O20, and the Orchestrator decided RETRY_UNIT at
+  14:05:22.216Z ("Publication refused because main moved past the commit the
+  verified change was based on. Retrying runs the same contract from the
+  current state of main"). Binding 1 became SUPERSEDED; the new sequence
+  sq_26629b8dac98599f15eca951d4732d10 built candidate
+  e64396e8c9a923acb5bd7917560ca90b46ca08cc (tree 0e4d79f8…) on 0a09af6b,
+  verified at 14:27:47Z, waiting at O19
+  (`closing-rebuild-20261210T140516Z.json`, stable after 93 steps). Nothing
+  was published. Its commit was fetched into the live repository's object
+  store before the end scan (C36: the scan reads a request's commit there
+  only; gate -075).
+- Scan: drv-20261210T142813Z-end (scan-extractor/v20): integrity failures 0,
+  planted faults 179 of 179; PUBLICATION_WAIT_* 13 PASS and 1 FAIL each (the
+  historical D-TF-92 case), A's old wait ending at its record (how TARGET)
+  with the retry after it; PUBLICATION_REQUEST 6 PASS; every FAIL and OPEN
+  count equals drv-20261210T060239Z-end's.
+
+## C48. A verified candidate could be published or left waiting, but not sent back (recorded 2026-12-10)
+
+The rebuilt runbook fix (C47's first use: sequence
+sq_26629b8dac98599f15eca951d4732d10, attempt
+at_305fd1d3b23f75a8bc2b8c5e621406fa, candidate e64396e8) was verified while
+its new test could not pass on this machine's interpreter: test_cli_help_flags
+starts the CLI with python -I, which ignores PYTHONPATH, so under Python
+3.8.10 the subprocess cannot import intelligence and prints nothing (five
+tests, one failure; gate 20261209-autobot-next-077). The earlier candidate
+8eda94e7 used -s and passed. The builder's own finding blamed the
+interpreter's version (requires-python >= 3.11). Verification ran the
+contract's assertions (a1, a2, role-transform/builder: PASS), and none runs
+the tests a change adds. The change's review comes after publication and
+reads changed lines, not command output. O19 permits no decision, so the
+operator could publish the candidate or leave it waiting, nothing else.
+Shown this, the user's word was "Send it back".
+
+Commit f95be7c7b45c68e372b83bac372464cd519e5f42 (parent ce41a38):
+`engineer --decline-publication SEQUENCE … --operator-word WORDS
+[--decline-reason TEXT]` records the operator's refusal in the plan before
+the first step, once per verified attempt (meta
+`operator_declined:<sequence>:<attempt>`, with the candidate, the words, the
+reason and how they were given). Each named sequence must be VERIFIED, not
+replaced or retired, with no permit and no publication begun, and not
+declined already; one run either authorizes or declines, and an
+authorization of a declined candidate is refused. The Taskforce asks no
+permit for a declined candidate, so it is never published. Its unit is O21,
+"declined by the operator", which permits REVISE_UNIT and RETIRE_UNIT (the
+same instruction again could make the same change, so no RETRY_UNIT); O21 is
+a stuck kind and not a publication wait. A revision's instruction carries
+the operator's refusals after the Orchestrator's words and the correction
+ledger ("## What the operator declined"), and its effect records them. The
+Orchestrator's policy names O21.
+
+The scan reads the refusal (scan-extractor/v21): each publication wait
+states it. A refusal that holds (it names the waiting attempt, the
+candidate's commit and tree and the operator's words, and was made after the
+verification and before any permit or publication) ends the wait (how
+OPERATOR); one that does not hold fails PUBLICATION_WAIT_OUTCOME; a
+publication after a refusal fails PUBLICATION_WAIT_AUTHORITY. Two new
+planted faults.
+
+- Tests: `tests/autobot/test_publication_authority.py`
+  DeclinedCandidateTests, five (a declined candidate is O21 and never
+  published; nobody decides: the unit is given up; a revision carries the
+  words and the operator's word publishes the revised candidate; what cannot
+  be declined is refused, and an authorization of a declined candidate is
+  refused; a candidate with a permit cannot be declined);
+  `verification/scan/test_scan.py` two and the names check. Python 3.8.10:
+  DeclinedCandidateTests 5 passed (gate -079); twelve runtime modules 506
+  passed with only the three known failures, test_scan.py 297 passed (-080).
+- Production: the launcher (bytes sha256 d6b00075…) resumed the objective on
+  f95be7c with `--decline-publication sq_26629b8dac98599f15eca951d4732d10
+  --operator-word "Send it back" --decline-reason "…"` (the reason as stated
+  to the user in the message they answered), launch
+  ln_4cea0b4151d2c6eca49b58358c84f05a
+  (`experiment-obj-cand-b42c954667add949-decline-20261210T151917Z.json`).
+  The refusal was recorded at 15:19:18.841Z; fix_runbook was O21; the
+  Orchestrator decided REVISE_UNIT at 15:19:22.473Z, restating the six rules
+  and adding the operator's correction, and Autobot added the refusal under
+  "## What the operator declined"; the effect records the words' and
+  reason's digests. Binding 2 became FAILED (e64396e8 stays VERIFIED,
+  inert); the new sequence sq_3c7cc8166b35e92452517a875fbb3881 built
+  candidate b4525cba9294133a596133d598acd157cf0a55dd (tree c41ca2eb…) on
+  0a09af6b. It differs from e64396e8 in one line (-I to -s) and its five
+  tests pass under Python 3.8.10 (gate -087). It was verified at
+  15:41:27Z and waited at O19 (`closing-decline-20261210T151917Z.json`,
+  stable after 87 steps). Nothing was published by that launch. On the
+  user's word "Publish it" the launcher resumed the objective with
+  `--authorize-publication sq_3c7cc8166b35e92452517a875fbb3881`, launch
+  ln_20c76ae775e2f2baa7042ec6d034fbb9
+  (`experiment-obj-cand-b42c954667add949-publish-20261210T162324Z.json`):
+  authorization oa_de04a8f44e153daa8cff68a5fa469125 (16:23:26.084Z), permit
+  pp_fb503dfc854c61cd03dd76bef266c9c8, and the CAS of the proof repository's
+  refs/heads/main from 0a09af6b to b4525cba at 16:23:30Z (intent
+  in_c602d276be8b91fe68a41871b39169a1, HAPPENED); the sequence was COMPLETED
+  at 16:23:37Z and the review of the published change was released. That
+  review (review_runbook_fix, sq_72250de2f30d6d3c699a25004c80803b, a Codex
+  attempt) judged ACCEPT_WITH_NOTES, but its one finding named no
+  observation, so its evidence did not hold at b4525cba
+  (REVIEW_EVIDENCE_MISMATCH) and it governs nothing. The Engineer asked for
+  another review of the same record at 17:07:52Z (review_runbook_fix_2,
+  sq_6d3c3dc561baa9c8b87cad1536f3c74f, attempt
+  at_bc078f0b4a7a28a5ca80e47c2aa164b1). It found every rule met, cited
+  fourteen observations at b4525cba, reported no findings and judged
+  ACCEPT_WITH_NOTES (its notes: it read the tests and did not run them); it
+  governs. The objective was COMPLETE at 18:19:15.207Z
+  (`closing-publish-20261210T162324Z.json`, stable after 457 steps). The
+  live repository's main is unchanged (c13d54cd; gate -094).
+- Scan: drv-20261210T154159Z-end (scan-extractor/v21): integrity failures 0,
+  planted faults 181 of 181 (the two new ones caught); PUBLICATION_WAIT_* 14
+  PASS and 1 FAIL each (the historical D-TF-92 case), the declined
+  candidate's wait ending at the refusal (how OPERATOR) with the revision
+  after it; PUBLICATION_REQUEST 7 PASS; every FAIL and OPEN count equals
+  drv-20261210T142813Z-end's. After the publication,
+  drv-20261210T181947Z-end: integrity failures 0, planted faults 181 of
+  181; the revised candidate's wait ends at its permit (how PERMIT) and
+  passes all five wait checks; PUBLICATION_SETTLED 9,
+  PUBLICATION_AUTHORIZATION_BINDING 4, PUBLICATION_AUTHORITY_SOURCE 5 and
+  PUBLICATION_PERMIT_DERIVATION 5 PASS (one more each); CHANGE_REVIEW reads
+  fix_runbook ACCEPTED under the second review; REVIEW_EVIDENCE_GROUNDING
+  and REVIEW_OBLIGATION 7 PASS (both reviews); every FAIL and OPEN count
+  equals drv-20261210T154159Z-end's.
