@@ -1031,3 +1031,170 @@ The packages were committed with these readings on the user's word
 (2026-12-05: "Commit now"; no fixes now). The fix is to give
 `check_research_plane` the refresh readings as `verify.py` does, with a test;
 then the three packages can be validated again. Left open.
+
+## C43. Thirteen research sessions started at once and drew HTTP 429 (recorded 2026-12-10)
+
+Stage F's first launch (obj-rff-20261206033121, 2026-12-06) admitted all
+thirteen research contracts in its first cycle, and the Taskforce started
+thirteen sessions within about 25 seconds: `allocate_ready` staffed and
+launched every READY sequence in one sweep. The first five ran. At
+03:37:02Z each of the next eight (documentation, history, evidence,
+resources, requirements, tester, challenge, web-technical) ended within 5
+seconds, with no command, on the provider's rate limit: "exceeded retry
+limit, last status: 429 Too Many Requests". Autobot read each as an
+ordinary failed attempt; the Orchestrator's retries spent the objective's
+two repairs (C39) and six streams were retired (`stage-record.md` of
+wo7-research-fabric, stage F). Found 2026-12-06.
+
+Commit 523de6ffc9b442692b8177d330f2c16fc0aa71bc adds `[taskforce]
+start_spacing_seconds` (`config.toml`: 30), the least time between two
+session starts. A sweep starts one session; the READY work behind it is
+held (`Taskforce.paced()`) and started on a later sweep, and the driver
+waits for held work as for work in flight, so a run never ends with it
+unstarted (`src/intelligence/taskforce.py`, `driver.py`, `runtime.py`,
+`config.toml`). 0 keeps the old behaviour. A 429 is still read as an
+ordinary failed attempt: the correction spaces the starts; it does not
+classify the rate limit.
+
+- Tests: `tests/autobot/test_research_fabric.py` StartSpacingTests (2), in
+  the focused run of gate 20261209-autobot-next-008 (167 passed, 1 the known
+  stale CliReportingTests assertion) and in gate -045's run of 40d8ca5 (110
+  passed).
+- Production: the rerun obj-rff-20261209162339 (launch
+  ln_463102d8155872ed3096f2c3c0b57a96, 2026-12-09) staffed its first twelve
+  sessions from 16:31:01Z to 16:41:11Z, 42 to 69 seconds apart (30 s of
+  spacing, the 15 s poll and the step), and claimed the thirteenth at
+  16:42:12Z. None drew a 429: all thirteen were collected with outcome
+  success at 19:30:52Z.
+- Scan: no check reads start spacing. ROUTE_INSTRUCTIONS read 104 PASS and
+  13 OPEN at drv-20261209T164233Z-end, with the sessions in flight, and 117
+  PASS and 0 OPEN at drv-20261210T042921Z-end.
+
+## C44. Browser research streams were asked questions only local records answer (recorded 2026-12-10)
+
+In stage F's first launch both browser attempts that ran (web-field,
+web-primary) recorded packets and then failed verification: the research
+checker (assertion r1) reported "claim c1 cites no source
+(citation_coverage); claim c3 cites no source (citation_coverage); claim c4
+cites no source (citation_coverage)" for both (verifier output
+sha256:870582f2…). Claims c1, c3 and c4 were their answers to subquestions
+q1, q3 and q4, which ask about Autobot's own code and records. Every stream
+was told to answer every subquestion, so a web-only stream gave positions
+it had no source for. Both were retired (03:54:23Z, 03:58:34Z); their
+packets scored 0.4. Found 2026-12-06, from the end scan
+drv-20261206T051700Z-end and the verifier output.
+
+Commit 523de6f changes what each stream is told, in
+`src/intelligence/research_fabric.py` (the unit description and the packet
+contract): every claim lists in "sources" at least one source the stream
+read for it (for INCONCLUSIVE, what it checked), and the checker fails the
+whole result when any claim cites none; a subquestion none of the stream's
+sources speaks to gets no claim and is named, with why, under unknowns; a
+browser stream gives no claim on a subquestion only this machine's code,
+records or databases can answer. A subquestion left outside a stream's
+sources is not a claim; a claim the stream does make still needs its
+source. The research checker is unchanged.
+
+- Tests: `tests/autobot/test_research_fabric.py` UngroundedSubquestionTests
+  (2), in gates -008 and -045.
+- Production: in the rerun all thirteen research attempts passed
+  verification at 19:31:02Z, the three browser streams among them; their
+  thirteen packets fed the view CONTESTED 3, CORROBORATED 1,
+  MULTI_SURFACE_CORROBORATED 1 (`closing-F-resume-20261210T042557Z.json`).
+- Scan: drv-20261210T042921Z-end reads EXTERNAL_EVIDENCE 8 PASS (5 at
+  drv-20261209T164233Z-end), EVIDENCE_REFERENCE, REVIEW_PACKET and
+  CORROBORATION 46 PASS each (33 there), and no research check FAIL.
+
+## C45. A late startup record ended the driver though the session started (recorded 2026-12-10)
+
+The rerun's first launch (ln_463102d8155872ed3096f2c3c0b57a96) ended at
+16:42:33Z on 2026-12-09, nineteen minutes in, with no closing record:
+"RuntimeError: AutoSwarm call call_c92ccb1c9080242be191a540ef605bed did not
+return a native session/thread id (waited 15s for startup record)".
+`autoswarm_transport._require_native_session_id` waits
+LAUNCH_WAIT_SECONDS (15) for the session's startup record and raises;
+`taskforce._drive` unstages the session's mail and re-raises, and the
+exception leaves `driver.run` and the CLI, which ran its end scan
+(drv-20261209T164233Z-end) and exited. The session had started: the call's
+`handle.json` names native session 01a25baf-5e98-7413-bc5f-7519df3745e6 in
+phase execution. The machine was loaded: a full regression of 523de6f ran
+beside the driver. The other twelve sessions ran on without a driver.
+
+The resume adopted it: its first step logged "adopted call_c92ccb1c9080242"
+at 19:29:39Z (`transport.reconcile_dispatched`, which reads the native id
+from `handle.json`), and the attempt at_f1808028d8bb72f62be0fbada7a92f0a
+was verified at 19:31:02Z with the other twelve.
+
+Implementation status: DEFERRED. Neither 523de6f nor 40d8ca5 changes
+`src/autobot/autoswarm_transport.py` or the launch path. The follow-up: a
+launch whose startup record is late must not end the driver; the attempt
+stays DISPATCHED, launched and unconfirmed, and a later sweep's
+`reconcile_dispatched` adopts it when its native id appears, or fails it on
+the transport's positive launch failure, the path that recovered this
+session.
+
+- Evidence: the codeapi:Driver terminal (the traceback and the launch
+  diagnostic); `E:\Users\dimas\autoswarm-home\calls\call_c92ccb1c9080242be191a540ef605bed\handle.json`;
+  `experiment-obj-rff-20261209162339-resume-20261209T192755Z.json` (the
+  previous launch: no closing record, ended on an error).
+
+## C46. An answer that could not be sent was sent again on every step (recorded 2026-12-10)
+
+The rerun's first resume (2026-12-09T19:27:55Z, on 523de6f) ended at
+19:49:29Z on the driver's runaway guard, with no closing record:
+"RuntimeError: no stable state within 512 active steps (runaway loop
+guard)". Its first step collected three QUESTIONs to the Engineer of
+obj-rff-20261209162339 from the outboxes of research sessions that had
+finished while no driver ran (C45): mm_8a57bbb787041dfea6d308f907d6f1ad
+(from SESSION@at_195a2f55f8c8e5a99ece1c9f87849c40),
+mm_fe2b14ef2a54d6e498c2480d759cfe41 (SESSION@at_76689f26f05c7314099282c4328a22fb)
+and mm_e9fb4bf97c4ce773d334f618eaa8e951
+(SESSION@at_776282f8886b93d1a608ce0c9e219dbe), created 19:29:39.004Z. The
+Engineer answered the three in one reasoning record. The router minted the
+answer to mm_8a57… REFUSED ("a message never names a provider, model,
+route or specialist (I-37)") and the other two EXPIRED ("the session has
+finished"). Neither disposes of the question it answers, and
+`engineer_mail.apply_action` closed a question only when a refused send
+minted nothing, so the three stayed OBSERVED_READ. The EXPIRED path came
+from C45's gap; the REFUSED path does not depend on it.
+
+From then on every step found the same open mail, replayed the recorded
+answer (the same view digest, no model call), sent it again and reported
+it applied. An applied mail action counts as activity, so `run` never
+slept: steps ran about every 1.5 s from 19:35:26Z to the guard at step
+513. Each question received 512 replies, 1,024 EXPIRED and 512 REFUSED,
+1,536 in all (read-only probe of the ledger, gate
+20261209-autobot-next-030). The documentation unit's builder finished at
+19:48:00Z and was verified in one of those steps.
+
+The end scan drv-20261209T194929Z-end read MAIL_BINDING, MAIL_CHAIN and
+MAIL_LIFECYCLE 1651 PASS (99 at drv-20261209T164233Z-end): the 1,552
+messages created since 19:00Z, the three questions, the 1,536 replies and
+13 other refused messages, are each a lawful record. MAIL_REPLY read the
+replies NOT_APPLICABLE (never admitted). No check reads that one open
+question is answered again on every step: MAIL_LIFECYCLE validity is not
+replay eligibility, and a record can be lawful and no longer open work.
+
+Commit 40d8ca501a6188e48167955515c08847af8f5b0e (parent 523de6f) closes
+the question ACKNOWLEDGED, with "the answer was refused: <the router's
+reason>", whenever the send was refused and the question is still open,
+for ANSWER, DECLINE and RAISE_PROBLEM (`src/intelligence/engineer_mail.py`,
+`_is_open` and `apply_action`). A replay then finds nothing open.
+
+- Tests: `tests/autobot/test_mail_roles.py` EngineerMailTests, three new: an
+  answer to a session that has finished, an answer refused under I-37, a
+  problem raised for a session that has finished. Gate -045 (Python 3.8.10):
+  on 40d8ca5, `python -m pytest test_mail_roles.py test_mail.py
+  test_research_fabric.py` 110 passed; the three against 523de6f's source
+  fail, each `'OBSERVED_READ' != 'ACKNOWLEDGED'` (logs
+  `tests-c46-40d8ca5.txt` and `tests-c46-523de6f.txt` of wo7).
+- Production: the stage launcher resumed the objective on 40d8ca5 with
+  `--fix C46` (`experiment-obj-rff-20261209162339-resume-20261210T042557Z.json`
+  records the code change). In launch ln_a46f7f66bad5362ae70cce678eb4f4b0,
+  step 1 replayed each answer once more, the router refused or expired it
+  again, and the three questions were ACKNOWLEDGED at 04:27:42.276Z with
+  those reasons (513 replies each, gate -040); the run was stable after 3
+  steps with no wait (`closing-F-resume-20261210T042557Z.json`).
+- Scan: drv-20261210T042921Z-end reads MAIL_REPLY 73 PASS (70 before: the
+  three disposed questions), no mail check FAIL, integrity failures 0,
+  planted faults 178 of 178.
