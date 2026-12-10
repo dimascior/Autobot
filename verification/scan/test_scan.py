@@ -4253,7 +4253,7 @@ class PublicationTests(unittest.TestCase):
     TREE, OLD, NEW = "c" * 40, "a" * 40, "b" * 40
 
     def _fixture(self, retired=False, recorded=True, resumed=False,
-                 mode="ORCHESTRATOR_ELEVATED", moved=None):
+                 mode="ORCHESTRATOR_ELEVATED", moved=None, declined=None):
         from autobot import Store as AuthorityStore
         from intelligence.planstore import PlanStore
         from intelligence.proposals_util import canonical_json_digest
@@ -4404,6 +4404,11 @@ class PublicationTests(unittest.TestCase):
                             {k: v for k, v in moved.items()
                              if k != "recorded_utc"}, sort_keys=True),
                         moved["recorded_utc"]))
+        if declined is not None:
+            # C48: the operator's recorded refusal.
+            plan.execute("INSERT INTO meta (key, value) VALUES (?, ?)", (
+                "operator_declined:sq_1:at_1",
+                json.dumps(declined, sort_keys=True)))
         plan.commit()
         plan.close()
         paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
@@ -4529,6 +4534,54 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue(any("is the candidate's own base" in p
                             for p in item["problems"]), item["problems"])
 
+    # C48 (2026-12-10): the operator's recorded refusal of the candidate.
+
+    def _refusal(self, commit=None):
+        return {"sequence_id": "sq_1", "attempt_id": "at_1",
+                "candidate_commit": commit or self.NEW,
+                "candidate_tree": self.TREE, "words": "Send it back",
+                "reason": "its test drops PYTHONPATH",
+                "given_through": "engineer --decline-publication",
+                "recorded_utc": self.T_MOVED}
+
+    def _revised(self, w):
+        """The Delegator's revision, and the binding it replaced."""
+        w["decisions"].append(["prop:" + "9" * 64, "REVISE_UNIT", "APPLIED",
+                               self.T_GRANTED, None])
+        w.update(binding_status="FAILED",
+                 binding_superseded_utc=self.T_GRANTED)
+
+    def test_both_tools_state_a_refusal_alike_and_it_ends_the_wait(self):
+        _stated, derived = self._fixture(declined=self._refusal())
+        (w,) = derived["waits"]
+        self.assertEqual((w["declined"]["words"],
+                          w["declined"]["candidate_commit"]),
+                         ("Send it back", self.NEW))
+        self._revised(w)
+        item = self._checks(derived)
+        self.assertEqual(item["interval"], [self.T_VERIFIED, self.T_MOVED,
+                                            "OPERATOR"])
+        self.assertEqual(item["checks"], {
+            "PUBLICATION_WAIT_OUTCOME": "PASS",
+            "PUBLICATION_WAIT_BINDING": "PASS",
+            "PUBLICATION_WAIT_AUTHORITY": "PASS",
+            "PUBLICATION_WAIT_CLOSURE": "PASS",
+            "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"}, item["problems"])
+
+    def test_a_refusal_naming_another_commit_ends_nothing(self):
+        _stated, derived = self._fixture(
+            declined=self._refusal(commit="e" * 40))
+        (w,) = derived["waits"]
+        self._revised(w)
+        item = self._checks(derived)
+        self.assertEqual(item["interval"], [self.T_VERIFIED, None, None])
+        self.assertEqual(
+            (item["checks"]["PUBLICATION_WAIT_OUTCOME"],
+             item["checks"]["PUBLICATION_WAIT_AUTHORITY"]),
+            ("FAIL", "FAIL"), item["problems"])
+        self.assertTrue(any("the operator declined it" in p
+                            for p in item["problems"]), item["problems"])
+
     def test_git_says_whether_the_observed_commit_descends(self):
         import subprocess
         repo = tempfile.mkdtemp()
@@ -4592,6 +4645,10 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual((verify.PW_MOVED_KEY, extract.TARGET_MOVED_KEY),
                          (outcomes.TARGET_MOVED_KEY,
                           outcomes.TARGET_MOVED_KEY))
+        self.assertEqual((verify.PW_DECLINED_KEY,
+                          extract.OPERATOR_DECLINED_KEY),
+                         (outcomes.OPERATOR_DECLINED_KEY,
+                          outcomes.OPERATOR_DECLINED_KEY))
         text = 'notes {"target_ref": "r", "expected_old": "o",' \
                ' "new_value": "n"} more'
         self.assertEqual(verify.pw_effect(text), extract.stated_effect(text))

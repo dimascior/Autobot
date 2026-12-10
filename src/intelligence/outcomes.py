@@ -152,6 +152,19 @@ another line of history under the same name, is not recorded, and the
 candidate keeps waiting. A recorded candidate is O20, as a refused
 publication is, and no longer a wait at the boundary.
 
+**A verified candidate the operator declined (O21; C48, 2026-12-10).** The
+rebuilt runbook fix (e64396e8, the first use of C47) was verified while its
+new test could not pass on the machine's interpreter: verification does not
+run the tests a change adds, and its review comes after publication. The
+operator could only publish it or leave it waiting, because O19 takes no
+decision. The operator's refusal of exact verified work is now recorded in
+the plan before a run's first step (``engineer --decline-publication``, with
+the operator's words and the reason given): one record per verified attempt
+(``OPERATOR_DECLINED_KEY``). The Taskforce asks no permit for a declined
+candidate, so it is never published, and its unit is O21, which permits
+REVISE_UNIT and RETIRE_UNIT. A revision's instruction carries the operator's
+words and reason after the Delegator's own (``operator_refusals``).
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
@@ -192,6 +205,7 @@ LABELS = {
     "O18": "finished without a candidate",
     "O19": "verified, awaiting publication authority",
     "O20": "publication refused",
+    "O21": "declined by the operator",
 }
 # O19: what the outcome means, how it resolves and what resolves it.
 O19_SEMANTIC = "VERIFIED_AWAITING_PUBLICATION_AUTHORITY"
@@ -223,6 +237,9 @@ CANDIDATE_BLOCKED_KEY = "candidate_blocked:"
 # event, keyed by sequence and verified attempt): O20's reason.
 TARGET_MOVED_KEY = "publication_target_moved:"
 TARGET_MOVED_KIND = "publication_target_moved"
+# C48: the operator's recorded refusal to publish a verified candidate (plan
+# store meta, keyed by sequence and verified attempt): O21's reason.
+OPERATOR_DECLINED_KEY = "operator_declined:"
 
 # The witness kinds a receipt can miss, in words (receipts.py:63-68).
 WITNESS_WORDS = {
@@ -233,7 +250,7 @@ WITNESS_WORDS = {
 }
 
 # A dependent BLOCKED behind a unit in one of these follows it (O11).
-STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10", "O18", "O20")
+STUCK_KINDS = ("O5", "O7", "O8", "O9", "O10", "O18", "O20", "O21")
 # Sequence states authority never moves again by itself, and states it
 # reports for a contract that ended (models.SEQUENCE_TERMINAL).
 AUTHORITY_TERMINAL = ("COMPLETED", "SUPERSEDED", "ABANDONED",
@@ -793,6 +810,129 @@ def _stale_candidate(plan, ro, store, node, seq):
     return outcome
 
 
+# ------------------------------------- a candidate the operator declined (O21)
+
+def operator_declined(plan, sequence_id, attempt_id):
+    """C48: the operator's recorded refusal to publish this verified
+    attempt's candidate (its words, the reason given, the candidate and when
+    it was recorded), or None. Durable state, read here, never consumed."""
+    conn = getattr(plan, "conn", None)
+    if conn is None or not (sequence_id and attempt_id):
+        return None
+    try:
+        row = conn.execute("SELECT value FROM meta WHERE key = ?", (
+            "%s%s:%s" % (OPERATOR_DECLINED_KEY, sequence_id, attempt_id),)
+        ).fetchone()
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc):
+            return None
+        raise
+    if row is None:
+        return None
+    try:
+        value = json.loads(row["value"])
+    except (TypeError, ValueError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def record_operator_decline(plan, entry, now):
+    """C48: record the operator's refusal of one verified candidate, once.
+    ``entry`` names the sequence, its verified attempt, the candidate
+    commit and tree, the target and expected old value, the objective, the
+    operator's words, the reason given and how they were given. Returns the
+    record; raises ValueError when that attempt was declined already."""
+    record = dict(entry, recorded_utc=now)
+    key = "%s%s:%s" % (OPERATOR_DECLINED_KEY, entry["sequence_id"],
+                       entry["attempt_id"])
+    with plan.transaction() as cur:
+        if cur.execute("SELECT 1 FROM meta WHERE key = ?",
+                       (key,)).fetchone() is not None:
+            raise ValueError("%s's candidate was declined already"
+                             % entry["sequence_id"])
+        cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                    (key, json.dumps(record, sort_keys=True)))
+    return record
+
+
+def _declined_words(declined):
+    said = '"%s"' % (declined.get("words") or "").strip()
+    reason = (declined.get("reason") or "").strip()
+    return said + ("; the reason given: %s" % reason if reason else "")
+
+
+def _declined_candidate(plan, ro, node, seq):
+    """O21 (C48): the unit's sequence is VERIFIED and the operator declined
+    to publish its verified candidate. It is never published (the Taskforce
+    asks no permit for it). It permits REVISE_UNIT, whose instruction then
+    carries the operator's words, and RETIRE_UNIT; the same instruction
+    again could make the same change, so it takes no RETRY_UNIT."""
+    attempt = _verified_attempt(ro, seq["sequence_id"])
+    if attempt is None:
+        return None
+    declined = operator_declined(plan, seq["sequence_id"],
+                                 attempt["attempt_id"])
+    if declined is None:
+        return None
+    reason = ("the operator declined to publish its verified candidate"
+              " (commit %s): %s" % (
+                  (declined.get("candidate_commit") or "?")[:12],
+                  _declined_words(declined)))
+    outcome = _outcome(node, "O21", reason,
+                       since=declined.get("recorded_utc")
+                       or seq.get("updated_utc"),
+                       permits=(REVISE_UNIT, RETIRE_UNIT),
+                       sequence_id=seq["sequence_id"])
+    outcome["attempt_id"] = attempt["attempt_id"]
+    outcome["declined"] = {k: declined.get(k) for k in (
+        "candidate_commit", "candidate_tree", "words", "reason",
+        "given_through", "recorded_utc")}
+    return outcome
+
+
+def operator_refusals(plan, node):
+    """C48: every candidate of the unit the operator declined, across every
+    binding it has had, oldest first: what a revision's instruction carries
+    after the Delegator's words."""
+    out = []
+    for binding in plan.authority_bindings_for_node(node["node_id"]):
+        sequence_id = binding.get("sequence_id")
+        if not sequence_id:
+            continue
+        prefix = "%s%s:" % (OPERATOR_DECLINED_KEY, sequence_id)
+        for row in plan.conn.execute(
+                "SELECT key, value FROM meta WHERE key LIKE ? ORDER BY key",
+                (prefix + "%",)):
+            if not row["key"].startswith(prefix):
+                continue
+            try:
+                value = json.loads(row["value"])
+            except (TypeError, ValueError):
+                continue
+            if isinstance(value, dict):
+                out.append(dict(value,
+                                binding_ordinal=binding.get(
+                                    "binding_ordinal")))
+    out.sort(key=lambda d: (d.get("recorded_utc") or "",
+                            d.get("sequence_id") or ""))
+    return out
+
+
+REFUSALS_HEADING = "## What the operator declined"
+
+
+def render_refusals(refusals):
+    """The operator's refusals as the instruction states them: one numbered
+    line each, naming the binding and the candidate declined."""
+    lines = [REFUSALS_HEADING + " (generated by Autobot from the operator's"
+             " recorded words; the revised change must answer each)", ""]
+    for n, r in enumerate(refusals, 1):
+        lines.append("%d. [binding %s, %s, commit %s] %s" % (
+            n, r.get("binding_ordinal"), r.get("sequence_id"),
+            (r.get("candidate_commit") or "?")[:12], _declined_words(r)))
+    return "\n".join(lines)
+
+
 # ------------------------------------------- the publication boundary (O19)
 
 def _verified_attempt(ro, sequence_id):
@@ -887,6 +1027,8 @@ def publication_wait(plan, ro, node, store=None):
         return None
     if target_moved(plan, sequence_id, attempt["attempt_id"]) is not None:
         return None  # C47: its target moved on; no permit can cover it (O20)
+    if operator_declined(plan, sequence_id, attempt["attempt_id"]):
+        return None  # C48: the operator declined it (O21)
     effect = {}
     if store is not None:
         from .facts import artifact_text
@@ -1033,6 +1175,10 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
             return _stranded_outcome(plan, ro, store, node, seq, attempt)
         return None
     if state == "VERIFIED":
+        # O21 (C48): the operator declined to publish its candidate.
+        declined = _declined_candidate(plan, ro, node, seq)
+        if declined is not None:
+            return declined
         # O20 (C47): its target moved on before its publication began.
         stale = _stale_candidate(plan, ro, store, node, seq)
         if stale is not None:
@@ -1646,6 +1792,10 @@ def revise_unit(plan, ro, cur, node, outcome, decision, now):
     words = decision["description"].strip()
     ledger = correction_ledger(plan, node)
     instruction = words + ("\n\n" + render_ledger(ledger) if ledger else "")
+    # C48: what the operator declined, and why, follows.
+    refusals = operator_refusals(plan, node)
+    if refusals:
+        instruction += "\n\n" + render_refusals(refusals)
     plan.update_node_dimension(cur, node["node_id"], "description",
                                instruction)
     for field in ("capability", "organizational_role"):
@@ -1653,6 +1803,13 @@ def revise_unit(plan, ro, cur, node, outcome, decision, now):
             plan.update_node_dimension(cur, node["node_id"], field,
                                        decision[field])
     provenance = ledger_provenance(ledger, words, instruction)
+    if refusals:
+        provenance["operator_refusals"] = [
+            {"sequence_id": r.get("sequence_id"),
+             "attempt_id": r.get("attempt_id"),
+             "candidate_commit": r.get("candidate_commit"),
+             "words_sha256": _sha256(r.get("words")),
+             "reason_sha256": _sha256(r.get("reason"))} for r in refusals]
     if (outcome or {}).get("outcome") in RERUN_WITH_CONSUMERS:
         effect = _rerun_completed(plan, ro, cur, node, outcome, now)
         effect["mode"] = "revised"

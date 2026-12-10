@@ -2389,6 +2389,10 @@ class Derivation:
             "SELECT * FROM workforce_events WHERE event_key LIKE ?",
             (PW_MOVED_KEY + "%",))} if has(self.intel, "workforce_events") \
             else {}
+        # C48: the operator's recorded refusals, by key.
+        declined_rows = {r["key"]: r for r in self.intel.rows(
+            "SELECT * FROM meta") if (r["key"] or "").startswith(
+                PW_DECLINED_KEY)} if has(self.intel, "meta") else {}
         verified, left, granted = {}, {}, {}
         for e in self.auth.rows("SELECT seq, payload, appended_utc FROM"
                                 " transition_journal ORDER BY seq"):
@@ -2492,6 +2496,23 @@ class Derivation:
                                 held_by, mf.get("expected_old"),
                                 mf.get("observed")),
                             "source": self.pref("workforce_events", row)}
+                    drow = declined_rows.get("%s%s:%s" % (
+                        PW_DECLINED_KEY, sid, att["attempt_id"]))
+                    declined = None
+                    if drow is not None:
+                        dv = parse(drow["value"], {})
+                        dv = dv if isinstance(dv, dict) else {}
+                        declined = {
+                            "key": drow["key"],
+                            "recorded_utc": dv.get("recorded_utc"),
+                            "sequence_id": dv.get("sequence_id"),
+                            "attempt_id": dv.get("attempt_id"),
+                            "candidate_commit": dv.get("candidate_commit"),
+                            "candidate_tree": dv.get("candidate_tree"),
+                            "words": dv.get("words"),
+                            "reason": dv.get("reason"),
+                            "given_through": dv.get("given_through"),
+                            "source": self.pref("meta", drow)}
                     waits.append({
                         "node_id": n["node_id"], "node_key": n["node_key"],
                         "node_status": n["status"],
@@ -2536,6 +2557,7 @@ class Derivation:
                                      i["created_utc"]] for i in intents],
                         "decisions": decisions,
                         "target_moved": moved,
+                        "declined": declined,
                         "source": self.pref(
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records, "effects": effects}
@@ -4219,8 +4241,14 @@ def environment_checks(truth):
 # the base its result proposes, the target it saw is another commit that Git
 # shows descending from that base, and it was made after the verification
 # and before any permit or publication.
+# C48 (2026-12-10): a wait also ends when the operator declined the
+# candidate (how OPERATOR): a decline that holds names the waiting attempt,
+# its candidate commit and tree, and the operator's words, and was made after
+# the verification and before any permit or publication. A declined
+# candidate is never published: a publication after the decline fails
+# PUBLICATION_WAIT_AUTHORITY.
 
-PUBLICATION_KINDS =("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
+PUBLICATION_KINDS = ("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
                      "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
                      "PUBLICATION_WAIT_RESUME")
 PUBLICATION_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
@@ -4233,6 +4261,9 @@ PW_PASSING = ("PASS", "ATTESTED")
 # C47: the Taskforce's record that a waiting candidate's target moved on,
 # keyed by sequence and verified attempt.
 PW_MOVED_KEY = "publication_target_moved:"
+# C48: the operator's recorded refusal of a waiting candidate (plan meta),
+# keyed by sequence and verified attempt.
+PW_DECLINED_KEY = "operator_declined:"
 _PW_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
                         re.DOTALL)
 
@@ -4344,14 +4375,57 @@ def pw_moved_problems(w):
     return found
 
 
+def pw_declined_problems(w):
+    """C48: why the operator's recorded refusal of a wait's candidate does
+    not hold ([] when it holds, None when there is none): it must name the
+    waiting sequence and attempt, the candidate commit the result proposes
+    and the tree authority froze, and the operator's words; and it must be
+    made after the candidate was verified and before any permit was granted
+    or any publication began."""
+    declined = w.get("declined")
+    if not declined:
+        return None
+    effect = w.get("result_effect") or {}
+    at = declined.get("recorded_utc")
+    found = []
+    if declined.get("sequence_id") != w["sequence_id"] or \
+            declined.get("attempt_id") != w["attempt_id"]:
+        found.append("it names %s/%s; the wait is %s/%s" % (
+            declined.get("sequence_id"), declined.get("attempt_id"),
+            w["sequence_id"], w["attempt_id"]))
+    if declined.get("candidate_commit") != effect.get("new_value") or \
+            declined.get("candidate_tree") != w["candidate"]["tree"]:
+        found.append("it names commit %s (tree %s); the candidate is %s"
+                     " (tree %s)" % (declined.get("candidate_commit"),
+                                     declined.get("candidate_tree"),
+                                     effect.get("new_value"),
+                                     w["candidate"]["tree"]))
+    if not (declined.get("words") or "").strip():
+        found.append("it states no words of the operator's")
+    if not at or instant_key(at) <= instant_key(w["verified_utc"]):
+        found.append("it was recorded at %s, not after the candidate was"
+                     " verified at %s" % (at, w["verified_utc"]))
+    granted = (w.get("permit") or {}).get("granted_utc")
+    if at and granted and instant_key(granted) <= instant_key(at):
+        found.append("a permit was granted at %s, before it" % granted)
+    # A publication at the refusal's instant or later is one made after it
+    # (PUBLICATION_WAIT_AUTHORITY), not one the refusal followed.
+    early = [i[0] for i in w.get("intents") or []
+             if at and instant_key(i[6]) < instant_key(at)]
+    if early:
+        found.append("publication %s began before it" % early[0])
+    return found
+
+
 def pw_interval(w, left=()):
     """(start, end, how) of one wait: from the instant the journal shows it
     VERIFIED to the first permit granted after it (how PERMIT), the instant
     authority moved it on (how AUTHORITY), the instant a review that comes
     before publication finished without accepting it (how REVIEW, D-TF-101:
-    ``left``, after which it waits for a decision), or the Taskforce's
-    record, when it holds, that the target moved on past the candidate's
-    base (how TARGET, C47); end None while it still waits."""
+    ``left``, after which it waits for a decision), the Taskforce's record,
+    when it holds, that the target moved on past the candidate's base (how
+    TARGET, C47), or the operator's refusal, when it holds (how OPERATOR,
+    C48); end None while it still waits."""
     start = w["verified_utc"]
     ends = [(instant_key(at), at, "REVIEW") for at in left
             if instant_key(at) > instant_key(start)]
@@ -4364,6 +4438,9 @@ def pw_interval(w, left=()):
     if pw_moved_problems(w) == []:
         at = w["target_moved"]["recorded_utc"]
         ends.append((instant_key(at), at, "TARGET"))
+    if pw_declined_problems(w) == []:
+        at = w["declined"]["recorded_utc"]
+        ends.append((instant_key(at), at, "OPERATOR"))
     if not ends:
         return start, None, None
     _k, end, how = min(ends)
@@ -4480,6 +4557,13 @@ def publication_checks(truth):
                          " hold: %s" % (w["target_moved"].get("event_key"),
                                         "; ".join(untrue)))
             checks["PUBLICATION_WAIT_OUTCOME"] = "FAIL"
+        undeclined = pw_declined_problems(w)
+        if undeclined:
+            # C48: a refusal that does not hold ends nothing.
+            found.append("its record that the operator declined it (%s) does"
+                         " not hold: %s" % (w["declined"].get("key"),
+                                            "; ".join(undeclined)))
+            checks["PUBLICATION_WAIT_OUTCOME"] = "FAIL"
         problems += ["PUBLICATION_WAIT_OUTCOME: " + p for p in found]
 
         # PUBLICATION_WAIT_BINDING
@@ -4507,6 +4591,14 @@ def publication_checks(truth):
         if early:
             found.append("publication began without a permit (%s)"
                          % early[0][0])
+        if undeclined == []:
+            # C48: a declined candidate is never published.
+            after = [i[0] for i in w.get("intents") or []
+                     if instant_key(i[6]) >= instant_key(
+                         w["declined"]["recorded_utc"])]
+            if after:
+                found.append("publication %s began after the operator"
+                             " declined it" % after[0])
         checks["PUBLICATION_WAIT_AUTHORITY"] = "FAIL" if found else "PASS"
         problems += ["PUBLICATION_WAIT_AUTHORITY: " + p for p in found]
 
@@ -10950,6 +11042,38 @@ def _plant_pw_moved_untrue(d):
         "new_value": effect.get("new_value"), "descends": False}
 
 
+def _pw_declined(w, at, commit=None):
+    effect = w.get("result_effect") or {}
+    return {"key": "operator_declined:%s:%s" % (w["sequence_id"],
+                                                w["attempt_id"]),
+            "recorded_utc": at, "sequence_id": w["sequence_id"],
+            "attempt_id": w["attempt_id"],
+            "candidate_commit": commit or effect.get("new_value"),
+            "candidate_tree": w["candidate"]["tree"],
+            "words": "Send it back", "reason": None,
+            "given_through": "engineer --decline-publication"}
+
+
+def _plant_pw_declined_other(d):
+    """C48: a refusal made inside the wait that names another commit."""
+    w, r, _u = _pw_recorded(d)
+    w["declined"] = _pw_declined(w, r["recorded_utc"], commit="0" * 40)
+
+
+def _plant_pw_declined_published(d):
+    """C48: a candidate the operator declined, published after it."""
+    w, r, _u = _pw_recorded(d)
+    at = r["recorded_utc"]
+    effect = w.get("result_effect") or {}
+    w["declined"] = _pw_declined(w, at)
+    w["permit"] = None
+    w["intents"] = [i for i in w.get("intents") or []
+                    if instant_key(i[6]) < instant_key(at)] + [
+        ["in_" + "4" * 32, w["attempt_id"], effect.get("target_ref"),
+         effect.get("expected_old"), effect.get("new_value"), "HAPPENED",
+         at]]
+
+
 PUBLICATION_FAULTS = [
     ("O19 candidate changed", ("PUBLICATION_WAIT_OUTCOME",),
      _plant_pw_candidate),
@@ -10967,6 +11091,10 @@ PUBLICATION_FAULTS = [
      _plant_pw_resumed_other),
     ("O19 ended by a moved-target record that does not hold",
      ("PUBLICATION_WAIT_OUTCOME",), _plant_pw_moved_untrue),
+    ("O19 ended by a refusal naming another commit",
+     ("PUBLICATION_WAIT_OUTCOME",), _plant_pw_declined_other),
+    ("a candidate the operator declined published",
+     ("PUBLICATION_WAIT_AUTHORITY",), _plant_pw_declined_published),
 ]
 
 

@@ -107,6 +107,7 @@ from .outcomes import (
     TARGET_MOVED_KEY,
     TARGET_MOVED_KIND,
     candidate_effect,
+    operator_declined,
 )
 from .findings import (
     FindingError,
@@ -2690,6 +2691,9 @@ class Taskforce:
                 continue
             if self._replaced(row["sequence_id"]):
                 continue  # its run replaced or retired it: never published
+            if operator_declined(self.plan, row["sequence_id"],
+                                 att["attempt_id"]):
+                continue  # C48: the operator declined it: never published
             if self.repo_path is None:
                 continue
             effect = self._proposed_effect(att["attempt_id"])

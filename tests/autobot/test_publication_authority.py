@@ -761,6 +761,130 @@ class StaleCandidateTests(_World):
         self.assertEqual(self._asked("O20"), [])
 
 
+class DeclinedCandidateTests(_World):
+    """C48: the operator's refusal of an exact verified candidate. It is
+    never published, its unit is an outcome the Delegator decides on (O21),
+    and a revision's instruction carries the operator's words."""
+
+    WORDS = "Send it back"
+    REASON = "its test runs the CLI with -I, which drops PYTHONPATH"
+
+    def _rt(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(db=SimpleNamespace(conn=self.driver.ro),
+                               plan=self.plan, store=self.rt.store,
+                               clock=self.clock)
+
+    def _verified(self, answer=reviewed._complete_when_done, second=None):
+        """A verified candidate that waits at the boundary (no allowance,
+        no word)."""
+        builder = [_result(self._effect())]
+        if second is not None:
+            builder.append(second)
+        self._start({"builder": builder, "reviewer": [_review(), _review()]},
+                    answer=answer, left=None)
+        fix = self._binding("implement")["sequence_id"]
+        self.assertEqual(self._state(fix), "VERIFIED", self._snapshot())
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O19")
+        return fix
+
+    def _decline(self, fix):
+        from intelligence.cli import _operator_decline
+        (record,) = _operator_decline(self._rt(), [fix], self.WORDS,
+                                      self.REASON)
+        return record
+
+    def test_a_declined_candidate_is_o21_and_never_published(self):
+        fix = self._verified()
+        record = self._decline(fix)
+        self.assertEqual(
+            (record["candidate_commit"], record["words"], record["reason"],
+             record["given_through"]),
+            (self.sha_new, self.WORDS, self.REASON,
+             "engineer --decline-publication"))
+        self._run_on()
+        asked = self._asked("O21")[0]
+        self.assertEqual((asked["node_key"], asked["label"],
+                          asked["permits"]),
+                         ("implement", "declined by the operator",
+                          [units.REVISE_UNIT, units.RETIRE_UNIT]))
+        self.assertIn('"Send it back"; the reason given: %s' % self.REASON,
+                      asked["reason"])
+        self.assertEqual((self._state(fix), self._intents(fix), self._main()),
+                         ("VERIFIED", [], self.sha_old))
+        self.assertEqual(units.publication_waits(
+            self.plan, self.driver.ro, self._nodes().values(),
+            self.rt.store), [])
+
+    def test_nobody_decides_and_the_declined_unit_is_given_up(self):
+        fix = self._verified()
+        self._decline(fix)
+        self._run_on()
+        self.assertEqual(self._run()["status"], "COMPLETED", self._snapshot())
+        self.assertEqual(self._outcome_record()["fulfillment"],
+                         "COMPLETED_WITH_RETIRED_UNITS")
+        self.assertEqual(self._main(), self.sha_old)
+
+    def test_a_revision_carries_the_words_and_your_word_publishes_it(self):
+        third = self._another_change()
+        fix = self._verified(
+            reviewed._decide(units.REVISE_UNIT, "O21",
+                             description="Make the change again, answering"
+                                         " the operator."),
+            _result(self._effect(new_value=third)))
+        self._decline(fix)
+        self._run_on()
+        first, second = self._bindings("implement")
+        self.assertEqual((first["status"], first["sequence_id"]),
+                         ("FAILED", fix))
+        self.assertEqual(self._state(second["sequence_id"]), "VERIFIED",
+                         self._snapshot())
+        instruction = self._nodes()["implement"]["description"]
+        self.assertIn(units.REFUSALS_HEADING, instruction)
+        self.assertIn('"Send it back"; the reason given: ' + self.REASON,
+                      instruction)
+        (revised,) = self._applied(units.REVISE_UNIT)
+        (refusal,) = revised["effect"]["corrections"]["operator_refusals"]
+        self.assertEqual((refusal["sequence_id"], refusal["candidate_commit"]),
+                         (fix, self.sha_new))
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O19")
+        self.driver.taskforce.publication.record_operator_authorization(
+            [{"sequence_id": second["sequence_id"], "commit": third,
+              "expected_old": self.sha_old}],
+            {"words": "Yes, publish the revised fix"})
+        self._run_on()
+        self.assertEqual(self._main(), third)
+        self.assertEqual((self._state(fix), self._intents(fix)),
+                         ("VERIFIED", []))
+        self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
+
+    def test_what_cannot_be_declined_is_refused(self):
+        from intelligence.cli import _operator_authorization, _operator_decline
+        from intelligence.runtime import ConfigError
+        fix = self._verified()
+        with self.assertRaises(ConfigError):
+            _operator_decline(self._rt(), [fix], "  ")
+        with self.assertRaises(ConfigError):
+            _operator_decline(self._rt(), ["sq_" + "0" * 32], self.WORDS)
+        self._decline(fix)
+        with self.assertRaises(ConfigError) as twice:
+            _operator_decline(self._rt(), [fix], self.WORDS)
+        self.assertIn("declined already", str(twice.exception))
+        with self.assertRaises(ConfigError) as authorized:
+            _operator_authorization(self._rt(), [fix], "Publish it")
+        self.assertIn("never published", str(authorized.exception))
+
+    def test_a_candidate_with_a_permit_cannot_be_declined(self):
+        from intelligence.cli import _operator_decline
+        from intelligence.runtime import ConfigError
+        self._start({"builder": [_result(self._effect())],
+                     "reviewer": [_review()]}, left=None)
+        fix = self._binding("implement")["sequence_id"]
+        self.rt.sequencer.grant_permit(fix, permitted_uses=1)
+        with self.assertRaises(ConfigError):
+            _operator_decline(self._rt(), [fix], self.WORDS)
+
+
 class DeploymentTests(unittest.TestCase):
     """D-TF-105: a published fix whose objective is not fulfilled is put in
     effect by no other fix's deployment."""

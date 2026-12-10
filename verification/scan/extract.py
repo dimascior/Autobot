@@ -77,11 +77,16 @@ from urllib.request import pathname2url
 # that its target moved on past the candidate's base before its publication
 # began (target_moved), with whether Git shows the observed commit
 # descending from that base.
-EXTRACTOR_ID = "scan-extractor/v20"
+# v21 (C48, 2026-12-10): each publication wait states the operator's recorded
+# refusal to publish its candidate (declined).
+EXTRACTOR_ID = "scan-extractor/v21"
 # C47: the Taskforce's record of a target that moved on before a verified
 # candidate's publication began (outcomes.TARGET_MOVED_KEY), keyed by
 # sequence and verified attempt.
 TARGET_MOVED_KEY = "publication_target_moved:"
+# C48: the operator's recorded refusal of a verified candidate (plan meta,
+# outcomes.OPERATOR_DECLINED_KEY), keyed by sequence and verified attempt.
+OPERATOR_DECLINED_KEY = "operator_declined:"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -2317,6 +2322,25 @@ class Ledger:
                                                  mf.get("observed")),
                             "source": self.plan_ref("workforce_events",
                                                     moved)}
+                    refusal = first(self.intel, "SELECT * FROM meta WHERE"
+                                                " key = ?",
+                                    ("%s%s:%s" % (OPERATOR_DECLINED_KEY, sid,
+                                                  att["attempt_id"]),)) \
+                        if has(self.intel, "meta") else None
+                    if refusal is not None:
+                        rv = loads(refusal["value"], {}) or {}
+                        rv = rv if isinstance(rv, dict) else {}
+                        refusal = {
+                            "key": refusal["key"],
+                            "recorded_utc": rv.get("recorded_utc"),
+                            "sequence_id": rv.get("sequence_id"),
+                            "attempt_id": rv.get("attempt_id"),
+                            "candidate_commit": rv.get("candidate_commit"),
+                            "candidate_tree": rv.get("candidate_tree"),
+                            "words": rv.get("words"),
+                            "reason": rv.get("reason"),
+                            "given_through": rv.get("given_through"),
+                            "source": self.plan_ref("meta", refusal)}
                     waits.append({
                         "node_id": n["node_id"], "node_key": n["node_key"],
                         "node_status": n["status"],
@@ -2372,6 +2396,7 @@ class Ledger:
                                 (sid,))],
                         "decisions": decisions,
                         "target_moved": moved,
+                        "declined": refusal,
                         "source": self.plan_ref(
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records, "effects": effects}

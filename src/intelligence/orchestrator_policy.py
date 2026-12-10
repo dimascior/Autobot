@@ -193,7 +193,12 @@ change is published and the units after it proceed.
 A unit whose "publication refused" (O20) is stuck: the branch had moved past
 the commit its verified change was made from, before its publication began
 or while it ran (or would not move), so nothing was published and nobody can
-publish that change. RETRY_UNIT runs the same
+publish that change.
+
+A unit "declined by the operator" (O21) is stuck: the operator refused to
+publish its verified change and said why. That change is never published.
+REVISE_UNIT gives the unit a new description that answers the operator's
+words (Autobot adds them to it), RETIRE_UNIT gives it up. RETRY_UNIT runs the same
 contract again from the branch as it is now, REVISE_UNIT gives it a new
 description, RETIRE_UNIT gives it up. What used its result, its reviews
 included, runs again with the new one.

@@ -779,6 +779,11 @@ def _operator_authorization(rt, sequence_ids, words):
             (sequence_id,)).fetchone()
         if att is None:
             raise ConfigError("%s has no verified attempt" % sequence_id)
+        from .outcomes import operator_declined
+        if operator_declined(rt.plan, sequence_id, att["attempt_id"]):
+            # C48: a declined candidate is never published.
+            raise ConfigError("you declined %s's verified candidate; it is"
+                              " never published" % sequence_id)
         effect = proposed_effect(rt.plan, rt.store, att["attempt_id"])
         if effect is None:
             raise ConfigError("%s's verified attempt proposed no commit to"
@@ -803,6 +808,114 @@ def _operator_authorization(rt, sequence_ids, words):
             "sequences": sorted(sequence_ids)})
     except PublicationAuthorityError as exc:
         raise ConfigError(str(exc))
+
+
+def _operator_decline(rt, sequence_ids, words, reason=None):
+    """Your refusal to publish exact verified work (C48, 2026-12-10):
+    ``--decline-publication SEQUENCE [SEQUENCE ...]`` with
+    ``--operator-word`` (and ``--decline-reason``). Each named sequence is
+    resolved to its verified attempt and the candidate it proposes, and the
+    refusal is recorded in the plan before the run's first step, once for
+    that attempt. The Taskforce asks no permit for a declined candidate, so
+    it is never published; its unit is O21, which the Delegator revises
+    (the revision's instruction carries your words) or retires. Refused for
+    a sequence that is not VERIFIED, was replaced or retired, has a permit
+    or a publication begun, or was declined already. Returns the records."""
+    from autobot.models import instant
+    from .outcomes import operator_declined, record_operator_decline
+    from .taskforce import proposed_effect
+    if not sequence_ids:
+        raise ConfigError(
+            "--decline-publication names the verified sequences you decline"
+            " (sequence ids)")
+    if not (words or "").strip():
+        raise ConfigError(
+            "--decline-publication records your words: give them with"
+            " --operator-word")
+    read = getattr(rt.plan, "authority_binding_for_sequence", None)
+    entries = []
+    for sequence_id in sequence_ids:
+        binding = read(sequence_id) if read is not None else None
+        if binding is not None and binding.get("status") in (
+                "SUPERSEDED", "FAILED"):
+            raise ConfigError("%s was replaced or retired by its run"
+                              % sequence_id)
+        seq = rt.db.conn.execute(
+            "SELECT state FROM sequences WHERE sequence_id = ?",
+            (sequence_id,)).fetchone()
+        if seq is None or seq["state"] != "VERIFIED":
+            raise ConfigError("%s is %s, not VERIFIED" % (
+                sequence_id, seq["state"] if seq else "unknown"))
+        att = rt.db.conn.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
+            (sequence_id,)).fetchone()
+        if att is None:
+            raise ConfigError("%s has no verified attempt" % sequence_id)
+        for table in ("permit_state", "publication_permits",
+                      "effect_intents"):
+            if rt.db.conn.execute(
+                    "SELECT 1 FROM %s WHERE sequence_id = ?" % table,
+                    (sequence_id,)).fetchone() is not None:
+                raise ConfigError("%s has a permit or a publication begun"
+                                  % sequence_id)
+        if operator_declined(rt.plan, sequence_id, att["attempt_id"]):
+            raise ConfigError("%s's candidate was declined already"
+                              % sequence_id)
+        effect = proposed_effect(rt.plan, rt.store, att["attempt_id"])
+        if effect is None:
+            raise ConfigError("%s's verified attempt proposed no commit"
+                              % sequence_id)
+        cand = rt.db.conn.execute(
+            "SELECT candidate_tree FROM attempt_candidates WHERE attempt_id"
+            " = ?", (att["attempt_id"],)).fetchone()
+        objective = rt.plan.conn.execute(
+            "SELECT objective_id FROM proposals WHERE sequence_id = ? AND"
+            " status = 'ADMITTED' ORDER BY created_utc LIMIT 1",
+            (sequence_id,)).fetchone()
+        entries.append({
+            "sequence_id": sequence_id, "attempt_id": att["attempt_id"],
+            "candidate_commit": effect["new_value"],
+            "candidate_tree": cand["candidate_tree"] if cand else None,
+            "expected_old": effect["expected_old"],
+            "target_ref": effect["target_ref"],
+            "objective_id": objective["objective_id"] if objective else None,
+            "words": words.strip(),
+            "reason": (reason or "").strip() or None,
+            "given_through": "engineer --decline-publication"})
+    now = instant(rt.clock.now())
+    try:
+        return [record_operator_decline(rt.plan, e, now) for e in entries]
+    except ValueError as exc:
+        raise ConfigError(str(exc))
+
+
+def _declines(args, rt):
+    """C48: record ``--decline-publication`` before the run's first step.
+    Returns 0, or 1 after saying why it was refused."""
+    if getattr(args, "decline_publication", None) is None:
+        if getattr(args, "decline_reason", None):
+            print("refused: --decline-reason goes with --decline-publication",
+                  file=sys.stderr)
+            return 1
+        return 0
+    if getattr(args, "authorize_publication", None) is not None:
+        print("refused: one word either authorizes or declines; give"
+              " --authorize-publication and --decline-publication in"
+              " separate runs", file=sys.stderr)
+        return 1
+    try:
+        declined = _operator_decline(rt, args.decline_publication,
+                                     getattr(args, "operator_word", None),
+                                     getattr(args, "decline_reason", None))
+    except ConfigError as exc:
+        print("refused: %s" % exc, file=sys.stderr)
+        return 1
+    print("operator declined: %s" % ", ".join(
+        "%s (commit %s)" % (d["sequence_id"],
+                            (d["candidate_commit"] or "?")[:12])
+        for d in declined))
+    return 0
 
 
 def cmd_run(args):
@@ -929,6 +1042,9 @@ def _run_task(args, box):
             print(json.dumps(st, indent=2, default=str))
             return 0
 
+        # C48: your refusal of exact verified work, recorded before the run.
+        if _declines(args, rt) != 0:
+            return 1
         # Work order 6 (D-TF-113): your word names exact, verified work, so
         # it is recorded before the run; a task this run creates is
         # authorized by a later resume that names its sequence.
@@ -1239,6 +1355,10 @@ def _engineer_run(args, box):
                   " pinned interpreter." % (env_facts["live"], ", ".join(
                       env_facts["closures_refusing_live"])),
                   file=sys.stderr)
+            return 1
+        # C48: your refusal of exact verified work, recorded before the first
+        # step; one word is an authorization or a refusal, never both.
+        if _declines(args, rt) != 0:
             return 1
         # Work order 6 (D-TF-113): your word for exact work, recorded before
         # the first step; the authority plane derives each permit from it.
@@ -2647,8 +2767,19 @@ def _add_run_controls(parser):
                              " before the first step (give your words with"
                              " --operator-word); no other work is reached")
     parser.add_argument("--operator-word", default=None, metavar="TEXT",
-                        help="the words you gave for --authorize-publication,"
-                             " recorded with the authorization")
+                        help="the words you gave for --authorize-publication"
+                             " or --decline-publication, recorded with the"
+                             " authorization or the refusal")
+    parser.add_argument("--decline-publication", nargs="*", default=None,
+                        metavar="SEQUENCE",
+                        help="your refusal (C48) to publish exactly these"
+                             " verified sequences' candidates, recorded"
+                             " before the first step with --operator-word:"
+                             " each is never published, and its unit waits"
+                             " for a revision or retirement (O21)")
+    parser.add_argument("--decline-reason", default=None, metavar="TEXT",
+                        help="what a declined candidate must change,"
+                             " recorded with your words")
     parser.add_argument("--verify", action="store_true", default=False,
                         help="verification scans, report only: a guarded"
                              " copy and a scan at the driver's start,"
