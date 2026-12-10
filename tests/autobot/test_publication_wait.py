@@ -159,6 +159,11 @@ class _Plan(object):
         self.mode = mode
         self.status = status
         self.prior = prior
+        # Work order 7: the outcomes read the research units through the
+        # plan's connection (research_fabric.research_node_ids). An empty
+        # store has none: a missing table reads as no research units.
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.row_factory = sqlite3.Row
 
     def authority_binding_for_node(self, node_id, current_only=True):
         return {"binding_id": "ab_1", "sequence_id": "sq_1",
