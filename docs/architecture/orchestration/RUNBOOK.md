@@ -51,7 +51,7 @@ The command runs these steps in order:
 1. It bootstraps the runtime with `--evidence-profile` (`cli.py:655-656`).
 2. If `--objective` is non-empty, it adds a new objective. Otherwise it resumes (see [§3](#3-default-behaviour-when---objective-is-omitted-resume)).
 3. It calls `rt.run(policy)` until the loop reaches a stable quiet state or times out.
-4. If `--authorize-publication` is set, it grants publication permits and runs again (see the flag table below).
+4. If `--authorize-publication` names sequences, one OperatorPublicationAuthorization with the operator's `--operator-word` is recorded before the first step, with one entry (one use) for each named verified sequence. The run then goes on as usual and nothing else is authorized.
 5. It prints:
    - objectives that are still active;
    - proposals waiting on your authority;
@@ -80,7 +80,8 @@ The project lines and the `--report` payload use the list of active objectives t
 | `--report PATH` | path | none | Writes the closing state as JSON (`cli.py:762-783`). See [Report file](#report-file). |
 | `--max-wall-seconds S` | float | `3600.0` | Wall-clock bound for **each** `rt.run` call, and it is checked only while waiting (`cli.py:966-968`). See [§5.3](#53-wall-clock-timeout---max-wall-seconds). |
 | `--poll-seconds S` | float | `2.0` | Interval between polls while waiting on in-flight work (`cli.py:969-971`). |
-| `--authorize-publication` | flag | off | After each **stable** round, grants one publication permit to every sequence that meets all of these conditions (`cli.py:725-739`): it is VERIFIED, has no permit, and belongs to a contract proposal of an objective that was active when the command started (the list captured at `cli.py:702`, before the run). The run then continues. See the warning below. |
+| `--authorize-publication` | sequence ids (one or more) | none | Names the VERIFIED sequences the operator's word is for. Each is resolved to its verified attempt, candidate commit and tree, repository, target and expected old value. One entry (one use) is recorded for each. A sequence that is not VERIFIED, was replaced or retired, or already has a permit is refused. No other sequence is reached. |
+| `--operator-word` | TEXT | none | The operator's words, required with `--authorize-publication` and recorded with the authorization. A restart never repeats them. |
 
 #### Budget flags
 
@@ -100,15 +101,14 @@ The project lines and the `--report` payload use the list of active objectives t
 - On a fresh run, the budget keys go to `add_objective(budget=...)` (`cli.py:665-671`).
 - On a resume, they go to `rt.set_objective_budget(objective_id, budget)` (`cli.py:677-696`). This **merges**: the keys you give replace the current limits, and the others keep their current values (`runtime.py:644-646`). See [§3](#3-default-behaviour-when---objective-is-omitted-resume).
 
-#### Warnings about `--authorize-publication`
+#### How a publication is authorized
 
-The help text says the flag grants "one use for each verified SOURCE_MODIFYING sequence of this run". The code does something broader:
-
-- It does **not** check the finalization class. Any VERIFIED sequence without a permit qualifies.
-- It includes sequences from **earlier runs**, as long as they belong to an active objective.
-- It grants permits only after a **stable** round. A timed-out round grants none.
-- The loop is capped at 17 rounds (`rounds > 16`). The grant is evaluated before the cap is checked, so the last round can grant permits and then stop without running again (`cli.py:737`, `cli.py:725-739`).
-- Each continuation round gets a fresh `--max-wall-seconds` budget.
+- The flag grants no permit itself.
+- The authority plane derives each permit from the authorization when the Taskforce asks for one.
+- A permit names the authority object it came from.
+- The standing allowance of `[deployment] self_update` is the other source, for the standing objective's work only.
+- The compare-and-swap publishes nothing if main moved.
+- A restarted driver never repeats the operator's word.
 
 #### Report file
 
@@ -253,7 +253,7 @@ A wait step resets the quiet counter (`driver.py:216`). The run therefore always
 
 **Stable does not mean finished.** The loop also reaches a stable state while work is parked, for example:
 
-- verified SOURCE_MODIFYING work that has no publication permit. `--authorize-publication` or an explicit permit releases it;
+- verified SOURCE_MODIFYING work that has no publication permit. An operator authorization naming the sequence, or the standing allowance for the standing objective's work, releases it.
 - work that needs human attestation (HUMAN_ATTESTED verification);
 - `staffing_unavailable`, `budget_exhausted` or `retry_exhausted`;
 - a FINISHED attempt with no candidate tree (`BLOCKED_NO_CANDIDATE_TREE`).
@@ -281,7 +281,7 @@ The operator sees only bare attempt ids, in the line `attempts still in flight: 
 ### 5.3 Wall-clock timeout (`--max-wall-seconds`)
 
 - **It bounds waiting, not the whole run.** The clock is checked only in the wait branch, when a step was quiet but work is still in flight (`driver.py:215-220`). Steps that do something, including slow Engineer reasoning, never check it. The docstring of `driver.py:186` says it "bounds the whole run", which is not what the code does. The elapsed time is measured from the start of that `rt.run` call.
-- **It applies to each `rt.run` call.** With `--authorize-publication`, each continuation round (up to 17) gets a fresh budget (`cli.py:716-739`). The total time can be many times the flag's value.
+- **It applies to each `rt.run` call.** Each `rt.run` call has its own budget. The total time can be many times the flag's value.
 - **On timeout the run returns at once**, with `stable=False` and `timed_out=True`. Then:
   - nothing is aborted or drained, and no checkpoint is written;
   - **specialist sessions keep running at the provider**;
@@ -527,7 +527,7 @@ A later `engineer` run, whether a resume or a fresh run, keeps no memory of an e
 | `DISPATCHED` attempt for which the transport reports a definite launch failure | `reconcile_dispatched` fails the attempt on the transport's positive launch-failure determination, then the provider-failure handling in [§6](#6-provider-failure-handling) applies. `resume_interrupted` leaves it alone. | `transport.py:166-169`, `taskforce.py:867-869` |
 | `DISPATCHED` attempt in any other case | Re-launches it **under the same call id**. | `taskforce.py:861-874` |
 | Attempt with no assignment row, or whose assignment status is not SELECTED or DISPATCHED | Not resumed. | `taskforce.py:858-860` |
-| Verified sequences without a permit | Stay parked unless `--authorize-publication` is given. With the flag, sequences from earlier runs are included. | `cli.py:725-739` |
+| Verified sequences without a permit | Stay parked until an authority object covers them: an operator authorization naming them, or the standing allowance. | `cli.py:725-739` |
 
 **How `reconcile_dispatched` handles DISPATCHED attempts.** `advance()` calls `reconcile_dispatched` before `resume_interrupted` (`taskforce.py:1327`). For each DISPATCHED attempt (`transport.py:139-175`):
 
