@@ -98,11 +98,14 @@ from . import mail as mail_lib
 from . import query, supervision, terminals
 from . import parts as part_lib
 from .demonstrations import DemonstrationRecorder
+from .deployment import is_ancestor, ref_commit
 from .facts import demonstration_hold
 from .outcomes import (
     CANDIDATE_BLOCKED_KEY,
     PUBLICATION_EFFECT,
     PUBLICATION_TRIES,
+    TARGET_MOVED_KEY,
+    TARGET_MOVED_KIND,
     candidate_effect,
 )
 from .findings import (
@@ -783,6 +786,39 @@ class Taskforce:
                     self.sequencer.commit_absent(sequence_id)
                 except ConflictError:
                     continue  # the ref moved: O20
+
+    def _observe_moved_target(self, sequence_id, attempt_id, effect,
+                              now=None):
+        """C47 (2026-12-10): a verified candidate no authority covers waits
+        at the boundary (O19), and every permit source requires the target
+        at the commit the candidate was made from. Once the target has moved
+        on from that commit before any publication of the candidate began,
+        no permit can cover it. The Taskforce reads the target, by
+        observation only as ``_resume_publications`` does, and records that
+        once for the verified attempt when the target names another commit
+        that descends from the candidate's base; the unit's outcome is then
+        O20. A target at a commit that does not descend from it (another
+        line of history under the same name) is not recorded: the candidate
+        keeps waiting. Returns whether a record was made."""
+        expected = effect.get("expected_old")
+        target = effect.get("target_ref")
+        if not (expected and target and self.repo_path):
+            return False
+        key = "%s%s:%s" % (TARGET_MOVED_KEY, sequence_id, attempt_id)
+        if self.plan.conn.execute("SELECT 1 FROM workforce_events WHERE"
+                                  " event_key = ?", (key,)).fetchone():
+            return False
+        observed = ref_commit(self.repo_path, target)
+        if observed is None or observed == expected or \
+                not is_ancestor(expected, observed, self.repo_path):
+            return False
+        stamp = now or instant(self.clock.now())
+        return self._emit(key, TARGET_MOVED_KIND, sequence_id, {
+            "attempt_id": attempt_id, "target_ref": target,
+            "expected_old": expected, "observed": observed,
+            "new_value": effect.get("new_value"),
+            "rule": "C47: the target moved on past the candidate's base"
+                    " before its publication began (O20)"}, stamp)
 
     def _originating_proposal(self, sequence_id):
         row = self.plan.conn.execute(
@@ -2663,7 +2699,11 @@ class Taskforce:
                     self._request_publication(row["sequence_id"],
                                               att["attempt_id"], effect,
                                               now) is None:
-                continue  # O19: no authority covers it (cap-36)
+                # O19: no authority covers it (cap-36); O20 once its target
+                # moved on past its base (C47).
+                self._observe_moved_target(row["sequence_id"],
+                                           att["attempt_id"], effect, now)
+                continue
             if not self._permit_available(row["sequence_id"]):
                 continue
             if not (self._grant_covers(row["sequence_id"],

@@ -649,6 +649,118 @@ class RefusedPublicationTests(_World):
         self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
 
 
+class StaleCandidateTests(_World):
+    """C47: a verified candidate no authority covered, whose branch moved on
+    past the commit it was made from before its publication began, is an
+    outcome the Delegator decides on (O20), not a wait for a permit nobody
+    can grant."""
+
+    def _waiting(self, answer=reviewed._complete_when_done, second=None):
+        """The verified candidate waits at the boundary (no allowance, no
+        word); then the branch moves on to a commit made on its base."""
+        other = _commit(self.repo, self.sha_old, {SCOPE + "/three.txt": "3"})
+        builder = [_result(self._effect())]
+        if second:
+            builder.append(second(other))
+        self._start({"builder": builder, "reviewer": [_review(), _review()]},
+                    answer=answer, left=None)
+        fix = self._binding("implement")["sequence_id"]
+        self.assertEqual(self._state(fix), "VERIFIED", self._snapshot())
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O19")
+        _git(self.repo, "update-ref", MAIN, other)
+        return fix, other
+
+    def _moved_records(self):
+        return [dict(json.loads(r["facts"]), event_key=r["event_key"])
+                for r in self.plan.conn.execute(
+                    "SELECT event_key, facts FROM workforce_events WHERE"
+                    " event_kind = ? ORDER BY event_id",
+                    (units.TARGET_MOVED_KIND,))]
+
+    def test_a_branch_moved_on_before_publication_is_o20(self):
+        fix, other = self._waiting()
+        self._run_on()
+        (moved,) = self._moved_records()
+        attempt = self._rows("SELECT attempt_id FROM attempts WHERE"
+                             " sequence_id = ?", fix)[0]["attempt_id"]
+        self.assertEqual(
+            (moved["event_key"], moved["observed"], moved["expected_old"],
+             moved["new_value"]),
+            ("%s%s:%s" % (units.TARGET_MOVED_KEY, fix, attempt), other,
+             self.sha_old, self.sha_new))
+        asked = self._asked("O20")[0]
+        self.assertEqual((asked["node_key"], asked["label"],
+                          asked["permits"]),
+                         ("implement", "publication refused",
+                          [units.RETRY_UNIT, units.REVISE_UNIT,
+                           units.RETIRE_UNIT]))
+        self.assertIn("refs/heads/main had moved on to %s before it was"
+                      " published" % other[:12], asked["reason"])
+        self.assertEqual(
+            (asked["publication"]["observation"],
+             asked["publication"]["observed"], asked["retry"]["attempts"]),
+            ("target_moved_before_publication", other, 1))
+        self.assertEqual((self._state(fix), self._intents(fix), self._main()),
+                         ("VERIFIED", [], other))
+
+    def test_it_is_recorded_once_and_is_no_longer_a_wait(self):
+        fix, _other = self._waiting()
+        self._sweep()
+        self._sweep()
+        self.assertEqual(len(self._moved_records()), 1)
+        self.assertEqual(units.publication_waits(
+            self.plan, self.driver.ro, self._nodes().values(),
+            self.rt.store), [])
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O20")
+
+    def test_nobody_decides_and_the_stale_candidate_is_given_up(self):
+        fix, other = self._waiting()
+        self._run_on()
+        self.assertEqual(self._run()["status"], "COMPLETED", self._snapshot())
+        self.assertEqual(self._outcome_record()["fulfillment"],
+                         "COMPLETED_WITH_RETIRED_UNITS")
+        self.assertEqual((self._state(fix), self._main()), ("VERIFIED", other))
+
+    def test_a_retry_rebuilds_it_from_the_branch_as_it_is(self):
+        def again(base):
+            head = _commit(self.repo, base, {SCOPE + "/two.txt": "two\n"})
+            self.third = head
+            return _result(self._effect_of(expected_old=base,
+                                           new_value=head))
+        fix, other = self._waiting(
+            reviewed._decide(units.RETRY_UNIT, "O20"), again)
+        self._run_on()
+        first, second = self._bindings("implement")
+        self.assertEqual((first["status"], first["sequence_id"]),
+                         ("SUPERSEDED", fix))
+        self.assertEqual(self._state(second["sequence_id"]), "VERIFIED",
+                         self._snapshot())
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O19")
+        # The replaced candidate stays verified, and nothing publishes it.
+        self.assertEqual((self._state(fix), self._intents(fix)),
+                         ("VERIFIED", []))
+        self.driver.taskforce.publication.record_operator_authorization(
+            [{"sequence_id": second["sequence_id"], "commit": self.third,
+              "expected_old": other}],
+            {"words": "Yes, publish the rebuilt fix"})
+        self._run_on()
+        self.assertEqual(self._main(), self.third)
+        self.assertEqual(self._outcome_record()["fulfillment"], "FULFILLED")
+
+    def test_a_branch_on_another_line_keeps_the_candidate_waiting(self):
+        """A target at a commit that does not descend from the candidate's
+        base is another line of history: nothing is recorded."""
+        self._start({"builder": [_result(self._effect())],
+                     "reviewer": [_review()]}, left=None)
+        elsewhere = _git(self.repo, "commit-tree", self.sha_old + "^{tree}",
+                         "-m", "another line")
+        _git(self.repo, "update-ref", MAIN, elsewhere)
+        self._run_on()
+        self.assertEqual(self._moved_records(), [])
+        self.assertEqual(self._outcomes()["implement"]["outcome"], "O19")
+        self.assertEqual(self._asked("O20"), [])
+
+
 class DeploymentTests(unittest.TestCase):
     """D-TF-105: a published fix whose objective is not fulfilled is put in
     effect by no other fix's deployment."""

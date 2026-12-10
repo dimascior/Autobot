@@ -2377,6 +2377,18 @@ class Derivation:
         if not (has(self.intel, "orchestration_runs") and
                 has(self.auth, "attempt_candidates")):
             return {"waits": [], "records": records, "effects": effects}
+        # C47: Git is read for a moved target in the repository the standing
+        # scope names, then in the scan's own.
+        scope_meta = self.intel.one("SELECT value FROM meta WHERE key = ?",
+                                    (SU_SCOPE_META,)) \
+            if has(self.intel, "meta") else None
+        scope_value = parse(scope_meta["value"], {}) if scope_meta else {}
+        held_by = [((scope_value if isinstance(scope_value, dict) else {})
+                    .get("repository") or {}).get("path"), self.repo]
+        moved_rows = {r["event_key"]: r for r in self.intel.rows(
+            "SELECT * FROM workforce_events WHERE event_key LIKE ?",
+            (PW_MOVED_KEY + "%",))} if has(self.intel, "workforce_events") \
+            else {}
         verified, left, granted = {}, {}, {}
         for e in self.auth.rows("SELECT seq, payload, appended_utc FROM"
                                 " transition_journal ORDER BY seq"):
@@ -2462,6 +2474,24 @@ class Derivation:
                         (sid,))
                     intents.sort(key=lambda i: (i["created_utc"] or "",
                                                 i["intent_id"]))
+                    row = moved_rows.get("%s%s:%s" % (PW_MOVED_KEY, sid,
+                                                      att["attempt_id"]))
+                    moved = None
+                    if row is not None:
+                        mf = parse(row["facts"], {})
+                        mf = mf if isinstance(mf, dict) else {}
+                        moved = {
+                            "event_key": row["event_key"],
+                            "recorded_utc": row["recorded_utc"],
+                            "attempt_id": mf.get("attempt_id"),
+                            "target_ref": mf.get("target_ref"),
+                            "expected_old": mf.get("expected_old"),
+                            "observed": mf.get("observed"),
+                            "new_value": mf.get("new_value"),
+                            "descends": pw_descends(
+                                held_by, mf.get("expected_old"),
+                                mf.get("observed")),
+                            "source": self.pref("workforce_events", row)}
                     waits.append({
                         "node_id": n["node_id"], "node_key": n["node_key"],
                         "node_status": n["status"],
@@ -2505,6 +2535,7 @@ class Derivation:
                                      i.get("new_value"), i["state"],
                                      i["created_utc"]] for i in intents],
                         "decisions": decisions,
+                        "target_moved": moved,
                         "source": self.pref(
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records, "effects": effects}
@@ -4180,8 +4211,16 @@ def environment_checks(truth):
 # state the outcome (O19 on an ORCHESTRATOR_ELEVATED run, none on a DIRECT
 # one), the candidate, the target, the verification and the authority it
 # needs; a permit publishes that same candidate.
+# C47 (2026-12-10): a wait also ends when the Taskforce recorded that its
+# target moved on past the candidate's base before any publication of it
+# began (how TARGET): from then on no permit can cover the candidate, and a
+# decision on its unit (O20) is no longer one taken while it waited. The
+# record ends the wait only when it holds: it names the waiting attempt and
+# the base its result proposes, the target it saw is another commit that Git
+# shows descending from that base, and it was made after the verification
+# and before any permit or publication.
 
-PUBLICATION_KINDS = ("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
+PUBLICATION_KINDS =("PUBLICATION_WAIT_OUTCOME", "PUBLICATION_WAIT_BINDING",
                      "PUBLICATION_WAIT_AUTHORITY", "PUBLICATION_WAIT_CLOSURE",
                      "PUBLICATION_WAIT_RESUME")
 PUBLICATION_MODES = ("ORCHESTRATOR_ELEVATED", "DIRECT")
@@ -4191,8 +4230,30 @@ PW_OUTCOME = "O19"
 PW_AUTHORITY = "PUBLICATION_PERMIT"
 PW_RESOLUTION = "AUTHORITY"
 PW_PASSING = ("PASS", "ATTESTED")
+# C47: the Taskforce's record that a waiting candidate's target moved on,
+# keyed by sequence and verified attempt.
+PW_MOVED_KEY = "publication_target_moved:"
 _PW_OBJECT = re.compile(r'\{[^{}]*"target_ref"[^{}]*"new_value"[^{}]*\}',
                         re.DOTALL)
+
+
+def pw_descends(repositories, base, commit):
+    """C47, on this verifier's own reading: whether ``commit`` is another
+    commit than ``base`` and descends from it, read in the first of
+    ``repositories`` that holds both; None when none holds both."""
+    if not (base and commit):
+        return None
+    for repo in repositories:
+        if not repo:
+            continue
+        if git_out(repo, "cat-file", "-e", base + "^{commit}") is None or \
+                git_out(repo, "cat-file", "-e", commit + "^{commit}") is None:
+            continue
+        if base == commit:
+            return False
+        return git_out(repo, "merge-base", "--is-ancestor", base,
+                       commit) is not None
+    return None
 
 
 def pw_effect(text):
@@ -4238,13 +4299,59 @@ def pw_verification_sha(verifications):
                         ).encode("utf-8"))
 
 
+def pw_moved_problems(w):
+    """C47: why the Taskforce's record that a wait's target moved on does
+    not hold ([] when it holds, None when there is no record): it must name
+    the waiting attempt, the base and the target its result proposes; the
+    target it saw must be another commit, which Git shows descending from
+    that base; and it must be made after the candidate was verified and
+    before any permit was granted or any publication began."""
+    moved = w.get("target_moved")
+    if not moved:
+        return None
+    effect = w.get("result_effect") or {}
+    target = effect.get("target_ref") or w.get("record_target")
+    at = moved.get("recorded_utc")
+    found = []
+    if moved.get("attempt_id") != w["attempt_id"]:
+        found.append("it names attempt %s; the verified attempt is %s"
+                     % (moved.get("attempt_id"), w["attempt_id"]))
+    if moved.get("expected_old") != effect.get("expected_old") or \
+            moved.get("target_ref") != target:
+        found.append("it names %s from %s; the result proposes %s from %s"
+                     % (moved.get("target_ref"), moved.get("expected_old"),
+                        target, effect.get("expected_old")))
+    if not moved.get("observed") or \
+            moved.get("observed") == moved.get("expected_old"):
+        found.append("the target it saw, %s, is the candidate's own base"
+                     % moved.get("observed"))
+    elif moved.get("descends") is not True:
+        found.append("Git does not show %s descending from %s (%s)" % (
+            moved.get("observed"), moved.get("expected_old"),
+            "no repository read holds both"
+            if moved.get("descends") is None
+            else "another line of history"))
+    if not at or instant_key(at) <= instant_key(w["verified_utc"]):
+        found.append("it was recorded at %s, not after the candidate was"
+                     " verified at %s" % (at, w["verified_utc"]))
+    granted = (w.get("permit") or {}).get("granted_utc")
+    if at and granted and instant_key(granted) <= instant_key(at):
+        found.append("a permit was granted at %s, before it" % granted)
+    early = [i[0] for i in w.get("intents") or []
+             if at and instant_key(i[6]) <= instant_key(at)]
+    if early:
+        found.append("publication %s began before it" % early[0])
+    return found
+
+
 def pw_interval(w, left=()):
     """(start, end, how) of one wait: from the instant the journal shows it
     VERIFIED to the first permit granted after it (how PERMIT), the instant
-    authority moved it on (how AUTHORITY), or the instant a review that
-    comes before publication finished without accepting it (how REVIEW,
-    D-TF-101: ``left``, after which it waits for a decision); end None while
-    it still waits."""
+    authority moved it on (how AUTHORITY), the instant a review that comes
+    before publication finished without accepting it (how REVIEW, D-TF-101:
+    ``left``, after which it waits for a decision), or the Taskforce's
+    record, when it holds, that the target moved on past the candidate's
+    base (how TARGET, C47); end None while it still waits."""
     start = w["verified_utc"]
     ends = [(instant_key(at), at, "REVIEW") for at in left
             if instant_key(at) > instant_key(start)]
@@ -4254,6 +4361,9 @@ def pw_interval(w, left=()):
     if w.get("left_verified_utc"):
         ends.append((instant_key(w["left_verified_utc"]),
                      w["left_verified_utc"], "AUTHORITY"))
+    if pw_moved_problems(w) == []:
+        at = w["target_moved"]["recorded_utc"]
+        ends.append((instant_key(at), at, "TARGET"))
     if not ends:
         return start, None, None
     _k, end, how = min(ends)
@@ -4362,6 +4472,14 @@ def publication_checks(truth):
             checks["PUBLICATION_WAIT_OUTCOME"] = "NOT_APPLICABLE"
         else:
             checks["PUBLICATION_WAIT_OUTCOME"] = "OPEN"
+        untrue = pw_moved_problems(w)
+        if untrue:
+            # C47: a record that the target moved on, which does not hold,
+            # ends nothing and is itself wrong.
+            found.append("its record that the target moved on (%s) does not"
+                         " hold: %s" % (w["target_moved"].get("event_key"),
+                                        "; ".join(untrue)))
+            checks["PUBLICATION_WAIT_OUTCOME"] = "FAIL"
         problems += ["PUBLICATION_WAIT_OUTCOME: " + p for p in found]
 
         # PUBLICATION_WAIT_BINDING
@@ -10817,6 +10935,21 @@ def _plant_pw_resumed_other(d):
                             at])
 
 
+def _plant_pw_moved_untrue(d):
+    """C47: a record that the waiting candidate's target moved on, made
+    inside the wait, whose target is the candidate's own base."""
+    w, r, _u = _pw_recorded(d)
+    effect = w.get("result_effect") or {}
+    w["target_moved"] = {
+        "event_key": "publication_target_moved:%s:%s" % (w["sequence_id"],
+                                                         w["attempt_id"]),
+        "recorded_utc": r["recorded_utc"], "attempt_id": w["attempt_id"],
+        "target_ref": effect.get("target_ref") or w.get("record_target"),
+        "expected_old": effect.get("expected_old"),
+        "observed": effect.get("expected_old"),
+        "new_value": effect.get("new_value"), "descends": False}
+
+
 PUBLICATION_FAULTS = [
     ("O19 candidate changed", ("PUBLICATION_WAIT_OUTCOME",),
      _plant_pw_candidate),
@@ -10832,6 +10965,8 @@ PUBLICATION_FAULTS = [
      _plant_pw_unpermitted),
     ("a permit resumed another candidate", ("PUBLICATION_WAIT_RESUME",),
      _plant_pw_resumed_other),
+    ("O19 ended by a moved-target record that does not hold",
+     ("PUBLICATION_WAIT_OUTCOME",), _plant_pw_moved_untrue),
 ]
 
 

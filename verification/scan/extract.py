@@ -73,7 +73,15 @@ from urllib.request import pathname2url
 # v17 (work order 5): only a table that is not there reads as nothing; any
 # other failed read (a column that is not there) stops the tool. The facts
 # are the same.
-EXTRACTOR_ID = "scan-extractor/v19"
+# v20 (C47, 2026-12-10): each publication wait states the Taskforce's record
+# that its target moved on past the candidate's base before its publication
+# began (target_moved), with whether Git shows the observed commit
+# descending from that base.
+EXTRACTOR_ID = "scan-extractor/v20"
+# C47: the Taskforce's record of a target that moved on before a verified
+# candidate's publication began (outcomes.TARGET_MOVED_KEY), keyed by
+# sequence and verified attempt.
+TARGET_MOVED_KEY = "publication_target_moved:"
 # D-TF-104: the effect a publication runs (git_executor.EFFECT_ID).
 PUBLICATION_EFFECT = "eff-local-canonical-cas"
 # D-TF-100: the path whose source changes it reads, and the work profiles
@@ -672,6 +680,22 @@ def git(repo, *args):
     if done.returncode != 0:
         return None
     return done.stdout.decode("utf-8", "replace")
+
+
+def descends(repositories, base, commit):
+    """C47: whether ``commit`` descends from ``base`` (and is not it), read
+    from the first of ``repositories`` that holds both commits; None when
+    none does."""
+    if not (base and commit):
+        return None
+    for repo in repositories:
+        if not repo or git(repo, "cat-file", "-e", base + "^{commit}") \
+                is None or git(repo, "cat-file", "-e",
+                               commit + "^{commit}") is None:
+            continue
+        return base != commit and git(repo, "merge-base", "--is-ancestor",
+                                      base, commit) is not None
+    return None
 
 
 def paths_changed(repositories, old, new):
@@ -2184,6 +2208,17 @@ class Ledger:
         if not (has(self.intel, "orchestration_runs") and
                 has(self.auth, "attempt_candidates")):
             return {"waits": [], "records": records, "effects": effects}
+        # C47: where Git is read for a moved target: the repository the
+        # standing scope names (a proof repository), then the scan's own.
+        scope_row = first(self.intel, "SELECT value FROM meta WHERE key = ?",
+                          (SU_SCOPE_META,)) if has(self.intel, "meta") \
+            else None
+        scope_value = (loads(scope_row["value"], None) or {}) \
+            if scope_row else {}
+        repositories = [((scope_value if isinstance(scope_value, dict)
+                          else {}).get("repository") or {}).get("path"),
+                        self.repo]
+        events = has(self.intel, "workforce_events")
         verified, left, granted = {}, {}, {}
         for e in fetch(self.auth, "SELECT seq, payload, appended_utc FROM"
                                   " transition_journal WHERE payload LIKE ?"
@@ -2261,6 +2296,27 @@ class Ledger:
                             p["proposal_id"], p["class"], p["status"],
                             p["created_utc"],
                             (body.get("effect") or {}).get("by")])
+                    moved = first(self.intel, "SELECT * FROM workforce_events"
+                                              " WHERE event_key = ?",
+                                  ("%s%s:%s" % (TARGET_MOVED_KEY, sid,
+                                                att["attempt_id"]),)) \
+                        if events else None
+                    if moved is not None:
+                        mf = loads(moved["facts"], {}) or {}
+                        mf = mf if isinstance(mf, dict) else {}
+                        moved = {
+                            "event_key": moved["event_key"],
+                            "recorded_utc": moved["recorded_utc"],
+                            "attempt_id": mf.get("attempt_id"),
+                            "target_ref": mf.get("target_ref"),
+                            "expected_old": mf.get("expected_old"),
+                            "observed": mf.get("observed"),
+                            "new_value": mf.get("new_value"),
+                            "descends": descends(repositories,
+                                                 mf.get("expected_old"),
+                                                 mf.get("observed")),
+                            "source": self.plan_ref("workforce_events",
+                                                    moved)}
                     waits.append({
                         "node_id": n["node_id"], "node_key": n["node_key"],
                         "node_status": n["status"],
@@ -2315,6 +2371,7 @@ class Ledger:
                                            " created_utc, intent_id",
                                 (sid,))],
                         "decisions": decisions,
+                        "target_moved": moved,
                         "source": self.plan_ref(
                             "orchestration_authority_bindings", b)})
         return {"waits": waits, "records": records, "effects": effects}

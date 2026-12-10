@@ -136,12 +136,29 @@ published by nobody: the unit's outcome is O20, which permits REVISE_UNIT and
 RETIRE_UNIT, and RETRY_UNIT while the contract's frozen retry policy
 authorizes another attempt (D-TF-104).
 
+**A branch that moved before the publication began (C47, 2026-12-10).**
+O20 reached only a publication that had begun. A verified candidate that no
+authority covered waited at O19, and while it waited the branch moved on
+past the commit it was made from: every permit source requires the target
+at that commit (the operator's authorization and the standing allowance
+alike), so no permit could ever be derived, and O19 permits no decision. The
+fix to the runbook (obj-cand-b42c954667add949) waited that way from
+2026-12-04, its base b628647 two commits behind the proof repository's main.
+The Taskforce now reads the target of each such candidate (observation only)
+and records once, for its verified attempt, that the target moved on: it
+names a commit that descends from the candidate's base
+(``TARGET_MOVED_KEY``). A target at a commit that does not descend from it,
+another line of history under the same name, is not recorded, and the
+candidate keeps waiting. A recorded candidate is O20, as a refused
+publication is, and no longer a wait at the boundary.
+
 Not in this build: the Taskforce waits O1 to O3 (DEC-21).
 """
 
 import hashlib
 import json
 import re
+import sqlite3
 
 from .proposals_util import canonical_json_digest
 
@@ -201,6 +218,11 @@ PUBLICATION_TRIES = 3
 # D-TF-102: why the Taskforce froze no candidate of a finished attempt, when
 # it read the proposed commit in Git (plan store meta): O18's reason.
 CANDIDATE_BLOCKED_KEY = "candidate_blocked:"
+# C47: the Taskforce's record that a verified candidate's target moved on
+# past the commit it was made from before its publication began (a workforce
+# event, keyed by sequence and verified attempt): O20's reason.
+TARGET_MOVED_KEY = "publication_target_moved:"
+TARGET_MOVED_KIND = "publication_target_moved"
 
 # The witness kinds a receipt can miss, in words (receipts.py:63-68).
 WITNESS_WORDS = {
@@ -690,6 +712,87 @@ def _refused_publication(plan, ro, store, node, seq):
     return outcome
 
 
+def target_moved(plan, sequence_id, attempt_id):
+    """C47: the Taskforce's record that this verified attempt's target moved
+    on past the commit its candidate was made from before any publication
+    of it began, as its facts (target_ref, expected_old, observed,
+    new_value) with ``recorded_utc``, or None. Durable state, read here,
+    never consumed."""
+    conn = getattr(plan, "conn", None)
+    if conn is None or not (sequence_id and attempt_id):
+        return None
+    try:
+        row = conn.execute(
+            "SELECT facts, recorded_utc FROM workforce_events WHERE"
+            " event_key = ?", ("%s%s:%s" % (TARGET_MOVED_KEY, sequence_id,
+                                            attempt_id),)).fetchone()
+    except sqlite3.OperationalError as exc:
+        # A plan store with no workforce events records nothing (as
+        # research_fabric._rows reads a plan without research tables).
+        if "no such table" in str(exc):
+            return None
+        raise
+    if row is None:
+        return None
+    try:
+        facts = json.loads(row["facts"]) if row["facts"] else {}
+    except ValueError:
+        facts = {}
+    return dict(facts if isinstance(facts, dict) else {},
+                recorded_utc=row["recorded_utc"])
+
+
+def _stale_candidate(plan, ro, store, node, seq):
+    """O20 (D-TF-104, C47): the unit's sequence is VERIFIED, no publication
+    of it began and no permit use is available, and the Taskforce recorded
+    that its target moved on past the commit its candidate was made from.
+    Every permit source requires the target at that commit, so the
+    candidate can be published by nobody, as when the branch moves during
+    a publication. It permits REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT
+    while the contract's frozen retry policy authorizes another attempt:
+    the same contract again, from the branch as it is now. Authority keeps
+    the sequence VERIFIED, inert: the Taskforce never publishes a replaced
+    unit's work (``taskforce._replaced``)."""
+    attempt = _verified_attempt(ro, seq["sequence_id"])
+    if attempt is None:
+        return None
+    moved = target_moved(plan, seq["sequence_id"], attempt["attempt_id"])
+    if moved is None:
+        return None
+    permit = permit_state(ro, seq["sequence_id"])
+    if permit_available(permit) or (permit or {}).get("reserved_uses"):
+        return None  # a permit covers it: its publication decides
+    if _one(ro, "SELECT intent_id FROM effect_intents WHERE sequence_id = ?"
+                " LIMIT 1", (seq["sequence_id"],)) is not None:
+        return None  # begun: _refused_publication reads it
+    reason = ("its verified candidate was made from %s, and %s had moved on"
+              " to %s before it was published: no permit can publish it"
+              % ((moved.get("expected_old") or "?")[:12],
+                 moved.get("target_ref") or "its target",
+                 (moved.get("observed") or "?")[:12]))
+    authorized, retry = retry_authorized(
+        plan, ro, node, seq,
+        _record_payload(ro, store, seq.get("record_hash")) or {})
+    if retry["max_retries"] is not None:
+        reason += ("; its contract has had %d of %d attempt(s)"
+                   % (retry["attempts"], 1 + retry["max_retries"]))
+    outcome = _outcome(
+        node, "O20", reason,
+        since=moved.get("recorded_utc") or seq.get("updated_utc"),
+        permits=((RETRY_UNIT, REVISE_UNIT, RETIRE_UNIT) if authorized
+                 else (REVISE_UNIT, RETIRE_UNIT)),
+        sequence_id=seq["sequence_id"])
+    outcome["attempt_id"] = attempt["attempt_id"]
+    outcome["retry"] = dict(retry, authorized=authorized)
+    outcome["publication"] = {
+        "intent_id": None, "target": moved.get("target_ref"),
+        "expected_old": moved.get("expected_old"),
+        "new_value": moved.get("new_value"),
+        "observation": "target_moved_before_publication",
+        "observed": moved.get("observed"), "tries": 0}
+    return outcome
+
+
 # ------------------------------------------- the publication boundary (O19)
 
 def _verified_attempt(ro, sequence_id):
@@ -782,6 +885,8 @@ def publication_wait(plan, ro, node, store=None):
     if _one(ro, "SELECT intent_id FROM effect_intents WHERE sequence_id = ?"
                 " LIMIT 1", (sequence_id,)) is not None:
         return None
+    if target_moved(plan, sequence_id, attempt["attempt_id"]) is not None:
+        return None  # C47: its target moved on; no permit can cover it (O20)
     effect = {}
     if store is not None:
         from .facts import artifact_text
@@ -928,6 +1033,10 @@ def unit_outcome(plan, ro, node, store=None, waits=None):
             return _stranded_outcome(plan, ro, store, node, seq, attempt)
         return None
     if state == "VERIFIED":
+        # O20 (C47): its target moved on before its publication began.
+        stale = _stale_candidate(plan, ro, store, node, seq)
+        if stale is not None:
+            return stale
         # O19: verified source-modifying work at the publication boundary.
         return _publication_outcome(plan, ro, node, store)
     if state == "COMMITTING":

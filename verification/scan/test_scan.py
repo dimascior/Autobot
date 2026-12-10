@@ -4247,12 +4247,13 @@ class PublicationTests(unittest.TestCase):
 
     T_VERIFIED = "2026-12-03T05:00:00.000Z"
     T_RECORDED = "2026-12-03T05:10:00.000Z"
+    T_MOVED = "2026-12-03T05:30:00.000Z"
     T_GRANTED = "2026-12-03T06:00:00.000Z"
     T_PUBLISHED = "2026-12-03T06:00:05.000Z"
     TREE, OLD, NEW = "c" * 40, "a" * 40, "b" * 40
 
     def _fixture(self, retired=False, recorded=True, resumed=False,
-                 mode="ORCHESTRATOR_ELEVATED"):
+                 mode="ORCHESTRATOR_ELEVATED", moved=None):
         from autobot import Store as AuthorityStore
         from intelligence.planstore import PlanStore
         from intelligence.proposals_util import canonical_json_digest
@@ -4393,6 +4394,16 @@ class PublicationTests(unittest.TestCase):
                 "authority_wait:or_1:" + "1" * 32, json.dumps({
                     "orchestration_id": "or_1", "objective_id": "obj-pw",
                     "recorded_utc": self.T_RECORDED, "units": [unit]})))
+        if moved is not None:
+            # C47: the Taskforce's record that the target moved on.
+            plan.execute(
+                "INSERT INTO workforce_events (event_key, event_kind,"
+                " subject_id, facts, recorded_utc) VALUES (?, ?, 'sq_1', ?,"
+                " ?)", ("publication_target_moved:sq_1:at_1",
+                        "publication_target_moved", json.dumps(
+                            {k: v for k, v in moved.items()
+                             if k != "recorded_utc"}, sort_keys=True),
+                        moved["recorded_utc"]))
         plan.commit()
         plan.close()
         paths = {n: os.path.join(tmp, n) for n in extract.DATABASES}
@@ -4462,6 +4473,88 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(item["checks"]["PUBLICATION_WAIT_AUTHORITY"],
                          "PASS", item["problems"])
 
+    # C47 (2026-12-10): the Taskforce's record that the target moved on past
+    # the candidate's base before its publication began.
+
+    def _moved(self, observed=None):
+        return {"attempt_id": "at_1", "target_ref": "refs/heads/main",
+                "expected_old": self.OLD, "observed": observed or "d" * 40,
+                "new_value": self.NEW, "recorded_utc": self.T_MOVED}
+
+    def _retried(self, w):
+        """The Delegator's retry, and the binding it replaced."""
+        w["decisions"].append(["prop:" + "9" * 64, "RETRY_UNIT", "APPLIED",
+                               self.T_GRANTED, None])
+        w.update(binding_status="SUPERSEDED",
+                 binding_superseded_utc=self.T_GRANTED)
+
+    def test_both_tools_state_a_moved_target_alike(self):
+        _stated, derived = self._fixture(moved=self._moved())
+        (w,) = derived["waits"]
+        self.assertEqual((w["target_moved"]["observed"],
+                          w["target_moved"]["descends"]), ("d" * 40, None))
+        # No repository read here holds the two commits: it does not hold.
+        item = self._checks(derived)
+        self.assertEqual(item["checks"]["PUBLICATION_WAIT_OUTCOME"], "FAIL")
+        self.assertTrue(any("no repository read holds both" in p
+                            for p in item["problems"]), item["problems"])
+
+    def test_a_record_that_holds_ends_the_wait_before_the_retry(self):
+        _stated, derived = self._fixture(moved=self._moved())
+        (w,) = derived["waits"]
+        w["target_moved"]["descends"] = True
+        self._retried(w)
+        item = self._checks(derived)
+        self.assertEqual(item["interval"], [self.T_VERIFIED, self.T_MOVED,
+                                            "TARGET"])
+        self.assertEqual(item["checks"], {
+            "PUBLICATION_WAIT_OUTCOME": "PASS",
+            "PUBLICATION_WAIT_BINDING": "PASS",
+            "PUBLICATION_WAIT_AUTHORITY": "PASS",
+            "PUBLICATION_WAIT_CLOSURE": "PASS",
+            "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"}, item["problems"])
+
+    def test_a_record_naming_the_base_itself_ends_nothing(self):
+        _stated, derived = self._fixture(moved=self._moved(observed=self.OLD))
+        (w,) = derived["waits"]
+        w["target_moved"]["descends"] = False
+        self._retried(w)
+        item = self._checks(derived)
+        self.assertEqual(item["interval"], [self.T_VERIFIED, None, None])
+        self.assertEqual(
+            (item["checks"]["PUBLICATION_WAIT_OUTCOME"],
+             item["checks"]["PUBLICATION_WAIT_AUTHORITY"],
+             item["checks"]["PUBLICATION_WAIT_BINDING"]),
+            ("FAIL", "FAIL", "FAIL"), item["problems"])
+        self.assertTrue(any("is the candidate's own base" in p
+                            for p in item["problems"]), item["problems"])
+
+    def test_git_says_whether_the_observed_commit_descends(self):
+        import subprocess
+        repo = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(
+            repo, ignore_errors=True))
+
+        def g(*args):
+            return subprocess.run(
+                ["git", "-c", "safe.directory=*", "-C", repo,
+                 "-c", "user.name=t", "-c", "user.email=t@t"] + list(args),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                check=True).stdout.decode("utf-8").strip()
+        g("init", "-q")
+        g("commit", "-q", "--allow-empty", "-m", "base")
+        base = g("rev-parse", "HEAD")
+        g("commit", "-q", "--allow-empty", "-m", "child")
+        child = g("rev-parse", "HEAD")
+        other = g("commit-tree", base + "^{tree}", "-m", "another line")
+        for tool in (extract.descends, verify.pw_descends):
+            with self.subTest(tool.__name__):
+                self.assertEqual(
+                    [tool([None, repo], base, child), tool([repo], child, base),
+                     tool([repo], base, other), tool([repo], base, base),
+                     tool([repo], base, "e" * 40)],
+                    [True, False, False, False, None])
+
     def test_each_planted_semantic_fault_is_caught(self):
         for resumed in (False, True):
             _stated, derived = self._fixture(resumed=resumed)
@@ -4496,6 +4589,9 @@ class PublicationTests(unittest.TestCase):
                          ("O19", outcomes.PUBLICATION_PERMIT,
                           outcomes.AUTHORITY_RESOLUTION))
         self.assertEqual(verify.PW_PASSING, outcomes.PASSING_VERIFICATIONS)
+        self.assertEqual((verify.PW_MOVED_KEY, extract.TARGET_MOVED_KEY),
+                         (outcomes.TARGET_MOVED_KEY,
+                          outcomes.TARGET_MOVED_KEY))
         text = 'notes {"target_ref": "r", "expected_old": "o",' \
                ' "new_value": "n"} more'
         self.assertEqual(verify.pw_effect(text), extract.stated_effect(text))
