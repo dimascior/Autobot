@@ -51,7 +51,7 @@ The command runs these steps in order:
 1. It bootstraps the runtime with `--evidence-profile` (`cli.py:655-656`).
 2. If `--objective` is non-empty, it adds a new objective. Otherwise it resumes (see [§3](#3-default-behaviour-when---objective-is-omitted-resume)).
 3. It calls `rt.run(policy)` until the loop reaches a stable quiet state or times out.
-4. If `--authorize-publication` names sequences, one OperatorPublicationAuthorization with the operator's `--operator-word` is recorded before the first step, with one entry (one use) for each named verified sequence. The run then goes on as usual and nothing else is authorized.
+4. If `--authorize-publication` names sequences, one OperatorPublicationAuthorization with the operator's `--operator-word` is recorded before the first step, with one entry (one use) for each named verified sequence. The run then goes on as usual and nothing else is authorized. If `--decline-publication` names sequences instead, the operator's refusal is recorded before the first step, once for each named sequence's verified attempt, with the `--operator-word` and any `--decline-reason` (see [How a publication is declined](#how-a-publication-is-declined)). One run either authorizes or declines, never both.
 5. It prints:
    - objectives that are still active;
    - proposals waiting on your authority;
@@ -81,7 +81,9 @@ The project lines and the `--report` payload use the list of active objectives t
 | `--max-wall-seconds S` | float | `3600.0` | Wall-clock bound for **each** `rt.run` call, and it is checked only while waiting (`cli.py:966-968`). See [§5.3](#53-wall-clock-timeout---max-wall-seconds). |
 | `--poll-seconds S` | float | `2.0` | Interval between polls while waiting on in-flight work (`cli.py:969-971`). |
 | `--authorize-publication` | sequence ids (one or more) | none | Names the VERIFIED sequences the operator's word is for. Each is resolved to its verified attempt, candidate commit and tree, repository, target and expected old value. One entry (one use) is recorded for each. A sequence that is not VERIFIED, was replaced or retired, or already has a permit is refused. No other sequence is reached. |
-| `--operator-word` | TEXT | none | The operator's words, required with `--authorize-publication` and recorded with the authorization. A restart never repeats them. |
+| `--operator-word` | TEXT | none | The operator's words, required with `--authorize-publication` or `--decline-publication` and recorded with the authorization or the refusal. A restart never repeats them. |
+| `--decline-publication` | sequence ids (one or more) | none | Names the VERIFIED sequences whose candidates the operator refuses to publish. Each is resolved to its verified attempt and the commit, tree, target and expected old value it proposes, and one refusal is recorded for that attempt. A sequence that is not VERIFIED, was replaced or retired, has a permit or a publication begun, or was declined already is refused. It cannot be given with `--authorize-publication`: one run either authorizes or declines. |
+| `--decline-reason` | TEXT | none | What the declined candidate must change, recorded with the operator's words. It is refused without `--decline-publication`. |
 
 #### Budget flags
 
@@ -108,7 +110,16 @@ The project lines and the `--report` payload use the list of active objectives t
 - A permit names the authority object it came from.
 - The standing allowance of `[deployment] self_update` is the other source, for the standing objective's work only.
 - The compare-and-swap publishes nothing if main moved.
+- If main moves on past a candidate's base while it waits for authority, no permit can publish it any more. The Taskforce records the move once, and the unit becomes O20, "publication refused" (`outcomes.py:762`): the Orchestrator retries it from main as it is now (while its retry policy allows), revises it or retires it. A target moved to a commit that does not descend from the base is not recorded, and the candidate keeps waiting.
 - A restarted driver never repeats the operator's word.
+
+#### How a publication is declined
+
+- The refusal is recorded in the plan before the run's first step: one record for each named sequence's verified attempt, with the operator's words, the reason, and the candidate commit, tree, target and expected old value (`cli.py:813-918`).
+- The Taskforce asks no permit for a declined candidate, so it is never published. A later `--authorize-publication` naming it is refused.
+- Its unit stops with outcome O21, "declined by the operator" (`outcomes.py:864-890`). The Orchestrator may revise it (`REVISE_UNIT`) or retire it (`RETIRE_UNIT`). It may not retry it, because the same instruction could make the same change again.
+- A revision's instruction carries every refusal of the unit, under "What the operator declined", after the Orchestrator's own words (`outcomes.py:893-933`). The revised change is built as a new sequence and waits for its own publication authority.
+- Naming the same sequence again is refused as declined already.
 
 #### Report file
 
@@ -253,7 +264,7 @@ A wait step resets the quiet counter (`driver.py:216`). The run therefore always
 
 **Stable does not mean finished.** The loop also reaches a stable state while work is parked, for example:
 
-- verified SOURCE_MODIFYING work that has no publication permit. An operator authorization naming the sequence, or the standing allowance for the standing objective's work, releases it.
+- verified SOURCE_MODIFYING work that has no publication permit. An operator authorization naming the sequence, or the standing allowance for the standing objective's work, releases it. An operator's refusal (`--decline-publication`) sends it back instead: it is never published, and its unit waits for the Orchestrator to revise or retire it (O21).
 - work that needs human attestation (HUMAN_ATTESTED verification);
 - `staffing_unavailable`, `budget_exhausted` or `retry_exhausted`;
 - a FINISHED attempt with no candidate tree (`BLOCKED_NO_CANDIDATE_TREE`).
