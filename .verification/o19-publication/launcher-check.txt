@@ -1,0 +1,103 @@
+{
+ "active_objectives": [
+  "obj-o19-20261203043208"
+ ],
+ "authority_wait_records_before": [
+  "authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e"
+ ],
+ "criteria": {
+  "D-TF-92": "PUBLICATION_WAIT_RESUME: the permit granted on the user's word publishes the same verified candidate (same attempt, no new attempt; the effect intent names that attempt, the candidate commit and refs/heads/main); main moves from EXPECTED_OLD to CANDIDATE by CAS; O19 ceases; the review proceeds; the run and objective complete",
+  "cap-36": "the only permit granted is the one the user's word names; no checkout is touched"
+ },
+ "experiment": "o19-proof, published on the user's word (work order 4, section 12: the authority resume in production)",
+ "operator_word": {
+  "given": "2026-12-03, in chat, twice: first to the question whether to publish the O19 proof's verified candidate (3257db58) to swarm-coordinator's main, then again after being shown the commit, its one file and its full text, the target (refs/heads/main of C:\\Users\\dimas\\swarm-coordinator, local only) and the working-tree side effect",
+  "words": "Yes, publish it"
+ },
+ "permit_rows_before": 0,
+ "publication": {
+  "candidate_commit": "3257db58c966419a7d2fe0ed62544102e3a02557",
+  "candidate_tree": "f84eb90c9c556725de392501d62e0063561189c9",
+  "checkouts_holding_target": [],
+  "expected_old": "202d25f9001335cfff369758cc86879fa18d9c80",
+  "live_root_head": "refs/heads/autobot/research-org-b15-b22",
+  "repository": "C:\\Users\\dimas\\swarm-coordinator",
+  "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d",
+  "target": "refs/heads/main",
+  "target_now": "202d25f9001335cfff369758cc86879fa18d9c80"
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-03T06:33:06Z",
+ "resume": {
+  "authorize_publication": true,
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+   "tracked_changes": [],
+   "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+   "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:3b3b59c772a2de7782eca253e1b52f313640a11fb75110f4f8fa402b60d4f097",
+  "max_wall_seconds": 3600,
+  "objective_id": "obj-o19-20261203043208",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ },
+ "verified_sequences_ledger_wide": [
+  "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+  "sq_d6fd966006ccd72c85efc90f8a72231d"
+ ]
+}

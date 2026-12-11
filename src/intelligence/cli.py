@@ -255,27 +255,11 @@ def cmd_reset(args):
 
 
 def _load_seed_config(project_root):
-    try:
-        import tomllib as _tomllib
-    except ModuleNotFoundError:
-        try:
-            import tomli as _tomllib
-        except ModuleNotFoundError:
-            _tomllib = None
-    if _tomllib is None:
-        return {}
-    config = {}
-    for name in ("config.toml", "config.local.toml"):
-        path = project_root / name
-        if path.is_file():
-            with open(str(path), "rb") as fh:
-                local = _tomllib.load(fh)
-            for section, values in local.items():
-                if isinstance(values, dict):
-                    config.setdefault(section, {}).update(values)
-                else:
-                    config[section] = values
-    return config
+    """The configuration this launch runs on (D-TF-80): the frozen
+    effective file ``--config`` names, else the root's config.toml with
+    config.local.toml merged one level deep."""
+    from . import launch_identity
+    return launch_identity.load(project_root)
 
 
 def _data_paths(args):
@@ -338,6 +322,18 @@ def _stuck_unit_lines(stuck):
     return lines
 
 
+def _left_over(active_objectives, plan):
+    """The objectives a launch left active, apart from the standing
+    engineering objective (DEC-32): it stays ACTIVE by design, receiving
+    defects and problems, so it is never work left over (work order 5:
+    otherwise every launch with one would end as incomplete). Returns
+    (remaining, the standing objective's id or None)."""
+    from .problems import standing_objective
+    standing = standing_objective(plan)
+    return ([o["objective_id"] for o in active_objectives
+             if o["objective_id"] != standing], standing)
+
+
 def _launch_ending(result):
     """How a launch ended, for --verify's end scan: restart, timeout,
     stable, or unended when its end state could not end a run (DEC-36: the
@@ -361,6 +357,32 @@ def _unended_run_lines(unended):
         lines.append("  %s · %s: %s" % (
             run.get("objective_id"), run.get("orchestration_id"),
             run.get("reason")))
+    return lines
+
+
+def _authority_wait_lines(waits):
+    """D-TF-92 (work order 4): each unit whose verified candidate waits at
+    the publication boundary, for the closing report: its objective, unit,
+    sequence, candidate, target and the authority it needs. Waiting is
+    neither stuck, complete nor fulfilled; the run stays ACTIVE."""
+    if not waits:
+        return []
+    lines = ["units waiting at the authority boundary:"]
+    for wait in waits:
+        candidate = wait.get("candidate") or {}
+        target = wait.get("target") or {}
+        line = "  %s · %s %s: sequence %s, candidate tree %s (commit %s)," \
+               " target %s needs a %s" % (
+                   wait.get("objective_id"), wait.get("node_key"),
+                   wait.get("outcome") or wait.get("mode") or "",
+                   wait.get("sequence_id"),
+                   (candidate.get("tree") or "?")[:12],
+                   (candidate.get("commit") or "?")[:12],
+                   target.get("target_ref") or "?",
+                   wait.get("authority_requirement"))
+        if wait.get("since"):
+            line += " since %s" % wait["since"]
+        lines.append(line)
     return lines
 
 
@@ -438,6 +460,15 @@ def _taskforce_lines(report):
             % (candidate["specialist_id"], candidate["handle"],
                candidate["capability"], candidate["role"],
                len(candidate["qualifying_demonstrations"])))
+    counts = (report.get("assignment_occupancy") or {}).get("counts")
+    if counts:
+        # D-TF-119: what each assignment is now.
+        lines.append(
+            "Assignments: %d occupying a specialist now, %d done and"
+            " waiting at the authority boundary, %d kept as stranded"
+            " history, %d settled"
+            % (counts["current_occupancy"], counts["waiting_authority"],
+               counts["stranded_historical"], counts["settled_history"]))
     return lines
 
 
@@ -584,6 +615,12 @@ def cmd_preflight(args):
                       % (route["name"], route["provider"], route["model"],
                          route["effort"], route["enabled"],
                          ", ".join(route["classes"]) or "nothing"))
+                if route.get("developer_instructions"):
+                    from .routing import instruction_identity
+                    told = instruction_identity(
+                        route["developer_instructions"])
+                    print("    developer instructions %s (%d characters)"
+                          % (told["sha256"], told["characters"]))
         print("specialists:")
         for specialist in report["specialists"]:
             print("  %-16s %s  route=%s provider=%s model=%s effort=%s"
@@ -706,20 +743,179 @@ def _progress(report):
         sys.stdout.flush()
 
 
-def _grant_permits(rt, sequence_ids):
-    """Your publication word, given on the command line
-    (--authorize-publication): one use for each VERIFIED sequence that
-    has no permit yet."""
-    granted = []
+def _operator_authorization(rt, sequence_ids, words):
+    """Your publication word for exact work (work order 6, D-TF-113):
+    ``--authorize-publication SEQUENCE [SEQUENCE ...]`` with
+    ``--operator-word``. Each named sequence is resolved to its objective,
+    verified attempt, candidate commit, tree, repository, target and
+    expected old value, and one OperatorPublicationAuthorization records
+    them, one use each, before the run's first step. Nothing else is
+    reached: another verified sequence keeps whatever authority it had.
+    The authority plane derives each permit from it when the Taskforce
+    asks (``PublicationAuthority.derive_permits``). Returns the
+    authorization, or raises ConfigError with why it was refused."""
+    from autobot.publication_authority import (
+        PublicationAuthority, PublicationAuthorityError)
+    from .taskforce import proposed_effect
+    if not sequence_ids:
+        raise ConfigError(
+            "--authorize-publication names the verified sequences your word"
+            " is for (sequence ids); it reaches no other work")
+    if not (words or "").strip():
+        raise ConfigError(
+            "--authorize-publication records your words: give them with"
+            " --operator-word")
+    read = getattr(rt.plan, "authority_binding_for_sequence", None)
+    entries = []
     for sequence_id in sequence_ids:
-        has_permit = rt.db.conn.execute(
-            "SELECT 1 FROM permit_state WHERE sequence_id = ?",
+        binding = read(sequence_id) if read is not None else None
+        if binding is not None and binding.get("status") in (
+                "SUPERSEDED", "FAILED"):
+            raise ConfigError("%s was replaced or retired by its run"
+                              % sequence_id)
+        att = rt.db.conn.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
             (sequence_id,)).fetchone()
-        if not has_permit:
-            rt.sequencer.grant_permit(sequence_id, permitted_uses=1)
-            granted.append(sequence_id)
-            print("permit granted: %s" % sequence_id)
-    return granted
+        if att is None:
+            raise ConfigError("%s has no verified attempt" % sequence_id)
+        from .outcomes import operator_declined
+        if operator_declined(rt.plan, sequence_id, att["attempt_id"]):
+            # C48: a declined candidate is never published.
+            raise ConfigError("you declined %s's verified candidate; it is"
+                              " never published" % sequence_id)
+        effect = proposed_effect(rt.plan, rt.store, att["attempt_id"])
+        if effect is None:
+            raise ConfigError("%s's verified attempt proposed no commit to"
+                              " publish" % sequence_id)
+        objective = rt.plan.conn.execute(
+            "SELECT objective_id FROM proposals WHERE sequence_id = ? AND"
+            " status = 'ADMITTED' ORDER BY created_utc LIMIT 1",
+            (sequence_id,)).fetchone()
+        entries.append({"sequence_id": sequence_id,
+                        "commit": effect["new_value"],
+                        "expected_old": effect["expected_old"],
+                        "target_ref": effect["target_ref"],
+                        "objective_id": objective["objective_id"]
+                        if objective else None})
+    authority = PublicationAuthority(rt.sequencer,
+                                     repo_path=rt._repo_path,
+                                     plan_conn=rt.plan.conn)
+    try:
+        return authority.record_operator_authorization(entries, {
+            "words": words.strip(),
+            "given_through": "engineer --authorize-publication",
+            "sequences": sorted(sequence_ids)})
+    except PublicationAuthorityError as exc:
+        raise ConfigError(str(exc))
+
+
+def _operator_decline(rt, sequence_ids, words, reason=None):
+    """Your refusal to publish exact verified work (C48, 2026-12-10):
+    ``--decline-publication SEQUENCE [SEQUENCE ...]`` with
+    ``--operator-word`` (and ``--decline-reason``). Each named sequence is
+    resolved to its verified attempt and the candidate it proposes, and the
+    refusal is recorded in the plan before the run's first step, once for
+    that attempt. The Taskforce asks no permit for a declined candidate, so
+    it is never published; its unit is O21, which the Delegator revises
+    (the revision's instruction carries your words) or retires. Refused for
+    a sequence that is not VERIFIED, was replaced or retired, has a permit
+    or a publication begun, or was declined already. Returns the records."""
+    from autobot.models import instant
+    from .outcomes import operator_declined, record_operator_decline
+    from .taskforce import proposed_effect
+    if not sequence_ids:
+        raise ConfigError(
+            "--decline-publication names the verified sequences you decline"
+            " (sequence ids)")
+    if not (words or "").strip():
+        raise ConfigError(
+            "--decline-publication records your words: give them with"
+            " --operator-word")
+    read = getattr(rt.plan, "authority_binding_for_sequence", None)
+    entries = []
+    for sequence_id in sequence_ids:
+        binding = read(sequence_id) if read is not None else None
+        if binding is not None and binding.get("status") in (
+                "SUPERSEDED", "FAILED"):
+            raise ConfigError("%s was replaced or retired by its run"
+                              % sequence_id)
+        seq = rt.db.conn.execute(
+            "SELECT state FROM sequences WHERE sequence_id = ?",
+            (sequence_id,)).fetchone()
+        if seq is None or seq["state"] != "VERIFIED":
+            raise ConfigError("%s is %s, not VERIFIED" % (
+                sequence_id, seq["state"] if seq else "unknown"))
+        att = rt.db.conn.execute(
+            "SELECT attempt_id FROM attempts WHERE sequence_id = ? AND state"
+            " = 'VERIFIED' ORDER BY rowid DESC LIMIT 1",
+            (sequence_id,)).fetchone()
+        if att is None:
+            raise ConfigError("%s has no verified attempt" % sequence_id)
+        for table in ("permit_state", "publication_permits",
+                      "effect_intents"):
+            if rt.db.conn.execute(
+                    "SELECT 1 FROM %s WHERE sequence_id = ?" % table,
+                    (sequence_id,)).fetchone() is not None:
+                raise ConfigError("%s has a permit or a publication begun"
+                                  % sequence_id)
+        if operator_declined(rt.plan, sequence_id, att["attempt_id"]):
+            raise ConfigError("%s's candidate was declined already"
+                              % sequence_id)
+        effect = proposed_effect(rt.plan, rt.store, att["attempt_id"])
+        if effect is None:
+            raise ConfigError("%s's verified attempt proposed no commit"
+                              % sequence_id)
+        cand = rt.db.conn.execute(
+            "SELECT candidate_tree FROM attempt_candidates WHERE attempt_id"
+            " = ?", (att["attempt_id"],)).fetchone()
+        objective = rt.plan.conn.execute(
+            "SELECT objective_id FROM proposals WHERE sequence_id = ? AND"
+            " status = 'ADMITTED' ORDER BY created_utc LIMIT 1",
+            (sequence_id,)).fetchone()
+        entries.append({
+            "sequence_id": sequence_id, "attempt_id": att["attempt_id"],
+            "candidate_commit": effect["new_value"],
+            "candidate_tree": cand["candidate_tree"] if cand else None,
+            "expected_old": effect["expected_old"],
+            "target_ref": effect["target_ref"],
+            "objective_id": objective["objective_id"] if objective else None,
+            "words": words.strip(),
+            "reason": (reason or "").strip() or None,
+            "given_through": "engineer --decline-publication"})
+    now = instant(rt.clock.now())
+    try:
+        return [record_operator_decline(rt.plan, e, now) for e in entries]
+    except ValueError as exc:
+        raise ConfigError(str(exc))
+
+
+def _declines(args, rt):
+    """C48: record ``--decline-publication`` before the run's first step.
+    Returns 0, or 1 after saying why it was refused."""
+    if getattr(args, "decline_publication", None) is None:
+        if getattr(args, "decline_reason", None):
+            print("refused: --decline-reason goes with --decline-publication",
+                  file=sys.stderr)
+            return 1
+        return 0
+    if getattr(args, "authorize_publication", None) is not None:
+        print("refused: one word either authorizes or declines; give"
+              " --authorize-publication and --decline-publication in"
+              " separate runs", file=sys.stderr)
+        return 1
+    try:
+        declined = _operator_decline(rt, args.decline_publication,
+                                     getattr(args, "operator_word", None),
+                                     getattr(args, "decline_reason", None))
+    except ConfigError as exc:
+        print("refused: %s" % exc, file=sys.stderr)
+        return 1
+    print("operator declined: %s" % ", ".join(
+        "%s (commit %s)" % (d["sequence_id"],
+                            (d["candidate_commit"] or "?")[:12])
+        for d in declined))
+    return 0
 
 
 def cmd_run(args):
@@ -846,6 +1042,23 @@ def _run_task(args, box):
             print(json.dumps(st, indent=2, default=str))
             return 0
 
+        # C48: your refusal of exact verified work, recorded before the run.
+        if _declines(args, rt) != 0:
+            return 1
+        # Work order 6 (D-TF-113): your word names exact, verified work, so
+        # it is recorded before the run; a task this run creates is
+        # authorized by a later resume that names its sequence.
+        if getattr(args, "authorize_publication", None) is not None:
+            try:
+                authorization = _operator_authorization(
+                    rt, args.authorize_publication,
+                    getattr(args, "operator_word", None))
+            except ConfigError as exc:
+                print("refused: %s" % exc, file=sys.stderr)
+                return 1
+            print("operator authorization %s" %
+                  authorization["authorization_id"])
+
         try:
             verify = _verification(args, rt)
         except ConfigError as exc:
@@ -861,21 +1074,6 @@ def _run_task(args, box):
               % ("stable" if result["stable"] else "TIMED OUT",
                  result["steps"]))
 
-        authorize_pub = getattr(args, "authorize_publication", False)
-        if fin_class == "SOURCE_MODIFYING" and authorize_pub:
-            verified = [r["sequence_id"] for r in rt.db.conn.execute(
-                "SELECT sequence_id FROM sequences"
-                " WHERE state = 'VERIFIED'")]
-            if _grant_permits(rt, verified):
-                print("continuing after permit grant...")
-                result = rt.run(policy,
-                                max_wall_seconds=args.max_wall_seconds,
-                                poll_seconds=args.poll_seconds,
-                                on_step=_progress, verify=verify)
-                print("%s after %d steps"
-                      % ("stable" if result["stable"] else "TIMED OUT",
-                         result["steps"]))
-
         st = rt.status()
         if st["recent_completed"]:
             for seq in st["recent_completed"]:
@@ -888,6 +1086,59 @@ def _run_task(args, box):
     finally:
         rt.close()
     return 0
+
+
+def _record_launch(args, rt, routes):
+    """D-TF-80: record this launch's code, data root, configuration and
+    requirement identities; returns the record."""
+    from autobot import instant
+    from . import deployment, launch_identity
+    from .scan_supervisor import code_identity
+    project_root = Path(args.root or _project_root())
+    authority_db, intelligence_db = _data_paths(args)
+    identity, data = launch_identity.configuration(
+        project_root, launch_identity.load(project_root), routes)
+    code_root = deployment.code_root()
+    return launch_identity.record(
+        rt.plan, rt.store, instant(rt.clock.now()), code_identity(code_root),
+        launch_identity.data_root(project_root, authority_db,
+                                  intelligence_db,
+                                  getattr(rt.store, "root", "")),
+        identity, data, launch_identity.requirement_set(code_root),
+        command=getattr(args, "command", None))
+
+
+def _environment_check(rt, objective_ids, launch_id):
+    """D-TF-81: (verdict, facts) of the live interpreter against the
+    registered closures' pins and the given objectives' unfinished
+    contracts, recorded as the launch's environment evidence."""
+    from autobot import environment_probe, instant
+    from . import environment
+    ro = readonly_view(rt._authority_db_path)
+    try:
+        sequences = [row["sequence_id"] for oid in objective_ids
+                     for row in query.contract_proposals(
+                         rt.plan, objective_id=oid) if row["sequence_id"]]
+        verdict, facts = environment.launch_check(
+            environment_probe.interpreter_identity(),
+            environment.closure_pins(ro, rt.store),
+            environment.unfinished_contracts(ro, rt.store, sequences))
+    finally:
+        ro.close()
+    now = instant(rt.clock.now())
+    environment.record(rt.plan, now, environment.LAUNCH, launch_id, verdict,
+                       facts)
+    # Work order 4: the code's own diagnosis of the launch's evidence,
+    # recorded apart from it.
+    environment.record_diagnosis(rt.plan, now, environment.LAUNCH, launch_id)
+    return verdict, facts
+
+
+def _route_instructions(rt):
+    """The developer instructions the routing policy's routes carry:
+    {route name: {provider, sha256, characters}}; empty without a policy."""
+    routing = getattr(getattr(rt, "pool", None), "routing", None)
+    return routing.instructions() if routing is not None else {}
 
 
 def cmd_engineer(args):
@@ -923,15 +1174,43 @@ def cmd_engineer(args):
     if restart:
         import subprocess
         from . import deployment
-        argv = deployment.resume_argv(sys.argv[1:])
+        # Work order 5, section 11: the restarted run keeps its closing
+        # record (beside this one) and imports the deployed checkout's
+        # code, never another copy on the interpreter's path.
+        argv = deployment.resume_argv(
+            sys.argv[1:], report_suffix=str(restart.get("to"))[:12])
         print("restarting the driver into %s (it holds the published"
               " fix %s)" % (str(restart.get("to"))[:12], ", ".join(
                   str(c)[:12] for c in restart.get("commits") or [])))
-        return subprocess.call(argv)
+        return subprocess.call(argv, env=deployment.code_env(
+            deployment.code_root()))
     return code
 
 
+def realization_problem(args):
+    """Why ``engineer``'s arguments cannot declare an objective's
+    realization, or None (work order 2026-12-02, phase 4). A realization is
+    frozen with a new objective, and the Coordinator routes a new objective
+    only from its declaration."""
+    realization = getattr(args, "realization", None)
+    objective = getattr(args, "objective", None)
+    if realization and not objective:
+        return ("--realization is declared with a new objective"
+                " (--objective): an objective's realization is frozen with"
+                " it")
+    if objective and getattr(args, "coordinator", False) and \
+            not realization:
+        return ("the Coordinator routes an objective from its declared"
+                " realization: give --realization DIRECT, ENGINEER_ELEVATED"
+                " or ORCHESTRATOR_ELEVATED")
+    return None
+
+
 def _engineer_run(args, box):
+    problem = realization_problem(args)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 1
     try:
         rt = AuthorityRuntime.bootstrap(
             project_root=args.root, evidence_profile=args.evidence_profile)
@@ -940,6 +1219,7 @@ def _engineer_run(args, box):
         return 1
     try:
         objective_id = args.objective_id
+        realization = getattr(args, "realization", None)
         if args.objective:
             objective_id = objective_id or (
                 "obj-eng-%s" % rt.clock.now().strftime("%Y%m%d%H%M%S"))
@@ -948,9 +1228,24 @@ def _engineer_run(args, box):
                 value = getattr(args, key)
                 if value is not None:
                     budget[key] = value
-            rt.add_objective(objective_id, args.objective,
-                             constraints=args.constraints, budget=budget)
-            print("objective added: %s" % objective_id)
+            try:
+                rt.add_objective(objective_id, args.objective,
+                                 constraints=args.constraints, budget=budget,
+                                 realization=realization)
+            except ValueError as exc:
+                print("cannot add the objective: %s" % exc, file=sys.stderr)
+                return 1
+            if getattr(args, "review_policy", None):
+                # Work order 6 (D-TF-116): declared with the objective.
+                from autobot.models import instant as _instant
+                from . import review_policy
+                review_policy.set_policy(rt.plan, objective_id,
+                                         args.review_policy,
+                                         _instant(rt.clock.now()))
+                print("review policy: %s" % args.review_policy)
+            print("objective added: %s%s" % (
+                objective_id, " (realization %s)" % realization
+                if realization else ""))
         else:
             # The limits are yours (cap-47): a resumed objective's budget
             # may be changed — work lost to a provider failure spends
@@ -1002,6 +1297,11 @@ def _engineer_run(args, box):
             coordinator_policy = rt.production_coordinator_policy()
             print("coordinator: %s"
                   % coordinator_policy.policy_id)
+        elif realization:
+            from .coordinator import DeclaredRealizationCoordinatorPolicy
+            print("coordinator: %s (the objective declares its"
+                  " realization)"
+                  % DeclaredRealizationCoordinatorPolicy.policy_id)
         if getattr(args, "orchestrator", False):
             try:
                 orchestrator_policy = rt.production_orchestrator_policy()
@@ -1013,6 +1313,69 @@ def _engineer_run(args, box):
                 return 1
         print("engineer: %s over model %s"
               % (policy.policy_id, rt.engineer_model))
+        # What each route tells its own sessions before their task, named
+        # by the hash of its text and recorded before the first step, so a
+        # run's refusal counts can be read against the exact instructions
+        # its sessions started with.
+        route_instructions = _route_instructions(rt)
+        for name in sorted(route_instructions):
+            told = route_instructions[name]
+            print("route %s: developer instructions %s (%d characters)"
+                  % (name, told["sha256"], told["characters"]))
+        # D-TF-80: the launch's identities (code, data root, effective
+        # configuration, requirements), recorded before the first step.
+        launch = _record_launch(args, rt, route_instructions)
+        rt.launch = launch
+        print("launch %s: code %s (tree %s%s); configuration %s; requirements"
+              " %s" % (launch["launch_id"], launch["code"].get("revision"),
+                       launch["code"].get("tree"),
+                       ", %d tracked files changed" % len(
+                           launch["code"]["dirty"])
+                       if launch["code"].get("dirty") else "",
+                       launch["configuration"]["effective_sha256"],
+                       launch["requirements"]["set_sha256"]))
+        # D-TF-81: the live interpreter against the registered closures
+        # and the active objectives' unfinished contracts, recorded before
+        # the first step. A launch no closure accepts verifies nothing.
+        env_verdict, env_facts = _environment_check(
+            rt, active, launch["launch_id"])
+        print("environment: %s; live %s; closures pin %s%s" % (
+            env_verdict, env_facts["live"],
+            ", ".join(sorted({p["interpreter_id"] for p in env_facts[
+                "closure_pins"]})) or "none",
+            "; %d unfinished contract(s) require another interpreter and"
+            " will halt at verification" % len(env_facts[
+                "contracts_requiring_another_interpreter"])
+            if env_facts["contracts_requiring_another_interpreter"]
+            else ""))
+        from . import environment
+        if env_verdict == environment.CLOSURE_MISMATCH:
+            print("refused: this driver runs %s, and the registered closures"
+                  " pin %s: no verification could run. Start it on the"
+                  " pinned interpreter." % (env_facts["live"], ", ".join(
+                      env_facts["closures_refusing_live"])),
+                  file=sys.stderr)
+            return 1
+        # C48: your refusal of exact verified work, recorded before the first
+        # step; one word is an authorization or a refusal, never both.
+        if _declines(args, rt) != 0:
+            return 1
+        # Work order 6 (D-TF-113): your word for exact work, recorded before
+        # the first step; the authority plane derives each permit from it.
+        if getattr(args, "authorize_publication", None) is not None:
+            try:
+                authorization = _operator_authorization(
+                    rt, args.authorize_publication,
+                    getattr(args, "operator_word", None))
+            except ConfigError as exc:
+                print("refused: %s" % exc, file=sys.stderr)
+                return 1
+            print("operator authorization %s: %s" % (
+                authorization["authorization_id"], ", ".join(
+                    "%s (commit %s on %s, %s)" % (
+                        e["sequence_id"], e["candidate_commit"][:12],
+                        e["expected_old"][:12], e["target_ref"])
+                    for e in authorization["entries"])))
         tracer = None
         if getattr(args, "trace", False):
             from .trace import StepTracer
@@ -1041,26 +1404,16 @@ def _engineer_run(args, box):
             box["ending"] = _launch_ending(result)
             if result.get("restart"):
                 box["restart"] = result["restart"]
-                break
-            if not (result["stable"] and args.authorize_publication):
-                break
-            ours = set()
-            for oid in active:
-                for row in query.contract_proposals(rt.plan,
-                                                    objective_id=oid):
-                    if row["sequence_id"]:
-                        ours.add(row["sequence_id"])
-            verified = [r["sequence_id"] for r in rt.db.conn.execute(
-                "SELECT sequence_id FROM sequences WHERE state ="
-                " 'VERIFIED' ORDER BY sequence_id")
-                if r["sequence_id"] in ours]
-            if not _grant_permits(rt, verified) or rounds > 16:
-                break
-            print("continuing after permit grant...")
+            # The permit your word authorizes is derived inside the sweep
+            # (D-TF-113): no second round grants anything.
+            break
 
-        remaining = [o["objective_id"]
-                     for o in result["active_objectives"]]
+        remaining, standing = _left_over(result["active_objectives"],
+                                         rt.plan)
         print("objectives still active: %s" % (remaining or "none"))
+        if standing:
+            print("standing engineering objective: %s (ACTIVE by design)"
+                  % standing)
         if result["waiting"]:
             print("waiting on your authority:")
             for p in result["waiting"]:
@@ -1070,12 +1423,34 @@ def _engineer_run(args, box):
             print("attempts still in flight: %s" % result["in_flight"])
         for line in _stuck_unit_lines(result.get("stuck_units") or []):
             print(line)
+        for line in _authority_wait_lines(result.get("authority_waits")
+                                          or []):
+            print(line)
         for line in _unended_run_lines(result.get("unended_runs") or []):
             print(line)
         for line in _problem_lines(result.get("engineering_problems") or []):
             print(line)
         for line in _stewardship_lines(result.get("stewardship") or []):
             print(line)
+        # PROP-44 (DEC-54): the open mail at the launch's end. Mailboxes
+        # are durable, so a resume carries it on.
+        from . import mail as mail_lib
+        for run in rt.plan.active_orchestration_runs():
+            pending = mail_lib.Router(rt.plan).open_mail(
+                run["orchestration_id"])
+            if pending:
+                kinds = {}
+                for m in pending:
+                    kinds[m["kind"]] = kinds.get(m["kind"], 0) + 1
+                print("open mail in run %s: %s" % (
+                    run["orchestration_id"], ", ".join(
+                        "%s x%d" % (k, n) for k, n in sorted(kinds.items()))))
+        for oid in active:
+            box = mail_lib.Router(rt.plan).mailbox(
+                mail_lib.principal("ENGINEER", oid))
+            if box:
+                print("open mail for the Engineer of %s: %d" % (oid,
+                                                               len(box)))
         ro = readonly_view(rt._authority_db_path)
         try:
             projects = [query.project_state(rt.plan, ro, p["project_id"],
@@ -1087,10 +1462,18 @@ def _engineer_run(args, box):
             print(line)
         for line in _taskforce_lines(rt.taskforce_report()):
             print(line)
+        # Work order 7 (phase 25): research beside the rest.
+        from . import research_fabric as rf
+        research = rf.report(rt.plan, rt._driver.taskforce.roster
+                             if rt._driver is not None else None,
+                             objective_ids=sorted(set(active)))
+        for line in rf.report_lines(research):
+            print(line)
         if args.report:
             ro = readonly_view(rt._authority_db_path)
             try:
                 payload = {
+                    "research": research,
                     "objectives": {
                         oid: query.objective_state(rt.plan, ro, oid)
                         for oid in active},
@@ -1101,14 +1484,34 @@ def _engineer_run(args, box):
                             "steps": result["steps"],
                             "waits": result["waits"],
                             "active_objectives": remaining,
+                            # DEC-32: ACTIVE by design, never work left
+                            # over.
+                            "standing_objective": standing,
                             "in_flight": result["in_flight"],
                             # The runs the end state could not end, each
                             # with the reason its completion was refused.
                             "unended_runs":
-                                result.get("unended_runs") or []},
+                                result.get("unended_runs") or [],
+                            # D-TF-92: the units whose verified candidate
+                            # waits at the publication boundary.
+                            "authority_waits":
+                                result.get("authority_waits") or []},
                     # --verify's status during the run, beside it; the end
                     # scan follows once the driver has released its lease.
                     "verification": result.get("verification"),
+                    # The developer instructions each route carried.
+                    "route_instructions": route_instructions,
+                    # D-TF-80: the launch's identities.
+                    "launch": {
+                        "launch_id": launch["launch_id"],
+                        "code": launch["code"],
+                        "configuration": launch["configuration"],
+                        "requirements_sha256":
+                            launch["requirements"]["set_sha256"]},
+                    # PROP-44 (DEC-54): each objective's mail, mailbox by
+                    # mailbox, every message with its final disposition and
+                    # the outstanding ones named.
+                    "mail": _mail_report(rt.plan, active),
                 }
             finally:
                 ro.close()
@@ -1119,6 +1522,24 @@ def _engineer_run(args, box):
         return 0 if (result["stable"] and not remaining) else 2
     finally:
         rt.close()
+
+
+def _mail_report(plan, objective_ids):
+    """Each objective's mail for the closing report: its Engineer mailbox
+    and each of its runs' mailboxes, every message with its final
+    disposition, and the outstanding ones."""
+    from . import mail as mail_lib
+    router = mail_lib.Router(plan)
+    out = {}
+    for oid in objective_ids:
+        runs = [r["orchestration_id"] for r in plan.conn.execute(
+            "SELECT orchestration_id FROM orchestration_runs WHERE"
+            " objective_id = ? ORDER BY created_utc, orchestration_id",
+            (oid,)).fetchall()]
+        out[oid] = {"engineer": router.closing_report(objective_id=oid),
+                    "runs": {rid: router.closing_report(orchestration_id=rid)
+                             for rid in runs}}
+    return out
 
 
 def cmd_objectives(args):
@@ -1133,8 +1554,8 @@ def cmd_objectives(args):
         return 1
     try:
         now = instant(SystemClock().now())
-        if args.supersede_sequence:
-            seq_id = args.supersede_sequence
+        if getattr(args, "supersede_sequence", None):
+            seq_id = getattr(args, "supersede_sequence", None)
             from autobot import Database
             authority_db_path, _ = _data_paths(args)
             db = Database(str(authority_db_path))
@@ -1183,7 +1604,11 @@ def cmd_objectives(args):
             # problems the organization's runs hit that need engineering
             # are fixed under it, within limits renewed at each driver
             # start (DEC-40).
-            from .problems import ensure_standing_objective
+            from .problems import (
+                ensure_standing_objective,
+                record_standing_scope,
+                standing_scope_record,
+            )
             objective_id, created = ensure_standing_objective(plan, now)
             print("%s: %s" % ("standing engineering objective authored"
                               if created else
@@ -1192,10 +1617,39 @@ def cmd_objectives(args):
             limits = plan.budget_limits(objective_id)
             print("  limits now: %s (renewed at each driver start)" % ", ".join(
                 "%s=%d" % (key, limits[key]) for key in sorted(limits)))
-        if args.close:
-            row = plan.objective(args.close)
+            # Work order 5, section 9: the objective is bound to Autobot's
+            # own repository by a recorded scope: the repository its fixes
+            # publish to (by its root commits), the canonical ref, what it
+            # receives, its budget, review, fulfillment and deployment.
+            authority = _load_seed_config(
+                args.root or _project_root()).get("authority", {})
+            repo = getattr(args, "standing_repo", None) or \
+                authority.get("repo_path")
+            if repo:
+                scope = standing_scope_record(
+                    repo, repository_id=authority.get("repository_id",
+                                                      "autobot"))
+                if not scope["repository"]["root_commits"]:
+                    print("  no scope recorded: %s has no history at %s"
+                          % (repo, scope["repository"]["canonical_ref"]),
+                          file=sys.stderr)
+                    return 1
+                digest = record_standing_scope(plan, scope, now)
+                print("  scope: repository %s (root %s), canonical ref %s,"
+                      " rule %s" % (
+                          repo, ", ".join(
+                              c[:12] for c in
+                              scope["repository"]["root_commits"]),
+                          scope["repository"]["canonical_ref"],
+                          scope["admission"]["rule"]))
+                print("  scope sha256: %s" % digest)
+            else:
+                print("  no scope recorded: no repository to bind (give"
+                      " --standing-repo, or [authority] repo_path)")
+        if getattr(args, "close", None):
+            row = plan.objective(getattr(args, "close", None))
             if row is None:
-                print("no objective %r" % args.close, file=sys.stderr)
+                print("no objective %r" % getattr(args, "close", None), file=sys.stderr)
                 return 1
             lease = plan.conn.execute(
                 "SELECT holder, expires_utc FROM driver_lease").fetchone()
@@ -1206,18 +1660,18 @@ def cmd_objectives(args):
                       file=sys.stderr)
                 return 1
             from .closure import can_complete_objective
-            eligible, reason = can_complete_objective(plan, ro, args.close)
-            if not eligible and not args.force:
+            eligible, reason = can_complete_objective(plan, ro, getattr(args, "close", None))
+            if not eligible and not getattr(args, "force", False):
                 print("refused: %s (use --force to override)"
                       % reason, file=sys.stderr)
                 return 1
-            if not eligible and args.force:
+            if not eligible and getattr(args, "force", False):
                 print("warning: closing with unmet obligations"
                       " (operator override: %s)" % reason,
                       file=sys.stderr)
             if row["status"] == "ACTIVE":
-                plan.complete_objective(args.close, now)
-                print("closed: %s" % args.close)
+                plan.complete_objective(getattr(args, "close", None), now)
+                print("closed: %s" % getattr(args, "close", None))
                 # DEC-28: the completion names the sequences its units
                 # replaced that the ledger still holds (OPEN-12 closes
                 # them), and DEC-27 the units its runs gave up.
@@ -1225,7 +1679,7 @@ def cmd_objectives(args):
                 for run in plan.conn.execute(
                         "SELECT orchestration_id FROM orchestration_runs"
                         " WHERE objective_id = ? ORDER BY created_utc",
-                        (args.close,)).fetchall():
+                        (getattr(args, "close", None),)).fetchall():
                     run_id = run["orchestration_id"]
                     for unit in retired_units(plan, run_id):
                         print("  retired: %s (%s)" % (unit["node_key"],
@@ -1236,7 +1690,7 @@ def cmd_objectives(args):
                               % (left["node_key"], left["sequence_id"],
                                  left["state"], left["binding"]))
             else:
-                print("already %s: %s" % (row["status"], args.close))
+                print("already %s: %s" % (row["status"], getattr(args, "close", None)))
         for row in plan.conn.execute(
                 "SELECT objective_id, status, authored_by, created_utc,"
                 " completed_utc, text FROM objectives ORDER BY"
@@ -1448,6 +1902,52 @@ def cmd_verify(args):
         ro.close()
 
 
+def cmd_research(args):
+    """Work order 7: what was researched before, read only (phase 19):
+    each question with its newest view's states, the streams that agreed,
+    what was contested and which external sources to refresh. With
+    --packet, one ReviewPacket whole (phase 16's drill-down)."""
+    from . import research_fabric as rf
+    try:
+        plan, ro = _open_read_only(args)
+    except ConfigError as exc:
+        print("cannot read state: %s" % exc, file=sys.stderr)
+        return 1
+    try:
+        if args.packet:
+            rows = rf._rows(plan, "SELECT * FROM review_packets WHERE"
+                                  " packet_id = ?", (args.packet,))
+            if not rows:
+                print("no packet %s" % args.packet, file=sys.stderr)
+                return 1
+            out = {k: (rf._loads(v, v) if k in ("payload", "grounding",
+                                                "telemetry") else v)
+                   for k, v in rows[0].items()}
+            print(json.dumps(out, indent=1, sort_keys=True, default=str))
+            return 0
+        past = rf.history(plan, objective_id=args.objective)
+        if args.json:
+            print(json.dumps(past, indent=1, sort_keys=True, default=str))
+            return 0
+        for entry in past:
+            print("%s  %s  %s" % (entry["question_id"], entry["asked_utc"],
+                                  entry["objective_id"]))
+            print("  %s" % entry["question"])
+            print("  view %s; %s; contested: %s; refresh: %s; read by: %s"
+                  % (entry["view_id"] or "none", ", ".join(
+                      "%s %d" % kv for kv in sorted(entry["states"].items())
+                      if kv[1]) or "no states", ", ".join(
+                      entry["contested"]) or "none", ", ".join(
+                      entry["refresh"]) or "none", ", ".join(
+                      entry["consumed_by"]) or "nobody"))
+        if not past:
+            print("no research questions")
+        return 0
+    finally:
+        ro.close()
+        plan.close()
+
+
 def cmd_taskforce(args):
     """The engineering-organization state report. With --steward, the
     Engineer first decides retention for orchestrated work (DEC-22), as a
@@ -1466,7 +1966,22 @@ def cmd_taskforce(args):
         print("cannot read state: %s" % exc, file=sys.stderr)
         return 1
     try:
-        report = query.taskforce_report(plan)
+        if getattr(args, "seat", None):
+            # PROP-47 (DEC-57): a seat's record, read only. Nothing is sent
+            # to a seat, and its record never reaches a session (I-45).
+            from .workforce import seat_record, seat_record_lines
+            record = seat_record(plan, args.seat)
+            if record is None:
+                print("no seat %s" % args.seat, file=sys.stderr)
+                return 1
+            if args.json:
+                print(json.dumps(record, indent=1, sort_keys=True,
+                                 default=str))
+            else:
+                for line in seat_record_lines(record):
+                    print(line)
+            return 0
+        report = query.taskforce_report(plan, ro)
         if args.json:
             print(json.dumps(report, indent=1, sort_keys=True,
                              default=str))
@@ -1539,10 +2054,42 @@ def cmd_coordinator_report(args):
             " FROM coordinator_decisions d"
             " LEFT JOIN objectives o ON o.objective_id = d.objective_id"
             " ORDER BY d.created_utc").fetchall()
+        # OBJECTIVE_REALIZATION_BOUND: each decision's declared realization
+        # and admission findings, and every objective the Coordinator holds.
+        from . import realization as realization_lib
+        findings = {}
+        for f in realization_lib.admission_findings(plan):
+            findings.setdefault(f["objective_id"], []).append(
+                {"kind": f["kind"], "consequence": f["consequence"],
+                 "decision_id": f["decision_id"],
+                 "statement": f["statement"]})
+        declared = {}
+        try:
+            for o in plan.conn.execute(
+                    "SELECT objective_id, realization FROM objectives"):
+                declared[o["objective_id"]] = o["realization"]
+        except Exception:
+            pass
+        held = sorted(realization_lib.held_objectives(plan))
         if args.json:
-            print(json.dumps([dict(r) for r in rows], indent=1,
-                             sort_keys=True, default=str))
+            out = []
+            for r in rows:
+                entry = dict(r)
+                entry["realization"] = declared.get(r["objective_id"])
+                entry["admission_findings"] = findings.get(
+                    r["objective_id"], [])
+                out.append(entry)
+            for objective_id in held:
+                out.append({"decision_id": None, "objective_id": objective_id,
+                            "held": True,
+                            "realization": declared.get(objective_id),
+                            "admission_findings": findings.get(
+                                objective_id, [])})
+            print(json.dumps(out, indent=1, sort_keys=True, default=str))
             return 0
+        for objective_id in held:
+            print("held: %s (%s)" % (objective_id, "; ".join(
+                f["kind"] for f in findings.get(objective_id, []))))
         if not rows:
             print("no coordinator decisions recorded")
             return 0
@@ -1584,6 +2131,11 @@ def cmd_coordinator_report(args):
             print("    objective:  %s%s" % (r["objective_id"],
                                             obj_status))
             print("    policy:     %s" % r["policy_id"])
+            if declared.get(r["objective_id"]):
+                print("    declared:   %s" % declared[r["objective_id"]])
+            for f in findings.get(r["objective_id"], []):
+                print("    finding:    %s (%s)" % (f["kind"],
+                                                  f["consequence"]))
             print("    created:    %s" % r["created_utc"])
             if r["route"]:
                 print("    route:      %s" % r["route"])
@@ -2207,11 +2759,27 @@ def _add_run_controls(parser):
     parser.add_argument("--poll-seconds", type=float, default=15.0,
                         help="how often to look again while specialists"
                              " are executing (default: 2)")
-    parser.add_argument("--authorize-publication", action="store_true",
-                        default=False,
-                        help="your publication word (cap-36): grant one"
-                             " use for each verified SOURCE_MODIFYING"
-                             " sequence of this run")
+    parser.add_argument("--authorize-publication", nargs="*",
+                        default=None, metavar="SEQUENCE",
+                        help="your publication word (cap-36) for exactly"
+                             " these verified sequences: one use each,"
+                             " recorded as an OperatorPublicationAuthorization"
+                             " before the first step (give your words with"
+                             " --operator-word); no other work is reached")
+    parser.add_argument("--operator-word", default=None, metavar="TEXT",
+                        help="the words you gave for --authorize-publication"
+                             " or --decline-publication, recorded with the"
+                             " authorization or the refusal")
+    parser.add_argument("--decline-publication", nargs="*", default=None,
+                        metavar="SEQUENCE",
+                        help="your refusal (C48) to publish exactly these"
+                             " verified sequences' candidates, recorded"
+                             " before the first step with --operator-word:"
+                             " each is never published, and its unit waits"
+                             " for a revision or retirement (O21)")
+    parser.add_argument("--decline-reason", default=None, metavar="TEXT",
+                        help="what a declined candidate must change,"
+                             " recorded with your words")
     parser.add_argument("--verify", action="store_true", default=False,
                         help="verification scans, report only: a guarded"
                              " copy and a scan at the driver's start,"
@@ -2278,6 +2846,10 @@ def main():
         description="Autobot production runtime")
     parser.add_argument("--root", type=Path, default=None,
                         help="project root (default: auto-detect)")
+    parser.add_argument("--config", type=Path, default=None,
+                        help="a frozen effective configuration (one JSON or"
+                             " TOML file) to run on instead of the root's"
+                             " config.toml and config.local.toml (D-TF-80)")
     sub = parser.add_subparsers(dest="command")
 
     sub.add_parser("seed",
@@ -2320,6 +2892,22 @@ def main():
                        dest="constraints",
                        help="a design constraint stated with the"
                             " objective (repeat for several)")
+    eng_p.add_argument("--review-policy", default=None,
+                       choices=["one-independent-review/v1",
+                                "two-independent-reviews/v1"],
+                       help="the new objective's review policy (work order"
+                            " 6): how many independent reviews each of its"
+                            " changes needs, each by a different reviewer"
+                            " (default: one)")
+    eng_p.add_argument("--realization", default=None,
+                       choices=["DIRECT", "ENGINEER_ELEVATED",
+                                "ORCHESTRATOR_ELEVATED"],
+                       help="the objective's declared realization, frozen"
+                            " with it: the deterministic Coordinator routes"
+                            " it from this alone (DIRECT: one unit;"
+                            " ENGINEER_ELEVATED: the Engineer plans it;"
+                            " ORCHESTRATOR_ELEVATED: the Delegator"
+                            " decomposes it)")
     eng_p.add_argument("--evidence-profile", default="BY_CLASS",
                        choices=EVIDENCE_PROFILE_CHOICES,
                        help="evidence profile (default: BY_CLASS)")
@@ -2337,8 +2925,14 @@ def main():
     eng_p.add_argument("--report", type=Path, default=None,
                        help="write the closing state as JSON to this file")
     eng_p.add_argument("--coordinator", action="store_true",
-                       help="activate the production Coordinator"
-                            " (ProductionCoordinatorPolicy)")
+                       help="admit every active objective through the"
+                            " deterministic Coordinator"
+                            " (DeclaredRealizationCoordinatorPolicy): each"
+                            " is routed from its declared realization, and"
+                            " one that declares none is held with an"
+                            " admission finding. An objective that declares"
+                            " its realization is admitted that way with or"
+                            " without this flag")
     eng_p.add_argument("--orchestrator", action="store_true",
                        help="activate the production Opus Orchestrator"
                             " (OpusOrchestratorPolicy)")
@@ -2379,6 +2973,11 @@ def main():
                        help="author the standing engineering objective"
                             " (DEC-32): the engineering problems the"
                             " organization's runs hit are fixed under it")
+    obj_p.add_argument("--standing-repo", default=None, metavar="PATH",
+                       help="with --standing: the repository the standing"
+                            " objective is bound to (work order 5); its"
+                            " root commits are its identity. Default:"
+                            " [authority] repo_path")
     obj_p.add_argument("--force", action="store_true",
                        help="operator override: close even when"
                             " organizational obligations remain")
@@ -2396,6 +2995,10 @@ def main():
                            " orchestrated work (DEC-22), as a driver does"
                            " at its end state; run it with no driver"
                            " running")
+    tf_p.add_argument("--seat", default=None, metavar="SEAT_ID",
+                      help="a retained seat's record, read only: its"
+                           " transitions, demonstrations and the steward's"
+                           " answers (PROP-47)")
     tf_p.add_argument("--terminals", action="store_true",
                       help="list the CODEAPI terminals the Taskforce lends"
                            " to governed read-only sessions (DEC-43)")
@@ -2404,6 +3007,18 @@ def main():
                       help="add a CODEAPI terminal to the ledger, for"
                            " example 47338:tmx0ddv1o9 (repeatable); it is"
                            " lent from then on, and never closed")
+
+    research_p = sub.add_parser(
+        "research",
+        help="what was researched before: each research question, its"
+             " corroboration view's states, what was contested and what"
+             " to refresh (work order 7); read only")
+    research_p.add_argument("--objective", default=None, metavar="ID",
+                            help="only this objective's questions")
+    research_p.add_argument("--packet", default=None, metavar="PACKET_ID",
+                            help="print one research packet whole")
+    research_p.add_argument("--json", action="store_true",
+                            help="print the history as JSON")
 
     coord_p = sub.add_parser(
         "coordinator",
@@ -2454,6 +3069,14 @@ def main():
     if args.command is None:
         parser.print_help()
         return 1
+    # D-TF-80: a frozen effective configuration replaces the root's files
+    # for every reader of the configuration in this process.
+    from . import launch_identity
+    launch_identity.use_effective(getattr(args, "config", None))
+    if getattr(args, "config", None) is not None and \
+            not Path(args.config).is_file():
+        print("--config %s: no such file" % args.config, file=sys.stderr)
+        return 1
 
     commands = {
         "verify": cmd_verify,
@@ -2466,6 +3089,7 @@ def main():
         "run": cmd_run,
         "objectives": cmd_objectives,
         "taskforce": cmd_taskforce,
+        "research": cmd_research,
         "coordinator": cmd_coordinator_report,
         "orchestrator": cmd_orchestrator_report,
         "engineer-report": cmd_engineer_report,

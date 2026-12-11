@@ -1,0 +1,35 @@
+at_a1240895d0909 sq_1499d5ffe6814: 50 commands, 5 refused (0 before the first admitted at 1.28 min), 4.09 min in refused cycles, 58.02 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.28, "refusal": 4.09, "terminal_replacement": 0.0, "useful_execution": 52.65}
+at_7c1af4397c576 sq_582fc2ce28888: 116 commands, 2 refused (0 before the first admitted at 1.7 min), 1.15 min in refused cycles, 116.21 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.7, "refusal": 1.15, "terminal_replacement": 0.0, "useful_execution": 113.36}
+at_22329e49f6cdd sq_719af7844f555: 103 commands, 3 refused (0 before the first admitted at 1.39 min), 1.9 min in refused cycles, 111.84 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.39, "refusal": 1.9, "terminal_replacement": 0.0, "useful_execution": 108.54}
+at_79f66d9daac15 sq_8b0496b1aebd2: 109 commands, 5 refused (0 before the first admitted at 1.55 min), 3.75 min in refused cycles, 111.78 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.55, "refusal": 3.75, "terminal_replacement": 0.0, "useful_execution": 106.48}
+at_f72415241c941 sq_b04b1d8e9c947: 125 commands, 2 refused (0 before the first admitted at 1.49 min), 1.72 min in refused cycles, 127.26 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.49, "refusal": 1.72, "terminal_replacement": 0.0, "useful_execution": 124.05}
+at_85549bf7944c5 sq_bad54a5a7cfa8: 74 commands, 0 refused (0 before the first admitted at 1.64 min), 0.0 min in refused cycles, 80.88 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.64, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 79.24}
+at_650b7784abeaf sq_d26a9ceac29cb: 150 commands, 9 refused (0 before the first admitted at 1.61 min), 6.55 min in refused cycles, 142.29 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.61, "refusal": 6.55, "terminal_replacement": 0.0, "useful_execution": 134.12}
+at_6f7ecdf7e0c53 sq_ddb1777078773: 125 commands, 0 refused (0 before the first admitted at 1.41 min), 0.0 min in refused cycles, 123.9 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.41, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 122.5}
+at_ff5087d08963c sq_df10ade346127: 187 commands, 6 refused (0 before the first admitted at 1.52 min), 3.51 min in refused cycles, 173.45 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.52, "refusal": 3.51, "terminal_replacement": 0.0, "useful_execution": 168.42}
+at_3142ce4235d18 sq_f9e20c88b07f7: 177 commands, 5 refused (0 before the first admitted at 1.62 min), 3.57 min in refused cycles, 165.91 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.62, "refusal": 3.57, "terminal_replacement": 0.0, "useful_execution": 160.72}
+at_0ef0f6d2c9b82 sq_f9e20c88b07f7: 141 commands, 0 refused (0 before the first admitted at 1.26 min), 0.0 min in refused cycles, 101.71 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.26, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 100.45}
+unit sq_1499d5ffe6814 stage-d-read-only-documentation (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.612000+00:00, staffing wait 0.19 min, between sessions 0 min, verification/collection 0.75 min, accepted 2026-12-05T03:48:31.901Z
+unit sq_582fc2ce28888 stage-d-read-only-tester (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.973000+00:00, staffing wait 0.25 min, between sessions 0 min, verification/collection 0.73 min, accepted 2026-12-05T04:46:46.443Z
+unit sq_719af7844f555 stage-d-read-only-requirements (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.930000+00:00, staffing wait 0.32 min, between sessions 0 min, verification/collection 0.75 min, accepted 2026-12-05T04:42:29.587Z
+unit sq_8b0496b1aebd2 stage-d-read-only-source (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.701000+00:00, staffing wait 0.4 min, between sessions 0 min, verification/collection 0.73 min, accepted 2026-12-05T04:42:29.597Z
+unit sq_acf65449d3e78 stage-d-read-only-state (): 0 session(s), ready 2026-12-05T05:39:38.650000+00:00, staffing wait None min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_b04b1d8e9c947 stage-d-read-only-challenge (luna-6-max): 1 session(s), ready 2026-12-05T02:49:35.014000+00:00, staffing wait 0.47 min, between sessions 0 min, verification/collection 40.89 min, accepted 2026-12-05T05:38:12.282Z
+unit sq_bad54a5a7cfa8 stage-d-read-only-resources (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.890000+00:00, staffing wait 0.53 min, between sessions 0 min, verification/collection 0.59 min, accepted 2026-12-05T04:11:34.764Z
+unit sq_d26a9ceac29cb stage-d-read-only-evidence (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.801000+00:00, staffing wait 0.61 min, between sessions 0 min, verification/collection 25.73 min, accepted 2026-12-05T05:38:12.292Z
+unit sq_ddb1777078773 stage-d-read-only-state (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.752000+00:00, staffing wait 0.67 min, between sessions 0 min, verification/collection None min, accepted None
+unit sq_df10ade346127 stage-d-read-only-history (luna-6-max): 1 session(s), ready 2026-12-05T02:49:34.658000+00:00, staffing wait 0.77 min, between sessions 0 min, verification/collection 0.37 min, accepted 2026-12-05T05:44:09.890Z
+unit sq_f9e20c88b07f7 stage-d-read-only-runtime (luna-6-max): 2 session(s), ready 2026-12-05T02:49:34.847000+00:00, staffing wait 0.82 min, between sessions 3.37 min, verification/collection 0.34 min, accepted 2026-12-05T07:21:44.385Z
+objective: {"completed_utc": "2026-12-05T07:21:49.846Z", "created_utc": "2026-12-05T02:46:04.894Z", "planning": 3.5, "span": 275.75}
+totals: {"admitted": 1320, "duration_minutes": 1313.25, "governed_commands": 1357, "refusals_before_first_admitted": 0, "refusals_in_all": 37, "refused_cycle_minutes": 26.24, "split": {"gate_learning": 0, "provider_runtime": 16.47, "refusal": 26.24, "terminal_replacement": 0, "useful_execution": 1270.53}}

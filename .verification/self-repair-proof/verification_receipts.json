@@ -1,0 +1,143 @@
+{
+ "document": "verification_receipts.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1",
+ "receipts": [
+  {
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "completeness": "COMPLETE",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "admission_id",
+     "admitted_utc",
+     "attempt_id",
+     "call_id",
+     "completeness",
+     "content_sha256",
+     "evidence_complete_by_utc",
+     "minter"
+    ],
+    "primary_key": {
+     "admission_id": "rcp_5286a0fb7fe6ba4a588efd34d787e042"
+    },
+    "row_sha256": "sha256:ec3abd49306215fd3a2aba724a462a9148183c8e107d9fff9061ba0342cec79d",
+    "table": "attempt_receipts"
+   },
+   "receipt": {
+    "byte_count": 28342,
+    "cas": "sha256:d60765e0a7ffc460973aa6926f8b8342da145491b1ba08b3dac5a3aa86afe978",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:d60765e0a7ffc460973aa6926f8b8342da145491b1ba08b3dac5a3aa86afe978"
+   }
+  }
+ ],
+ "verifications": [
+  {
+   "assertion_id": "a1",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_d3b7a78e01945eda230bbbbedea52de1"
+    },
+    "row_sha256": "sha256:c013d3835443b8a47e30a8bf28085a4a6ed7c1f001660c685ef9eadf2e470002",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:0ee0530484fbf79a3f98bc8dc4385e27d64ea3c8049265510393620aade9b5da",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:0ee0530484fbf79a3f98bc8dc4385e27d64ea3c8049265510393620aade9b5da"
+   }
+  },
+  {
+   "assertion_id": "a2",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_279637ce9e7487df2eaa32f386228987"
+    },
+    "row_sha256": "sha256:fa4292674580a437a43a4d14c205cdc8df63e2c38b3c1ee8bfd5f70d3ccfff65",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1252,
+    "cas": "sha256:16ccde2338bf73cf3ace1e61a77758f35eb3382a94c8a13d2e50c5c2fc389e4c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:16ccde2338bf73cf3ace1e61a77758f35eb3382a94c8a13d2e50c5c2fc389e4c"
+   }
+  },
+  {
+   "assertion_id": "role-transform/investigator",
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_c51599c7c834127bb3dd8c3485f18fe0"
+    },
+    "row_sha256": "sha256:315190cf82bc6792c819d633023cf927cbdb4c672b5fff168312df444177ac3d",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1601,
+    "cas": "sha256:bf24d72b6e74e266d76e0de03187c2d9c19f0843410a172aedd158462479ddb2",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:bf24d72b6e74e266d76e0de03187c2d9c19f0843410a172aedd158462479ddb2"
+   }
+  }
+ ]
+}

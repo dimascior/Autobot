@@ -1,0 +1,31 @@
+{
+ "id": "D-TF-115",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 17 and 19: the reason a review exists has its own identity, so two reviews in the same words are two obligations, and each is staffed and run apart.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "Each review fills a ReviewObligation whose identity binds the reviewed record, the review policy, the independence slot, the required capability and role, and the purpose. The slot is the review unit's place among the units that review the same unit, in the order they were made, so a restart derives the same slot and a retry of a review is the same obligation. The obligation is named in the review's frozen prompt, so two reviews in identical words compile to two contracts, two assignments and two sessions.",
+ "mechanism": [
+  {"path": "src/autobot/review_evidence.py",
+   "commit_contains": "def obligation(reviewed_record_hash, slot, policy_id=DEFAULT_POLICY,"},
+  {"path": "src/intelligence/review_policy.py",
+   "commit_contains": "def review_slot(plan, review_node_id, reviewed_node_id):"}
+ ],
+ "tests": [
+  "tests/autobot/test_review_evidence.py::ObligationTests::test_identical_wording_in_two_slots_is_two_obligations",
+  "tests/autobot/test_review_evidence.py::ObligationTests::test_a_restart_derives_the_same_obligation",
+  "tests/autobot/test_review_evidence.py::ObligationTests::test_record_policy_slot_role_and_purpose_are_its_identity",
+  "tests/autobot/test_review_evidence.py::ObligationTests::test_the_frozen_prompt_names_it_and_asks_for_evidence",
+  "tests/autobot/test_review_evidence.py::ObligationTests::test_an_artifact_review_is_not_asked_for_line_evidence",
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_identical_wording_two_obligations_two_sessions"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "REVIEW_OBLIGATION", "era_basis": "attempt_created"}
+ ],
+ "expectations": {
+  "before": "No review had an obligation: OPEN.",
+  "after": "Launch B's two reviews in identical words: each obligation's identity recomputes, names its review's record and matches its proposal, and no obligation spans two contracts (slots 1 and 2, contracts 3071c345 and 04605e71): PASS."
+ }
+}

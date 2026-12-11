@@ -1,0 +1,33 @@
+{
+ "document": "review_history.json",
+ "generation": "gen:sha256:49cea562555b73c18198814880e650e0e65859dfee5aea030f9b272e92052e04",
+ "objective_id": "obj-eng-20261202045442",
+ "package": "scan-package/v1",
+ "reviews": [
+  {
+   "attempt_id": "at_0b6b7ed2a2500719bd5b29e880b248a2",
+   "findings": [],
+   "judgment": null,
+   "judgment_rule": "first_line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_b7b65951575bcefcdac9cd13e87f8bc6]"
+   },
+   "result": {
+    "byte_count": 1275,
+    "cas": "sha256:62f5086286e72639b7bc1bd5aba8252cebaac06a334d3d5827e44becd743715d",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_0b6b7ed2a2500719bd5b29e880b248a2",
+     "sequence_id": "sq_b7b65951575bcefcdac9cd13e87f8bc6"
+    },
+    "sha256": "sha256:62f5086286e72639b7bc1bd5aba8252cebaac06a334d3d5827e44becd743715d"
+   },
+   "review_binding": 1,
+   "reviewed_binding": 3,
+   "reviewed_record": "sha256:e4629d6f6682bb557b686388681a8384c571867dfa3b25063263f6f23c1f843c",
+   "reviewed_sequence_id": "sq_230b6934cc35e7b623f11f033550ecea",
+   "sequence_id": "sq_b7b65951575bcefcdac9cd13e87f8bc6"
+  }
+ ]
+}

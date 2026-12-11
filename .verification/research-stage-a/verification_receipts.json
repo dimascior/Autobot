@@ -1,0 +1,344 @@
+{
+ "document": "verification_receipts.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1",
+ "receipts": [
+  {
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "completeness": "COMPLETE",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "admission_id",
+     "admitted_utc",
+     "attempt_id",
+     "call_id",
+     "completeness",
+     "content_sha256",
+     "evidence_complete_by_utc",
+     "minter"
+    ],
+    "primary_key": {
+     "admission_id": "rcp_d783e089c7cf229f6d1e2feadc7de4c4"
+    },
+    "row_sha256": "sha256:98c99fdc05fa9efb3ea34aea796fd43e90499368e4bd2ef01b5595e887dfe33b",
+    "table": "attempt_receipts"
+   },
+   "receipt": {
+    "byte_count": 63555,
+    "cas": "sha256:b9a899f8f12baea427b0a884c8a7b13b1e87309e66ec4883e7ec67032d901acc",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:b9a899f8f12baea427b0a884c8a7b13b1e87309e66ec4883e7ec67032d901acc"
+   }
+  },
+  {
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "completeness": "COMPLETE",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "admission_id",
+     "admitted_utc",
+     "attempt_id",
+     "call_id",
+     "completeness",
+     "content_sha256",
+     "evidence_complete_by_utc",
+     "minter"
+    ],
+    "primary_key": {
+     "admission_id": "rcp_2906a6377a8ccd5d6fe4ff777237e71e"
+    },
+    "row_sha256": "sha256:7359d5a4bdbdc0c71350af5605ca0aecb67eaee26f6ca9f39f117d37754f2cc3",
+    "table": "attempt_receipts"
+   },
+   "receipt": {
+    "byte_count": 21298,
+    "cas": "sha256:cec880a779fe5a22d95cc2c5d99a3223605a64500f5456ad9585edc21ac560a4",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:cec880a779fe5a22d95cc2c5d99a3223605a64500f5456ad9585edc21ac560a4"
+   }
+  }
+ ],
+ "verifications": [
+  {
+   "assertion_id": "a1",
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_ba634bbc8a6d7c2f41dd53af11823c7a"
+    },
+    "row_sha256": "sha256:d0bd7b9a8ccc18b5d38af23ce96b75646dd9c2a0f8ac4a38031811d7a62e2fd0",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:f02fa677f20a10381ba36e9a2a1ff9fcf12222998e8c1d60a4e30ec2fe612f73",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:f02fa677f20a10381ba36e9a2a1ff9fcf12222998e8c1d60a4e30ec2fe612f73"
+   }
+  },
+  {
+   "assertion_id": "a2",
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_af1ac2675e4de8a89b1a00972be50e96"
+    },
+    "row_sha256": "sha256:5956a96141379d85d9f00754cb7b0da17ae76aa5c3c0cf8dfccc452a5a4b69fa",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1252,
+    "cas": "sha256:c25a1266c7ccfbcef456ac146026cbdf7bdea8b71b52bd27c380ae6689f45bc7",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:c25a1266c7ccfbcef456ac146026cbdf7bdea8b71b52bd27c380ae6689f45bc7"
+   }
+  },
+  {
+   "assertion_id": "r1",
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_1835e57a160a737115a4071e05b813ce"
+    },
+    "row_sha256": "sha256:413640bee1855c75ecbe087032a067a006383155459047ceb95aff2a42f9a009",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:ed9a244f661281a471e45c9163d61959120a609c9639498865e57ef8ee0a6e1e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:ed9a244f661281a471e45c9163d61959120a609c9639498865e57ef8ee0a6e1e"
+   }
+  },
+  {
+   "assertion_id": "role-transform/historian",
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_4aa6525c6232b4f353a3a11173997f56"
+    },
+    "row_sha256": "sha256:cb74da41e2425374f324475a0dd3253641dbba757b30cf4e2e17a4c8cb08644b",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1598,
+    "cas": "sha256:3de23cee2059517f47d6746adccf4e7508003eb4e7e33b61aa5a9cbe460cec9c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:3de23cee2059517f47d6746adccf4e7508003eb4e7e33b61aa5a9cbe460cec9c"
+   }
+  },
+  {
+   "assertion_id": "a1",
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_d5fa2b781db2dd4ddeb314e76a3415ca"
+    },
+    "row_sha256": "sha256:80f009c601b2d6486f9ec27a5ef37bc796c8d21ad9fe4530914cd8ae00409ba7",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:6077e9ef70423d20f2cf28f48c6180a6047b7052e3e0cbc81529bf243bd685de",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:6077e9ef70423d20f2cf28f48c6180a6047b7052e3e0cbc81529bf243bd685de"
+   }
+  },
+  {
+   "assertion_id": "a2",
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_6510fa02ffab1b303056be79e8c787bd"
+    },
+    "row_sha256": "sha256:d82c151aeb4a6f7eacb91ebf374ac2c8374ed208810bab3ca5df526781702c24",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1252,
+    "cas": "sha256:39600a993a2b1fd181da6b2019e07fe9066071de78d99153d963a5d162f134f6",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:39600a993a2b1fd181da6b2019e07fe9066071de78d99153d963a5d162f134f6"
+   }
+  },
+  {
+   "assertion_id": "r1",
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_0c90b8d56b3ef8b23801fad23835aa93"
+    },
+    "row_sha256": "sha256:2b05519991f9f4370f6e2c5d8d90e76b180c02b76a78a5b22c6b164691a9f3e7",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1254,
+    "cas": "sha256:ba3ae61fd3d6dfbe32117df0d4d1964d06fd00332ccaaaee672f601673838e5a",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:ba3ae61fd3d6dfbe32117df0d4d1964d06fd00332ccaaaee672f601673838e5a"
+   }
+  },
+  {
+   "assertion_id": "role-transform/librarian",
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "assertion_id",
+     "attempt_id",
+     "by_principal",
+     "environment_sha256",
+     "mode",
+     "outcome",
+     "receipt_sha256",
+     "recorded_utc",
+     "verification_id",
+     "verifier_id"
+    ],
+    "primary_key": {
+     "verification_id": "vr_9afe51cebfc0b1db5a6d5b8a49d53a14"
+    },
+    "row_sha256": "sha256:282f28c6efaefac4997c7b28f9bf393a858d6c50b202b8177bb03cabd0b98632",
+    "table": "attempt_verifications"
+   },
+   "outcome": "PASS",
+   "receipt": {
+    "byte_count": 1598,
+    "cas": "sha256:5202a2f9d91b4f9c35203cd7fcc9e669262a52cf1a96d54efbb5bf8355287410",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:5202a2f9d91b4f9c35203cd7fcc9e669262a52cf1a96d54efbb5bf8355287410"
+   }
+  }
+ ]
+}

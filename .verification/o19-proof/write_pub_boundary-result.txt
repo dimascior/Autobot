@@ -1,0 +1,23 @@
+No new messages. All work is complete. Here is the summary:
+
+**Part 1 (create_dirs):** Created `docs/notes/` directory via `mkdir -p docs/notes`.
+
+**Part 2 (write_file):** Wrote `docs/notes/publication-boundary.md` with the heading `# The publication boundary` followed by 18 non-blank prose lines in three paragraphs covering: (a) verified changes require a publication permit granted on the authority plane, never by planning; (b) until permitted, work stays bound to its one verified candidate with no retry/revision/retirement and the run waits; (c) once permitted, that same candidate is published and dependent work proceeds.
+
+**Part 3 (commit):** Committed with message "Add docs/notes/publication-boundary.md". The diff shows exactly one added file at the required path and no other changes. Worktree is clean.
+
+**Verification results:**
+- SOURCE_REVISION: `202d25f9001335cfff369758cc86879fa18d9c80`
+- NEW_VALUE: `3257db58c966419a7d2fe0ed62544102e3a02557`
+- `git diff --name-only` between them: only `docs/notes/publication-boundary.md`
+- `git status --porcelain`: empty (clean)
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_19c86ddc1b6c64bb74cad739aa7f6d90 DONE
+AUTOBOT_PART pt_a5c43cdfe2c95b29bf26d4712487ddd1 DONE
+AUTOBOT_PART pt_0842f37b69216d8769eb77bd9298d106 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"202d25f9001335cfff369758cc86879fa18d9c80","new_value":"3257db58c966419a7d2fe0ed62544102e3a02557"}

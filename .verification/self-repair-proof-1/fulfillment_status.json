@@ -1,0 +1,88 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": {
+   "policy": "change-review/v1",
+   "rejected": [],
+   "unreviewed": []
+  },
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": null,
+  "newest_review_of_the_revised_unit": {
+   "judgment": "ACCEPT",
+   "review_binding": 4,
+   "sequence_id": "sq_b9771148fac49af0316895f107227ca6"
+  },
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 8,
+   "repairs": 3
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-cand-67febadee8a11794",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "change_review": {
+    "changes": [
+     {
+      "judgment": "ACCEPT",
+      "node_key": "fix_recurrence",
+      "record_hash": "sha256:98fe26fcfe7fb95ec9935e99b8cd602c8a70283c9cb066af1519abc149c55299",
+      "required": true,
+      "review_key": "review_fix",
+      "review_sequence_id": "sq_b9771148fac49af0316895f107227ca6",
+      "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a",
+      "state": "ACCEPTED"
+     }
+    ],
+    "policy": "change-review/v1"
+   },
+   "completion_policy": "change-review/v1",
+   "no_command_units": [],
+   "refused_for_budget": [],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_6bb5eec7dceeac49706f5ee12c1b559c"
+   },
+   "row_sha256": "sha256:072fe1cddb24d7155181973991419ea268f904d02ae6d28a3a73de1f7466ddd5",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

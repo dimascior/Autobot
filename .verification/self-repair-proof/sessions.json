@@ -1,0 +1,82 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb",
+   "binding": null,
+   "cwd": "C:\\Users\\dimas\\autobot-selfdeploy-repo\\autobot-wt-prr0kvjv",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_f2cfc9468abee0e78f93eb90fa37b1cb]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 46,
+   "governed_calls": 46,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "row_sha256": "sha256:3e921217bbf4612ed0b64639090b7522c52f3b381e4c5c2b781014de9e5b460d",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 4700,
+    "cas": "sha256:64d87769a768b6394ed65e69a5d05865d45e48dbf62b199676db277caf0cf373",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:64d87769a768b6394ed65e69a5d05865d45e48dbf62b199676db277caf0cf373"
+   },
+   "role": "investigator",
+   "sequence_id": "sq_fdebe7d19f0eb68d987be2b8b63daa20",
+   "session_id": "01a23d90-1c18-7032-8441-53449bcb446e",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "lent_calls": 5,
+    "probes": [
+     [
+      35,
+      "sha256:87041c01a6dddace1301e83a29f975f4402a437e3d59c09ea9a51a58e3dbcac7",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx7os89mx"
+    ]
+   },
+   "transcript": {
+    "byte_count": 2199663,
+    "cas": "sha256:16b4b62df7f28bea7dfd0797bf654f2c734b9d40ea75a818aa71e90f5651e29c",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_f2cfc9468abee0e78f93eb90fa37b1cb"
+    },
+    "sha256": "sha256:16b4b62df7f28bea7dfd0797bf654f2c734b9d40ea75a818aa71e90f5651e29c"
+   },
+   "worktree": null
+  }
+ ]
+}

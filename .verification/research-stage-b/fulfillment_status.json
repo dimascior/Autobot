@@ -1,0 +1,106 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:9c3485004100653d482686bcb341d874dfe7447086be7f459c90d9b01a99fd8d"
+   },
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:181ecf043bbd5489f68c6b64dd694048ed898e4c1435c3429b94f5b373e20f68"
+   },
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:2e757b9526090c3723760db1bb9cc17cbb4d1e6b9321f85a8a30831f9f42e97d"
+   },
+   {
+    "causal_condition": "BUDGET_EXHAUSTED",
+    "form": "REFUSED_PROPOSAL",
+    "lifecycle_cleanup": null,
+    "proposal_id": "prop:382b96232bedb16e502ad69d3cf9bf61503bb51bd1af5b57f1e5a4d143d6c749"
+   }
+  ],
+  "change_review": null,
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 2,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [
+   "prop:9c3485004100653d482686bcb341d874dfe7447086be7f459c90d9b01a99fd8d",
+   "prop:181ecf043bbd5489f68c6b64dd694048ed898e4c1435c3429b94f5b373e20f68",
+   "prop:2e757b9526090c3723760db1bb9cc17cbb4d1e6b9321f85a8a30831f9f42e97d",
+   "prop:382b96232bedb16e502ad69d3cf9bf61503bb51bd1af5b57f1e5a4d143d6c749"
+  ],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 10,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-rfb-20261204234644",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "no_command_units": [],
+   "refused_for_budget": [
+    {
+     "class": "RETAIN_SPECIALIST",
+     "note": "budget: objective obj-rfb-20261204234644 has used 2 of 2 retention_decisions",
+     "proposal_id": "prop:9c3485004100653d482686bcb341d874dfe7447086be7f459c90d9b01a99fd8d"
+    }
+   ],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_23c24898c83e3a7b59e57aa5e999d256"
+   },
+   "row_sha256": "sha256:91ffe3ce896549c3de3519aa976d381d7140c458ca1504b6d30b5c99a91f03fd",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

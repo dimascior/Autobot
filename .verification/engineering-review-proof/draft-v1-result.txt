@@ -1,0 +1,40 @@
+Publication-permit runbook draft:
+
+### Preconditions
+
+Before granting, require the intended sequence to be VERIFIED, its outcome to be O19 (“verified, awaiting publication authority”), and no permit row to exist (`src/intelligence/outcomes.py:147`, `src/intelligence/outcomes.py:614`, `src/intelligence/outcomes.py:634`, `src/intelligence/cli.py:743`, `src/intelligence/cli.py:744`, `src/intelligence/cli.py:746`, `src/intelligence/cli.py:747`).
+
+### The grant
+
+`pyproject.toml` registers `autobot-authority = "intelligence.cli:main"`, so invoke its `engineer --authorize-publication` subcommand as `autobot-authority engineer --authorize-publication` with no `--objective` to resume; the grant path supplies every VERIFIED proposal sequence from every active objective to `_grant_permits`, which grants when no permit row exists, so first check that only the intended O19 sequence in that full set lacks a permit row (`pyproject.toml:12`, `src/intelligence/cli.py:983`, `src/intelligence/cli.py:984`, `src/intelligence/cli.py:1106`, `src/intelligence/cli.py:1213`, `src/intelligence/cli.py:1214`, `src/intelligence/cli.py:1217`, `src/intelligence/cli.py:1220`, `src/intelligence/cli.py:742`, `src/intelligence/cli.py:743`, `src/intelligence/cli.py:746`, `src/intelligence/cli.py:747`, `src/intelligence/cli.py:2522`, `src/intelligence/cli.py:2625`, `src/intelligence/cli.py:2628`, `src/intelligence/cli.py:2676`).
+
+### What publication does
+
+`Taskforce.advance_authority_arcs` processes VERIFIED sequences when a permit is available or the standing-permit path grants one, then calls `git_executor.execute_local_cas`, which runs `git update-ref <target> <new_value> <expected_old>` to move the ref without changing the working tree (`src/intelligence/taskforce.py:1985`, `src/intelligence/taskforce.py:2005`, `src/intelligence/taskforce.py:2020`, `src/intelligence/taskforce.py:2021`, `src/intelligence/taskforce.py:2046`, `src/intelligence/taskforce.py:2048`, `src/autobot/git_executor.py:128`, `src/autobot/git_executor.py:133`, `src/autobot/git_executor.py:134`, `src/autobot/git_executor.py:137`).
+
+### Undo
+
+`git update-ref <target> <expected_old> <new_value>` reverses the ref CAS, but leaves the Sequencer ledger’s HAPPENED effect-intent record and CommitReceipt address, plus the permit reservation recorded as CONSUMED (`src/autobot/git_executor.py:133`, `src/autobot/git_executor.py:134`, `src/autobot/sequencer.py:4902`, `src/autobot/sequencer.py:4906`, `src/autobot/sequencer.py:4908`, `src/autobot/sequencer.py:4203`, `src/autobot/sequencer.py:4207`, `src/autobot/sequencer.py:4219`, `src/autobot/sequencer.py:4234`).
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class":"implementation_defect","affected_component":"src/intelligence/cli.py","statement":"Yes: on a resume without `--objective`, the command uses all active objectives (`src/intelligence/cli.py:983`, `src/intelligence/cli.py:1106`), gathers contract proposal sequences for each (`src/intelligence/cli.py:1213`, `src/intelligence/cli.py:1214`), filters to VERIFIED sequences (`src/intelligence/cli.py:1217`, `src/intelligence/cli.py:1220`), and grants one to each sequence without a permit row (`src/intelligence/cli.py:742`, `src/intelligence/cli.py:743`, `src/intelligence/cli.py:746`, `src/intelligence/cli.py:747`), so it can grant permits to every VERIFIED sequence tied to active objectives rather than only the sequence the operator means.","significance":"high","confidence":"high","relation_to_requirement":"beyond","suggested_follow_up":"Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names.","evidence_refs":["src/intelligence/cli.py:983","src/intelligence/cli.py:1106","src/intelligence/cli.py:1213","src/intelligence/cli.py:1214","src/intelligence/cli.py:1217","src/intelligence/cli.py:1220","src/intelligence/cli.py:742","src/intelligence/cli.py:743","src/intelligence/cli.py:746","src/intelligence/cli.py:747"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_OBJECTIVE_CANDIDATE_BEGIN
+{
+  "relation": "DISCOVERED_BY",
+  "declared": "DIRECT",
+  "target_component": "src/intelligence/cli.py",
+  "requirements": [],
+  "proposed_text": "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names.",
+  "design_constraints": [
+    "Read-only investigation: determine the design but do not modify source files.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The design must not break the standing-allowance path or any other existing publication mechanism."
+  ]
+}
+AUTOBOT_OBJECTIVE_CANDIDATE_END
+
+The assigned terminal remained markerless and was reported busy through the required hold interval; the local CODEAPI root exposed no terminal-creation route, and no creation tool was available. I completed the source reads with gated, read-only commands in the default shell; no repository files were modified. No source facts remained undetermined.
+
+AUTOBOT_TERMINAL: 47338 tmx6t6i0sw

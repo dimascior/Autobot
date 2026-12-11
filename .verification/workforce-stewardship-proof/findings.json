@@ -1,0 +1,51 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-auth-20261204083628"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-04T08:45:54.606Z",
+   "affected_component": ".git/worktrees/autobot-wt-eb2j_mw7, docs/notes/publication-authority.md",
+   "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86",
+   "consumed_in_cycle": 1,
+   "finding_class": "external_dependency",
+   "finding_id": "fnd:d6482fb9fe029f4b19fb4d0ec78633bbc4505415493af49f994fd4bee12113fe",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:d6482fb9fe029f4b19fb4d0ec78633bbc4505415493af49f994fd4bee12113fe"
+    },
+    "row_sha256": "sha256:fc4bbae5da8b9789a76c8664d213c2ee75abfcc25815030f9909c4b18541d769",
+    "table": "findings"
+   },
+   "objective_id": "obj-auth-20261204083628",
+   "role": "engineer-mail",
+   "sequence_id": "sq_522a1df8d5b37a95d63dcc9390a55e61",
+   "statement": "Engineering problem reported by mail mm_b563b3c049be3324eec6e40d9947ecfc (SESSION@at_32e8c5a411bef8a96846a78624bfba86), for objective obj-standing-engineering: Git worktree metadata directory (C:/Users/dimas/swarm-coordinator/.git/worktrees/autobot-wt-eb2j_mw7) is outside the session's writable roots, so `git add` fails with Permission denied when trying to create index.lock. The worktree itself is writable but Git operations require write access to the parent repo's .git/worktrees/<name>/ directory for index and lock files."
+  },
+  {
+   "admitted_utc": "2026-12-04T08:49:02.358Z",
+   "affected_component": "Git worktree metadata",
+   "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86",
+   "consumed_in_cycle": 1,
+   "finding_class": "external_dependency",
+   "finding_id": "fnd:ea5fe709b5c0bb153f01727b5bb21694d9d854edcaa139540660093efd55e996",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ea5fe709b5c0bb153f01727b5bb21694d9d854edcaa139540660093efd55e996"
+    },
+    "row_sha256": "sha256:bdd9b3ca12bd25b4e8784042318aa118febe96db489330cbd9abb926c111faff",
+    "table": "findings"
+   },
+   "objective_id": "obj-auth-20261204083628",
+   "role": "builder",
+   "sequence_id": "sq_522a1df8d5b37a95d63dcc9390a55e61",
+   "statement": "The worktree's .git pointer targets a metadata directory outside the session's writable roots. Git could not create index.lock there, so the requested file could not be staged or committed."
+  }
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1"
+}

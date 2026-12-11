@@ -1,0 +1,7 @@
+{"baseRefName":"main","headRefName":"autobot/b26-evidence","headRefOid":"0ab8fddd90010feed0974e58818de0bf3f6332aa","isDraft":false,"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":46,"state":"OPEN"}
+{"baseRefName":"main","headRefName":"autobot/b27-series","headRefOid":"c3ac7dd242c34d59bd2e17a26e2ef4058eade2c1","isDraft":false,"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":48,"state":"OPEN"}
+c3ac7dd242c34d59bd2e17a26e2ef4058eade2c1	refs/heads/autobot/b27-series
+01d55a1b31d4361a274fb9f2d779b6a5ac2aa8f2	refs/heads/main
+01d55a1b31d4361a274fb9f2d779b6a5ac2aa8f2
+2026-12-04T02:35:09Z
+head of 46 is an ancestor of HEAD, exit 0

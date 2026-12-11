@@ -1,0 +1,42 @@
+{
+ "id": "D-TF-84",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phase 4: a frozen realization field separate from the constraints, a deterministic Coordinator whose decision digest covers the exact objective fields, admission findings for inconsistent declarations (OBJECTIVE_REALIZATION_BOUND)",
+ "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+ "requirement": "An objective declares its realization (DIRECT, ENGINEER_ELEVATED or ORCHESTRATOR_ELEVATED) beside its text and design constraints, frozen with it. The Coordinator routes from that declaration alone: its decision's input is the objective's exact frozen fields, recorded in canonical bytes that hash to the decision's digest, so equivalent frozen objectives are routed alike whatever runs are active and whether or not a model is reachable. A declaration it cannot route is held with an admission finding and nothing else routes it; design constraints on a route with no design planner are routed as declared and the finding recorded.",
+ "mechanism": [
+  {"path": "src/intelligence/realization.py",
+   "commit_contains": "def frozen_input(plan, objective):"},
+  {"path": "src/intelligence/realization.py",
+   "commit_contains": "def validate(frozen):"},
+  {"path": "src/intelligence/realization.py",
+   "commit_contains": "def record_admission(cur, objective_id, decision_id, policy_id, frozen,"},
+  {"path": "src/intelligence/coordinator.py",
+   "commit_contains": "class DeclaredRealizationCoordinatorPolicy(CoordinatorPolicy):"},
+  {"path": "src/intelligence/coordinator.py",
+   "commit_contains": "input_digest = realization.input_digest(frozen)"},
+  {"path": "src/intelligence/runtime.py",
+   "commit_contains": "return DeclaredRealizationCoordinatorPolicy()"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_research_words_do_not_move_a_declared_engineer_objective",
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_ten_design_constraints_do_not_move_a_declared_engineer_objective",
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_simple_wording_does_not_move_a_declared_orchestrator_objective",
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_constraints_on_a_route_without_a_design_planner_are_found",
+  "tests/autobot/test_objective_realization.py::DeterminismTests::test_the_same_frozen_objective_gets_the_same_decision",
+  "tests/autobot/test_objective_realization.py::DeterminismTests::test_a_reachable_or_unreachable_model_changes_no_route",
+  "tests/autobot/test_objective_realization.py::DeterminismTests::test_the_decision_digest_is_the_objectives_exact_frozen_fields",
+  "tests/autobot/test_objective_realization.py::HeldTests::test_an_undeclared_objective_is_held_with_no_decision_and_no_run",
+  "tests/autobot/test_objective_realization.py::FrozenObjectiveTests::test_a_changed_declared_objective_is_refused_in_place",
+  "tests/autobot/test_objective_realization.py::DriverAdmissionTests::test_a_declaration_binds_whatever_policy_the_launch_was_given",
+  "tests/autobot/test_objective_realization.py::DriverAdmissionTests::test_a_held_objective_is_planned_by_nobody"
+ ],
+ "production": [
+  {"check": "OBJECTIVE_REALIZATION", "era_basis": "decision_created",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "OBJECTIVE_REALIZATION FAIL for every Coordinator decision before the era: the keyword policy (production-coordinator/v1) or the passthrough routed each objective from its words, its constraints' characters or nothing, with no declared realization and no recorded input.",
+  "after": "Every decision PASS: declared-realization/v1, its recorded input the objective's exact frozen fields hashing to its digest, its route the declaration's, its admission findings the rule's, one run in that mode; every held input PASS with no decision and no run. FAIL names the field or route that differs."
+ }
+}

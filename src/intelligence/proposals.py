@@ -86,6 +86,11 @@ PROPOSAL_CLASSES = (
     "RELEASE_SPECIALIST",
     "WAIT_FOR_AUTHORITY",
     "PROJECT_COMPLETE",
+    # Work order 2026-12-02, phase 10: a finding the Engineer owns reveals
+    # work outside the objective it serves. The proposal is an
+    # ObjectiveCandidate (candidates.py), never work and never an objective
+    # by itself: deterministic admission decides what becomes of it.
+    "PROPOSE_OBJECTIVE",
 )
 
 # Technical work creation: each compiles to one TaskContractRecord.
@@ -108,6 +113,7 @@ ACTING_AS = {
     "RETAIN_SPECIALIST": PROJECT_MANAGER,
     "RELEASE_SPECIALIST": PROJECT_MANAGER,
     "PROJECT_COMPLETE": PROJECT_MANAGER,
+    "PROPOSE_OBJECTIVE": ENGINEER,
 }
 
 # What a WORK REQUIREMENT may never carry — and so what a
@@ -386,6 +392,18 @@ def validate_proposal(proposal):
         _require(isinstance(proposal.get("subject_id"), str)
                  and proposal["subject_id"],
                  "WAIT_FOR_AUTHORITY names its subject")
+    elif cls == "PROPOSE_OBJECTIVE":
+        _refuse_execution_identity(proposal, cls)
+        from .candidates import CandidateError, validate as validate_candidate
+        candidate = proposal.get("candidate")
+        _require(isinstance(candidate, dict),
+                 "PROPOSE_OBJECTIVE carries the candidate it proposes")
+        _refuse_execution_identity(candidate, "candidate")
+        try:
+            validate_candidate(dict(
+                candidate, parent_objective_id=proposal["objective_id"]))
+        except CandidateError as exc:
+            raise ProposalError("PROPOSE_OBJECTIVE: %s" % exc)
     return proposal
 
 
@@ -441,4 +459,8 @@ def proposal_identity(proposal, contract_digest=None):
     elif cls == "WAIT_FOR_AUTHORITY":
         core["reason"] = proposal["reason"]
         core["subject_id"] = proposal["subject_id"]
+    elif cls == "PROPOSE_OBJECTIVE":
+        # The candidate is the decision: proposing the same one again
+        # converges on one row (and one candidate, candidates.propose).
+        core["candidate"] = proposal["candidate"]
     return "prop:" + canonical_json_digest(core)

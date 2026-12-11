@@ -1,0 +1,130 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": {
+   "policy": "change-review/v1",
+   "rejected": [],
+   "unreviewed": []
+  },
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 8,
+   "max_contracts": 6,
+   "max_outside_specialists": 2,
+   "max_repairs": 3,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 3,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "FULFILLED",
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-rev2-20261204163508",
+ "own_fulfillment": "FULFILLED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "change_review": {
+    "changes": [
+     {
+      "judgment": "ACCEPT",
+      "node_key": "write_policy_doc",
+      "policy_result": {
+       "binding_sha256": "sha256:063c875d509cb74856583a0ca867dbb82b407ec2c95748567dbd2dc74984c28f",
+       "missing_reviews": 0,
+       "open_slots": [],
+       "policy": {
+        "accepted_judgments": [
+         "ACCEPT",
+         "ACCEPT_WITH_NOTES"
+        ],
+        "completion_rule": "all-accept",
+        "independence": "distinct-from-author-and-each-other",
+        "policy_id": "two-independent-reviews/v1",
+        "required_reviews": 2
+       },
+       "policy_id": "two-independent-reviews/v1",
+       "result": "SATISFIED",
+       "slots": [
+        {
+         "grounding": "REVIEW_EVIDENCE_VALID",
+         "judgment": "ACCEPT",
+         "obligation_id": "ro_cd0e7fc71cabfa55bbf55e5ce330687f",
+         "review_attempt_id": "at_c06966c44c3e75da1211a270d7f2529a",
+         "review_sequence_id": "sq_e728ad64efb0ede3ebfbd75a273abb21",
+         "reviewer": "sp_9a8d2ec4c0d67338eca409c8bc6c91b2",
+         "slot": 1,
+         "state": "ACCEPTED"
+        },
+        {
+         "grounding": "REVIEW_EVIDENCE_VALID",
+         "judgment": "ACCEPT",
+         "obligation_id": "ro_b3e6fa1d36212ba500a558aa4b7448d2",
+         "review_attempt_id": "at_88c25e06fcad2cfa426ce1a161bf0bc1",
+         "review_sequence_id": "sq_059bdb0516cfb04813559e8b590f2484",
+         "reviewer": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+         "slot": 2,
+         "state": "ACCEPTED"
+        }
+       ]
+      },
+      "record_hash": "sha256:94367a846773a6a84f032a0d4827cee58a144bd81225b45f7ee046b51dacdee6",
+      "required": false,
+      "review_key": "review_2",
+      "review_policy": "two-independent-reviews/v1",
+      "review_sequence_id": "sq_059bdb0516cfb04813559e8b590f2484",
+      "sequence_id": "sq_ba4003727ef515c25099e4c08458129e",
+      "state": "ACCEPTED"
+     }
+    ],
+    "policy": "change-review/v1"
+   },
+   "completion_policy": "change-review/v1",
+   "no_command_units": [],
+   "refused_for_budget": [],
+   "rejected": [],
+   "retired": [],
+   "unreviewed": []
+  },
+  "fulfillment": "FULFILLED",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_465b33b6783747df2cab438871c7ab55"
+   },
+   "row_sha256": "sha256:c5dc4864a88b504d8b65a6c04767adefab8acaf956a5e7d04831e181bc338f3b",
+   "table": "meta"
+  }
+ },
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

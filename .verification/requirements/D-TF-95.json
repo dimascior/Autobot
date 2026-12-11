@@ -1,0 +1,39 @@
+{
+ "id": "D-TF-95",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), section 14 (the same finding repeated is deduplicated; a problem that recurs after its objective completed becomes visible; fresh work is a new objective; a completed result that already satisfies it is reused, and recorded so) and sections 8 to 12 and 22 (the fix is Autobot's own work).",
+ "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+ "era_start_utc": "2026-12-03T21:57:49.845Z",
+ "era_basis": "The start of ln_ae102e9dae31aa242c0001d467f0f3f7, the first launch whose code is this commit: the checked restart that put Autobot's own fix in effect. From 2026-12-03T19:49:15Z until then the deployed revisions held Autobot's first version of the rule (5ba37a7), and no candidate of a problem already named was decided under it.",
+ "requirement": "A candidate that names a problem earlier candidates named is decided against the objective the newest of them names. While that objective is open it is LINKED to it. Once it is COMPLETE: with a finding admitted after the completion the problem has recurred, and the candidate mints the problem's next objective (obj-cand-<key>-r<n>), with one row of objective_recurrences naming the completed objective, its completion and that finding, in the admission's own transaction; with older findings alone it is LINKED to the completed objective, and its decision says that result is reused.",
+ "mechanism": [
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "CREATE TABLE IF NOT EXISTS objective_recurrences ("},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def _record_recurrence(cur, rec, now):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def _findings_after(plan, finding_ids, completed_utc):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "new_id = base + \"-r%d\" % n"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "note += \"; the completed objective's result is reused\""}
+ ],
+ "tests": [
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_active_objective_linked",
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_after_complete_mints_r2",
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_second_recurrence_after_r2_complete_mints_r3",
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_findings_before_completion_linked_with_reuse_note",
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_idempotent_admit"
+ ],
+ "guard_tests": [
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_active_objective_linked",
+  "src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_idempotent_admit"
+ ],
+ "production": [
+  {"check": "OBJECTIVE_RECURRENCE", "era_basis": "candidate_decided"}
+ ],
+ "expectations": {
+  "before": "The Engineer review proof's second run reported a problem again after the objective that answered it had completed: candidate oc_e2781e7bcf21c8c05eb35438af75a7c2 was LINKED to obj-cand-c237ab4d7da6e644, which was COMPLETE (2026-12-03T12:58:10.835Z), and nothing recorded that the problem had come back. OBJECTIVE_RECURRENCE FAIL.",
+  "after": "The recurrence proof, on the deployed revision: the same problem is proposed twice, the second time after its objective completed and with a finding admitted after that; the second candidate is MINTED as the problem's next objective with its recurrence row. OBJECTIVE_RECURRENCE PASS."
+ }
+}

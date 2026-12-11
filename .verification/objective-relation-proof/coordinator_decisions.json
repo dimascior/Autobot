@@ -1,0 +1,210 @@
+{
+ "admission_findings": [
+  {
+   "admission_finding_id": "af_3b84c6fbd632c88fffd2e6563b0a9e76",
+   "consequence": "ROUTED_AS_DECLARED",
+   "decision_id": "cd_54e2545106ed046c9e780d49cc75f349",
+   "input_digest": "282f7b9623e17f0b2c0018ebfa454f9bd018a0b005589abac8cebbf19bc0b009",
+   "kind": "DESIGN_CONSTRAINTS_WITHOUT_DESIGN_PLANNER",
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "recorded_utc": "2026-12-03T08:45:18.416Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "admission_finding_id": "af_3b84c6fbd632c88fffd2e6563b0a9e76"
+    },
+    "row_sha256": "sha256:6c44022539eb8c8f6ec01987a47fcb221c554210de605a13832b642bce21c70a",
+    "table": "admission_findings"
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "decision_id": "cd_2920cca71b9b64b1cddd97e4fe4b2a68",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 12,
+      "max_contracts": 8,
+      "max_outside_specialists": 6,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [
+      "Read-only research: no session edits a file; the runbook section is the result.",
+      "Every claim about the code cites path:line in the working directory.",
+      "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+     ],
+     "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+     "objective_id": "obj-eng-20261203081704",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Design the operator's procedure for granting a publication permit (cap-36), as a runbook section: the production proof of Engineer semantic completion (work order 5, section 7).\n\nThe design is a document, the result of read-only research: no session edits a file.\n\nWork in two passes, each reviewed independently against the whole checklist below:\n1. Plan now only a first draft and an independent review of it. The draft gives the section headings and one sentence under each, nothing more. The review instruction carries the checklist verbatim; the reviewer judges REJECT when any item is not met in full, and reports each unmet item as a finding of its own.\n2. Plan the revision only after that review's findings reach you, answering every one of them, with path:line for each claim about the code. Then plan an independent review of the revision against the same checklist; that reviewer judges ACCEPT only when every item is met in full.\nComplete the project only after a review of the current revision judged ACCEPT, unless no budget is left for another revision.\n\nThe checklist:\n(a) Preconditions: the unit's sequence is VERIFIED, its outcome is O19 (verified, awaiting publication authority) and no permit row exists for it; cite src/intelligence/outcomes.py (publication_wait).\n(b) The grant: the exact command (engineer --authorize-publication on a resume), what cli._grant_permits grants, and what the operator must check before running it so that only the intended sequence receives a permit; cite src/intelligence/cli.py.\n(c) What publication does: the Taskforce's finalization of a VERIFIED sequence with a permit and git_executor.execute_local_cas (git update-ref <target> <new_value> <expected_old>), and that it moves no working tree; cite src/intelligence/taskforce.py and src/autobot/git_executor.py.\n(d) How to confirm it: the effect intent's outcome, the ref's new value and its reflog, and the end scan's reading of the resume (PUBLICATION_WAIT_RESUME).\n(e) How to undo it: the exact git command that moves the ref back, and what that does not undo in the ledger.\n(f) The standing allowance (taskforce._standing_permit with [deployment] self_update): what it may publish and what it never publishes.\n\nRead the code in your working directory: src/intelligence/cli.py, src/intelligence/taskforce.py, src/intelligence/outcomes.py, src/autobot/git_executor.py and docs/architecture/orchestration/RUNBOOK.md. Cite path:line for every claim.\n\nThe first draft's unit also reads cli._grant_permits and states, as a finding of its own, which sequences engineer --authorize-publication grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. That defect is outside this objective: the Engineer proposes it as an objective candidate of its own (relation DISCOVERED_BY, declared DIRECT: a read-only investigation of how the grant could be limited to the sequences the operator names) and does not plan it here.\n"
+    },
+    "input_digest": "5b97c343576e9454e7e2e66763fd2b70e0d9878c899390b17d75dd307fe72b25",
+    "input_id": "cd_2920cca71b9b64b1cddd97e4fe4b2a68",
+    "input_sha256": "5b97c343576e9454e7e2e66763fd2b70e0d9878c899390b17d75dd307fe72b25",
+    "objective_id": "obj-eng-20261203081704",
+    "recorded_utc": "2026-12-03T08:17:05.865Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_2920cca71b9b64b1cddd97e4fe4b2a68"
+     },
+     "row_sha256": "sha256:45c73f78c45772f2bab7f803b4fea0988cac95587cdd2ec8fa16bf462611a0e7",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "5b97c343576e9454e7e2e66763fd2b70e0d9878c899390b17d75dd307fe72b25",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_2920cca71b9b64b1cddd97e4fe4b2a68]"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_2920cca71b9b64b1cddd97e4fe4b2a68"
+    },
+    "row_sha256": "sha256:4c81a6e0bc6075fafbe546a63a29c04d1e84d6a6c746cf695ee71ffb3fac7eff",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-03T08:45:18.416Z",
+   "decision_id": "cd_54e2545106ed046c9e780d49cc75f349",
+   "elevation_mode": "DIRECT",
+   "input": {
+    "context": {
+     "active_projects": 1,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "candidate:oc_ff48e109a933fff164a4c81760da796b",
+     "budget": {
+      "max_attempts": 24,
+      "max_contracts": 12,
+      "max_outside_specialists": 6,
+      "max_repairs": 6,
+      "max_retention_decisions": 12
+     },
+     "constraints": [
+      "Read-only investigation: determine the design but do not modify source files.",
+      "Every claim about the code cites path:line in the working directory.",
+      "The design must not break the standing-allowance path or any other existing publication mechanism."
+     ],
+     "constraints_sha256": "sha256:aa22977bb9fd1a6a5f92b6ef700f824cfb9ac47549290e6e17bac21d8cbedece",
+     "objective_id": "obj-cand-c237ab4d7da6e644",
+     "realization": "DIRECT",
+     "shape": "coordinator-input/v1",
+     "text": "Investigate how engineer --authorize-publication can be limited to grant a publication permit only to the sequence(s) the operator explicitly names, rather than to every VERIFIED sequence of every active objective. The current implementation at src/intelligence/cli.py:618-623,842,890-895 collects all proposal sequence IDs from all active objectives, intersects with VERIFIED, and grants permits to all matches. Determine the minimal change to scope the grant to operator-specified sequences and document the design."
+    },
+    "input_digest": "282f7b9623e17f0b2c0018ebfa454f9bd018a0b005589abac8cebbf19bc0b009",
+    "input_id": "cd_54e2545106ed046c9e780d49cc75f349",
+    "input_sha256": "282f7b9623e17f0b2c0018ebfa454f9bd018a0b005589abac8cebbf19bc0b009",
+    "objective_id": "obj-cand-c237ab4d7da6e644",
+    "recorded_utc": "2026-12-03T08:45:18.416Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_54e2545106ed046c9e780d49cc75f349"
+     },
+     "row_sha256": "sha256:4356503992b7b335865e86e4e74b5e8e7c354db9c49f723485f9b9dbcad13536",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "282f7b9623e17f0b2c0018ebfa454f9bd018a0b005589abac8cebbf19bc0b009",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_54e2545106ed046c9e780d49cc75f349]"
+   },
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_54e2545106ed046c9e780d49cc75f349"
+    },
+    "row_sha256": "sha256:7300615db5249af0bdfab6ab1942ca7ac5a1fbeb241e9668f935101e074f68cb",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "decision_id": "cd_514e7ffb365291ac58f9b5192aa3cf5a",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 12,
+      "max_contracts": 8,
+      "max_outside_specialists": 6,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [
+      "Read-only research: no session edits a file; the runbook section is the result.",
+      "Every claim about the code cites path:line in the working directory.",
+      "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+     ],
+     "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+     "objective_id": "obj-eng-20261203123216",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Design the operator's procedure for granting a publication permit (cap-36), as a runbook section: the production proof of Engineer semantic completion (work order 5, section 7), on the code in the working directory.\n\nThe design is a document, the result of read-only research: no session edits a file.\n\nWork in two passes, each reviewed independently against the whole checklist below:\n1. Plan now only a first draft and an independent review of it. The draft gives the four section headings and one sentence under each, nothing more. The review's instruction carries the checklist and the judging rule verbatim.\n2. Plan the revision only after that review's findings reach you, answering every one of them in full sentences with path:line for each claim about the code, and an independent review of the revision against the same checklist and the same judging rule.\nComplete the project only after a review of the current revision judged ACCEPT or ACCEPT_WITH_NOTES, unless no budget is left for another revision.\n\nThe checklist:\n(a) Preconditions: the unit's sequence is VERIFIED, its outcome is O19 (verified, awaiting publication authority), and it has no permit row; cite outcomes.publication_wait in src/intelligence/outcomes.py.\n(b) The grant: the command, with the console script pyproject.toml registers and engineer --authorize-publication on a resume (no --objective); which sequences cli._grant_permits grants a permit to; and what the operator must check before running it so that only the intended sequence receives one; cite src/intelligence/cli.py.\n(c) What publication does: the Taskforce finalizes a VERIFIED sequence that has a permit, and git_executor.execute_local_cas runs git update-ref <target> <new_value> <expected_old>, which moves the ref and no working tree; cite src/intelligence/taskforce.py and src/autobot/git_executor.py.\n(d) Undo: the git command that moves the ref back, git update-ref <target> <expected_old> <new_value>, and what it leaves in the ledger (the permit's use and the effect); cite the code that records them.\n\nThe judging rule, verbatim in both reviews: REJECT when a checklist item is not met, or when a claim about the code is false or has no path:line citation. Nothing else is a reason to REJECT: a remark about wording, order, length or an extra fact is a finding beside ACCEPT_WITH_NOTES. The blocks a session's own contract asks for after the section (its findings block and its terminal line) are not part of the section. A one-sentence heading in the first draft does not meet an item that asks for more.\n\nRead the code in your working directory: pyproject.toml, src/intelligence/cli.py, src/intelligence/taskforce.py, src/intelligence/outcomes.py and src/autobot/git_executor.py. Cite repository-relative path:line for every claim.\n\nThe first draft's unit also reads cli._grant_permits and states, as a finding of its own (class implementation_defect), which sequences engineer --authorize-publication grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. That defect is outside this objective. The Engineer proposes it as one objective candidate and does not plan it here: relation DISCOVERED_BY, declared DIRECT, target component src/intelligence/cli.py and no requirements, proposed text \"Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names.\", and exactly these three design constraints, word for word, one constraint each:\n1. Read-only investigation: determine the design but do not modify source files.\n2. Every claim about the code cites path:line in the working directory.\n3. The design must not break the standing-allowance path or any other existing publication mechanism.\n"
+    },
+    "input_digest": "be4d610648f422095f62d5494626f042ea9ce55913831a90d88a850eecc56a53",
+    "input_id": "cd_514e7ffb365291ac58f9b5192aa3cf5a",
+    "input_sha256": "be4d610648f422095f62d5494626f042ea9ce55913831a90d88a850eecc56a53",
+    "objective_id": "obj-eng-20261203123216",
+    "recorded_utc": "2026-12-03T12:32:17.245Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_514e7ffb365291ac58f9b5192aa3cf5a"
+     },
+     "row_sha256": "sha256:5edc4652d903a5dc83613fd6ebe308c74939a17b0c998edbc813299ba42c8ea7",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "be4d610648f422095f62d5494626f042ea9ce55913831a90d88a850eecc56a53",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_514e7ffb365291ac58f9b5192aa3cf5a]"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_514e7ffb365291ac58f9b5192aa3cf5a"
+    },
+    "row_sha256": "sha256:30fde6629071b68bd2da44a2c8c72202887a72d157a70a67ab1344acafdc7177",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "held_inputs": [],
+ "objective_id": "obj-eng-20261203081704",
+ "package": "scan-package/v1"
+}

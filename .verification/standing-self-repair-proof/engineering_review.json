@@ -1,0 +1,47 @@
+{
+ "document": "engineering_review.json",
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "located": {
+  "facts": {
+   "document": "facts/engineering.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/engineering"
+  }
+ },
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "readings": {
+  "ENGINEERING_CLOSURE": {
+   "items": [],
+   "requirement": "D-TF-98",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-98]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_FULFILLMENT": {
+   "items": [],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "ENGINEERING_REVIEW_CURRENT": {
+   "items": [],
+   "requirement": "D-TF-94",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-94]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "runs": [],
+ "verdict": "NOT_APPLICABLE"
+}

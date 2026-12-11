@@ -1,0 +1,134 @@
+{
+ "document": "change_review.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "facts": {
+   "document": "facts/changes.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/changes"
+  }
+ },
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1",
+ "readings": {
+  "CHANGE_REVIEW": {
+   "items": [],
+   "requirement": "D-TF-100",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-100]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "REVIEW_BEFORE_PUBLICATION": {
+   "items": [],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  },
+  "SELF_UPDATE_REVIEWED": {
+   "items": [],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "reviews": [
+  {
+   "accepted_seq": null,
+   "accepted_utc": null,
+   "attempt_id": null,
+   "before_publication": false,
+   "candidate": null,
+   "commit_shown": null,
+   "examined": null,
+   "judgment": null,
+   "prompt_names_record": false,
+   "reviews_record": "sha256:0833dcf437cc5af38c725c8efe8133ec955c19fc485bf282222b8801cbd3ed1f",
+   "sequence_id": "sq_0d8de480ab2ae2bde07e526d2d577cbf",
+   "source_revision": null,
+   "specialist_id": null,
+   "waits_for_acceptance": true
+  },
+  {
+   "accepted_seq": null,
+   "accepted_utc": null,
+   "attempt_id": null,
+   "before_publication": false,
+   "candidate": null,
+   "commit_shown": null,
+   "examined": null,
+   "judgment": null,
+   "prompt_names_record": false,
+   "reviews_record": "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+   "sequence_id": "sq_1413b1da1495a56066b4bfa902d1571e",
+   "source_revision": null,
+   "specialist_id": null,
+   "waits_for_acceptance": true
+  }
+ ],
+ "runs": [
+  {
+   "changes": [
+    [
+     "write_doc",
+     "EXECUTING",
+     [
+      [
+       "sq_26998aec7a175cd8f3834fd49d51b12f",
+       "sha256:0833dcf437cc5af38c725c8efe8133ec955c19fc485bf282222b8801cbd3ed1f",
+       1,
+       "FAILED"
+      ],
+      [
+       "sq_290bd26f7111f6d933b4b9a8ddbd70c7",
+       "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+       2,
+       "BOUND"
+      ]
+     ],
+     [
+      [
+       "review_doc",
+       "EXECUTING",
+       "sq_0d8de480ab2ae2bde07e526d2d577cbf",
+       1,
+       "2026-12-04T01:36:16.169Z",
+       "SUPERSEDED"
+      ],
+      [
+       "review_doc",
+       "EXECUTING",
+       "sq_1413b1da1495a56066b4bfa902d1571e",
+       2,
+       "2026-12-04T01:42:51.949Z",
+       "BOUND"
+      ]
+     ]
+    ]
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/changes.json",
+     "pointer": "/runs[orchestration_id=run_b9ab710b66f29cc5422e82b88a70f5de]"
+    }
+   },
+   "orchestration_id": "run_b9ab710b66f29cc5422e82b88a70f5de",
+   "received": false,
+   "recorded": null,
+   "run_completed_utc": null,
+   "run_status": "ACTIVE"
+  }
+ ],
+ "subjects": [],
+ "verdict": "NOT_APPLICABLE"
+}

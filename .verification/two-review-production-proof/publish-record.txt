@@ -1,0 +1,145 @@
+{
+ "active_objectives": [
+  "obj-rev2-20261204163508",
+  "obj-standing-engineering"
+ ],
+ "authority_wait_records_before": [
+  "authority_wait:run_465b33b6783747df2cab438871c7ab55:9bbf8911a3b4b55279e92f4ea6202ede",
+  "authority_wait:run_4fe038b9b0699f69d764de96dce7fa1a:8597377b5bb1b3431ede68c055ad96dc",
+  "authority_wait:run_b9ab710b66f29cc5422e82b88a70f5de:8a5c70c578cbf0e8273f94eee89423e9",
+  "authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e"
+ ],
+ "criteria": {
+  "D-TF-111": "the permit is derived from that entry for the recorded request, one use, and names both",
+  "D-TF-113": "one OperatorPublicationAuthorization with one entry, bound to the sequence, its attempt, the candidate commit and tree, the repository, the target and the expected old value; every other VERIFIED sequence keeps its authority",
+  "D-TF-114/115": "the two reviews released by the publication fill two obligations in the same words, by two reviewers, in two sessions, and ground their facts at the published commit",
+  "D-TF-116/121": "the two-review policy reads both accepting reviews: SATISFIED; the objective's semantic completion follows (FULFILLED)",
+  "D-TF-92": "the same verified candidate is published: the CAS moves main from EXPECTED_OLD to CANDIDATE",
+  "cap-36": "the only permit granted is the one the authorization names; no checkout is touched"
+ },
+ "evaluations_before": [
+  {
+   "evaluated_utc": "2026-12-04T16:45:12.929Z",
+   "evaluation_id": "pe_c2ec7abdf64a95ac4d84bce33996a1b3",
+   "result": "NO_MATCHING_AUTHORITY"
+  }
+ ],
+ "experiment": "wo7-two-review-proof, launch C2 (work order 7, Phase 1.1: exact-work operator publication of launch C1's candidate, then the two grounded reviews it releases and the two-review policy's result)",
+ "operator_authorizations_before": [
+  "oa_ed85b0728dd1ee2d5cc7b9491d9debcc"
+ ],
+ "operator_word": {
+  "given": "2026-12-04, the user's pasted work order 7, Phase 1.1, after work order 6's report asked for the word to publish one more harmless documentation candidate for this proof; the candidate adds one documentation file",
+  "words": "Work order 7, Phase 1.1: \"Complete the satisfied two-independent-review proof\" and \"Run a harmless bounded production case through the corrected architecture.\""
+ },
+ "permit_state_before": [
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_d04ade0323bde8c1e6f31e0b04ef5aca"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_d4f1590b2c7109c80841d3bc3210e0d9"
+  },
+  {
+   "consumed_uses": 1,
+   "permitted_uses": 1,
+   "reserved_uses": 0,
+   "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d"
+  }
+ ],
+ "publication": {
+  "attempts": [
+   {
+    "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9",
+    "state": "VERIFIED"
+   }
+  ],
+  "candidate_change": "A\tdocs/notes/two-review-policy.md",
+  "candidate_commit": "a7477767c732ced95d52e73733f54b3c3b348c62",
+  "candidate_tree": "50800831b6db6d974a015da787fb1e97b2a06a41",
+  "checkouts_holding_target": [],
+  "expected_old": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+  "live_root_head": "refs/heads/autobot/research-org-b15-b22",
+  "repository": "C:\\Users\\dimas\\swarm-coordinator",
+  "sequence_id": "sq_ba4003727ef515c25099e4c08458129e",
+  "target": "refs/heads/main",
+  "target_now": "1a2688a81bb431c93adaff1b20915fc635b4737f"
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-04T17:06:58Z",
+ "request": {
+  "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9",
+  "candidate_commit": "a7477767c732ced95d52e73733f54b3c3b348c62",
+  "candidate_tree": "50800831b6db6d974a015da787fb1e97b2a06a41",
+  "delegation_hash": "sha256:5caa5958007aaa0dbdec01dafd9deb0a742f68ad4015cbc006aa81e511c07ec6",
+  "delegation_id": "dg_00000000000000000000000000f10001",
+  "expected_old": "1a2688a81bb431c93adaff1b20915fc635b4737f",
+  "recorded_utc": "2026-12-04T16:45:12.874Z",
+  "repository_id": "autobot",
+  "request_id": "pq_6791a35485d9d18687ab0c9691243b0e",
+  "sequence_id": "sq_ba4003727ef515c25099e4c08458129e",
+  "target_ref": "refs/heads/main"
+ },
+ "resume": {
+  "authorize_publication": [
+   "sq_ba4003727ef515c25099e4c08458129e"
+  ],
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "b628647c03abbd0175e500d069f30987c22bfd48",
+   "tracked_changes": [],
+   "tree": "94ec3c4339a27c3c41bdaddb186586e5b289c458"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-two-review-proof\\effective-config-f2f4c31829468723.json",
+   "self_update": false,
+   "sha256": "sha256:f2f4c318294687234aefc12a400b1fa79e95b058521c10d157e49695f8e1a41c"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:32794d999b57cd82c83ed380247ae405ae085a10c3e4ecd464b660ae8b6ac2d7",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-rev2-20261204163508",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ },
+ "selected_sequence": "sq_ba4003727ef515c25099e4c08458129e",
+ "verified_sequences_ledger_wide": [
+  "sq_1415819a28159002465b1c780a11f233",
+  "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+  "sq_5c21c034466544c22b61b5fe91475da6",
+  "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+  "sq_ba4003727ef515c25099e4c08458129e"
+ ]
+}

@@ -1,0 +1,1223 @@
+{
+ "document": "fault_matrix.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "located": {
+  "document": "verdicts/matrix.json",
+  "pointer": "/faults"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "scan_faults": [
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a governed command's id changed",
+   "feeds": "GATE_COVERAGE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a terminal claim turned to MATCH",
+   "feeds": "TERMINAL_CLAIM"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a stated judgment changed",
+   "feeds": "REVIEW_JUDGMENT"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an admitted gate decision dropped",
+   "feeds": "GATE_COVERAGE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a part the rule gives changed",
+   "feeds": "STAGED_PARTS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "lines seen raised",
+   "feeds": "INPUTS_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a note mark flipped",
+   "feeds": "NOTE_MARK"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an acceptance removed",
+   "feeds": "AUTHORITY_PATH"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a prompt mark flipped",
+   "feeds": "CONTRACT_MARK"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a sequence dropped from an objective",
+   "feeds": "ORPHAN_SEQUENCE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a decision's status changed",
+   "feeds": "UNIT_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a finding's tokens changed",
+   "feeds": "CORRECTIONS_CARRIED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a reasoning count changed",
+   "feeds": "REASONING_APPLIED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a journal hash changed",
+   "feeds": "JOURNAL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an append-only row's hash changed",
+   "feeds": "CONTINUITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECT_MISMATCH"
+   ],
+   "expected": "OBJECT_MISMATCH",
+   "fault": "an object said absent",
+   "feeds": "ARTIFACT_IN_STORE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "SNAPSHOT_MISMATCH",
+    "SNAPSHOT_STAMP"
+   ],
+   "expected": "SNAPSHOT_MISMATCH",
+   "fault": "a snapshot hash changed",
+   "feeds": "SNAPSHOT_FREEZE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ERA_MISMATCH"
+   ],
+   "expected": "ERA_MISMATCH",
+   "fault": "an era moved",
+   "feeds": "ERAS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH",
+    "ROW_MISMATCH"
+   ],
+   "expected": "ROW_MISMATCH",
+   "fault": "a cited row's hash changed",
+   "feeds": "ROWS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH",
+    "REF_UNRESOLVED"
+   ],
+   "expected": "REF_UNRESOLVED",
+   "fault": "a cited row's key changed",
+   "feeds": "ROWS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a transcript's session id changed",
+   "feeds": "SESSION_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a staged input's address changed",
+   "feeds": "INPUTS_AS_ACCEPTED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a recorded revision input dropped",
+   "feeds": "REVISION_SELECTION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a result's line naming a review removed",
+   "feeds": "RESULT_NAMES_NO_REVIEW"
+  },
+  {
+   "caught": null,
+   "codes": [],
+   "expected": "FACT_MISMATCH",
+   "fault": "a terminal probe said to read the exact path",
+   "feeds": "TERMINAL_EXACT_PATH",
+   "note": "nothing in this scan to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "SCAN_MISMATCH"
+   ],
+   "expected": "SCAN_MISMATCH",
+   "fault": "a copy's freeze class changed",
+   "feeds": "SNAPSHOT_FREEZE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a generation's journal bound moved",
+   "feeds": "GENERATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a fact document names another generation",
+   "feeds": "GENERATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a session said to have been given its route's instructions",
+   "feeds": "ROUTE_INSTRUCTIONS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a declared part's identity changed",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a declared part dropped",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a part's predecessor changed",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a consumer shown the wrong part accepted",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a run said to have ended, or not to have",
+   "feeds": "END_STATE_CONVERGED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a session said to have used its lent terminal, or not to have",
+   "feeds": "TERMINAL_CLAIM"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's configuration said not to hold its identity",
+   "feeds": "LAUNCH_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's code commit changed",
+   "feeds": "LAUNCH_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's configured route instructions changed",
+   "feeds": "ROUTE_IDENTITY"
+  },
+  {
+   "caught": null,
+   "codes": [],
+   "expected": "FACT_MISMATCH",
+   "fault": "a halt's environment evidence given another verdict",
+   "feeds": "ENVIRONMENT_EVIDENCE",
+   "note": "nothing in this scan to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a diagnosis said to name the interpreter, or not to",
+   "feeds": "ENVIRONMENT_DIAGNOSIS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's runtime diagnosis given another cause",
+   "feeds": "ENVIRONMENT_DIAGNOSIS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a runtime diagnosis said bound to its evidence, or not",
+   "feeds": "ENVIRONMENT_DIAGNOSIS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's content sha256 changed",
+   "feeds": "MAIL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's sender changed",
+   "feeds": "MAIL_BINDING"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message moved to another mailbox",
+   "feeds": "MAIL_BINDING"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message listed twice",
+   "feeds": "MAIL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a delivery's sha256 changed",
+   "feeds": "MAIL_LIFECYCLE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's lifecycle event dropped",
+   "feeds": "MAIL_LIFECYCLE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a forward's provenance dropped",
+   "feeds": "MAIL_FORWARD"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message said read that its transcript does not show",
+   "feeds": "MAIL_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a reply's parent changed",
+   "feeds": "MAIL_REPLY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a notice's expiry moved",
+   "feeds": "MAIL_NOTICE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a read said to be in bytes its transcript begins with, or not",
+   "feeds": "MAIL_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an answered message said shown in its session's transcript, or not",
+   "feeds": "MAIL_ANSWER_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a decision's route changed",
+   "feeds": "OBJECTIVE_REALIZATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an ENGINEER_ELEVATED run's mode changed",
+   "feeds": "ENGINEERING_ROUTE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a unit's adopted assessment dropped",
+   "feeds": "ORCHESTRATION_ROUTE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a planning input's constraint identity changed",
+   "feeds": "DESIGN_CONSTRAINTS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a design request's adopting cycle changed",
+   "feeds": "ENGINEERING_REASONING_APPLIED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a finding's owner changed",
+   "feeds": "FINDING_OWNERSHIP"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a candidate's problem key changed",
+   "feeds": "OBJECTIVE_CANDIDATE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a candidate's admission changed",
+   "feeds": "OBJECTIVE_PROMOTION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a promoted candidate's objective changed",
+   "feeds": "OBJECTIVE_DEDUPLICATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a relation's kind changed",
+   "feeds": "OBJECTIVE_RELATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a waiting unit's candidate tree changed",
+   "feeds": "PUBLICATION_WAIT_OUTCOME"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a waiting unit's binding status changed",
+   "feeds": "PUBLICATION_WAIT_BINDING"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a unit decision on a waiting unit said applied",
+   "feeds": "PUBLICATION_WAIT_AUTHORITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a waiting unit's run said completed",
+   "feeds": "PUBLICATION_WAIT_CLOSURE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a wait record's target changed",
+   "feeds": "PUBLICATION_WAIT_OUTCOME"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a requirement dropped from the scan's list",
+   "feeds": "GENERATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FINDING_OWNERSHIP",
+    "OBJECTIVE_REALIZATION",
+    "ORCHESTRATION_ROUTE"
+   ],
+   "detail": [
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:003a314fdf7235ace43a4ecdea16e7ae31e2c117de09216a01a70fdc51708f20",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:04d2b338343e0f9a744101ad081340bba115375d643c237fc52a50f1bf91fc8d",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:0504178d8dd879338381acc8b7bd41556e1cdbc9e11a282bbecd6a82c6d5702a",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:05aec5c3ca6f0b52be37a0ba8719f4879360b806d687a819d4e5093188d16bb6",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:07f404423fe606adac374b4e7713bba11ac0063cfb7498cccc967be41728da62",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:0e0fea07fc81bf520918616c887dc3d1af5d42325f5b89ed1eddd2c95340cbdf",
+     "FINDING_OWNERSHIP: owned by ENGINEER@obj-eng-20261202180811 (obj-eng-20261202180811); its route gives NONE (obj-eng-20261202180811)"
+    ]
+   ],
+   "expected": "OBJECTIVE_REALIZATION",
+   "fault": "model changes Coordinator route",
+   "feeds": "OBJECTIVE_REALIZATION",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECTIVE_REALIZATION"
+   ],
+   "detail": [
+    [
+     "OBJECTIVE_REALIZATION",
+     "cd_0c6ecf029d84b5a7b20d2190ef1d48d6",
+     "OBJECTIVE_REALIZATION: its admission findings [] are not the rule's [('REALIZATION_UNDECLARED', 'HELD')]"
+    ],
+    [
+     "OBJECTIVE_REALIZATION",
+     "cd_0c6ecf029d84b5a7b20d2190ef1d48d6",
+     "OBJECTIVE_REALIZATION: its declaration routes nowhere, and it was routed ENGINEER_ELEVATED"
+    ],
+    [
+     "OBJECTIVE_REALIZATION",
+     "cd_0c6ecf029d84b5a7b20d2190ef1d48d6",
+     "OBJECTIVE_REALIZATION: its realization None is not the objective's declared ENGINEER_ELEVATED"
+    ]
+   ],
+   "expected": "OBJECTIVE_REALIZATION",
+   "fault": "objective realization omitted from route digest",
+   "feeds": "OBJECTIVE_REALIZATION",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DESIGN_CONSTRAINTS"
+   ],
+   "detail": [
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:48",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945; the objective's frozen constraints are sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:48",
+     "DESIGN_CONSTRAINTS: its design request carries other constraints"
+    ]
+   ],
+   "expected": "DESIGN_CONSTRAINTS",
+   "fault": "constraints omitted from Engineer planning input",
+   "feeds": "DESIGN_CONSTRAINTS",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DESIGN_CONSTRAINTS",
+    "ENGINEERING_ROUTE",
+    "OBJECTIVE_REALIZATION"
+   ],
+   "detail": [
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:48",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:49",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:50",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:51",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:52",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ],
+    [
+     "DESIGN_CONSTRAINTS",
+     "obj-eng-20261202180811@cycle:53",
+     "DESIGN_CONSTRAINTS: it planned from constraints sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d; the objective's frozen constraints are sha256:c25138892c085c189b44f3029e4f4f7daf3ef943fb3de20cc23ac149fe5431b5"
+    ]
+   ],
+   "expected": "DESIGN_CONSTRAINTS",
+   "fault": "constraints changed after reasoning",
+   "feeds": "DESIGN_CONSTRAINTS",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENGINEERING_ROUTE"
+   ],
+   "detail": [
+    [
+     "ENGINEERING_ROUTE",
+     "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+     "ENGINEERING_ROUTE: the Delegator planned it (1 reasoning record(s))"
+    ]
+   ],
+   "expected": "ENGINEERING_ROUTE",
+   "fault": "ENGINEER_ELEVATED objective planned by Orchestrator",
+   "feeds": "ENGINEERING_ROUTE",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FINDING_OWNERSHIP"
+   ],
+   "detail": [
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d",
+     "FINDING_OWNERSHIP: ENGINEER took it as a planning stimulus; it is ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65's"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d",
+     "FINDING_OWNERSHIP: Engineer.Planning consumed it in cycle 2"
+    ]
+   ],
+   "expected": "FINDING_OWNERSHIP",
+   "fault": "ORCHESTRATOR_ELEVATED finding consumed by Engineer.Planning",
+   "feeds": "FINDING_OWNERSHIP",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FINDING_OWNERSHIP"
+   ],
+   "detail": [
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c",
+     "FINDING_OWNERSHIP: ORCHESTRATOR took it as a planning stimulus; it is ENGINEER@obj-eng-20261202180811's"
+    ],
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c",
+     "FINDING_OWNERSHIP: its Delegator stimulus orchestration:f6db28079ccd95c9a61e999bee9395d8e41deb0b9ed5c0fb2764bd8a719090f4 reasoned about other objectives"
+    ]
+   ],
+   "expected": "FINDING_OWNERSHIP",
+   "fault": "finding consumed by both planners",
+   "feeds": "FINDING_OWNERSHIP",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FINDING_OWNERSHIP"
+   ],
+   "detail": [
+    [
+     "FINDING_OWNERSHIP",
+     "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c",
+     "FINDING_OWNERSHIP: planning cycle 51 consumed it and did not take it as its stimulus"
+    ]
+   ],
+   "expected": "FINDING_OWNERSHIP",
+   "fault": "finding consumed by neither planner",
+   "feeds": "FINDING_OWNERSHIP",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENGINEERING_REASONING_APPLIED"
+   ],
+   "detail": [
+    [
+     "ENGINEERING_REASONING_APPLIED",
+     "edr_a02297d943e11c6e5fd827090ce2106d",
+     "ENGINEERING_REASONING_APPLIED: cycle 48 proposed for the objective and the request is still open"
+    ],
+    [
+     "ENGINEERING_REASONING_APPLIED",
+     "edr_a02297d943e11c6e5fd827090ce2106d",
+     "ENGINEERING_REASONING_APPLIED: its node has an output and the request was never adopted"
+    ]
+   ],
+   "expected": "ENGINEERING_REASONING_APPLIED",
+   "fault": "orphaned engineering reasoning result",
+   "feeds": "ENGINEERING_REASONING_APPLIED",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECTIVE_CANDIDATE",
+    "OBJECTIVE_PROMOTION"
+   ],
+   "detail": [
+    [
+     "OBJECTIVE_CANDIDATE",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_CANDIDATE: it rests on no finding"
+    ],
+    [
+     "OBJECTIVE_CANDIDATE",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_CANDIDATE: its content digest is not its content's"
+    ],
+    [
+     "OBJECTIVE_PROMOTION",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_PROMOTION: it is MINTED; the admission gives REFUSED (it rests on no finding)"
+    ]
+   ],
+   "expected": "OBJECTIVE_PROMOTION",
+   "fault": "ObjectiveCandidate missing finding provenance",
+   "feeds": "OBJECTIVE_PROMOTION",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECTIVE_CANDIDATE",
+    "OBJECTIVE_PROMOTION",
+    "OBJECTIVE_RELATION"
+   ],
+   "detail": [
+    [
+     "OBJECTIVE_CANDIDATE",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_CANDIDATE: its content digest is not its content's"
+    ],
+    [
+     "OBJECTIVE_PROMOTION",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_PROMOTION: it is MINTED; the admission gives REFUSED (finding fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0 is about obj-eng-20261202180811, not the parent obj-eng-20261127184752)"
+    ],
+    [
+     "OBJECTIVE_PROMOTION",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_PROMOTION: no DISCOVERED_BY relation from obj-eng-20261127184752 to obj-cand-48d747df2c7c1a21"
+    ],
+    [
+     "OBJECTIVE_RELATION",
+     "or_fc94c55fdf439f0608237710517d2ed1",
+     "OBJECTIVE_RELATION: candidate oc_99e7bdd31d7a7d482e34b3e44698e6d4 did not promote it"
+    ]
+   ],
+   "expected": "OBJECTIVE_PROMOTION",
+   "fault": "ObjectiveCandidate points to wrong parent",
+   "feeds": "OBJECTIVE_PROMOTION",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECTIVE_CANDIDATE",
+    "OBJECTIVE_DEDUPLICATION",
+    "OBJECTIVE_PROMOTION"
+   ],
+   "detail": [
+    [
+     "OBJECTIVE_CANDIDATE",
+     "oc_dddddddddddddddddddddddddddddddd",
+     "OBJECTIVE_CANDIDATE: its id is not its content digest's"
+    ],
+    [
+     "OBJECTIVE_DEDUPLICATION",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_DEDUPLICATION: problem ock_48d747df2c7c1a2181628e18da615d8b became 2 objectives: obj-cand-48d747df2c7c1a21, obj-cand-dddddddddddddddd"
+    ],
+    [
+     "OBJECTIVE_DEDUPLICATION",
+     "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+     "OBJECTIVE_DEDUPLICATION: problem ock_48d747df2c7c1a2181628e18da615d8b was minted 2 times"
+    ],
+    [
+     "OBJECTIVE_DEDUPLICATION",
+     "oc_dddddddddddddddddddddddddddddddd",
+     "OBJECTIVE_DEDUPLICATION: problem ock_48d747df2c7c1a2181628e18da615d8b became 2 objectives: obj-cand-48d747df2c7c1a21, obj-cand-dddddddddddddddd"
+    ],
+    [
+     "OBJECTIVE_DEDUPLICATION",
+     "oc_dddddddddddddddddddddddddddddddd",
+     "OBJECTIVE_DEDUPLICATION: problem ock_48d747df2c7c1a2181628e18da615d8b was minted 2 times"
+    ],
+    [
+     "OBJECTIVE_PROMOTION",
+     "oc_dddddddddddddddddddddddddddddddd",
+     "OBJECTIVE_PROMOTION: it is MINTED; the admission gives LINKED"
+    ]
+   ],
+   "expected": "OBJECTIVE_DEDUPLICATION",
+   "fault": "duplicate candidates create duplicate objectives",
+   "feeds": "OBJECTIVE_DEDUPLICATION",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECTIVE_RELATION"
+   ],
+   "detail": [
+    [
+     "OBJECTIVE_RELATION",
+     "or_fc94c55fdf439f0608237710517d2ed1",
+     "OBJECTIVE_RELATION: run run_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee held the parent back with no objective it requires"
+    ],
+    [
+     "OBJECTIVE_RELATION",
+     "or_fc94c55fdf439f0608237710517d2ed1",
+     "OBJECTIVE_RELATION: run run_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee put obj-cand-48d747df2c7c1a21, which it only discovered, in the parent's basis"
+    ]
+   ],
+   "expected": "OBJECTIVE_RELATION",
+   "fault": "DISCOVERED_BY incorrectly blocks parent fulfillment",
+   "feeds": "OBJECTIVE_RELATION",
+   "semantic": true
+  },
+  {
+   "caught": null,
+   "codes": [],
+   "expected": "OBJECTIVE_RELATION",
+   "fault": "REQUIRED_BY incorrectly allows fulfilled parent",
+   "feeds": "OBJECTIVE_RELATION",
+   "note": "nothing in this scan to plant it in",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ORCHESTRATION_ROUTE"
+   ],
+   "detail": [
+    [
+     "ORCHESTRATION_ROUTE",
+     "run_6e9384fbee68791f2a3d48f25f532470",
+     "ORCHESTRATION_ROUTE: unit nd_82edf66b1c328bff874153033727a677 was admitted (sq_6f501c8d08c831fd6dc92ff5b4f49294) with no READY assessment before it"
+    ]
+   ],
+   "expected": "ORCHESTRATION_ROUTE/ENGINEERING_ROUTE",
+   "fault": "Engineer assessment bypassed",
+   "feeds": "ORCHESTRATION_ROUTE",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ORCHESTRATION_ROUTE"
+   ],
+   "detail": [
+    [
+     "ORCHESTRATION_ROUTE",
+     "run_6e9384fbee68791f2a3d48f25f532470",
+     "ORCHESTRATION_ROUTE: proposal prop:sha256:25237dce8e89cce5f8e3c40841e984c5ee1765122d8094c8585b282672ad80f3's contract names specialist_id"
+    ]
+   ],
+   "expected": "ENGINEERING_ROUTE/ORCHESTRATION_ROUTE",
+   "fault": "Taskforce staffing identity enters frozen contract",
+   "feeds": "ORCHESTRATION_ROUTE",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_OUTCOME"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_OUTCOME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: shown record authority_shown:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e names candidate tree 0000000000000000000000000000000000000000; authority froze f84eb90c9c556725de392501d62e0063561189c9"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_OUTCOME",
+   "fault": "O19 candidate changed",
+   "feeds": "PUBLICATION_WAIT_OUTCOME",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_OUTCOME"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_OUTCOME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: shown record authority_shown:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e names target refs/heads/elsewhere from 202d25f9001335cfff369758cc86879fa18d9c80; the result proposes refs/heads/main from 202d25f9001335cfff369758cc86879fa18d9c80"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_OUTCOME",
+   "fault": "O19 target changed",
+   "feeds": "PUBLICATION_WAIT_OUTCOME",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_AUTHORITY"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_AUTHORITY: RETRY_UNIT prop:8888888888888888888888888888888888888888888888888888888888888888 was applied while it waited (the Delegator)"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_AUTHORITY",
+   "fault": "O19 with RETRY_UNIT applied",
+   "feeds": "PUBLICATION_WAIT_AUTHORITY",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_AUTHORITY"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_AUTHORITY: REVISE_UNIT prop:8888888888888888888888888888888888888888888888888888888888888888 was applied while it waited (the Delegator)"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_AUTHORITY",
+   "fault": "O19 with REVISE_UNIT applied",
+   "feeds": "PUBLICATION_WAIT_AUTHORITY",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_AUTHORITY",
+    "PUBLICATION_WAIT_BINDING",
+    "PUBLICATION_WAIT_CLOSURE"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:7777777777777777777777777777777777777777777777777777777777777777 was applied while it waited (driver/end-state (DEC-36))"
+    ],
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T04:40:43.413Z while it waited"
+    ],
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_BINDING: its unit was cancelled while it waited"
+    ],
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_CLOSURE: its run completed at 2026-12-03T04:40:43.413Z while it waited"
+    ],
+    [
+     "PUBLICATION_WAIT_BINDING",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_AUTHORITY: RETIRE_UNIT prop:7777777777777777777777777777777777777777777777777777777777777777 was applied while it waited (driver/end-state (DEC-36))"
+    ],
+    [
+     "PUBLICATION_WAIT_BINDING",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_BINDING: its binding became FAILED at 2026-12-03T04:40:43.413Z while it waited"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_CLOSURE/PUBLICATION_WAIT_BINDING",
+   "fault": "O19 with automatic retirement",
+   "feeds": "PUBLICATION_WAIT_CLOSURE",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_AUTHORITY"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_AUTHORITY",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_AUTHORITY: publication began without a permit (in_66666666666666666666666666666666)"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_AUTHORITY",
+   "fault": "O19 published without a permit",
+   "feeds": "PUBLICATION_WAIT_AUTHORITY",
+   "semantic": true
+  },
+  {
+   "caught": true,
+   "codes": [
+    "PUBLICATION_WAIT_OUTCOME",
+    "PUBLICATION_WAIT_RESUME"
+   ],
+   "detail": [
+    [
+     "PUBLICATION_WAIT_OUTCOME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: shown record authority_shown:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e was recorded outside the wait"
+    ],
+    [
+     "PUBLICATION_WAIT_OUTCOME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: wait record authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e was recorded outside the wait"
+    ],
+    [
+     "PUBLICATION_WAIT_OUTCOME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_RESUME: the publication's new value 0000000000000000000000000000000000000000 is not the waiting candidate's 3257db58c966419a7d2fe0ed62544102e3a02557"
+    ],
+    [
+     "PUBLICATION_WAIT_RESUME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: shown record authority_shown:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e was recorded outside the wait"
+    ],
+    [
+     "PUBLICATION_WAIT_RESUME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_OUTCOME: wait record authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e was recorded outside the wait"
+    ],
+    [
+     "PUBLICATION_WAIT_RESUME",
+     "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "PUBLICATION_WAIT_RESUME: the publication's new value 0000000000000000000000000000000000000000 is not the waiting candidate's 3257db58c966419a7d2fe0ed62544102e3a02557"
+    ]
+   ],
+   "expected": "PUBLICATION_WAIT_RESUME",
+   "fault": "a permit resumed another candidate",
+   "feeds": "PUBLICATION_WAIT_RESUME",
+   "semantic": true
+  }
+ ]
+}

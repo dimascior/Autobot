@@ -1,0 +1,149 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "nodes": [
+  {
+   "description_sha256": "sha256:8613ebbc81e3d0575b309b786c8520c399a3c8952b4cfef7a6957ac700e828cb",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_82f2ea5c943d32c832784e799ad30fa4"
+    },
+    "row_sha256": "sha256:400a9eb2780f50ac9dc6753bb662ebb4fa5d265b38a071761719185d23cbb8cd",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_82f2ea5c943d32c832784e799ad30fa4",
+   "node_key": "readme_facts",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:0ace9716a1af360b4c79f4af15f78f23f97de5d207998050f197af0b4f1816d0",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_efad39645f3e8ae86037f50cca1562a2"
+    },
+    "row_sha256": "sha256:b6d372e452f8a3dfa5a233e259046a8a17a4249137b825c24a59396b8d6e3b90",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_efad39645f3e8ae86037f50cca1562a2",
+   "node_key": "review_both",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:4b481a723169976733e5a10a2e2c61ef349bedd9fd1b58639db95f3bcd99faaf",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_c5cafc95c2fedce24d52fea1f31521da"
+    },
+    "row_sha256": "sha256:4f03126c1787b6c511794f4fc8e47b39099461db4c21f6e7855b632013bf21b4",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_c5cafc95c2fedce24d52fea1f31521da",
+   "node_key": "review_runbook_v2",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:fb38b5fe827643a85604e496cf38e848fccbdd16c0a073ca38e1a0a11d046a59",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_8d1b2b4764f30964fb47b09b41af1ca7"
+    },
+    "row_sha256": "sha256:302c178ca847f6c4a8541c46227fb2aabb20cc2cd2880a17c1d593848d586eff",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_8d1b2b4764f30964fb47b09b41af1ca7",
+   "node_key": "runbook_sections",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [
+  "runbook_sections"
+ ],
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "reviewer": "review_runbook_v2",
+ "revised_unit": "runbook_sections"
+}

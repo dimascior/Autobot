@@ -122,14 +122,25 @@ def checkout_detached(root, commit):
     return False, err or out or "git checkout failed"
 
 
-def self_check(root, python=None, timeout=300):
-    """The start-up self-check (DEC-38): a fresh interpreter imports the
-    driver's entry points from ``root``'s ``src``. Returns (ok, words)."""
-    python = python or sys.executable
-    env = dict(os.environ)
+def code_env(root, base=None):
+    """The environment a fresh interpreter needs to run ``root``'s code:
+    its ``src`` first on PYTHONPATH (work order 5, section 11: a restarted
+    driver imports the deployed code, never another copy)."""
+    env = dict(os.environ if base is None else base)
     src = str(Path(root) / "src")
     env["PYTHONPATH"] = src + (os.pathsep + env["PYTHONPATH"]
                                if env.get("PYTHONPATH") else "")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+def self_check(root, python=None, timeout=300, tests=None):
+    """The start-up self-check (DEC-38): a fresh interpreter imports the
+    driver's entry points from ``root``'s ``src``; with ``tests`` (work
+    order 5), the tests the fix carries must also pass there. Returns
+    (ok, words)."""
+    python = python or sys.executable
+    env = code_env(root)
     code = "import %s" % ", ".join(SELF_CHECK_MODULES)
     try:
         proc = subprocess.run([python, "-c", code], cwd=str(root), env=env,
@@ -138,31 +149,114 @@ def self_check(root, python=None, timeout=300):
     except (OSError, subprocess.SubprocessError) as exc:
         return False, "%s: %s" % (type(exc).__name__, exc)
     words = (proc.stderr or proc.stdout).decode("utf-8", "replace").strip()
-    return proc.returncode == 0, words[-2000:]
+    if proc.returncode != 0 or not tests:
+        return proc.returncode == 0, words[-2000:]
+    ok, words, _summary = run_tests(root, tests, python=python)
+    return ok, words
+
+
+def changed_tests(root, old, new):
+    """The test files the commits from ``old`` to ``new`` add or change
+    (``test_*.py``, wherever they lie): what a published fix says it is
+    checked by. The organization's own delegation lets its work change
+    ``docs``, ``src/autobot`` and ``src/intelligence``, so a fix it makes
+    carries its tests beside the code (C16)."""
+    if not (old and new):
+        return []
+    code, out, _err = _git(root, ["diff", "--name-only", "--no-renames",
+                                  "--diff-filter=AM", old, new])
+    if code != 0:
+        return []
+    return sorted(p for p in out.splitlines()
+                  if p.endswith(".py") and
+                  p.rsplit("/", 1)[-1].startswith("test_"))
+
+
+def run_tests(root, tests, python=None, timeout=1200):
+    """Run ``tests`` (paths relative to ``root``) with ``root``'s own code.
+    Returns (ok, words, summary): whether every test passed, the output's
+    tail, and pytest's last summary line."""
+    python = python or sys.executable
+    if not tests:
+        return False, "no tests to run", ""
+    cmd = [python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+           "--tb=short"] + list(tests)
+    try:
+        proc = subprocess.run(cmd, cwd=str(root), env=code_env(root),
+                              stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=timeout)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, "%s: %s" % (type(exc).__name__, exc), ""
+    words = proc.stdout.decode("utf-8", "replace").strip()
+    lines = [l for l in words.splitlines() if l.strip()]
+    summary = lines[-1].strip("= ") if lines else ""
+    return proc.returncode == 0, words[-2000:], summary
 
 
 # The engineer command's flags that start NEW intent; a restart resumes,
 # so they are left out of the restarted command line.
 _INTENT_FLAGS = ("--objective", "--objective-id", "--constraint",
+                 "--realization",
                  "--max-contracts", "--max-attempts",
                  "--max-outside-specialists", "--max-repairs",
-                 "--max-retention-decisions", "--report")
+                 "--max-retention-decisions",
+                 # Work order 6: your word is recorded once, by the launch
+                 # you gave it to; a restart never repeats it. A review
+                 # policy is declared with its objective.
+                 "--operator-word", "--review-policy")
+# Flags followed by any number of values (work order 6: the sequences your
+# publication word names).
+_LIST_INTENT_FLAGS = ("--authorize-publication",)
 
 
-def resume_argv(argv, python=None):
+def resume_argv(argv, python=None, report_suffix=None):
     """The command line that restarts the driver as a resume of ``argv``
     (the CLI's own arguments, without the program name): the same
     subcommand and run controls, without the flags that start new intent,
-    through ``python -m intelligence.cli``."""
+    through ``python -m intelligence.cli``.
+
+    Work order 5, section 11: ``--report`` is a run control, so the resumed
+    run writes its own closing record. With ``report_suffix`` it goes
+    beside the first one (``closing.json`` becomes
+    ``closing-after-<suffix>.json``), which the first launch wrote at its
+    restart."""
     out = []
     skip = False
+    rename = False
+    in_list = False
     for arg in list(argv):
+        if in_list:
+            if not arg.startswith("--"):
+                continue
+            in_list = False
         if skip:
             skip = False
             continue
+        if rename:
+            rename = False
+            out.append(_after(arg, report_suffix))
+            continue
         name = arg.split("=", 1)[0]
+        if name in _LIST_INTENT_FLAGS:
+            in_list = "=" not in arg
+            continue
         if name in _INTENT_FLAGS:
             skip = "=" not in arg
             continue
+        if name == "--report" and report_suffix:
+            if "=" in arg:
+                out.append("--report=" + _after(arg.split("=", 1)[1],
+                                                report_suffix))
+            else:
+                out.append(arg)
+                rename = True
+            continue
         out.append(arg)
     return [python or sys.executable, "-m", "intelligence.cli"] + out
+
+
+def _after(path, suffix):
+    stem, dot, ext = path.rpartition(".")
+    if not dot or "/" in ext or "\\" in ext:
+        return "%s-after-%s" % (path, suffix)
+    return "%s-after-%s.%s" % (stem, suffix, ext)

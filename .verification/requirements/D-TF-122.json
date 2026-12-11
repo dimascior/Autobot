@@ -1,0 +1,28 @@
+{
+ "id": "D-TF-122",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 32 and 38: every implementation finding is carried through correction, tests, scans and evidence. The final scan showed this one (C32).",
+ "commit": "ab83c062cecb4e782b08804de1ec1c4c117babf0",
+ "requirement": "Every finding has its owner before any planner can consume it. A finding admitted after the driver step has given out owners (a problem the Engineer raises from its mail, or a FIX it diagnoses for the standing objective) gets its owner as soon as it is admitted.",
+ "mechanism": [
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "Work order 6 (launch A, D-TF-122): a problem raised by mail is"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "Work order 6 (D-TF-122): the Engineer's planning"}
+ ],
+ "tests": [
+  "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_raised_problem_has_its_owner_before_a_planner_looks",
+  "tests/autobot/test_engineering_problems.py::FixLoopTests::test_the_fix_finding_has_its_owner_before_a_planner_takes_it"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_mail_roles.py::EngineerMailTests::test_a_raised_problem_becomes_the_engineers_finding",
+  "tests/autobot/test_engineering_problems.py::FixLoopTests::test_the_fix_is_the_engineers_finding_under_the_standing_objective"
+ ],
+ "production": [
+  {"check": "FINDING_OWNERSHIP", "era_basis": "finding_admitted"}
+ ],
+ "expectations": {
+  "before": "230 findings were consumed with no owner: 229 before D-TF-88's era, and launch A's fnd:d6482fb9 (raised from the Engineer's mail and consumed in the same step). FAIL, defect shown.",
+  "after": "No finding has been admitted since this commit, so there is nothing to read: OPEN. The two tests fail on the parent and pass here."
+ }
+}

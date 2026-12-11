@@ -1,0 +1,219 @@
+{
+ "configuration": {
+  "address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+  "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+  "holds": true,
+  "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03"
+ },
+ "document": "configuration_identity.json",
+ "generation": "gen:sha256:1d74186d811f17cb58bf3c43aba18954740aa68176d47d73deeb99332cf12e1f",
+ "launch": {
+  "code": {
+   "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "revision": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+   "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18"
+  },
+  "launch_id": "ln_d662bb98d505dc9cc127c4f7d8007671",
+  "started_utc": "2026-12-03T06:34:21.864Z"
+ },
+ "launches": [
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "2d9d821325a73b0c5f2cf3a92a2c0c4ac1119430",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "7feb95633ded507e63d5dbed794c35c503a83c69"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16142,
+      "provider": "codex",
+      "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+     }
+    },
+    "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+      "role": "effective",
+      "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+     }
+    ]
+   },
+   "configuration_address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "configuration_holds": true,
+   "launch_id": "ln_6f4d7f4de755a7980fc5dc61ae401bc5",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16142,
+     "provider": "codex",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_6f4d7f4de755a7980fc5dc61ae401bc5"
+    },
+    "row_sha256": "sha256:ac6bef1353bf9cca2fe75bbd654f3c5a87d79450bb923c99609cd8c8b3819705",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T04:32:09.481Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "4ad7b0de62fbe2e88e8c081560f582d2ceac14e9",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "ba33f78617012f8f592b5aa05cc2f2f42752da75"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16142,
+      "provider": "codex",
+      "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+     }
+    },
+    "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+      "role": "effective",
+      "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+     }
+    ]
+   },
+   "configuration_address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "configuration_holds": true,
+   "launch_id": "ln_ce18db6b931566f9e02fb11dbb84251c",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16142,
+     "provider": "codex",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_ce18db6b931566f9e02fb11dbb84251c"
+    },
+    "row_sha256": "sha256:23a61150a7fad3b5fa68566d3578090219c5d27eff9f37b9c1d8023393b58fae",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T04:53:01.956Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "d78b00ca5d4da2c863dc5cd7cbd5022986babe08",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "a0c0c16e8757a7e1307f5412a77fff5f73062c77"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16142,
+      "provider": "codex",
+      "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+     }
+    },
+    "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\direct-proof\\effective-config-6754d4a2fe801632.json",
+      "role": "effective",
+      "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+     }
+    ]
+   },
+   "configuration_address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "configuration_holds": true,
+   "launch_id": "ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16142,
+     "provider": "codex",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_cbd55c4ee119ad7b2bd3bdc8cc9c83dd"
+    },
+    "row_sha256": "sha256:b1b5d94db2419aac33a5c220daaa3a4b910a3a589b32cc356c63be4cebda24ec",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T05:39:06.236Z"
+  },
+  {
+   "code": {
+    "diff_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dirty": [],
+    "revision": "9a1076e89eba647b1c62dd3a2cb6f8b2a0bf58ac",
+    "root": "C:\\Users\\dimas\\autobot-o19-run",
+    "tree": "f149077f0c74cf0e6e024c6bc80fe39e17fecf18"
+   },
+   "command": "engineer",
+   "configuration": {
+    "effective_sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+    "routes": {
+     "luna-6-max": {
+      "characters": 16142,
+      "provider": "codex",
+      "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+     }
+    },
+    "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+    "sources": [
+     {
+      "path": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+      "role": "effective",
+      "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+     }
+    ]
+   },
+   "configuration_address": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2",
+   "configuration_holds": true,
+   "launch_id": "ln_d662bb98d505dc9cc127c4f7d8007671",
+   "routes_from_configuration": {
+    "luna-6-max": {
+     "characters": 16142,
+     "provider": "codex",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_holds": true,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "launch_id": "ln_d662bb98d505dc9cc127c4f7d8007671"
+    },
+    "row_sha256": "sha256:9923b846581a6673f1943f21b34d64a28c7a1859edfbe0edce8c06a170390d19",
+    "table": "launch_identities"
+   },
+   "started_utc": "2026-12-03T06:34:21.864Z"
+  }
+ ],
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/configuration"
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1"
+}

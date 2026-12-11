@@ -1,0 +1,560 @@
+{
+ "claims": [
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-71: the sessions that were lent a terminal read it from .autobot/inputs/TERMINAL.md, reported it and created no other; a reported replacement of a terminal the session had used is counted apart",
+   "package": {
+    "document": "terminal_usage.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-71]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-72: the previous result was selected, staged in parts that rebuild it, and read",
+   "package": {
+    "document": "revision_inputs.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "FAIL",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-72]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-73: every citation of the revision is open to its reviewer",
+   "package": {
+    "document": "citation_visibility.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "FAIL",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-73]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "C8: whether a revision's instruction omitted corrections that the rejecting reviews before it had asked for (true: the defect is shown in this objective)",
+   "package": {
+    "document": "instruction_carry.json",
+    "pointer": "/c8_demonstrated"
+   },
+   "verifier_row": {
+    "fix_shown": "FAIL",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-70]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-74: a revision's instruction is the Delegator's words and the ledger of every correction, and its decision records the ledger's provenance",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-74]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-74]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-75: the objective's lifecycle ended; its fulfillment is derived and recorded apart",
+   "package": {
+    "document": "fulfillment_status.json",
+    "pointer": "/fulfillment"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-75]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-76: a --verify run's scans record how the run ended, the code it ran and the generation each follows",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-76]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-76]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-79: a run with nothing in flight ends: a sequence halted in verification and replaced by the plan no longer holds it open, and a launch does not repeat an end state that changed nothing",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-79]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-79]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-77: each session of a route that has its own text was given that text, and the text it was configured with, assigned and delivered is one",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-77]"
+   },
+   "verifier_row": {
+    "fix_shown": "FAIL",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-77]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-80: the launch's code, configuration and requirement set were recorded before its first step",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-80]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-80]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-82: role mail: every message of the objective's mailboxes holds its chain, binding, policy and lifecycle; a notice reaches the sessions launched while it is in effect; a read is shown by a transcript or a reasoning record; a reply goes back to its sender and a forward keeps its original's provenance",
+   "package": {
+    "document": "mail.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-82]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-83: a message a session answered, which its transcript showed it read when the answer was collected, was recorded read before the answer disposed of it",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-83]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-83]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-84: the Coordinator routed the objective from its declared realization alone: the decision's input is the objective's exact frozen fields, its digest theirs, its route the declaration's",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/OBJECTIVE_REALIZATION/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-84]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-85: an ENGINEER_ELEVATED objective's Engineer reasoning is the design request its planning cycle answered, with that cycle's recorded proposals, and the Delegator never planned it",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/ENGINEERING_REASONING_APPLIED/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-85]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-86: each planning cycle of a design objective planned from the objective's frozen design constraints",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/DESIGN_CONSTRAINTS/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-86]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-87: every unit went on only after the Engineer assessed it READY, and no contract names who executes it",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/ORCHESTRATION_ROUTE/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-87]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-88: each finding has one owner, the planner of the work it came from, and only that planner took it as its stimulus",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/FINDING_OWNERSHIP/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-88]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-89: a finding outside its objective became an objective only as a candidate admitted deterministically, one objective per problem, its relation bound to the parent's fulfillment",
+   "package": {
+    "document": "realization.json",
+    "pointer": "/readings/OBJECTIVE_PROMOTION/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-89]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-92: verified source-modifying work awaiting publication authority was a deterministic outcome, stayed bound to its verified candidate with no unit decision applied, and its run and objective stayed open while authority had not resolved the boundary",
+   "package": {
+    "document": "publication_wait.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-92]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-94: an engineering objective that subjected its design to an independent review was recorded fulfilled only as the reviews that govern its current designs give it, each named in its record",
+   "package": {
+    "document": "engineering_review.json",
+    "pointer": "/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-94]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-98: a design a later one replaced held no project open: once its work was finished and every current design reviewed, the project could close",
+   "package": {
+    "document": "engineering_review.json",
+    "pointer": "/readings/ENGINEERING_CLOSURE/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-98]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-99: no id of a session's gates was another session's",
+   "package": {
+    "document": "requirement_results.json",
+    "pointer": "/rows[requirement=D-TF-99]"
+   },
+   "verifier_row": {
+    "fix_shown": "PASS",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-99]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-96: the standing engineering objective received exactly the self-repair objectives its rule receives, and its allowance granted publication only to that work, inside its scope, once, published as granted",
+   "package": {
+    "document": "self_deployment.json",
+    "pointer": "/readings/STANDING_RECEIPT/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "OPEN",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-96]"
+    },
+    "mechanism": "PASS"
+   }
+  },
+  {
+   "chain": [
+    "claim",
+    "verifier row (verdicts/reconciliation.json)",
+    "package document",
+    "facts of generation gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+    "row, object, session, source or gate locators in that document"
+   ],
+   "claim": "D-TF-97: a received fix was put in effect only once its objective was fulfilled, by a checked restart into the published revision, and the deployed version recorded from its own code that the fix's tests passed",
+   "package": {
+    "document": "self_deployment.json",
+    "pointer": "/readings/SELF_UPDATE_EFFECTIVE/verdict"
+   },
+   "verifier_row": {
+    "fix_shown": "OPEN",
+    "independent_proof": "PASS",
+    "located": {
+     "document": "verdicts/reconciliation.json",
+     "pointer": "/rows[requirement=D-TF-97]"
+    },
+    "mechanism": "PASS"
+   }
+  }
+ ],
+ "document": "claim_reconciliation.json",
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203081704",
+ "package": "scan-package/v1"
+}

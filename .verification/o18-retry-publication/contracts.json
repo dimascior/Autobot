@@ -1,0 +1,165 @@
+{
+ "contracts": [
+  {
+   "body": {
+    "byte_count": 2999,
+    "cas": "sha256:5ba72292d1718915a802bec1e325f83f6ed4a0ee2f0448754b7156da04348547",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_0d8de480ab2ae2bde07e526d2d577cbf"
+    },
+    "sha256": "sha256:5ba72292d1718915a802bec1e325f83f6ed4a0ee2f0448754b7156da04348547"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE"
+   ],
+   "finalization_class": "READ_ONLY",
+   "frozen_utc": "2026-12-04T01:37:37.746Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_0d8de480ab2ae2bde07e526d2d577cbf]"
+   },
+   "objective_id": "obj-o18r-20261204013615",
+   "objective_sha256": "sha256:8cdb622429cee9e08e14b8d326f2c0c26702af0f1aa3d00ef440f3d90916a546",
+   "proposal": {
+    "class": "REQUEST_REVIEW",
+    "objective_id": "obj-o18r-20261204013615",
+    "proposal_id": "prop:sha256:114afbd8cc489fd6cf7e8fe623d5e904c2ad2cefb469b2a771b25f8d9ce3fc75",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:sha256:114afbd8cc489fd6cf7e8fe623d5e904c2ad2cefb469b2a771b25f8d9ce3fc75"
+     },
+     "row_sha256": "sha256:3e97cd2ae4934353acd6d22e0ce0ed2d5551bdd655e8a685767a36f4c81bf8a0",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:9b48311331e98cbaf5f92b5f11a3fafbce03dd2df7219509047a34728f01b70e",
+   "sequence_id": "sq_0d8de480ab2ae2bde07e526d2d577cbf"
+  },
+  {
+   "body": {
+    "byte_count": 2998,
+    "cas": "sha256:22c33a34792066ab8a0d5cdabc7693271bf6d38535beb194f6bf2a74c1473702",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_1413b1da1495a56066b4bfa902d1571e"
+    },
+    "sha256": "sha256:22c33a34792066ab8a0d5cdabc7693271bf6d38535beb194f6bf2a74c1473702"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE"
+   ],
+   "finalization_class": "READ_ONLY",
+   "frozen_utc": "2026-12-04T01:43:03.935Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_1413b1da1495a56066b4bfa902d1571e]"
+   },
+   "objective_id": "obj-o18r-20261204013615",
+   "objective_sha256": "sha256:8cdb622429cee9e08e14b8d326f2c0c26702af0f1aa3d00ef440f3d90916a546",
+   "proposal": {
+    "class": "REQUEST_REVIEW",
+    "objective_id": "obj-o18r-20261204013615",
+    "proposal_id": "prop:a1425e477dd958b7ead9a91f4b8dea73219aa8c85e7763a83d0c5134cc8f68dc",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:a1425e477dd958b7ead9a91f4b8dea73219aa8c85e7763a83d0c5134cc8f68dc"
+     },
+     "row_sha256": "sha256:66f9c9264610e5e099be139cd3b17bf4caa5a76a5b0ff75a711ea28ca0ad5dc6",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:5e8fb9aff8c6e6e7b2c51750d211421b1a07512f73298a13caae9d22eb04b59c",
+   "sequence_id": "sq_1413b1da1495a56066b4bfa902d1571e"
+  },
+  {
+   "body": {
+    "byte_count": 3636,
+    "cas": "sha256:75c91e79a4f3159f9ac47c56d23c82378177da1aefe227f52aea93ca499547c1",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_26998aec7a175cd8f3834fd49d51b12f"
+    },
+    "sha256": "sha256:75c91e79a4f3159f9ac47c56d23c82378177da1aefe227f52aea93ca499547c1"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE",
+    "SESSION_TRANSCRIPT"
+   ],
+   "finalization_class": "SOURCE_MODIFYING",
+   "frozen_utc": "2026-12-04T01:37:37.681Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_26998aec7a175cd8f3834fd49d51b12f]"
+   },
+   "objective_id": "obj-o18r-20261204013615",
+   "objective_sha256": "sha256:0d25d923c77513b7423ebe153c1f0aa5d87b15273740fb1444a059f6f3e20861",
+   "proposal": {
+    "class": "CREATE_TASK",
+    "objective_id": "obj-o18r-20261204013615",
+    "proposal_id": "prop:sha256:e44ed060774f448a6a7a365dec20754a91c032247c0d948f840ec994d3ae4297",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:sha256:e44ed060774f448a6a7a365dec20754a91c032247c0d948f840ec994d3ae4297"
+     },
+     "row_sha256": "sha256:48235a4b030d68c39c5b64e45791148ea2c9949eb1f8c3ce8e5618726a59db1d",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:0833dcf437cc5af38c725c8efe8133ec955c19fc485bf282222b8801cbd3ed1f",
+   "sequence_id": "sq_26998aec7a175cd8f3834fd49d51b12f"
+  },
+  {
+   "body": {
+    "byte_count": 3635,
+    "cas": "sha256:c0c7516287e1c4473fbcc566ca6219cf1f543738b38014dc234d8c7764416045",
+    "present": true,
+    "produced_by": {
+     "sequence_id": "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+    },
+    "sha256": "sha256:c0c7516287e1c4473fbcc566ca6219cf1f543738b38014dc234d8c7764416045"
+   },
+   "evidence_requirements": [
+    "COMMAND_GOVERNANCE",
+    "EXECUTION_LIFECYCLE",
+    "SESSION_TRANSCRIPT"
+   ],
+   "finalization_class": "SOURCE_MODIFYING",
+   "frozen_utc": "2026-12-04T01:43:03.874Z",
+   "located": {
+    "document": "facts/sequences.json",
+    "pointer": "/sequences[sequence_id=sq_290bd26f7111f6d933b4b9a8ddbd70c7]"
+   },
+   "objective_id": "obj-o18r-20261204013615",
+   "objective_sha256": "sha256:0d25d923c77513b7423ebe153c1f0aa5d87b15273740fb1444a059f6f3e20861",
+   "proposal": {
+    "class": "CREATE_TASK",
+    "objective_id": "obj-o18r-20261204013615",
+    "proposal_id": "prop:e0f6ff61a915da4fb3a7ef996e5b26943088d5f26bd71457b56ebd6c99660ced",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "proposal_id": "prop:e0f6ff61a915da4fb3a7ef996e5b26943088d5f26bd71457b56ebd6c99660ced"
+     },
+     "row_sha256": "sha256:09f83c3fad9b23417246e6fd447e29ef41971190a59030377d955c96355c9886",
+     "table": "proposals"
+    }
+   },
+   "record_hash": "sha256:04e2db8fc75e6caa01853904cbdaf6eda03ba992686ac2aa8bfb199796a54e2d",
+   "sequence_id": "sq_290bd26f7111f6d933b4b9a8ddbd70c7"
+  }
+ ],
+ "document": "contracts.json",
+ "family": [
+  "obj-o18r-20261204013615"
+ ],
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "objective_id": "obj-o18r-20261204013615",
+ "package": "scan-package/v1"
+}

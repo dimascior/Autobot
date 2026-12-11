@@ -1,0 +1,35 @@
+{
+ "c8_demonstrated": false,
+ "document": "instruction_carry.json",
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "instructions": [
+  {
+   "absent": [],
+   "created_utc": "2026-12-03T02:25:11.873Z",
+   "findings": [],
+   "instruction_sha256": "sha256:4431a0c0d0a478025db6d8eaf524705a5561a06e38fd30eed86dc3a313cc4583",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94"
+    },
+    "row_sha256": "sha256:3b7fa85cb1b7f042ac921798727e8fffa1a7ef2fd55b1e4e2a4775ba2a6ad3dc",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94",
+   "provenance": null,
+   "replaced_sequence": "sq_1f759054a9c919886bf3889edbd8bbf3",
+   "revises_binding": [
+    "implement-fix-v2",
+    1
+   ]
+  }
+ ],
+ "instructions_with_absent_findings": [],
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "rule": "an instruction carries a finding of a REJECT review accepted before it when at least 50% of the content words (four or more characters, less a stop list) of the finding's statement or of its follow-up are in the instruction, or the instruction names a claim id or six-digit record its statement, follow-up or component names. A paraphrase below the share reads absent: an instruction without provenance cannot be proved to carry what it rewords"
+}

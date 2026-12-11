@@ -1,0 +1,46 @@
+{
+ "active_objectives": [
+  "obj-o19-20261203043208"
+ ],
+ "criteria": {
+  "D-TF-92": "a driver started again during the wait derives the same O19, the unit still bound to the same candidate, records no new wait (the same waiting state), retires nothing, and leaves the run and objective ACTIVE; the closing report names the wait (node, sequence, candidate, target, authority)",
+  "cap-36": "no permit is granted; the canonical branch does not move"
+ },
+ "experiment": "o19-proof, resumed on the closing-report fix (work order 4, section 12)",
+ "permit_rows_before": 0,
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-03T04:53:01Z",
+ "resume": {
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "4ad7b0de62fbe2e88e8c081560f582d2ceac14e9",
+   "tracked_changes": [],
+   "tree": "ba33f78617012f8f592b5aa05cc2f2f42752da75"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\o19-proof\\effective-config-6754d4a2fe801632.json",
+   "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:3e3a1a1d96d82ddf1deb7c728d92d283c6d728aea69a97f2c9351c36b7c02935",
+  "max_wall_seconds": 1800,
+  "objective_id": "obj-o19-20261203043208",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ }
+}

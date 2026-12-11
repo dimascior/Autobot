@@ -1,0 +1,59 @@
+{
+ "id": "D-TF-92",
+ "build": "B27-series",
+ "decision": "The user's work order 4 (2026-12-03), sections 3 to 5: an outcome for verified source-modifying work awaiting publication authority (O19), its lifecycle, and closure that keeps it",
+ "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+ "requirement": "Verified source-modifying work awaiting publication authority is represented as a deterministic Delegator outcome and remains bound to its verified candidate until authority resolves the boundary. O19 (VERIFIED_AWAITING_PUBLICATION_AUTHORITY) is derived from authority state alone on an ORCHESTRATOR_ELEVATED run: the unit's binding names a VERIFIED sequence whose verified attempt froze a SOURCE_MODIFYING candidate, every verification passed, no publication began and no permit use is available. It names the attempt, candidate, target, verification identity and the authority it needs (PUBLICATION_PERMIT), and permits no decision. While it holds, the driver's end state retires nothing of the run, keeps the run and its objective ACTIVE, and records the wait; a DIRECT run's end state keeps the same wait. Once a permit is granted, the same candidate is published through the registered finalization and the units after it proceed.",
+ "mechanism": [
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "\"O19\": \"verified, awaiting publication authority\""},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "def publication_wait(plan, ro, node, store=None):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "def _publication_outcome(plan, ro, node, store):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "def _authority_wait(self, run, waits, now):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "waits = publication_waits(self.plan, self.ro, nodes,"},
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "return {\"status\": \"WAITING\", \"authority_waits\": waits,"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_verified_candidate_without_a_permit_is_o19",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_it_takes_no_decision",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_direct_run_waits_without_a_delegator_outcome",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_every_derivation_and_its_digest_are_the_same",
+  "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_the_verified_unit_is_o19_and_the_run_waits_active",
+  "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_second_end_state_changes_nothing",
+  "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_the_delegators_retry_revision_and_retirement_are_refused",
+  "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_permit_publishes_the_same_candidate_and_the_review_proceeds",
+  "tests/autobot/test_publication_wait.py::PublicationWaitRunTests::test_a_restart_during_the_wait_derives_the_same_outcome",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_candidate_whose_verification_is_incomplete_is_another_state",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_an_attempt_that_froze_no_candidate_is_o18",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_permit_use_left_or_reserved_is_no_wait",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_publication_already_begun_is_no_wait",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_read_only_work_or_a_failed_verification_is_no_wait"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_candidate_whose_verification_is_incomplete_is_another_state",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_an_attempt_that_froze_no_candidate_is_o18",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_permit_use_left_or_reserved_is_no_wait",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_a_publication_already_begun_is_no_wait",
+  "tests/autobot/test_publication_wait.py::PublicationWaitDerivationTests::test_read_only_work_or_a_failed_verification_is_no_wait"
+ ],
+ "production": [
+  {"check": "PUBLICATION_WAIT_OUTCOME", "era_basis": "sequence_verified",
+   "expect_before": "FAIL"},
+  {"check": "PUBLICATION_WAIT_BINDING", "era_basis": "sequence_verified",
+   "expect_before": "FAIL"},
+  {"check": "PUBLICATION_WAIT_AUTHORITY", "era_basis": "sequence_verified",
+   "expect_before": "FAIL"},
+  {"check": "PUBLICATION_WAIT_CLOSURE", "era_basis": "sequence_verified",
+   "expect_before": "FAIL"}
+ ],
+ "expectations": {
+  "before": "The O18 resume (.verification/o18-proof, 4f504b9; generation gen:sha256:316c98f6...): the revised implement-fix of obj-cand-48d747df2c7c1a21 VERIFIED a source-modifying candidate (faf47972) with no permit; the driver's end state retired the unit (binding FAILED, node CANCELLED) and completed the run COMPLETED_WITH_RETIRED_UNITS, and its objective COMPLETE, with no wait recorded. OUTCOME, BINDING, AUTHORITY and CLOSURE FAIL, dated by the sequence's VERIFIED instant.",
+  "after": "A unit verified with no permit after this commit is recorded waiting (O19 on an ORCHESTRATOR_ELEVATED run), stays bound to its candidate with no unit decision applied, and its run and objective stay ACTIVE: all four PASS. OPEN until such a unit waits at an end state.",
+  "resume": "PUBLICATION_WAIT_RESUME is read wherever a waiting unit's permit is granted: the first publication after the grant must name the waiting attempt, candidate commit and target, with no replacement attempt. Production holds no permit (cap-36 is the user's; publication is not configured live, so no standing permit exists), so the reading is not applicable there and is not part of this row's production; the resume is proven by test_a_permit_publishes_the_same_candidate_and_the_review_proceeds, on the real Sequencer, grant_permit, the Taskforce's finalization arcs and a git repository."
+ }
+}

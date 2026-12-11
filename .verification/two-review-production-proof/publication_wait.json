@@ -1,0 +1,159 @@
+{
+ "document": "publication_wait.json",
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "located": {
+  "facts": {
+   "document": "facts/publication.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/publication"
+  }
+ },
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1",
+ "readings": {
+  "PUBLICATION_WAIT_AUTHORITY": {
+   "items": [
+    {
+     "subject": "sq_ba4003727ef515c25099e4c08458129e",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_BINDING": {
+   "items": [
+    {
+     "subject": "sq_ba4003727ef515c25099e4c08458129e",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_CLOSURE": {
+   "items": [
+    {
+     "subject": "sq_ba4003727ef515c25099e4c08458129e",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_OUTCOME": {
+   "items": [
+    {
+     "subject": "sq_ba4003727ef515c25099e4c08458129e",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_RESUME": {
+   "items": [
+    {
+     "subject": "sq_ba4003727ef515c25099e4c08458129e",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "units": [
+  {
+   "attempt_id": "at_ffbd96f3445fc2ac6bef389ba3c79ee9",
+   "authority_requirement": "PUBLICATION_PERMIT",
+   "candidate": {
+    "admission_id": "cnd_498004a32e14be5c4686883c2b7e88e7",
+    "admitted_utc": "2026-12-04T16:45:11.998Z",
+    "receipt_sha256": "sha256:1bbd3462927c75ba1fc6691204f3f11db580c0ca84d6cb5eb6f2f7664ec17efa",
+    "tree": "50800831b6db6d974a015da787fb1e97b2a06a41"
+   },
+   "checks": {
+    "PUBLICATION_WAIT_AUTHORITY": "PASS",
+    "PUBLICATION_WAIT_BINDING": "PASS",
+    "PUBLICATION_WAIT_CLOSURE": "PASS",
+    "PUBLICATION_WAIT_OUTCOME": "PASS",
+    "PUBLICATION_WAIT_RESUME": "PASS"
+   },
+   "commit": "a7477767c732ced95d52e73733f54b3c3b348c62",
+   "interval": [
+    "2026-12-04T16:45:12.658Z",
+    "2026-12-04T17:07:04.629Z",
+    "PERMIT"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/publication.json",
+     "pointer": "/waits[sequence_id=sq_ba4003727ef515c25099e4c08458129e]"
+    },
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "binding_id": "ab_4ad8ddcf9e7dbff99565fb74e3c36d79"
+     },
+     "row_sha256": "sha256:cc31ac3bc4b8eb5cce5744fc4669f5e868a5d5cb6cbe62d987cc0ddcb37aeb7e",
+     "table": "orchestration_authority_bindings"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/publication[subject=sq_ba4003727ef515c25099e4c08458129e]"
+    }
+   },
+   "node_id": "nd_9e92035dd450f0d6e4da180ae82de21e",
+   "node_key": "write_policy_doc",
+   "permit": {
+    "consumed_uses": 1,
+    "granted_utc": "2026-12-04T17:07:04.629Z",
+    "permitted_uses": 1,
+    "reserved_uses": 0
+   },
+   "problems": [],
+   "records": [
+    [
+     "SHOWN",
+     "authority_shown:run_465b33b6783747df2cab438871c7ab55:9bbf8911a3b4b55279e92f4ea6202ede",
+     "2026-12-04T16:45:13.136Z"
+    ],
+    [
+     "WAIT",
+     "authority_wait:run_465b33b6783747df2cab438871c7ab55:9bbf8911a3b4b55279e92f4ea6202ede",
+     "2026-12-04T16:45:27.057Z"
+    ]
+   ],
+   "run_mode": "ORCHESTRATOR_ELEVATED",
+   "sequence_id": "sq_ba4003727ef515c25099e4c08458129e",
+   "target": "refs/heads/main",
+   "verified_utc": "2026-12-04T16:45:12.658Z",
+   "waiting": false
+  }
+ ],
+ "verdict": "PASS",
+ "waiting_at_the_boundary": []
+}

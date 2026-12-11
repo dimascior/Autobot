@@ -1,0 +1,394 @@
+{
+ "caught": [
+  30,
+  30
+ ],
+ "faults": [
+  {
+   "caught": true,
+   "codes": [
+    "LOCATOR_MISMATCH"
+   ],
+   "expected": "LOCATOR_MISMATCH",
+   "fault": "a row locator's hash changed"
+  },
+  {
+   "caught": null,
+   "expected": "CAS_MISMATCH",
+   "fault": "a store object's size changed",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a revision's coverage raised",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a terminal verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the terminal document's verdict changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a failing citation line dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "fulfillment said FULFILLED"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an engineering objective's rejected design dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement dropped from the refusals",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a budget's O17 retirement read as a refused proposal",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "contracts used lowered"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an absent finding said carried",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a review-7 finding reclassified",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ENVELOPE_MISMATCH"
+   ],
+   "expected": "ENVELOPE_MISMATCH",
+   "fault": "a document names another generation"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a regression failure dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an assignment dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an assignment said to be another specialist's"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail direction's shown flag flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's lifecycle shortened"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a mail message's verifier verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the mail document's verdict changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a realization reading's verdict changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a realization subject's verifier verdict flipped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a realization subject dropped from its reading"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the realization document's verdict changed"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a decision's route stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a finding's owner dropped"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a planning input's constraint identity stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a candidate's admission stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a recurrence's record dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a waiting unit's reading verdict flipped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a waiting unit's candidate stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a unit said no longer waiting",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the publication document's verdict changed"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an engineering run's reading verdict flipped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an engineering project's wait dropped",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an engineering run's recorded fulfillment stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an engineering run's governing review stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a source change's reading verdict flipped"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a source change's review judged otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a source change's review said to have read another commit",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a source change dropped from its run"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a self-update subject's reading stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the self-deployment verdict stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a standing grant's remaining allowance stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a standing grant's publication stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a standing grant's accepting review dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a standing grant's authority record dropped"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an authority reading stated otherwise"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "DERIVATION_MISMATCH"
+   ],
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "the authority document's verdict stated otherwise"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a permit said to come from another authority source",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "an operator's words stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a review's grounding stated otherwise",
+   "note": "nothing in this package to plant it in"
+  },
+  {
+   "caught": null,
+   "expected": "DERIVATION_MISMATCH",
+   "fault": "a publication request dropped",
+   "note": "nothing in this package to plant it in"
+  }
+ ],
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "validator": "scan-validator/v2"
+}

@@ -311,6 +311,20 @@ class FixLoopTests(_ProblemCase):
         self.assertEqual(len(retries), 1)
         self.assertEqual(self._run()["status"], "COMPLETED", self._snapshot())
 
+    def test_the_fix_finding_has_its_owner_before_a_planner_takes_it(self):
+        """Work order 6 (D-TF-122): the FIX finding is admitted after the
+        step has given out owners, and the Engineer's planning cycle may
+        take it in that same step. It gets its owner when it is admitted."""
+        from intelligence import ownership
+        self._loop()
+        finding = self.plan.conn.execute(
+            "SELECT * FROM findings WHERE role = ?",
+            (problems.PROBLEM_FINDING_ROLE,)).fetchone()
+        owner = ownership.ownership(self.plan, finding["finding_id"])
+        self.assertIsNotNone(owner, "the FIX finding has no owner")
+        self.assertEqual((owner["owner_role"], owner["assigned_utc"]),
+                         ("ENGINEER", finding["admitted_utc"]))
+
     def test_the_standing_objective_stays_open(self):
         self._loop()
         self.assertEqual(

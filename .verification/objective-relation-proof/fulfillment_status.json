@@ -1,0 +1,181 @@
+{
+ "agrees_with_the_runtime": true,
+ "basis": {
+  "budget_exhaustion": [],
+  "contracts_refused_for_budget": [],
+  "engineering_review": {
+   "given_up": [],
+   "policy": "engineering-review/v1",
+   "rejected": [
+    "sq_29ab0a3e4b04157af88b24a8fdb11ccf"
+   ],
+   "unreviewed": []
+  },
+  "limits": {
+   "max_attempts": 12,
+   "max_contracts": 8,
+   "max_outside_specialists": 6,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": true,
+  "usage": {
+   "contracts": 8,
+   "repairs": 0
+  }
+ },
+ "complete_is_not_fulfilled": true,
+ "document": "fulfillment_status.json",
+ "fulfillment": "COMPLETED_WITH_REJECTED_WORK",
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "lifecycle": {
+  "objective": "COMPLETE",
+  "runs": [
+   "COMPLETED"
+  ],
+  "terminated": true
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-eng-20261203081704",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": {
+  "basis": {
+   "completed_by": "prop:244175fa5c8280dbb36b36300a13db555edda97818e0eb6a14d7545e2817a1bb",
+   "completion_policy": "engineering-review/v1",
+   "engineering_review": {
+    "designs": [
+     {
+      "current": false,
+      "proposal_id": "prop:sha256:a117f78a4d242d8633fff3fdf3691b687f25f0448c7acf36fc634f94b94e6625",
+      "record_hash": "sha256:ed65b55555d803c1f76c8bb6cc527e6413a13b4b7a00a0afa905201cdda5d452",
+      "review": null,
+      "reviews": [],
+      "sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+      "state": "UNREVIEWED",
+      "superseded_by": "sq_10983f7fae66d4179b8a4e2a0478c752"
+     },
+     {
+      "current": false,
+      "proposal_id": "prop:sha256:6dd41e97f6090fbcac66c82f3265d976d8e45014d436e09ff6ba16d4c9ad163f",
+      "record_hash": "sha256:cc5d17235f88118741f2fbe0feb5ef7487238d102a544ee34045dfe2ee6fe0f1",
+      "review": {
+       "attempt_id": "at_8797708443cc8e0c0604a91a34f58ab0",
+       "judgment": "REJECT",
+       "proposal_id": "prop:sha256:81d5954979bd742a75f6ee510cbfaf0fb97d9a23d0c42b8df524b7c76b31f7a4",
+       "reviews_record": "sha256:cc5d17235f88118741f2fbe0feb5ef7487238d102a544ee34045dfe2ee6fe0f1",
+       "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+       "verdict": "EXAMINED"
+      },
+      "reviews": [
+       "sq_5a4c569e1e0d8124b6ba39202dbda2da"
+      ],
+      "sequence_id": "sq_10983f7fae66d4179b8a4e2a0478c752",
+      "state": "REJECTED",
+      "superseded_by": "sq_29ab0a3e4b04157af88b24a8fdb11ccf"
+     },
+     {
+      "current": true,
+      "proposal_id": "prop:sha256:c37d91da33004fe40f6bef6558f1c673e0f59ea6850a43abfa6384ccff4afe8c",
+      "record_hash": "sha256:c18a52f2ce13bbeff5a6677aa20b5d060f41ff5d11ba6112315ea39cd3ed6dd7",
+      "review": {
+       "attempt_id": "at_9ca68720c22655fddf24acd6b7597846",
+       "judgment": "REJECT",
+       "proposal_id": "prop:sha256:091cf4cd2fb0e22aa85bb988cac9feefb329062dd6713d67ddf2e284ed346968",
+       "reviews_record": "sha256:c18a52f2ce13bbeff5a6677aa20b5d060f41ff5d11ba6112315ea39cd3ed6dd7",
+       "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+       "verdict": "EXAMINED"
+      },
+      "reviews": [
+       "sq_753bde5b0e18651bd488899dcd746c3e"
+      ],
+      "sequence_id": "sq_29ab0a3e4b04157af88b24a8fdb11ccf",
+      "state": "REJECTED",
+      "superseded_by": null
+     }
+    ],
+    "excluded_reviews": [
+     {
+      "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+      "judgment": "REJECT",
+      "proposal_id": "prop:sha256:a3c93b712d6a9f62d7bdba0aea62951cf5b33cb854d8b1bbcc76b9f7fa17898e",
+      "reason": "it did not examine the work (NOT_EXAMINED)",
+      "reviews_record": "sha256:ed65b55555d803c1f76c8bb6cc527e6413a13b4b7a00a0afa905201cdda5d452",
+      "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+      "verdict": "NOT_EXAMINED"
+     },
+     {
+      "attempt_id": "at_4a70f5007ca0253ca871eb380929a2bf",
+      "judgment": null,
+      "proposal_id": "prop:sha256:a1f260b6a9db37324a658e93d74d7b06600a06e41ebdf0973333ee1f3483ff2f",
+      "reason": "it did not examine the work (NOT_EXAMINED)",
+      "reviews_record": "sha256:c18a52f2ce13bbeff5a6677aa20b5d060f41ff5d11ba6112315ea39cd3ed6dd7",
+      "sequence_id": "sq_98e8c6cecbf72ff7a56df33ad0a400b0",
+      "verdict": "NOT_EXAMINED"
+     },
+     {
+      "attempt_id": "at_c352cad157ef39420754435d7e7e7caf",
+      "judgment": null,
+      "proposal_id": "prop:sha256:92b4fd247be5f60a5ca8a17f2b6da00342a377246c21cb49c7fad845d9e79a3f",
+      "reason": "it did not examine the work (NOT_EXAMINED)",
+      "reviews_record": "sha256:c18a52f2ce13bbeff5a6677aa20b5d060f41ff5d11ba6112315ea39cd3ed6dd7",
+      "sequence_id": "sq_c86179aca61951eec3699ab560aab9c0",
+      "verdict": "NOT_EXAMINED"
+     }
+    ],
+    "objective_id": "obj-eng-20261203081704",
+    "policy": "engineering-review/v1",
+    "projects": [
+     "pj_337872da10667445aed4a96de5bd8177"
+    ],
+    "required": true,
+    "satisfied": false
+   },
+   "no_command_units": [],
+   "nodes_not_done": [],
+   "refused_for_budget": [],
+   "rejected": [
+    "sq_29ab0a3e4b04157af88b24a8fdb11ccf"
+   ],
+   "retired": [],
+   "review_judgments": [
+    [
+     "sha256:c18a52f2ce13bbeff5a6677aa20b5d060f41ff5d11ba6112315ea39cd3ed6dd7",
+     "REJECT"
+    ],
+    [
+     "sha256:cc5d17235f88118741f2fbe0feb5ef7487238d102a544ee34045dfe2ee6fe0f1",
+     "REJECT"
+    ],
+    [
+     "sha256:ed65b55555d803c1f76c8bb6cc527e6413a13b4b7a00a0afa905201cdda5d452",
+     "REJECT"
+    ]
+   ],
+   "unreviewed": []
+  },
+  "fulfillment": "COMPLETED_WITH_REJECTED_WORK",
+  "lifecycle": "COMPLETED",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "key",
+    "value"
+   ],
+   "primary_key": {
+    "key": "outcome:run_cb25d2637d0022a78f76a7e0cf3376dd"
+   },
+   "row_sha256": "sha256:4d9a3bc8438714d0c439e77eef5772aa575933b651f7b4419638797f59a7c46f",
+   "table": "meta"
+  }
+ },
+ "requirement": "D-TF-75"
+}

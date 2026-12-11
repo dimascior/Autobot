@@ -1,0 +1,173 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering",
+  "obj-cand-b42c954667add949"
+ ],
+ "allowed_beside": [
+  "obj-cand-b42c954667add949",
+  "obj-standing-engineering"
+ ],
+ "experiment": "wo7-research-fabric, stage A (work order 7, Phase 21)",
+ "live_main": "a7477767c732ced95d52e73733f54b3c3b348c62",
+ "production": {
+  "budget": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 2,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o19-run",
+   "commit": "4b9c3485f30b65b828a5b0a61e8a23706f4c96ed",
+   "tracked_changes": [],
+   "tree": "12f93c2fd3dc88f5d8841e0007b2e0725f54c4c3"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\effective-config-3313b70e48541b3a.json",
+   "overlay": [
+    {
+     "browser_extra_sha256": "sha256:b42034dc23f47bfd235560a0782ea21f75d492f9ef3b7295f381794a45e0f8b7",
+     "keys": [
+      "routing.routes.luna-6-max.developer_instructions",
+      "routing.routes.luna-6-max-browser",
+      "specialists.research-challenger",
+      "specialists.research-evidence-reviewer",
+      "specialists.research-historian",
+      "specialists.research-librarian",
+      "specialists.research-requirements-reconciler",
+      "specialists.research-resource-mapper",
+      "specialists.research-runtime-reconstructor",
+      "specialists.research-source-tracer",
+      "specialists.research-state-reviewer",
+      "specialists.research-tester",
+      "specialists.research-web-field",
+      "specialists.research-web-primary",
+      "specialists.research-web-technical",
+      "research"
+     ],
+     "source": "4b9c3485f30b65b828a5b0a61e8a23706f4c96ed:config.toml",
+     "source_sha256": "sha256:53e87fc9aca13832709b8eb7a69fa3cfeee8f89b8f13a932edf2f00451b402b8",
+     "text": {
+      "characters": 16261,
+      "route": "luna-6-max",
+      "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+     }
+    },
+    {
+     "keys": [
+      "research.interfaces",
+      "research.interpreter",
+      "research.repositories",
+      "research.runtime_logs",
+      "research.scan_index"
+     ],
+     "source": "this launcher",
+     "why": "this machine's research surfaces for the research catalog (work order 7, Phase 0); never a credential"
+    }
+   ],
+   "research_specialists": [
+    "research-challenger",
+    "research-evidence-reviewer",
+    "research-historian",
+    "research-librarian",
+    "research-requirements-reconciler",
+    "research-resource-mapper",
+    "research-runtime-reconstructor",
+    "research-source-tracer",
+    "research-state-reviewer",
+    "research-tester",
+    "research-web-field",
+    "research-web-primary",
+    "research-web-technical"
+   ],
+   "routing_sha256": "sha256:8b3aa172c8330b77f2bec99c7c56c82755848b79e68b6984f5232b3e43ecadd4",
+   "self_update": false,
+   "sha256": "sha256:3313b70e48541b3ad2334b40698b20d1279d41c7d9dfe1f2196b46e56b410331"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:50fdef31d9187cf0cc0a1ecbc7abed516e4d3a904c76b38fbde7ec9c23e43ce0",
+  "max_wall_seconds": 7200,
+  "objective_id": "obj-rfa-20261204220608",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+   "scan_id": "wo7-phase1"
+  },
+  "python": "3.8.10",
+  "realization": "ORCHESTRATOR_ELEVATED",
+  "research_budget": {
+   "max_browser_streams": 3,
+   "max_internal_streams": 10,
+   "max_packets": 39,
+   "max_questions": 3,
+   "max_refreshes": 1,
+   "max_research_attempts": 2
+  },
+  "stage": "A",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-research-fabric\\stage-A.md",
+   "text_sha256": "sha256:701919470c9793d30cd4818bd04014f8762ce1e8608407eeb61e87ed4e5aa184"
+  }
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-04T22:06:08Z",
+ "research_questions_before": 0
+}

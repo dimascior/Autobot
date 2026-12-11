@@ -1,0 +1,65 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204083628",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86",
+   "binding": [
+    "write-doc",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-eb2j_mw7",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_32e8c5a411bef8a96846a78624bfba86]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 15,
+   "governed_calls": 15,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86"
+    },
+    "row_sha256": "sha256:ee4ddab037ed9a6269dcb01227f26b46b87f20d216e4b93da769c8fb4c088b4f",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 1289,
+    "cas": "sha256:b235908efcb4edb308781bd1118b17615d5e59255d88987bc3f53f795a8fa76b",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86"
+    },
+    "sha256": "sha256:b235908efcb4edb308781bd1118b17615d5e59255d88987bc3f53f795a8fa76b"
+   },
+   "role": "builder",
+   "sequence_id": "sq_522a1df8d5b37a95d63dcc9390a55e61",
+   "session_id": "01a24034-522d-7181-bef1-d16c30f92eb1",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 490961,
+    "cas": "sha256:156c58c9285d4ac4150eb0ade7edb7e2ae81a4b7f3c0779b9faec8d8a143227f",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_32e8c5a411bef8a96846a78624bfba86"
+    },
+    "sha256": "sha256:156c58c9285d4ac4150eb0ade7edb7e2ae81a4b7f3c0779b9faec8d8a143227f"
+   },
+   "worktree": null
+  }
+ ]
+}

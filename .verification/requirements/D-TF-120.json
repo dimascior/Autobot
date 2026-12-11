@@ -1,0 +1,25 @@
+{
+ "id": "D-TF-120",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 32 and 38: every implementation finding is carried through correction, tests, scans and evidence. Launch A (C27) showed this one.",
+ "commit": "e2610d6f8c2e0e2b3762800d19db0bf558d07de6",
+ "era_start_utc": "2026-12-04T09:14:10.676Z",
+ "era_basis": "The start of ln_d5ad81d6dd0a741d7351db5774916006 (code e2610d6), the first launch whose code holds this commit.",
+ "requirement": "A question the Delegator sends the Engineer about a unit a specialist carries out (REQUEST_ENGINEERING_DECISION on a TASK_CONTRACT unit) is recorded and leaves the unit's role as it was, so a later retry admits the same contract again. Only a unit the Engineer reasons out itself takes the Engineer's role.",
+ "mechanism": [
+  {"path": "src/intelligence/orchestrator.py",
+   "commit_contains": "# A question to the Engineer about a unit a specialist carries out"}
+ ],
+ "tests": [
+  "tests/autobot/test_orchestration_architecture.py::TestApplicatorWithNodes::test_a_question_about_contract_work_keeps_who_does_it",
+  "tests/autobot/test_publication_wait.py::StrandedRetryRunTests::test_a_question_to_the_engineer_leaves_the_retry_the_same_contract"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "RETRY_CONTRACT", "era_basis": "decision_created"}
+ ],
+ "expectations": {
+  "before": "Two of the three retries before the era admitted another contract than the one they retried: one on 2026-11-28 (before D-TF-91) and launch A's (C27). FAIL, defect shown.",
+  "after": "No retry was applied after the era: OPEN."
+ }
+}

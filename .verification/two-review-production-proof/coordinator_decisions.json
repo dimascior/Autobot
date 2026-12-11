@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T16:35:11.493Z",
+   "decision_id": "cd_fb68e632e8559571cf3fb5e5950ee0af",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 8,
+      "max_contracts": 6,
+      "max_outside_specialists": 2,
+      "max_repairs": 3,
+      "max_retention_decisions": 2
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-rev2-20261204163508",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Add one new documentation file to the repository, docs/notes/two-review-policy.md, and change no other file.\n\nThe file has exactly these seven lines, in this order, and nothing else:\n\n# How two independent reviews are counted\n1. A change under the two-independent-reviews policy needs two reviews that accept it.\n2. Each review fills its own obligation, which has its own independence slot.\n3. The two reviews come from two different reviewers, and neither of them built the change.\n4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.\n5. A review whose facts do not hold counts for nothing, and its reviewer may review again.\n6. The objective is complete only when the policy reads two accepting reviews that count.\n\nPlan exactly one source-modifying unit, with capability documentation and role builder, that writes this file and commits it.\n\nThen plan two independent review units of that unit's change, each with capability verification and role reviewer. Give both review units exactly this instruction, word for word:\n\"Review the commit that adds docs/notes/two-review-policy.md. Check that the first line of that file is the heading '# How two independent reviews are counted', that six numbered lines follow it, and that they describe how two independent reviews are counted. Cite every fact you rely on in your evidence block as a git locator on docs/notes/two-review-policy.md at that commit, with its line range and the exact text of those lines. Do not cite command output, and state no fact about the commit as a whole.\"\n\nThis objective follows the two-independent-reviews policy: its change is accepted only when both reviews accept it, each by a different reviewer.\n"
+    },
+    "input_digest": "267b5dc9c3f1082a4a19db5ca5ac16fa5d83487aff004ca79890348727a2cf0b",
+    "input_id": "cd_fb68e632e8559571cf3fb5e5950ee0af",
+    "input_sha256": "267b5dc9c3f1082a4a19db5ca5ac16fa5d83487aff004ca79890348727a2cf0b",
+    "objective_id": "obj-rev2-20261204163508",
+    "recorded_utc": "2026-12-04T16:35:11.493Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_fb68e632e8559571cf3fb5e5950ee0af"
+     },
+     "row_sha256": "sha256:e506732247adf313be705a7ad62941bb8c058c14dff1ae5e2b31865f3b01caa1",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "267b5dc9c3f1082a4a19db5ca5ac16fa5d83487aff004ca79890348727a2cf0b",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_fb68e632e8559571cf3fb5e5950ee0af]"
+   },
+   "objective_id": "obj-rev2-20261204163508",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_fb68e632e8559571cf3fb5e5950ee0af"
+    },
+    "row_sha256": "sha256:c499a189ca32da786cc31369c205a6fb441d169832b24e2ca2fdf0a9aa4b7245",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-rev2-20261204163508"
+ ],
+ "generation": "gen:sha256:b9997e7cd51615811de32e8f3c75cbfdfb56a19dca3d1cb07dea3ee08640ff2a",
+ "held_inputs": [],
+ "objective_id": "obj-rev2-20261204163508",
+ "package": "scan-package/v1"
+}

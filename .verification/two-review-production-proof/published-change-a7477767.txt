@@ -1,0 +1,20 @@
+commit a7477767c732ced95d52e73733f54b3c3b348c62
+tree 50800831b6db6d974a015da787fb1e97b2a06a41
+parent 1a2688a81bb431c93adaff1b20915fc635b4737f
+
+    Add docs/notes/two-review-policy.md
+
+
+diff --git a/docs/notes/two-review-policy.md b/docs/notes/two-review-policy.md
+new file mode 100644
+index 0000000..c4681a1
+--- /dev/null
++++ b/docs/notes/two-review-policy.md
+@@ -0,0 +1,7 @@
++# How two independent reviews are counted
++1. A change under the two-independent-reviews policy needs two reviews that accept it.
++2. Each review fills its own obligation, which has its own independence slot.
++3. The two reviews come from two different reviewers, and neither of them built the change.
++4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.
++5. A review whose facts do not hold counts for nothing, and its reviewer may review again.
++6. The objective is complete only when the policy reads two accepting reviews that count.

@@ -125,6 +125,11 @@ def _to_proposal(node, objective_text, predecessors, guidance, unit,
     }
     if is_review and review_of:
         proposal["review_of"] = {"record_hash": review_of}
+    # PROP-36 (DEC-46): a unit's declared parts reach its frozen contract,
+    # so the session is given exactly the parts it was assigned.
+    declared = node.get("declared_parts")
+    if unit and declared:
+        proposal["declared_parts"] = [dict(p) for p in declared]
     return proposal
 
 

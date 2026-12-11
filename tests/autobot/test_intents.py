@@ -30,8 +30,10 @@ class SchemaEvolutionTests(unittest.TestCase):
         v6 the M6 released_edges dependency surface, v7 the C3-M1
         attempt_receipts admission surface, v8 the C3-M2
         attempt_artifacts provenance index, v9 the C4-M1 candidate and
-        environment proof-object tables and v10 the C4-M2
-        attempt_attestations admission surface, all additively; a database
+        environment proof-object tables, v10 the C4-M2
+        attempt_attestations admission surface and v11 work order 6's
+        publication authority (allowances, operator authorizations and their
+        entries, requests, permits, evaluations), all additively; a database
         newer than the running code is refused."""
         tmp = tempfile.TemporaryDirectory()
         try:
@@ -39,7 +41,7 @@ class SchemaEvolutionTests(unittest.TestCase):
             db = Database(path)
             row = db.conn.execute(
                 "SELECT value FROM meta WHERE key='schema_version'").fetchone()
-            self.assertEqual(row["value"], "10")
+            self.assertEqual(row["value"], "11")
             attestation_columns = {r["name"] for r in db.conn.execute(
                 "PRAGMA table_info(attempt_attestations)").fetchall()}
             self.assertLessEqual(
@@ -101,6 +103,18 @@ class SchemaEvolutionTests(unittest.TestCase):
                 {"release_id", "predecessor_sequence_id", "edge_kind",
                  "edge_value", "acceptance_sha256", "release_sha256",
                  "released_utc"}, edge_columns)
+            request_columns = {r["name"] for r in db.conn.execute(
+                "PRAGMA table_info(publication_requests)").fetchall()}
+            self.assertLessEqual(
+                {"request_id", "sequence_id", "attempt_id",
+                 "candidate_commit", "candidate_tree", "target_ref",
+                 "expected_old", "delegation_hash", "recorded_utc"},
+                request_columns)
+            permit_columns = {r["name"] for r in db.conn.execute(
+                "PRAGMA table_info(publication_permits)").fetchall()}
+            self.assertLessEqual(
+                {"permit_id", "request_id", "sequence_id", "source_kind",
+                 "source_id", "permitted_uses", "derivation"}, permit_columns)
             db.close()
             raw = sqlite3.connect(str(path))
             raw.execute("UPDATE meta SET value='99' WHERE key='schema_version'")

@@ -1,0 +1,45 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "nodes": [
+  {
+   "description_sha256": "sha256:2d1818fd85ed9826dee24fbfdda8fe31a6b63ccec91674d97cad62fd6ef7accd",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_c05ea07ac545aa5aa9dca05d1486dc24"
+    },
+    "row_sha256": "sha256:2b0d0ec100c238a61b120b73a9f9f7b74ee6f51dd67ece3960274ad6f00c0689",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_c05ea07ac545aa5aa9dca05d1486dc24",
+   "node_key": "engineer-reasoning",
+   "realization_kind": "ENGINEER_REASONING",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-eng-20261203081704",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}

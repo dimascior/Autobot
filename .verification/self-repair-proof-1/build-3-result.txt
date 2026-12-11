@@ -1,0 +1,50 @@
+No messages. All verification is complete.
+
+---
+
+## Summary
+
+**SOURCE_REVISION:** `0a20d83cc0f8dbc834142f1812fe82424f48cd4c`
+**NEW_VALUE:** `78f1309678e753391cfa41aaa8cd2a236aaf6ee3`
+
+### Changes made
+
+The commit carries forward all accepted changes from the previous result (revision 2) and applies the one correction the second review (review_fix.2) requested:
+
+**`src/intelligence/candidates.py`** — Carried forward unchanged from the accepted commit:
+1. `_objective_is_complete` helper (lines 333–337)
+2. COMPLETE-skip dedup filter in the `earlier` list comprehension (line 364)
+3. Recurrence-counter ID derivation in the mint path (lines 385–393)
+
+**`src/intelligence/test_candidate_recurrence.py`** — Carried forward from the accepted commit with two lines removed:
+- Removed `import json` (was line 7 in the accepted version)
+- Removed `from intelligence.candidates import _digest` (was line 18 in the accepted version)
+- No other line changed
+
+### Diff of the correction (the two removed imports)
+
+Compared to the accepted commit `09e16af`, the only differences in the test file are:
+- Line 7 `import json` — removed
+- Line 18 `from intelligence.candidates import _digest` — removed
+
+### Test results
+
+```
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_first_time_candidate_admitted PASSED
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_after_complete_is_visible PASSED
+src/intelligence/test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_during_active_is_linked PASSED
+3 passed in 0.33s
+```
+
+### Verification
+
+- `git diff --name-only SOURCE_REVISION HEAD` → exactly `src/intelligence/candidates.py` and `src/intelligence/test_candidate_recurrence.py`
+- `git status --porcelain` → empty (clean worktree)
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_6460dd702c1c5f401de28dbb811cbb9f DONE
+
+{"target_ref":"refs/heads/main","expected_old":"0a20d83cc0f8dbc834142f1812fe82424f48cd4c","new_value":"78f1309678e753391cfa41aaa8cd2a236aaf6ee3"}

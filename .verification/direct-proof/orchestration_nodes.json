@@ -1,0 +1,45 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "nodes": [
+  {
+   "description_sha256": "sha256:c9d9ba69940271bc952818c7441885a45f20f2943707d7aa5fdaab6ac19dbd76",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_1fbbf8866951dcfd18fde32680cc639f"
+    },
+    "row_sha256": "sha256:3e1b118c5661d929a671abec675d0298c1736de1fdbc0ed59ebaf7033b53e5fa",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_1fbbf8866951dcfd18fde32680cc639f",
+   "node_key": "direct-work",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}

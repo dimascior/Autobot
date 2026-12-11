@@ -1,0 +1,446 @@
+"""Research Fabric launches of work order 7 (2026-12-04), Phases 21 and 22.
+
+One launcher for each validation stage and the production demonstration:
+
+    A  documentation + history (the librarian and the historian)
+    B  documentation + history + source + state
+    C  the defect-oriented six: source, state, runtime, evidence, tester,
+       challenge
+    D  the ten internal streams
+    E  the three browser streams
+    F  all thirteen streams at once, then the engineering action (Phase 22)
+
+Each stage is one objective (stage-<X>.md beside this file), declared
+ORCHESTRATOR_ELEVATED: the Delegator asks its research question with
+REQUEST_RESEARCH, the streams run as ordinary research units on the
+authority path, their packets are grounded and corroborated, and the
+Delegator (and the Engineer, for any unit assessed after a view exists)
+reads the corroboration view. Research spends the objective's research
+budget, never its engineering budget.
+
+    python run_research_stage.py --stage A --baseline SHA --check
+    python run_research_stage.py --stage A --baseline SHA
+
+CODE: the run checkout, C:\\Users\\dimas\\autobot-o19-run, accepted only at
+BASELINE (the series commit that holds the research fabric) with no
+tracked file changed.
+
+INTERPRETER: CPython 3.8.10 only.
+
+CONFIGURATION: one frozen effective file, written before the first step: the
+live root's config.toml with config.local.toml merged one level deep, as the
+runtime reads them; BASELINE's Luna route text over it; and from BASELINE's
+config.toml the browser research route (luna-6-max-browser), the thirteen
+research stream specialists and the [research] table, with this machine's
+paths for the research catalog (sister repositories, the interpreter, the
+scan index, runtime records). [deployment] self_update is refused. The live
+root's files are read, never written.
+
+DATA: the live root, C:\\Users\\dimas\\swarm-coordinator. Research snapshots
+are written under it (research-snapshots).
+
+WALL: two hours; four for stage F (thirteen streams, then a build unit:
+stage D's ten streams at once outran two hours).
+
+A new objective is refused while an objective other than the standing one
+and those named by --allow is active.
+
+RESUME: --resume OBJECTIVE_ID runs the driver again for this stage's own
+objective when the wall stopped it with work in flight. It adds no objective
+and changes no budget; it accepts only the first launch's code and the same
+frozen configuration (its digest must match the first launch's record), and
+records the resume beside the first launch's record:
+
+    python run_research_stage.py --stage B --baseline SHA --resume OBJECTIVE_ID
+"""
+import argparse
+import copy
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-o19-run"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+INTERPRETER = (3, 8, 10)
+ROUTE = "luna-6-max"
+BROWSER_ROUTE = "luna-6-max-browser"
+REALIZATION = "ORCHESTRATOR_ELEVATED"
+STAGES = "ABCDEF"
+BUDGET = [("--max-contracts", 4), ("--max-attempts", 6),
+          ("--max-outside-specialists", 2),
+          ("--max-retention-decisions", 2), ("--max-repairs", 2)]
+WALL_SECONDS = 7200
+# This machine's research surfaces (work order 7, Phase 0's inventory),
+# for the research catalog. Credentials and secrets are never listed.
+RESEARCH_MACHINE = {
+    "interpreter": r"C:\Users\dimas\.pyenv\pyenv-win\versions\3.8.10"
+                   r"\python.exe",
+    "scan_index": r"E:\Users\dimas\autobot-proof-snapshots\scans"
+                  r"\index.jsonl",
+    "runtime_logs": {
+        "gate evidence": r"C:\Users\dimas\Desktop\MythosJustAFable"
+                         r"\.command-gate\evidence",
+        "proof launches": r"E:\Users\dimas\autobot-proof-snapshots"},
+    "repositories": {
+        "AutoSwarm": r"C:\Users\dimas\source\AutoSwarm",
+        "Helios gate": r"C:\Users\dimas\Desktop\MythosJustAFable",
+        "Helios": r"C:\Users\dimas\Desktop\Helios-",
+        "HeliosEvidenceCatalog": r"C:\Users\dimas\Desktop"
+                                 r"\HeliosEvidenceCatalog",
+        "helios-integrity-adapter": r"C:\Users\dimas\Desktop"
+                                    r"\helios-integrity-adapter",
+        "CODEAPI": r"C:\Users\dimas\Desktop\CODEAPI",
+        "codex-handoff": r"C:\Users\dimas\Desktop\codex-handoff",
+        "Codex_claude_devtools": r"C:\Users\dimas\Desktop"
+                                 r"\Codex_claude_devtools",
+        "claude-devtools": r"C:\Users\dimas\claude-devtools",
+        "Akashic": r"C:\Users\dimas\Desktop\Akashic-work",
+        "RAMVISION": r"C:\Users\dimas\RAMVISION_clone"},
+    "interfaces": {
+        "Helios command gate": "every shell command is admitted by a gate"
+                               " file in the pending directory; evidence of"
+                               " each run is kept under .command-gate"
+                               "\\evidence",
+        "CODEAPI bridge": "HTTP on 127.0.0.1 (47338): /term/<id>/read and"
+                          " /write, every request a gated command",
+        "AutoSwarm": "the CLI that starts and collects Autobot's sessions"
+                     " (run, status, result)",
+        "query recipes": "research_query.py: versioned read-only queries"
+                         " over the research snapshot and Git"},
+}
+
+
+def git(*args, raw=False):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout if raw else \
+        proc.stdout.decode("utf-8", "replace").strip()
+
+
+def live_git(*args):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", DATA] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), DATA,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    with open(path, "rb") as fh:
+        return sha256(fh.read())
+
+
+def newest_generation():
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(description="work order 7, research stage")
+parser.add_argument("--stage", required=True, choices=list(STAGES))
+parser.add_argument("--baseline", required=True, metavar="SHA",
+                    help="the full id of the series commit this run uses")
+parser.add_argument("--check", action="store_true")
+parser.add_argument("--allow", action="append", default=[],
+                    metavar="OBJECTIVE_ID",
+                    help="an active objective that may stay active beside"
+                         " this one (one waiting at the authority boundary)")
+parser.add_argument("--resume", default=None, metavar="OBJECTIVE_ID",
+                    help="run the driver again for this stage's active"
+                         " objective (the wall stopped it): no new objective,"
+                         " no budget change")
+opts = parser.parse_args()
+BASELINE = opts.baseline
+if len(BASELINE) != 40 or set(BASELINE) - set("0123456789abcdef"):
+    sys.exit("refused: --baseline is a full commit id")
+if opts.stage == "F":
+    WALL_SECONDS = 14400
+if opts.resume and not re.match(r"^obj-rf%s-\d{14}$" % opts.stage.lower(),
+                                opts.resume):
+    sys.exit("refused: --resume names stage %s's own objective"
+             " (obj-rf%s-<stamp>)" % (opts.stage, opts.stage.lower()))
+OBJECTIVE_FILE = os.path.join(HERE, "stage-%s.md" % opts.stage)
+if not os.path.isfile(OBJECTIVE_FILE):
+    sys.exit("refused: %s is not written" % OBJECTIVE_FILE)
+
+if tuple(sys.version_info[:3]) != INTERPRETER:
+    sys.exit("refused: this is Python %s; the run uses CPython %s only"
+             % (sys.version.split()[0], ".".join(map(str, INTERPRETER))))
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != BASELINE or changed:
+    sys.exit("refused: the run checkout is at %s%s; the run uses only %s as"
+             " committed" % (head, " with tracked files changed"
+                             if changed else "", BASELINE[:12]))
+tree = git("rev-parse", "HEAD^{tree}")
+
+SCRUBBED = sorted(k for k in os.environ
+                  if k.startswith("CLAUDE") or k.startswith("ANTHROPIC_"))
+for _name in SCRUBBED:
+    del os.environ[_name]
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence import launch_identity  # noqa: E402
+from intelligence import problems  # noqa: E402
+from intelligence import research_fabric as rf  # noqa: E402
+from intelligence.cli import _data_paths, main  # noqa: E402
+from intelligence.routing import instruction_identity  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(db_path, query, params=()):
+    db = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc):
+            return []
+        raise
+    finally:
+        db.close()
+
+
+def effective_configuration():
+    """(path, sha256, record): the live root's configuration as the runtime
+    reads it, with BASELINE's Luna route text, and BASELINE's browser
+    research route, research stream specialists and [research] table (this
+    machine's research paths added), written once as canonical JSON under
+    its own hash."""
+    launch_identity.use_effective(None)
+    base = launch_identity.load(DATA)
+    approved = launch_identity.read_config_file(
+        os.path.join(CODE, "config.toml"))
+    text = approved["routing"]["routes"][ROUTE]["developer_instructions"]
+    routes = (base.get("routing") or {}).get("routes") or {}
+    if ROUTE not in routes:
+        sys.exit("refused: the live root's configuration has no route %s"
+                 % ROUTE)
+    if (base.get("deployment") or {}).get("self_update"):
+        sys.exit("refused: [deployment] self_update is on; a research stage"
+                 " publishes nothing")
+    effective = copy.deepcopy(base)
+    effective["routing"]["routes"][ROUTE]["developer_instructions"] = text
+    browser = approved["routing"]["routes"].get(BROWSER_ROUTE)
+    if not isinstance(browser, dict):
+        sys.exit("refused: BASELINE's config.toml has no %s" % BROWSER_ROUTE)
+    effective["routing"]["routes"][BROWSER_ROUTE] = copy.deepcopy(browser)
+    added = []
+    specialists = effective.setdefault("specialists", {})
+    for handle, spec in sorted((approved.get("specialists") or {}).items()):
+        if handle.startswith("research-"):
+            if handle in specialists and specialists[handle] != spec:
+                sys.exit("refused: the live catalog has another %s" % handle)
+            specialists[handle] = copy.deepcopy(spec)
+            added.append(handle)
+    if len(added) != len(rf.STREAMS):
+        sys.exit("refused: BASELINE names %d research specialists, not %d"
+                 % (len(added), len(rf.STREAMS)))
+    research = dict(approved.get("research") or {})
+    research.update(copy.deepcopy(RESEARCH_MACHINE))
+    effective["research"] = research
+    data = launch_identity.canonical_bytes(effective)
+    digest = sha256(data)
+    path = os.path.join(HERE, "effective-config-%s.json" % digest[7:23])
+    if os.path.isfile(path):
+        if file_sha256(path) != digest:
+            sys.exit("refused: %s exists with other bytes" % path)
+    elif not opts.check:
+        with open(path, "xb") as fh:
+            fh.write(data)
+    sources = {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")
+               if os.path.isfile(os.path.join(DATA, name))}
+    browser_text = (browser.get("developer_instructions_extra") or "").strip()
+    return path, digest, {
+        "file": path, "sha256": digest,
+        "base": {"root": DATA, "files": sources,
+                 "rule": "config.toml, config.local.toml merged one level"
+                         " deep (launch_identity.load)"},
+        "overlay": [
+            {"source": "%s:config.toml" % BASELINE,
+             "source_sha256": sha256(git("show", "HEAD:config.toml",
+                                         raw=True)),
+             "keys": ["routing.routes.%s.developer_instructions" % ROUTE,
+                      "routing.routes.%s" % BROWSER_ROUTE]
+                     + ["specialists.%s" % h for h in added]
+                     + ["research"],
+             "text": dict(instruction_identity(
+                 text.replace("\r\n", "\n").replace("\r", "\n").strip()),
+                 route=ROUTE),
+             "browser_extra_sha256": sha256(browser_text.encode("utf-8"))},
+            {"source": "this launcher",
+             "keys": ["research.%s" % k for k in sorted(RESEARCH_MACHINE)],
+             "why": "this machine's research surfaces for the research"
+                    " catalog (work order 7, Phase 0); never a credential"}],
+        "research_specialists": added,
+        "self_update": False,
+        "routing_sha256": sha256(launch_identity.canonical_bytes(
+            effective.get("routing") or {}))}
+
+
+now = datetime.datetime.utcnow()
+active = [row[0] for row in ledger(
+    plan_db, "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+allowed = set(opts.allow) | {problems.STANDING_OBJECTIVE_ID}
+if opts.resume:
+    allowed.add(opts.resume)
+others = [o for o in active if o not in allowed]
+if others and not opts.check:
+    sys.exit("refused: %s is already active, so this would add a second"
+             " objective beside it" % ", ".join(others))
+with open(OBJECTIVE_FILE, "r", encoding="utf-8") as fh:
+    objective = fh.read()
+first = None
+if opts.resume:
+    objective_id = opts.resume
+    if objective_id not in active:
+        sys.exit("refused: %s is not active; there is nothing to resume"
+                 % objective_id)
+    first_path = os.path.join(HERE, "experiment-%s.json" % objective_id)
+    if not os.path.isfile(first_path):
+        sys.exit("refused: %s's first launch has no record here"
+                 % objective_id)
+    with open(first_path, "r", encoding="utf-8") as fh:
+        first = json.load(fh)
+    if first["production"]["code"]["commit"] != head:
+        sys.exit("refused: %s ran on %s; resume it on that code only"
+                 % (objective_id, first["production"]["code"]["commit"]))
+    if first["production"]["workload"]["text_sha256"] != sha256(
+            objective.encode("utf-8")):
+        sys.exit("refused: %s changed since %s's first launch"
+                 % (OBJECTIVE_FILE, objective_id))
+else:
+    objective_id = "obj-rf%s-%s" % (opts.stage.lower(),
+                                    now.strftime("%Y%m%d%H%M%S"))
+    if ledger(plan_db, "SELECT 1 FROM objectives WHERE objective_id = ?",
+              (objective_id,)):
+        sys.exit("refused: %s exists already; launch again" % objective_id)
+questions_before = ledger(plan_db, "SELECT COUNT(*) FROM research_questions")
+config_path, config_sha, config_record = effective_configuration()
+previous = None
+if opts.resume:
+    if config_sha != first["production"]["configuration"]["sha256"]:
+        sys.exit("refused: the configuration digests to %s, not to the first"
+                 " launch's %s" % (config_sha,
+                                   first["production"]["configuration"][
+                                       "sha256"]))
+    closings = sorted(
+        (os.path.getmtime(os.path.join(HERE, name)), name)
+        for name in os.listdir(HERE)
+        if name.startswith("closing-%s-" % opts.stage)
+        and name.endswith(".json"))
+    if not closings:
+        sys.exit("refused: stage %s has no closing record to resume from"
+                 % opts.stage)
+    prev_path = os.path.join(HERE, closings[-1][1])
+    with open(prev_path, "r", encoding="utf-8") as fh:
+        prev_run = json.load(fh).get("run") or {}
+    previous = {"closing": closings[-1][1],
+                "closing_sha256": file_sha256(prev_path),
+                "timed_out": prev_run.get("timed_out"),
+                "stable": prev_run.get("stable"),
+                "in_flight": prev_run.get("in_flight") or []}
+record = {
+    "experiment": "wo7-research-fabric, stage %s (work order 7, Phase %s)"
+                  % (opts.stage, "22" if opts.stage == "F" else "21"),
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the resumed driver's first step"
+                if opts.resume else "before the driver's first step",
+    "active_objectives": active, "allowed_beside": sorted(allowed),
+    "research_questions_before": questions_before[0][0]
+    if questions_before else 0,
+    "live_main": live_git("rev-parse", "refs/heads/main"),
+    "production": {
+        "objective_id": objective_id,
+        "stage": opts.stage,
+        "realization": REALIZATION,
+        "code": {"checkout": CODE, "commit": head, "tree": tree,
+                 "tracked_changes": []},
+        "data_root": DATA,
+        "databases": {"intelligence.db": str(plan_db),
+                      "autobot.db": str(authority_db)},
+        "configuration": config_record,
+        "predecessor_generation": newest_generation(),
+        "workload": {"file": OBJECTIVE_FILE,
+                     "text_sha256": sha256(objective.encode("utf-8"))},
+        "verification": {"flag": "--verify", "scans_dir": SCANS},
+        "orchestration": ["--coordinator", "--orchestrator"],
+        "budget": "unchanged: a resume changes no budget" if opts.resume
+        else {flag[2:].replace("-", "_"): value for flag, value in BUDGET},
+        "research_budget": dict(rf.DEFAULT_BUDGET),
+        "max_wall_seconds": WALL_SECONDS,
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "environment_removed": SCRUBBED,
+        "launcher_sha256": file_sha256(os.path.abspath(__file__)),
+    },
+}
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+if opts.resume:
+    record["resumes"] = {
+        "objective_id": objective_id,
+        "first_record": os.path.basename(first_path),
+        "first_record_sha256": file_sha256(first_path),
+        "previous": previous,
+        "why": "the wall stopped the previous launch with work in flight;"
+               " the same objective, code and configuration continue"}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "experiment-%s-resume-%s.json" % (
+    objective_id, stamp) if opts.resume else "experiment-%s.json"
+    % objective_id)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("experiment recorded: %s" % path)
+
+argv = ["intelligence.cli", "--root", DATA, "--config", config_path,
+        "engineer", "--coordinator", "--orchestrator", "--trace",
+        "--max-wall-seconds", str(WALL_SECONDS),
+        "--verify", "--verify-dir", SCANS,
+        "--report", os.path.join(
+            HERE, "closing-%s-%s%s.json" % (
+                opts.stage, "resume-" if opts.resume else "", stamp))]
+if not opts.resume:
+    for flag, value in BUDGET:
+        argv += [flag, str(value)]
+    argv += ["--realization", REALIZATION]
+    argv += ["--objective-id", objective_id, "--objective", objective]
+sys.argv = argv
+sys.exit(main())

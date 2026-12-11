@@ -1,0 +1,119 @@
+{
+ "counts": {
+  "by_kind": {
+   "NOTICE": 1
+  },
+  "by_mailbox": {
+   "SESSION": 1
+  },
+  "collected": 0,
+  "deliveries": 1,
+  "messages": 1,
+  "notices": 0,
+  "observed_reads": 1
+ },
+ "directions": {
+  "delegator_to_later_session": {
+   "missing": [
+    "a Delegator's run-scope NOTICE copied to a session"
+   ],
+   "shown": false
+  },
+  "session_to_engineer_to_delegator": {
+   "missing": [
+    "a session's QUESTION in the Engineer's mailbox"
+   ],
+   "shown": false
+  }
+ },
+ "document": "mail.json",
+ "failing": [],
+ "generation": "gen:sha256:8451f592a66d9957b5087e6f78184f769e16b4c8a72c8ac8e6bdbe9cb4f149ac",
+ "located": {
+  "facts": {
+   "document": "facts/mail.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/mail"
+  }
+ },
+ "messages": [
+  {
+   "actions": [],
+   "body_sha256": "sha256:3e063fface94549a6a50a452ed4a36d33b8e463a8a5b37cec29228158f6e8615",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "NOT_APPLICABLE"
+   },
+   "collected": [],
+   "deliveries": [
+    [
+     "md_6d91dcce008a6926d499147a81251634",
+     "LIVE",
+     "sha256:3b72420770e3fa2ffa4a0445989e7684b552e9078fd85ca600362b01b4f229eb",
+     "2026-12-02T19:12:10.793Z"
+    ]
+   ],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "NOTICE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "STAGED",
+    "DELIVERED",
+    "OBSERVED_READ"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_04d7a9d47999783c878bb12dbab9530d]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_04d7a9d47999783c878bb12dbab9530d]"
+    }
+   },
+   "mailbox": "SESSION@at_cce10dbd72bd6bf7e2602132c0c67b2c",
+   "message_id": "mm_04d7a9d47999783c878bb12dbab9530d",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": {
+    "id_seen": true,
+    "lines_seen": 1,
+    "lines_total": 1,
+    "prefix": {
+     "bytes": 2536401,
+     "holds": true,
+     "sha256": "sha256:183cb0edbd16375f439136eb6255cd0b95deff788bb69ab81969519a20aac4e7"
+    },
+    "transcript": "sha256:183cb0edbd16375f439136eb6255cd0b95deff788bb69ab81969519a20aac4e7"
+   },
+   "scope": null,
+   "sender": "SYSTEM:TASKFORCE",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_04d7a9d47999783c878bb12dbab9530d"
+    },
+    "row_sha256": "sha256:eb728f0edc61826c6df3a8935d3fecf607389453fc26e4429a8643cfffca268c",
+    "table": "mail_messages"
+   },
+   "status": "OBSERVED_READ"
+  }
+ ],
+ "notices": [],
+ "objective_id": "obj-eng-20261202180811",
+ "package": "scan-package/v1",
+ "unchecked": [],
+ "verdict": "OPEN"
+}

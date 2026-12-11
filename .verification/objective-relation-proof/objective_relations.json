@@ -1,0 +1,68 @@
+{
+ "document": "objective_relations.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203081704",
+ "outcomes": [
+  {
+   "completed_utc": "2026-12-03T12:06:11.398Z",
+   "fulfillment": "COMPLETED_WITH_REJECTED_WORK",
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "required_objectives": []
+  },
+  {
+   "completed_utc": "2026-12-03T09:51:16.890Z",
+   "fulfillment": "FULFILLED",
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "orchestration_id": "run_52276dfa9a507b57ba331b93d5a5f282",
+   "required_objectives": []
+  },
+  {
+   "completed_utc": "2026-12-03T15:10:05.193Z",
+   "fulfillment": "FULFILLED",
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "required_objectives": []
+  }
+ ],
+ "package": "scan-package/v1",
+ "relations": [
+  {
+   "candidate_id": "oc_ff48e109a933fff164a4c81760da796b",
+   "child_objective_id": "obj-cand-c237ab4d7da6e644",
+   "created_utc": "2026-12-03T08:44:16.415Z",
+   "kind": "DISCOVERED_BY",
+   "parent_objective_id": "obj-eng-20261203081704",
+   "relation_id": "or_71416892e0524c7e26b1f2704b6c2f66",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "relation_id": "or_71416892e0524c7e26b1f2704b6c2f66"
+    },
+    "row_sha256": "sha256:635274aba01926342143437ed0558da323ea70b421b7f4266a7d0f6d16c5f3b8",
+    "table": "objective_relations"
+   }
+  },
+  {
+   "candidate_id": "oc_e2781e7bcf21c8c05eb35438af75a7c2",
+   "child_objective_id": "obj-cand-c237ab4d7da6e644",
+   "created_utc": "2026-12-03T12:58:10.835Z",
+   "kind": "DISCOVERED_BY",
+   "parent_objective_id": "obj-eng-20261203123216",
+   "relation_id": "or_52947d1743e209659e687f3a75af1b76",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "relation_id": "or_52947d1743e209659e687f3a75af1b76"
+    },
+    "row_sha256": "sha256:8a6d13c7dd711b7252a9dd3d149a9211694fa4502e3b30ffbd4fa28b62216cc8",
+    "table": "objective_relations"
+   }
+  }
+ ]
+}

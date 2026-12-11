@@ -1,0 +1,37 @@
+{
+ "id": "D-TF-117",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 21 and 22: a demonstration keeps its original record; what supports a seat now follows the review that governs that exact result.",
+ "commit": "baefcd588a56f760eba6f641c863f450a1279d1c",
+ "era_start_utc": "2026-12-04T08:36:29.337Z",
+ "era_basis": "The start of ln_ebe731988a78bb010d2702315cef7f66 (code dacc2f1), the first launch whose code holds this commit.",
+ "requirement": "Each demonstration's current support is derived from the review that governs exactly its result: SUPPORTED (accepted), REJECTED_BY_REVIEW, SUPERSEDED (replaced without a rejection) or UNREVIEWED. SUPPORTED, UNREVIEWED and SUPERSEDED count toward a seat; a rejected result does not. A seat's current support is its independent counted demonstrations (one per sequence and per unit of work). When an ESTABLISHED seat falls below the threshold, the roster moves it back to RETAINED, with the cause support_below_threshold. The demonstration's own record is never rewritten.",
+ "mechanism": [
+  {"path": "src/intelligence/seat_support.py",
+   "commit_contains": "def demonstration_support(plan, ro, roster, demo):"},
+  {"path": "src/intelligence/seat_support.py",
+   "commit_contains": "def seat_support(plan, ro, roster, seat):"},
+  {"path": "src/intelligence/workforce.py",
+   "commit_contains": "(\"ESTABLISHED\", \"RETAINED\"): \"support_below_threshold\","}
+ ],
+ "tests": [
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_an_unreviewed_result_supports_its_seat",
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_an_accepted_result_is_supported",
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_a_result_its_review_rejected_supports_nothing",
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_a_held_result_supports_nothing",
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_work_the_plan_replaced_without_a_rejection_still_counts",
+  "tests/autobot/test_seat_support.py::DemonstrationSupportTests::test_the_demonstrations_own_record_is_never_rewritten",
+  "tests/autobot/test_seat_support.py::SeatSupportTests::test_the_support_names_its_establishment",
+  "tests/autobot/test_seat_support.py::SeatSupportTests::test_a_rejected_result_is_support_lost",
+  "tests/autobot/test_seat_support.py::SeatSupportTests::test_the_same_facts_give_the_same_support"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "DEMONSTRATION_CURRENT_SUPPORT", "era_basis": "event_recorded"},
+  {"check": "SEAT_CURRENT_SUPPORT", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "DEMONSTRATION_CURRENT_SUPPORT: no support change was recorded before the era, so there is nothing to read: OPEN. SEAT_CURRENT_SUPPORT reads every established seat, dated by its establishment: the three established before the era (ts_6a26de82, ts_12f6e0b0, ts_2dc12c03) count 38, 27 and 3 supported demonstrations now, at or above the threshold of 3: PASS.",
+  "after": "Every support change recorded since launch A (the architecture seat ts_b6f1c94d falling from 1 accepted and 2 rejected designs to 1 counted) recomputes from the reviews that govern each demonstration: both PASS."
+ }
+}

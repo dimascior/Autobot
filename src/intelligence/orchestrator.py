@@ -40,6 +40,7 @@ a model behind the same seam.
 
 import hashlib
 import json
+import sqlite3
 
 from autobot.planning_view import build_orchestrator_view, enrich_view
 from autobot.work_profile import VALID_PROFILES
@@ -71,6 +72,21 @@ ORCHESTRATOR_DECISION_CLASSES = frozenset({
     "RETRY_UNIT",
     "REVISE_UNIT",
     "RETIRE_UNIT",
+    # Its mail (PROP-40, DEC-50): send, answer, renew or withdraw a
+    # notice; acknowledge with a reason; forward to the Engineer with the
+    # message's provenance. Every message is closed by one.
+    "SEND_MESSAGE",
+    "ACKNOWLEDGE",
+    "FORWARD_MESSAGE",
+    # Work order 2026-12-02, phase 10: a finding of the run reveals work
+    # outside its objective. The decision proposes an ObjectiveCandidate
+    # (candidates.py); deterministic admission decides what becomes of it.
+    "PROPOSE_OBJECTIVE",
+    # Work order 7: a research question fanned out to research streams. It
+    # records a ResearchQuestion and one research unit per stream; what
+    # they report reaches the Delegator and the Engineer as a
+    # CorroborationView (research_fabric). It authorizes nothing.
+    "REQUEST_RESEARCH",
     # Compatibility aliases (v1 → v2 mapping)
     "CREATE_WORKSTREAM",
     "SET_WORK_PROFILE",
@@ -113,6 +129,32 @@ def _decision_digest(decision):
     """Deterministic identity for an orchestration decision."""
     canonical = json.dumps(decision, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _plans_refused_unit(decision, refused):
+    """Whether a decision creates a unit the batch's budget projection
+    refused, or adds an edge to or from one."""
+    cls = decision.get("class")
+    if cls in ("CREATE_NODE", "CREATE_WORKSTREAM", "REQUEST_REVIEW"):
+        return (decision.get("node_key")
+                or decision.get("workstream_key")) in refused
+    if cls in ("ADD_EDGE", "ADD_DEPENDENCY"):
+        return bool({decision.get("source_node"),
+                     decision.get("target_node"),
+                     decision.get("review_of")} & refused)
+    return False
+
+
+def _projection_refusal(decision, projection):
+    """PROP-36: the result of a decision the budget projection refused."""
+    return {"decision_id": "orc_" + _decision_digest(decision)[:32],
+            "class": decision.get("class"),
+            "node_key": decision.get("node_key")
+            or decision.get("workstream_key"),
+            "status": "REFUSED",
+            "projection_id": projection["projection_id"],
+            "reason": "the budget projection refused this plan: %s"
+                      % projection["reason"]}
 
 
 def _taskforce_digest_input(taskforce):
@@ -364,23 +406,156 @@ def validate_orchestration_decision(decision):
                 and decision["description"].strip()):
             raise OrchestrationDecisionError(
                 "REVISE_UNIT requires the new description")
+    elif cls == "SEND_MESSAGE":
+        if decision.get("withdraws") or decision.get("renews"):
+            return decision
+        if decision.get("kind") not in ("NOTICE", "QUESTION", "ANSWER"):
+            raise OrchestrationDecisionError(
+                "SEND_MESSAGE requires kind NOTICE, QUESTION or ANSWER")
+        if not (isinstance(decision.get("body"), str)
+                and decision["body"].strip()):
+            raise OrchestrationDecisionError("SEND_MESSAGE requires a body")
+        if not (decision.get("in_reply_to") or decision.get("to") ==
+                "ENGINEER" or decision.get("scope") in ("unit", "line",
+                                                        "run")):
+            raise OrchestrationDecisionError(
+                "SEND_MESSAGE requires in_reply_to, to ENGINEER, or a scope"
+                " (unit, line or run)")
+    elif cls == "ACKNOWLEDGE":
+        ids = decision.get("message_ids")
+        if not (isinstance(ids, list) and ids):
+            raise OrchestrationDecisionError(
+                "ACKNOWLEDGE requires message_ids")
+        if not (isinstance(decision.get("reason"), str)
+                and decision["reason"].strip()):
+            raise OrchestrationDecisionError("ACKNOWLEDGE requires a reason")
+    elif cls == "FORWARD_MESSAGE":
+        if not (isinstance(decision.get("message_id"), str)
+                and decision["message_id"].strip()):
+            raise OrchestrationDecisionError(
+                "FORWARD_MESSAGE requires message_id")
+        if not (isinstance(decision.get("reason"), str)
+                and decision["reason"].strip()):
+            raise OrchestrationDecisionError(
+                "FORWARD_MESSAGE requires a reason")
+    elif cls == "PROPOSE_OBJECTIVE":
+        from .candidates import CandidateError, validate as validate_candidate
+        candidate = decision.get("candidate")
+        if not isinstance(candidate, dict):
+            raise OrchestrationDecisionError(
+                "PROPOSE_OBJECTIVE requires the candidate")
+        try:
+            validate_candidate(dict(
+                candidate, parent_objective_id=decision.get("objective_id")
+                or candidate.get("parent_objective_id") or "unbound"))
+        except CandidateError as exc:
+            raise OrchestrationDecisionError("PROPOSE_OBJECTIVE: %s" % exc)
+    elif cls == "REQUEST_RESEARCH":
+        from .research_fabric import ResearchError, validate_request
+        try:
+            validate_request(decision)
+        except ResearchError as exc:
+            raise OrchestrationDecisionError("REQUEST_RESEARCH: %s" % exc)
     return decision
 
 
-def validate_orchestration_decisions(decisions, lenient=False):
-    """Validate a batch of orchestration decisions.
+def validate_orchestration_decisions(decisions):
+    """Validate a batch of orchestration decisions; the first that is not
+    well formed raises."""
+    return [validate_orchestration_decision(d) for d in decisions]
 
-    With lenient=True, skip individual invalid decisions instead of
-    raising. The production Opus Orchestrator uses lenient mode
-    because the model may produce structurally imperfect output."""
-    validated = []
-    for d in decisions:
+
+def decision_problem(decision):
+    """Why one decision is not well formed, or None (D-TF-109)."""
+    try:
+        validate_orchestration_decision(decision)
+    except (OrchestrationDecisionError, AttributeError, TypeError,
+            ValueError) as exc:
+        return str(exc) or type(exc).__name__
+    return None
+
+
+def mark_malformed(decisions):
+    """D-TF-109: a model's answer as it is recorded. A decision that is not
+    well formed stays in it, marked with the reason, and the application
+    refuses it; before, it was dropped here: no record held it, and the
+    Delegator, asked once per organizational state, was never told."""
+    out = []
+    for decision in decisions:
+        # The mark is this function's word, never the model's.
+        decision = {k: v for k, v in decision.items() if k != "malformed"}
+        problem = decision_problem(decision)
+        out.append(dict(decision, malformed=problem) if problem
+                   else decision)
+    return out
+
+
+def _malformed_refusal(decision):
+    """The result of a decision that is not well formed."""
+    return {"decision_id": "orc_" + _decision_digest(decision)[:32],
+            "class": decision.get("class"),
+            "node_key": decision.get("node_key")
+            or decision.get("workstream_key"),
+            "status": "REFUSED", "malformed": True,
+            "reason": "not well formed: %s" % decision["malformed"]}
+
+
+# How many of a run's refusals are shown, and how many distinct ones may ask
+# the Delegator again: a model that keeps writing new malformed decisions is
+# not asked without end.
+REFUSALS_SHOWN = 10
+REFUSALS_ASKED = 10
+
+
+def refused_decisions(plan, run, limit=REFUSALS_SHOWN):
+    """D-TF-109: one run's decisions that were not applied and that no
+    proposal row and no budget projection states, newest first, each
+    distinct refusal (its class, unit and reason) once. ``asks`` is set on
+    those that ask the Delegator again, the first ten of them: a malformed
+    decision, a repair that names no unit of the run, and a refused
+    objective candidate, since nothing else of the run's state changes when
+    one is refused."""
+    if plan is None or run is None:
+        return []
+    found, asked = {}, 0
+    for row in plan.conn.execute(
+            "SELECT objectives, application_results, recorded_utc FROM"
+            " orchestration_reasoning WHERE application_results IS NOT NULL"
+            " AND recorded_utc >= ? ORDER BY orchestration_cycle_id",
+            (run.get("created_utc") or "",)).fetchall():
         try:
-            validated.append(validate_orchestration_decision(d))
-        except OrchestrationDecisionError:
-            if not lenient:
-                raise
-    return validated
+            objectives = json.loads(row["objectives"] or "[]")
+            results = json.loads(row["application_results"] or "[]")
+        except ValueError:
+            continue
+        if run.get("objective_id") not in (objectives or []):
+            continue
+        for r in results if isinstance(results, list) else []:
+            if not isinstance(r, dict) or r.get("status") not in (
+                    "REFUSED", "SKIPPED", "UNKNOWN") or \
+                    r.get("proposal_id") or r.get("projection_id"):
+                continue
+            unit = r.get("node_key") or r.get("node_id")
+            reason = r.get("reason") or r.get("note") or r["status"]
+            refusal_id = "rf_" + _decision_digest(
+                {"class": r.get("class"), "unit": unit,
+                 "reason": reason})[:32]
+            if refusal_id in found:
+                continue
+            asks = bool(r.get("malformed")) or r.get("class") in (
+                "PROPOSE_OBJECTIVE", "RETRY_UNIT", "REVISE_UNIT",
+                "RETIRE_UNIT")
+            if asks:
+                asked += 1
+            found[refusal_id] = {
+                "proposal_id": refusal_id, "class": r.get("class"),
+                "node_key": unit, "reason": reason,
+                "decided_utc": row["recorded_utc"],
+                "asks": asks and asked <= REFUSALS_ASKED}
+    # Those that ask stay in the view: one leaving it would ask again.
+    newest = list(reversed(list(found.values())))
+    kept = [r["proposal_id"] for r in newest if not r["asks"]][:limit]
+    return [r for r in newest if r["asks"] or r["proposal_id"] in kept]
 
 
 class OrchestratorPolicy:
@@ -457,7 +632,17 @@ class OrchestratorPlanningView:
                  authority_bindings=None, engineering_bindings=None,
                  project_bindings=None, node_outputs=None,
                  unit_outcomes=None, refusals=None, open_problems=None,
-                 closing=False):
+                 closing=False, mail=None, follow_on=None, research=None):
+        # Work order 7: the run's research questions as compact
+        # corroboration views, with research capacity and budget.
+        self.research = dict(research or {})
+        # PROP-34, PROP-40: the run's mailbox (each open message) and the
+        # notices the Delegator has in effect, with the time each has left.
+        self.mail = dict(mail or {})
+        # Work order 2026-12-02, phase 10: the objective candidates already
+        # proposed from this run's objective, and what admission made of
+        # them.
+        self.follow_on = list(follow_on or [])
         self.objectives = list(objectives)
         self.projects = list(projects)
         self.taskforce = dict(taskforce_state) if taskforce_state else {}
@@ -528,12 +713,16 @@ class OrchestratorPlanningView:
             refusals=self.refusals,
             open_problems=self.open_problems,
             closing=self.closing,
+            mail=self.mail,
+            follow_on=self.follow_on,
+            research=self.research,
         )
 
     def to_dict(self):
         """Plain-data representation for the reasoning seam."""
-        return {
+        data = {
             "role": ORCHESTRATOR_ROLE,
+            "mail": self.mail,
             "objectives": self.objectives,
             "projects": self.projects,
             "taskforce": self.taskforce,
@@ -557,6 +746,15 @@ class OrchestratorPlanningView:
             "open_problems": self.open_problems,
             "closing": self.closing,
         }
+        # Only when there are any: a view without candidates is shown, and
+        # digested, exactly as before.
+        if self.follow_on:
+            data["follow_on"] = self.follow_on
+        if self.research.get("views") or any(
+                (self.research.get("capacity") or {}).get(k, {}).get(
+                    "capacity") for k in ("INTERNAL", "BROWSER")):
+            data["research"] = self.research
+        return data
 
 
 class OrchestratorService:
@@ -598,8 +796,9 @@ class OrchestratorService:
         outcomes = _outcome_digest_input(view.unit_outcomes)
         if outcomes:
             state["unit_outcomes"] = outcomes
+        # D-TF-109: a refusal that only informs (asks False) asks nobody.
         refusals = sorted(r.get("proposal_id", "") for r in view.refusals
-                          if isinstance(r, dict))
+                          if isinstance(r, dict) and r.get("asks", True))
         if refusals:
             state["refusals"] = refusals
         # DEC-33, DEC-36: a change in the run's open engineering problems,
@@ -611,6 +810,37 @@ class OrchestratorService:
             state["open_problems"] = problems
         if view.closing:
             state["closing"] = True
+        # PROP-36 (DEC-46): a budget projection asks the Delegator once. A
+        # refused plan created nothing, so without this the state would be
+        # unchanged and the Delegator never shown why. Only when present.
+        projections = sorted(
+            p.get("projection_id", "") for r in view.runs
+            if isinstance(r, dict) for p in (r.get("projections") or []))
+        if projections:
+            state["projections"] = projections
+        # PROP-40 (I-9, I-16): each open message by its id, so a new message
+        # asks the Delegator once (its delivery, QUEUED to DELIVERED, keeps
+        # it open and asks nobody again); a pace or deadline signal is one
+        # message, sent once (PROP-33). Only when present.
+        mail = sorted(m.get("message_id", "")
+                      for m in (view.mail or {}).get("messages") or []
+                      if isinstance(m, dict))
+        if mail:
+            state["mail"] = mail
+        # Phase 10: a candidate's admission (MINTED, LINKED, REFUSED) asks
+        # the Delegator once. Only when present.
+        follow_on = sorted((c.get("candidate_id", ""), c.get("status", ""))
+                           for c in getattr(view, "follow_on", []) or []
+                           if isinstance(c, dict))
+        if follow_on:
+            state["follow_on"] = follow_on
+        # Work order 7: a new corroboration view (a packet arrived) asks the
+        # Delegator once. Only when present.
+        research = sorted(v.get("view_id", "") for v in (
+            getattr(view, "research", {}) or {}).get("views") or []
+            if isinstance(v, dict))
+        if research:
+            state["research"] = research
         return _decision_digest(state)
 
     def _digest_state(self, view):
@@ -670,6 +900,19 @@ class OrchestratorService:
             "taskforce": _taskforce_digest_input(view.taskforce),
         })
 
+    def _answer(self, view, objectives):
+        """The policy's decisions as they are recorded. A model's answer
+        (lenient_validation) keeps a malformed decision, marked (D-TF-109);
+        another policy's raises."""
+        decisions = self.policy.interpret(view)
+        if not decisions:
+            return decisions
+        _backfill_context(decisions, objectives)
+        if self.policy.lenient_validation:
+            return mark_malformed(
+                [d for d in decisions if isinstance(d, dict)])
+        return validate_orchestration_decisions(decisions)
+
     def run_cycle(self, objectives, projects, taskforce_state, **kwargs):
         """One orchestration cycle.
 
@@ -705,19 +948,9 @@ class OrchestratorService:
                 already_applied = existing.get("application_results") \
                     is not None
             else:
-                decisions = self.policy.interpret(view)
-                if decisions:
-                    _backfill_context(decisions, objectives)
-                    decisions = validate_orchestration_decisions(
-                        decisions,
-                        lenient=self.policy.lenient_validation)
+                decisions = self._answer(view, objectives)
         else:
-            decisions = self.policy.interpret(view)
-            if decisions:
-                _backfill_context(decisions, objectives)
-                decisions = validate_orchestration_decisions(
-                    decisions,
-                    lenient=self.policy.lenient_validation)
+            decisions = self._answer(view, objectives)
 
         delegate = []
         for project in projects:
@@ -818,10 +1051,22 @@ class OrchestrationApplicator:
     """
 
     def __init__(self, plan, orchestration_id=None, ro=None, store=None,
-                 context=None):
+                 context=None, reasoning_digest=None, router=None,
+                 mail_reasoning_id=None):
         self.plan = plan
         self.orchestration_id = orchestration_id
         self._ro = ro
+        # PROP-40: the mail router the Delegator's mail goes through (the
+        # driver's, which knows the names no message may carry, I-37).
+        self._router = router
+        # The record naming the mail this cycle's Delegator was shown
+        # (mail_reasoning): every mail action these decisions take is
+        # recorded under it.
+        self._mail_reasoning = mail_reasoning_id
+        # The Delegator cycle these decisions came from (its recorded
+        # reasoning's input digest): what a declared part names as the
+        # reasoning that created it (PROP-36).
+        self._reasoning = reasoning_digest
         # The content store, read for a unit outcome's reason in words
         # (the receipt's missing evidence); outcomes derive without it.
         self._store = store
@@ -841,7 +1086,9 @@ class OrchestrationApplicator:
         with its gaps named. A research unit no accepting review covers is
         named unreviewed instead of holding the run open (I-21, §22.10);
         one its review rejected, and a unit whose session admitted no
-        command, are named the same way (B21)."""
+        command, are named the same way (B21). A run with a unit verified
+        and awaiting publication authority is not ended: it waits
+        (status WAITING, D-TF-92)."""
         from . import outcomes as units
         from .closure import DONE_NODE_STATES
         from .problems import stuck_outcomes
@@ -850,6 +1097,17 @@ class OrchestrationApplicator:
         if run is None or run.get("status") != "ACTIVE":
             return {"status": "SKIPPED", "reason": "the run is not active"}
         nodes = self.plan.orchestration_nodes(run_id)
+        # D-TF-92 (O19): a unit whose verified candidate waits for a
+        # publication permit is not stuck. The run waits at the authority
+        # boundary: nothing of it is retired and it does not complete.
+        waits = units.publication_waits(self.plan, self._ro, nodes,
+                                        self._store)
+        if waits:
+            return {"status": "WAITING", "authority_waits": waits,
+                    "reason": "%d unit(s) verified, awaiting publication"
+                              " authority: %s" % (len(waits), ", ".join(
+                                  w.get("node_key") or w["node_id"]
+                                  for w in waits))}
         stuck = {o["node_id"]: o for o in stuck_outcomes(
             self.plan, self._ro, nodes, self._context)}
         retired = []
@@ -898,18 +1156,54 @@ class OrchestrationApplicator:
         Builds a symbolic→database ID mapping as it goes so that
         BIND_NODE_TO_PROJECT and SET_NODE_* decisions can reference
         nodes and projects by the symbolic IDs the model assigned
-        in earlier CREATE_NODE / CREATE_PROJECT decisions."""
+        in earlier CREATE_NODE / CREATE_PROJECT decisions.
+
+        PROP-36 (DEC-46): a batch that plans contract units is admitted
+        only on a budget projection of the run's whole declared work graph.
+        Refused, none of the batch's new units is created, nor any edge to
+        or from one, and each says why.
+
+        A decision marked malformed (D-TF-109) is refused with its reason
+        and plans nothing."""
         self._batch_refs = {}
+        projection = self._project(
+            [normalize_decision(d) for d in decisions
+             if not d.get("malformed")], now)
+        refused = set(projection["new_units"]) \
+            if projection and projection["verdict"] == "REFUSED" else set()
         results = []
         for decision in decisions:
             normalized = normalize_decision(decision)
+            if normalized.get("malformed"):
+                results.append(_malformed_refusal(normalized))
+                continue
             self._resolve_batch_refs(normalized)
-            result = self._apply_one(normalized, now)
+            if refused and _plans_refused_unit(normalized, refused):
+                result = _projection_refusal(normalized, projection)
+            else:
+                result = self._apply_one(normalized, now)
+                if projection and result.get("status") == "CREATED" and \
+                        result.get("node_key") in projection["new_units"]:
+                    result["projection_id"] = projection["projection_id"]
             self._capture_batch_refs(normalized, result)
             results.append(result)
         self._batch_refs = {}
         self._file_assessment_requests(results, now)
         return results
+
+    def _project(self, decisions, now):
+        """The batch's budget projection (PROP-36), recorded; None when it
+        plans no contract unit or there is no run to plan in."""
+        orch_id = self.orchestration_id
+        if not orch_id or not hasattr(self.plan, "orchestration_run"):
+            return None
+        run = self.plan.orchestration_run(orch_id)
+        if run is None or not run.get("objective_id"):
+            return None
+        from . import parts
+        return parts.project_decomposition(
+            self.plan, self._ro, run, decisions, now,
+            reasoning=self._reasoning)
 
     def _file_assessment_requests(self, results, now):
         """PROP-2: every contract unit this batch created gets exactly one
@@ -923,6 +1217,27 @@ class OrchestrationApplicator:
         from .engineer import (
             assessment_request, file_assessment_request, unit_inputs)
         for result in results:
+            # Work order 7: each research unit a REQUEST_RESEARCH created is
+            # a contract unit too, assessed like any other.
+            if result.get("class") == "REQUEST_RESEARCH" and \
+                    result.get("status") in ("CREATED", "EXISTS"):
+                fresh = set(result.get("units_created") or [])
+                filed = []
+                for node_id, key in zip(result.get("node_ids") or [],
+                                        result.get("node_keys") or []):
+                    if key not in fresh:
+                        continue
+                    node = self.plan.orchestration_node(node_id)
+                    if node is None:
+                        continue
+                    request = assessment_request(
+                        node, unit_inputs(self.plan, node))
+                    with self.plan.transaction() as cur:
+                        file_assessment_request(self.plan, cur, request, now)
+                    filed.append(request["request_id"])
+                if filed:
+                    result["engineering_request_ids"] = filed
+                continue
             if result.get("class") not in ("CREATE_NODE", "REQUEST_REVIEW") \
                     or result.get("status") != "CREATED":
                 continue
@@ -1048,8 +1363,244 @@ class OrchestrationApplicator:
                 decision, decision_id, now)
         elif cls in ("RETRY_UNIT", "REVISE_UNIT", "RETIRE_UNIT"):
             return self._apply_unit_decision(cls, decision, decision_id, now)
+        elif cls == "SEND_MESSAGE":
+            return self._apply_send_message(decision, decision_id, now)
+        elif cls == "ACKNOWLEDGE":
+            return self._apply_acknowledge(decision, decision_id, now)
+        elif cls == "FORWARD_MESSAGE":
+            return self._apply_forward(decision, decision_id, now)
+        elif cls == "PROPOSE_OBJECTIVE":
+            return self._apply_propose_objective(decision, decision_id, now)
+        elif cls == "REQUEST_RESEARCH":
+            return self._apply_research_request(decision, decision_id, now)
         return {"decision_id": decision_id, "class": cls,
                 "status": "UNKNOWN"}
+
+    def _apply_research_request(self, decision, decision_id, now,
+                                created_by="ORCHESTRATOR"):
+        """REQUEST_RESEARCH (work order 7): record one ResearchQuestion and
+        create one research unit per requested stream. Each unit is an
+        ordinary TASK_CONTRACT unit (work profile RESEARCH, capability
+        research, the stream's role), so its stream session runs on the
+        authority path like any other. The question's identity is a digest
+        of the objective, the run, the question, its subquestions and its
+        streams: the same request again (a replay, or the same intent after
+        a restart) converges on the same question and the same units. The
+        research budget decides whether a new question fits; the
+        engineering budget is never spent on research."""
+        from . import research_fabric as rf
+        from .proposals_util import canonical_json_digest
+        orch_id = self.orchestration_id or decision.get("orchestration_id")
+        refusal = {"decision_id": decision_id, "class": "REQUEST_RESEARCH",
+                   "status": "REFUSED"}
+        run = self.plan.orchestration_run(orch_id) \
+            if orch_id and hasattr(self.plan, "orchestration_run") else None
+        if run is None or not run.get("objective_id"):
+            refusal["reason"] = "REQUEST_RESEARCH needs a run to research in"
+            return refusal
+        try:
+            request = rf.validate_request(decision)
+        except rf.ResearchError as exc:
+            refusal["reason"] = str(exc)
+            return refusal
+        objective_id = run["objective_id"]
+        _bid, budget = rf.budget(self.plan, objective_id)
+        qid = rf.question_id_of(rf.question_payload(
+            objective_id, orch_id, request, _bid))
+        existing = rf.question(self.plan, qid)
+        if existing is None:
+            why = rf.budget_refusal(self.plan, objective_id, request)
+            if why:
+                refusal["reason"] = "the research budget refused it: %s" % why
+                refusal["question_key"] = request["question_key"]
+                return refusal
+        created, keys, ids = [], [], []
+        with self.plan.transaction() as cur:
+            question_id, fresh = rf.record_question(
+                self.plan, cur, objective_id, orch_id, request, created_by,
+                decision_id, now)
+        row = rf.question(self.plan, question_id)
+        with self.plan.transaction() as cur:
+            for stream_id in request["streams"]:
+                stream = rf.STREAMS_BY_ID[stream_id]
+                key = rf.unit_key(request["question_key"], stream_id)
+                node_id = "nd_" + canonical_json_digest({
+                    "run": orch_id, "key": key})[:32]
+                if self.plan.orchestration_node(node_id) is None:
+                    created.append(key)
+                self.plan.create_orchestration_node(
+                    cur, node_id, orch_id, key, now,
+                    title="%s: %s" % (stream["theme"],
+                                      request["question"][:80]),
+                    description=rf.unit_description(row, stream_id),
+                    work_profile="RESEARCH",
+                    organizational_role=stream["role"],
+                    realization_kind="TASK_CONTRACT",
+                    capability=rf.CAPABILITY,
+                    created_by_decision=decision_id)
+                rf.record_unit(cur, node_id, question_id, stream_id, key,
+                               now)
+                keys.append(key)
+                ids.append(node_id)
+        return {"decision_id": decision_id, "class": "REQUEST_RESEARCH",
+                "status": "CREATED" if fresh else "EXISTS",
+                "question_id": question_id,
+                "question_key": request["question_key"],
+                "budget_id": _bid, "node_keys": keys, "node_ids": ids,
+                "units_created": created,
+                "note": "research budget %s: %s" % (
+                    _bid, ", ".join("%s %s" % (k, v) for k, v in sorted(
+                        budget["limits"].items())))}
+
+    def _apply_propose_objective(self, decision, decision_id, now):
+        """PROPOSE_OBJECTIVE (work order 2026-12-02, phase 10): the
+        Delegator records an ObjectiveCandidate from findings of its own
+        run. It creates no work and no objective; deterministic admission
+        (``candidates.admit_candidates``) decides what becomes of it."""
+        from . import candidates
+        run = self.plan.orchestration_run(self.orchestration_id) \
+            if self.orchestration_id else None
+        parent = (run or {}).get("objective_id") \
+            or decision.get("objective_id")
+        candidate = dict(decision.get("candidate") or {},
+                         parent_objective_id=parent)
+        try:
+            row = candidates.propose(
+                self.plan, candidate, "ORCHESTRATOR",
+                "orchestration:%s" % (self._reasoning or decision_id), now)
+        except candidates.CandidateError as exc:
+            return {"decision_id": decision_id, "class": "PROPOSE_OBJECTIVE",
+                    "status": "REFUSED", "reason": str(exc)}
+        return {"decision_id": decision_id, "class": "PROPOSE_OBJECTIVE",
+                "status": "APPLIED", "candidate_id": row["candidate_id"]}
+
+    # -- mail (PROP-40, DEC-50) ------------------------------------------
+    def _mail(self):
+        if self._router is None:
+            from . import mail
+            self._router = mail.Router(self.plan)
+        return self._router
+
+    def _apply_send_message(self, decision, decision_id, now):
+        """SEND_MESSAGE: the Delegator answers a message (``in_reply_to``,
+        to its sender), asks the Engineer (``to`` ENGINEER), tells a scope a
+        NOTICE or QUESTION (``scope`` unit by node key, line by
+        "capability:role", or run), or renews or withdraws its notice. An
+        answer closes the message it answers. The router refuses what the
+        policy forbids, with the reason."""
+        from . import mail
+        router = self._mail()
+        run_id = self.orchestration_id
+        sender = mail.principal("ORCHESTRATOR", run_id)
+        result = {"decision_id": decision_id, "class": "SEND_MESSAGE"}
+        try:
+            if decision.get("withdraws"):
+                router.withdraw(now, sender, decision["withdraws"],
+                                decision.get("reason") or decision.get(
+                                    "body"))
+                return dict(result, status="APPLIED",
+                            note="notice %s withdrawn"
+                                 % decision["withdraws"])
+            if decision.get("renews"):
+                until = router.renew(now, sender, decision["renews"])
+                return dict(result, status="APPLIED",
+                            note="notice %s renewed until %s"
+                                 % (decision["renews"], until))
+        except mail.MailError as exc:
+            return dict(result, status="REJECTED", note=str(exc))
+        kind, body = decision.get("kind") or "ANSWER", decision["body"]
+        replied = None
+        extra = {"requires_response": decision.get("requires_response")
+                 if isinstance(decision.get("requires_response"), bool)
+                 else None,
+                 "subject": decision.get("subject")
+                 if isinstance(decision.get("subject"), str) else None,
+                 "reasoning_id": self._mail_reasoning,
+                 "origin": {"kind": "decision", "decision_id": decision_id,
+                            "reasoning_id": self._mail_reasoning}}
+        if decision.get("in_reply_to"):
+            replied = self.plan.conn.execute(
+                "SELECT * FROM mail_messages WHERE message_id = ? AND"
+                " mailbox = ?", (decision["in_reply_to"], sender)).fetchone() \
+                if mail._has_tables(self.plan) else None
+            if replied is None:
+                return dict(result, status="REJECTED",
+                            note="no message %s in this run's mailbox"
+                                 % decision["in_reply_to"])
+            # The router sends a reply to whoever sent the message (a
+            # forward's first sender) and disposes of it (RESPONDED).
+            out = router.send(now, sender, kind, body,
+                              in_reply_to=replied["message_id"],
+                              action="ANSWER", **extra)
+        elif decision.get("to") == "ENGINEER":
+            run = self.plan.orchestration_run(run_id) or {}
+            out = router.send(now, sender, kind, body,
+                              recipient=mail.principal(
+                                  "ENGINEER", run.get("objective_id")),
+                              **extra)
+        else:
+            scope, target = decision.get("scope"), decision.get("target")
+            if scope == "unit":
+                node = next((n for n in self.plan.orchestration_nodes(run_id)
+                             if n.get("node_key") == target), None)
+                if node is None:
+                    return dict(result, status="REJECTED",
+                                note="no unit %r in this run" % (target,))
+                target = node["node_id"]
+            elif scope == "line":
+                target = "%s:%s" % (run_id, target)
+            elif scope == "run":
+                target = run_id
+            out = router.send(now, sender, kind, body, scope=scope,
+                              target=target, **extra)
+        if out["refused"] and not [m for m in out["messages"]]:
+            return dict(result, status="REJECTED", note=out["refused"])
+        return dict(result, status="REJECTED" if out["refused"] and len(
+            out["messages"]) == 1 else "APPLIED",
+            messages=out["messages"], notice_id=out["notice_id"],
+            note=out["refused"])
+
+    def _apply_acknowledge(self, decision, decision_id, now):
+        """ACKNOWLEDGE: close messages of this run's mailbox with a reason
+        and no action."""
+        from . import mail
+        router = self._mail()
+        mailbox = mail.principal("ORCHESTRATOR", self.orchestration_id)
+        open_ids = {m["message_id"] for m in router.mailbox(mailbox)}
+        closed, refused = [], []
+        for mid in decision["message_ids"]:
+            if mid in open_ids:
+                router.close(now, mid, mail.ACKNOWLEDGED, decision["reason"],
+                             actor=mailbox,
+                             reasoning_id=self._mail_reasoning)
+                closed.append(mid)
+            else:
+                refused.append(mid)
+        return {"decision_id": decision_id, "class": "ACKNOWLEDGE",
+                "status": "APPLIED" if closed else "REJECTED",
+                "closed": closed,
+                "note": "not open in this run's mailbox: %s"
+                        % ", ".join(refused) if refused else None}
+
+    def _apply_forward(self, decision, decision_id, now):
+        """FORWARD_MESSAGE: a message of this run's mailbox goes on to the
+        Engineer of its objective, with its provenance (mail.forward): the
+        original stays as it was and becomes FORWARDED."""
+        from . import mail
+        router = self._mail()
+        sender = mail.principal("ORCHESTRATOR", self.orchestration_id)
+        run = self.plan.orchestration_run(self.orchestration_id) or {}
+        result = {"decision_id": decision_id, "class": "FORWARD_MESSAGE"}
+        try:
+            out = router.forward(now, sender, decision["message_id"],
+                                 mail.principal("ENGINEER",
+                                                run.get("objective_id")),
+                                 decision["reason"],
+                                 reasoning_id=self._mail_reasoning)
+        except mail.MailError as exc:
+            return dict(result, status="REJECTED", note=str(exc))
+        return dict(result, status="APPLIED", messages=[out["message_id"]],
+                    forward_id=out["forward_id"])
 
     def _apply_unit_decision(self, cls, decision, decision_id, now):
         """DEC-16 to DEC-19: one of the Delegator's repairs of a unit that
@@ -1080,9 +1631,22 @@ class OrchestrationApplicator:
         outcome = next((o for o in stuck_outcomes(
             self.plan, self._ro, self.plan.orchestration_nodes(orch_id),
             self._context) if o["node_id"] == node["node_id"]), None)
-        headroom = self.plan.budget_headroom(run["objective_id"], "repairs") \
-            if cls in units.REPAIR_CLASSES else None
-        why = units.refusal(cls, node, outcome, headroom)
+        # A research unit's retry or revision is a research attempt: the
+        # research budget limits it, per question and stream, and it spends
+        # none of the objective's engineering repairs (C39).
+        from . import research_fabric as rf
+        headroom, budget = None, units.REPAIRS_BUDGET
+        if cls in units.REPAIR_CLASSES:
+            research = rf.unit_of_node(self.plan, node["node_id"])
+            if research is not None:
+                headroom = rf.research_attempts_left(
+                    self.plan, run["objective_id"], research["question_id"],
+                    research["stream_id"])
+                budget = units.RESEARCH_ATTEMPTS_BUDGET
+            else:
+                headroom = self.plan.budget_headroom(run["objective_id"],
+                                                     "repairs")
+        why = units.refusal(cls, node, outcome, headroom, budget=budget)
         if outcome is not None:
             result["outcome"] = outcome["outcome"]
         if why is not None:
@@ -1094,6 +1658,16 @@ class OrchestrationApplicator:
             return result
         proposal_id = units.decision_identity(cls, node, outcome, decision,
                                               "APPLIED")
+        # PROP-36: a revision may restate the unit's parts. A malformed
+        # restatement leaves them as they are, and the effect says why.
+        restated, parts_note = None, None
+        if cls == units.REVISE_UNIT and decision.get("parts") is not None:
+            from . import parts
+            restated, why = parts.validate_parts(decision["parts"])
+            if why is None and restated:
+                why = parts.check_takeovers(self.plan, orch_id, restated)
+            if why is not None:
+                restated, parts_note = None, "parts refused: %s" % why
         with self.plan.transaction() as cur:
             if cls == units.RETRY_UNIT:
                 effect = units.retry_unit(self.plan, self._ro, cur, node,
@@ -1101,6 +1675,12 @@ class OrchestrationApplicator:
             elif cls == units.REVISE_UNIT:
                 effect = units.revise_unit(self.plan, self._ro, cur, node,
                                            outcome, decision, now)
+                if restated is not None:
+                    from . import parts
+                    effect["parts"] = parts.revise(cur, node, restated,
+                                                   proposal_id, now)
+                elif parts_note:
+                    effect["parts_note"] = parts_note
             else:
                 effect = units.retire_unit(self.plan, self._ro, cur, node,
                                            now)
@@ -1155,6 +1735,11 @@ class OrchestrationApplicator:
             node_id = "nd_" + canonical_json_digest({
                 "run": orch_id, "key": node_key,
             })[:32]
+            # PROP-36 (DEC-46): the unit's declared parts, recorded with
+            # it. A malformed declaration does not lose the unit: it is
+            # created without parts and the note says why.
+            declared, parts_note = self._declared_parts(
+                decision, orch_id, node_id)
             with self.plan.transaction() as cur:
                 node = self.plan.create_orchestration_node(
                     cur, node_id, orch_id, node_key, now,
@@ -1165,11 +1750,25 @@ class OrchestrationApplicator:
                     resource_scope=rs, execution_profile=ep,
                     completion_policy=cp,
                     created_by_decision=decision_id)
+                part_ids = []
+                if declared:
+                    from . import parts
+                    run = self.plan.orchestration_run(orch_id) \
+                        if hasattr(self.plan, "orchestration_run") else None
+                    part_ids = parts.declare(
+                        cur, {"node_id": node_id, "orchestration_id": orch_id,
+                              "node_key": node_key},
+                        declared, decision_id, now,
+                        reasoning=self._reasoning,
+                        objective_id=(run or {}).get("objective_id"))
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "CREATED", "node_id": node_id,
                       "node_key": node_key}
-            if scope_note:
-                result["note"] = scope_note
+            if part_ids:
+                result["parts"] = part_ids
+            notes = [n for n in (scope_note, parts_note) if n]
+            if notes:
+                result["note"] = "; ".join(notes)
         else:
             result = {"decision_id": decision_id, "class": "CREATE_NODE",
                       "status": "SKIPPED",
@@ -1185,6 +1784,25 @@ class OrchestrationApplicator:
             result["workstream_id"] = ws["workstream_id"]
 
         return result
+
+    def _declared_parts(self, decision, orch_id, node_id):
+        """``(parts, note)``: the decision's declared parts in canonical
+        form (none when it declares none), or no parts and why they were
+        refused. A unit that exists already keeps its parts: only a
+        REVISE_UNIT changes them."""
+        raw = decision.get("parts")
+        if raw is None:
+            return [], None
+        from . import parts
+        if self.plan.orchestration_node(node_id) is not None:
+            return [], ("parts not changed: the unit exists, and only"
+                        " REVISE_UNIT restates its parts")
+        declared, why = parts.validate_parts(raw)
+        if why is None and declared:
+            why = parts.check_takeovers(self.plan, orch_id, declared)
+        if why is not None:
+            return [], "parts refused: %s" % why
+        return declared, None
 
     def _apply_add_edge(self, decision, decision_id, now):
         source = decision.get("source_node") \
@@ -1240,16 +1858,20 @@ class OrchestrationApplicator:
         if field == "organizational_role" and decision.get("capability"):
             extra["capability"] = decision["capability"]
 
+        # The decision is applied when it set a unit (or a v1 workstream),
+        # and only then: a unit there is none of, or a write that failed, is
+        # refused with its reason (D-TF-109: nothing disappears silently).
+        changed, why = 0, "there is no unit %s" % node_id
         if hasattr(self.plan, "update_node_dimension"):
             try:
                 with self.plan.transaction() as cur:
-                    self.plan.update_node_dimension(
+                    changed = self.plan.update_node_dimension(
                         cur, node_id, field, value)
                     for extra_field, extra_value in extra.items():
                         self.plan.update_node_dimension(
                             cur, node_id, extra_field, extra_value)
-            except Exception:
-                pass
+            except sqlite3.Error as exc:
+                changed, why = 0, "it could not be set (%s)" % exc
 
         serialized = json.dumps(value, sort_keys=True) \
             if isinstance(value, (list, dict)) else value
@@ -1259,9 +1881,13 @@ class OrchestrationApplicator:
                     "UPDATE project_workstreams SET %s = ?"
                     " WHERE workstream_id = ?" % field,
                     (serialized, node_id))
-        except Exception:
-            pass
+                changed += cur.rowcount
+        except sqlite3.OperationalError:
+            pass    # a dimension a v1 workstream does not have
 
+        if not changed:
+            return {"decision_id": decision_id, "class": decision["class"],
+                    "status": "REFUSED", "node_id": node_id, "reason": why}
         return {"decision_id": decision_id, "class": decision["class"],
                 "status": "APPLIED", "node_id": node_id,
                 "field": field, "value": value}
@@ -1320,9 +1946,12 @@ class OrchestrationApplicator:
         unreviewed = []
         rejected = []
         blocked = []
+        unreviewed_changes = []
+        rejected_changes = []
         if run_id and self.plan and self._ro:
-            from .closure import (can_complete_run, no_command_units,
-                                  rejected_research_units,
+            from .closure import (CHANGE_REJECTED, CHANGE_UNREVIEWED,
+                                  can_complete_run, no_command_units,
+                                  rejected_research_units, reviewed_changes,
                                   unreviewed_research_units)
             eligible, reason, objective_id = can_complete_run(
                 self.plan, self._ro, run_id, end_state=end_state,
@@ -1346,6 +1975,15 @@ class OrchestrationApplicator:
                 blocked = [b["node"].get("node_key")
                            for b in no_command_units(
                                self.plan, self._ro, self._store, run_nodes)]
+                # D-TF-100: source changes, as research is.
+                changes = reviewed_changes(self.plan, run_nodes)
+                unreviewed_changes = [
+                    c["node"].get("node_key") or c["node"]["node_id"]
+                    for c in changes if c["state"] == CHANGE_UNREVIEWED]
+                rejected_changes = [
+                    {"node_key": c["node"].get("node_key"),
+                     "review": c["review_key"]}
+                    for c in changes if c["state"] == CHANGE_REJECTED]
         elif run_id and self.plan:
             objective_id = decision.get("objective_id")
             if self._ro is None:
@@ -1358,9 +1996,10 @@ class OrchestrationApplicator:
 
         project_id = decision.get("project_id")
         objective_status = objective_note = None
-        outcome = self._run_outcome(run_id, objective_id, decision_id, now,
-                                    end_state, rejected, unreviewed, blocked) \
-            if closure_checked else None
+        outcome = self._run_outcome(
+            run_id, objective_id, decision_id, now, end_state,
+            rejected + rejected_changes, unreviewed + unreviewed_changes,
+            blocked) if closure_checked else None
         if run_id and hasattr(self.plan, "complete_orchestration_run"):
             with self.plan.transaction() as cur:
                 self.plan.complete_orchestration_run(cur, run_id, now)
@@ -1418,6 +2057,10 @@ class OrchestrationApplicator:
                 result["unreviewed_research"] = unreviewed
             if rejected:
                 result["rejected_research"] = rejected
+            if unreviewed_changes:
+                result["unreviewed_changes"] = unreviewed_changes
+            if rejected_changes:
+                result["rejected_changes"] = rejected_changes
             if blocked:
                 result["no_command_units"] = blocked
         if objective_status is not None:
@@ -1435,12 +2078,17 @@ class OrchestrationApplicator:
         state named is used as it is; a Delegator's completion is read the
         same way, from the run's units."""
         from . import outcomes as units
-        from .closure import (fulfillment_of, no_command_units,
-                              rejected_research_units,
+        from .closure import (CHANGE_REJECTED, CHANGE_REVIEW_POLICY,
+                              CHANGE_UNREVIEWED, change_review_basis,
+                              fulfillment_of, no_command_units,
+                              rejected_research_units, reviewed_changes,
                               unreviewed_research_units)
         nodes = self.plan.orchestration_nodes(run_id)
         run = dict(self.plan.orchestration_run(run_id) or {})
         run.setdefault("objective_id", objective_id)
+        # D-TF-100: the run's source changes its reviews govern.
+        changes = reviewed_changes(self.plan, nodes) \
+            if run.get("mode") == "ORCHESTRATOR_ELEVATED" else []
         if not end_state:
             rejected = [{"node_key": r["node"].get("node_key"),
                          "review": r["review_key"]}
@@ -1450,9 +2098,18 @@ class OrchestrationApplicator:
                                                              nodes)]
             blocked = [b["node"].get("node_key") for b in no_command_units(
                 self.plan, self._ro, self._store, nodes)]
+            rejected += [{"node_key": c["node"].get("node_key"),
+                          "review": c["review_key"]} for c in changes
+                         if c["state"] == CHANGE_REJECTED]
+            unreviewed += [c["node"].get("node_key") or c["node"]["node_id"]
+                           for c in changes
+                           if c["state"] == CHANGE_UNREVIEWED]
         outcome = fulfillment_of(self.plan, run,
                                  units.retired_units(self.plan, run_id),
                                  rejected, unreviewed, blocked)
+        if changes:
+            outcome["basis"]["completion_policy"] = CHANGE_REVIEW_POLICY
+            outcome["basis"]["change_review"] = change_review_basis(changes)
         outcome.update(orchestration_id=run_id,
                        objective_id=run.get("objective_id"),
                        decision_id=decision_id, recorded_utc=now,
@@ -1498,7 +2155,16 @@ class OrchestrationApplicator:
                 self.plan.create_engineering_binding(
                     cur, req_id, node_id, orch_id, question, now)
 
-        if node_id:
+        # A question to the Engineer about a unit a specialist carries out
+        # (TASK_CONTRACT) changes nothing about who carries it out: its role
+        # stays, so a later admission of the same unit (a retry, a
+        # revision) is staffed as before. Work order 6, launch A: the role
+        # was rewritten to ENGINEER, and the retried build asked for
+        # research:engineer, which no worker offers. Only a unit the
+        # Engineer itself reasons out takes the Engineer's role.
+        node = self.plan.orchestration_node(node_id) if node_id else None
+        if node_id and (node or {}).get("realization_kind") != \
+                "TASK_CONTRACT":
             try:
                 with self.plan.transaction() as cur:
                     self.plan.update_node_dimension(

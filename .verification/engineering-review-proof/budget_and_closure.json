@@ -1,0 +1,329 @@
+{
+ "assessment_of_the_revised_unit": null,
+ "bindings_of_the_revised_unit": [],
+ "contract_refused_for_budget": [],
+ "contracts_before_the_last_revision": 6,
+ "document": "budget_and_closure.json",
+ "end_state": {
+  "closing_asked": [
+   {
+    "key": "closing:run_f49825df5255662255a48bdc9a8a89af:b811ca05f715fb90aea175d6d7fb9211",
+    "value": "2026-11-29T21:35:27.512Z"
+   },
+   {
+    "key": "closing:run_3c5ebf0feda72889d2752de843c6f819:4f53cda18c2baa0c0354bb5f9a3ecbe5",
+    "value": "2026-12-01T03:11:42.973Z"
+   },
+   {
+    "key": "closing:run_145035a75b28e2e5abe6dcf91dc3cbc5:cc0a7f87dce91c95dfdb3afe3aab7516",
+    "value": "2026-12-01T16:30:25.133Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:7bac9c452fac3a1cf32f032687d029fc",
+    "value": "2026-12-03T00:30:03.457Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:023cd5ce500e8d8a5f87aff4a75729cf",
+    "value": "2026-12-03T02:37:36.033Z"
+   }
+  ],
+  "complete_run_refused": [
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 46
+     },
+     "row_sha256": "sha256:02a21f5f5d2a33e8a2cdae8f49814e5c3168eec4cd8faa3bb34759f7ed819a80",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 46,
+    "reason": "node nd_d8bc68e6e355aee26737b7b5791727b4 is EXECUTING",
+    "recorded_utc": "2026-11-29T00:31:30.557Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 64
+     },
+     "row_sha256": "sha256:8c499d54dd050367233d80cbbbc1c16619d0afeb62231a1a28eed585ee7a8c7e",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 64,
+    "reason": "node nd_d8bc68e6e355aee26737b7b5791727b4 is PENDING",
+    "recorded_utc": "2026-11-29T21:35:26.270Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 65
+     },
+     "row_sha256": "sha256:191037b3075d2e2b52ab344e33aac0c5b73a5c5e2f69b6e351be0f66201d5093",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 65,
+    "reason": "node nd_d8bc68e6e355aee26737b7b5791727b4 is PENDING",
+    "recorded_utc": "2026-11-29T21:35:47.712Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 77
+     },
+     "row_sha256": "sha256:441d70bc6e938a6fc2f7d8056a7fc089841882106b7e7400f646aa58bed6a199",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 77,
+    "reason": "node nd_1a52328e533c8293dcf41d605da7cbf2 is EXECUTING",
+    "recorded_utc": "2026-12-01T01:09:18.133Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 81
+     },
+     "row_sha256": "sha256:b4642a1e66d7e6f770891676a483403289bd2d710b8efed2f15860e057849ab9",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 81,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:11:10.767Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 82
+     },
+     "row_sha256": "sha256:5cb2bda47a04754c4cdae0850bd01d6833aca7f3b996a8d753cda65cf8892f72",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 82,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:11:40.778Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 83
+     },
+     "row_sha256": "sha256:9de7c2bff327add796d9209554d39de5a83ef32b31b4f104a33206c3ab968609",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 83,
+    "reason": "3 unfinished",
+    "recorded_utc": "2026-12-01T03:12:04.333Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 99
+     },
+     "row_sha256": "sha256:aa2a18dff34d94125600fbedd18cdb197fb739871dc49abeecd0a150ed147290",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 99,
+    "reason": "node nd_8d1b2b4764f30964fb47b09b41af1ca7 is EXECUTING",
+    "recorded_utc": "2026-12-01T23:31:02.367Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 100
+     },
+     "row_sha256": "sha256:29043e8ef35be9d7d7172a19f3c2fbad68ba6cf904f340d9f862d6a5e55a73b8",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 100,
+    "reason": "node nd_8d1b2b4764f30964fb47b09b41af1ca7 is EXECUTING",
+    "recorded_utc": "2026-12-01T23:36:34.105Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 104
+     },
+     "row_sha256": "sha256:809d2848427e851931757590d04d61ad4217e45609dc38e5f213c7f1c2487242",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 104,
+    "reason": "node nd_8d1b2b4764f30964fb47b09b41af1ca7 is EXECUTING",
+    "recorded_utc": "2026-12-02T00:30:49.374Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 106
+     },
+     "row_sha256": "sha256:eaf82b1a2ec844f2af5cdcadd39c1dfbed950ebab190e9f4942e155b7876972b",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 106,
+    "reason": "node nd_8d1b2b4764f30964fb47b09b41af1ca7 is EXECUTING",
+    "recorded_utc": "2026-12-02T00:50:38.408Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 120
+     },
+     "row_sha256": "sha256:5aecd6b0213b4a13f827d26e3c70e75c0d81a8e88a5270045ecffe87c75bf1e4",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 120,
+    "reason": "node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING",
+    "recorded_utc": "2026-12-02T05:55:59.188Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 121
+     },
+     "row_sha256": "sha256:b7d17261ebfc37969acae9eb58a62955988e0f1086c26d7f1462bb0c0b1bd353",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 121,
+    "reason": "node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING",
+    "recorded_utc": "2026-12-02T06:06:57.284Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 122
+     },
+     "row_sha256": "sha256:33ebaf94be4eedbd0f3bfa06a4d398f9463849e75f87d816466a114ed1c71c16",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 122,
+    "reason": "node nd_72965577d4ef3d59cb83306ef23d8580 is EXECUTING",
+    "recorded_utc": "2026-12-02T06:23:11.166Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 145
+     },
+     "row_sha256": "sha256:606dbacabd0dd53fa23cf7886ac82c3693af02c2c33987c0a2c4659e28813693",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 145,
+    "reason": "node nd_8507c77f9dd584e1a2e38f6f45c7f90d is EXECUTING",
+    "recorded_utc": "2026-12-03T00:32:25.040Z"
+   }
+  ],
+  "retired": []
+ },
+ "final": {
+  "objective": {
+   "completed_utc": "2026-12-03T15:10:05.193Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "status"
+    ],
+    "primary_key": {
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:390106f882ecfdecc354a0d3af4db19002c13c6c425bfb459fbd174f88b0b4f9",
+    "table": "objectives"
+   },
+   "status": "COMPLETE"
+  },
+  "runs": [
+   {
+    "completed_utc": "2026-12-03T15:10:05.193Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "completed_utc",
+      "status"
+     ],
+     "primary_key": {
+      "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4"
+     },
+     "row_sha256": "sha256:8988fad245225bb4dcd01b1bcb04d1d368a6d4bca002ea1d1f952c1df1594f36",
+     "table": "orchestration_runs"
+    },
+    "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+    "status": "COMPLETED"
+   }
+  ]
+ },
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "last_review": null,
+ "last_revision_decision": null,
+ "limits": {
+  "max_attempts": 12,
+  "max_contracts": 8,
+  "max_outside_specialists": 6,
+  "max_repairs": 2,
+  "max_retention_decisions": 2
+ },
+ "next_binding_admitted": false,
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1",
+ "refused_for_budget": [],
+ "usage": {
+  "contracts": 6,
+  "repairs": 0
+ }
+}

@@ -1,0 +1,1439 @@
+{
+ "document": "finding_ownership.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "owners": [
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:17f14cbb6f497b2b2238a46cd43139e0f8f512c39f1c8ee53913366be12bb20c"
+    },
+    "row_sha256": "sha256:26425a5eee4c3ddb7e00ea34d3d8f511440663eadf28491c6fac459ac33ef1da",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0"
+    },
+    "row_sha256": "sha256:145552d7191fb3e8b8d71ce3a82d2b1f1e3cb040ca4a41a89a7b5bc189942da7",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:ae20df17ae2ffebfe92a986346e564f822a70c33edc96b4988514a60881afd1e",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ae20df17ae2ffebfe92a986346e564f822a70c33edc96b4988514a60881afd1e"
+    },
+    "row_sha256": "sha256:c36deb317ba94da72156a90cc8ada26776febb2768a80a8770db01e8333b3f4f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:c0b86ff2252f61fd22241cb7b86a07114f4c8ddc5d366129d046202493f524b1",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c0b86ff2252f61fd22241cb7b86a07114f4c8ddc5d366129d046202493f524b1"
+    },
+    "row_sha256": "sha256:335f9904d46146151b73c79a7e87a456b2503a7284ef08d254dc9803443cfe89",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:cabd13e2cdf0fd529544552c4e7100507d370be9774d64628d4783b444a7fc37",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:cabd13e2cdf0fd529544552c4e7100507d370be9774d64628d4783b444a7fc37"
+    },
+    "row_sha256": "sha256:41640687d36a4ce31121cd89c2f40ea4a2099ef8be813c82ff0cedc49aeb9fef",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:03:55.204Z",
+   "finding_id": "fnd:fd8f9a6d04e00f1f4acc3e696a1dc58c218ccbdd34e7764dad28c7bc23f02064",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fd8f9a6d04e00f1f4acc3e696a1dc58c218ccbdd34e7764dad28c7bc23f02064"
+    },
+    "row_sha256": "sha256:e57f5684c70d5c444baf81b4763447c07ce32a1cc6241e79ed457d6bbf023868",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:51"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:0e0fea07fc81bf520918616c887dc3d1af5d42325f5b89ed1eddd2c95340cbdf",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0e0fea07fc81bf520918616c887dc3d1af5d42325f5b89ed1eddd2c95340cbdf"
+    },
+    "row_sha256": "sha256:54c59e548e10686a6c52127bbbf68a6e7f08166541841be43560ba819d84041e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:32311aa3ee3f4006c027cf2a9c174e7b373e1721d2f132fbfbf44dada645004a",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:32311aa3ee3f4006c027cf2a9c174e7b373e1721d2f132fbfbf44dada645004a"
+    },
+    "row_sha256": "sha256:ea15540da66279a46b55c00c5c2b15692bb9cb652dddacd6f5eff3943e7aded6",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:446d1e27ea37cae0b5f22bcf51b4a7fc81867101ab8920c227dc590fb692f2e6",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:446d1e27ea37cae0b5f22bcf51b4a7fc81867101ab8920c227dc590fb692f2e6"
+    },
+    "row_sha256": "sha256:daae82f019143e7bf193b2fe63f2c39d4887a2ec187bd4183abffaaca3d05919",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:657b17b077912d86894780c9680945287e1354bc60320354f7f1ca656aa7ce5e",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:657b17b077912d86894780c9680945287e1354bc60320354f7f1ca656aa7ce5e"
+    },
+    "row_sha256": "sha256:3e4e178f258fa7aa12111f40e69839b11243e77f1ed064e5825e98095a22410c",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:aba1498e3e8ef20524ecbfa47c2307ceb785bafb6648dd29de2e31fae5d55d21",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:aba1498e3e8ef20524ecbfa47c2307ceb785bafb6648dd29de2e31fae5d55d21"
+    },
+    "row_sha256": "sha256:f0f1f152b95278ffa49e2b9e12f514243087daa99401497ff3a2169d5fd0f973",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:bd7d16d9837e6685cc92ed9ae367576c230a99314a11d43496ab3278dc37fe5e",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bd7d16d9837e6685cc92ed9ae367576c230a99314a11d43496ab3278dc37fe5e"
+    },
+    "row_sha256": "sha256:26da0e5a9e0955a08587354804c7e1fc8fb22c964890cfebfe8fac5618dbae6f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:44:54.314Z",
+   "finding_id": "fnd:e93f0ebead043ee9b3bc98c57e2b6c7c042c20bdc0d9cf63ea53cea83c4564af",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e93f0ebead043ee9b3bc98c57e2b6c7c042c20bdc0d9cf63ea53cea83c4564af"
+    },
+    "row_sha256": "sha256:2e8bac4d131a8dda002b57afaf21e0323c528997684a795add31c7d6bd45c29e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:54"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:49:04.677Z",
+   "finding_id": "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:61e9c79ea96ab2b3e5c1339ee0246bbcaed28ecff3ec650ddee50bf02ae3562d"
+    },
+    "row_sha256": "sha256:0de2f05c516f60cd0c52ed055fd25eac3233d8408fe3fac8c409c6573574b1f4",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:20c9107608c8beb4b5b909151e890c1274f451099328dde5e002e74e9b63720d"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:49:04.677Z",
+   "finding_id": "fnd:fdbffe783108ff018bc34307412d17ad7acfcfb8b4a3eb2fa15bf29878ba4a68",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fdbffe783108ff018bc34307412d17ad7acfcfb8b4a3eb2fa15bf29878ba4a68"
+    },
+    "row_sha256": "sha256:40e9ff09e0e1792e538919d1b64a6f0f732df326aa2bd4c8442cd0404dc154ba",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:20c9107608c8beb4b5b909151e890c1274f451099328dde5e002e74e9b63720d"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T19:59:54.572Z",
+   "finding_id": "fnd:02c14ddd730975c862fcd3cc4c5062596fb2f621a7b699ca84006e6e924103a7",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:02c14ddd730975c862fcd3cc4c5062596fb2f621a7b699ca84006e6e924103a7"
+    },
+    "row_sha256": "sha256:fb23f65a3d4e2faf89b79d1736a43da2291c6e8d4200fbfd84c5f8d5a3cdc632",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:cbb0119de994f691b8ffbb9fbf6f094525d625abdc2100e306cb9eb7f5f28bd1"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:11b72b0ab3bfc59e52ff73dacc5de5e421c7c51ba4f521aa0418a57eddce7964",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:11b72b0ab3bfc59e52ff73dacc5de5e421c7c51ba4f521aa0418a57eddce7964"
+    },
+    "row_sha256": "sha256:2b91cc33caf997920c04567aef7d03ef3d7683714f29e8b330d2ffdf24132f48",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:24160f8b24963ee4119d1067729bf7f0a77f5d1fe90803a42bb9f1a3fe6d6f11",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:24160f8b24963ee4119d1067729bf7f0a77f5d1fe90803a42bb9f1a3fe6d6f11"
+    },
+    "row_sha256": "sha256:12f04b8890158ca71ff649f11cfcb0ef5657a66e2e86c32f01f4f496ca68824d",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:5c16353083c4fe76c84ead007202cde46db717bd17b2650bf22656ea2112f3de",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:5c16353083c4fe76c84ead007202cde46db717bd17b2650bf22656ea2112f3de"
+    },
+    "row_sha256": "sha256:b8b1b40e129dd2832d135165eabebb722a0edd57cf2450a09e4fc15f2ba871fb",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:803263cab7907606cf3982ed959465db12aeb034ccad50852c7b04352c37a716",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:803263cab7907606cf3982ed959465db12aeb034ccad50852c7b04352c37a716"
+    },
+    "row_sha256": "sha256:4128b97a86f43e11d655a4783b3c885c3b9b7f470a1ccefdc9eaf09752b8180d",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:a4c030bd591254d6ed341a59f2e983cbdb0bf4d1ec2e26549e030f13ffa71a2c",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a4c030bd591254d6ed341a59f2e983cbdb0bf4d1ec2e26549e030f13ffa71a2c"
+    },
+    "row_sha256": "sha256:cbb0ae092e9a929900ebe647ade2d94b40421519d5eef1bdd74795c451b457e3",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:ba38df557b81c2a305ab395927c3e5d9c280af0003bdf372079c41163591ae8e",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ba38df557b81c2a305ab395927c3e5d9c280af0003bdf372079c41163591ae8e"
+    },
+    "row_sha256": "sha256:44af350e730fae6326fcaf51b98763bc28140e60114d8ba48fffefe8e4ae0748",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:bfba3e57599f4f4c79e75aee94a7a7a59c940fcdbaac2c5a61cb50c59432c10c",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bfba3e57599f4f4c79e75aee94a7a7a59c940fcdbaac2c5a61cb50c59432c10c"
+    },
+    "row_sha256": "sha256:b4b50b1fc3aa2f08a147a32f850e2c87d4d8cc658b9b6f5ae38504a3d7310779",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:c147ae0bd288e4903ecb65bc2de6f90d2df606fee362e77113355f3413942a48",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c147ae0bd288e4903ecb65bc2de6f90d2df606fee362e77113355f3413942a48"
+    },
+    "row_sha256": "sha256:f50059d57ae5f6c4412165ed743b5e329a2af16060478330a06eec1861a13253",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T20:54:48.758Z",
+   "finding_id": "fnd:eca9f4960b61c154439af4af13953181d94ba87459d181c3c0ee355bd8f45e92",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:eca9f4960b61c154439af4af13953181d94ba87459d181c3c0ee355bd8f45e92"
+    },
+    "row_sha256": "sha256:a3ddd53ad80a9065deb8954688db26d42290d68524c08f0b239cbb6ec806932a",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:57"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:05aec5c3ca6f0b52be37a0ba8719f4879360b806d687a819d4e5093188d16bb6",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:05aec5c3ca6f0b52be37a0ba8719f4879360b806d687a819d4e5093188d16bb6"
+    },
+    "row_sha256": "sha256:a360ed0f5863ca287250267e11a830aec6f78010a31d648daf2816b6f283e4b4",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:1d18e5b25089428716098c598b92dd7b03aa162bc1184e3afb53fca143e36a94",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1d18e5b25089428716098c598b92dd7b03aa162bc1184e3afb53fca143e36a94"
+    },
+    "row_sha256": "sha256:0de14d74a1dd9c55cdfb5c8959c20f874bce569b58ee47dd6c097ff4dc077ecf",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:68e3887c904bbe685322657421dd9bf31da284af4bb8c62e99f371e647447c0a",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:68e3887c904bbe685322657421dd9bf31da284af4bb8c62e99f371e647447c0a"
+    },
+    "row_sha256": "sha256:82a1f331112a7f420ee612f743d205a5cc46976847bdf9e82f37609218e4d85e",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:7139ce9e9162fec3defa161f2f7aa4adab608ffa6ad903cf13c4836ff68e7f43",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:7139ce9e9162fec3defa161f2f7aa4adab608ffa6ad903cf13c4836ff68e7f43"
+    },
+    "row_sha256": "sha256:5df966e16fa3bda4b13101d612829740d812613dccadd0395feb49a3982c5de3",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:bf3fea2bc12214d776b705fbb32e036af98d3ba4a58ae3b5f8f9bc04e0da8cde",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bf3fea2bc12214d776b705fbb32e036af98d3ba4a58ae3b5f8f9bc04e0da8cde"
+    },
+    "row_sha256": "sha256:df11060845796a627ba361b9d67d024978fa4d357024620c74f4c4e79632a672",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:ce1fadcca40109bae66f21afcb724eae15b578de98b0e00a408b9b3352c4f052",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ce1fadcca40109bae66f21afcb724eae15b578de98b0e00a408b9b3352c4f052"
+    },
+    "row_sha256": "sha256:1f2dcd082624a729aa77020a5aff00d0dbfa88fca3356b6d78118582f61920a1",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:29:28.866Z",
+   "finding_id": "fnd:e6381a09ce2d791fd00b0cff0be6c8bd13c5dae2757736b3e81bd018a96921be",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e6381a09ce2d791fd00b0cff0be6c8bd13c5dae2757736b3e81bd018a96921be"
+    },
+    "row_sha256": "sha256:5f35589e0cbbe90288b0a7922c38af1cdcf79548e6ffae82f4ef9d3c6e9aab1c",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:60"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:36:38.329Z",
+   "finding_id": "fnd:51a21e91cbe470a5c71dfdca503c05daf08f5e5c8bc80445d83cae5ac51c141d",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:51a21e91cbe470a5c71dfdca503c05daf08f5e5c8bc80445d83cae5ac51c141d"
+    },
+    "row_sha256": "sha256:5a5bd40de8437d8fbaf82a541337ebefda9973440ce8779ce1cc8f2b31652f99",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:9486ce2f09df946191324a10205d6847277dc4cc08898e8da3d8199de8166cec"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:36:38.329Z",
+   "finding_id": "fnd:a3ad0548c09b76d06d55a8fc6ccaa94c934d42bb7b516e904ff41e5146b3b4b3",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a3ad0548c09b76d06d55a8fc6ccaa94c934d42bb7b516e904ff41e5146b3b4b3"
+    },
+    "row_sha256": "sha256:aee41817eda113afa74c1b6a9f41a60fa8174adc0597eac3cfabded41b7e8f00",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:9486ce2f09df946191324a10205d6847277dc4cc08898e8da3d8199de8166cec"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T21:36:38.329Z",
+   "finding_id": "fnd:ed4b3d339fe77172fd45f54a6666c05e7e572bca54f4d3f9edea4fa1cc2d6aea",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ed4b3d339fe77172fd45f54a6666c05e7e572bca54f4d3f9edea4fa1cc2d6aea"
+    },
+    "row_sha256": "sha256:342cd639698aea82498ea6d614ac7251eed2508c1662a3434dfb4ef3823f4581",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:9486ce2f09df946191324a10205d6847277dc4cc08898e8da3d8199de8166cec"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:0504178d8dd879338381acc8b7bd41556e1cdbc9e11a282bbecd6a82c6d5702a",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0504178d8dd879338381acc8b7bd41556e1cdbc9e11a282bbecd6a82c6d5702a"
+    },
+    "row_sha256": "sha256:bc9db1510fdb8717a301bf6fdbefefd6e0569a5fa3b1c5437118d979f1d3ce24",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:07f404423fe606adac374b4e7713bba11ac0063cfb7498cccc967be41728da62",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:07f404423fe606adac374b4e7713bba11ac0063cfb7498cccc967be41728da62"
+    },
+    "row_sha256": "sha256:b41d9b8329c1d704638a264abdbd23127c8d0b2382084faa6bbba71a894c4a9f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:82fcd30f057354c42b4b438987535dbfcfdcd383312fcae45ce1d6dbfb743c39",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:82fcd30f057354c42b4b438987535dbfcfdcd383312fcae45ce1d6dbfb743c39"
+    },
+    "row_sha256": "sha256:d9b69c310a569e33dd481c261298cbf1605a846cb35f66b41b85bca4e9aff65f",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:98e17df93151f07265b407bf36c2b439dfd67706ba8e11e59896e19ce6127269",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:98e17df93151f07265b407bf36c2b439dfd67706ba8e11e59896e19ce6127269"
+    },
+    "row_sha256": "sha256:2b33e2a0dcb8b281a293efdc7393adc9517913e6dd2bd42f217f45f510aa61f4",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:bfbf35002ab9135465ff8c0b0ae795f1d5cd454f7c37a2c75b288d70c94cd776",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:bfbf35002ab9135465ff8c0b0ae795f1d5cd454f7c37a2c75b288d70c94cd776"
+    },
+    "row_sha256": "sha256:d43e22c201df63cdc96d7e172d07d84b4f7e424bd31e409873caa60ce25bda23",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:d99d9204a2cbd0e96f51f70aa8207a87b41259a48d23cb7d9806db73e21cea4a",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:d99d9204a2cbd0e96f51f70aa8207a87b41259a48d23cb7d9806db73e21cea4a"
+    },
+    "row_sha256": "sha256:c06046a580e403d9ad1f60521ec5b2bfca4a3ec22808f5eaf0792a0e47197541",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T22:35:47.845Z",
+   "finding_id": "fnd:ee72d1f651c68b64b9e1505b118d48e46025537fec7194fe6491ef571f21dd7e",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ee72d1f651c68b64b9e1505b118d48e46025537fec7194fe6491ef571f21dd7e"
+    },
+    "row_sha256": "sha256:492121cbb1fdd6809a068a145dd621b201e1e694c1102c5be5f8093d68ccd3e5",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:64"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:003a314fdf7235ace43a4ecdea16e7ae31e2c117de09216a01a70fdc51708f20",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:003a314fdf7235ace43a4ecdea16e7ae31e2c117de09216a01a70fdc51708f20"
+    },
+    "row_sha256": "sha256:323a2219ada3a557a61c4643a7beeb7f5bc07a769d142b3abf0e01a763328fab",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:14ac8f38cd2defa4a294fa8fb3765d9072c3de177c08bbe217e1967a36e407aa",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:14ac8f38cd2defa4a294fa8fb3765d9072c3de177c08bbe217e1967a36e407aa"
+    },
+    "row_sha256": "sha256:b2cdd91c02b1783b306d5c9ee7974a906241596f8019e6a1c3659be9979de7b3",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:313201a1175fe34504bf9671424b5e6f1149ac3026dd2b3bbcb6ee4311bb2d55",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:313201a1175fe34504bf9671424b5e6f1149ac3026dd2b3bbcb6ee4311bb2d55"
+    },
+    "row_sha256": "sha256:203f9c567a6dfb2365c1a7cb557b01fff76f5940f2df7609dd2bab72793a8a7a",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:47c36a4dd83a2c105655b4bf8f9ba71fbc28051b407be84eb98959d5aec66b99",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:47c36a4dd83a2c105655b4bf8f9ba71fbc28051b407be84eb98959d5aec66b99"
+    },
+    "row_sha256": "sha256:ce9fb3529ac22e6bd8a6f8795449cd1432d7f5bc5d70587e198c9372f179e92d",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:61a9f31abb74bcb3b9b2e6df8a4b5969d5729f5367a97b6e8b00b3cb9e826e59",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:61a9f31abb74bcb3b9b2e6df8a4b5969d5729f5367a97b6e8b00b3cb9e826e59"
+    },
+    "row_sha256": "sha256:8389eb06b317d16f6145427fa8cf42ce7efb9a4aa7aebc2f542523b9c2e45cc2",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:aae4720bcff10bcc68d982af0d858e86c9fa4261a28798bbd88ee5f1d3165866",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:aae4720bcff10bcc68d982af0d858e86c9fa4261a28798bbd88ee5f1d3165866"
+    },
+    "row_sha256": "sha256:5f786db8c0d15b4c78ac4eedf8b517f41849152d174fc413fe5a8d7fe6922738",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:b9bd3c6265bd823808b4d99779dff978292cc56e5eca506fa8bf5ecbef91583f",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:b9bd3c6265bd823808b4d99779dff978292cc56e5eca506fa8bf5ecbef91583f"
+    },
+    "row_sha256": "sha256:5f64ebe56c830f48eff34f1e11d3b4c7e1f2e609132fa975993ff0d99839d033",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:c5ac005416366199a04de48943293f71de5af6c55281edba07ab3591e98cc2af",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c5ac005416366199a04de48943293f71de5af6c55281edba07ab3591e98cc2af"
+    },
+    "row_sha256": "sha256:780d9c6569b84141ec162aad75019365d3bbc65c4e0d1f60358f75a7af029059",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-02T23:18:48.384Z",
+   "finding_id": "fnd:e18894e3e26b547e4aaffd1e9e68f73df97b46e5f4712ccecc2cb17f07052e53",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e18894e3e26b547e4aaffd1e9e68f73df97b46e5f4712ccecc2cb17f07052e53"
+    },
+    "row_sha256": "sha256:cb5177c2f56c1f6c949a5a4d64ef1624b3b7a7d7fc8407d7d7f58ba97b6e1cab",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:68"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:04d2b338343e0f9a744101ad081340bba115375d643c237fc52a50f1bf91fc8d",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:04d2b338343e0f9a744101ad081340bba115375d643c237fc52a50f1bf91fc8d"
+    },
+    "row_sha256": "sha256:b10f08b214e91c2670ebbaa157b48dc684809612354fb10839028d1c3a518ad0",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:1055d12c0c135e126890b9946ff6ed3f39af4f2e0b7bb68ca657eb40c0d89874",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1055d12c0c135e126890b9946ff6ed3f39af4f2e0b7bb68ca657eb40c0d89874"
+    },
+    "row_sha256": "sha256:2714095024ed2384df21ff1d6455c41fba3f647c182bc76fe40c3c51652620c7",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:3349f31d4fc4c54561778dcd660d2af5c19195aec1dbfb7728646bf23dc6ae67",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3349f31d4fc4c54561778dcd660d2af5c19195aec1dbfb7728646bf23dc6ae67"
+    },
+    "row_sha256": "sha256:c81237dccf31ce8852cddd0ae4859986c308f57582972afea82c53d97227c1bb",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:3a34f7467639bf7bd9385f7fd3b324598130dda0547f6da5846fb9a588d4252a",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3a34f7467639bf7bd9385f7fd3b324598130dda0547f6da5846fb9a588d4252a"
+    },
+    "row_sha256": "sha256:cb4aade9ef17fda528801cb1fb035d0657771aeff07ad7d2bfa94591a7fdde79",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:d9809a930ba18fcdfdb2921e3a81d959fb34b98f95c8393061d5fb890c67f930",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:d9809a930ba18fcdfdb2921e3a81d959fb34b98f95c8393061d5fb890c67f930"
+    },
+    "row_sha256": "sha256:f1441f729a3aad04e747307c76029f6ec3a49024648f60d0bbc1aecd84459120",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T00:29:09.195Z",
+   "finding_id": "fnd:f0251a631fafdd025849de099db09eeb92c30ffe52812ac9c669968481e22008",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "owner": "ENGINEER@obj-eng-20261202180811",
+   "owner_role": "ENGINEER",
+   "route": "ENGINEER_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:f0251a631fafdd025849de099db09eeb92c30ffe52812ac9c669968481e22008"
+    },
+    "row_sha256": "sha256:70ff1089b3de3627b5b450674dd7a2997dfb81b7302dfbf48d3871d016496574",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ENGINEER",
+     "cycle:71"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T02:25:11.873Z",
+   "finding_id": "fnd:43f8c9c6a91b219b73047900eaf2a3eb42e47bf36efaebfae644c79f139a25b8",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:43f8c9c6a91b219b73047900eaf2a3eb42e47bf36efaebfae644c79f139a25b8"
+    },
+    "row_sha256": "sha256:40785f32da9051e3f30cd1b2648d37b18e4eb9249c680eff925d20482d02e692",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:8d6ae30e16d258b69c87664cf728ecdcd1229cbd5edbe431a510bf3f36708dee"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T02:25:11.873Z",
+   "finding_id": "fnd:4f6865a39417ebb587341d1a653c15853c44396f19862bfcea2e24ae4cab32cd",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:4f6865a39417ebb587341d1a653c15853c44396f19862bfcea2e24ae4cab32cd"
+    },
+    "row_sha256": "sha256:f8cb43de731571d08bca055e7c7ef75620c59fd6d4e53a24131450e2de1a3fcb",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:8d6ae30e16d258b69c87664cf728ecdcd1229cbd5edbe431a510bf3f36708dee"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T02:25:11.873Z",
+   "finding_id": "fnd:726678e013a5aed5dd10c9df1d4164e5ab587feeae70c91407061f6ef10004c5",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:726678e013a5aed5dd10c9df1d4164e5ab587feeae70c91407061f6ef10004c5"
+    },
+    "row_sha256": "sha256:21f81c8465725ac5a927f15702677fe86eed08fa82675e604dd051912432caf6",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:8d6ae30e16d258b69c87664cf728ecdcd1229cbd5edbe431a510bf3f36708dee"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T02:37:26.648Z",
+   "finding_id": "fnd:aa7d8b82153d44ef2d5230b19d43cd692f2dba9b7a2b92fb65eb143152886dac",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:aa7d8b82153d44ef2d5230b19d43cd692f2dba9b7a2b92fb65eb143152886dac"
+    },
+    "row_sha256": "sha256:6c4643b6d7c4a52e33c721ae52b36d8012ac4ac4bbf25c454bdfcb5efc4ca0c8",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:3815845a5bf64dd4e10415fed05bda9ce10c3891e767370830bca72655d55643"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-03T02:37:26.648Z",
+   "finding_id": "fnd:ea03fac677e4854fb03ea7a1b974fedfa1ca3e10ffd65f4662070f29dc51e37c",
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "orchestration_id": "run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner": "ORCHESTRATOR@run_cb486ad623476b3db31b5a9c221c8d65",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ea03fac677e4854fb03ea7a1b974fedfa1ca3e10ffd65f4662070f29dc51e37c"
+    },
+    "row_sha256": "sha256:f6757f509c58b026d186480048c3e42df94e0d180f92d353a7ea62d7492936ab",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:3815845a5bf64dd4e10415fed05bda9ce10c3891e767370830bca72655d55643"
+    ]
+   ]
+  }
+ ],
+ "package": "scan-package/v1",
+ "unowned": []
+}

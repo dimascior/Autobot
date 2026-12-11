@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-03T04:32:10.393Z",
+   "decision_id": "cd_54002523159ce55e14d99f8f323bf791",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 0
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 4,
+      "max_contracts": 3,
+      "max_outside_specialists": 3,
+      "max_repairs": 1,
+      "max_retention_decisions": 1
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-o19-20261203043208",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Add one new documentation file to the repository, docs/notes/publication-boundary.md, and change no other file.\n\nThe file explains, in 10 to 20 lines of plain prose under a single heading \"# The publication boundary\", what happens to source-modifying work once it has passed verification:\n- its change is verified, and publishing it to the canonical branch needs a publication permit, which is granted on the authority plane and never by a planning decision;\n- until a permit is granted, the work stays bound to its one verified candidate: nobody retries, revises or retires it, and its run waits instead of ending;\n- once a permit is granted, that same verified candidate is published, and the work that depends on it goes on.\n\nPlan exactly one source-modifying unit that writes this file and commits it, and one independent review of that unit's change. The review checks that the file exists at that path, has the heading, says the three points above, and that the commit changes nothing else.\n"
+    },
+    "input_digest": "c67e840909daa3689e7826dce10c20d6ac24fb1972bc90af7186f50a01f74c0e",
+    "input_id": "cd_54002523159ce55e14d99f8f323bf791",
+    "input_sha256": "c67e840909daa3689e7826dce10c20d6ac24fb1972bc90af7186f50a01f74c0e",
+    "objective_id": "obj-o19-20261203043208",
+    "recorded_utc": "2026-12-03T04:32:10.393Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_54002523159ce55e14d99f8f323bf791"
+     },
+     "row_sha256": "sha256:b00d8939c7d47186693855e8379c0718fc5f8122a4efc6e5feada3eb2b72e15a",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "c67e840909daa3689e7826dce10c20d6ac24fb1972bc90af7186f50a01f74c0e",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_54002523159ce55e14d99f8f323bf791]"
+   },
+   "objective_id": "obj-o19-20261203043208",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_54002523159ce55e14d99f8f323bf791"
+    },
+    "row_sha256": "sha256:a8a75ccdbd3a4e366369692dfc0e2ce83629e34118489db2184140010bf3048f",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-o19-20261203043208"
+ ],
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "held_inputs": [],
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1"
+}

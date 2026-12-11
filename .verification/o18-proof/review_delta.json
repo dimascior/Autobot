@@ -1,0 +1,17 @@
+{
+ "counts": {
+  "INSTRUCTION_CARRY": 0,
+  "NEW": 0,
+  "RECURRENCE": 0,
+  "REFINEMENT": 0
+ },
+ "document": "review_delta.json",
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "latest_review_binding": 2,
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "reviewed_binding": 2,
+ "reviewed_instruction": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94",
+ "rows": [],
+ "rule": "an earlier finding matches when both name a claim id or record (in statement, follow-up or component), or their statement and follow-up content words overlap by at least 50% of the smaller set. NEW: no match. INSTRUCTION_CARRY: a match the instruction for the reviewed revision did not carry. RECURRENCE: a carried match of the same class with a shared token or at least 60% overlap. REFINEMENT: any other match."
+}

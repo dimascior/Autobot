@@ -1,0 +1,11 @@
+{
+ "document": "objective_relations.json",
+ "family": [
+  "obj-o19-20261203043208"
+ ],
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "objective_id": "obj-o19-20261203043208",
+ "outcomes": [],
+ "package": "scan-package/v1",
+ "relations": []
+}

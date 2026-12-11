@@ -1,0 +1,58 @@
+{
+ "document": "finding_ownership.json",
+ "family": [
+  "obj-rfa-20261204220810"
+ ],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfa-20261204220810",
+ "owners": [
+  {
+   "assigned_utc": "2026-12-04T22:39:46.177Z",
+   "finding_id": "fnd:1dcdd33f5bebb366c4e43d8c2638dd20c585ba8fb7a598ae52024015ce0c37fe",
+   "objective_id": "obj-rfa-20261204220810",
+   "orchestration_id": "run_a65910b524626082cef32136fa42e7ad",
+   "owner": "ORCHESTRATOR@run_a65910b524626082cef32136fa42e7ad",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1dcdd33f5bebb366c4e43d8c2638dd20c585ba8fb7a598ae52024015ce0c37fe"
+    },
+    "row_sha256": "sha256:b011bb9d4600da42e953ec6e07dcdbedfcfd543df65434a8a1487abf28d3cf7d",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:9cb862bc834762778f2a79cbbc580889ca5c973459c907c6fe7431edf90e89bd"
+    ]
+   ]
+  },
+  {
+   "assigned_utc": "2026-12-04T23:26:22.174Z",
+   "finding_id": "fnd:97a5eb62f9888553aa7121c1551e80aeb8946a05061b9ca9505d41f9ff8f2d8b",
+   "objective_id": "obj-rfa-20261204220810",
+   "orchestration_id": "run_a65910b524626082cef32136fa42e7ad",
+   "owner": "ORCHESTRATOR@run_a65910b524626082cef32136fa42e7ad",
+   "owner_role": "ORCHESTRATOR",
+   "route": "ORCHESTRATOR_ELEVATED",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:97a5eb62f9888553aa7121c1551e80aeb8946a05061b9ca9505d41f9ff8f2d8b"
+    },
+    "row_sha256": "sha256:5f7d80c6e17a448845c2d19c4d9fe3905743f2d3b9b15ca3192c54c19b804f48",
+    "table": "finding_ownership"
+   },
+   "stimuli": [
+    [
+     "ORCHESTRATOR",
+     "orchestration:bfffd4dfa1b614c4084753f55ec925075776f2acbee955afee53555f1ac86124"
+    ]
+   ]
+  }
+ ],
+ "package": "scan-package/v1",
+ "unowned": []
+}

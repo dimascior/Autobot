@@ -1,0 +1,7 @@
+{
+ "document": "regression_summary.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfb-20261204234644",
+ "package": "scan-package/v1",
+ "runs": []
+}

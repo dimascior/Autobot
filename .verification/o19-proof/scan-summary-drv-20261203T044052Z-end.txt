@@ -1,0 +1,145 @@
+scan drv-20261203T044052Z-end  verified 2026-12-03T04:50:47Z by scan-verifier/v7
+snapshot freeze: lease-absent; journal head 10441
+generation: gen:sha256:04a9f66756fdf2612d2ba401bcf561316d5fa255198304fe5be8ce032920d9aa; pair guard STABLE
+integrity failures: 0 []
+faults caught: 90 of 90, covering 52 check kinds
+time: derivation 24.2 s, comparison and checks 6.3 s, the rest (tests, matrix, writing) 533.0 s
+ledger: 11 objectives, 99 sequences, 90 sessions
+
+checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+  ARTIFACT_IN_STORE      89 / 0 / 0 / 1
+  AUTHORITY_PATH         80 / 0 / 0 / 19
+  CORRECTIONS_CARRIED    1 / 7 / 0 / 14
+  DESIGN_CONSTRAINTS     24 / 0 / 0 / 0
+  ENGINEERING_REASONING_APPLIED 1 / 0 / 0 / 0
+  ENGINEERING_ROUTE      1 / 0 / 0 / 0
+  ENVIRONMENT_DIAGNOSIS  1 / 3 / 6 / 0
+  ENVIRONMENT_EVIDENCE   7 / 3 / 0 / 0
+  FINDING_OWNERSHIP      62 / 229 / 0 / 0
+  GATE_COVERAGE          88 / 0 / 1 / 1
+  INPUTS_AS_ACCEPTED     57 / 0 / 0 / 33
+  INPUTS_READ            43 / 13 / 1 / 33
+  LAUNCH_IDENTITY        8 / 0 / 0 / 0
+  MAIL_ANSWER_READ       3 / 4 / 0 / 51
+  MAIL_BINDING           58 / 0 / 0 / 0
+  MAIL_CHAIN             58 / 0 / 0 / 0
+  MAIL_FORWARD           4 / 0 / 0 / 54
+  MAIL_LIFECYCLE         58 / 0 / 0 / 0
+  MAIL_NOTICE            18 / 0 / 0 / 0
+  MAIL_POLICY            41 / 0 / 0 / 17
+  MAIL_READ              35 / 0 / 0 / 23
+  MAIL_REPLY             30 / 0 / 0 / 28
+  OBJECTIVE_CANDIDATE    1 / 0 / 0 / 0
+  OBJECTIVE_DEDUPLICATION 1 / 0 / 0 / 0
+  OBJECTIVE_PROMOTION    1 / 0 / 0 / 0
+  OBJECTIVE_REALIZATION  3 / 8 / 0 / 0
+  OBJECTIVE_RELATION     1 / 0 / 0 / 0
+  ORCHESTRATION_ROUTE    10 / 0 / 0 / 0
+  PART_CHAIN             57 / 0 / 3 / 0
+  PUBLICATION_WAIT_AUTHORITY 1 / 1 / 0 / 0
+  PUBLICATION_WAIT_BINDING 1 / 1 / 0 / 0
+  PUBLICATION_WAIT_CLOSURE 1 / 1 / 0 / 0
+  PUBLICATION_WAIT_OUTCOME 1 / 1 / 0 / 0
+  PUBLICATION_WAIT_RESUME 0 / 0 / 0 / 2
+  REASONING_APPLIED      150 / 0 / 0 / 79
+  REVIEW_JUDGMENT        30 / 0 / 0 / 60
+  REVISION_SELECTION     8 / 3 / 0 / 0
+  ROUTE_IDENTITY         25 / 1 / 0 / 64
+  ROUTE_INSTRUCTIONS     26 / 0 / 0 / 64
+  SESSION_IDENTITY       89 / 0 / 0 / 1
+  STAGED_PARTS           13 / 0 / 0 / 77
+  TERMINAL_CLAIM         35 / 10 / 6 / 39
+  TERMINAL_EXACT_PATH    44 / 15 / 0 / 31
+  UNIT_CHAIN             15 / 1 / 0 / 6
+  CONTINUITY             PASS
+  JOURNAL_CHAIN          PASS
+  ORPHAN_SEQUENCE        PASS
+  SNAPSHOT_FREEZE        PASS
+
+requirements (mechanism, fix shown, proof):
+  D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      CONTRACT_MARK            era consistent FAIL (90 units)
+      TERMINAL_CLAIM           before FAIL after FAIL (12/39)  defect shown  not applicable: 0 before, 8 after
+  D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      REVISION_SELECTION       before FAIL after PASS (3/8)  defect shown
+      INPUTS_AS_ACCEPTED       before OPEN after PASS (0/8)
+      INPUTS_READ              before OPEN after FAIL (0/8)
+      CORRECTIONS_CARRIED      before FAIL after FAIL (3/13)
+  D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+      CONTRACT_MARK            era consistent FAIL (90 units)
+      TERMINAL_CLAIM           before FAIL after PASS (16/35)  defect shown  not applicable: 0 before, 8 after
+      TERMINAL_EXACT_PATH      before FAIL after FAIL (16/43)
+  D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+      STAGED_PARTS             before FAIL after PASS (26/31)  defect shown
+      INPUTS_READ              before FAIL after FAIL (2/6)  defect shown
+  D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+      NOTE_MARK                era consistent PASS (11 units)
+      RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/6)  defect shown
+  D-TF-74   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:38:26Z)
+      CORRECTIONS_LEDGER       before FAIL after PASS (7/5)  defect shown  not applicable: 0 before, 4 after
+  D-TF-75   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:39:17Z)
+      FULFILLMENT_RECORDED     before FAIL after PASS (4/6)  defect shown
+  D-TF-76   B26  mechanism PASS fix PASS proof PASS  (era from 2026-11-30T00:37:32Z)
+      SCAN_LIFECYCLE           before OPEN after PASS (0/119)
+  D-TF-77   B27-series mechanism PASS fix FAIL proof PASS  (era from 2026-12-01T06:26:05Z)
+      ROUTE_INSTRUCTIONS       before OPEN after PASS (0/26)
+      ROUTE_IDENTITY           before OPEN after FAIL (0/26)
+  D-TF-78   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:15:14Z)
+      PART_CHAIN               before OPEN after PASS (0/60)
+  D-TF-79   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T05:41:20Z)
+      END_STATE_CONVERGED      before PASS after PASS (4/6)
+  D-TF-80   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T06:26:05Z)
+      LAUNCH_IDENTITY          before OPEN after PASS (0/8)
+  D-TF-81   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T13:40:18Z)
+      ENVIRONMENT_EVIDENCE     before FAIL after PASS (3/7)  defect shown
+      ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (3/7)  defect shown
+  D-TF-82   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-01T21:43:32Z)
+      MAIL_CHAIN               before OPEN after PASS (0/58)
+      MAIL_BINDING             before OPEN after PASS (0/58)
+      MAIL_POLICY              before OPEN after PASS (0/41)
+      MAIL_LIFECYCLE           before OPEN after PASS (0/58)
+      MAIL_NOTICE              before OPEN after PASS (0/18)
+      MAIL_READ                before OPEN after PASS (0/35)
+      MAIL_REPLY               before OPEN after PASS (0/30)
+      MAIL_FORWARD             before OPEN after PASS (0/4)
+  D-TF-83   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T04:18:17Z)
+      MAIL_ANSWER_READ         before FAIL after PASS (4/3)  defect shown
+      MAIL_READ                before PASS after PASS (13/22)
+  D-TF-84   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+      OBJECTIVE_REALIZATION    before FAIL after PASS (8/3)  defect shown
+  D-TF-85   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+      ENGINEERING_REASONING_APPLIED before OPEN after PASS (0/1)
+      ENGINEERING_ROUTE        before OPEN after PASS (0/1)
+  D-TF-86   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+      DESIGN_CONSTRAINTS       before OPEN after PASS (0/24)
+  D-TF-87   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T16:46:05Z)
+      ORCHESTRATION_ROUTE      before PASS after PASS (8/2)
+  D-TF-88   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+      FINDING_OWNERSHIP        before FAIL after PASS (229/62)  defect shown
+  D-TF-89   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-02T17:07:35Z)
+      OBJECTIVE_CANDIDATE      before OPEN after PASS (0/1)
+      OBJECTIVE_PROMOTION      before OPEN after PASS (0/1)
+      OBJECTIVE_DEDUPLICATION  before OPEN after PASS (0/1)
+      OBJECTIVE_RELATION       before OPEN after PASS (0/1)
+  D-TF-90   B27-series mechanism PASS fix OPEN proof PASS  (era from 2026-12-02T19:18:08Z)
+      OBJECTIVE_RELATION       before PASS after OPEN (1/0)
+      FINDING_OWNERSHIP        before FAIL after PASS (235/56)
+  D-TF-91   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T01:46:00Z)
+      END_STATE_CONVERGED      before PASS after PASS (9/1)
+  D-TF-92   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:06:50Z)
+      PUBLICATION_WAIT_OUTCOME before FAIL after PASS (1/1)  defect shown
+      PUBLICATION_WAIT_BINDING before FAIL after PASS (1/1)  defect shown
+      PUBLICATION_WAIT_AUTHORITY before FAIL after PASS (1/1)  defect shown
+      PUBLICATION_WAIT_CLOSURE before FAIL after PASS (1/1)  defect shown
+  D-TF-93   B27-series mechanism PASS fix PASS proof PASS  (era from 2026-12-03T04:07:46Z)
+      ENVIRONMENT_DIAGNOSIS    before FAIL after PASS (9/1)  defect shown
+
+first failing session checks:
+  INPUTS_READ at_c90a4e66d147aee123f2b736722a69e2
+  TERMINAL_EXACT_PATH at_b94347d244b55a81e89c86ce6932377f
+  TERMINAL_EXACT_PATH at_cce10dbd72bd6bf7e2602132c0c67b2c
+  INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+  INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+  TERMINAL_EXACT_PATH at_22ffb24c2d93c01fe3a60db655fe2537
+  TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+  TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783

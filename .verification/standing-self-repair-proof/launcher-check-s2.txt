@@ -1,0 +1,267 @@
+{
+ "active_objectives": [
+  "obj-standing-engineering",
+  "obj-cand-b42c954667add949"
+ ],
+ "allowed_beside": [
+  "obj-cand-b42c954667add949",
+  "obj-standing-engineering"
+ ],
+ "criteria": {
+  "D-TF-110": "the Taskforce records a PublicationRequest bound to the exact candidate, with no power of its own",
+  "D-TF-111": "a StandingPublicationAllowance made at the driver's start from this frozen configuration (self_update) covers it; the PublicationPermit is derived from that allowance for that request, one use, and names both",
+  "D-TF-112": "the change stays inside the delegation (src/intelligence) and touches no excluded surface",
+  "D-TF-114/101": "the fix's review examines the verified candidate from its own commit before publication, and its facts are grounded there (REVIEW_EVIDENCE_GROUNDING, REVIEW_BEFORE_PUBLICATION)",
+  "D-TF-89/90/107": "the Engineer proposes the fix as one candidate (REQUIRED_BY); admission mints it and the standing objective receives it (STANDING_RECEIPT)",
+  "D-TF-92/96": "the Sequencer consumes the permit, the EffectIntent freezes candidate, expected old and target, and the CAS publishes the candidate to the proof repository's main",
+  "D-TF-97/105": "the fix's objective is FULFILLED; the driver restarts into the published revision after its start-up check, and the deployed version runs the fix's test from its own code (SELF_UPDATE_DEPLOYMENT, SELF_UPDATE_EFFECTIVE): the corrected runtime observation",
+  "cap-36": "no permit is granted by anyone; the only source is the standing allowance, inside its scope",
+  "detection": "a read-only investigation unit finds cmd_objectives' implementation_defect findings (optional arguments read without a default), which are the Engineer's"
+ },
+ "experiment": "wo7-self-repair-proof, launch S2 (work order 7, Phase 1.2, second launch: standing self-repair with the new authority objects, from detection to the deployed version's corrected observation)",
+ "first_launch": {
+  "fix_candidate_commit": "8eda94e7cb99aaca7926d86c16bcad9de739825c",
+  "fix_objective_id": "obj-cand-b42c954667add949",
+  "fix_sequence_id": "sq_003d972f29fc9e35106445d64541c47f",
+  "objective_id": "obj-sr7-20261204175613",
+  "why_unpublished": "its findings were documentation_mismatch; the standing objective receives only implementation_defect and verification_gap (standing-admission/v1), so no standing receipt and no standing permit (C35)"
+ },
+ "permit_rows_before": 6,
+ "production": {
+  "budget": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 4,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-selfdeploy-code",
+   "commit": "b628647c03abbd0175e500d069f30987c22bfd48",
+   "tracked_changes": [],
+   "tree": "94ec3c4339a27c3c41bdaddb186586e5b289c458"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-self-repair-proof\\effective-config-0aa2e5984c664fbd.json",
+   "mail": false,
+   "overlay": {
+    "authority.repo_path": {
+     "now": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+     "was": "C:\\Users\\dimas\\swarm-coordinator"
+    },
+    "authority.workspace": {
+     "now": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+     "was": "C:\\Users\\dimas\\swarm-coordinator"
+    },
+    "deployment.self_update": {
+     "now": true,
+     "was": false
+    },
+    "keys": [
+     "routing.routes.luna-6-max.developer_instructions",
+     "routing.routes.luna-6-max.provider_args",
+     "authority.repo_path",
+     "authority.workspace",
+     "deployment.self_update"
+    ],
+    "provider_args_added": [
+     "-c",
+     "projects={'c:\\users\\dimas\\autobot-selfdeploy-repo'={trust_level='trusted'}}"
+    ],
+    "source": "b628647c03abbd0175e500d069f30987c22bfd48:config.toml",
+    "source_sha256": "sha256:6ccb909a3b2eac8de50120315d84ba2c35b626dd1fd241a9e614a345011201ff",
+    "text": {
+     "characters": 16261,
+     "route": "luna-6-max",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    }
+   },
+   "routing_sha256": "sha256:d48bbb43dc73ed9be7f0f51b910dc94c97fe2c69687b586753571ae45c63e7f7",
+   "self_update": true,
+   "sha256": "sha256:0aa2e5984c664fbd879a04d809530998b66cba3455293c386d3d608605abb201"
+  },
+  "constraints": [
+   "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+   "Every claim about the code or the tests cites path:line in the working directory.",
+   "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/cli.py, requirements []) whose text is the objective's passage between its two lines of dashes, word for word, and which states no design constraints."
+  ],
+  "constraints_sha256": "sha256:1757a911d4f717327bf56ff33857cbb5addf6fa03cde671debfc58d87f1db823",
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "ANTHROPIC_BASE_URL",
+   "CLAUDECODE",
+   "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+   "CLAUDE_AGENT_SDK_VERSION",
+   "CLAUDE_CODE_ACCOUNT_UUID",
+   "CLAUDE_CODE_CHILD_NOTES_DIR",
+   "CLAUDE_CODE_CHILD_SESSION",
+   "CLAUDE_CODE_DESKTOP_APP_VERSION",
+   "CLAUDE_CODE_DISABLE_CRON",
+   "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+   "CLAUDE_CODE_EAGER_FLUSH",
+   "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+   "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+   "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+   "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+   "CLAUDE_CODE_ENTRYPOINT",
+   "CLAUDE_CODE_EXECPATH",
+   "CLAUDE_CODE_HOST_SESSION_ID",
+   "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+   "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+   "CLAUDE_CODE_MESSAGING_SOCKET",
+   "CLAUDE_CODE_MESSAGING_TOKEN",
+   "CLAUDE_CODE_ORGANIZATION_UUID",
+   "CLAUDE_CODE_REPORT_FINDINGS",
+   "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+   "CLAUDE_CODE_SESSION_ATTENDED",
+   "CLAUDE_CODE_SESSION_ID",
+   "CLAUDE_CODE_SIMPLE",
+   "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+   "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+   "CLAUDE_CODE_USER_EMAIL",
+   "CLAUDE_EFFORT",
+   "CLAUDE_MCP_URL",
+   "CLAUDE_PID",
+   "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:db4749f2492c0c622ed4f5d9804ef36253be35df3c92e546c11f9ee3f880309d",
+  "max_wall_seconds": 14400,
+  "objective_id": "obj-sr7b-20261204192541",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:c5445c54fc68eb898f24dae6ba131fa5cdf49a7afee354f1245042b4b9134c9f",
+   "scan_id": "drv-20261204T191637Z-boundary"
+  },
+  "python": "3.8.10",
+  "realization": "ENGINEER_ELEVATED",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\wo7-self-repair-proof\\objective-2.md",
+   "text_sha256": "sha256:7de3edcfad6bbcbc7819cb20df0083c25acac15e385f5d897addc92d439f45ee"
+  }
+ },
+ "recorded": "check only: nothing written, nothing launched",
+ "recorded_utc": "2026-12-04T19:25:41Z",
+ "repositories": {
+  "live": {
+   "main": "a7477767c732ced95d52e73733f54b3c3b348c62",
+   "path": "C:\\Users\\dimas\\swarm-coordinator",
+   "root_commits": [
+    "56ac9b29ec0b48d333493f5667ca44a7fbeffdf4"
+   ]
+  },
+  "proof": {
+   "main": "b628647c03abbd0175e500d069f30987c22bfd48",
+   "path": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+   "root_commits": [
+    "56ac9b29ec0b48d333493f5667ca44a7fbeffdf4"
+   ]
+  }
+ },
+ "standing_allowances_before": 1,
+ "standing_authority": {
+  "allowance": {
+   "eligible_refs": [
+    "refs/heads/main"
+   ],
+   "eligible_repository": {
+    "path": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+    "root_commits": [
+     "56ac9b29ec0b48d333493f5667ca44a7fbeffdf4"
+    ]
+   },
+   "eligible_work": "the standing objective's own, and objectives it received (standing-admission/v1)",
+   "publications_per_driver_start": 3
+  },
+  "configured_by": "the operator's launcher, on the user's word (work order 7, Phase 1.2): `objectives --standing --standing-repo` and this frozen configuration",
+  "objective_id": "obj-standing-engineering",
+  "scope": {
+   "admission": {
+    "candidates": {
+     "component": "a relative path in the repository, outside every frozen authority surface (I-33)",
+     "excluded_paths": [
+      "src/autobot/sequencer.py",
+      "src/autobot/db.py",
+      "src/autobot/models.py",
+      "src/autobot/journal.py",
+      "src/autobot/registry.py",
+      "src/autobot/principals.py",
+      "src/autobot/receipts.py",
+      "src/autobot/verification_receipts.py",
+      "src/autobot/witnesses.py",
+      "src/autobot/witness_semantics.py",
+      "src/autobot/schemas_chapter3",
+      "src/contract_library",
+      "docs/architecture/chapter0"
+     ],
+     "finding_classes": [
+      "implementation_defect",
+      "verification_gap"
+     ],
+     "proposers": [
+      "ENGINEER"
+     ],
+     "realizations": [
+      "ORCHESTRATOR_ELEVATED",
+      "ENGINEER_ELEVATED"
+     ]
+    },
+    "engineering_problems": "DEC-29 to DEC-34: the Engineer's FIX diagnosis, its own finding",
+    "rule": "standing-admission/v1"
+   },
+   "budget": {
+    "renewal": {
+     "max_attempts": 12,
+     "max_contracts": 6,
+     "max_outside_specialists": 6,
+     "max_repairs": 4
+    },
+    "rule": "DEC-40"
+   },
+   "deployment": {
+    "publications_per_driver_start": 3,
+    "requires": "[deployment] self_update and a repository to publish to (DEC-35), the scope's repository and target ref",
+    "restart": "DEC-38: a checked restart of a clean checkout of the canonical ref"
+   },
+   "fulfillment": "each received objective's own (closure.fulfillment_of, engineering-review/v1 or change-review/v1); the standing objective itself stays ACTIVE",
+   "objective_id": "obj-standing-engineering",
+   "purpose": "receive Engineer-owned implementation defects and engineering problems involving Autobot itself; plan bounded corrective work under registered budgets and completion policies",
+   "repository": {
+    "canonical_ref": "refs/heads/main",
+    "common_dir": "C:\\Users\\dimas\\autobot-selfdeploy-repo\\.git",
+    "path": "C:\\Users\\dimas\\autobot-selfdeploy-repo",
+    "repository_id": "autobot",
+    "root_commits": [
+     "56ac9b29ec0b48d333493f5667ca44a7fbeffdf4"
+    ]
+   },
+   "review": {
+    "engineering": "engineering-review/v1",
+    "orchestrated": "change-review/v1",
+    "publication": "review-before-publication/v1",
+    "received": "a received fix is published only once an independent review of its verified candidate accepted it, and put in effect only once its objective is FULFILLED"
+   }
+  },
+  "scope_sha256": "sha256:bca10b2e0fcf279ae60bbf5ee557daf71ebe8a9f7fc22524790c2a4b3e08cd60",
+  "standing_objective_before": "obj-standing-engineering"
+ }
+}

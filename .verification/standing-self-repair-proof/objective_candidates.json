@@ -1,0 +1,63 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "oc_c2b436006b5aa36bedeadd6ccf5a9f1e",
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "content_digest": "sha256:c2b436006b5aa36bedeadd6ccf5a9f1ef267ea1acd4ea236ef06502c4f4c60bb",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-04T19:56:30.851Z",
+   "decided_utc": "2026-12-04T19:56:30.851Z",
+   "decision_note": "minted objective obj-cand-2baf8d64fb40686e",
+   "dedup_key": "ock_2baf8d64fb40686e29b23d70bacd3d60",
+   "design_constraints": [],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:0200a0463a41832bb3587c97e068513c0a87df4e3e7bcd400b60cc3bd942e80e",
+    "fnd:0e1b76892f3c59041adc3a6c0eeb8ba50cf9c59d56595052585aca7f80e2c5e9",
+    "fnd:1357b08e6414d4c540c838c6c34276ea930b9f0a75c10c9a8a5dec18f44d59ee",
+    "fnd:1729ebcf1fa5ba366ecfcb81a48cb13e05b1c547f9ee8d942f6de37fe8668b96",
+    "fnd:231678cc9515b43fc3b29415ec5913ef6b01ad7bd29733ddfa40ec6dc418e1aa",
+    "fnd:2fec6900c100c7f92d9c2fbc54591a0551be5483561149eabfe255ed74c3afc3",
+    "fnd:8d453410f7e21b530e5bc1c81f9ed8b45f7e802bfa81fbc5dd3658cc0091096d",
+    "fnd:8f98a681f8d71d6160f18ad2ecc8d07068fe1d4ac016205e30bb63e149708ae6",
+    "fnd:9aca1e183f091a37cf548e54f2fc3c14c0daf41053dd9f79999a6ba2d684e00d",
+    "fnd:ac4f2e90b55a3a627684e27e5920ad694850222b4ed17b6eb910da9591b1399d",
+    "fnd:ac70466c6c512c7a76b345cebb8fb1332fa87dd510188e0264d870e53702f551",
+    "fnd:c1eab47451a41641afdd764e858e4a09f8a7c015c9c886b7a8c9a1eb562c6233"
+   ],
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "originating_attempt_id": "at_f3d333fa9a87cf67f92a110ae6ebe56c",
+   "originating_node_id": null,
+   "originating_run_id": "run_1b1b919fe1973a0f5c63b9a6bda6e0f7",
+   "originating_sequence_id": "sq_1b048453f3e67a1ec88d02fba90bd91d",
+   "parent_objective_id": "obj-sr7b-20261204193714",
+   "proposed_realization": "ORCHESTRATOR_ELEVATED",
+   "proposed_text": "Fix how the objectives command reads its optional arguments. Plan exactly one source-modifying unit, with capability software_implementation and role builder, which changes src/intelligence/cli.py and adds src/intelligence/test_cli_objectives_args.py and changes no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule by reading the changed lines; it cites each fact it relies on as a git locator on a changed file at the change's commit, with the line range and the exact text of those lines, never command output and never a fact about the commit as a whole; and it judges REJECT only when a rule is not met, naming the rule. Anything else is a note beside ACCEPT_WITH_NOTES.\n\nRule 1. In cmd_objectives, every optional argument of the objectives command is read with getattr and the default the command's parser gives it: supersede_sequence (None), close (None) and force (False), as standing (False) and standing_repo (None) already are. Nothing else in the function changes.\nRule 2. src/intelligence/test_cli_objectives_args.py is a self-contained unittest module (the standard library and the packages under src only). Each test makes a temporary data root holding an authority database (autobot.Database on root/autobot.db, closed again) and calls intelligence.cli.cmd_objectives with an argparse.Namespace. The first gives only root: the call returns 0, with no AttributeError. The second gives root and close naming an objective that does not exist: the call returns 1, and stderr says there is no such objective. Both tests fail on the code before the change.\nRule 3. No other file changes, and the change leaves no unused import.",
+   "proposer_ref": "cycle:164",
+   "relation": "REQUIRED_BY",
+   "scope_delta": "This objective is read-only review; the actual source fix is work outside it.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_c2b436006b5aa36bedeadd6ccf5a9f1e"
+    },
+    "row_sha256": "sha256:a21ae8dd4b5fe361f9fb12aabe3e22a117917eaa0ce47eed2abf9e8b646e42c2",
+    "table": "objective_candidates"
+   },
+   "status": "MINTED",
+   "target": {
+    "component": "src/intelligence/cli.py",
+    "requirements": []
+   }
+  }
+ ],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "recurrences": []
+}

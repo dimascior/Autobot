@@ -1,0 +1,68 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-03T05:39:06.825Z",
+   "decision_id": "cd_2acf81644ab5ca08477f79f4f5b4e3f1",
+   "elevation_mode": "DIRECT",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 3,
+      "max_contracts": 2,
+      "max_outside_specialists": 2,
+      "max_repairs": 1,
+      "max_retention_decisions": 1
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-direct-20261203053905",
+     "realization": "DIRECT",
+     "shape": "coordinator-input/v1",
+     "text": "Read the repository's README.md and report, in a short plain-text answer: the text of its first heading, its number of lines, and the names of the directories at the top level of the repository. Change no file.\n"
+    },
+    "input_digest": "b61425a562494ece6babb31b27b574d88afd6aa596a58ce378aa3fdfd68b0e60",
+    "input_id": "cd_2acf81644ab5ca08477f79f4f5b4e3f1",
+    "input_sha256": "b61425a562494ece6babb31b27b574d88afd6aa596a58ce378aa3fdfd68b0e60",
+    "objective_id": "obj-direct-20261203053905",
+    "recorded_utc": "2026-12-03T05:39:06.825Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_2acf81644ab5ca08477f79f4f5b4e3f1"
+     },
+     "row_sha256": "sha256:6051119711142de5663472f609de3f2f373a55fc1f641af692e1d72afac7daa6",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "b61425a562494ece6babb31b27b574d88afd6aa596a58ce378aa3fdfd68b0e60",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_2acf81644ab5ca08477f79f4f5b4e3f1]"
+   },
+   "objective_id": "obj-direct-20261203053905",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_2acf81644ab5ca08477f79f4f5b4e3f1"
+    },
+    "row_sha256": "sha256:458824eca3e07cbddc9101eb03d28502605e1f0619bfc7370b0e254feec329fc",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-direct-20261203053905"
+ ],
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "held_inputs": [],
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1"
+}

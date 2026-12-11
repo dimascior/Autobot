@@ -20,6 +20,12 @@ Design:
     One CoordinatorDecision per objective admission.
     One OrchestrationRun per coordinated realization, even for DIRECT.
     The organizational identity model remains uniform.
+
+Production (work order 2026-12-02, phase 4): the objective DECLARES its
+realization, and ``DeclaredRealizationCoordinatorPolicy`` routes from that
+declaration alone (``realization.py``). The keyword policy and the
+model-backed policy below remain for compatibility and tests; neither
+decides a production route.
 """
 
 import hashlib
@@ -127,8 +133,12 @@ class ProductionCoordinatorPolicy(CoordinatorPolicy):
     })
 
     def evaluate(self, objective, context):
+        from .realization import constraints_of
         text = (objective.get("text") or "").lower()
-        constraints = objective.get("constraints") or []
+        # The store keeps constraints as JSON text: count the constraints,
+        # not the characters of their text (one constraint used to read as
+        # "more than 3").
+        constraints = constraints_of(objective)
         features = {}
         score = 0
 
@@ -189,6 +199,43 @@ class ProductionCoordinatorPolicy(CoordinatorPolicy):
             "features": features,
             "route": None,
         }
+
+
+class DeclaredRealizationCoordinatorPolicy(CoordinatorPolicy):
+    """The production Coordinator (work order 2026-12-02, phase 4;
+    OBJECTIVE_REALIZATION_BOUND): the route is the objective's own declared
+    realization, and nothing else.
+
+    It reads no word of the objective's text, calls no model and weighs no
+    organizational state, so equivalent frozen objectives are routed alike
+    and the same objective admitted again gets the same decision. A
+    declaration it cannot route is HELD with an admission finding, never
+    routed some other way; a structurally odd one (design constraints with
+    no design planner on the route) is routed as declared and the finding
+    recorded (``realization.validate``). ``CoordinatorService`` gives it the
+    frozen input (``context["frozen_input"]``) and records it."""
+
+    policy_id = "declared-realization/v1"
+    declared = True
+
+    def evaluate(self, objective, context):
+        from . import realization
+        frozen = context.get("frozen_input")
+        if frozen is None:
+            raise ValueError("the declared-realization Coordinator routes a"
+                             " frozen input only")
+        mode, findings = realization.validate(frozen)
+        if mode is None:
+            reasoning = "held: " + "; ".join(f["statement"]
+                                             for f in findings)
+        else:
+            reasoning = "declared realization %s, routed as declared" % mode
+            if findings:
+                reasoning += "; " + "; ".join(f["statement"]
+                                              for f in findings)
+        return {"elevation_mode": mode, "features": {},
+                "route": realization.ROUTES.get(mode),
+                "reasoning": reasoning, "admission_findings": findings}
 
 
 class PassthroughCoordinatorPolicy(CoordinatorPolicy):
@@ -347,13 +394,36 @@ class CoordinatorService:
             }
 
         context = self._build_context(objective)
+        declared_policy = getattr(self.policy, "declared", False)
+        if declared_policy:
+            # OBJECTIVE_REALIZATION_BOUND: the decision is a function of the
+            # objective's exact frozen fields; what is observed of the
+            # organization is recorded beside it, outside its identity.
+            from . import realization
+            frozen = realization.frozen_input(self.plan, objective)
+            observed = {"active_runs": context.get("active_runs", 0),
+                        "active_projects": context.get("active_projects",
+                                                       0)}
+            context = dict(context, frozen_input=frozen)
         evaluation = self.policy.evaluate(objective, context)
 
         mode = evaluation["elevation_mode"]
+        findings = evaluation.get("admission_findings") or []
+        if declared_policy:
+            input_digest = realization.input_digest(frozen)
+            if mode is None:
+                # HELD: no decision and no run; the finding says why, once.
+                with self.plan.transaction() as cur:
+                    recorded = realization.record_admission(
+                        cur, objective_id, None, self.policy.policy_id,
+                        frozen, input_digest, observed, findings, now)
+                return {"decision": None, "run": None, "new": False,
+                        "held": True, "findings": findings,
+                        "recorded": bool(recorded)}
+        else:
+            input_digest = self._compute_input_digest(objective, context)
         if mode not in ELEVATION_MODES:
             raise ValueError("invalid elevation mode %r" % mode)
-
-        input_digest = self._compute_input_digest(objective, context)
 
         decision_id = "cd_" + canonical_json_digest({
             "objective": objective_id,
@@ -367,6 +437,10 @@ class CoordinatorService:
                 mode, evaluation.get("features"),
                 evaluation.get("route"), now,
                 reasoning=evaluation.get("reasoning"))
+            if declared_policy:
+                realization.record_admission(
+                    cur, objective_id, decision_id, self.policy.policy_id,
+                    frozen, input_digest, observed, findings, now)
 
             run_id = "run_" + canonical_json_digest({
                 "objective": objective_id,

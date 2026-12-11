@@ -1,0 +1,70 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-cand-67febadee8a11794",
+  "obj-sr-20261203164817"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "projects": [
+  {
+   "closed_utc": "2026-12-03T16:55:55.830Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_0675dd8ee3e35a62c7c1a0634be4bbb0"
+    },
+    "row_sha256": "sha256:7b28eedb40e049fc2140e723a8f5a1d99955d4f3390449e11395d0508627c5e9",
+    "table": "projects"
+   },
+   "objective_id": "obj-sr-20261203164817",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:325ff4be08d8c8f30c3b1675e3406f46966e341f776ad4336961bf98b960ef86",
+   "opened_utc": "2026-12-03T16:48:19.474Z",
+   "project_id": "pj_0675dd8ee3e35a62c7c1a0634be4bbb0",
+   "status": "COMPLETED",
+   "title": "D-TF-95 recurrence-after-completion review",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_b01cd16a5da8a0b4b44180cf830e860b"
+      },
+      "row_sha256": "sha256:89589f03841efaaa4e59d1970c63d8d402371c1c955c0d49937b7f2b9f44013d",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:82547e5c0cc6c6a169ee07047eff4868f288ec7cd1a990ad0c52ad7a4c3f3806",
+     "workstream_key": "review-d-tf-95"
+    }
+   ]
+  }
+ ]
+}

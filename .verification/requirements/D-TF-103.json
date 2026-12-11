@@ -1,0 +1,42 @@
+{
+ "id": "D-TF-103",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 10, 23 and 29: the authority record of a standing grant is complete, and its permit is bound to the exact candidate.",
+ "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+ "frozen_paths": ["src/autobot/sequencer.py", "src/autobot/db.py",
+                  "src/autobot/models.py", "src/autobot/journal.py",
+                  "src/autobot/registry.py", "src/autobot/principals.py",
+                  "src/autobot/receipts.py",
+                  "src/autobot/verification_receipts.py",
+                  "src/autobot/witnesses.py",
+                  "src/autobot/witness_semantics.py",
+                  "src/autobot/schemas_chapter3", "src/contract_library",
+                  "docs/architecture/chapter0"],
+ "frozen_paths_basis": "I-33's frozen authority surfaces: src/intelligence/problems.py FROZEN_AUTHORITY_PATHS, as for D-TF-82 (whose row states the basis). The same commit changes the Git adapter (src/autobot/git_adapter.py), for D-TF-102, which is no authority surface.",
+ "requirement": "A standing grant's record survives a crash: what it will say is kept before its permit exists, and the next sweep records it when the permit exists (marked as settled after a restart) or withdraws it when it does not, so a permit the operator grants later is never read as the allowance's. A permit the allowance granted is used only by the attempt and for the commit its grant names; a permit the operator granted is the sequence's (cap-36).",
+ "mechanism": [
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _intend_standing_grant(self, sequence_id, facts, stamp):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _settle_standing_grants(self):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "def _grant_covers(self, sequence_id, attempt_id, effect):"}
+ ],
+ "tests": [
+  "tests/autobot/test_publication_authority.py::StandingGrantRecordTests::test_a_crash_after_the_permit_keeps_the_grants_record",
+  "tests/autobot/test_publication_authority.py::StandingGrantRecordTests::test_a_crash_before_the_permit_withdraws_the_grant",
+  "tests/autobot/test_publication_authority.py::StandingGrantRecordTests::test_an_undisturbed_grant_leaves_no_intention",
+  "tests/autobot/test_publication_authority.py::StandingGrantRecordTests::test_a_standing_grant_covers_only_its_candidate",
+  "tests/autobot/test_publication_authority.py::StandingGrantRecordTests::test_a_permit_you_granted_is_the_sequences"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "SELF_UPDATE_PUBLICATION", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "taskforce._standing_permit granted the permit (autobot.db) and then recorded it (intelligence.db): a crash between the two left a permit nobody's record explains, and the next start published under it. The permit was the sequence's, whichever attempt used it. No production crash fell in that window.",
+  "after": "Every standing grant is recorded once, its permit has one use, and the publication is of the attempt and commit it names (SELF_UPDATE_PUBLICATION PASS). The crash is deterministic: tests only."
+ }
+}

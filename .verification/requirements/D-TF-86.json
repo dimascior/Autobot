@@ -1,0 +1,27 @@
+{
+ "id": "D-TF-86",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phase 7: DESIGN_CONSTRAINTS_CONSUMED, the constraint identity each planning cycle planned from, against the objective's frozen one",
+ "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+ "requirement": "Each planning cycle records, for every objective it plans, the declared realization, the design constraints and their identity (sha256 of their canonical list, in the order stated) and the design request it answers. The identity is the objective's frozen one and the design request's; the planner is shown the constraints with their identity, and the Engineer's assessment of the units it plans is given them too.",
+ "mechanism": [
+  {"path": "src/intelligence/design.py",
+   "commit_contains": "def record_planning_inputs(plan, cur, cycle_id, objectives, now):"},
+  {"path": "src/intelligence/engineer.py",
+   "commit_contains": "design.record_planning_inputs(self.plan, cur, cycle_id,"},
+  {"path": "src/intelligence/policy.py",
+   "commit_contains": "entry[\"constraints_sha256\"] = objective.get(\"constraints_sha256\")"}
+ ],
+ "tests": [
+  "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_the_planner_is_shown_the_constraints_and_their_identity",
+  "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_each_cycle_records_the_constraint_identity_it_planned_from",
+  "tests/autobot/test_realization_routes.py::DesignConstraintTests::test_the_assessment_is_given_the_constraints_too"
+ ],
+ "production": [
+  {"check": "DESIGN_CONSTRAINTS", "era_basis": "cycle_recorded"}
+ ],
+ "expectations": {
+  "before": "No planning cycle recorded the constraints it planned from before the era: the readings have no item there, and a cycle that planned an ENGINEER_ELEVATED objective then would FAIL as having recorded none.",
+  "after": "Every planning input PASS: its identity is its constraints', the objective's frozen identity and its design request's, its realization the objective's, its cycle recorded; every cycle that planned an ENGINEER_ELEVATED objective has one. FAIL names the cycle and the two identities."
+ }
+}

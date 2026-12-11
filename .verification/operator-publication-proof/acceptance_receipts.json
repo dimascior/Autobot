@@ -1,0 +1,83 @@
+{
+ "acceptances": [
+  {
+   "appended_utc": "2026-12-04T11:02:07.304Z",
+   "binding": [
+    "review-pub-auth-1",
+    1
+   ],
+   "entry_hash": "sha256:49c37915220e0b39d49d953d6d70ef34498aaeb0894b44d3d0330e7948b65e89",
+   "journal_seq": 12718,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12718
+    },
+    "row_sha256": "sha256:81fdd2e93a88ee4bb1bf2e9c250fb1bb270f596c00bc74c7e2c3de3e8c8fb9a9",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_4e110413c5c2156afade837fb309a2a7"
+  },
+  {
+   "appended_utc": "2026-12-04T10:54:33.234Z",
+   "binding": [
+    "review-pub-auth-2",
+    1
+   ],
+   "entry_hash": "sha256:3ddfd00ea448339d13c788d9e1f3d1665846718e6c582ed1faaf6a54b17bf6bb",
+   "journal_seq": 12674,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12674
+    },
+    "row_sha256": "sha256:b990625de3e027f6fda3205879ddb868f61e38255761d1b258e5a97105be0cd8",
+    "table": "transition_journal"
+   },
+   "rule": "t-s14",
+   "sequence_id": "sq_ca21b1ca05aed01fddc209ac152ffc82"
+  },
+  {
+   "appended_utc": "2026-12-04T10:38:35.444Z",
+   "binding": [
+    "write-pub-auth-doc",
+    1
+   ],
+   "entry_hash": "sha256:10134b5891c529386584c2700fecdd46d5eaacc483705b17cc113e78c197d88a",
+   "journal_seq": 12622,
+   "located": {
+    "database": "autobot.db",
+    "fields": [
+     "appended_utc",
+     "entry_hash",
+     "payload",
+     "seq"
+    ],
+    "primary_key": {
+     "seq": 12622
+    },
+    "row_sha256": "sha256:12182d34bc1fc4e2ad8ec8fad7ddd56ba8fa8977f84757a155b3fbc589d7ffb8",
+    "table": "transition_journal"
+   },
+   "rule": "t-s20",
+   "sequence_id": "sq_d04ade0323bde8c1e6f31e0b04ef5aca"
+  }
+ ],
+ "document": "acceptance_receipts.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective_id": "obj-auth-20261204091410",
+ "package": "scan-package/v1"
+}

@@ -1,0 +1,126 @@
+{
+ "checks": {
+  "C8": {
+   "instructions": 3,
+   "latest_findings": 1,
+   "verdict": "PASS"
+  },
+  "CAS": {
+   "objects_checked": 132,
+   "verdict": "PASS"
+  },
+  "CLOSURE": {
+   "contracts": 8,
+   "fulfillment": "FULFILLED",
+   "objective": "COMPLETE",
+   "recorded_by_the_runtime": "FULFILLED",
+   "repairs": 2,
+   "verdict": "PASS"
+  },
+  "D-TF-71": {
+   "document": "PASS",
+   "sessions": [
+    {
+     "attempt_id": "at_b612b2371ce9f32ab90244c2550b4fc8",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_68eb7c98ef697511df6a27fa8db902d7",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_58ebd762ef56ed65b69108ea2325610f",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_5aa7c987a4e3df37664a4db749592967",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_8af09bd14551bee358e72ceac05d244e",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_a20b5234792dfaf18320d95e5b96a55e",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_8b2acfaf6d8772748c55b6c6a396e9ff",
+     "verdict": "PASS"
+    },
+    {
+     "attempt_id": "at_666e670a827a6a669b7ebdacd72d9b31",
+     "verdict": "PASS"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "D-TF-72": {
+   "revisions": [
+    {
+     "attempt_id": "at_8b2acfaf6d8772748c55b6c6a396e9ff",
+     "coverage": [
+      54,
+      54
+     ],
+     "observed": false,
+     "staged": false
+    },
+    {
+     "attempt_id": "at_58ebd762ef56ed65b69108ea2325610f",
+     "coverage": [
+      98,
+      98
+     ],
+     "observed": false,
+     "staged": false
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "D-TF-73": {
+   "failing_lines": 7,
+   "verdict": "PASS"
+  },
+  "D-TF-82": {
+   "directions": {
+    "delegator_to_later_session": false,
+    "session_to_engineer_to_delegator": true
+   },
+   "failing": [],
+   "mail": "OPEN",
+   "messages": 17,
+   "notices": 1,
+   "verdict": "PASS"
+  },
+  "ENVELOPE": {
+   "documents": 29,
+   "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+   "verdict": "PASS"
+  },
+  "LOCATORS": {
+   "rows_resolved": 119,
+   "verdict": "PASS"
+  },
+  "REGRESSION": {
+   "runs": [
+    {
+     "failed": 34,
+     "log": "regression-series-700c090.log",
+     "new_failures": 0
+    }
+   ],
+   "verdict": "PASS"
+  }
+ },
+ "failures": [],
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "tools": {
+  "extract.py": "sha256:e58ef504e4c331b8b35d263b04e58aa9bbf43248356515821b1b03f91a33fb76",
+  "package.py": "sha256:481292449076fe78cb2d01f23928d0fb278796540dbc2f200036c310d2ef0f06",
+  "validate.py": "sha256:cfcff18f1ff40681c028b4a59a3cf3e2f58e707d84b535f2704ba73dc155046d",
+  "verify.py": "sha256:fc13ecd20270594da54000a0815297dd81ec46fd59ed5ac9853216ae53311912"
+ },
+ "validator": "scan-validator/v1",
+ "verdict": "PASS"
+}

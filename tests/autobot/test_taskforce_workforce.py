@@ -764,11 +764,14 @@ class ProjectTeamTests(RosterTestCase):
 class SeatTransitionTests(RosterTestCase):
     def test_only_registered_transitions_exist(self):
         """A seat begins with a retention decision. No transition is
-        caused by an assignment or by a demonstration."""
+        caused by an assignment or by a demonstration. Work order 6
+        (D-TF-118): the established threshold's converse, a seat whose
+        current support fell below it, is the roster's own rule too."""
         self.assertEqual(
             sorted(set(SEAT_TRANSITIONS.values())),
             ["deactivation_decision", "established_threshold",
-             "release_decision", "retention_decision"])
+             "release_decision", "retention_decision",
+             "support_below_threshold"])
         self.assertEqual(
             sorted(to for (start, to) in SEAT_TRANSITIONS
                    if start == OUTSIDE), ["RETAINED"])

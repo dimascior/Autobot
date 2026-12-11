@@ -1,0 +1,80 @@
+{
+ "c8_demonstrated": false,
+ "document": "instruction_carry.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "instructions": [
+  {
+   "absent": [],
+   "created_utc": "2026-12-01T23:29:11.710Z",
+   "findings": [],
+   "instruction_sha256": "sha256:ab103545ec94cc4f5eea62f85da4dcd8974c6f772474c83b935cdad5082f9049",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:6e837a6505abf1fea3ee2641bfaecd85dbb1e1891fb62f903eb2baf7711024cf"
+    },
+    "row_sha256": "sha256:aeda755b51c5b58940df1d73217b7d7858b3dcb2ede062913e00da8ae0a2affb",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:6e837a6505abf1fea3ee2641bfaecd85dbb1e1891fb62f903eb2baf7711024cf",
+   "provenance": null,
+   "replaced_sequence": "sq_136828914269d195738f55985cbe08c4",
+   "revises_binding": [
+    "runbook_sections",
+    1
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-12-02T00:28:44.200Z",
+   "findings": [],
+   "instruction_sha256": "sha256:4b4b85cde6b2b67a3ac4261c5bba6998c990373f97a7971672bea4a70fbd6103",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:34ec6a47f04350beccf6f913a9374c635f51940aef8580578f5f3b1cd41df6bd"
+    },
+    "row_sha256": "sha256:a493467b25eef186ee5797e2237742562a72a932107e83a3316cd5597543a615",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:34ec6a47f04350beccf6f913a9374c635f51940aef8580578f5f3b1cd41df6bd",
+   "provenance": null,
+   "replaced_sequence": "sq_eff51f1c14eb1e4f048713382d2a64cb",
+   "revises_binding": [
+    "runbook_sections",
+    2
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-12-02T01:19:11.928Z",
+   "findings": [],
+   "instruction_sha256": "sha256:6e2181897e9028979a9c2d9857b10c4fd4adf224322eeebf85b07312316d8123",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:6e7be38fda594e1a0f8a832817bbf63fc9b01c4a59341fa45dcae3f397b5163a"
+    },
+    "row_sha256": "sha256:d3081da5b5a2ee842aad44537e217484ec9d656635666c7250d339e8712e4b23",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:6e7be38fda594e1a0f8a832817bbf63fc9b01c4a59341fa45dcae3f397b5163a",
+   "provenance": null,
+   "replaced_sequence": null,
+   "revises_binding": null
+  }
+ ],
+ "instructions_with_absent_findings": [],
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "rule": "an instruction carries a finding of a REJECT review accepted before it when at least 50% of the content words (four or more characters, less a stop list) of the finding's statement or of its follow-up are in the instruction, or the instruction names a claim id or six-digit record its statement, follow-up or component names. A paraphrase below the share reads absent: an instruction without provenance cannot be proved to carry what it rewords"
+}

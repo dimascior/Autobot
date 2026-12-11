@@ -1,0 +1,46 @@
+{
+ "active_objectives": [
+  "obj-cand-48d747df2c7c1a21"
+ ],
+ "criteria": {
+  "D-TF-79": "the same run, with nothing in flight and no driver after this launch, is COMPLETED",
+  "D-TF-80": "the launch identity recorded before the first step",
+  "D-TF-91": "the candidate objective's run, whose units are all done or retired and whose stranded attempt is not in flight, is COMPLETED: END_STATE_CONVERGED PASS after 3c8f6ac's era"
+ },
+ "experiment": "the realization proof's candidate objective, resumed on the O18 code (the user's 'Yes, resume it', 2026-12-03)",
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-03T02:14:38Z",
+ "resume": {
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-o18-run",
+   "commit": "9d3b2bd25bf2973d3f5a06aea29745d93b7dc00e",
+   "tracked_changes": [],
+   "tree": "34dfba6091d67babd0fb7c3ad216181b91abf9ad"
+  },
+  "configuration": {
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\realization-proof\\effective-config-6754d4a2fe801632.json",
+   "sha256": "sha256:6754d4a2fe80163240c1bb490a4456d10ab42bd5d566c9015639d33a765e14c2"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:e2a533ea4d9092e81df174e9dad11e24b5118309522baacf8b8a1c39a062e03f",
+  "max_wall_seconds": 3600,
+  "objective_id": "obj-cand-48d747df2c7c1a21",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  }
+ }
+}

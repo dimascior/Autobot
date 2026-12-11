@@ -1,0 +1,672 @@
+{
+ "objective": {
+  "completed_utc": "2026-12-01T13:56:44.430Z",
+  "created_utc": "2026-11-30T08:02:20.810Z",
+  "planning": 8.0,
+  "span": 1794.39
+ },
+ "objective_id": "obj-eng-20261130080220",
+ "route": "luna-6-max",
+ "route_identity_all_pass": false,
+ "scan": "b26-prod-3",
+ "sessions": [
+  {
+   "admitted": 55,
+   "attempt_id": "at_cc1c106830fe775e4a79453d3d3764eb",
+   "created_utc": "2026-11-30T08:10:29.173Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 88.85,
+   "first_admitted_minutes": 1.86,
+   "first_governed_minutes": 0.6,
+   "governed_commands": 158,
+   "refusals_before_first_admitted": 2,
+   "refusals_in_all": 103,
+   "refused_cycle_minutes": 41.29,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_5a2994fec7caa5d6550cfc7bb0ab9254",
+   "split": {
+    "gate_learning": 1.26,
+    "provider_runtime": 0.6,
+    "refusal": 40.03,
+    "terminal_replacement": 0.0,
+    "useful_execution": 46.96
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 60,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 144,
+   "attempt_id": "at_edcd596c578c398f37c4c88b0cdec7d0",
+   "created_utc": "2026-11-30T08:10:32.693Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 158.83,
+   "first_admitted_minutes": 2.1,
+   "first_governed_minutes": 0.51,
+   "governed_commands": 349,
+   "refusals_before_first_admitted": 4,
+   "refusals_in_all": 205,
+   "refused_cycle_minutes": 56.0,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "split": {
+    "gate_learning": 1.58,
+    "provider_runtime": 0.51,
+    "refusal": 54.41,
+    "terminal_replacement": 0.0,
+    "useful_execution": 102.33
+   },
+   "state": "EVIDENCE_COMPLETE",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 116,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 143,
+   "attempt_id": "at_e0dea26611106cfdcb6440f319171735",
+   "created_utc": "2026-11-30T08:10:35.266Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 111.45,
+   "first_admitted_minutes": 2.54,
+   "first_governed_minutes": 0.53,
+   "governed_commands": 154,
+   "refusals_before_first_admitted": 4,
+   "refusals_in_all": 11,
+   "refused_cycle_minutes": 6.34,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "split": {
+    "gate_learning": 2.02,
+    "provider_runtime": 0.53,
+    "refusal": 4.33,
+    "terminal_replacement": 0.66,
+    "useful_execution": 103.92
+   },
+   "state": "EVIDENCE_COMPLETE",
+   "terminal": {
+    "claim": "MISMATCH",
+    "lent": true,
+    "lent_calls": 42,
+    "made": 1
+   }
+  },
+  {
+   "admitted": 93,
+   "attempt_id": "at_8f00e375522c6604564309b16e49d26c",
+   "created_utc": "2026-11-30T08:10:38.478Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 91.95,
+   "first_admitted_minutes": 3.64,
+   "first_governed_minutes": 0.58,
+   "governed_commands": 157,
+   "refusals_before_first_admitted": 5,
+   "refusals_in_all": 64,
+   "refused_cycle_minutes": 26.26,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_fd50b4625466281f3add362f377d05c6",
+   "split": {
+    "gate_learning": 3.06,
+    "provider_runtime": 0.58,
+    "refusal": 23.2,
+    "terminal_replacement": 0.0,
+    "useful_execution": 65.11
+   },
+   "state": "EVIDENCE_COMPLETE",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 33,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 62,
+   "attempt_id": "at_fec40dec7a76feec5b7291c88e2c1565",
+   "created_utc": "2026-11-30T13:57:48.759Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 88.07,
+   "first_admitted_minutes": 1.58,
+   "first_governed_minutes": 0.58,
+   "governed_commands": 152,
+   "refusals_before_first_admitted": 2,
+   "refusals_in_all": 90,
+   "refused_cycle_minutes": 36.52,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_301828279a7f8143537996cd0fffef35",
+   "split": {
+    "gate_learning": 1.0,
+    "provider_runtime": 0.58,
+    "refusal": 35.51,
+    "terminal_replacement": 0.0,
+    "useful_execution": 50.98
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "OPEN",
+    "lent": true,
+    "lent_calls": 82,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 164,
+   "attempt_id": "at_9bc4749134e44af8ec511ec173c55262",
+   "created_utc": "2026-11-30T13:57:52.690Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 216.5,
+   "first_admitted_minutes": 2.0,
+   "first_governed_minutes": 0.52,
+   "governed_commands": 285,
+   "refusals_before_first_admitted": 2,
+   "refusals_in_all": 121,
+   "refused_cycle_minutes": 54.79,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_c2fac5ae0c942dffd6452ed9a2811641",
+   "split": {
+    "gate_learning": 1.48,
+    "provider_runtime": 0.52,
+    "refusal": 53.32,
+    "terminal_replacement": 1.5,
+    "useful_execution": 159.69
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MISMATCH",
+    "lent": true,
+    "lent_calls": 46,
+    "made": 2
+   }
+  },
+  {
+   "admitted": 211,
+   "attempt_id": "at_11aef9ebff69b7845177bc9393b4e245",
+   "created_utc": "2026-11-30T13:57:56.860Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 282.55,
+   "first_admitted_minutes": 2.92,
+   "first_governed_minutes": 0.49,
+   "governed_commands": 736,
+   "refusals_before_first_admitted": 5,
+   "refusals_in_all": 525,
+   "refused_cycle_minutes": 139.22,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_c4e8b3410bb3742b369ef72336761d82",
+   "split": {
+    "gate_learning": 2.42,
+    "provider_runtime": 0.49,
+    "refusal": 136.79,
+    "terminal_replacement": 0.8,
+    "useful_execution": 142.04
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MISMATCH",
+    "lent": true,
+    "lent_calls": 26,
+    "made": 1
+   }
+  },
+  {
+   "admitted": 47,
+   "attempt_id": "at_17f2d23f6e478ba5178231525dacf511",
+   "created_utc": "2026-11-30T23:44:39.010Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 81.63,
+   "first_admitted_minutes": 2.44,
+   "first_governed_minutes": 0.63,
+   "governed_commands": 125,
+   "refusals_before_first_admitted": 4,
+   "refusals_in_all": 78,
+   "refused_cycle_minutes": 36.84,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_20b8608b8d13009c00a83ade28d10c57",
+   "split": {
+    "gate_learning": 1.81,
+    "provider_runtime": 0.63,
+    "refusal": 35.03,
+    "terminal_replacement": 0.0,
+    "useful_execution": 44.17
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 74,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 42,
+   "attempt_id": "at_dff491005e497a79d90663de43e7c412",
+   "created_utc": "2026-12-01T01:42:17.640Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 86.74,
+   "first_admitted_minutes": 2.57,
+   "first_governed_minutes": 0.5,
+   "governed_commands": 158,
+   "refusals_before_first_admitted": 5,
+   "refusals_in_all": 116,
+   "refused_cycle_minutes": 51.4,
+   "route": null,
+   "route_text": {
+    "assigned": null,
+    "configured": null,
+    "delivered": null,
+    "result": null,
+    "route_identity": null,
+    "route_instructions": null
+   },
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f",
+   "split": {
+    "gate_learning": 2.07,
+    "provider_runtime": 0.5,
+    "refusal": 49.33,
+    "terminal_replacement": 0.0,
+    "useful_execution": 34.85
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "MATCH",
+    "lent": true,
+    "lent_calls": 116,
+    "made": 0
+   }
+  }
+ ],
+ "totals": {
+  "admitted": 961,
+  "duration_minutes": 1206.57,
+  "governed_commands": 2274,
+  "refusals_before_first_admitted": 33,
+  "refusals_in_all": 1313,
+  "refused_cycle_minutes": 448.66,
+  "split": {
+   "gate_learning": 16.7,
+   "provider_runtime": 4.94,
+   "refusal": 431.95,
+   "terminal_replacement": 2.96,
+   "useful_execution": 750.05
+  }
+ },
+ "units": [
+  {
+   "accepted_utc": "2026-12-01T01:06:32.999Z",
+   "between_sessions": 0,
+   "duration_minutes": 81.63,
+   "ready_utc": "2026-11-30T23:44:23.206000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_20b8608b8d13009c00a83ade28d10c57",
+   "session_split": {
+    "gate_learning": 1.81,
+    "provider_runtime": 0.63,
+    "refusal": 35.03,
+    "terminal_replacement": 0,
+    "useful_execution": 44.17
+   },
+   "sessions": 1,
+   "staffing_wait": 0.26,
+   "unit": [
+    "node",
+    "review_command_synthesis"
+   ],
+   "verification_collection": 0.27
+  },
+  {
+   "accepted_utc": "2026-12-01T03:09:07.365Z",
+   "between_sessions": 0,
+   "duration_minutes": 86.74,
+   "ready_utc": "2026-12-01T01:41:50.146000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f",
+   "session_split": {
+    "gate_learning": 2.07,
+    "provider_runtime": 0.5,
+    "refusal": 49.33,
+    "terminal_replacement": 0,
+    "useful_execution": 34.85
+   },
+   "sessions": 1,
+   "staffing_wait": 0.46,
+   "unit": [
+    "node",
+    "review_command_synthesis"
+   ],
+   "verification_collection": 0.09
+  },
+  {
+   "accepted_utc": "2026-11-30T15:26:18.337Z",
+   "between_sessions": 0,
+   "duration_minutes": 88.07,
+   "ready_utc": "2026-11-30T13:55:55.511000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_301828279a7f8143537996cd0fffef35",
+   "session_split": {
+    "gate_learning": 1.0,
+    "provider_runtime": 0.58,
+    "refusal": 35.51,
+    "terminal_replacement": 0,
+    "useful_execution": 50.98
+   },
+   "sessions": 1,
+   "staffing_wait": 1.89,
+   "unit": [
+    "node",
+    "currency_and_runtime"
+   ],
+   "verification_collection": 0.42
+  },
+  {
+   "accepted_utc": "2026-11-30T23:44:23.206Z",
+   "between_sessions": 0,
+   "duration_minutes": 21.53,
+   "ready_utc": "2026-11-30T18:40:54.736000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+   "session_split": {
+    "gate_learning": 1.25,
+    "provider_runtime": 0.85,
+    "refusal": 4.61,
+    "terminal_replacement": 0,
+    "useful_execution": 14.83
+   },
+   "sessions": 1,
+   "staffing_wait": 0.73,
+   "unit": [
+    "node",
+    "command_synthesis"
+   ],
+   "verification_collection": 281.22
+  },
+  {
+   "accepted_utc": "2026-12-01T01:41:50.146Z",
+   "between_sessions": 0,
+   "duration_minutes": 32.31,
+   "ready_utc": "2026-12-01T01:08:55.927000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "session_split": {
+    "gate_learning": 1.22,
+    "provider_runtime": 0.52,
+    "refusal": 11.39,
+    "terminal_replacement": 0,
+    "useful_execution": 19.18
+   },
+   "sessions": 1,
+   "staffing_wait": 0.37,
+   "unit": [
+    "node",
+    "command_synthesis"
+   ],
+   "verification_collection": 0.22
+  },
+  {
+   "accepted_utc": "2026-11-30T13:47:33.257Z",
+   "between_sessions": 0,
+   "duration_minutes": 88.85,
+   "ready_utc": "2026-11-30T08:10:20.595000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_5a2994fec7caa5d6550cfc7bb0ab9254",
+   "session_split": {
+    "gate_learning": 1.26,
+    "provider_runtime": 0.6,
+    "refusal": 40.03,
+    "terminal_replacement": 0,
+    "useful_execution": 46.96
+   },
+   "sessions": 1,
+   "staffing_wait": 0.14,
+   "unit": [
+    "node",
+    "record_and_trace"
+   ],
+   "verification_collection": 248.22
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": null,
+   "ready_utc": null,
+   "routes": [],
+   "sequence_id": "sq_742ec4d2ee1c824d268c96448198e928",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 0,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 0
+   },
+   "sessions": 0,
+   "staffing_wait": null,
+   "unit": [
+    "node",
+    "review_command_synthesis"
+   ],
+   "verification_collection": null
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": null,
+   "ready_utc": null,
+   "routes": [],
+   "sequence_id": "sq_8da8a01aebd42e65ff208cd46ceb16bc",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 0,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 0
+   },
+   "sessions": 0,
+   "staffing_wait": null,
+   "unit": [
+    "node",
+    "command_synthesis"
+   ],
+   "verification_collection": null
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": 158.83,
+   "ready_utc": "2026-11-30T08:10:20.703000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "session_split": {
+    "gate_learning": 1.58,
+    "provider_runtime": 0.51,
+    "refusal": 54.41,
+    "terminal_replacement": 0,
+    "useful_execution": 102.33
+   },
+   "sessions": 1,
+   "staffing_wait": 0.2,
+   "unit": [
+    "node",
+    "digest_traversal"
+   ],
+   "verification_collection": null
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": 111.45,
+   "ready_utc": "2026-11-30T08:10:20.660000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "session_split": {
+    "gate_learning": 2.02,
+    "provider_runtime": 0.53,
+    "refusal": 4.33,
+    "terminal_replacement": 0.66,
+    "useful_execution": 103.92
+   },
+   "sessions": 1,
+   "staffing_wait": 0.24,
+   "unit": [
+    "node",
+    "search_surfaces"
+   ],
+   "verification_collection": null
+  },
+  {
+   "accepted_utc": "2026-11-30T17:34:44.668Z",
+   "between_sessions": 0,
+   "duration_minutes": 216.5,
+   "ready_utc": "2026-11-30T13:55:55.456000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_c2fac5ae0c942dffd6452ed9a2811641",
+   "session_split": {
+    "gate_learning": 1.48,
+    "provider_runtime": 0.52,
+    "refusal": 53.32,
+    "terminal_replacement": 1.5,
+    "useful_execution": 159.69
+   },
+   "sessions": 1,
+   "staffing_wait": 1.95,
+   "unit": [
+    "node",
+    "digest_traversal"
+   ],
+   "verification_collection": 0.37
+  },
+  {
+   "accepted_utc": "2026-11-30T18:40:54.736Z",
+   "between_sessions": 0,
+   "duration_minutes": 282.55,
+   "ready_utc": "2026-11-30T13:55:55.387000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_c4e8b3410bb3742b369ef72336761d82",
+   "session_split": {
+    "gate_learning": 2.42,
+    "provider_runtime": 0.49,
+    "refusal": 136.79,
+    "terminal_replacement": 0.8,
+    "useful_execution": 142.04
+   },
+   "sessions": 1,
+   "staffing_wait": 2.02,
+   "unit": [
+    "node",
+    "search_surfaces"
+   ],
+   "verification_collection": 0.41
+  },
+  {
+   "accepted_utc": null,
+   "between_sessions": 0,
+   "duration_minutes": 91.95,
+   "ready_utc": "2026-11-30T08:10:20.753000+00:00",
+   "routes": [
+    "?"
+   ],
+   "sequence_id": "sq_fd50b4625466281f3add362f377d05c6",
+   "session_split": {
+    "gate_learning": 3.06,
+    "provider_runtime": 0.58,
+    "refusal": 23.2,
+    "terminal_replacement": 0,
+    "useful_execution": 65.11
+   },
+   "sessions": 1,
+   "staffing_wait": 0.3,
+   "unit": [
+    "node",
+    "currency_and_runtime"
+   ],
+   "verification_collection": null
+  }
+ ]
+}

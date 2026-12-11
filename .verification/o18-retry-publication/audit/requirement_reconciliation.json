@@ -1,0 +1,1483 @@
+{
+ "current": {
+  "FAIL": 2,
+  "OPEN": 2,
+  "PASS": 34,
+  "PASS_FOR_NEW_WORK": 3
+ },
+ "generation": "gen:sha256:46b72c4550ab475e59ae8ad9109316ce3dcbb98ba54562cec98bd3a9ac74ccf9",
+ "reconciliation": "requirement-reconciliation/v1",
+ "requirements": [
+  {
+   "asks": "A governed session finds the terminal lent to it: TERMINAL.md is named relative to the directory the session starts in.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": null,
+     "carried_objectives": [],
+     "check": "CONTRACT_MARK",
+     "failing_now": [],
+     "items_after": 115,
+     "items_before": null,
+     "not_applicable": 0,
+     "scope": "governed_read_only"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "TERMINAL_CLAIM",
+     "failing_now": [],
+     "items_after": 67,
+     "items_before": 12,
+     "not_applicable": 9,
+     "scope": "lent"
+    }
+   ],
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "current": "PASS_FOR_NEW_WORK",
+   "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+   "era_start_utc": "2026-11-29T04:13:00Z",
+   "fix": "FAIL",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "TERMINAL_CLAIM fails after the era only in six sessions of pilot 4 (obj-eng-20261128195156), an objective begun before the era and resumed on each tree from B23 to B25. Every objective begun since reads PASS.",
+   "requirement": "D-TF-69"
+  },
+  {
+   "asks": "A unit run again after a rejection is given its previous result and every judged review, and the revision carries every review's corrections.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "REVISION_SELECTION",
+     "failing_now": [],
+     "items_after": 11,
+     "items_before": 3,
+     "not_applicable": 0,
+     "scope": "revision"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": "PASS",
+     "before": "OPEN",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "INPUTS_AS_ACCEPTED",
+     "failing_now": [],
+     "items_after": 11,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "revision"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": "PASS",
+     "before": "OPEN",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "INPUTS_READ",
+     "failing_now": [],
+     "items_after": 11,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "revision"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "CORRECTIONS_CARRIED",
+     "failing_now": [],
+     "items_after": 16,
+     "items_before": 3,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "bae80675f4eedcc087891b9e6e2c8ee028c6729b",
+   "current": "PASS_FOR_NEW_WORK",
+   "era_basis": "The B23 proof package's freeze boundary (gate 20261127-roimpl-181): the driver had stopped before any B23 source changed, and it was resumed on the B23 tree before the commit was made.",
+   "era_start_utc": "2026-11-29T04:13:00Z",
+   "fix": "FAIL",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "INPUTS_READ and CORRECTIONS_CARRIED fail after the era only in pilot 4 (obj-eng-20261128195156), begun before it. Every objective begun since reads PASS.",
+   "requirement": "D-TF-70"
+  },
+  {
+   "asks": "The governed contract names the lent terminal's file exactly: .autobot/inputs/TERMINAL.md, relative to the directory the session starts in.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": null,
+     "carried_objectives": [],
+     "check": "CONTRACT_MARK",
+     "failing_now": [],
+     "items_after": 115,
+     "items_before": null,
+     "not_applicable": 0,
+     "scope": "governed_read_only"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "TERMINAL_CLAIM",
+     "failing_now": [],
+     "items_after": 63,
+     "items_before": 16,
+     "not_applicable": 9,
+     "scope": "lent"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "TERMINAL_EXACT_PATH",
+     "failing_now": [],
+     "items_after": 64,
+     "items_before": 16,
+     "not_applicable": 8,
+     "scope": "lent"
+    }
+   ],
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-29T14:09:52Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-71"
+  },
+  {
+   "asks": "A staged file longer than 16,000 bytes is also staged in parts, cut at line ends and together the file byte for byte; the inputs note names them and the assignment records each part's address.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "STAGED_PARTS",
+     "failing_now": [],
+     "items_after": 48,
+     "items_before": 26,
+     "not_applicable": 0,
+     "scope": "staged"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": "PASS",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "INPUTS_READ",
+     "failing_now": [],
+     "items_after": 9,
+     "items_before": 2,
+     "not_applicable": 0,
+     "scope": "revision"
+    }
+   ],
+   "commit": "cef942b15521ea68a4adc3031fe64f6886855aad",
+   "current": "PASS_FOR_NEW_WORK",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-29T14:09:52Z",
+   "fix": "FAIL",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "INPUTS_READ fails after the era only in pilot 4 (obj-eng-20261128195156), begun before it. Every objective begun since reads PASS.",
+   "requirement": "D-TF-72"
+  },
+  {
+   "asks": "A unit run again cites every fact from what its reviewer is given: its result and the accepted results it rests on, or a file or command named there.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": null,
+     "carried_objectives": [],
+     "check": "NOTE_MARK",
+     "failing_now": [],
+     "items_after": 14,
+     "items_before": null,
+     "not_applicable": 0,
+     "scope": "revision"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": "FAIL",
+     "before": "FAIL",
+     "carried_objectives": [
+      "obj-eng-20261128195156"
+     ],
+     "check": "RESULT_NAMES_NO_REVIEW",
+     "failing_now": [
+      "at_64c84dd2340bcc531cd7e899584ff000"
+     ],
+     "items_after": 9,
+     "items_before": 5,
+     "not_applicable": 0,
+     "scope": "revision"
+    }
+   ],
+   "commit": "cd6c7136edce16743a567eb9df43b4628a64d0ea",
+   "current": "FAIL",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-29T15:51:55Z",
+   "fix": "FAIL",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "One line of one new session names its review: line 12 of at_64c84dd2340bcc531cd7e899584ff000, the first self-repair's third build (pilot 4's at_3622a9fd is the other). The note that forbids it was in that session's contract (NOTE_MARK consistent) and the session did not follow it. A note cannot bind a session; its reviewer judged the commit itself, so nothing was decided on that line. Left as it is: the failure is real and stays visible.",
+   "requirement": "D-TF-73"
+  },
+  {
+   "asks": "A unit run again after a rejection is instructed with the Delegator's words and the ledger of every correction every examined review of it that judged REJECT asked for, each naming its review, and its decision records the ledger's provenance (C8).",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "CORRECTIONS_LEDGER",
+     "failing_now": [],
+     "items_after": 8,
+     "items_before": 7,
+     "not_applicable": 4,
+     "scope": "any"
+    }
+   ],
+   "commit": "d04b9b869fa7c7d562fd3632fa00ff02be62bf18",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-30T00:38:26Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-74"
+  },
+  {
+   "asks": "A run that completes records once, beside its lifecycle, whether its work was fulfilled: FULFILLED, LIMIT_EXHAUSTED, or completed with retired, rejected or unreviewed work, with its basis. An objective's COMPLETE is its lifecycle, not its fulfillment.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "FULFILLMENT_RECORDED",
+     "failing_now": [],
+     "items_after": 20,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "da29249feed2cc5b9ba3470983ec8bea3c912f11",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-30T00:39:17Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-75"
+  },
+  {
+   "asks": "A --verify run's scans are guarded pairs, bounded before and after their copies; the end scan records how the run ended; each scan names the code it ran (commit and tree) and the generation it follows (DEC-38).",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "SCAN_LIFECYCLE",
+     "failing_now": [],
+     "items_after": 207,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "77534d8022c15868c2aa05d6c26269f2a751dfff",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-11-30T00:37:32Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-76"
+  },
+  {
+   "asks": "A Codex route's developer instructions are one text from the configuration to the session: the launch records the CONFIGURED text's identity, the route recorded with the assignment names the ASSIGNED one, the session's own transcript holds it DELIVERED, filled for its own directory, and its first governed command shows whether it was EFFECTIVE. A session passes only when all four hold.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "ROUTE_INSTRUCTIONS",
+     "failing_now": [],
+     "items_after": 55,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "FAIL",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "ROUTE_IDENTITY",
+     "failing_now": [
+      "at_4a70f5007ca0253ca871eb380929a2bf",
+      "at_0b6b7ed2a2500719bd5b29e880b248a2",
+      "at_c352cad157ef39420754435d7e7e7caf"
+     ],
+     "items_after": 55,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "current": "FAIL",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T06:26:05Z",
+   "fix": "FAIL",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "Three sessions whose gate ids collided with an earlier reviewer's before D-TF-99 (926d37c) gave every session its own: at_0b6b7ed2a2500719bd5b29e880b248a2, at_4a70f5007ca0253ca871eb380929a2bf, at_c352cad157ef39420754435d7e7e7caf. They are the defect before its fix and stay as records; every later session's route identity holds.",
+   "requirement": "D-TF-77"
+  },
+  {
+   "asks": "A unit's independent items are declared as parts when it is planned. Each part has a durable identity that holds through retries and revisions; its declaring decision and reasoning, its bindings, the assignments that name it, the mark each result gives it and what each consumer was shown are recorded; and a plan is admitted only on a recorded budget projection of the run's whole work graph.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "PART_CHAIN",
+     "failing_now": [],
+     "items_after": 74,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "3127f03ecaf4ce7bec8c14f0abca96ecc8093e8f",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T05:15:14Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-78"
+  },
+  {
+   "asks": "A run with nothing in flight converges: a sequence halted in verification and replaced by the plan is discharged, so its finished attempts no longer hold the run open; an end state that changed nothing ends the launch instead of stepping again, naming each run it could not end and why; and a launch that leaves a run unended says so.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "END_STATE_CONVERGED",
+     "failing_now": [],
+     "items_after": 20,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T05:41:20Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-79"
+  },
+  {
+   "asks": "A launch records what it runs on before its first step: the code (checkout, commit, tree, changed files), the data root, the effective configuration (its source files, its canonical bytes kept in the store, the routing section and each route's instructions) and the requirement set from the code's own checkout. A launch can run on one frozen effective configuration (--config). A scan reads its requirements from its own tools' checkout, re-derives every launch, and its generation names its data root, the newest launch's code and configuration, and the requirement set.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "LAUNCH_IDENTITY",
+     "failing_now": [],
+     "items_after": 22,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "865268a14e53fff6e6ed8811df279319318a1068",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T06:26:05Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-80"
+  },
+  {
+   "asks": "The environment's facts are stated by code and recorded apart from any diagnosis. A launch sets the live interpreter against the registered closures' pins and the active objectives' unfinished contracts; it is refused when no closure accepts it. An env_mismatch halt records the contract's constraints, the attempt's capture, the live interpreter and the refusal's words, and the Engineer's problem says what differed. The scan derives each env_mismatch halt from the authority's own records and names a diagnosis that contradicts the evidence.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENVIRONMENT_EVIDENCE",
+     "failing_now": [],
+     "items_after": 21,
+     "items_before": 3,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENVIRONMENT_DIAGNOSIS",
+     "failing_now": [],
+     "items_after": 21,
+     "items_before": 3,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "5dab6b3572c78b32b626e35fb171b15aa61c5475",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T13:40:18Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-81"
+  },
+  {
+   "asks": "Role mail is delivered and provable. Each role owns its mailbox: ENGINEER@<objective> outlives the objective's runs and closes with the objective; ORCHESTRATOR@<run> and each SESSION@<attempt> close with the run. A sender's exact bytes are recorded before the router admits them; a session's message comes from its outbox with its sender bound from its assignment. A session's mail is staged into its inbox as exact bytes whose sha256 is recorded, and delivered with the session's launch or into its running workspace; a role is delivered its mail in its reasoning. A message is OBSERVED_READ only when the session's transcript shows it or the role's reasoning record names it. A reply answers a message its sender received and goes back to who sent it; only a mailbox's owner disposes of a message, by an action bound to its reasoning; a forward carries the original's provenance, only between an objective's Engineer and its Delegator. A notice reaches a session only while it is in effect, and every session launched while it is in effect. No session writes to another.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_CHAIN",
+     "failing_now": [],
+     "items_after": 65,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_BINDING",
+     "failing_now": [],
+     "items_after": 65,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_POLICY",
+     "failing_now": [],
+     "items_after": 48,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_LIFECYCLE",
+     "failing_now": [],
+     "items_after": 65,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_NOTICE",
+     "failing_now": [],
+     "items_after": 18,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_READ",
+     "failing_now": [],
+     "items_after": 40,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_REPLY",
+     "failing_now": [],
+     "items_after": 37,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "MAIL_FORWARD",
+     "failing_now": [],
+     "items_after": 4,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "cf01fdf3adcf00f91d0f5489577627481263631e",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-01T21:43:32Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-82"
+  },
+  {
+   "asks": "A session's read of a message it answers is recorded before its answer disposes of the message. Before the Taskforce collects a running session's outbox, it records what the session's transcript, as the provider has written it so far, shows the session read. At a session's end it records the reads its admitted transcript shows before it collects what the outbox still holds. Each read names the bytes it was read in (their length and sha256), and the transcript admitted at the session's end begins with them.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "MAIL_ANSWER_READ",
+     "failing_now": [],
+     "items_after": 3,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "MAIL_READ",
+     "failing_now": [],
+     "items_after": 27,
+     "items_before": 13,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "8d3a6b9b084e6dc3127061125bc044349b7f1df9",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T04:18:17Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-83"
+  },
+  {
+   "asks": "An objective declares its realization (DIRECT, ENGINEER_ELEVATED or ORCHESTRATOR_ELEVATED) beside its text and design constraints, frozen with it. The Coordinator routes from that declaration alone: its decision's input is the objective's exact frozen fields, recorded in canonical bytes that hash to the decision's digest, so equivalent frozen objectives are routed alike whatever runs are active and whether or not a model is reachable. A declaration it cannot route is held with an admission finding and nothing else routes it; design constraints on a route with no design planner are routed as declared and the finding recorded.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_REALIZATION",
+     "failing_now": [],
+     "items_after": 16,
+     "items_before": 8,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T16:46:05Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-84"
+  },
+  {
+   "asks": "An ENGINEER_ELEVATED objective's Engineer reasoning node is realized by one design request carrying the objective, its declared realization and its design constraints with their identity; no separate model call answers it. The planning cycle that first proposes work for the objective after the request is filed adopts it, with the cycle as its decision and the sha256 of the cycle's recorded proposals as its content, and the node completes with that output. The Delegator never plans the objective; the run completes with the Engineer's completion of the objective.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "ENGINEERING_REASONING_APPLIED",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "ENGINEERING_ROUTE",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T16:46:05Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-85"
+  },
+  {
+   "asks": "Each planning cycle records, for every objective it plans, the declared realization, the design constraints and their identity (sha256 of their canonical list, in the order stated) and the design request it answers. The identity is the objective's frozen one and the design request's; the planner is shown the constraints with their identity, and the Engineer's assessment of the units it plans is given them too.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "DESIGN_CONSTRAINTS",
+     "failing_now": [],
+     "items_after": 116,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T16:46:05Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-86"
+  },
+  {
+   "asks": "Every executable unit, whatever planned it, passes the Engineer's assessment before admission, on the same research-assessment/v1 view: a DIRECT or delegated unit through its assessment request, a unit Engineer.Planning planned in its own cycle. Only a unit assessed READY goes on, seeded with the assessment's guidance; any other is refused and the Engineer told. No frozen contract names who executes it. The Engineer never plans an ORCHESTRATOR_ELEVATED or DIRECT objective, and the Delegator never plans a DIRECT one.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "ORCHESTRATION_ROUTE",
+     "failing_now": [],
+     "items_after": 9,
+     "items_before": 8,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "e5c7a32f2fd39dbc171c449274835a8c667a6d64",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T16:46:05Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-87"
+  },
+  {
+   "asks": "Every finding is given one owner before either planner looks at it, from the route its sequence realizes: the Delegator of its run for ORCHESTRATOR_ELEVATED work, Engineer.Planning of its objective for ENGINEER_ELEVATED or Engineer-driven work, Engineer.Planning of the standing objective for the Engineer's own diagnosis, and no planner for DIRECT work. Only the owner takes a finding as its planning stimulus, recorded once with the reasoning it was in: the planning cycle that consumed it, or the Delegator's first recorded reasoning that was shown it. A finding of work the Engineer does not plan is handed over, never consumed by a planning cycle.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "FINDING_OWNERSHIP",
+     "failing_now": [],
+     "items_after": 110,
+     "items_before": 229,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T17:07:35Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-88"
+  },
+  {
+   "asks": "A finding that reveals work outside its objective becomes a new objective only as an ObjectiveCandidate its owning planner proposes, stating its findings and evidence, its parent and origin, its text, declared realization, constraints, target, scope delta and relation. A deterministic admission with no model refuses a candidate whose findings do not exist, are not the proposer's or are not about its parent, or whose follow-on chain is too deep; links one whose problem (target, realization and constraints, not wording or evidence) an earlier candidate already promoted; and otherwise mints the objective with its realization frozen, which the Coordinator then routes from its declaration. A DISCOVERED_BY child never holds back its parent; a REQUIRED_BY child is in the parent's fulfillment basis and holds the parent back until it is fulfilled, apart from the parent's lifecycle.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_CANDIDATE",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_PROMOTION",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_DEDUPLICATION",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_RELATION",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "30c9a904ccf10fa2a7fb239430274f648077afee",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T17:07:35Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-89"
+  },
+  {
+   "asks": "A parent whose completion awaited an objective it REQUIRES is fulfilled once that objective is: its completion keeps its own work's fulfillment, and an AWAITING completion reads as its own work done, what it awaited derived again. A run's Delegator is shown only the findings it owns, so a sequence two runs share (one contract admitted for both) informs one planner. An ENGINEER_ELEVATED run's outcome is derived: work its objective gave up (ABANDONED, DELEGATION_REVOKED), which the closure check counts as discharged, is the run's retired work, and each reviewed record's latest judgment is named.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_RELATION",
+     "failing_now": [],
+     "items_after": 6,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "FINDING_OWNERSHIP",
+     "failing_now": [],
+     "items_after": 104,
+     "items_before": 235,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-02T19:18:08Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-90"
+  },
+  {
+   "asks": "A unit whose attempt finished while its sequence is still EXECUTING froze no candidate. Its outcome is O18, which says why no candidate froze and what the gate decided on the session's commands, and which permits REVISE_UNIT and RETIRE_UNIT. Such an attempt is not in flight, so once the plan has replaced the unit's binding its contract is discharged and the run can end.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "END_STATE_CONVERGED",
+     "failing_now": [],
+     "items_after": 15,
+     "items_before": 9,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "3c8f6ac61a300f0b6fc15ab6b6a6f27c0e231e10",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T01:46:00Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-91"
+  },
+  {
+   "asks": "Verified source-modifying work awaiting publication authority is represented as a deterministic Delegator outcome and remains bound to its verified candidate until authority resolves the boundary. O19 (VERIFIED_AWAITING_PUBLICATION_AUTHORITY) is derived from authority state alone on an ORCHESTRATOR_ELEVATED run: the unit's binding names a VERIFIED sequence whose verified attempt froze a SOURCE_MODIFYING candidate, every verification passed, no publication began and no permit use is available. It names the attempt, candidate, target, verification identity and the authority it needs (PUBLICATION_PERMIT), and permits no decision. While it holds, the driver's end state retires nothing of the run, keeps the run and its objective ACTIVE, and records the wait; a DIRECT run's end state keeps the same wait. Once a permit is granted, the same candidate is published through the registered finalization and the units after it proceed.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "PUBLICATION_WAIT_OUTCOME",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "PUBLICATION_WAIT_BINDING",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "PUBLICATION_WAIT_AUTHORITY",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "PUBLICATION_WAIT_CLOSURE",
+     "failing_now": [],
+     "items_after": 7,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "4dfc36cdc3517db14edaec8af465db8466901e1a",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T04:06:50Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-92"
+  },
+  {
+   "asks": "Each piece of environment evidence the runtime records (a launch's check, an env_mismatch halt) gets the code's own diagnosis, derived from the evidence's recorded facts alone and recorded once in its own table, apart from the evidence and from the Engineer's diagnosis: its cause (NONE, INTERPRETER or OTHER), words that name the live interpreter and each closure or contract concerned (or the versions a halt's contract required and its verification ran), what follows from it, and the digest of the exact facts it diagnoses.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENVIRONMENT_DIAGNOSIS",
+     "failing_now": [],
+     "items_after": 15,
+     "items_before": 9,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "06e9ac4ef6a5fc66e3b681f785b489959d138f6c",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T04:07:46Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-93"
+  },
+  {
+   "asks": "An ENGINEER_ELEVATED objective whose completion policy requires independent review reaches semantic fulfillment only when the required review judgment satisfies that policy. Once the objective subjected a design to an independent review (engineering-review/v1), each current design (one no later design answered a review of: its proposal names one of that review's findings in its provenance, or was made in the Engineer cycle that consumed one) is governed by its newest applicable review (finished, EXAMINED, with a judgment, of a design record of the objective). The run's fulfillment record counts a current design REJECTED as rejected work (COMPLETED_WITH_REJECTED_WORK, or LIMIT_EXHAUSTED when a budget refused what it needed) and one with no applicable review as unreviewed work; it is FULFILLED only when every current design is ACCEPTED. The record names the policy, the objective, its projects, and each design with the review that governs it. The Engineer's PROJECT_COMPLETE still closes the organizational work.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENGINEERING_FULFILLMENT",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENGINEERING_REVIEW_CURRENT",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "13c0a1a06cb4ceb9853143008b28e6dab61c8ad0",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T07:56:41Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-94"
+  },
+  {
+   "asks": "A candidate that names a problem earlier candidates named is decided against the objective the newest of them names. While that objective is open it is LINKED to it. Once it is COMPLETE: with a finding admitted after the completion the problem has recurred, and the candidate mints the problem's next objective (obj-cand-<key>-r<n>), with one row of objective_recurrences naming the completed objective, its completion and that finding, in the admission's own transaction; with older findings alone it is LINKED to the completed objective, and its decision says that result is reused.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_RECURRENCE",
+     "failing_now": [],
+     "items_after": 1,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "f4636aed3278f60d3612d64e11d2a78a1f54786b",
+   "current": "PASS",
+   "era_basis": "The start of ln_ae102e9dae31aa242c0001d467f0f3f7, the first launch whose code is this commit: the checked restart that put Autobot's own fix in effect. From 2026-12-03T19:49:15Z until then the deployed revisions held Autobot's first version of the rule (5ba37a7), and no candidate of a problem already named was decided under it.",
+   "era_start_utc": "2026-12-03T21:57:49.845Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-95"
+  },
+  {
+   "asks": "The standing engineering objective (obj-standing-engineering) records a scope binding it to Autobot's own repository by the root commits of its canonical ref, with what it receives, its budget, review, fulfillment and deployment. An admitted ObjectiveCandidate is received by it (one append-only receipt) exactly when an Engineer proposed it on a finding of class implementation_defect or verification_gap, with a fix realization (ORCHESTRATOR_ELEVATED or ENGINEER_ELEVATED), for a path inside the repository outside every frozen authority surface; the candidate keeps its own objective, realization, budget and review. The standing allowance grants one use per sequence of standing or received work, at most three per driver start, and with a scope only for an effect to the scope's repository and target ref from the ref's current value; the grant records its basis, scope, attempt and effect. No proposal or decision class grants or widens publication authority.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "STANDING_RECEIPT",
+     "failing_now": [],
+     "items_after": 4,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_PUBLICATION",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T08:56:07Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-96"
+  },
+  {
+   "asks": "A fix the standing objective received is put in effect only once its objective is FULFILLED (its independent review accepted it). The driver moves its clean checkout to the canonical ref's commit holding every such published fix, and the start-up check imports the driver and runs the tests the fixes changed; a failure moves the checkout back and is recorded. The restart runs the deployed checkout's own code and writes its own closing record beside the first. The restarted driver, the deployed version, runs those tests from its own code as its first act and records the result once per deployed revision (self_update_effective).",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_DEPLOYMENT",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_EFFECTIVE",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T08:56:07Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-97"
+  },
+  {
+   "asks": "A design a later design replaced holds no project open and leaves nothing unreviewed. A later design replaces an earlier one when it answers a finished review of it: its proposal names one of that review's findings in its provenance, or, when that review examined the work and judged it, it was made in the Engineer cycle that consumed one of those findings. A review that examined nothing is answered only by naming its findings. The fulfillment rule (engineering-review/v1, D-TF-94) and the closure check (the Engineer's completion guard and the mutation boundary) read that one rule, and the Engineer is shown which workstreams were replaced. A design nothing replaced still needs an examined review before its project completes.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "ENGINEERING_CLOSURE",
+     "failing_now": [],
+     "items_after": 1,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "b80893a3cd50bf1d2d2194fced2372a7fe2fc327",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T11:58:09Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-98"
+  },
+  {
+   "asks": "The ids a session gives its command-gate files are its own. They begin with the name of the worktree made for that session, which no other session has: the Luna route's text says so with {gate_ids}, filled for each session at launch (a workspace other sessions share fills none, and the launch stops), and every contract says it to a session of any provider. No id a session's gates admitted is another session's, and the gate refuses a session no id because another session used it.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "OWN_GATE_IDS",
+     "failing_now": [],
+     "items_after": 25,
+     "items_before": 100,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "926d37cf8ba7956a39b36f69536f094fe2daf171",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T11:58:10Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-99"
+  },
+  {
+   "asks": "In an ORCHESTRATOR_ELEVATED run, a source change the run had reviewed is governed by the newest finished review that examined it and stated a judgment, read from durable state alone: ACCEPTED (ACCEPT or ACCEPT_WITH_NOTES), REJECTED, or UNREVIEWED when there is none. A change of the standing objective's work, under a scope that states the review rule, must be reviewed. While one is REJECTED or UNREVIEWED the Delegator's COMPLETE_RUN is refused, and it is an outcome the Delegator decides on (O15: REVISE_UNIT, REQUEST_REVIEW, RETIRE_UNIT; O12: REQUEST_REVIEW, RETIRE_UNIT). A run ended over one is never FULFILLED: its record names the policy (change-review/v1) and each change with its state and the review that governs it. A change run again is reviewed again; an earlier result's judgment never counts for it.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "CHANGE_REVIEW",
+     "failing_now": [],
+     "items_after": 3,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T16:07:13Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-100"
+  },
+  {
+   "asks": "In the standing objective's work, its own and the work it received, under a recorded scope that states the rule (review-before-publication/v1), a review of a source change comes before the change is published. Its contract waits for no acceptance and its frozen prompt names the reviewed record; it is not staffed until the change is verified, and then works from the candidate's own commit, with the candidate named on its assignment. The standing allowance grants a use only for the exact candidate (attempt and commit) the newest such review accepted (EXAMINED, ACCEPT or ACCEPT_WITH_NOTES), by a specialist who did not make it, and the grant names that review. A verified candidate its review did not accept waits for no permit: it is O15 or O12, and the end state retires it when nobody decides. Neither the allowance nor the operator's --authorize-publication reaches a sequence the run replaced or retired. Elsewhere a review still follows its work's acceptance.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "REVIEW_BEFORE_PUBLICATION",
+     "failing_now": [],
+     "items_after": 5,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "OPEN",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_REVIEWED",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 0,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "0ad879403405af6486b52d3aec5589b0d0ae73c7",
+   "current": "PASS",
+   "era_basis": "the commit's own time",
+   "era_start_utc": "2026-12-03T16:07:13Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-101"
+  },
+  {
+   "asks": "In the standing objective's work, its own and what it received, no candidate that changes a frozen authority surface is frozen, and the standing allowance grants none: both read the paths the candidate itself changes, from Git, never what its contract allows or its session says. The excluded paths are the code's list and the recorded scope's together. A renamed file is both its paths, in the contract's scope check, the allowance's and the list of tests a fix carries. A source-modifying result names its candidate and the commit it was made from by their full object names; a ref, a short name or a missing base freezes nothing, and no result stops the collection of another. Why nothing was frozen is recorded and is the unit's O18 reason. What the allowance refuses is recorded with its reason; publishing it is the operator's own word's.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_PUBLICATION",
+     "failing_now": [],
+     "items_after": 1,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-102"
+  },
+  {
+   "asks": "A standing grant's record survives a crash: what it will say is kept before its permit exists, and the next sweep records it when the permit exists (marked as settled after a restart) or withdraws it when it does not, so a permit the operator grants later is never read as the allowance's. A permit the allowance granted is used only by the attempt and for the commit its grant names; a permit the operator granted is the sequence's (cap-36).",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_PUBLICATION",
+     "failing_now": [],
+     "items_after": 1,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-103"
+  },
+  {
+   "asks": "A publication interrupted between its intent and its record is resumed by looking at the branch: at the new value the effect happened and is recorded once (t-s16); at the old one it did not, and the same verified candidate is published again (t-s19), at most three times. One whose branch had moved to another commit, or would not move, is an outcome of its unit (O20, publication refused) that permits REVISE_UNIT and RETIRE_UNIT, and RETRY_UNIT while the contract's frozen retry policy authorizes another attempt; the unit then runs again from the branch as it is, with the reviews its refused candidate had. Authority keeps the refused sequence, inert. A sequence its run replaced or retired is never published, whoever permitted it.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "PUBLICATION_SETTLED",
+     "failing_now": [],
+     "items_after": 2,
+     "items_before": 2,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-104"
+  },
+  {
+   "asks": "A self-update moves the running code to the canonical ref's commit only when no published fix below it is one whose objective is not FULFILLED; otherwise to the newest fix that holds none, with what was held named in its record. When every fix to put in effect was made on one, nothing is put in effect and why is recorded.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "SELF_UPDATE_DEPLOYMENT",
+     "failing_now": [],
+     "items_after": 1,
+     "items_before": 1,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "c321d8af7c9cfb7b0495d57298b3c7d93470be2c",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-105"
+  },
+  {
+   "asks": "A demonstration does not count toward a seat while the newest finished, examined, judged review of exactly the result it demonstrates rejected it, whichever path the work came from: an orchestration unit's (as before), or the Engineer's own. It stays a recorded fact.",
+   "checks": [
+    {
+     "after": "OPEN",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "SEAT_EVIDENCE",
+     "failing_now": [],
+     "items_after": 0,
+     "items_before": 9,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "063f8ae4b7c560bc6fb16ddd8790b0bd38575ab1",
+   "current": "OPEN",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "OPEN",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "Production has had no occasion: no decision has given a seat since the era. The post-era observation is deterministic (verification/scan/test_scan.py SeatObservationTests): asked by the runtime's own retention, a seat is refused on a design its review rejected and given on one it accepted; both tools read it alike and the row reads after PASS. Of nine earlier decisions two FAIL: the architecture seat ts_b6f1c94d, given on 2026-11-28 on three results of which two had been rejected, before the rule existed.",
+   "requirement": "D-TF-106"
+  },
+  {
+   "asks": "An admitted candidate's decision, its relation to its parent and the standing objective's receipt of it are one transaction: a process that ends during an admission leaves the candidate PROPOSED, and the next admission makes all three. An objective this very candidate had already added is the one it mints.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_PROMOTION",
+     "failing_now": [],
+     "items_after": 3,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    },
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "OBJECTIVE_RELATION",
+     "failing_now": [],
+     "items_after": 3,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-107"
+  },
+  {
+   "asks": "A candidate states design constraints only with ENGINEER_ELEVATED, the one route whose planner reads them; any other is refused, and both planners' instructions say so. The Engineer is told why in the same cycle; the Delegator is by D-TF-109. A run of another route whose objective has design constraints completes with that in the record its fulfillment rests on.",
+   "checks": [
+    {
+     "after": "OPEN",
+     "after_for_new_work": null,
+     "before": "FAIL",
+     "carried_objectives": [],
+     "check": "CANDIDATE_CONSTRAINTS",
+     "failing_now": [],
+     "items_after": 0,
+     "items_before": 4,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+   "current": "OPEN",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "OPEN",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": "Production has had no occasion: no candidate has stated design constraints since the era. The post-era observation is deterministic (verification/scan/test_scan.py ConstraintObservationTests): the runtime refuses constraints on the two other routes and admits them with ENGINEER_ELEVATED; both tools read it alike and the row reads after PASS. Four earlier candidates FAIL: the defect before the fix.",
+   "requirement": "D-TF-108"
+  },
+  {
+   "asks": "Nothing of the Delegator's answer disappears. A decision that is not well formed is returned to it once with the reason; still malformed, it stays in the recorded answer, marked, and the application refuses it with the reason. The run's view lists every decision that was not applied, with its reason. A malformed decision, a repair that names no unit of the run and a refused objective candidate each ask the Delegator once more, at most ten distinct ones per run.",
+   "checks": [
+    {
+     "after": "PASS",
+     "after_for_new_work": null,
+     "before": "PASS",
+     "carried_objectives": [],
+     "check": "DECISIONS_ANSWERED",
+     "failing_now": [],
+     "items_after": 6,
+     "items_before": 85,
+     "not_applicable": 0,
+     "scope": "any"
+    }
+   ],
+   "commit": "0caf82954738c822c2076243b6aa951edffab661",
+   "current": "PASS",
+   "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+   "era_start_utc": "2026-12-03T20:17:58.968Z",
+   "fix": "PASS",
+   "mechanism": "PASS",
+   "proof": "PASS",
+   "reason": null,
+   "requirement": "D-TF-109"
+  }
+ ],
+ "scan": "drv-20261204T042145Z-end",
+ "words": {
+  "FAIL": "a check fails over work begun after its era, or its mechanism or proof does not hold",
+  "OPEN": "nothing after its era to read; its tests stand for it",
+  "PASS": "its mechanism, its fix and its proof read PASS",
+  "PASS_FOR_NEW_WORK": "its mechanism and proof read PASS, and so does every check over the objectives begun after its era; what fails after the era belongs to objectives begun before it, whose older work came across"
+ }
+}

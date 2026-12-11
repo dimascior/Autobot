@@ -1,0 +1,46 @@
+{
+ "id": "D-TF-96",
+ "build": "B27-series",
+ "decision": "The user's work order 5 (2026-12-03), sections 9, 10 and 23: the standing engineering objective, bound to Autobot's repository identity, receives Engineer-owned implementation defects in Autobot itself, and the standing publication allowance publishes only its work, inside a bounded authority.",
+ "commit": "79b1ae1dba90ea15fb1081399ece07140e4fdc28",
+ "requirement": "The standing engineering objective (obj-standing-engineering) records a scope binding it to Autobot's own repository by the root commits of its canonical ref, with what it receives, its budget, review, fulfillment and deployment. An admitted ObjectiveCandidate is received by it (one append-only receipt) exactly when an Engineer proposed it on a finding of class implementation_defect or verification_gap, with a fix realization (ORCHESTRATOR_ELEVATED or ENGINEER_ELEVATED), for a path inside the repository outside every frozen authority surface; the candidate keeps its own objective, realization, budget and review. The standing allowance grants one use per sequence of standing or received work, at most three per driver start, and with a scope only for an effect to the scope's repository and target ref from the ref's current value; the grant records its basis, scope, attempt and effect. No proposal or decision class grants or widens publication authority.",
+ "mechanism": [
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "STANDING_ADMISSION_RULE_ID = \"standing-admission/v1\""},
+  {"path": "src/intelligence/problems.py",
+   "commit_contains": "def scope_holds(scope, repo_path, target_ref):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "def _received(plan, entry, now):"},
+  {"path": "src/intelligence/taskforce.py",
+   "commit_contains": "ok, _why = scope_holds(scope, self.repo_path,"},
+  {"path": "src/intelligence/cli.py",
+   "commit_contains": "\"--standing-repo\""}
+ ],
+ "tests": [
+  "tests/autobot/test_standing_self_repair.py::ScopeTests::test_the_scope_binds_the_repository_by_its_root_commits",
+  "tests/autobot/test_standing_self_repair.py::ScopeTests::test_the_scope_is_recorded_once_per_content_and_survives_restart",
+  "tests/autobot/test_standing_self_repair.py::ScopeTests::test_a_clone_of_the_repository_holds_the_scope",
+  "tests/autobot/test_standing_self_repair.py::ScopeTests::test_another_repository_or_ref_does_not",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_an_engineer_fix_of_autobots_code_is_received",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_without_a_scope_nothing_is_received",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_what_the_rule_does_not_receive",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_a_finding_of_another_class_is_not_received",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_a_replayed_admission_records_one_receipt",
+  "tests/autobot/test_standing_self_repair.py::ReceiptTests::test_the_standing_objective_itself_stays_open_and_unrouted",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_a_received_fix_is_granted_one_use_inside_the_scope",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_outside_the_scope_nothing_is_granted",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_work_the_standing_objective_did_not_receive_is_yours",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_a_spent_allowance_or_an_existing_permit_grants_nothing",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_without_self_update_there_is_no_allowance",
+  "tests/autobot/test_standing_self_repair.py::PermitTests::test_no_reasoning_role_can_mint_publication_authority"
+ ],
+ "guard_tests": [],
+ "production": [
+  {"check": "STANDING_RECEIPT", "era_basis": "candidate_decided"},
+  {"check": "SELF_UPDATE_PUBLICATION", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No scope and no receipt existed: the standing objective had never been authored in production (every closing report says so), and the allowance (DEC-35, DEC-40) bound no repository or target ref. Nothing before the era to read: both readings have no item before it.",
+  "after": "Once the standing objective is authored with its scope (the self-repair and self-deployment proof, work order 5, section 22), every candidate decided after the era is received exactly when the rule says (STANDING_RECEIPT), and every standing grant goes to received or standing work inside the scope, once, published as granted (SELF_UPDATE_PUBLICATION)."
+ }
+}

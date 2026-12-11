@@ -1,0 +1,54 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "oc_99e7bdd31d7a7d482e34b3e44698e6d4",
+   "constraints_sha256": "sha256:53014eb71b1042c89eb20d1297b00991ac3dd5f8d6d430b760414fe8b30c6e89",
+   "content_digest": "sha256:99e7bdd31d7a7d482e34b3e44698e6d4a91b6e38cce59f3677edb4d72dfbe3dc",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-02T19:03:55.204Z",
+   "decided_utc": "2026-12-02T19:03:55.204Z",
+   "decision_note": "minted objective obj-cand-48d747df2c7c1a21",
+   "dedup_key": "ock_48d747df2c7c1a2181628e18da615d8b",
+   "design_constraints": [
+    "The fix must not change the PlanStore row schema in a backward-incompatible way; existing serialized rows must remain readable.",
+    "The coordinator policy threshold semantics must count constraint entries, not string length."
+   ],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:9a2e07ad2d1eea6e4ef2362d30cff4fe26c5c4e55fb5a7a2ddef0e39785a11d0"
+   ],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "originating_attempt_id": "at_07dc578775b34cf695e6d0f4fd4b1b3a",
+   "originating_node_id": null,
+   "originating_run_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "originating_sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "parent_objective_id": "obj-eng-20261202180811",
+   "proposed_realization": "ORCHESTRATOR_ELEVATED",
+   "proposed_text": "Fix ProductionCoordinatorPolicy.evaluate to count design-constraint entries rather than serialized JSON characters. PlanStore serializes constraint lists as JSON text and returns the raw row; the policy applies len() to that string, so its threshold counts serialized characters rather than constraint entries. Decode constraints before evaluation or persist and pass a typed list, and add tests that verify threshold behavior with varied constraint text lengths.",
+   "proposer_ref": "cycle:51",
+   "relation": "DISCOVERED_BY",
+   "scope_delta": "The coordinator constraint-counting defect is an implementation bug in the evaluation policy, unrelated to the retirement-design objective which addresses orphaned READY sequences at objective close. The current objective's constraints forbid code changes and restrict scope to retirement design.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_99e7bdd31d7a7d482e34b3e44698e6d4"
+    },
+    "row_sha256": "sha256:fa363beae3964543b762956f1533d2f229ee6d23efb6a1eac30d2e1a2af4cd1e",
+    "table": "objective_candidates"
+   },
+   "status": "MINTED",
+   "target": {
+    "component": "src/intelligence/coordinator.py",
+    "requirements": []
+   }
+  }
+ ],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1"
+}

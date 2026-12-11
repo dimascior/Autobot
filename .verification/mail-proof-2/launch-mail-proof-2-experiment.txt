@@ -1,0 +1,91 @@
+{
+ "active_objectives": [],
+ "criteria": {
+  "D-TF-77": "every session on the Luna route: ROUTE_INSTRUCTIONS and ROUTE_IDENTITY PASS on the route text",
+  "D-TF-79": "the run reaches its end state with its fulfillment recorded",
+  "D-TF-80": "the launch identity recorded before the first step",
+  "D-TF-82": "every message PASS on MAIL_CHAIN, MAIL_BINDING, MAIL_POLICY and MAIL_LIFECYCLE; every notice copy and notice on MAIL_NOTICE; every read on MAIL_READ; every reply and disposal on MAIL_REPLY; every forward on MAIL_FORWARD",
+  "D-TF-83": "every message a session answered, which its transcript showed it read when the answer was collected, PASS on MAIL_ANSWER_READ (OBSERVED_READ before RESPONDED); every read PASS on MAIL_READ, a live read in the bytes its session's admitted transcript begins with",
+  "role_to_later_session": "the Delegator's NOTICE admitted and in effect when runbook_sections launches, staged into its inbox with its bytes recorded, delivered with the launch, OBSERVED_READ from its transcript before its answer is collected, answered from its outbox, collected, and received by the Delegator",
+  "session_to_engineer_to_orchestrator": "readme_facts's QUESTION collected from its outbox, the Engineer's reading of it (OBSERVED_READ under its reasoning record), its FORWARD with provenance, the Delegator's reading and its typed decision (SEND_MESSAGE in reply, reaching the session)"
+ },
+ "experiment": "mail-proof-2 (D-TF-83)",
+ "production": {
+  "budget": {
+   "max_attempts": 12,
+   "max_contracts": 8,
+   "max_outside_specialists": 8,
+   "max_repairs": 2,
+   "max_retention_decisions": 2
+  },
+  "code": {
+   "checkout": "C:\\Users\\dimas\\autobot-mail-run-2",
+   "commit": "cb955f2c4ba30444dedc24d3b7594f33815885cf",
+   "tracked_changes": [],
+   "tree": "3af4c392e66f38115e17db278ad472028e05b260"
+  },
+  "configuration": {
+   "base": {
+    "files": {
+     "config.local.toml": "sha256:64e99eb7f2e7d94571477abedd94424c68fe3ce8bbd7de1d8139d0cb15e7e6d5",
+     "config.toml": "sha256:cd6990d7491d367287cdb87b19facdea9b5847fe868e50fb62f030d829316c71"
+    },
+    "root": "C:\\Users\\dimas\\swarm-coordinator",
+    "rule": "config.toml, config.local.toml merged one level deep (launch_identity.load)"
+   },
+   "file": "E:\\Users\\dimas\\autobot-proof-snapshots\\mail-proof-2\\effective-config-07c14cb582153d18.json",
+   "overlay": {
+    "keys": [
+     "routing.routes.luna-6-max.developer_instructions",
+     "mail"
+    ],
+    "mail": {
+     "enabled": true,
+     "notice_hours": 3.0
+    },
+    "source": "cb955f2c4ba30444dedc24d3b7594f33815885cf:config.toml",
+    "source_sha256": "sha256:09347f65ba8d6fd1d068a2a0fefb980a6b4d6bac2e247516089b9fede24aa2b8",
+    "text": {
+     "characters": 16142,
+     "route": "luna-6-max",
+     "sha256": "sha256:b736b16187ea4f58a57076193036e6cb21462e14a22526b74686754198f7bae6"
+    }
+   },
+   "routing_sha256": "sha256:9b9dd24714ca0129f95056a195ee26e198bac38735348673fa2e1bc1f50abe03",
+   "sha256": "sha256:07c14cb582153d188a50458b613124c090eb479f32d56a6c231ecbd2fe81ee18"
+  },
+  "data_root": "C:\\Users\\dimas\\swarm-coordinator",
+  "databases": {
+   "autobot.db": "C:\\Users\\dimas\\swarm-coordinator\\autobot.db",
+   "intelligence.db": "C:\\Users\\dimas\\swarm-coordinator\\intelligence.db"
+  },
+  "environment_removed": [
+   "CLAUDE_MCP_URL"
+  ],
+  "executable": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe",
+  "launcher_sha256": "sha256:ee51be31ab1b4cf5e636c9d8b8e37c2c8795873f4196c4f0b4b1a8235213b8ef",
+  "max_wall_seconds": 14400,
+  "objective_id": "obj-eng-20261202045442",
+  "orchestration": [
+   "--coordinator",
+   "--orchestrator"
+  ],
+  "predecessor_generation": {
+   "generation_id": "gen:sha256:a88d303cb330c556ef21233a62be37847b5ef002a135f42c313a07b3f29cc426",
+   "scan_id": "mail-prod-2"
+  },
+  "python": "3.8.10",
+  "verification": {
+   "flag": "--verify",
+   "scans_dir": "E:\\Users\\dimas\\autobot-proof-snapshots\\scans"
+  },
+  "workload": {
+   "file": "C:\\Users\\dimas\\autobot-mail-run-2\\prompts\\mail_proof.md",
+   "matches_head_blob": true,
+   "path": "prompts/mail_proof.md",
+   "text_sha256": "sha256:0f94d644014480ed1f73c8bd7d0fdf9c5b7831239dee4df0467c80f0165a6567"
+  }
+ },
+ "recorded": "before the driver's first step",
+ "recorded_utc": "2026-12-02T04:54:42Z"
+}

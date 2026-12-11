@@ -1,0 +1,151 @@
+{
+ "document": "publication_wait.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "located": {
+  "facts": {
+   "document": "facts/publication.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/publication"
+  }
+ },
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "readings": {
+  "PUBLICATION_WAIT_AUTHORITY": {
+   "items": [
+    {
+     "subject": "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_BINDING": {
+   "items": [
+    {
+     "subject": "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_CLOSURE": {
+   "items": [
+    {
+     "subject": "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_OUTCOME": {
+   "items": [
+    {
+     "subject": "sq_d6fd966006ccd72c85efc90f8a72231d",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_RESUME": {
+   "items": [],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "NOT_APPLICABLE"
+  }
+ },
+ "units": [
+  {
+   "attempt_id": "at_3c8566bc9cd9385f665710635a1552d4",
+   "authority_requirement": "PUBLICATION_PERMIT",
+   "candidate": {
+    "admission_id": "cnd_dba0255bda128e8f2ce17b42a74b33a8",
+    "admitted_utc": "2026-12-03T04:40:42.672Z",
+    "receipt_sha256": "sha256:5b8be57b37815f9cdfd781ce4f02260815c8a7d15ca04c0637ad70242c058768",
+    "tree": "f84eb90c9c556725de392501d62e0063561189c9"
+   },
+   "checks": {
+    "PUBLICATION_WAIT_AUTHORITY": "PASS",
+    "PUBLICATION_WAIT_BINDING": "PASS",
+    "PUBLICATION_WAIT_CLOSURE": "PASS",
+    "PUBLICATION_WAIT_OUTCOME": "PASS",
+    "PUBLICATION_WAIT_RESUME": "NOT_APPLICABLE"
+   },
+   "commit": "3257db58c966419a7d2fe0ed62544102e3a02557",
+   "interval": [
+    "2026-12-03T04:40:43.388Z",
+    null,
+    null
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/publication.json",
+     "pointer": "/waits[sequence_id=sq_d6fd966006ccd72c85efc90f8a72231d]"
+    },
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "binding_id": "ab_59171db3c36ec5d501bbccd4437e0d06"
+     },
+     "row_sha256": "sha256:2a867648b355f1e77029b8b4bf38ba01ea0f042c853ebc9b484dc451cd88e649",
+     "table": "orchestration_authority_bindings"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/publication[subject=sq_d6fd966006ccd72c85efc90f8a72231d]"
+    }
+   },
+   "node_id": "nd_fa5c4b8764a30bcdf3a4e30c926a324a",
+   "node_key": "write_pub_boundary",
+   "permit": null,
+   "problems": [],
+   "records": [
+    [
+     "SHOWN",
+     "authority_shown:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e",
+     "2026-12-03T04:40:43.413Z"
+    ],
+    [
+     "WAIT",
+     "authority_wait:run_bec990b6d0674774b64564d3d18abd62:5de7c8d4e9a3cc6aa95cff42de02350e",
+     "2026-12-03T04:40:52.630Z"
+    ]
+   ],
+   "run_mode": "ORCHESTRATOR_ELEVATED",
+   "sequence_id": "sq_d6fd966006ccd72c85efc90f8a72231d",
+   "target": "refs/heads/main",
+   "verified_utc": "2026-12-03T04:40:43.388Z",
+   "waiting": true
+  }
+ ],
+ "verdict": "PASS",
+ "waiting_at_the_boundary": [
+  "sq_d6fd966006ccd72c85efc90f8a72231d"
+ ]
+}

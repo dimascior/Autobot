@@ -1,0 +1,8 @@
+0ab8fddd90010feed0974e58818de0bf3f6332aa	refs/heads/autobot/b26-evidence
+7be60d613c4e516bb6b1b2be8729d4e8e076adc3	refs/heads/autobot/b27-series
+01d55a1b31d4361a274fb9f2d779b6a5ac2aa8f2	refs/heads/main
+{"baseRefName":"main","headRefName":"autobot/b26-evidence","headRefOid":"0ab8fddd90010feed0974e58818de0bf3f6332aa","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":46,"state":"OPEN"}
+{"baseRefName":"main","headRefName":"autobot/b27-series","headRefOid":"7be60d613c4e516bb6b1b2be8729d4e8e076adc3","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":48,"state":"OPEN"}
+merge-base #46 #48: 0ab8fddd90010feed0974e58818de0bf3f6332aa
+merge-base main #46: 01d55a1b31d4361a274fb9f2d779b6a5ac2aa8f2
+#46 then #48, commits only on each side: 0	105

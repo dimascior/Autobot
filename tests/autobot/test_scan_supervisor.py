@@ -337,6 +337,17 @@ class EndTests(_Case):
         self.assertIn("--run-tests", end["argv"])
         # The CLI waits here, after the run, and nowhere else.
         self.assertTrue(end["process"].waited)
+        # D-TF-80: without a folder of its own the scan judges by the scan
+        # tools' requirements, and the runner is told nothing.
+        self.assertNotIn("--requirements", end["argv"])
+
+    def test_a_named_requirement_folder_reaches_the_runner(self):
+        driver, supervisor = self._driver(), self._supervisor()
+        supervisor.requirements = self.dir / "reqs"
+        supervisor.start(driver)
+        argv = self.spawned[0]["argv"]
+        self.assertEqual(argv[argv.index("--requirements") + 1],
+                         str(self.dir / "reqs"))
 
     def test_the_instance_lease_is_never_a_condition(self):
         driver, supervisor = self._driver(), self._supervisor()
@@ -400,11 +411,18 @@ class EndToEndTests(_Case):
 
     def test_a_real_scan_reads_the_drivers_copies(self):
         driver = self._driver()
+        # The scan judges by an empty requirement folder: this test reads
+        # the driver's copies, and the checkout's own requirements (the
+        # default, D-TF-80) would run every requirement's tests on its
+        # commits under --run-tests.
+        no_requirements = self.dir / "no-requirements"
+        no_requirements.mkdir()
         self.supervisor = supervisor = ScanSupervisor(
             repo=self.dir, scans_dir=self.scans,
             databases={"intelligence.db": self.dir / "intelligence.db",
                        "autobot.db": self.dir / "autobot.db"},
-            code_root=ROOT, clock=self.clock)
+            code_root=ROOT, clock=self.clock,
+            requirements=no_requirements)
         start = supervisor.start(driver)
         self.assertIsNotNone(start, supervisor.errors)
         start.pop("process").wait()

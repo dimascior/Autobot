@@ -1,0 +1,107 @@
+No messages. All verification complete. Here is the report.
+
+---
+
+## D-TF-95 Fix Report (revision 2)
+
+### Part 1 — Diagnose
+
+Both defects are confirmed:
+
+**Defect 1 (verification_gap, fnd:28fd95f8…):** The previous fix's test seeded a completed objective under an arbitrary ID (`obj-earlier-complete` per review_fix.1.md:97), but the production ID derivation formula at `candidates.py:381` (now line 381 in the original, line 373 in the commit's pre-image) is:
+```python
+objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
+```
+The test's dedup key would produce `obj-cand-<hash-prefix>`, not `obj-earlier-complete`. The test therefore took the no-existing-object path and passed vacuously.
+
+**Defect 2 (implementation_defect, fnd:8aa1a239…):** After the dedup filter correctly skipped a COMPLETE prior candidate, the mint path at the same line 381 still derived the same deterministic `objective_id` from the dedup key. When `plan.objective(objective_id)` returned the existing COMPLETE objective (line 383), `plan.add_objective` returned without error (planstore.py:916 returns the existing ID when text/constraints/realization match), and `existing is not None` made the status `LINKED` (line 404 in the new code, originally line 386), silently linking the recurrence to the completed objective.
+
+### Part 2 — Code fix (`candidates.py`)
+
+**Change 1 — `_objective_is_complete` helper and dedup-filter predicate (kept from previous fix, lines 333–337 and 363):**
+```python
+def _objective_is_complete(plan, objective_id):
+    if not objective_id:
+        return False
+    obj = plan.objective(objective_id)
+    return obj is not None and obj.get("status") == "COMPLETE"
+```
+The dedup filter at line 358–363 adds `and not _objective_is_complete(plan, r.get("objective_id"))` so that a prior candidate whose objective is COMPLETE is excluded from the dedup match.
+
+**Change 2 — Mint-path recurrence derivation (lines 384–393), addresses fnd:8aa1a239…:**
+```python
+        if existing is not None and existing.get("status") == "COMPLETE":
+            recurrence = 1
+            while True:
+                objective_id = "obj-cand-" + _digest(
+                    {"dedup_key": row["dedup_key"],
+                     "recurrence": recurrence})[:16]
+                existing = plan.objective(objective_id)
+                if existing is None or existing.get("status") != "COMPLETE":
+                    break
+                recurrence += 1
+```
+After computing the base `objective_id` and finding it already exists as COMPLETE, the code derives a new, deterministic ID by hashing the dedup key with a recurrence counter. The first-time (non-recurrence) path is unchanged—it still uses the base formula.
+
+### Part 3 — Test fix (`test_candidate_recurrence.py`)
+
+**Test `test_recurrence_after_complete_is_visible` (lines 113–146), addresses fnd:28fd95f8…:**
+
+The test computes the dedup key using the production `candidates.dedup_key()` function and derives the production objective ID using the exact formula from `candidates.py:381`:
+```python
+dk = candidates.dedup_key(cand)
+completed_objective_id = "obj-cand-" + dk[len("ock_"):][:16]
+```
+It seeds a completed objective under that exact ID, then proposes a candidate with the same dedup key and admits it. The assertions verify:
+1. `decided[0]["status"] == candidates.MINTED` — the admission result is MINTED, not LINKED
+2. `new_objective_id != completed_objective_id` — the recurrence gets a different objective ID
+3. `new_obj["status"] == "ACTIVE"` — the new objective is persisted and independently visible
+4. `still_complete["status"] == "COMPLETE"` — the completed objective is unchanged
+
+### Part 4 — Verification
+
+```
+test_candidate_recurrence.py::TestCandidateRecurrence::test_first_time_candidate_admitted PASSED
+test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_after_complete_is_visible PASSED
+test_candidate_recurrence.py::TestCandidateRecurrence::test_recurrence_during_active_is_linked PASSED
+3 passed in 0.53s
+```
+
+`git diff --name-only` shows exactly `src/intelligence/candidates.py` and `src/intelligence/test_candidate_recurrence.py`. `git status --porcelain` is empty.
+
+### Part 5 — Production ID-derivation formula citation
+
+The production objective-ID derivation formula is at `src/intelligence/candidates.py:381`:
+```python
+objective_id = "obj-cand-" + row["dedup_key"][len("ock_"):][:16]
+```
+Where `dedup_key` is computed by `candidates.dedup_key()` at lines 133–147, which hashes (via `_digest` at lines 118–119 → `realization.canonical_bytes` at realization.py:108–111) a dict of `{target, realization, constraints_sha256}` and prefixes with `"ock_"`.
+
+The test at `test_candidate_recurrence.py:122–123` uses the same `candidates.dedup_key()` function and the same `"obj-cand-" + dk[len("ock_"):][:16]` derivation to seed the completed objective under the correct ID.
+
+---
+
+AUTOBOT_FINDINGS_BEGIN
+[{"finding_class": "implementation_defect",
+  "affected_component": "src/intelligence/candidates.py",
+  "statement": "The mint path after the COMPLETE-skip dedup filter still derived the same deterministic objective ID from the dedup key, colliding with the completed objective. Fixed by deriving a new ID via hashing the dedup key with a recurrence counter when the base ID maps to a COMPLETE objective.",
+  "significance": "high",
+  "confidence": "high",
+  "relation_to_requirement": "within",
+  "suggested_follow_up": "",
+  "evidence_refs": ["src/intelligence/candidates.py:381", "src/intelligence/candidates.py:384-393"]},
+ {"finding_class": "verification_gap",
+  "affected_component": "src/intelligence/test_candidate_recurrence.py",
+  "statement": "The COMPLETE-scenario test seeded an objective under an arbitrary UUID instead of the production-formula ID, so it passed vacuously without exercising the collision path. Fixed by computing the seeded ID from candidates.dedup_key() and the production derivation formula, then asserting the recurrence receives a distinct ID.",
+  "significance": "high",
+  "confidence": "high",
+  "relation_to_requirement": "within",
+  "suggested_follow_up": "",
+  "evidence_refs": ["src/intelligence/test_candidate_recurrence.py:122-123", "src/intelligence/test_candidate_recurrence.py:138-140"]}]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_PART pt_1749dc9354ae0ebc0fbad2d42ec40132 DONE
+AUTOBOT_PART pt_60a9f3387d67a52f54deef9b712147f6 DONE
+AUTOBOT_PART pt_cc1c076958d04a1549b59bde6b6245e0 DONE
+
+{"target_ref":"refs/heads/main","expected_old":"0a20d83cc0f8dbc834142f1812fe82424f48cd4c","new_value":"09e16afbfc2e8dab9dfd58bf3b8a56a958ff8306"}

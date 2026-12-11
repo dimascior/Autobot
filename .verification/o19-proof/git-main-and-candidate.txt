@@ -1,0 +1,27 @@
+202d25f9001335cfff369758cc86879fa18d9c80
+3257db58c966419a7d2fe0ed62544102e3a02557 f84eb90c9c556725de392501d62e0063561189c9 202d25f9001335cfff369758cc86879fa18d9c80 dimascior Add docs/notes/publication-boundary.md
+
+ docs/notes/publication-boundary.md | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+# The publication boundary
+
+Once source-modifying work passes verification, its change is considered
+verified. However, verification alone does not place the change on the
+canonical branch. Publishing a verified change requires a publication
+permit, which is granted exclusively on the authority plane. The permit
+is never the product of a planning decision; no amount of scheduling,
+prioritization, or design work can produce one.
+
+Until a publication permit is granted, the verified work remains bound
+to its one verified candidate. The candidate is not retried, revised,
+or retired during this interval. Its run does not end but instead waits,
+holding its position without advancing or releasing its result. No other
+actor may intervene to alter the candidate or substitute a different one,
+and the boundary between verified and published remains closed.
+
+Once a permit is granted on the authority plane, the same verified
+candidate that has been waiting is published to the canonical branch.
+No transformation or additional review occurs at the moment of
+publication; the candidate crosses the boundary exactly as verified.
+Work that depends on the now-published change is then free to proceed,
+using the published candidate as its foundation.

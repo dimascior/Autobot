@@ -1,0 +1,154 @@
+{
+ "document": "publication_wait.json",
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "located": {
+  "facts": {
+   "document": "facts/publication.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/publication"
+  }
+ },
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1",
+ "readings": {
+  "PUBLICATION_WAIT_AUTHORITY": {
+   "items": [
+    {
+     "subject": "sq_922b96fc7ceeb80c33848ed7496dc823",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_BINDING": {
+   "items": [
+    {
+     "subject": "sq_922b96fc7ceeb80c33848ed7496dc823",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_CLOSURE": {
+   "items": [
+    {
+     "subject": "sq_922b96fc7ceeb80c33848ed7496dc823",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_OUTCOME": {
+   "items": [
+    {
+     "subject": "sq_922b96fc7ceeb80c33848ed7496dc823",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  },
+  "PUBLICATION_WAIT_RESUME": {
+   "items": [
+    {
+     "subject": "sq_922b96fc7ceeb80c33848ed7496dc823",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-92",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-92]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "units": [
+  {
+   "attempt_id": "at_d98a2d81e148a3384feffb48e868c359",
+   "authority_requirement": "PUBLICATION_PERMIT",
+   "candidate": {
+    "admission_id": "cnd_9c43979d8f0268c98547a7f29a2e2abd",
+    "admitted_utc": "2026-12-04T20:14:48.869Z",
+    "receipt_sha256": "sha256:78426f44024d04005df457c3afab170203f21f340c1a8bbeb0dacd4284a47675",
+    "tree": "0823c3f3f21803556751d8979252b856c922ab6c"
+   },
+   "checks": {
+    "PUBLICATION_WAIT_AUTHORITY": "PASS",
+    "PUBLICATION_WAIT_BINDING": "PASS",
+    "PUBLICATION_WAIT_CLOSURE": "PASS",
+    "PUBLICATION_WAIT_OUTCOME": "PASS",
+    "PUBLICATION_WAIT_RESUME": "PASS"
+   },
+   "commit": "0a09af6be4f837eced4b191b155bd2d79e78cb19",
+   "interval": [
+    "2026-12-04T20:14:49.545Z",
+    "2026-12-04T20:38:31.095Z",
+    "PERMIT"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/publication.json",
+     "pointer": "/waits[sequence_id=sq_922b96fc7ceeb80c33848ed7496dc823]"
+    },
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "binding_id": "ab_435eacb4950fe66afa9de024847925b7"
+     },
+     "row_sha256": "sha256:3a8e1d30d8485cb72e96f8b6ef04be0d993e048fef6bbeab2a17d9d99bcdd5af",
+     "table": "orchestration_authority_bindings"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/publication[subject=sq_922b96fc7ceeb80c33848ed7496dc823]"
+    }
+   },
+   "node_id": "nd_08262c00f998ebbaa7a658bc56f1da1d",
+   "node_key": "fix_objectives_args",
+   "permit": {
+    "consumed_uses": 1,
+    "granted_utc": "2026-12-04T20:38:31.095Z",
+    "permitted_uses": 1,
+    "reserved_uses": 0
+   },
+   "problems": [],
+   "records": [
+    [
+     "SHOWN",
+     "authority_shown:run_7aa7965bc706099dc86946211d32aa1a:1638f7fe0e5492c0382998a62b82b631",
+     "2026-12-04T20:14:50.132Z"
+    ]
+   ],
+   "run_mode": "ORCHESTRATOR_ELEVATED",
+   "sequence_id": "sq_922b96fc7ceeb80c33848ed7496dc823",
+   "target": "refs/heads/main",
+   "verified_utc": "2026-12-04T20:14:49.545Z",
+   "waiting": false
+  }
+ ],
+ "verdict": "PASS",
+ "waiting_at_the_boundary": []
+}

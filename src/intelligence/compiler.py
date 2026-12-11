@@ -136,7 +136,12 @@ def compile_proposal(proposal, environment, clock):
     defaults = environment.defaults
 
     edges = [dict(edge) for edge in requirement.get("predecessors", [])]
-    if cls == "REQUEST_REVIEW":
+    # D-TF-101: a review that comes before publication cannot wait for its
+    # work's acceptance, which follows it. Its frozen prompt names the
+    # reviewed record (prompts.compose_specialist_prompt), and the Taskforce
+    # staffs it once that record's candidate is verified.
+    if cls == "REQUEST_REVIEW" and \
+            not proposal["review_of"].get("before_publication"):
         edges.append({
             "edge_id": "review-of",
             "edge_kind": "RECORD",

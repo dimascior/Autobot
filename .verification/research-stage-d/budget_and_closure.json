@@ -1,0 +1,289 @@
+{
+ "assessment_of_the_revised_unit": null,
+ "bindings_of_the_revised_unit": [],
+ "contract_refused_for_budget": [],
+ "contracts_before_the_last_revision": 11,
+ "document": "budget_and_closure.json",
+ "end_state": {
+  "closing_asked": [
+   {
+    "key": "closing:run_f49825df5255662255a48bdc9a8a89af:b811ca05f715fb90aea175d6d7fb9211",
+    "value": "2026-11-29T21:35:27.512Z"
+   },
+   {
+    "key": "closing:run_3c5ebf0feda72889d2752de843c6f819:4f53cda18c2baa0c0354bb5f9a3ecbe5",
+    "value": "2026-12-01T03:11:42.973Z"
+   },
+   {
+    "key": "closing:run_145035a75b28e2e5abe6dcf91dc3cbc5:cc0a7f87dce91c95dfdb3afe3aab7516",
+    "value": "2026-12-01T16:30:25.133Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:7bac9c452fac3a1cf32f032687d029fc",
+    "value": "2026-12-03T00:30:03.457Z"
+   },
+   {
+    "key": "closing:run_cb486ad623476b3db31b5a9c221c8d65:023cd5ce500e8d8a5f87aff4a75729cf",
+    "value": "2026-12-03T02:37:36.033Z"
+   },
+   {
+    "key": "closing:run_8f2845e4c05a6700b0fe82240571ea94:b3639c4a61767d8db015d679b39bd512",
+    "value": "2026-12-04T08:50:09.942Z"
+   }
+  ],
+  "complete_run_refused": [
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 270
+     },
+     "row_sha256": "sha256:34741574d15004000146717b98705473dceeb207a6fcafba17ccd9f73e714061",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 270,
+    "reason": "node nd_412401cd7c81f8e22497a8945381d610 is EXECUTING",
+    "recorded_utc": "2026-12-05T05:44:49.284Z"
+   },
+   {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "application_results"
+     ],
+     "primary_key": {
+      "orchestration_cycle_id": 272
+     },
+     "row_sha256": "sha256:46154d5840214440d65df7b13dbd339495a519a2b182e09eae74ec2f33f03f74",
+     "table": "orchestration_reasoning"
+    },
+    "orchestration_cycle_id": 272,
+    "reason": "node nd_412401cd7c81f8e22497a8945381d610 is EXECUTING",
+    "recorded_utc": "2026-12-05T06:38:40.729Z"
+   }
+  ],
+  "retired": [
+   {
+    "class": "RETIRE_UNIT",
+    "created_utc": "2026-12-05T05:39:47.202Z",
+    "decided_utc": "2026-12-05T05:39:47.202Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "class",
+      "created_utc",
+      "decided_utc",
+      "note",
+      "sequence_id",
+      "status"
+     ],
+     "primary_key": {
+      "proposal_id": "prop:84a8ce1dc40886318e37d5c8b3d545cbef1596f32f041923c0412b3276f4d2e9"
+     },
+     "row_sha256": "sha256:d4d21ff46047bea0a62e7ab681574990229c8fc1207e94e534d4bc3f2939af8b",
+     "table": "proposals"
+    },
+    "note": null,
+    "proposal_id": "prop:84a8ce1dc40886318e37d5c8b3d545cbef1596f32f041923c0412b3276f4d2e9",
+    "rationale": "The node is stuck with O17 (retained_seats_prohibited) and cannot be staffed. The research view already lists rs-state as reporting with its packet captured in the corroboration view, so its evidence is not lost. The objective instructs to retire a stuck stream that cannot move.",
+    "sequence_id": "sq_acf65449d3e780496114ac78cfa58c69",
+    "status": "APPLIED"
+   }
+  ]
+ },
+ "final": {
+  "objective": {
+   "completed_utc": "2026-12-05T07:21:49.846Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "completed_utc",
+     "status"
+    ],
+    "primary_key": {
+     "objective_id": "obj-rfd-20261205024604"
+    },
+    "row_sha256": "sha256:5a407bebffe4a2a63bb5898130862e1cbaec158c1e9fe75906a09ea4da142c6c",
+    "table": "objectives"
+   },
+   "status": "COMPLETE"
+  },
+  "runs": [
+   {
+    "completed_utc": "2026-12-05T07:21:49.846Z",
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "completed_utc",
+      "status"
+     ],
+     "primary_key": {
+      "orchestration_id": "run_1a8cb22b85dae1e9b4a54c74dee70512"
+     },
+     "row_sha256": "sha256:faa72c6b32fa8c3b09084058d79eeabbb3da237dea3b73bcc59a9fe3830e3229",
+     "table": "orchestration_runs"
+    },
+    "orchestration_id": "run_1a8cb22b85dae1e9b4a54c74dee70512",
+    "status": "COMPLETED"
+   }
+  ]
+ },
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "last_review": null,
+ "last_revision_decision": {
+  "class": "RETRY_UNIT",
+  "created_utc": "2026-12-05T05:38:22.754Z",
+  "decided_utc": "2026-12-05T05:38:22.754Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "class",
+    "created_utc",
+    "decided_utc",
+    "note",
+    "sequence_id",
+    "status"
+   ],
+   "primary_key": {
+    "proposal_id": "prop:d8e8885a4b69484d2b2bcbf22fd41eedad9b12fffc8685efbf82f1f625512873"
+   },
+   "row_sha256": "sha256:88038024869720bd640de70681a51f8e1ccad1fd7b00b5c110f1ef511292d720",
+   "table": "proposals"
+  },
+  "note": null,
+  "proposal_id": "prop:d8e8885a4b69484d2b2bcbf22fd41eedad9b12fffc8685efbf82f1f625512873",
+  "sequence_id": "sq_ddb17770787734710cfe4bcb5c5170b4",
+  "status": "APPLIED"
+ },
+ "limits": {
+  "max_attempts": 6,
+  "max_contracts": 4,
+  "max_outside_specialists": 2,
+  "max_repairs": 2,
+  "max_retention_decisions": 2
+ },
+ "next_binding_admitted": false,
+ "objective_id": "obj-rfd-20261205024604",
+ "package": "scan-package/v1",
+ "refused_for_budget": [
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "RETAIN_SPECIALIST",
+   "created_utc": "2026-12-05T04:47:11.765Z",
+   "decided_utc": "2026-12-05T04:47:11.765Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:f6ebd7471f891eb5d809feafc91ba50c4cd7a72c448522ecfc602e5cacbf9187"
+    },
+    "row_sha256": "sha256:df2a682030151079c74430024a6f1a9216a5a021adb0e8ec37f7571f4169e5d3",
+    "table": "proposals"
+   },
+   "note": "budget: objective obj-rfd-20261205024604 has used 2 of 2 retention_decisions",
+   "proposal_id": "prop:f6ebd7471f891eb5d809feafc91ba50c4cd7a72c448522ecfc602e5cacbf9187",
+   "sequence_id": null,
+   "status": "REJECTED"
+  },
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "RETAIN_SPECIALIST",
+   "created_utc": "2026-12-05T07:22:21.843Z",
+   "decided_utc": "2026-12-05T07:22:21.843Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:3149aa3f6e2762bb05d5d904cc5ee83434282f58320f6d6828cf86b5d8300ebe"
+    },
+    "row_sha256": "sha256:a494bf53628be3c1aaa682869382525c250e8b932245ec349c1294053a87b05c",
+    "table": "proposals"
+   },
+   "note": "budget: objective obj-rfd-20261205024604 has used 2 of 2 retention_decisions",
+   "proposal_id": "prop:3149aa3f6e2762bb05d5d904cc5ee83434282f58320f6d6828cf86b5d8300ebe",
+   "sequence_id": null,
+   "status": "REJECTED"
+  },
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "RETAIN_SPECIALIST",
+   "created_utc": "2026-12-05T07:22:21.843Z",
+   "decided_utc": "2026-12-05T07:22:21.843Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:962794d712a2ea105a27c4431ac4ac9726125b7d119aca0bdf0f74b35e5867cd"
+    },
+    "row_sha256": "sha256:2f486a3854932874f634e068465ca815dc2c5b200b686ec2350641dec5538fee",
+    "table": "proposals"
+   },
+   "note": "budget: objective obj-rfd-20261205024604 has used 2 of 2 retention_decisions",
+   "proposal_id": "prop:962794d712a2ea105a27c4431ac4ac9726125b7d119aca0bdf0f74b35e5867cd",
+   "sequence_id": null,
+   "status": "REJECTED"
+  },
+  {
+   "causal_condition": "BUDGET_EXHAUSTED",
+   "class": "RETAIN_SPECIALIST",
+   "created_utc": "2026-12-05T07:22:21.843Z",
+   "decided_utc": "2026-12-05T07:22:21.843Z",
+   "form": "REFUSED_PROPOSAL",
+   "lifecycle_cleanup": null,
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "class",
+     "created_utc",
+     "decided_utc",
+     "note",
+     "sequence_id",
+     "status"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:d659a0d5c8755d8143665343319b4e6b28357ae626e2b1a82783aeec7dff3aa0"
+    },
+    "row_sha256": "sha256:6ea2a2d04ef71d96d5f3cb972cd78be77bc196700501a09414d3c29291562631",
+    "table": "proposals"
+   },
+   "note": "budget: objective obj-rfd-20261205024604 has used 2 of 2 retention_decisions",
+   "proposal_id": "prop:d659a0d5c8755d8143665343319b4e6b28357ae626e2b1a82783aeec7dff3aa0",
+   "sequence_id": null,
+   "status": "REJECTED"
+  }
+ ],
+ "usage": {
+  "contracts": 11,
+  "repairs": 2
+ }
+}

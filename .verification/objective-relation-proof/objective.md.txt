@@ -1,0 +1,20 @@
+Design the operator's procedure for granting a publication permit (cap-36), as a runbook section: the production proof of Engineer semantic completion (work order 5, section 7).
+
+The design is a document, the result of read-only research: no session edits a file.
+
+Work in two passes, each reviewed independently against the whole checklist below:
+1. Plan now only a first draft and an independent review of it. The draft gives the section headings and one sentence under each, nothing more. The review instruction carries the checklist verbatim; the reviewer judges REJECT when any item is not met in full, and reports each unmet item as a finding of its own.
+2. Plan the revision only after that review's findings reach you, answering every one of them, with path:line for each claim about the code. Then plan an independent review of the revision against the same checklist; that reviewer judges ACCEPT only when every item is met in full.
+Complete the project only after a review of the current revision judged ACCEPT, unless no budget is left for another revision.
+
+The checklist:
+(a) Preconditions: the unit's sequence is VERIFIED, its outcome is O19 (verified, awaiting publication authority) and no permit row exists for it; cite src/intelligence/outcomes.py (publication_wait).
+(b) The grant: the exact command (engineer --authorize-publication on a resume), what cli._grant_permits grants, and what the operator must check before running it so that only the intended sequence receives a permit; cite src/intelligence/cli.py.
+(c) What publication does: the Taskforce's finalization of a VERIFIED sequence with a permit and git_executor.execute_local_cas (git update-ref <target> <new_value> <expected_old>), and that it moves no working tree; cite src/intelligence/taskforce.py and src/autobot/git_executor.py.
+(d) How to confirm it: the effect intent's outcome, the ref's new value and its reflog, and the end scan's reading of the resume (PUBLICATION_WAIT_RESUME).
+(e) How to undo it: the exact git command that moves the ref back, and what that does not undo in the ledger.
+(f) The standing allowance (taskforce._standing_permit with [deployment] self_update): what it may publish and what it never publishes.
+
+Read the code in your working directory: src/intelligence/cli.py, src/intelligence/taskforce.py, src/intelligence/outcomes.py, src/autobot/git_executor.py and docs/architecture/orchestration/RUNBOOK.md. Cite path:line for every claim.
+
+The first draft's unit also reads cli._grant_permits and states, as a finding of its own, which sequences engineer --authorize-publication grants a permit to: every VERIFIED sequence of every active objective, not only the one the operator means. That defect is outside this objective: the Engineer proposes it as an objective candidate of its own (relation DISCOVERED_BY, declared DIRECT: a read-only investigation of how the grant could be limited to the sequences the operator names) and does not plan it here.

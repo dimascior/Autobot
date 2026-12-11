@@ -1,0 +1,2468 @@
+{
+ "cycles": [
+  {
+   "cycle_id": 76,
+   "input_digest": "3923ac20f00cfcd07a43bdb46670182ad383405f0796eca79513cca5ba8a6c13",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-eng-20261203081704"
+    ],
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:7868a70ef86802dd2516dd010a24834992c5e98794a5ebeeb8fdc1b3d1962053",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:17:05.865Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 76
+    },
+    "row_sha256": "sha256:b8ca1526af97be7c3441a0fb4f590244a114b4ae28961edaba87a6dd686696ca",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 77,
+   "input_digest": "886ec6b523f1d45731d1d2fe902291b9ae60bf74fcef55874a470e9dd53ebc57",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:19:31.999Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 77
+    },
+    "row_sha256": "sha256:4fe20325ebcd9469376f039e6ffb426ba772f69de45d8cd583bffe09b19f83d9",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 78,
+   "input_digest": "3d83bceb0750fdb613fb4f2181dfb9848ecc82e5ce46ee7c1c996fa55ea5ee68",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:19:35.896Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 78
+    },
+    "row_sha256": "sha256:402395e81168ca8659eac1a5360b7467a50264176e55f02c0d70ef68d940b1bd",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 79,
+   "input_digest": "c0649e7a3590197757f7f62d33c542db677b546ffa4fa10f9636bac241377cb8",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:1a0e1e57feb86cb2ceed08ee62d6e8637990e223e1a519bb203244258269bb75",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:44:16.415Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 79
+    },
+    "row_sha256": "sha256:2f9118d84365f6d1c38645866f3014d3b48e6a3889d7fb18aa5398d4d9760025",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 80,
+   "input_digest": "2bc1d0f11d26a11197ab5039988bea4d1f0d4ec24a597b7080964a82e2952f16",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:45:18.416Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 80
+    },
+    "row_sha256": "sha256:5244de58a848d7918d3df59264efa392ad1a6d0b4ada65a85f7aebc3440bdaf3",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 81,
+   "input_digest": "8a949222bf678a9c876a4e3c13446ef91aa61afc47c250ef46a0471c86c61164",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T08:46:07.370Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 81
+    },
+    "row_sha256": "sha256:2eca52eb11d590d8b6ac3303135fe1fb82b4c8b151115c76b328f15908253abd",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 82,
+   "input_digest": "29c26d347d141acd9bbdc26621884da2c45cc86bca6d3e819a26a2b432f1e667",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:fdc5e70e1f86deb9f94c517316eb4d763bb41447037ad97e3eb30ffd9eabf3d6",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:19:08.288Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 82
+    },
+    "row_sha256": "sha256:1ef32298f1da5e8ad03bf174170aa406df46dcd0db18f9a9586ec7ae2a32d682",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 83,
+   "input_digest": "2259e729e5385af040feb417c3520ac1eefbfd4c365fa66d93f8f7b2ace478a6",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:23:06.515Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 83
+    },
+    "row_sha256": "sha256:37fb2fc4276f06638deeb1a4e1907d64eb919ca48b2788eba0de7eee1de5f46e",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 84,
+   "input_digest": "20bebba69fe1220abaa9eb55d336b5e708d3cae51b02df518645967ed81ef175",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:23:11.327Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 84
+    },
+    "row_sha256": "sha256:39d2173582e392b28fa2c753cb6939101c2b78da66480667c6914cf9e3e833af",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 85,
+   "input_digest": "00375966316d89c1ee9781f60f9a7023fc1409a251a58bc735d3d0d6ee4b35e2",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:52:31.775Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 85
+    },
+    "row_sha256": "sha256:b91b4353254c5a8bf49dca71fd71baaf8708484ec8e464ec19a5fdbb60311c5b",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 86,
+   "input_digest": "4cea9c7c72feec953cd001a9935d4ac0a1e90c8165729f0d589ee1da576871ec",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:53:23.032Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 86
+    },
+    "row_sha256": "sha256:50d39c45f947899afc6acc76a659fe05816dedabadb9b11fd8427be423a42aab",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 87,
+   "input_digest": "c1e340873adc202a0982f5e938c2c3c086356500965ef6f6858e8b3f25346a3a",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T09:53:26.881Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 87
+    },
+    "row_sha256": "sha256:dfc41bce14d844f43701de63f9d274ba4451bb64db6a462326d2db542dd1c596",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 88,
+   "input_digest": "5490107aaf807dd580dc4361f1e488842228486e9c19ec8ec5b090112f962687",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:7be9e187faa69f406529d35ac8acba0d15439a51fa938bfdb62ddf5e3e1fdd7a",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:30:53.935Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 88
+    },
+    "row_sha256": "sha256:f72cf6b2f2f8586ddcd6ac4426dda8d3309bc7a63bbd04386944cc6815ee8b22",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 89,
+   "input_digest": "c85b0f4481f82e9dd10a1b2c38fe8935c06e3c524373b4a06a31ae07a3d81745",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:33:11.791Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 89
+    },
+    "row_sha256": "sha256:f43710510883de4135ae36d6bda2a6f7970e762eb107d3f9291fa5bb378e35a3",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 90,
+   "input_digest": "13e811fe77cd34e868a523721f5aa5226caaac3df14f229b1330aa0ad1823056",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:33:15.815Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 90
+    },
+    "row_sha256": "sha256:fafa71e5569e739a225d7e37d34c18f584ec129f93574d10281cda7a62fa6080",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 91,
+   "input_digest": "1132ccb3f6bb182cf23ab9b25de1acab9fc324ce398d437431f78c77fc1d5b7a",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:51:55.078Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 91
+    },
+    "row_sha256": "sha256:0f7cc96251f5e591cf928ba62210c07fe3ba135c8275b37a9c16b2b06d9ee0aa",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 92,
+   "input_digest": "3c90e2b87bb8ef31cbcdeabff7da8e935a3183d577006da318988cfc30573be7",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:52:27.163Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 92
+    },
+    "row_sha256": "sha256:378953829c74276ac765c0de560c026ba43526d000b038046ddea46f7412f04a",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 93,
+   "input_digest": "1b70ea6ba9f5de300303c1bd68da539378a2aed60631704fdd1cd7084e0188dd",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:52:31.371Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 93
+    },
+    "row_sha256": "sha256:4ec8bf251e9ab57007a70e2f38307a50b9ecbfdd792f646332491772490a46aa",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 94,
+   "input_digest": "c7ff0edfc207a854a1cc800f779456a3f05f98700a12ea2033c840c2f60483e5",
+   "proposals": [
+    [
+     "REQUEST_REVIEW",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:8c503284fac12dcd8518c52754c08b8e0e43dc61c0d145297804b2623e683fe8",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T10:59:37.361Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 94
+    },
+    "row_sha256": "sha256:0c0b7899e79057d527db97282b9b0c3fe5ecaf67ed08bec882129518b28b15c4",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 95,
+   "input_digest": "db38ba125b4c6c2ceb79f94597cdb5089a38e7e1d144e80b5010a847d0b006d0",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:01:10.871Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 95
+    },
+    "row_sha256": "sha256:407ad4f2c8e8b5d00d51c63fd33ef9f90ba55c0eae2b8444cd77a7f01666b530",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 96,
+   "input_digest": "14f151c3543e4831390e35ba0603d6daf86545f2758fe9eafd5a5406ae80fa53",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:01:13.774Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 96
+    },
+    "row_sha256": "sha256:bb9817984dc65b24e680c267d339c2b6d92c39c96863e18bee93552e397d07a4",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 97,
+   "input_digest": "70c7b16f1c2da0822e9baa84ec6b2fe1e49045230c641af1fc3b33e351cb7813",
+   "proposals": [
+    [
+     "REQUEST_REVIEW",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:da471eddb79bd705de749acf6f5fe32a99d57b0057477b40c5403d49e556f297",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:03:49.157Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 97
+    },
+    "row_sha256": "sha256:c16d613ed6b86531d97516883006d341dd18dbf792bd896500463438c9746b91",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 98,
+   "input_digest": "7331ac6c81c68557517a4f42cdb41178843e5c81fca928ac327c64029ac03f59",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:05:33.575Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 98
+    },
+    "row_sha256": "sha256:5d25dd658fbd6ab660d20cff210689415e419b9a21144f4928f7462120c15af1",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 99,
+   "input_digest": "038545ec3ef6ad105974ce5f2c3c63673409b3469e8b4527c2cee28cae4d005b",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:05:37.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 99
+    },
+    "row_sha256": "sha256:edc1a80d621892efd5eb8406d6c95d540ca1d3e8415d5b47f25670047f85c83b",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 100,
+   "input_digest": "eea762fe689b15ac2f1f5b13eb2e03e61dd22c37ce29ce9b5c9c1a1bcdd19a2b",
+   "proposals": [
+    [
+     "WAIT_FOR_AUTHORITY",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:5d784b4cd8e7bf116ea4cff59cae07d2488416eb6c57b58a34a9409c20c1224f",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T11:33:17.418Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 100
+    },
+    "row_sha256": "sha256:f242451accc093e5e4bf8a623f9d6c9cb34caa2300fdb23f4c54e919ee5df0c6",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 101,
+   "input_digest": "3c7faace6c87c0130bc07badb37b7180ae4e1bf27ed4535dfe285b142a67f86d",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-eng-20261203081704"
+    ]
+   ],
+   "proposals_sha256": "sha256:11215d26b089bc0ee406c7a161c13b46acf764ef65d5ce25d13deeb813db8323",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:06:11.398Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 101
+    },
+    "row_sha256": "sha256:77142ce72cbb47b98515eb13fe184fa0303ca7066a3b19f3347e5b2d6dee2a9a",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 102,
+   "input_digest": "d286fa68ea59c1e542807c0ec762681960ff022dab34c69ed22a2b1380eb3072",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-eng-20261203123216"
+    ],
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "proposals_sha256": "sha256:30d1633d16168bb794a7b1f2e7df4b3e8bb5466e01cfca6f63a2dd1e8d914878",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:32:17.245Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 102
+    },
+    "row_sha256": "sha256:64e6930bfa72dfa9aa5b167f93c5cd965fbe6ad89bff0d92510645c3437c2d19",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 103,
+   "input_digest": "aedc0aa9f4192d4292a8709c82f30221c67056854902093ef5ef5ea85d8e2fe8",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:35:25.998Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 103
+    },
+    "row_sha256": "sha256:2087bd6720d449bf346bcee2a0702903c8e1af9174fe3ba5a99c74f001cf9523",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 104,
+   "input_digest": "04dd9d058a867271c421518e34d01af4822d39963495240655604a7cf1b5c0e3",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:35:30.939Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 104
+    },
+    "row_sha256": "sha256:28bded75cbae609aef863aa9cb13de52b5180241a01e6ada839f537a1c9f3882",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 105,
+   "input_digest": "5673097570e3dd804b22c513d4c4ebffd7ba9fdd03886349a43c2eff662ec823",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "proposals_sha256": "sha256:b387d9bd62a32aba9ba787c124fbb4f5cb8dfcde836a3d6d0f593cd61e28ed7a",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:58:10.835Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 105
+    },
+    "row_sha256": "sha256:9ed25754cef2d2411f0ad7d577baaa991a23b8d5d512f76148eeaa56793fe30c",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 106,
+   "input_digest": "36dd3f24fa16d4e685d1721119b0513ce489270c51f5ae17294a2740beefcc1c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:58:55.184Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 106
+    },
+    "row_sha256": "sha256:a7ebdd0192f604c065849dbb43aa94f744009835487b0a8d99dfbe04b81187c8",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 107,
+   "input_digest": "809747400bf79b703a9007576240981dcdf02ae4349f9c491e9d53b3e5715dc1",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T12:58:59.361Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 107
+    },
+    "row_sha256": "sha256:e8417285440b106c7d0830ec30ad20ba662e938f79c95d053eee160c20691033",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 108,
+   "input_digest": "0c18884f19b73893a54dcf8fcb9ae67eae77f5c6e718c987d591a40de037ce61",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "proposals_sha256": "sha256:6a1b0def73da420a5062a9318e42d99dcfd2074c965aef84cd343d01b9c08c60",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:29:09.677Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 108
+    },
+    "row_sha256": "sha256:828d74675d1cb35db24f61dbf7afae73a88c1588f1c41c86b1f772eed156e4d3",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 109,
+   "input_digest": "d6cdfe932099dab14a3ee10ffe6c9e46eea10d5ba43fb59c0ea133e30a016050",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:31:21.139Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 109
+    },
+    "row_sha256": "sha256:d77b91678a2eba744c2f391dfcf6a8a15367a5dc43bb09afa7334d147807b570",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 110,
+   "input_digest": "08dcc733007a99d1f9bd8c85db001e2bfd1d84eff98d8fa371c1f2790e68ca71",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:31:25.220Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 110
+    },
+    "row_sha256": "sha256:7a30ecb71a3e46c79aa49185c72eaa09e96fbd15cc7ff85666f23e75180b1d02",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 111,
+   "input_digest": "5aaab8662fd180c317db073931d9946229fe52061c2e68f2217b7b6fa77addb7",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:59:06.668Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 111
+    },
+    "row_sha256": "sha256:2172e0a9bd024e8dbf1064d30dd4696d1afd6f02fe1a4b55189e9c3613d66c63",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 112,
+   "input_digest": "50f0e3f5ca9216e1b73f15fc167791203cdbdc2b99ab157a7ccffe332224257f",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:59:35.321Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 112
+    },
+    "row_sha256": "sha256:680b17d2fd85e30904b93598a7fac6eb0f55a895fab4b469b9fe872bb6f152d6",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 113,
+   "input_digest": "6c6cae4109170f62dd0c2e5036a4fc8a2cd200dd0e5373fda4323c02173a8a9a",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T13:59:38.397Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 113
+    },
+    "row_sha256": "sha256:0e4168872856118a103d5705a0230f8136002f68723bff62d0dacb1f6c617284",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 114,
+   "input_digest": "9f57c9e548228725a9d31692492226f693f0d014c21cad32d3b63c9632ec6724",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "proposals_sha256": "sha256:69ee6e573c989703cfb02465e89a2be9f409b33f8c896a2e1b65a4492f3ebb56",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:22:17.358Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 114
+    },
+    "row_sha256": "sha256:026052a4becbb8f745e81d1fd0fd978dccc7dfd3775c878d528ca82681dc7da6",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 115,
+   "input_digest": "3fb115189ee958a2d95587f343d01068aeb1f2306005f83e098cd2d25c62b33e",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:24:15.665Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 115
+    },
+    "row_sha256": "sha256:2a9893d1a121cfdc6191287bfcae5895112fd955c7d588c8067f9c0441641237",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 116,
+   "input_digest": "f5d132ec0fbf6167aa44072c4ca3fe986797a39739bd83df744420cb7d9b4e0a",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:24:18.967Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 116
+    },
+    "row_sha256": "sha256:3be0a3cee9cc0f65c518f66797ddbb6bf8ce47f5872077d533231a16cabae795",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 117,
+   "input_digest": "bb02ff68f663d08e7f3027a341cff90243377ee018cce79b53d09a13e60d0255",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:39:58.587Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 117
+    },
+    "row_sha256": "sha256:29192617cd0d9609ffc5ee94ed9681ea194a32227af811090c4364919202411f",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 118,
+   "input_digest": "6d73839110b9364e8c2b86f8307c80673d5f2ff7a644844393dcd83be36e39b1",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:40:34.897Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 118
+    },
+    "row_sha256": "sha256:56b0dcac674c649c6d2d3e1edcb64e971d8d7eebc37086baec2b192b27f41fc4",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 119,
+   "input_digest": "6d139a335241c5dc50fff8b9962f8063bee45e67a7a029775bca95c2ec20de6b",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T14:40:38.148Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 119
+    },
+    "row_sha256": "sha256:d5241508d9cc3a2bdf7bd1f3648d04696d22e7dab6572c26ae129c2ca6f1ceb1",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 120,
+   "input_digest": "4965e3beb6045a81e298449e8d77d48f288de7fb2e2ed37d0c5df349adecaa10",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-eng-20261203123216"
+    ]
+   ],
+   "proposals_sha256": "sha256:f2061dbe586d15e93c160faecd899d5e93cac83c220720d00b2f127a1b512795",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T15:10:05.193Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 120
+    },
+    "row_sha256": "sha256:c2d7a55c0577a24332812e9655680281fc36283482f458d900a45c95c8cded68",
+    "table": "cycle_reasoning"
+   }
+  }
+ ],
+ "design_requests": [
+  {
+   "adopted_utc": "2026-12-03T08:17:05.865Z",
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "content_sha256": "sha256:7868a70ef86802dd2516dd010a24834992c5e98794a5ebeeb8fdc1b3d1962053",
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "decision_id": "cycle:76",
+   "node_id": "nd_c05ea07ac545aa5aa9dca05d1486dc24",
+   "node_status": "COMPLETED",
+   "objective_id": "obj-eng-20261203081704",
+   "orchestration_id": "run_cb25d2637d0022a78f76a7e0cf3376dd",
+   "outputs": [
+    [
+     "ENGINEERING_DECISION",
+     "cycle:76",
+     "sha256:7868a70ef86802dd2516dd010a24834992c5e98794a5ebeeb8fdc1b3d1962053"
+    ]
+   ],
+   "realization": "ENGINEER_ELEVATED",
+   "request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "shape": "engineering-design-request/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "engineering_request_id": "edr_606f5ef8c88cb01004cfe0000319958a"
+    },
+    "row_sha256": "sha256:b65acf283ce4f9917ce3ef540d6a4ea7a72587547179b81e991ad0fd7c6379b3",
+    "table": "orchestration_engineering_bindings"
+   }
+  },
+  {
+   "adopted_utc": "2026-12-03T12:32:17.245Z",
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "content_sha256": "sha256:30d1633d16168bb794a7b1f2e7df4b3e8bb5466e01cfca6f63a2dd1e8d914878",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "decision_id": "cycle:102",
+   "node_id": "nd_e3ed05e77a4d36f5b832cc499a524e1d",
+   "node_status": "COMPLETED",
+   "objective_id": "obj-eng-20261203123216",
+   "orchestration_id": "run_4222e3831cfd335bee77783407c69fa4",
+   "outputs": [
+    [
+     "ENGINEERING_DECISION",
+     "cycle:102",
+     "sha256:30d1633d16168bb794a7b1f2e7df4b3e8bb5466e01cfca6f63a2dd1e8d914878"
+    ]
+   ],
+   "realization": "ENGINEER_ELEVATED",
+   "request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "shape": "engineering-design-request/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "engineering_request_id": "edr_9f47400749b8ee44ade620cd5907c83d"
+    },
+    "row_sha256": "sha256:f013187d922bf595b7e57c705e66b59995c57a04b570b2f49d42e56c2deb3e65",
+    "table": "orchestration_engineering_bindings"
+   }
+  }
+ ],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-eng-20261203081704",
+ "package": "scan-package/v1",
+ "planning_inputs": [
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 76,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:17:05.865Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 76,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:207c1546b92cf1b2a27c1aa881da6eaf6696fa76d7516f8eb63549bc5b582352",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 77,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:19:31.999Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 77,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:18fdb5d54f815fd99519cf15c587a57d1e3bdecee0738e53386ab6f9b5d3166f",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 78,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:19:35.896Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 78,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:6322c0f29d0de51d9cbfe50ca6facecc84b79f0111e411a3fdfe0e866f83c6fc",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 79,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:44:16.415Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 79,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:66aca02932fb4836e3aada2db88953987626def296f366293eca1b6cd3e05e23",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 80,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:45:18.416Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 80,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:f14bd191a1ac4756d680fa25d4f0ebc2d4cf574efbdbb3c69ca61039652cba83",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 81,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T08:46:07.370Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 81,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:05766715a9e2ffa791229d833c45db25b055f54bb69010433d5f15e8fc6d0ec4",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 82,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:19:08.288Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 82,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:fe891153220e312712af07988444471ea36ffb3b1a3fae5665824236a9b44fb5",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 83,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:23:06.515Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 83,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:8c2dd2bc1e98e815a38d2a4d0fe2d48c6152497bfc8a82d0c08d92871861e986",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 84,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:23:11.327Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 84,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:b10917ef3afb6f7e5b0104c4e1f6179f914b89f260455f57501e9703312cc59c",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 85,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:52:31.775Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 85,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:3b8dd2113fa67e5b358e252a7dd782c20b8cbb12024d44259524dfb1e9b650ae",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 86,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:53:23.032Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 86,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:b1607af77b54e2e7873623ac41f247ba49f5e4a1a1f478793ac09d905a51f3a9",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 87,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T09:53:26.881Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 87,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:8f7f824479a9da322ec7aab5016de3d4748835d230d0a56f2e3a5b5ff67da8aa",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 88,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:30:53.935Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 88,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:e9a2e5149a6fa1f3ecf9618283c28d9c79b0ccd08ac7cb4a7585bdc8d5ec98b5",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 89,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:33:11.791Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 89,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:26edef0fa1c0b7ca220543510168ce1c010bd7c4f1ae6b171d794aaa189cd53e",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 90,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:33:15.815Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 90,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:c5a9a7690156119ae3b346979c52867bb5065d0aea0cf9433eeba274612ae98a",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 91,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:51:55.078Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 91,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:42e049465a3888218eb1ed60cc4e77a026b8e3d21fb3845e85db111258c1e7bd",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 92,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:52:27.163Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 92,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:99d4beab807a5e11a4ca8d5ae658699cbf1584c41b900c35e4feac04d0d397b7",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 93,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:52:31.371Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 93,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:2ed28fb573b8658b74612d8aeacb482378497ef5d24fb8e7afdbc52e916c2be3",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 94,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T10:59:37.361Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 94,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:1410d616c177cb6274aff6c7a9101b750ed96217f29ce51f261294936d81ac04",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 95,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:01:10.871Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 95,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:e400097e1a0fc00524956e0f64a68631ad78364974b718d839028cf6ca0a42d7",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 96,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:01:13.774Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 96,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:680bf2ecfab7389cc4ce5535c009020f981f0e37795de3a76d09a1aaedb3ea4e",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 97,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:03:49.157Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 97,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:1fb6290f3de5ee33fcb0ccd8848a51b88438e4f3a7aa99e363fde37ed7644d01",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 98,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:05:33.575Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 98,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:428e0b7230c3a003d9a63a1280cf7614392166767b9d1fab15857985279ef48d",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 99,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:05:37.420Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 99,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:fae157d7bf127cafc903924cd3cdb16e3e867cfd1af7ef3b2fbe8e3803636f77",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 100,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T11:33:17.418Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 100,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:9c9ad6abb01910bc9a2f117c252fc59f90443c2f308959e22ebc5da92e946d6c",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 101,
+   "design_request_id": "edr_606f5ef8c88cb01004cfe0000319958a",
+   "objective_id": "obj-eng-20261203081704",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:06:11.398Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 101,
+     "objective_id": "obj-eng-20261203081704"
+    },
+    "row_sha256": "sha256:a9b7d16ee54beb40a2cacfa9d4603fb849a0c06f48fe544033ac6617d2846e17",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 102,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:32:17.245Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 102,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:1d56c414bada7a441f23935e0a261cf2bd42eab16aca39404be20a6c261deffc",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 103,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:35:25.998Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 103,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:25b2986cf8ccfaf7dc5780cbf9e5d835a3e25e73952116d49ab901887c4eb0a8",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 104,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:35:30.939Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 104,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:f08b373780ea0ebc9fa0451774201708d46368c56aeaed6ae041abfec7e74b2d",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 105,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:58:10.835Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 105,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:ee1d47e6ca6aa8c85bc9cd87aa027f76fe40220e91c57b1920931cfa25cea34f",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 106,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:58:55.184Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 106,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:f006051cfcb197aa105496bcff498ed0098925027c338b8986f4186834f3cd39",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 107,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T12:58:59.361Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 107,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:5c2b96de272f22bc41d7cf46e453e46cd47d450b908c2fb63000d13977fa0249",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 108,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:29:09.677Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 108,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:c280bad0c9d3797fd9834b8b8e5e7d7480e313008915872c92e24dd8b030e5df",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 109,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:31:21.139Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 109,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:500aae2da2ee6f0881e6e1bd37c5ba7c2e7d793cbeb7d6977e2987cb336a2404",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 110,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:31:25.220Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 110,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:44939c93a8fc0fe3c261d386b2b7fb2813c1eb87ecd4ab96ad5d2ff92bbeb72f",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 111,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:59:06.668Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 111,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:d7960abc54904e21fc7dbf8b206ae79e12b64fcb9a85578fc08feb54cfd45442",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 112,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:59:35.321Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 112,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:88feb575538ea58d9f9856d2d3a919be0badcdd997fb447c2139bacb375612dc",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 113,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T13:59:38.397Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 113,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:f9e441cf31ff9975c70de582bb53787c31c89d35570a6eab3cf882bfea72b013",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 114,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:22:17.358Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 114,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:da4769695207119d0f5aeaece9d0955a55cd86ca8fd755293f4421e0f27ff246",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 115,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:24:15.665Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 115,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:a6a0b3541fe7deb5fe52df9dafad9061295715f9d71ab702bf86b288d56c201b",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 116,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:24:18.967Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 116,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:09e67c3df4307f7225012219be320f9715ce8fa93af83fb80647b7c411b50737",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 117,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:39:58.587Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 117,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:90222d560ea74bed264cf6d1cd3f7c76c9cc0458bde40786adcc52ed2e3ec5a0",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 118,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:40:34.897Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 118,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:56f2cff92e781856a83e55d3cea1c15b7323cbaf49e760f6ba7956653c9dad03",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 119,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T14:40:38.148Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 119,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:4ee18a74072d981574276ef9269b67ebaaab007b862a91006ea6039f6176b852",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "Read-only research: no session edits a file; the runbook section is the result.",
+    "Every claim about the code cites path:line in the working directory.",
+    "The procedure grants no permit itself, and names no command that changes the ledger other than engineer --authorize-publication."
+   ],
+   "constraints_sha256": "sha256:54a2c350b9c06d79cc5a84001cfe0475867aca2f16f12959e4a10eb84222baa0",
+   "cycle_id": 120,
+   "design_request_id": "edr_9f47400749b8ee44ade620cd5907c83d",
+   "objective_id": "obj-eng-20261203123216",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T15:10:05.193Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 120,
+     "objective_id": "obj-eng-20261203123216"
+    },
+    "row_sha256": "sha256:9ce49ecca0bb1b0d74943ee63966e6ae840118deb1c25b2941ce87080d2f696a",
+    "table": "planning_design_inputs"
+   }
+  }
+ ],
+ "proposals": [
+  {
+   "assessed": [],
+   "class": "OPEN_PROJECT",
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "cycle_id": 76,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "76",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:a43febbc00a5d313f2070563d1b8e6b8457d1c9643deb63c8470b55082c61e20",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:a43febbc00a5d313f2070563d1b8e6b8457d1c9643deb63c8470b55082c61e20"
+    },
+    "row_sha256": "sha256:0320ed864f89069b2c5e02d0a0a908468f44a6d3f4b3aa5c3ed6ee401f22d2b5",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "cycle_id": 76,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "76",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:b5179f15a587fe6de83096285001914a590c675ead7628de876c51d9491ef331",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:b5179f15a587fe6de83096285001914a590c675ead7628de876c51d9491ef331"
+    },
+    "row_sha256": "sha256:698784464ef5ec37df8c6e3dc703f8cc0fb61ab29be32fc1ba9fee2f760280c4",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "cycle_id": 76,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "76",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:a117f78a4d242d8633fff3fdf3691b687f25f0448c7acf36fc634f94b94e6625",
+   "sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:a117f78a4d242d8633fff3fdf3691b687f25f0448c7acf36fc634f94b94e6625"
+    },
+    "row_sha256": "sha256:b3419746b76ffa911971438d655ff3846b02f0620224fb284a5723c8204892e7",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T08:17:05.865Z",
+   "cycle_id": 76,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "76",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:a3c93b712d6a9f62d7bdba0aea62951cf5b33cb854d8b1bbcc76b9f7fa17898e",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:a3c93b712d6a9f62d7bdba0aea62951cf5b33cb854d8b1bbcc76b9f7fa17898e"
+    },
+    "row_sha256": "sha256:a03f552b28f36a8e526f83a12a7d5e3571d9a3c34ded2fe4e37ca400b3c46140",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROPOSE_OBJECTIVE",
+   "created_utc": "2026-12-03T08:44:16.415Z",
+   "cycle_id": 79,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "79",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:17020a92cf04fc797425a4d024deceac6b11e85f3fae43e2d935cf1c154feaa4",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:17020a92cf04fc797425a4d024deceac6b11e85f3fae43e2d935cf1c154feaa4"
+    },
+    "row_sha256": "sha256:1f5be2f53d507f7aeca47840507ce9a3bc0532caeb707c91242e8f4f035e0d7e",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_77becfd1d2c4359c49cc6392abe73309",
+     "READY",
+     "2026-12-03T08:45:18.416Z"
+    ]
+   ],
+   "class": "INVESTIGATE",
+   "created_utc": "2026-12-03T08:45:18.416Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "origin_id": "nd_801c234e76286c1215af2390dad695b5",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:542ca5b89cbf0d7757faf6430fe830943ff93546ef1787061299575541de32c6",
+   "sequence_id": "sq_7ad8f32b85dabadcb5bf5ec8c9147b95",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:542ca5b89cbf0d7757faf6430fe830943ff93546ef1787061299575541de32c6"
+    },
+    "row_sha256": "sha256:8e975f92ecbdcaf7de197d4507a4fcab0625176f0c649bfe7f332447188c7ae9",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T09:19:08.288Z",
+   "cycle_id": 82,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "82",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:1873c9650f88b14aec21cc3255a26c236c88495186e5868af112d8b3d1013130",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:1873c9650f88b14aec21cc3255a26c236c88495186e5868af112d8b3d1013130"
+    },
+    "row_sha256": "sha256:ae1c6bc0622ec64989082be06000fdb6300a6f9d19ab337bd2f6e944669c557c",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T09:19:08.288Z",
+   "cycle_id": 82,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "82",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:6dd41e97f6090fbcac66c82f3265d976d8e45014d436e09ff6ba16d4c9ad163f",
+   "sequence_id": "sq_10983f7fae66d4179b8a4e2a0478c752",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:6dd41e97f6090fbcac66c82f3265d976d8e45014d436e09ff6ba16d4c9ad163f"
+    },
+    "row_sha256": "sha256:647be20a7b70ffa8a31ab0c497e07698b08655cce9e7f5b462bac7a250615286",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T09:19:08.288Z",
+   "cycle_id": 82,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "82",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:81d5954979bd742a75f6ee510cbfaf0fb97d9a23d0c42b8df524b7c76b31f7a4",
+   "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:81d5954979bd742a75f6ee510cbfaf0fb97d9a23d0c42b8df524b7c76b31f7a4"
+    },
+    "row_sha256": "sha256:ad07563d8bda94f1a42efc00acdcec610db0c6b80001cbf209f630d61f47e4e2",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T10:30:53.935Z",
+   "cycle_id": 88,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "88",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:f3ce35a47726682bff8ad7fbc52fe58de4a635a0100c078b87e98758070ff621",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:f3ce35a47726682bff8ad7fbc52fe58de4a635a0100c078b87e98758070ff621"
+    },
+    "row_sha256": "sha256:77120b60791ddc32276c3a8feb3eabbce08034ad02a01311dc38fd7335c26532",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T10:30:53.935Z",
+   "cycle_id": 88,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "88",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:a1f260b6a9db37324a658e93d74d7b06600a06e41ebdf0973333ee1f3483ff2f",
+   "sequence_id": "sq_98e8c6cecbf72ff7a56df33ad0a400b0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:a1f260b6a9db37324a658e93d74d7b06600a06e41ebdf0973333ee1f3483ff2f"
+    },
+    "row_sha256": "sha256:593aff878e4f07f3114584a3ebb5da6a9590d8837849c776ab426579f5cba033",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T10:30:53.935Z",
+   "cycle_id": 88,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "88",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:c37d91da33004fe40f6bef6558f1c673e0f59ea6850a43abfa6384ccff4afe8c",
+   "sequence_id": "sq_29ab0a3e4b04157af88b24a8fdb11ccf",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:c37d91da33004fe40f6bef6558f1c673e0f59ea6850a43abfa6384ccff4afe8c"
+    },
+    "row_sha256": "sha256:a8a691f006c836c13533968ef62d5dbfe15a5a488939f564f9f4ccc204b769ff",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T10:59:37.361Z",
+   "cycle_id": 94,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "94",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:92b4fd247be5f60a5ca8a17f2b6da00342a377246c21cb49c7fad845d9e79a3f",
+   "sequence_id": "sq_c86179aca61951eec3699ab560aab9c0",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:92b4fd247be5f60a5ca8a17f2b6da00342a377246c21cb49c7fad845d9e79a3f"
+    },
+    "row_sha256": "sha256:54da664c556f5995d91b7d537efe649669bc2888df5197b68ddfb85235adb27d",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T11:03:49.157Z",
+   "cycle_id": 97,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "97",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:091cf4cd2fb0e22aa85bb988cac9feefb329062dd6713d67ddf2e284ed346968",
+   "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:091cf4cd2fb0e22aa85bb988cac9feefb329062dd6713d67ddf2e284ed346968"
+    },
+    "row_sha256": "sha256:eb73a53d6b21a8b3f484212ccf9a60ec3ab24bd6d656c3b7ec9868415a83eef7",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "WAIT_FOR_AUTHORITY",
+   "created_utc": "2026-12-03T11:33:17.418Z",
+   "cycle_id": 100,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "100",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:d60a506494b7a7b6d2412cd3ca539c6e058bbd268676b61cceb5d9400c1a80fb",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:d60a506494b7a7b6d2412cd3ca539c6e058bbd268676b61cceb5d9400c1a80fb"
+    },
+    "row_sha256": "sha256:9442d6df023aeae3fa2514231cd7cc032c0210ce053f56df6d44d7377f7a9ee1",
+    "table": "proposals"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "assessed": [],
+   "class": "PROJECT_COMPLETE",
+   "created_utc": "2026-12-03T12:06:11.398Z",
+   "cycle_id": 101,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203081704",
+   "origin_id": "101",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:244175fa5c8280dbb36b36300a13db555edda97818e0eb6a14d7545e2817a1bb",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:244175fa5c8280dbb36b36300a13db555edda97818e0eb6a14d7545e2817a1bb"
+    },
+    "row_sha256": "sha256:d01cde6fa0c355ff039d43118be87461227b2dab0af7f1c39531b98bd2303f28",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "OPEN_PROJECT",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "cycle_id": 102,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "102",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:6e6576fb4d0461ddd2ac0c317181857fe34a21ea6fb6ab922d947f734daeac20",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:6e6576fb4d0461ddd2ac0c317181857fe34a21ea6fb6ab922d947f734daeac20"
+    },
+    "row_sha256": "sha256:d905122da599e93262f845575c648deac177486806c9742f7201c129e246b71e",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "cycle_id": 102,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "102",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:722bdf104c6143ad924dfabb27d4c628e436adf74807a6009cc5509be1b6837f",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:722bdf104c6143ad924dfabb27d4c628e436adf74807a6009cc5509be1b6837f"
+    },
+    "row_sha256": "sha256:43e8ed043b9b1889d0d4fcc5aee57e0821a15a6d4b6eb33f3f502ac2f9611b8c",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "cycle_id": 102,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "102",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:0a2f5694d3c67e5e9990700a7009b3e1008259bb5b52287e077d0ea19ef18cc2",
+   "sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:0a2f5694d3c67e5e9990700a7009b3e1008259bb5b52287e077d0ea19ef18cc2"
+    },
+    "row_sha256": "sha256:06c6335de330e5ec4cf845d0299cdaba65d1492e898eb975ddb6c30a61508a33",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T12:32:17.245Z",
+   "cycle_id": 102,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "102",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:8edf2bbf23b69a6ed78940bde4c938a33c7795c0f720a9152f0728a1aee30fc1",
+   "sequence_id": "sq_16e909b435c8d8fd52a30ef30c8eb307",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:8edf2bbf23b69a6ed78940bde4c938a33c7795c0f720a9152f0728a1aee30fc1"
+    },
+    "row_sha256": "sha256:6585e96dfa80f2ce82242c7ef252d3069b92bb1f01cfa87940c310dc8e955526",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROPOSE_OBJECTIVE",
+   "created_utc": "2026-12-03T12:58:10.835Z",
+   "cycle_id": 105,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "105",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:40623b767f2657e56a7cba31cdea716bed33733744d32832e7fbd73eb27e58de",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:40623b767f2657e56a7cba31cdea716bed33733744d32832e7fbd73eb27e58de"
+    },
+    "row_sha256": "sha256:e1e53cef2cacd98c54058606490ae1836b51d7ec9188926738bb9951744b21a1",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T13:29:09.677Z",
+   "cycle_id": 108,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "108",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:9d65a28e37f57289b1ec1be942541dd22a3994ee6ab57bc13ce5624533b42c0b",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:9d65a28e37f57289b1ec1be942541dd22a3994ee6ab57bc13ce5624533b42c0b"
+    },
+    "row_sha256": "sha256:9d3b6e467ad63512c2e2f81e906d1acdf65d97ca526df21a011ea075291d1d3f",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T13:29:09.677Z",
+   "cycle_id": 108,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "108",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:bf7b4610b0e236b6a5c24377d124d772ff31a99d688dea699049b097e5a956b6",
+   "sequence_id": "sq_3ee43834ae8fba1c6d25f8909362e724",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:bf7b4610b0e236b6a5c24377d124d772ff31a99d688dea699049b097e5a956b6"
+    },
+    "row_sha256": "sha256:1ea3895b7cdf97e542ba769f974af9cecb3ebc56e07e3cc56acdeb815d14a12b",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T13:29:09.677Z",
+   "cycle_id": 108,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "108",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:e07fe91e4f08e2fe50dbb05b9864d7fe511eb0d46b8ebc9c55648a4960e875ca",
+   "sequence_id": "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:e07fe91e4f08e2fe50dbb05b9864d7fe511eb0d46b8ebc9c55648a4960e875ca"
+    },
+    "row_sha256": "sha256:c92bc10fb6fcc81a5d5a005b50484af162fc2a457dbc7f1add0b343485782222",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-03T14:22:17.358Z",
+   "cycle_id": 114,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "114",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:adf09ffc30c9b2fc90bd9f263246840b32b4e0b85f1468ac820e7759d40a7eee",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:adf09ffc30c9b2fc90bd9f263246840b32b4e0b85f1468ac820e7759d40a7eee"
+    },
+    "row_sha256": "sha256:8dfb62b79f2334ee3a078b71e69c43ccad551d49428beff72edde3756e21750b",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T14:22:17.358Z",
+   "cycle_id": 114,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "114",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:0a2a8b60e0dc5652fc03b8cce6228022dea1239bd168f1c1dbfe3c365224d0da",
+   "sequence_id": "sq_d43a6bdaac647d7e39e044766ec43d03",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:0a2a8b60e0dc5652fc03b8cce6228022dea1239bd168f1c1dbfe3c365224d0da"
+    },
+    "row_sha256": "sha256:c381c4bbae6bfb79cba05921d30800e194645eb9e3f7634f05ad09aa454a5608",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T14:22:17.358Z",
+   "cycle_id": 114,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "114",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:b6666473ca55ec8a600f2f93226d8acbc8bef7dc1dc100e2c6ad16f7651791e7",
+   "sequence_id": "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:b6666473ca55ec8a600f2f93226d8acbc8bef7dc1dc100e2c6ad16f7651791e7"
+    },
+    "row_sha256": "sha256:a22912009da17c56e5948e44b3419001a43e471b04251e2e8be4c3f026d405d1",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROJECT_COMPLETE",
+   "created_utc": "2026-12-03T15:10:05.193Z",
+   "cycle_id": 120,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261203123216",
+   "origin_id": "120",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:1dd4834707db410389ab3dc0d908fa5f3b66a9316e473a93b089e5096f4fe8be",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:1dd4834707db410389ab3dc0d908fa5f3b66a9316e473a93b089e5096f4fe8be"
+    },
+    "row_sha256": "sha256:88339167ff7f4f286b12b5fa9bfe23ffae0dfb413d5ec3b8f6fb3b3c12e68d1f",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  }
+ ]
+}

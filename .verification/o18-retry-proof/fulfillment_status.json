@@ -1,0 +1,48 @@
+{
+ "agrees_with_the_runtime": null,
+ "basis": {
+  "budget_exhaustion": [],
+  "change_review": null,
+  "contracts_refused_for_budget": [],
+  "engineering_review": null,
+  "limits": {
+   "max_attempts": 6,
+   "max_contracts": 4,
+   "max_outside_specialists": 4,
+   "max_repairs": 3,
+   "max_retention_decisions": 1
+  },
+  "newest_review_of_the_revised_unit": null,
+  "refused_for_budget": [],
+  "retired_units": [],
+  "taken_as_recorded": {
+   "no_command_units": [],
+   "unreviewed": []
+  },
+  "unresolved_reviewed_work": false,
+  "usage": {
+   "contracts": 4,
+   "repairs": 1
+  }
+ },
+ "complete_is_not_fulfilled": false,
+ "document": "fulfillment_status.json",
+ "fulfillment": "NOT_TERMINATED",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "lifecycle": {
+  "objective": "ACTIVE",
+  "runs": [
+   "ACTIVE"
+  ],
+  "terminated": false
+ },
+ "located": {
+  "closure": "budget_and_closure.json"
+ },
+ "objective_id": "obj-o18r-20261204013615",
+ "own_fulfillment": "NOT_TERMINATED",
+ "package": "scan-package/v1",
+ "recorded_by_the_runtime": null,
+ "required_objectives": [],
+ "requirement": "D-TF-75"
+}

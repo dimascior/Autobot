@@ -1,0 +1,179 @@
+{
+ "c8_demonstrated": true,
+ "document": "instruction_carry.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "instructions": [
+  {
+   "absent": [],
+   "created_utc": "2026-12-03T17:29:22.261Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921",
+     "follow_up_share": 0.8,
+     "review_binding": 1,
+     "statement_share": 0.412,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.778,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:80c475f81ee80098c757434e374a9e0de0984046c5825ebf4a428969ea03014b",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:7126d9362e2356cb5323b8e86f6daf6a0ab29db68e697a9323db2bd93957a113"
+    },
+    "row_sha256": "sha256:7f38a2fb240bacbb0f80c458614539de50061985ea899ae33f0a136716f9c53b",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:7126d9362e2356cb5323b8e86f6daf6a0ab29db68e697a9323db2bd93957a113",
+   "provenance": null,
+   "replaced_sequence": "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+   "revises_binding": [
+    "fix_recurrence",
+    1
+   ]
+  },
+  {
+   "absent": [
+    "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921",
+    "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12"
+   ],
+   "created_utc": "2026-12-03T18:10:58.093Z",
+   "findings": [
+    {
+     "carried": false,
+     "finding_id": "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921",
+     "follow_up_share": 0.4,
+     "review_binding": 1,
+     "statement_share": 0.235,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12",
+     "follow_up_share": 0.273,
+     "review_binding": 1,
+     "statement_share": 0.278,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cf181390fce926b40ac7cc8c72c7fa2c30384f688d7aa044bf9b76a6996f79c4",
+     "follow_up_share": 0.75,
+     "review_binding": 2,
+     "statement_share": 0.667,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:d48180a889736b0a91ed9cb65c6ef83af0a6a93d2715db8e9bc72d3932e4c208",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:9b6cd3d9a1435c3a2d751d459d46cdd09a99e46b6b800e45d0e8ee3ffd719db7"
+    },
+    "row_sha256": "sha256:355e52814e23f49463c53169397b9a55e1f15888b51aa8518c436034959fe603",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:9b6cd3d9a1435c3a2d751d459d46cdd09a99e46b6b800e45d0e8ee3ffd719db7",
+   "provenance": null,
+   "replaced_sequence": "sq_1415819a28159002465b1c780a11f233",
+   "revises_binding": [
+    "fix_recurrence",
+    2
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-12-03T18:55:24.410Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921",
+     "follow_up_share": 0.7,
+     "review_binding": 1,
+     "statement_share": 0.471,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12",
+     "follow_up_share": 0.545,
+     "review_binding": 1,
+     "statement_share": 0.833,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cf181390fce926b40ac7cc8c72c7fa2c30384f688d7aa044bf9b76a6996f79c4",
+     "follow_up_share": 0.75,
+     "review_binding": 2,
+     "statement_share": 0.5,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:c2402ad77f86b1d20d6ac0fcb8baa92971e858a1ee63d58df8623eaefdd1b4dd",
+     "follow_up_share": 0.8,
+     "review_binding": 3,
+     "statement_share": 0.538,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:ef64895bef9ab5786a59676355338b959ae250b92dc7821bcd735b55723c4fba",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.842,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:fbc269f5d2bc47000ef13f83c5840883d2435da0c5a36ab0f89fd70236ea7bba",
+     "follow_up_share": 0.625,
+     "review_binding": 3,
+     "statement_share": 0.143,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:b02e02f61c155e9dcb868b50ee16edcfb31cac4f86a97ce8f3604cece63d2106",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:d39aa8c6ae3f5f256d0b2d7dab3fe600db8ac8e542fb6676526086a1070efdf6"
+    },
+    "row_sha256": "sha256:697ce7b10b17ff903fa063a1554a714f55fe8380086882c94fd6fac39e53448e",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:d39aa8c6ae3f5f256d0b2d7dab3fe600db8ac8e542fb6676526086a1070efdf6",
+   "provenance": null,
+   "replaced_sequence": "sq_5c21c034466544c22b61b5fe91475da6",
+   "revises_binding": [
+    "fix_recurrence",
+    3
+   ]
+  }
+ ],
+ "instructions_with_absent_findings": [
+  "prop:9b6cd3d9a1435c3a2d751d459d46cdd09a99e46b6b800e45d0e8ee3ffd719db7"
+ ],
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "rule": "an instruction carries a finding of a REJECT review accepted before it when at least 50% of the content words (four or more characters, less a stop list) of the finding's statement or of its follow-up are in the instruction, or the instruction names a claim id or six-digit record its statement, follow-up or component names. A paraphrase below the share reads absent: an instruction without provenance cannot be proved to carry what it rewords"
+}

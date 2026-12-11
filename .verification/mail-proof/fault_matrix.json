@@ -1,0 +1,473 @@
+{
+ "document": "fault_matrix.json",
+ "generation": "gen:sha256:bfa74581fb34af78ff746bd931af76ae79c50a8e6f35456100f17209f1ca6ab1",
+ "located": {
+  "document": "verdicts/matrix.json",
+  "pointer": "/faults"
+ },
+ "objective_id": "obj-eng-20261201223452",
+ "package": "scan-package/v1",
+ "scan_faults": [
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a governed command's id changed",
+   "feeds": "GATE_COVERAGE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a terminal claim turned to MATCH",
+   "feeds": "TERMINAL_CLAIM"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a stated judgment changed",
+   "feeds": "REVIEW_JUDGMENT"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an admitted gate decision dropped",
+   "feeds": "GATE_COVERAGE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a part the rule gives changed",
+   "feeds": "STAGED_PARTS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "lines seen raised",
+   "feeds": "INPUTS_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a note mark flipped",
+   "feeds": "NOTE_MARK"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an acceptance removed",
+   "feeds": "AUTHORITY_PATH"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a prompt mark flipped",
+   "feeds": "CONTRACT_MARK"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a sequence dropped from an objective",
+   "feeds": "ORPHAN_SEQUENCE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a decision's status changed",
+   "feeds": "UNIT_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a finding's tokens changed",
+   "feeds": "CORRECTIONS_CARRIED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a reasoning count changed",
+   "feeds": "REASONING_APPLIED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a journal hash changed",
+   "feeds": "JOURNAL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "an append-only row's hash changed",
+   "feeds": "CONTINUITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "OBJECT_MISMATCH"
+   ],
+   "expected": "OBJECT_MISMATCH",
+   "fault": "an object said absent",
+   "feeds": "ARTIFACT_IN_STORE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "SNAPSHOT_MISMATCH",
+    "SNAPSHOT_STAMP"
+   ],
+   "expected": "SNAPSHOT_MISMATCH",
+   "fault": "a snapshot hash changed",
+   "feeds": "SNAPSHOT_FREEZE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "ERA_MISMATCH"
+   ],
+   "expected": "ERA_MISMATCH",
+   "fault": "an era moved",
+   "feeds": "ERAS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH",
+    "ROW_MISMATCH"
+   ],
+   "expected": "ROW_MISMATCH",
+   "fault": "a cited row's hash changed",
+   "feeds": "ROWS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH",
+    "REF_UNRESOLVED"
+   ],
+   "expected": "REF_UNRESOLVED",
+   "fault": "a cited row's key changed",
+   "feeds": "ROWS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a transcript's session id changed",
+   "feeds": "SESSION_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a staged input's address changed",
+   "feeds": "INPUTS_AS_ACCEPTED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a recorded revision input dropped",
+   "feeds": "REVISION_SELECTION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a result's line naming a review removed",
+   "feeds": "RESULT_NAMES_NO_REVIEW"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a terminal probe said to read the exact path",
+   "feeds": "TERMINAL_EXACT_PATH"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "SCAN_MISMATCH"
+   ],
+   "expected": "SCAN_MISMATCH",
+   "fault": "a copy's freeze class changed",
+   "feeds": "SNAPSHOT_FREEZE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a generation's journal bound moved",
+   "feeds": "GENERATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a fact document names another generation",
+   "feeds": "GENERATION"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a session said to have been given its route's instructions",
+   "feeds": "ROUTE_INSTRUCTIONS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a declared part's identity changed",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a declared part dropped",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a part's predecessor changed",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a consumer shown the wrong part accepted",
+   "feeds": "PART_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a run said to have ended, or not to have",
+   "feeds": "END_STATE_CONVERGED"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a session said to have used its lent terminal, or not to have",
+   "feeds": "TERMINAL_CLAIM"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's configuration said not to hold its identity",
+   "feeds": "LAUNCH_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's code commit changed",
+   "feeds": "LAUNCH_IDENTITY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a launch's configured route instructions changed",
+   "feeds": "ROUTE_IDENTITY"
+  },
+  {
+   "caught": null,
+   "codes": [],
+   "expected": "FACT_MISMATCH",
+   "fault": "a halt's environment evidence given another verdict",
+   "feeds": "ENVIRONMENT_EVIDENCE",
+   "note": "nothing in this scan to plant it in"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a diagnosis said to name the interpreter, or not to",
+   "feeds": "ENVIRONMENT_DIAGNOSIS"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's content sha256 changed",
+   "feeds": "MAIL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's sender changed",
+   "feeds": "MAIL_BINDING"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message moved to another mailbox",
+   "feeds": "MAIL_BINDING"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message listed twice",
+   "feeds": "MAIL_CHAIN"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a delivery's sha256 changed",
+   "feeds": "MAIL_LIFECYCLE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message's lifecycle event dropped",
+   "feeds": "MAIL_LIFECYCLE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a forward's provenance dropped",
+   "feeds": "MAIL_FORWARD"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a message said read that its transcript does not show",
+   "feeds": "MAIL_READ"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a reply's parent changed",
+   "feeds": "MAIL_REPLY"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "FACT_MISMATCH"
+   ],
+   "expected": "FACT_MISMATCH",
+   "fault": "a notice's expiry moved",
+   "feeds": "MAIL_NOTICE"
+  },
+  {
+   "caught": true,
+   "codes": [
+    "GENERATION_MISMATCH"
+   ],
+   "expected": "GENERATION_MISMATCH",
+   "fault": "a requirement dropped from the scan's list",
+   "feeds": "GENERATION"
+  }
+ ]
+}

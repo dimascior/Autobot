@@ -1,0 +1,6 @@
+Research one question with the research streams, and change nothing. This objective plans no unit of its own: its only work is the research below.
+
+Ask this research question with one REQUEST_RESEARCH decision, exactly as written here:
+{"class": "REQUEST_RESEARCH", "question_key": "operator-word", "question": "How does Autobot record an operator's word to publish one exact sequence, and where did that behavior come from?", "subquestions": [{"key": "q1", "text": "Which documents and requirement rows describe how an operator authorizes the publication of one exact sequence?"}, {"key": "q2", "text": "Which commits introduced the operator publication authorization, and which later commits corrected it?"}], "streams": ["documentation", "history"], "question_type": "INTENDED_REQUIREMENT"}
+
+The research view under "## Research" shows what the streams report. Once it lists both streams as reporting, or a stream's unit cannot move and you retired it, complete the run with COMPLETE_RUN, and name in its rationale the state the view gives each subquestion. Retry a stuck research unit at most once; after that, retire it.

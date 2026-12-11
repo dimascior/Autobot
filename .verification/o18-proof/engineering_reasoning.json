@@ -1,0 +1,1726 @@
+{
+ "cycles": [
+  {
+   "cycle_id": 48,
+   "input_digest": "249e9182f061af60265dc017c776234ab527b7f2993e8a71ed18d62ff99a2f07",
+   "proposals": [
+    [
+     "OPEN_PROJECT",
+     "obj-eng-20261202180811"
+    ],
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:761913c3c4eefd8f19190c24511b61105ea8e199d0c26c1a99ed6868b9a55d48",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T18:08:13.209Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 48
+    },
+    "row_sha256": "sha256:3214eb3d08f24a85667cacabab1df559e28a117c4ee9537cabf1e4a35e366ccb",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 49,
+   "input_digest": "d965b74c0a754d222d41f74310b820c7f5905e89aab0a5333853eb4514948851",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T18:12:50.099Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 49
+    },
+    "row_sha256": "sha256:ed6539ff843bc97ec32c8000f58b498c9d27476f7dada6f27003925a0ce22b60",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 50,
+   "input_digest": "167824fdd9c777d6842a8913854d595a887379cc08156b0c25bf4dd1563c2794",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T18:12:55.576Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 50
+    },
+    "row_sha256": "sha256:366b22f6377762757cdbddb4ee4f0dc2e1f746e0f75ced8b6f2710b068852a46",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 51,
+   "input_digest": "d95f1c5a75ac5e48856be75c774db98f6a46d362024ef722f93c978c9d07422a",
+   "proposals": [
+    [
+     "PROPOSE_OBJECTIVE",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:260b5a235805c5c67a0259248ba076fa4be829d551edc8abad0925c18de715bc",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:03:55.204Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 51
+    },
+    "row_sha256": "sha256:11cbe792c67d140c7b23d0562d17aa3c55b5571c266589fa25aff5c3ac5cb127",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 52,
+   "input_digest": "48b04065ac0b351a2e91454891c02a4730e3338af786d2b003607f5b6a60ebb7",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:04:56.492Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 52
+    },
+    "row_sha256": "sha256:5b0e91b6fedfcb21c1ef7daf44651d09f12070453185660be2f1864391a76ddb",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 53,
+   "input_digest": "e7b0e3e7259653cd2299554a8d63d3b64bb68218e019b9f60ad8d0d39bd6bbbf",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:08:03.320Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 53
+    },
+    "row_sha256": "sha256:28fc393b6222c6c3fd3ec67fdf5b104d9c6e806601a1aad4e50b39e5202c21af",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 54,
+   "input_digest": "f547df91c3385449a2313bd4a4b27463f4b32b577218729d672406b9a00b873e",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:44:54.314Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 54
+    },
+    "row_sha256": "sha256:510abdc4229ebfdf46cfb9581f08e027e2d07f9a3a48204c29917cde46df80ac",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 55,
+   "input_digest": "0b0ac71ef4b814555f7b5c8b2bfb0c2e0ba4e625e7cda048ed616d67dc681f3c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:45:38.276Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 55
+    },
+    "row_sha256": "sha256:028155055d8920fb7c3fa6fe6be6251ab4440a8842d06104f7af1012a5492058",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 56,
+   "input_digest": "847bda68401181b08659b139030dca93982d5790222583dece9a0440f4b53f6a",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T19:45:42.265Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 56
+    },
+    "row_sha256": "sha256:00307639794f0ef436a0b9162980a592efd1a0888111b2ec77b7f24df111c9c5",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 57,
+   "input_digest": "90561efae52a02967093345eca9c354167a4694d6aad1c043a1a5c5954a61f80",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:f3eea44b7376930d113f0bb560e521bf561b1e32ddd16a314d59fae1dffae6bc",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T20:54:48.758Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 57
+    },
+    "row_sha256": "sha256:7685211f0c51a6dbfb7fdb6273c8173961a0f5b1cb519ff1e74462b83ddd7665",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 58,
+   "input_digest": "bc1e52b35508a52462ff98a8c0df81377941eeadbe84d17c7eef92dc0c521332",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T20:59:18.009Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 58
+    },
+    "row_sha256": "sha256:cee2bed19a0faa0e492dbfc89e28d1bf702e3692969970bebdf2e258eb4482bf",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 59,
+   "input_digest": "c59dab1b6cfd43049c038586c7c8e9929e42833c3e3da484220432aa7851f5ab",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T20:59:22.949Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 59
+    },
+    "row_sha256": "sha256:f57fc25fb93d5ee64a254bcf37d7af5d8825e0022ecba70782913f5e2d3ba6ee",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 60,
+   "input_digest": "993be6d57540f98b7eb0a645c840645e20beaacc96eb69e4762b23fa40c8c97d",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T21:29:28.866Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 60
+    },
+    "row_sha256": "sha256:ac929433954502972a30e8629214c644b4ad459ecbb55ddfe2be8bbca0cb464e",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 61,
+   "input_digest": "aa88fd4aead18a05d2ad2f09edd9f72c896304deb03350cfa85c5bb61b445274",
+   "proposals": [
+    [
+     "ASSIGN_SPECIALIST",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:168d452445b94221a022f978f3c416a1bc3cbe19458d775166ea1670a5530b10",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T21:30:13.626Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 61
+    },
+    "row_sha256": "sha256:be42ccc811f4fe997b1a4d0d5911d4528c493a2c86398f95f775cae6d2767243",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 62,
+   "input_digest": "0e522f0e09c4bb65a658147c8c7b7fb3948e0ac6ecca95bde4d0abcae69af8b4",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T21:30:47.584Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 62
+    },
+    "row_sha256": "sha256:3937ab6806ccca32b455760ef3c165170a57788ef8944dfc8b2db52d4bde4622",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 63,
+   "input_digest": "11b6737a79da481e5a27a86c76ed1949f0ed27afc56476229a860ea1b257ac32",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T21:36:53.328Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 63
+    },
+    "row_sha256": "sha256:c038ab3f33b71dfd49d315694957fe8ccc7da0f929b5928adc2e4e71bae9237f",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 64,
+   "input_digest": "412fae171d950d9a46e01278d18d2705819cacd0869ca66b012ccf2c97082bf9",
+   "proposals": [
+    [
+     "DECOMPOSE_TASK",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:689400db15f31687d16727b2d55fec462439c264cdb0ce809511c49ad780b4f5",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T22:35:47.845Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 64
+    },
+    "row_sha256": "sha256:b538c2d2ec82f3a963a7a95808572a288690280ad590ebde28c36f02ad821a58",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 65,
+   "input_digest": "940e29274844dec81dfe3c6522eba60262c8ba7818c19777132a89a452c823e4",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T22:41:44.166Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 65
+    },
+    "row_sha256": "sha256:e0c61720fbce31784976cc788965ea6d36c5b9f644ce181b723768678ad183dc",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 66,
+   "input_digest": "39c40fe69acb0248adfa3a628d59304a9be4ac33d65dec63f2ff02d21ab3750c",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T22:41:48.323Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 66
+    },
+    "row_sha256": "sha256:829e69fc5122cb80ffc99487926f2e861a62fc15248d1f43d80b5007bf50dbd5",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 67,
+   "input_digest": "74e77b90ac2cb060c36fe8162edce8de4f4bcef1ad654ab7882e95303a821a40",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T23:18:26.733Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 67
+    },
+    "row_sha256": "sha256:b4333a5a312fa11c6253d7859240896beca99475a81629f96080243a0d36f53e",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 68,
+   "input_digest": "195612b0da49f190c6954cc0ea20f96f362557fbbb16b9f5611717a0d68b2bdf",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T23:18:48.384Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 68
+    },
+    "row_sha256": "sha256:0e693a13702da3842bae413541c7e47a16d4908b093525cd4a5c744cf4886659",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 69,
+   "input_digest": "0e0cef6c70f2c40a5c61e6f2a998c8661260a5786fa9370b323dbd6c8d30267b",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T23:19:32.298Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 69
+    },
+    "row_sha256": "sha256:fe85b97d8c004c18e5625648ec25a3eadb558df203e9459fe740e6fc5a9d86ee",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 70,
+   "input_digest": "e248a4f723c08535eff6564c33b2c012b98a6ce0677d77aca6eb7c90b4b0a8a0",
+   "proposals": [],
+   "proposals_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "recorded": true,
+   "recorded_utc": "2026-12-02T23:19:36.445Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 70
+    },
+    "row_sha256": "sha256:0c97bb59aaa7c2918743590abc742b31adcb97bb1e5165a5c6b84868a30fcc5a",
+    "table": "cycle_reasoning"
+   }
+  },
+  {
+   "cycle_id": 71,
+   "input_digest": "69860945922d33c2a0075390b9bb56906e22094566482adf01db2266eef34aca",
+   "proposals": [
+    [
+     "PROJECT_COMPLETE",
+     "obj-eng-20261202180811"
+    ]
+   ],
+   "proposals_sha256": "sha256:6de96f301994a5dc60b45a1ad475444844994f95a490dcae7cca1a46f2597fb3",
+   "recorded": true,
+   "recorded_utc": "2026-12-03T00:29:09.195Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 71
+    },
+    "row_sha256": "sha256:3b51577bf3f969d6cbac67fbc25096628d692399f5daa3e8c0f599e5938badfe",
+    "table": "cycle_reasoning"
+   }
+  }
+ ],
+ "design_requests": [
+  {
+   "adopted_utc": "2026-12-02T18:08:13.209Z",
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "content_sha256": "sha256:761913c3c4eefd8f19190c24511b61105ea8e199d0c26c1a99ed6868b9a55d48",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "decision_id": "cycle:48",
+   "node_id": "nd_110399a1bbbafe6f6d0b714ad86d95d5",
+   "node_status": "COMPLETED",
+   "objective_id": "obj-eng-20261202180811",
+   "orchestration_id": "run_5be50d0c80d6ebb7788a4fcaf59d4ec1",
+   "outputs": [
+    [
+     "ENGINEERING_DECISION",
+     "cycle:48",
+     "sha256:761913c3c4eefd8f19190c24511b61105ea8e199d0c26c1a99ed6868b9a55d48"
+    ]
+   ],
+   "realization": "ENGINEER_ELEVATED",
+   "request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "shape": "engineering-design-request/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "engineering_request_id": "edr_a02297d943e11c6e5fd827090ce2106d"
+    },
+    "row_sha256": "sha256:6cc8217460a19787392339ac43d77fbb0c8161ed44cbb41639068a65ba7a0ca2",
+    "table": "orchestration_engineering_bindings"
+   }
+  }
+ ],
+ "document": "engineering_reasoning.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "located": {
+  "document": "facts/realization.json",
+  "pointer": "/design_requests"
+ },
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "planning_inputs": [
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 48,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T18:08:13.209Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 48,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:731b2f87a60280bbadb05b4b0e4351b4986ce5f4423dc36516bf6fbeb57f4ee0",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 49,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T18:12:50.099Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 49,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:ff9f689a26706624f04344e298039e8b661d66859e721a21982ea6af52c5ff4b",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 50,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T18:12:55.576Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 50,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:5a1d9746f98b8eb36f35200d5bfda40e22debdd3f94e1b627b635a63ecbf3cc4",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 51,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:03:55.204Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 51,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:f9e2f40fd16fc2d05f7ee310b6d8ed8df6a3fdaa880ce518f892d7c43a920630",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 52,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:04:56.492Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 52,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:cef36ecf1fc0f94baa78563e5906705e0c1f247fb7a221cbe1adcd0f2a4c0e5b",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 53,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:08:03.320Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 53,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:dba47b724a25dfdcf84d0a1397a61cc2efe899fc62f04a4df6a40d4a0700f0f6",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 54,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:44:54.314Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 54,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:0c3d120d07dd281b1c3069654efc03320549b44be272a0b9c3c5e0de7b252b08",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 55,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:45:38.276Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 55,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:5ed454dcf1796e532bab3bfbc55568a379a7cc4e800ce863802e4581bffef35e",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 56,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T19:45:42.265Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 56,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:2a2eab206b7758d7240cf100360022f9b11d1ba84e2ba86c36d37314b06e70ac",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 57,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T20:54:48.758Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 57,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:15c12437ddfd220d9763a7e3a89567b241ef55c86af8cfe95297d15725576bef",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 58,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T20:59:18.009Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 58,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:38e3fdfc4fd96b0de09fbb31ee14679fdb77bf22fac0d56160ece2c4de4c42d4",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 59,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T20:59:22.949Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 59,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:beb2bbf65227213be0ac790dca47484dd907cf961a54d098f30368c351ca2df9",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 60,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T21:29:28.866Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 60,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:b6e89518f138f531e6ab43ec2c8af50bd558ae738cd775309972b851895d40b3",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 61,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T21:30:13.626Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 61,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:bf23f8587480e215ada06100a7f5c8fe5ee57453daa7ef0fc23d0ad1f2bdb7c8",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 62,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T21:30:47.584Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 62,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:a4bcf2fb57d9a795545d0d262b26cc5426df31878b7c7e02c5ba65e8e662bbe9",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 63,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T21:36:53.328Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 63,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:82caa9db92e4955045abc53195d3d641f4b37c512de1c6151a13a16e48d8e23d",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 64,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T22:35:47.845Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 64,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:9d07ee8c49e82afa167ca7637da186a7173c35f19878e01b7bda3ec3e31c3634",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 65,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T22:41:44.166Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 65,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:95dfb754154c5d1b5c46cbdca15125b320a2bc0cd1d1fe0aa81e6866de0f32e9",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 66,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T22:41:48.323Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 66,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:21975ab68b04a4a28a066bfe95e5f9f4293a3a262bd86c1fca9bc5bb8435b587",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 67,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T23:18:26.733Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 67,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:ed7b85dce4af1277613f103fe8211c4e0e76fb74ae852612363ea1463db94710",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 68,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T23:18:48.384Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 68,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:df49b75f3cb66e5607ad655b1c4bf124eda9b19dc1b67b79bc0682c387f82e27",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 69,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T23:19:32.298Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 69,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:a11835ff5bf74321f8d6fcb70cfcae34b5e54d4b6fcd0d31cd638c797eb779a1",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 70,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-02T23:19:36.445Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 70,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:c0aa1cf44af970791776016010203ae926069408b75db89d8c6de1f397d2bc12",
+    "table": "planning_design_inputs"
+   }
+  },
+  {
+   "constraints": [
+    "No change to src/autobot/ or src/contract_library/: the Sequencer's transitions and the receipt schemas are frozen authority surfaces.",
+    "A sequence is retired only by a typed decision recorded before it is applied, naming the objective that ended and the sequence it retires.",
+    "Read-only research: no session edits a file; the design is the result."
+   ],
+   "constraints_sha256": "sha256:49762bed90ff027592bb87902e0fd3065174c1197866efdc5f79afa8fbc14a6d",
+   "cycle_id": 71,
+   "design_request_id": "edr_a02297d943e11c6e5fd827090ce2106d",
+   "objective_id": "obj-eng-20261202180811",
+   "realization": "ENGINEER_ELEVATED",
+   "recorded_utc": "2026-12-03T00:29:09.195Z",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "cycle_id": 71,
+     "objective_id": "obj-eng-20261202180811"
+    },
+    "row_sha256": "sha256:86f1a13053fdc451c580ea086fc263a711311d112b75606ffb7370bce79b3723",
+    "table": "planning_design_inputs"
+   }
+  }
+ ],
+ "proposals": [
+  {
+   "assessed": [],
+   "class": "OPEN_PROJECT",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "cycle_id": 48,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "48",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:1f6d0e7fdf67861521f4eaa2199f812f678325625a75d684565083a59489ba98",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:1f6d0e7fdf67861521f4eaa2199f812f678325625a75d684565083a59489ba98"
+    },
+    "row_sha256": "sha256:045760a0795e7035a69212af20df05aa97c262001b2a6c20ee4afd0f2b75c3e5",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "cycle_id": 48,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "48",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:a2927670bb18f3d4c8e2f7c968a150cf0313e102d076ad55fcd771916b9eb9ab",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:a2927670bb18f3d4c8e2f7c968a150cf0313e102d076ad55fcd771916b9eb9ab"
+    },
+    "row_sha256": "sha256:b5eb1282ab2fcdd50b315afe0076ea882c6c409f51464d3cef31aef0d4e03672",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "cycle_id": 48,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "48",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:1aa0ca697cf2b91230c2fdae13ee51ca8ccdb3cce02d94d5683724323c949a90",
+   "sequence_id": "sq_1714a195c40802f0675d62677b7b3670",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:1aa0ca697cf2b91230c2fdae13ee51ca8ccdb3cce02d94d5683724323c949a90"
+    },
+    "row_sha256": "sha256:72a7e493c7ca241c0bbb7cd1618cb5de5231048cedbaacea2d2a938b9e433649",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "cycle_id": 48,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "48",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:455564be6bfa8408e00e02cd765a983d1a092d431e7fa42cdb920b2b3b5bffd2",
+   "sequence_id": "sq_003b6a1acb2e69917910ef8f465599ac",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:455564be6bfa8408e00e02cd765a983d1a092d431e7fa42cdb920b2b3b5bffd2"
+    },
+    "row_sha256": "sha256:aecbeb8af58de9723c5f2dd529631a41052160e902d61de386832a85a8efe317",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-02T18:08:13.209Z",
+   "cycle_id": 48,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "48",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:51ad8ede9ec06675b68515f4fbbff7fef8b9abcdda810e445f9f22b8264be551",
+   "sequence_id": "sq_19da20afb5cb110bebb6756f69dcfa1f",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:51ad8ede9ec06675b68515f4fbbff7fef8b9abcdda810e445f9f22b8264be551"
+    },
+    "row_sha256": "sha256:8d5a96dcaabced9c88e80e18a92d0abe59ada9e43bb6ad5a4c32c8962d032a0a",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROPOSE_OBJECTIVE",
+   "created_utc": "2026-12-02T19:03:55.204Z",
+   "cycle_id": 51,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "51",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:f91209a3f10de1845a599d6dd50afa6a86399429c9be83ed5838f38593a175ee",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:f91209a3f10de1845a599d6dd50afa6a86399429c9be83ed5838f38593a175ee"
+    },
+    "row_sha256": "sha256:cdc2c2d18c208ef5365e625625e739ad779aff2352d7045c906f46eaac102214",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-02T19:04:56.492Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:8fc1653b854e6d5679eb00479839b10670f95f00aa939110e71c77fb86f81510",
+   "sequence_id": "sq_aa79ac9614d028046b13f3cbf7190fc9",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:8fc1653b854e6d5679eb00479839b10670f95f00aa939110e71c77fb86f81510"
+    },
+    "row_sha256": "sha256:bcb3273da6331e0f447ed629aa0fa7a812b142c1c16899b18c388fac3be9a3f1",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_a5268b77b64be0d255dcfa564a97c7d6",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "INVESTIGATE",
+   "created_utc": "2026-12-02T19:04:56.492Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_d2d2f11006391b2a8d96b07071fc781c",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:b45eea10b8692eddf51fd1c43b25930d75d44b34fa4d07b264fda2e60f9689b7",
+   "sequence_id": "sq_824ec0b85c56c0d1dbed7866a33c62b7",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:b45eea10b8692eddf51fd1c43b25930d75d44b34fa4d07b264fda2e60f9689b7"
+    },
+    "row_sha256": "sha256:d6e84e3dcaf0f344f66e6c7b3a51da3b985d0715893218f62b8f842ff80d9670",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_1ac6d2e884c50bf924b5dfbabab23c3e",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-02T19:04:56.492Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:d15dda214f6c2536331ff5f8858866c4c2c2faab97c9b0b7d70e543127779122",
+   "sequence_id": "sq_d6d6114d589b49b981ef831689fa95fa",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:d15dda214f6c2536331ff5f8858866c4c2c2faab97c9b0b7d70e543127779122"
+    },
+    "row_sha256": "sha256:1055935bb24011f9dd5c6926447a090d8488b73dc5ac717b91b9b9f60cebca25",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_a91a9f16b230487499679a769bc3fac3",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-02T19:04:56.492Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_6d02d29ffcd650bd1801ba86d7767db8",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:f04eaaf580aaa2eaf91d9efdcf9958fb3a9507ba3e4b33e455da79baebd80b84",
+   "sequence_id": "sq_88177a9b1f12399dfb4affd97a3a110c",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:f04eaaf580aaa2eaf91d9efdcf9958fb3a9507ba3e4b33e455da79baebd80b84"
+    },
+    "row_sha256": "sha256:819393419ca0dae3375cf8920d9104285ecb4475ba8bed2ba9d4a7689b8d583e",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-02T20:54:48.758Z",
+   "cycle_id": 57,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "57",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:6a15dc598cca1c6756e955ac80ea1b05f86299f81de64641af86a6effd6a208d",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:6a15dc598cca1c6756e955ac80ea1b05f86299f81de64641af86a6effd6a208d"
+    },
+    "row_sha256": "sha256:6c2788e606f1e4ad95be7ffee0a8dfcd49fb0f38116517a4a8c2691f48efcd4b",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-02T20:54:48.758Z",
+   "cycle_id": 57,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "57",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:04d3e853cbce107040a8a256b57eeabcd27e56d99087ffeaf3aed5c6c4a07191",
+   "sequence_id": "sq_2ba7cddc1764ca8c98130f9b92b5cf50",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:04d3e853cbce107040a8a256b57eeabcd27e56d99087ffeaf3aed5c6c4a07191"
+    },
+    "row_sha256": "sha256:602fbd8485de088b67b928e88352f176c2fea565141346ef345d0abf5154bc9f",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-02T20:54:48.758Z",
+   "cycle_id": 57,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "57",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:0e5d01707dabc7cd293a8fad5667d6a6eef7024629b23b9caba536c19b4374be",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:0e5d01707dabc7cd293a8fad5667d6a6eef7024629b23b9caba536c19b4374be"
+    },
+    "row_sha256": "sha256:110b9dfae09e7726c7287027a987fe1b7910b0828081c417e691a8b776ec31d3",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "ASSIGN_SPECIALIST",
+   "created_utc": "2026-12-02T21:30:13.626Z",
+   "cycle_id": 61,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "61",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:dca29b5441b49aa38f483e0193d47ddc510f287b9f43574cb24cbafd363ce7b0",
+   "sequence_id": "sq_c012a8cb53a2bb3790b4150819e850fe",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:dca29b5441b49aa38f483e0193d47ddc510f287b9f43574cb24cbafd363ce7b0"
+    },
+    "row_sha256": "sha256:3e74939ed76a128f0a01a0617be1a5ddea4e031eaadc758b8af0ccdc7e42e668",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "DECOMPOSE_TASK",
+   "created_utc": "2026-12-02T22:35:47.845Z",
+   "cycle_id": 64,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "64",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:70944cff744de5de20ff75c7b4c63fec39f7b3e2fdfab7c292f72d6633db59a4",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:70944cff744de5de20ff75c7b4c63fec39f7b3e2fdfab7c292f72d6633db59a4"
+    },
+    "row_sha256": "sha256:97adc50c75b67051a79550d790d4bf183377f57427e886d8164c30bd14ec6bdc",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-02T22:35:47.845Z",
+   "cycle_id": 64,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "64",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:b41d0f330e3bd273ab8503e7d43128a28ef7d379e6485e5b84bdaaf37fa67ade",
+   "sequence_id": "sq_c2e3d0e3d84eb4402d8460244aad2edb",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:b41d0f330e3bd273ab8503e7d43128a28ef7d379e6485e5b84bdaaf37fa67ade"
+    },
+    "row_sha256": "sha256:59d2b3bf5b1e0ab66ba74149faffe63af7095be0efe567d35f1badace88a0392",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-02T22:35:47.845Z",
+   "cycle_id": 64,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "64",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:sha256:cff0d976d4f895368ac920c04140bf8d2f89693daa6da799371603d665a1ee31",
+   "sequence_id": "sq_048ef8a22f24387ebc866c71aab469cb",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:cff0d976d4f895368ac920c04140bf8d2f89693daa6da799371603d665a1ee31"
+    },
+    "row_sha256": "sha256:16a8539e4d2e9a9334ef58fc28823e51422c8ed1dea35b7b40eba5671b6c718c",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [],
+   "class": "PROJECT_COMPLETE",
+   "created_utc": "2026-12-03T00:29:09.195Z",
+   "cycle_id": 71,
+   "execution_identity_keys": [],
+   "objective_id": "obj-eng-20261202180811",
+   "origin_id": "71",
+   "origin_kind": "ENGINEER_CYCLE",
+   "proposal_id": "prop:05269fcebb654f70cea70996c0ca3a9cc0124c7180716064e9bd09370c341e14",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:05269fcebb654f70cea70996c0ca3a9cc0124c7180716064e9bd09370c341e14"
+    },
+    "row_sha256": "sha256:c4b54052a6fad04546c6d6a6299137a680680a200d10255335ff77656fef02e1",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "RETRY_UNIT",
+   "created_utc": "2026-12-03T00:30:03.481Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:de21516b51e746937d9890d2b0af2071b9f3a3b7ca49b83a4232039b6a0e64aa",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:de21516b51e746937d9890d2b0af2071b9f3a3b7ca49b83a4232039b6a0e64aa"
+    },
+    "row_sha256": "sha256:76c55b235a7ed36666e11e8615d232dc15f291f4858ceda382bff550f10ae797",
+    "table": "proposals"
+   },
+   "status": "REJECTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "RETIRE_UNIT",
+   "created_utc": "2026-12-03T00:30:21.477Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:8a2166bc724f2758b21a0b53feaec39aeb94fd932eb9fd4c87e2d6b5c22adb98",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:8a2166bc724f2758b21a0b53feaec39aeb94fd932eb9fd4c87e2d6b5c22adb98"
+    },
+    "row_sha256": "sha256:15089e7d2a31cd6a2ed5e4635ada94acc0c12bf3640db1369aaf8e102c3327c1",
+    "table": "proposals"
+   },
+   "status": "REJECTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_1ac6d2e884c50bf924b5dfbabab23c3e",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "RETIRE_UNIT",
+   "created_utc": "2026-12-03T00:30:21.477Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:db6b4d306ae0fbb7c8c60951fcfad2d954e1a53608ae763e918b5e36b37b0f7e",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:db6b4d306ae0fbb7c8c60951fcfad2d954e1a53608ae763e918b5e36b37b0f7e"
+    },
+    "row_sha256": "sha256:0bb882f853e37f68bd7b7471c981acd2ecad32b17003533773c0d8f62cd46f36",
+    "table": "proposals"
+   },
+   "status": "REJECTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_887d8d4555393d6f4bc965cad90dbb19",
+     "READY",
+     "2026-12-02T19:04:56.492Z"
+    ]
+   ],
+   "class": "RETIRE_UNIT",
+   "created_utc": "2026-12-03T00:33:36.735Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:5d3211ed05023994a7e7400b348f3dc4b10e36b338e6a2a6cf8b233e7ca5bec4",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:5d3211ed05023994a7e7400b348f3dc4b10e36b338e6a2a6cf8b233e7ca5bec4"
+    },
+    "row_sha256": "sha256:1aa6ff269324a1649888a63ec8baa8a94055f68e4293da484f32a88e488e239b",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_13182e7da1b85104ea603071800e2722",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T02:14:39.927Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_7d62f74bb9118fd868522b662b212ad4",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:23d88ae4244fdabf6b238dc329c83b5cffd3bdb13bf5bcc17680850df3f72936",
+   "sequence_id": "sq_740b4251e3c05305685655b2c43f5c39",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:23d88ae4244fdabf6b238dc329c83b5cffd3bdb13bf5bcc17680850df3f72936"
+    },
+    "row_sha256": "sha256:1567244b58f2bebf0927da06f2886fe13efb18288db5397debb4854375d60bdd",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T02:14:39.927Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:sha256:a94b00754a4ee4831a1e14c04cb53b7d4f35cb7a0f909db411355cfa3349b790",
+   "sequence_id": "sq_1f759054a9c919886bf3889edbd8bbf3",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:sha256:a94b00754a4ee4831a1e14c04cb53b7d4f35cb7a0f909db411355cfa3349b790"
+    },
+    "row_sha256": "sha256:19234fc9920fa4f353f9458b9769ae06fa35361e2282c0e0ebf0f15d2e667e4a",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "class": "CREATE_TASK",
+   "created_utc": "2026-12-03T02:25:11.873Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:06507d63c349a5fe0cded580c99f5b208320f44de8d13f29475c4c747d128de9",
+   "sequence_id": "sq_36d3f632a0e9c51c20b2b611f7b1813b",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:06507d63c349a5fe0cded580c99f5b208320f44de8d13f29475c4c747d128de9"
+    },
+    "row_sha256": "sha256:a04293a53d82afb8bf42776df324a99dae25deae1d71d62b7b6c89119d78f6ac",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "class": "REVISE_UNIT",
+   "created_utc": "2026-12-03T02:25:11.873Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94",
+   "sequence_id": "sq_1f759054a9c919886bf3889edbd8bbf3",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:088cb8f781ddcca7a180a0f7c6c76373f86d097bb788ef7ec1059cdc552c2c94"
+    },
+    "row_sha256": "sha256:3b7fa85cb1b7f042ac921798727e8fffa1a7ef2fd55b1e4e2a4775ba2a6ad3dc",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  },
+  {
+   "assessed": [
+    [
+     "er_13182e7da1b85104ea603071800e2722",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ]
+   ],
+   "class": "REQUEST_REVIEW",
+   "created_utc": "2026-12-03T02:25:11.873Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_7d62f74bb9118fd868522b662b212ad4",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:df5d7f145c7258e800b73202f2c10f8eac90487310a816250ebed831eaf5d2a5",
+   "sequence_id": "sq_9a6f1cb802660580e53e7cc5ff335297",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:df5d7f145c7258e800b73202f2c10f8eac90487310a816250ebed831eaf5d2a5"
+    },
+    "row_sha256": "sha256:56ae68d337b67efb58d25f92687dcae4270126ce30599ba8564405e003556d52",
+    "table": "proposals"
+   },
+   "status": "ADMITTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "class": "RETRY_UNIT",
+   "created_utc": "2026-12-03T02:37:36.055Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:82fee996f5a78c34720c05b2fb366a3e59a065f0b4aa9b0233b353d04129eb0e",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:82fee996f5a78c34720c05b2fb366a3e59a065f0b4aa9b0233b353d04129eb0e"
+    },
+    "row_sha256": "sha256:8a94dcd8c126309b0dfe744566221834c2ecd3b5abd33df17962c9ab905b0eab",
+    "table": "proposals"
+   },
+   "status": "REJECTED"
+  },
+  {
+   "assessed": [
+    [
+     "er_0434765b68585d0be9f3ed24d273e943",
+     "READY",
+     "2026-12-03T02:14:39.927Z"
+    ],
+    [
+     "er_5ac197241bfc206786be10f85820bada",
+     "READY",
+     "2026-12-03T02:25:11.873Z"
+    ]
+   ],
+   "class": "RETIRE_UNIT",
+   "created_utc": "2026-12-03T02:38:53.680Z",
+   "cycle_id": 1,
+   "execution_identity_keys": [],
+   "objective_id": "obj-cand-48d747df2c7c1a21",
+   "origin_id": "nd_98684f611228728ea73e547394567ab3",
+   "origin_kind": "ORCHESTRATION_NODE",
+   "proposal_id": "prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4",
+   "sequence_id": null,
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "proposal_id": "prop:d97328c33e66156dcc897100647a2dd2c912fbd48f9b2724d2779022ff9443d4"
+    },
+    "row_sha256": "sha256:78c4202c4e94937b2dd90717c597766339da586dcdf3682ffac9d48e07c03c68",
+    "table": "proposals"
+   },
+   "status": "APPLIED"
+  }
+ ]
+}

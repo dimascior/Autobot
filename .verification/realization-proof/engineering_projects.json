@@ -1,0 +1,220 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-cand-48d747df2c7c1a21",
+  "obj-eng-20261202180811"
+ ],
+ "generation": "gen:sha256:8451f592a66d9957b5087e6f78184f769e16b4c8a72c8ac8e6bdbe9cb4f149ac",
+ "objective_id": "obj-eng-20261202180811",
+ "package": "scan-package/v1",
+ "projects": [
+  {
+   "closed_utc": "2026-12-03T00:29:09.195Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_7f4efb25a21702bb2381b95066b8419a"
+    },
+    "row_sha256": "sha256:9853694e8489b8d86e469a4247b513afd293a64ae31f12bb7c2716fbcb4e744f",
+    "table": "projects"
+   },
+   "objective_id": "obj-eng-20261202180811",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:1f6d0e7fdf67861521f4eaa2199f812f678325625a75d684565083a59489ba98",
+   "opened_utc": "2026-12-02T18:08:13.209Z",
+   "project_id": "pj_7f4efb25a21702bb2381b95066b8419a",
+   "status": "COMPLETED",
+   "title": "ready-sequence-retirement-design",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_0b0a8dbe22cc6230854749139f6bc3aa"
+      },
+      "row_sha256": "sha256:2d233ad6cda1c99a137a20cbb5e132e2d6404411b4dcc4076bff09741853dcf2",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:455564be6bfa8408e00e02cd765a983d1a092d431e7fa42cdb920b2b3b5bffd2",
+     "workstream_key": "design-review"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_0b4af4a2cfc84b43a80a4ecdd91ae6e1"
+      },
+      "row_sha256": "sha256:2a66b11c109d2e69381355b1cfe356b8ee9f40c8163e393d5ed190430ad8b987",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:51ad8ede9ec06675b68515f4fbbff7fef8b9abcdda810e445f9f22b8264be551",
+     "workstream_key": "codebase-survey"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_ae6d5ffa6dda7e2630c39e48aaf4d555"
+      },
+      "row_sha256": "sha256:cf7db8fc1f2c1f451cf5f572cc9556ca13ae2adf4c582293b2a6fb536ac4d728",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:1aa0ca697cf2b91230c2fdae13ee51ca8ccdb3cce02d94d5683724323c949a90",
+     "workstream_key": "retirement-design"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_b9718642b9b551c57ec5c4822fd1922d"
+      },
+      "row_sha256": "sha256:19b679e211d35fe6b017f8e90fbac3e034a777ed46b9c994a78a9ee6c1fd742e",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:04d3e853cbce107040a8a256b57eeabcd27e56d99087ffeaf3aed5c6c4a07191",
+     "workstream_key": "retirement-design-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_fc9ec73daf3f9ac39ac145604047ad46"
+      },
+      "row_sha256": "sha256:fb5d87bd04cabecee041604b59c9df29e2eccef762bedb6205f72519a4ab926c",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:0e5d01707dabc7cd293a8fad5667d6a6eef7024629b23b9caba536c19b4374be",
+     "workstream_key": "design-review-v2"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_04ef537a72e9ff90fa6fa2121f9e1735"
+      },
+      "row_sha256": "sha256:772e6fc915ced6dd22626d05412405b95ea4064d5ae66fffbadbe93ac92103a3",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:b41d0f330e3bd273ab8503e7d43128a28ef7d379e6485e5b84bdaaf37fa67ade",
+     "workstream_key": "design-review-v3"
+    },
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_f4b04077848f11e1534d9e092a52da8c"
+      },
+      "row_sha256": "sha256:781aa51ba596875dbb710182617ba9de9dd74f34dac7e42569eaedab4ecdead6",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:cff0d976d4f895368ac920c04140bf8d2f89693daa6da799371603d665a1ee31",
+     "workstream_key": "retirement-design-v3"
+    }
+   ]
+  }
+ ]
+}

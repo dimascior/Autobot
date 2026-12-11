@@ -1,0 +1,183 @@
+{
+ "objective": {
+  "completed_utc": "2026-12-04T23:26:22.174Z",
+  "created_utc": "2026-12-04T22:08:10.613Z",
+  "planning": 1.25,
+  "span": 78.19
+ },
+ "objective_id": "obj-rfa-20261204220810",
+ "route": "luna-6-max",
+ "route_identity_all_pass": true,
+ "scan": "drv-20261204T232720Z-end",
+ "sessions": [
+  {
+   "admitted": 109,
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "created_utc": "2026-12-04T22:09:37.457Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 76.46,
+   "first_admitted_minutes": 1.24,
+   "first_governed_minutes": 1.24,
+   "governed_commands": 109,
+   "refusals_before_first_admitted": 0,
+   "refusals_in_all": 0,
+   "refused_cycle_minutes": 0.0,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22",
+     16261
+    ],
+    "configured": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:956eb3d7d84183ad5cd9c281be376bb8fdf48641804ffa6e7efdebaaa0866005",
+      0,
+      "sha256:0042d792e8ab1dd646e8b664d6f5f6a9ff6612575927394349a16bde12a59d37",
+      16376
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_8a86378295288e9c9e5a3741715b9520",
+   "split": {
+    "gate_learning": 0.0,
+    "provider_runtime": 1.24,
+    "refusal": 0.0,
+    "terminal_replacement": 0.0,
+    "useful_execution": 75.22
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "NOT_LENT",
+    "lent": false,
+    "lent_calls": 0,
+    "made": 0
+   }
+  },
+  {
+   "admitted": 33,
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "created_utc": "2026-12-04T22:09:42.409Z",
+   "decisions_from": "gate folder",
+   "duration_minutes": 29.87,
+   "first_admitted_minutes": 1.13,
+   "first_governed_minutes": 1.13,
+   "governed_commands": 33,
+   "refusals_before_first_admitted": 0,
+   "refusals_in_all": 0,
+   "refused_cycle_minutes": 0.0,
+   "route": "luna-6-max",
+   "route_text": {
+    "assigned": [
+     "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22",
+     16261
+    ],
+    "configured": {
+     "characters": 16261,
+     "provider": "codex",
+     "sha256": "sha256:aafc65b0534fdb845a751a16ddf8375cd15189dc4d5e80546fc2e23b700f8d22"
+    },
+    "delivered": [
+     [
+      3,
+      "sha256:5db8321cb8ec650d8592aaf63e7cea24393574d0a658431638703459d13b4b5d",
+      0,
+      "sha256:7c1ba5922576b75def22c04d8479a302ee26f6dbadefea275239d1a21c5383d6",
+      16376
+     ]
+    ],
+    "result": "DELIVERED",
+    "route_identity": "PASS",
+    "route_instructions": "PASS"
+   },
+   "sequence_id": "sq_fa42b5503348a80a9acac3c5f6eaf882",
+   "split": {
+    "gate_learning": 0.0,
+    "provider_runtime": 1.13,
+    "refusal": 0.0,
+    "terminal_replacement": 0.0,
+    "useful_execution": 28.74
+   },
+   "state": "VERIFIED",
+   "terminal": {
+    "claim": "NOT_LENT",
+    "lent": false,
+    "lent_calls": 0,
+    "made": 0
+   }
+  }
+ ],
+ "totals": {
+  "admitted": 142,
+  "duration_minutes": 106.33,
+  "governed_commands": 142,
+  "refusals_before_first_admitted": 0,
+  "refusals_in_all": 0,
+  "refused_cycle_minutes": 0,
+  "split": {
+   "gate_learning": 0,
+   "provider_runtime": 2.37,
+   "refusal": 0,
+   "terminal_replacement": 0,
+   "useful_execution": 103.96
+  }
+ },
+ "units": [
+  {
+   "accepted_utc": "2026-12-04T23:26:17.523Z",
+   "between_sessions": 0,
+   "duration_minutes": 76.46,
+   "ready_utc": "2026-12-04T22:09:25.804000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_8a86378295288e9c9e5a3741715b9520",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 1.24,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 75.22
+   },
+   "sessions": 1,
+   "staffing_wait": 0.19,
+   "unit": [
+    "node",
+    "operator-word-history"
+   ],
+   "verification_collection": 0.21
+  },
+  {
+   "accepted_utc": "2026-12-04T22:39:39.802Z",
+   "between_sessions": 0,
+   "duration_minutes": 29.87,
+   "ready_utc": "2026-12-04T22:09:25.744000+00:00",
+   "routes": [
+    "luna-6-max"
+   ],
+   "sequence_id": "sq_fa42b5503348a80a9acac3c5f6eaf882",
+   "session_split": {
+    "gate_learning": 0,
+    "provider_runtime": 1.13,
+    "refusal": 0,
+    "terminal_replacement": 0,
+    "useful_execution": 28.74
+   },
+   "sessions": 1,
+   "staffing_wait": 0.28,
+   "unit": [
+    "node",
+    "operator-word-documentation"
+   ],
+   "verification_collection": 0.09
+  }
+ ]
+}

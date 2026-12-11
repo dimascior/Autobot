@@ -1,0 +1,72 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "oc_f63f14a3f6409e26673ac78b8c92b63b",
+   "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "content_digest": "sha256:f63f14a3f6409e26673ac78b8c92b63b5be6c3bd08836c14be2874626dc2cd02",
+   "created_by_role": "ENGINEER",
+   "created_utc": "2026-12-04T00:33:57.578Z",
+   "decided_utc": "2026-12-04T00:33:57.578Z",
+   "decision_note": "minted objective obj-cand-8ab197953290f8b7-r2",
+   "dedup_key": "ock_8ab197953290f8b7d1efb221d9db05fd",
+   "design_constraints": [],
+   "evidence_refs": [],
+   "finding_ids": [
+    "fnd:4020d6be7e18f9b96dec4c558b8f374ad046ba4167a348c8a95b63719b5caedd"
+   ],
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "originating_attempt_id": "at_28f0b3fb3c266237d7eff5ab7ec14e08",
+   "originating_node_id": null,
+   "originating_run_id": "run_7bcb379930afc9f5c8211481ed12fb61",
+   "originating_sequence_id": "sq_eeaae29048a89fe5612b9f9f9fc29f17",
+   "parent_objective_id": "obj-rec-20261204001238",
+   "proposed_realization": "DIRECT",
+   "proposed_text": "Investigate, read-only, how engineer --authorize-publication could grant a permit only to the sequences the operator names. Determine the design and modify no file. Every claim about the code cites path:line in the working directory. The design must not break the standing allowance or any other existing publication mechanism.",
+   "proposer_ref": "cycle:144",
+   "relation": "DISCOVERED_BY",
+   "scope_delta": "This objective discovered the defect; designing the scoped-permit solution is new work outside its read-only, single-investigation mandate.",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "candidate_id": "oc_f63f14a3f6409e26673ac78b8c92b63b"
+    },
+    "row_sha256": "sha256:1b0d71bfc93b681499679678481305df4a603298cc6a39c16abe86b40c2d2687",
+    "table": "objective_candidates"
+   },
+   "status": "MINTED",
+   "target": {
+    "component": "src/intelligence/cli.py",
+    "requirements": []
+   }
+  }
+ ],
+ "document": "objective_candidates.json",
+ "family": [
+  "obj-cand-8ab197953290f8b7-r2",
+  "obj-rec-20261204001238"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-8ab197953290f8b7-r2",
+ "package": "scan-package/v1",
+ "recurrences": [
+  {
+   "candidate_id": "oc_f63f14a3f6409e26673ac78b8c92b63b",
+   "created_utc": "2026-12-04T00:33:57.578Z",
+   "dedup_key": "ock_8ab197953290f8b7d1efb221d9db05fd",
+   "finding_admitted_utc": "2026-12-04T00:33:50.627Z",
+   "finding_id": "fnd:4020d6be7e18f9b96dec4c558b8f374ad046ba4167a348c8a95b63719b5caedd",
+   "objective_id": "obj-cand-8ab197953290f8b7-r2",
+   "prior_completed_utc": "2026-12-03T23:54:38.150Z",
+   "prior_objective_id": "obj-cand-8ab197953290f8b7",
+   "recurrence_id": "rc_962aa0b4164903ea9365fe43c869bb5e",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "recurrence_id": "rc_962aa0b4164903ea9365fe43c869bb5e"
+    },
+    "row_sha256": "sha256:b23e90cd1102950275a5f9a66c8c8ad30128cbb22383abad0f28d5f4b4d10f87",
+    "table": "objective_recurrences"
+   }
+  }
+ ]
+}

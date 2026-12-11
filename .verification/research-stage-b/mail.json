@@ -1,0 +1,171 @@
+{
+ "counts": {
+  "by_kind": {
+   "DEADLINE": 2
+  },
+  "by_mailbox": {
+   "ORCHESTRATOR": 2
+  },
+  "collected": 0,
+  "deliveries": 0,
+  "messages": 2,
+  "notices": 0,
+  "observed_reads": 2
+ },
+ "directions": {
+  "delegator_to_later_session": {
+   "missing": [
+    "a Delegator's run-scope NOTICE copied to a session"
+   ],
+   "shown": false
+  },
+  "session_to_engineer_to_delegator": {
+   "missing": [
+    "a session's QUESTION in the Engineer's mailbox"
+   ],
+   "shown": false
+  }
+ },
+ "document": "mail.json",
+ "failing": [],
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "located": {
+  "facts": {
+   "document": "facts/mail.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/mail"
+  }
+ },
+ "messages": [
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_23c24898c83e3a7b59e57aa5e999d256",
+     "mr_534003f244360c8b40f70ec54334dee0",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:2a74a5c84b87080c308d9ff3a955fba63807b0bbfc0298058a52ca55fd927c5f",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "DEADLINE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_921506f11b740a73262e539cee97d6a3]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_921506f11b740a73262e539cee97d6a3]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_23c24898c83e3a7b59e57aa5e999d256",
+   "message_id": "mm_921506f11b740a73262e539cee97d6a3",
+   "notice_id": null,
+   "ordinal": 1,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:DRIVER",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_921506f11b740a73262e539cee97d6a3"
+    },
+    "row_sha256": "sha256:9eb39de4d1e31d255a7a4e72d915e7eb39bbc2396f1732321d6874eb6dad3284",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  },
+  {
+   "actions": [
+    [
+     "ACKNOWLEDGE",
+     "ORCHESTRATOR@run_23c24898c83e3a7b59e57aa5e999d256",
+     "mr_a0117f9fb7e1f40286aeafc724641951",
+     null
+    ]
+   ],
+   "body_sha256": "sha256:a45c871f0f281b846423da9e21405b92f8d28ca2c2612fb8abbb2b67271d9839",
+   "checks": {
+    "MAIL_ANSWER_READ": "NOT_APPLICABLE",
+    "MAIL_BINDING": "PASS",
+    "MAIL_CHAIN": "PASS",
+    "MAIL_FORWARD": "NOT_APPLICABLE",
+    "MAIL_LIFECYCLE": "PASS",
+    "MAIL_POLICY": "PASS",
+    "MAIL_READ": "PASS",
+    "MAIL_REPLY": "PASS"
+   },
+   "collected": [],
+   "deliveries": [],
+   "forward_of": null,
+   "in_reply_to": null,
+   "kind": "DEADLINE",
+   "lifecycle": [
+    "CREATED",
+    "ADMITTED",
+    "DELIVERED",
+    "OBSERVED_READ",
+    "ACKNOWLEDGED",
+    "CLOSED"
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/mail.json",
+     "pointer": "/messages[message_id=mm_a8928cae8513bfe7e6d62978487224cf]"
+    },
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/mail[subject=mm_a8928cae8513bfe7e6d62978487224cf]"
+    }
+   },
+   "mailbox": "ORCHESTRATOR@run_23c24898c83e3a7b59e57aa5e999d256",
+   "message_id": "mm_a8928cae8513bfe7e6d62978487224cf",
+   "notice_id": null,
+   "ordinal": 2,
+   "problems": [],
+   "read": null,
+   "scope": null,
+   "sender": "SYSTEM:DRIVER",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "message_id": "mm_a8928cae8513bfe7e6d62978487224cf"
+    },
+    "row_sha256": "sha256:ee581c9a25f1b7c61c1af028e6ff5638f7edf40546ad94069b706563af8ee3d9",
+    "table": "mail_messages"
+   },
+   "status": "CLOSED"
+  }
+ ],
+ "notices": [],
+ "objective_id": "obj-rfb-20261204234644",
+ "package": "scan-package/v1",
+ "unchecked": [],
+ "verdict": "OPEN"
+}

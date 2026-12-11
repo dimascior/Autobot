@@ -226,23 +226,13 @@ def _resolve_gate_root(explicit):
 
 
 def _load_config(project_root):
+    """The configuration this launch runs on (D-TF-80): the frozen
+    effective file ``--config`` names, else the root's config.toml with
+    config.local.toml merged one level deep."""
     if tomllib is None:
         return {}
-    base_path = project_root / "config.toml"
-    local_path = project_root / "config.local.toml"
-    config = {}
-    if base_path.is_file():
-        with open(str(base_path), "rb") as fh:
-            config = tomllib.load(fh)
-    if local_path.is_file():
-        with open(str(local_path), "rb") as fh:
-            local = tomllib.load(fh)
-        for section, values in local.items():
-            if isinstance(values, dict):
-                config.setdefault(section, {}).update(values)
-            else:
-                config[section] = values
-    return config
+    from . import launch_identity
+    return launch_identity.load(project_root)
 
 
 def _environment_from_ledger(db, store, repository_id, defaults,
@@ -338,8 +328,18 @@ class AuthorityRuntime:
                  lease_seconds=3600, established_threshold=3,
                  engineer_model=None, repository_context=None,
                  isolate_read_only=True, chief_engineer_model=None,
-                 self_update=False):
+                 self_update=False, mail_settings=None,
+                 research_settings=None, start_spacing_seconds=0):
         self.isolate_read_only = isolate_read_only
+        # C43: [taskforce] start_spacing_seconds, the least time between two
+        # session starts (0: every READY unit starts in the same sweep).
+        self.start_spacing_seconds = max(0, int(start_spacing_seconds or 0))
+        # Work order 7: the [research] section, with the databases a
+        # research snapshot copies and where the copies go.
+        self.research_settings = dict(research_settings or {})
+        # PROP-33, PROP-37 (I-48): the [mail] and [support] sections; an
+        # objective keeps the values recorded at its first contract.
+        self.mail_settings = dict(mail_settings or {})
         # DEC-35, DEC-38: [deployment] self_update, your one-time word that
         # verified fixes to this repository's own code are published under
         # the standing allowance and the driver restarts into them.
@@ -437,6 +437,12 @@ class AuthorityRuntime:
         pool = build_pool(file_config)
         established_threshold = int(taskforce_section.get(
             "established_threshold", 3))
+        start_spacing = taskforce_section.get("start_spacing_seconds", 0)
+        if not (isinstance(start_spacing, int)
+                and not isinstance(start_spacing, bool)
+                and start_spacing >= 0):
+            raise ConfigError("[taskforce] start_spacing_seconds must be a"
+                              " whole number of seconds, 0 or more")
         # The Engineer's reasoning model is configuration ([engineer]
         # model; [chief_engineer] model is the earlier spelling), falling
         # back to the organization's planner model. Nothing here picks
@@ -481,11 +487,22 @@ class AuthorityRuntime:
             authority_db_path=authority_db_path, repo_path=repo_path,
             holder=holder, lease_seconds=lease_ttl,
             established_threshold=established_threshold,
+            start_spacing_seconds=start_spacing,
             engineer_model=engineer_model,
             isolate_read_only=bool(authority_section.get(
                 "isolate_read_only", True)),
             self_update=bool(file_config.get("deployment", {}).get(
                 "self_update", False)),
+            mail_settings=dict(file_config.get("mail") or {},
+                               **(file_config.get("support") or {})),
+            research_settings=dict(
+                file_config.get("research") or {},
+                databases={"intelligence.db": str(intelligence_db_path),
+                           "autobot.db": str(authority_db_path)},
+                snapshot_dir=str(data_dir / (file_config.get(
+                    "research") or {}).get("snapshot_dir",
+                                           "research-snapshots")),
+                project_root=str(project_root)),
             repository_context=authority_section.get(
                 "repository_context",
                 "repository %s, canonical ref %s"
@@ -617,20 +634,49 @@ class AuthorityRuntime:
             gate_root=getattr(self.transport, "_gate_root", None),
             coordinator_policy=coordinator_policy,
             orchestrator_policy=orchestrator_policy,
-            tracer=tracer, self_update=self.self_update)
+            tracer=tracer, self_update=self.self_update,
+            mail_settings=self.mail_settings,
+            # D-TF-111: the launch identity the standing allowance is read
+            # from and valid for (set by the command before the first run).
+            launch=getattr(self, "launch", None),
+            # D-TF-114, D-TF-115: the production setting.
+            review_obligations=True,
+            start_spacing_seconds=self.start_spacing_seconds)
+        if self.research_settings:
+            self._start_research(self._driver)
         return self._driver
+
+    def _start_research(self, driver):
+        """Work order 7: research sessions read frozen copies of the
+        databases (the Taskforce takes one per question), and the
+        ResearchCatalog is recorded at the driver's start from stable local
+        sources."""
+        from . import deployment
+        from . import research_fabric as rf
+        settings = dict(self.research_settings)
+        driver.taskforce.research = {
+            "databases": settings.get("databases") or {},
+            "snapshot_dir": settings.get("snapshot_dir"),
+            "lease": "held by the driver that took it (%s)" % self._holder}
+        entries = rf.gather_catalog(
+            repo_path=self._repo_path, code_root=str(deployment.code_root()),
+            databases=settings.get("databases"), settings=settings)
+        rf.record_catalog(self.plan, rf.catalog_payload(entries),
+                          instant(self.clock.now()))
 
     # -------------------------------------------------------------- public
 
     def add_objective(self, objective_id, text, authored_by="operator",
-                      constraints=None, budget=None):
+                      constraints=None, budget=None, realization=None):
         """Add one objective (cap-01: yours). ``constraints`` are the
         design constraints stated with it; ``budget`` sets its
         engineering-work budget limits (cap-47), the conservative default
-        otherwise."""
+        otherwise; ``realization`` is its declared realization, the field
+        the Coordinator routes on (``realization.MODES``)."""
         now = instant(self.clock.now())
         self.plan.add_objective(objective_id, text, authored_by, now,
-                                constraints=constraints)
+                                constraints=constraints,
+                                realization=realization)
         if budget:
             self.plan.set_budget(objective_id, now, set_by=authored_by,
                                  **budget)
@@ -713,23 +759,15 @@ class AuthorityRuntime:
         return run_observed(driver, verify, **kwargs)
 
     def production_coordinator_policy(self, reasoner=None):
-        """The production Coordinator admission policy.
-
-        Uses a ClaudeCliReasoner on the planner model to evaluate
-        objectives with reasoning. Falls back to deterministic keyword
-        scoring if the model call fails."""
-        from .coordinator import (
-            COORDINATOR_SYSTEM_PROMPT, OpusCoordinatorPolicy)
-        from .policy import ClaudeCliReasoner
-        if reasoner is None:
-            model = self.engineer_model
-            if model:
-                reasoner = ClaudeCliReasoner(
-                    model, system_prompt=COORDINATOR_SYSTEM_PROMPT)
-        if reasoner is not None:
-            return OpusCoordinatorPolicy(reasoner=reasoner)
-        from .coordinator import ProductionCoordinatorPolicy
-        return ProductionCoordinatorPolicy()
+        """The production Coordinator admission policy (work order
+        2026-12-02, phase 4): ``DeclaredRealizationCoordinatorPolicy``,
+        which routes each objective from its declared realization and holds
+        one that declares none. It reads no text and calls no model, so
+        ``reasoner`` is not used; it stays in the signature for callers of
+        the model-backed policy it replaces (``OpusCoordinatorPolicy``,
+        still available for compatibility)."""
+        from .coordinator import DeclaredRealizationCoordinatorPolicy
+        return DeclaredRealizationCoordinatorPolicy()
 
     def production_orchestrator_policy(self, reasoner=None):
         """The production Opus Objective Orchestrator policy.
@@ -771,6 +809,7 @@ class AuthorityRuntime:
         from .policy import (
             ASSESSMENT_SYSTEM_PROMPT,
             DIAGNOSIS_SYSTEM_PROMPT,
+            MAIL_SYSTEM_PROMPT,
             STEWARDSHIP_SYSTEM_PROMPT,
             ClaudeCliReasoner,
             ReasoningEngineerPolicy,
@@ -778,6 +817,7 @@ class AuthorityRuntime:
         assessment_reasoner = None
         diagnosis_reasoner = None
         stewardship_reasoner = None
+        mail_reasoner = None
         if reasoner is None:
             if not self.engineer_model:
                 raise ConfigError(
@@ -793,6 +833,8 @@ class AuthorityRuntime:
                 self.engineer_model, system_prompt=DIAGNOSIS_SYSTEM_PROMPT)
             stewardship_reasoner = ClaudeCliReasoner(
                 self.engineer_model, system_prompt=STEWARDSHIP_SYSTEM_PROMPT)
+            mail_reasoner = ClaudeCliReasoner(
+                self.engineer_model, system_prompt=MAIL_SYSTEM_PROMPT)
         delegation = self.environment.delegation
         context = {
             "repository_id": self.environment.repository_id,
@@ -808,7 +850,8 @@ class AuthorityRuntime:
             reasoner, context=context,
             assessment_reasoner=assessment_reasoner,
             diagnosis_reasoner=diagnosis_reasoner,
-            stewardship_reasoner=stewardship_reasoner)
+            stewardship_reasoner=stewardship_reasoner,
+            mail_reasoner=mail_reasoner)
 
     # The name this method had before the organizational model was
     # aligned.
@@ -861,8 +904,13 @@ class AuthorityRuntime:
         return report
 
     def taskforce_report(self):
-        """The persistent organization's state report (query layer)."""
-        return query.taskforce_report(self.plan)
+        """The persistent organization's state report (query layer), with
+        each assignment placed by what it is now (D-TF-119)."""
+        ro = readonly_view(self._authority_db_path)
+        try:
+            return query.taskforce_report(self.plan, ro)
+        finally:
+            ro.close()
 
     def projects_report(self):
         """Every project with its temporary team (query layer)."""

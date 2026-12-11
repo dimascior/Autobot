@@ -1,0 +1,79 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:00ebef062948907424895115447a8050932b35800ad2e9748d5a3b282542241a",
+ "nodes": [
+  {
+   "description_sha256": "sha256:f1424a827f0bf8ddb7e5ad7fae20ddd5303eece97bef7e6e26a97dd726a405ac",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_d663646d1cf38e464b1a27e11e1353be"
+    },
+    "row_sha256": "sha256:849299e2b6bef79e40e79eb937afae30cd2ddef348d29b6efc44fa1198e44d76",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_d663646d1cf38e464b1a27e11e1353be",
+   "node_key": "review_pub_boundary",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "EXECUTING"
+  },
+  {
+   "description_sha256": "sha256:22a8d09fc82f0e737c0443fb8a01e5781fb8d2414a2577cf7d7ce629d0a898bf",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_fa5c4b8764a30bcdf3a4e30c926a324a"
+    },
+    "row_sha256": "sha256:0acf56959d04fb9428f66cde10346316736ce01b8ddad3e30d1f980937a26c53",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_fa5c4b8764a30bcdf3a4e30c926a324a",
+   "node_key": "write_pub_boundary",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "EXECUTING"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-o19-20261203043208",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}

@@ -1,0 +1,573 @@
+{
+ "document": "findings.json",
+ "family": [
+  "obj-cand-c237ab4d7da6e644",
+  "obj-eng-20261203081704",
+  "obj-eng-20261203123216"
+ ],
+ "findings": [
+  {
+   "admitted_utc": "2026-12-03T08:44:09.872Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_eea95af93b2fead38197616f9203d611",
+   "consumed_in_cycle": 79,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:16ddda31ad6ecf0e2ca76a0f72d5f9a84704d2b4fb13c207e8088ebca754c19f",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:16ddda31ad6ecf0e2ca76a0f72d5f9a84704d2b4fb13c207e8088ebca754c19f"
+    },
+    "row_sha256": "sha256:c083f6d1bab54d67ffff217bfc84b6165660d1f63c0d61a3943257f02a7af3b9",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "investigator",
+   "sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+   "statement": "The resume authorization path collects proposal sequence IDs from every active objective, intersects them with VERIFIED sequences, and grants a one-use permit to each passed sequence without a permit row; consequently, the flag can authorize sequences beyond the one the operator intends."
+  },
+  {
+   "admitted_utc": "2026-12-03T08:44:09.872Z",
+   "affected_component": "src/intelligence/outcomes.py; src/intelligence/taskforce.py",
+   "attempt_id": "at_eea95af93b2fead38197616f9203d611",
+   "consumed_in_cycle": 79,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:c6dba44a52c13d107e481c786ab1014240b7af2b1d60a523e48e1ba002996107",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c6dba44a52c13d107e481c786ab1014240b7af2b1d60a523e48e1ba002996107"
+    },
+    "row_sha256": "sha256:12be22220cad736a257b1558b856588957e4df0c191cea811dab7863c80f75d9",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "investigator",
+   "sequence_id": "sq_722ed264c538ba2a03f0a60aa9e0c6d3",
+   "statement": "At the frozen checkout, the requested outcomes.py file and the symbols publication_wait, O19, PUBLICATION_WAIT_RESUME, _standing_permit, and self_update could not be found; the available Taskforce code instead shows VERIFIED processing and an explicit permit availability check."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (f)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:0cf65f1f1394ebc86e5829f1c395078a50392270539976c3c37dca041aace379",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0cf65f1f1394ebc86e5829f1c395078a50392270539976c3c37dca041aace379"
+    },
+    "row_sha256": "sha256:983848a1d12f0c4eaf7f6f1a38e586aaf98dbcbf6278acc64162ca450876cccf",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The section does not state what _standing_permit with [deployment] self_update may publish or what it never publishes; it only says those definitions could not be verified. The available method at taskforce.py:192 and taskforce.py:197 checks per-sequence permit availability, not the standing allowance."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (e)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:1d9f631ca3aaadd63ebbc6d52734bc9ace69c2325f67889b1ddfb79cd525396a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:1d9f631ca3aaadd63ebbc6d52734bc9ace69c2325f67889b1ddfb79cd525396a"
+    },
+    "row_sha256": "sha256:d01350b682817086295a8a4cc23b7996473f238f0b516a62f4a1794d0e2e87f2",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The inverse update-ref command is correctly ordered, but the draft's links point to another worktree and its intent-outcome statement should cite the local executor's resolve_intent lines. The current update-ref and outcome logic are at git_executor.py:133, git_executor.py:141, and taskforce.py:1314-1315."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md structure",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:6d78b4f01e20d5e602dc229a1203e5f8b6578aff87960f75fced74c3ffa9a6ec",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:6d78b4f01e20d5e602dc229a1203e5f8b6578aff87960f75fced74c3ffa9a6ec"
+    },
+    "row_sha256": "sha256:42c894023e72daa8fab1cc34143f3b9616baa222b6e7ac1584bb0c2cfea78357",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The separate grant-scope section has two sentences, and the draft also includes an extra JSON findings block and terminal line beyond the requested headings and one sentence per section."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (a)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:8c2fc71c23e21d83e9041e4c9cadb11374524cf637bfa622ca71c61be812a476",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8c2fc71c23e21d83e9041e4c9cadb11374524cf637bfa622ca71c61be812a476"
+    },
+    "row_sha256": "sha256:777b427880570ecbd88209a631e8b4b567f6a88a130aedff7ad512c11b54f22a",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The section names O19 but does not define it as verified and awaiting publication authority or cite publication_wait. The required src/intelligence/outcomes.py path is absent from this checkout, so that definition could not be verified."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (b)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:a830231db7211bce192ea9e8c4a0052a6b737b8be66811c03785657fa9551795",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a830231db7211bce192ea9e8c4a0052a6b737b8be66811c03785657fa9551795"
+    },
+    "row_sha256": "sha256:1fda8f8fa2eaca46a7d7a51cdbb7447b4825fa720ac3eb861b51cf2ffb118488",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The command, grant behavior, and operator check are supported by this checkout, but the draft's links point to another worktree and do not provide valid working-directory citations. The local parser, resume behavior, grant helper, and proposal scope are at cli.py:1810, cli.py:1842, cli.py:1845, cli.py:1801, cli.py:613, cli.py:842, cli.py:890, and cli.py:895."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (d)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:c738bb320e4ab8a5eca8e1128078dcd720b96f0246ca2afbfc5c53477bae1a3e",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:c738bb320e4ab8a5eca8e1128078dcd720b96f0246ca2afbfc5c53477bae1a3e"
+    },
+    "row_sha256": "sha256:e8ba5bea1e5c602db4cf37d65806b82764c21241b81be61d47cf512ed826b4af",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The cited executor lines observe the current ref value and resolve the intent outcome, but do not verify a reflog entry or define an end scan reading PUBLICATION_WAIT_RESUME. That symbol was not found in the available src or docs sources, and the draft itself says it is absent."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md section (c)",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:e2fcea321eb7d8efd761a83b301539450a180f2da435785eff82e288c1415c39",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e2fcea321eb7d8efd761a83b301539450a180f2da435785eff82e288c1415c39"
+    },
+    "row_sha256": "sha256:a2cbd4c651db12946ad2ca862c1f184dca3e792ab411152e12c74ac1cd90b34d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The described VERIFIED, permit, execute_local_cas, update-ref, and no-working-tree behavior is supported by the current source, but the draft links to another worktree. The correct local implementation is at taskforce.py:1272, taskforce.py:1287, taskforce.py:1312, and git_executor.py:9, git_executor.py:133, git_executor.py:137."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:19:02.172Z",
+   "affected_component": ".autobot/inputs/draft-v1.md source links",
+   "attempt_id": "at_a93d696f143cac8633755311c1d7e406",
+   "consumed_in_cycle": 82,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:f6f4baa7d2bbd06715d0fc95b18dfa52250ecb208fea35da884b8d247a1bcba4",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:f6f4baa7d2bbd06715d0fc95b18dfa52250ecb208fea35da884b8d247a1bcba4"
+    },
+    "row_sha256": "sha256:4e2369b03819eec149c8fd3f1c5d396cfd5bf8aa2573dd96dcab94e99ef6d07d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_78f950685392010abb873cdf61cac755",
+   "statement": "The markdown links for code claims target C:/Users/dimas/swarm-coordinator/autobot-wt-ox_v2sdg, while this assignment's checkout is C:/Users/dimas/swarm-coordinator/autobot-wt-7n9mi1ls. Those links do not satisfy the requirement for path:line references in the working directory."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:51:16.890Z",
+   "affected_component": "src/intelligence/cli.py; src/intelligence/taskforce.py",
+   "attempt_id": "at_038b36bbdaf3e9a69d1d491bce52528c",
+   "consumed_in_cycle": 1,
+   "finding_class": "newly_discovered_work",
+   "finding_id": "fnd:366edbd03757ca43c8e7d2db92bf7cf46eab04f7dd0b3292b67466b105ebbdd6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:366edbd03757ca43c8e7d2db92bf7cf46eab04f7dd0b3292b67466b105ebbdd6"
+    },
+    "row_sha256": "sha256:6606b64ad3e98d8caa1a083be6df97599ad1ea315ac93af935bf326d04a93b08",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "role": "investigator",
+   "sequence_id": "sq_7ad8f32b85dabadcb5bf5ec8c9147b95",
+   "statement": "The Engineer option is not the only permit path: the separate `run` branch grants from the global VERIFIED set, and Taskforce can grant a standing permit under its configured allowance."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:51:16.890Z",
+   "affected_component": "tests/autobot",
+   "attempt_id": "at_038b36bbdaf3e9a69d1d491bce52528c",
+   "consumed_in_cycle": 1,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:663203bd4c24abe140375e7559aeabd5aa1347bcd8fb49a182585a0534a42d6f",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:663203bd4c24abe140375e7559aeabd5aa1347bcd8fb49a182585a0534a42d6f"
+    },
+    "row_sha256": "sha256:3c5cb0627a3369acae43e14a5bf363f7140848c1cd0fdefbadb7b02f94bd731d",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "role": "investigator",
+   "sequence_id": "sq_7ad8f32b85dabadcb5bf5ec8c9147b95",
+   "statement": "The tests contain permit lifecycle and finalization gate coverage, but the recursive search found no tests referring to `authorize-publication` or `authorize_publication`."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:51:16.890Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_038b36bbdaf3e9a69d1d491bce52528c",
+   "consumed_in_cycle": 1,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:ba258f8ac7273f07c845be21fe99daacf71c24e0d97b7d189760c39dd0d53e5d",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ba258f8ac7273f07c845be21fe99daacf71c24e0d97b7d189760c39dd0d53e5d"
+    },
+    "row_sha256": "sha256:e52ff1aa9544a471e85f97b60db49a85f80bb77ec284ebfac3f7e6fd55f8845d",
+    "table": "findings"
+   },
+   "objective_id": "obj-cand-c237ab4d7da6e644",
+   "role": "investigator",
+   "sequence_id": "sq_7ad8f32b85dabadcb5bf5ec8c9147b95",
+   "statement": "Engineer `--authorize-publication` has no sequence selector and grants one-use permits to every VERIFIED sequence linked to contract proposals from the captured active objectives."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:52:24.872Z",
+   "affected_component": "src/intelligence/outcomes.py; src/intelligence/taskforce.py; configuration",
+   "attempt_id": "at_f0e80b76a662dd41ae960cc215523c03",
+   "consumed_in_cycle": 85,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:3632b7eeadd727dfbadd8d79835c6e762f831c3157907efb1076273952d50c45",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3632b7eeadd727dfbadd8d79835c6e762f831c3157907efb1076273952d50c45"
+    },
+    "row_sha256": "sha256:e7d8e1c5a9532717fa611ed67f45a199d948b71f11a7d935271eb594611a532c",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "investigator",
+   "sequence_id": "sq_10983f7fae66d4179b8a4e2a0478c752",
+   "statement": "The checkout does not provide verifiable definitions for `publication_wait`, `O19`, `PUBLICATION_WAIT_RESUME`, or a standing `[deployment] self_update` allowance. The available implementation shows VERIFIED-sequence processing, a per-sequence permit check, and ref observation with intent resolution."
+  },
+  {
+   "admitted_utc": "2026-12-03T09:52:24.872Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_f0e80b76a662dd41ae960cc215523c03",
+   "consumed_in_cycle": 85,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:fe4baf6ce23c926c43e3859f9b0beed183f8d84c648c4e5bd1e6a67d907c7c4c",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:fe4baf6ce23c926c43e3859f9b0beed183f8d84c648c4e5bd1e6a67d907c7c4c"
+    },
+    "row_sha256": "sha256:ddb0294ef1872ba8b5c79d779bfa2761461a06db46255a283dda98b2cfbd5e58",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "investigator",
+   "sequence_id": "sq_10983f7fae66d4179b8a4e2a0478c752",
+   "statement": "On a resume, the grant loop collects proposal sequence IDs across all active objectives, filters them to VERIFIED sequences, and grants one-use permits when no permit row exists. This can grant permits to sequences beyond the one the operator intends."
+  },
+  {
+   "admitted_utc": "2026-12-03T10:30:48.826Z",
+   "affected_component": ".autobot/inputs/draft-v2.md section (b)",
+   "attempt_id": "at_8797708443cc8e0c0604a91a34f58ab0",
+   "consumed_in_cycle": 88,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:6584825b7e8ac93568d2e8cd2d426b1e1a0a6b50d43ae1986b5355746217e6f1",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:6584825b7e8ac93568d2e8cd2d426b1e1a0a6b50d43ae1986b5355746217e6f1"
+    },
+    "row_sha256": "sha256:bd3c185e5c91969a4713f35a122f5c3bb25bd0c46f919b466c6d103f80488b1a",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+   "statement": "The draft gives `autobot engineer --authorize-publication`, but this checkout registers `autobot-authority` as the CLI script and sets that as the parser program name. The arguments and resume behavior match the CLI; the full launcher should use the registered entry point or cite the source for a separate `autobot` wrapper."
+  },
+  {
+   "admitted_utc": "2026-12-03T10:30:48.826Z",
+   "affected_component": ".autobot/inputs/draft-v2.md section (f)",
+   "attempt_id": "at_8797708443cc8e0c0604a91a34f58ab0",
+   "consumed_in_cycle": 88,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:8f95835cafae4dd2bedbb707170a3470fb419324d61fb128f76c96f4dcae1153",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:8f95835cafae4dd2bedbb707170a3470fb419324d61fb128f76c96f4dcae1153"
+    },
+    "row_sha256": "sha256:a7ebe668bce007428b1d0baa6919e19ec9b0a51b04a3e862f05a711b2de6a155",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+   "statement": "The draft does not state what `_standing_permit` with `[deployment] self_update` may publish or what it never publishes. The available code only checks per-sequence permit rows and remaining uses, and searches found no standing-permit definition in the inspected source or configuration."
+  },
+  {
+   "admitted_utc": "2026-12-03T10:30:48.826Z",
+   "affected_component": ".autobot/inputs/draft-v2.md structure",
+   "attempt_id": "at_8797708443cc8e0c0604a91a34f58ab0",
+   "consumed_in_cycle": 88,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:e875971d51cd8fed194273af82c2bea0ec5b50ad83da38cb685dab4bb29a3dd2",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:e875971d51cd8fed194273af82c2bea0ec5b50ad83da38cb685dab4bb29a3dd2"
+    },
+    "row_sha256": "sha256:2267daf93f7b54e0311559245dea156fef80274d9a4a747ed05adcafc7ea6fe7",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_5a4c569e1e0d8124b6ba39202dbda2da",
+   "statement": "The draft includes an `AUTOBOT_FINDINGS` JSON block after section (f) and a terminal metadata line, so it is not limited to sections (a) through (f) and contains a forbidden JSON block. Remove those artifacts from the runbook section while retaining the grant-scope note in section (b)."
+  },
+  {
+   "admitted_utc": "2026-12-03T10:59:32.585Z",
+   "affected_component": ".autobot/inputs and cited source files",
+   "attempt_id": "at_4a70f5007ca0253ca871eb380929a2bf",
+   "consumed_in_cycle": 94,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:3901013a73a5e5485a9cd27179ac6db447813ada9d580a2b68d30b4f3816fd85",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:3901013a73a5e5485a9cd27179ac6db447813ada9d580a2b68d30b4f3816fd85"
+    },
+    "row_sha256": "sha256:a8f98144fecd7c08764b54d311306e260bbcf773dee700a43a53727ce6b40d46",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_98e8c6cecbf72ff7a56df33ad0a400b0",
+   "statement": "The review could not read the inbox index, draft-v3 files, or source files because the command gate rejected the first read. Its refusal identified an expired gate for a different worktree, so no checklist claim could be verified."
+  },
+  {
+   "admitted_utc": "2026-12-03T11:03:44.368Z",
+   "affected_component": ".autobot/inputs and cited source files",
+   "attempt_id": "at_c352cad157ef39420754435d7e7e7caf",
+   "consumed_in_cycle": 97,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:0c8e88743c7fb060404efd11a52bdeffc6e59bd11f83e29455a087f69fcd7c7b",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:0c8e88743c7fb060404efd11a52bdeffc6e59bd11f83e29455a087f69fcd7c7b"
+    },
+    "row_sha256": "sha256:d9b832b2049955b335b61a98f4df8b29d2f9b1a6f8747c9dfc2acecde37d5ccb",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_c86179aca61951eec3699ab560aab9c0",
+   "statement": "The command gate rejected the first read of .autobot/inputs/INDEX.json because correlation ID 20261203-review-001 was already used. I could not read the draft or source files, so no checklist claims were verified."
+  },
+  {
+   "admitted_utc": "2026-12-03T11:33:12.024Z",
+   "affected_component": ".autobot/inputs/draft-v3.md section (d)",
+   "attempt_id": "at_9ca68720c22655fddf24acd6b7597846",
+   "consumed_in_cycle": 100,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:11292b50df8a15794f4f7261be43df3f02965f29ea10eb2d5b5dc64e421cb0d0",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:11292b50df8a15794f4f7261be43df3f02965f29ea10eb2d5b5dc64e421cb0d0"
+    },
+    "row_sha256": "sha256:5789aefc2cb66bbe10caed7ffd4dbcff1ca71b2483d054aa6aec99ce84d64fcb",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+   "statement": "The draft does not describe the end scan's reading of the resume as PUBLICATION_WAIT_RESUME. Searches of src and docs returned no matching marker, so the required end-scan behavior is not supported in this checkout."
+  },
+  {
+   "admitted_utc": "2026-12-03T11:33:12.024Z",
+   "affected_component": ".autobot/inputs/draft-v3.md section (a); src/intelligence/outcomes.py",
+   "attempt_id": "at_9ca68720c22655fddf24acd6b7597846",
+   "consumed_in_cycle": 100,
+   "finding_class": "verification_gap",
+   "finding_id": "fnd:a152fd0bd3883b94d1602634163f5deff8335367c38f35b44e0573800a3d94fa",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:a152fd0bd3883b94d1602634163f5deff8335367c38f35b44e0573800a3d94fa"
+    },
+    "row_sha256": "sha256:8e0f099391e7332b03c9665322031098ffbf17b2a8b0a63df5bce9eac5fb32d4",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+   "statement": "The draft states the VERIFIED, O19/publication_wait, and no-permit preconditions, but it supplies no publication_wait source citation because src/intelligence/outcomes.py is absent in this checkout. The required O19 mapping cannot be verified against the source."
+  },
+  {
+   "admitted_utc": "2026-12-03T11:33:12.024Z",
+   "affected_component": ".autobot/inputs/draft-v3.md section (f); Taskforce standing allowance",
+   "attempt_id": "at_9ca68720c22655fddf24acd6b7597846",
+   "consumed_in_cycle": 100,
+   "finding_class": "missing_requirement",
+   "finding_id": "fnd:ad0ef8f180c58efe351e157f650e8e3bb1dcfe6550ddc71575a90ab6f0a74a5a",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:ad0ef8f180c58efe351e157f650e8e3bb1dcfe6550ddc71575a90ab6f0a74a5a"
+    },
+    "row_sha256": "sha256:045ffeb4ebe8c95bdd08222a16afd1259c00f95eb642926b6d566befc71e18db",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203081704",
+   "role": "reviewer",
+   "sequence_id": "sq_753bde5b0e18651bd488899dcd746c3e",
+   "statement": "The draft does not state what _standing_permit with [deployment] self_update may publish or what it never publishes. The cited Taskforce and Sequencer code describes per-sequence permit counters, not the requested deployment standing allowance."
+  },
+  {
+   "admitted_utc": "2026-12-03T12:58:04.557Z",
+   "affected_component": "src/intelligence/cli.py",
+   "attempt_id": "at_e9a49524dfd27423c2b7e57acd4e3a1e",
+   "consumed_in_cycle": 105,
+   "finding_class": "implementation_defect",
+   "finding_id": "fnd:7d361b0e6beedc58a0607ac86dc747e3659b249071e47b2bd9bd4b223eb5c912",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:7d361b0e6beedc58a0607ac86dc747e3659b249071e47b2bd9bd4b223eb5c912"
+    },
+    "row_sha256": "sha256:452172d72e970d74503633d4fd13160754c917583db782dd39c78531d2b5684d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "role": "investigator",
+   "sequence_id": "sq_41779887f432d246b4ca6112e6a1d42a",
+   "statement": "Yes: on a resume without `--objective`, the command uses all active objectives (`src/intelligence/cli.py:983`, `src/intelligence/cli.py:1106`), gathers contract proposal sequences for each (`src/intelligence/cli.py:1213`, `src/intelligence/cli.py:1214`), filters to VERIFIED sequences (`src/intelligence/cli.py:1217`, `src/intelligence/cli.py:1220`), and grants one to each sequence without a permit row (`src/intelligence/cli.py:742`, `src/intelligence/cli.py:743`, `src/intelligence/cli.py:746`, `src/intelligence/cli.py:747`), so it can grant permits to every VERIFIED sequence tied to active objectives rather than only the sequence the operator means."
+  },
+  {
+   "admitted_utc": "2026-12-03T13:29:04.156Z",
+   "affected_component": ".autobot/inputs/draft-v1.md",
+   "attempt_id": "at_493ca53e09498afd35a6f03fdafc2199",
+   "consumed_in_cycle": 108,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:967c6836b95af873a1c7fe926b0596e264a669b2176b5532bac100b777242cf6",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:967c6836b95af873a1c7fe926b0596e264a669b2176b5532bac100b777242cf6"
+    },
+    "row_sha256": "sha256:04577c134c5cf35ad5722d3186634c74fb3d9f56e9bf3dd7755a8cb63ebdaa16",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "role": "reviewer",
+   "sequence_id": "sq_16e909b435c8d8fd52a30ef30c8eb307",
+   "statement": "The Taskforce sentence correctly identifies the VERIFIED and permit gate and the executor call, but it could state more explicitly that a HAPPENED result is committed and reported as finalized."
+  },
+  {
+   "admitted_utc": "2026-12-03T14:22:12.128Z",
+   "affected_component": ".autobot/inputs/draft-v2.md",
+   "attempt_id": "at_f27c7d1ad2fd3643e289dc844fcf0a7d",
+   "consumed_in_cycle": 114,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:cc8c825f6a25b50b08c1e183bec953e15e624d96c32b5d99a362741879a0c829",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:cc8c825f6a25b50b08c1e183bec953e15e624d96c32b5d99a362741879a0c829"
+    },
+    "row_sha256": "sha256:bbe6f09ff1e0d8050753a37a576b0c32dfd292015adad237cc66ad93aa05d296",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "role": "reviewer",
+   "sequence_id": "sq_c0f14515a5dc13d2009b48e6552fe4a7",
+   "statement": "Item (d) cites eight ledger claims to src/intelligence/sequencer.py, a path that does not exist. The relevant permit consumption, receipt, and effect transition records are in src/autobot/sequencer.py at the cited line numbers."
+  },
+  {
+   "admitted_utc": "2026-12-03T14:39:52.259Z",
+   "affected_component": ".autobot/inputs/review-v2.md",
+   "attempt_id": "at_2065f4be2885b7bb8154f413bbcea3a4",
+   "consumed_in_cycle": 117,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:caf1768bb3779969acb88a1b886b45ff9dfd7db2fc92f05779b0ae5bf4f83949",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:caf1768bb3779969acb88a1b886b45ff9dfd7db2fc92f05779b0ae5bf4f83949"
+    },
+    "row_sha256": "sha256:c5269406183e823ee954be5ecfdc63778af27e2a9106d88daf6d080c7c783138",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "role": "investigator",
+   "sequence_id": "sq_d43a6bdaac647d7e39e044766ec43d03",
+   "statement": "In this checkout, draft-v2 item (d) already cites src/autobot/sequencer.py, while review-v2 says it cites src/intelligence/sequencer.py. The cited source lines support the permit consumption, receipt address, and effect transition claims."
+  },
+  {
+   "admitted_utc": "2026-12-03T15:09:58.333Z",
+   "affected_component": ".autobot/inputs/draft-v3.md",
+   "attempt_id": "at_23a7d138a1e3531a28af8e86229fd5bd",
+   "consumed_in_cycle": 120,
+   "finding_class": "documentation_mismatch",
+   "finding_id": "fnd:906669e442c4d4960a7578cb7814aed6e908139c5e6497cb7c8511749eca0d29",
+   "located": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "finding_id": "fnd:906669e442c4d4960a7578cb7814aed6e908139c5e6497cb7c8511749eca0d29"
+    },
+    "row_sha256": "sha256:09aaafcde13e8bef3e77fe04dfd423c24b0a4368e32da00acc79fa42eb694d8d",
+    "table": "findings"
+   },
+   "objective_id": "obj-eng-20261203123216",
+   "role": "reviewer",
+   "sequence_id": "sq_8c4a45a46e3ffba2f8a154e04ded62ca",
+   "statement": "Line 1 includes review history and a Test-Path result before the operator procedure. The section also includes accurate supplementary detail about the standing-permit path and receipt address beyond the checklist minimum; none changes the checklist result."
+  }
+ ],
+ "generation": "gen:sha256:f299e2bebbf42c2e5bed905171aba51ad32b76fd7e99563721a6292e155531c6",
+ "objective_id": "obj-eng-20261203123216",
+ "package": "scan-package/v1"
+}

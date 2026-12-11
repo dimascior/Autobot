@@ -1,0 +1,99 @@
+Read: `docs/notes/two-review-policy.md:L1-L7`.
+
+AUTOBOT_REVIEW: EXAMINED  
+AUTOBOT_REVIEW_JUDGMENT: ACCEPT
+
+AUTOBOT_REVIEW_EVIDENCE_BEGIN
+{
+  "subject": {
+    "revision": "a7477767c732ced95d52e73733f54b3c3b348c62"
+  },
+  "observations": [
+    {
+      "observation_id": "o1",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L1-L1"
+      },
+      "quote": "# How two independent reviews are counted",
+      "statement": "The first line is the specified heading."
+    },
+    {
+      "observation_id": "o2",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L2-L2"
+      },
+      "quote": "1. A change under the two-independent-reviews policy needs two reviews that accept it.",
+      "statement": "Numbered item 1 says the change needs two accepting reviews."
+    },
+    {
+      "observation_id": "o3",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L3-L3"
+      },
+      "quote": "2. Each review fills its own obligation, which has its own independence slot.",
+      "statement": "Numbered item 2 describes separate review obligations and independence slots."
+    },
+    {
+      "observation_id": "o4",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L4-L4"
+      },
+      "quote": "3. The two reviews come from two different reviewers, and neither of them built the change.",
+      "statement": "Numbered item 3 describes reviewer independence and excludes the builders."
+    },
+    {
+      "observation_id": "o5",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L5-L5"
+      },
+      "quote": "4. A review counts only when every fact it cites is found, word for word, at the reviewed commit.",
+      "statement": "Numbered item 4 requires each cited fact to match the reviewed commit word for word."
+    },
+    {
+      "observation_id": "o6",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L6-L6"
+      },
+      "quote": "5. A review whose facts do not hold counts for nothing, and its reviewer may review again.",
+      "statement": "Numbered item 5 says a review with unsupported facts does not count and may be repeated."
+    },
+    {
+      "observation_id": "o7",
+      "locator": {
+        "domain": "git",
+        "version": "a7477767c732ced95d52e73733f54b3c3b348c62",
+        "object": "docs/notes/two-review-policy.md",
+        "location": "L7-L7"
+      },
+      "quote": "6. The objective is complete only when the policy reads two accepting reviews that count.",
+      "statement": "Numbered item 6 sets completion at two accepting reviews that count."
+    }
+  ]
+}
+AUTOBOT_REVIEW_EVIDENCE_END
+
+AUTOBOT_FINDINGS_BEGIN
+[]
+AUTOBOT_FINDINGS_END
+
+Execution note: The borrowed terminal lacked shell integration and remained at its prompt. I used the gated default shell for the read-only inspection. PowerShell did not have `wc`, so I used `Measure-Object -Line` to count the lines.
+
+AUTOBOT_TERMINAL: 47338 tmx8v42k5y

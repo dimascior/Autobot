@@ -1,0 +1,8 @@
+{
+ "document": "citation_visibility.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1",
+ "rows": [],
+ "verdict": "OPEN"
+}

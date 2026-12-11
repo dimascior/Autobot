@@ -1,0 +1,40 @@
+{
+ "id": "D-TF-90",
+ "build": "B27-series",
+ "decision": "The user's work order of 2026-12-02 (21 phases), phase 20: the final adversarial architectural review, with forward corrections",
+ "commit": "f0c3c6e4bb14418ca094fe6aa935c10e7b2a6555",
+ "requirement": "A parent whose completion awaited an objective it REQUIRES is fulfilled once that objective is: its completion keeps its own work's fulfillment, and an AWAITING completion reads as its own work done, what it awaited derived again. A run's Delegator is shown only the findings it owns, so a sequence two runs share (one contract admitted for both) informs one planner. An ENGINEER_ELEVATED run's outcome is derived: work its objective gave up (ABANDONED, DELEGATION_REVOKED), which the closure check counts as discharged, is the run's retired work, and each reviewed record's latest judgment is named.",
+ "mechanism": [
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "basis[\"own_fulfillment\"] = status"},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "def engineer_run_outcome(plan, ro, run):"},
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "\"own_fulfillment\") or FULFILLED"},
+  {"path": "src/intelligence/ownership.py",
+   "commit_contains": "def owned_elsewhere(plan, finding_ids, principal):"},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "elsewhere = _ownership.owned_elsewhere("},
+  {"path": "src/intelligence/driver.py",
+   "commit_contains": "outcome = engineer_run_outcome(self.plan, self.ro, dict(run))"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_parent_completed_awaiting_is_fulfilled_once_its_child_is",
+  "tests/autobot/test_finding_promotion.py::SharedSequenceTests::test_a_shared_units_finding_is_shown_only_to_its_owners_delegator",
+  "tests/autobot/test_objective_realization.py::RunClosureTests::test_an_engineer_run_whose_work_was_given_up_is_not_fulfilled",
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_parent_awaiting_and_short_of_its_own_work_stays_short",
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_required_child_holds_back_its_parent_until_fulfilled"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_parent_awaiting_and_short_of_its_own_work_stays_short",
+  "tests/autobot/test_objective_candidates.py::RelationFulfillmentTests::test_a_required_child_holds_back_its_parent_until_fulfilled"
+ ],
+ "production": [
+  {"check": "OBJECTIVE_RELATION", "era_basis": "relation_created"},
+  {"check": "FINDING_OWNERSHIP", "era_basis": "finding_admitted"}
+ ],
+ "expectations": {
+  "before": "The production proof ran on bb37901, before these corrections: its relation was DISCOVERED_BY, so no completion awaited a required objective, and its two runs shared no sequence; the readings there are the D-TF-88 and D-TF-89 readings.",
+  "after": "A REQUIRED_BY parent's later completion PASS on OBJECTIVE_RELATION as its child is fulfilled; every finding PASS on FINDING_OWNERSHIP with only its owner's Delegator shown it. FAIL names the run, the relation or the finding."
+ }
+}

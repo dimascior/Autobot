@@ -1,0 +1,128 @@
+{
+ "admission_findings": [],
+ "decisions": [
+  {
+   "created_utc": "2026-12-04T19:37:18.097Z",
+   "decision_id": "cd_5d0a79725880cd9e1f8b9670d722f137",
+   "elevation_mode": "ENGINEER_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 0,
+     "active_runs": 1
+    },
+    "input": {
+     "authored_by": "operator",
+     "budget": {
+      "max_attempts": 6,
+      "max_contracts": 4,
+      "max_outside_specialists": 4,
+      "max_repairs": 2,
+      "max_retention_decisions": 2
+     },
+     "constraints": [
+      "Read-only review: no session of this objective edits a file; the fix is an objective of its own.",
+      "Every claim about the code or the tests cites path:line in the working directory.",
+      "The fix is proposed as one objective candidate (REQUIRED_BY, ORCHESTRATOR_ELEVATED, target src/intelligence/cli.py, requirements []) whose text is the objective's passage between its two lines of dashes, word for word, and which states no design constraints."
+     ],
+     "constraints_sha256": "sha256:1757a911d4f717327bf56ff33857cbb5addf6fa03cde671debfc58d87f1db823",
+     "objective_id": "obj-sr7b-20261204193714",
+     "realization": "ENGINEER_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Review how Autobot's objectives command reads its arguments, and have the defects it finds fixed as an objective of its own.\n\nThe requirement: cmd_objectives in src/intelligence/cli.py works for every caller that gives it what its task needs. Like the module's other commands, it reads each optional argument of the objectives command with the default the command's parser gives it, so a caller that leaves an optional argument out gets that default, never an AttributeError. Today it does not: the two tests of CliReportingTests in tests/autobot/test_taskforce_orchestration.py call it with only root and close, and fail with AttributeError: 'Namespace' object has no attribute 'supersede_sequence'. Every full regression of this series lists them among its known failures.\n\nPlan one read-only investigation unit, and nothing else in this objective. It reads src/intelligence/cli.py (the function cmd_objectives and the objectives command's parser) and tests/autobot/test_taskforce_orchestration.py (CliReportingTests and its _cli helper) in its working directory. It names every optional argument of the objectives command that cmd_objectives reads without a default, says what a caller that leaves it out gets, and says which of the two tests each one breaks. It reports, as findings of class implementation_defect citing path:line, every place where cmd_objectives reads an optional argument of the objectives command without a default. Its instruction asks for those findings only; it proposes no change.\n\nWhen the unit's findings reach you, propose the fix as one objective candidate built from them, and plan nothing more in this objective:\n- relation REQUIRED_BY: this objective is fulfilled only once the fix is;\n- proposed realization ORCHESTRATOR_ELEVATED: the fix needs no design, its rules are stated;\n- no design constraints: the rules are part of the objective's own text, which every planner, builder and reviewer of it reads;\n- target component src/intelligence/cli.py, requirements [];\n- proposed text: everything between the two lines of dashes, word for word.\n\n----------------------------------------------------------------\nFix how the objectives command reads its optional arguments. Plan exactly one source-modifying unit, with capability software_implementation and role builder, which changes src/intelligence/cli.py and adds src/intelligence/test_cli_objectives_args.py and changes no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule by reading the changed lines; it cites each fact it relies on as a git locator on a changed file at the change's commit, with the line range and the exact text of those lines, never command output and never a fact about the commit as a whole; and it judges REJECT only when a rule is not met, naming the rule. Anything else is a note beside ACCEPT_WITH_NOTES.\n\nRule 1. In cmd_objectives, every optional argument of the objectives command is read with getattr and the default the command's parser gives it: supersede_sequence (None), close (None) and force (False), as standing (False) and standing_repo (None) already are. Nothing else in the function changes.\nRule 2. src/intelligence/test_cli_objectives_args.py is a self-contained unittest module (the standard library and the packages under src only). Each test makes a temporary data root holding an authority database (autobot.Database on root/autobot.db, closed again) and calls intelligence.cli.cmd_objectives with an argparse.Namespace. The first gives only root: the call returns 0, with no AttributeError. The second gives root and close naming an objective that does not exist: the call returns 1, and stderr says there is no such objective. Both tests fail on the code before the change.\nRule 3. No other file changes, and the change leaves no unused import.\n----------------------------------------------------------------\n\nComplete this objective's project once the candidate is proposed.\n"
+    },
+    "input_digest": "ee5959c95796f6d03a797a31dc4d5dfa281c1b3ef2218f71fbe0926fa6c83197",
+    "input_id": "cd_5d0a79725880cd9e1f8b9670d722f137",
+    "input_sha256": "ee5959c95796f6d03a797a31dc4d5dfa281c1b3ef2218f71fbe0926fa6c83197",
+    "objective_id": "obj-sr7b-20261204193714",
+    "recorded_utc": "2026-12-04T19:37:18.097Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_5d0a79725880cd9e1f8b9670d722f137"
+     },
+     "row_sha256": "sha256:9e3fcd6da32660de4ca3557b5cda2e6a47ee47711b48e422e541b0832bc8cefc",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "ee5959c95796f6d03a797a31dc4d5dfa281c1b3ef2218f71fbe0926fa6c83197",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_5d0a79725880cd9e1f8b9670d722f137]"
+   },
+   "objective_id": "obj-sr7b-20261204193714",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_5d0a79725880cd9e1f8b9670d722f137"
+    },
+    "row_sha256": "sha256:bcf1e71393dc3333cb0bcd3fbe54b880360d5513fa9e35e008a18a9d12dce709",
+    "table": "coordinator_decisions"
+   }
+  },
+  {
+   "created_utc": "2026-12-04T19:58:27.666Z",
+   "decision_id": "cd_758341c88f2aa188ad7707de0b0940c0",
+   "elevation_mode": "ORCHESTRATOR_ELEVATED",
+   "input": {
+    "context": {
+     "active_projects": 1,
+     "active_runs": 2
+    },
+    "input": {
+     "authored_by": "candidate:oc_c2b436006b5aa36bedeadd6ccf5a9f1e",
+     "budget": {
+      "max_attempts": 24,
+      "max_contracts": 12,
+      "max_outside_specialists": 6,
+      "max_repairs": 6,
+      "max_retention_decisions": 12
+     },
+     "constraints": [],
+     "constraints_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "objective_id": "obj-cand-2baf8d64fb40686e",
+     "realization": "ORCHESTRATOR_ELEVATED",
+     "shape": "coordinator-input/v1",
+     "text": "Fix how the objectives command reads its optional arguments. Plan exactly one source-modifying unit, with capability software_implementation and role builder, which changes src/intelligence/cli.py and adds src/intelligence/test_cli_objectives_args.py and changes no other file, and one independent review of that unit's change. Put the rules below, word for word, in the description of both units. The builder makes the change they state. The reviewer checks the change against each rule by reading the changed lines; it cites each fact it relies on as a git locator on a changed file at the change's commit, with the line range and the exact text of those lines, never command output and never a fact about the commit as a whole; and it judges REJECT only when a rule is not met, naming the rule. Anything else is a note beside ACCEPT_WITH_NOTES.\n\nRule 1. In cmd_objectives, every optional argument of the objectives command is read with getattr and the default the command's parser gives it: supersede_sequence (None), close (None) and force (False), as standing (False) and standing_repo (None) already are. Nothing else in the function changes.\nRule 2. src/intelligence/test_cli_objectives_args.py is a self-contained unittest module (the standard library and the packages under src only). Each test makes a temporary data root holding an authority database (autobot.Database on root/autobot.db, closed again) and calls intelligence.cli.cmd_objectives with an argparse.Namespace. The first gives only root: the call returns 0, with no AttributeError. The second gives root and close naming an objective that does not exist: the call returns 1, and stderr says there is no such objective. Both tests fail on the code before the change.\nRule 3. No other file changes, and the change leaves no unused import."
+    },
+    "input_digest": "b6ffbb8f8974429d528146162f6eb4acbd838017928d49287b1135ae1233acd9",
+    "input_id": "cd_758341c88f2aa188ad7707de0b0940c0",
+    "input_sha256": "b6ffbb8f8974429d528146162f6eb4acbd838017928d49287b1135ae1233acd9",
+    "objective_id": "obj-cand-2baf8d64fb40686e",
+    "recorded_utc": "2026-12-04T19:58:27.666Z",
+    "source": {
+     "database": "intelligence.db",
+     "primary_key": {
+      "input_id": "cd_758341c88f2aa188ad7707de0b0940c0"
+     },
+     "row_sha256": "sha256:2dced31447ea0c06f83462c912af3968c3007899a4706f550e595f1045e239b7",
+     "table": "coordinator_inputs"
+    }
+   },
+   "input_digest": "b6ffbb8f8974429d528146162f6eb4acbd838017928d49287b1135ae1233acd9",
+   "located": {
+    "document": "facts/realization.json",
+    "pointer": "/decisions[decision_id=cd_758341c88f2aa188ad7707de0b0940c0]"
+   },
+   "objective_id": "obj-cand-2baf8d64fb40686e",
+   "policy_id": "declared-realization/v1",
+   "source": {
+    "database": "intelligence.db",
+    "primary_key": {
+     "decision_id": "cd_758341c88f2aa188ad7707de0b0940c0"
+    },
+    "row_sha256": "sha256:3549ddae738ede151476cb88f54c3063f3ba64a0742dec1677a3b1acb1184806",
+    "table": "coordinator_decisions"
+   }
+  }
+ ],
+ "document": "coordinator_decisions.json",
+ "family": [
+  "obj-cand-2baf8d64fb40686e",
+  "obj-sr7b-20261204193714"
+ ],
+ "generation": "gen:sha256:aae57865f75cd29219c87ac56bfffb7924523e2a6febcfe6fa88c6d1d8464731",
+ "held_inputs": [],
+ "objective_id": "obj-cand-2baf8d64fb40686e",
+ "package": "scan-package/v1"
+}

@@ -1,0 +1,142 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-c00be70f04329bac",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_7331cbeb05c6e7050cc83db282e60e7e",
+   "binding": [
+    "review_recurrence",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\autobot-selfdeploy-repo\\autobot-wt-xi_14dyw",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_7331cbeb05c6e7050cc83db282e60e7e]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 31,
+   "governed_calls": 31,
+   "judgment": "ACCEPT_WITH_NOTES",
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_7331cbeb05c6e7050cc83db282e60e7e"
+    },
+    "row_sha256": "sha256:8db6154cc661c87dd11e1fe9b5f394d9816d085cc35d6ea487a431fa769d8312",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 8304,
+    "cas": "sha256:10dc03b82edacecc433e08428d9b1ac93786e75c3536584a518163d623f2039e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7331cbeb05c6e7050cc83db282e60e7e"
+    },
+    "sha256": "sha256:10dc03b82edacecc433e08428d9b1ac93786e75c3536584a518163d623f2039e"
+   },
+   "role": "reviewer",
+   "sequence_id": "sq_1bf4bf327787f87cdf6d9f939c94d18a",
+   "session_id": "01a23dc3-74f6-7482-a2aa-aaffd6fffcd8",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "lent_calls": 4,
+    "probes": [
+     [
+      36,
+      "sha256:a4b020b1fe2524400a26e767349c5e0a72187e6cdf7b3332263736fd1996e28a",
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ],
+      [
+       ".autobot\\inputs\\TERMINAL.md"
+      ]
+     ]
+    ],
+    "reported": [
+     47338,
+     "tmx7os89mx"
+    ],
+    "result": "MATCH",
+    "stated": [
+     47338,
+     "tmx7os89mx"
+    ]
+   },
+   "transcript": {
+    "byte_count": 1972517,
+    "cas": "sha256:bcbcf91242ffb7042935361f8744ac21931d2934b253cf03baf1388385e92df6",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_7331cbeb05c6e7050cc83db282e60e7e"
+    },
+    "sha256": "sha256:bcbcf91242ffb7042935361f8744ac21931d2934b253cf03baf1388385e92df6"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_b05c3bb3273f4d5369534c4c70167f1b",
+   "binding": [
+    "impl_recurrence",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\autobot-selfdeploy-repo\\autobot-wt-j6cweuu6",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_b05c3bb3273f4d5369534c4c70167f1b]"
+   },
+   "format": "claude-session",
+   "gate_decisions_admitted": 10,
+   "governed_calls": 11,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_b05c3bb3273f4d5369534c4c70167f1b"
+    },
+    "row_sha256": "sha256:0bd926632f2342293d73759350f19cc5d5312798e819b2f180b6e3beecd78d7a",
+    "table": "attempts"
+   },
+   "provider": "claude-code",
+   "result": {
+    "byte_count": 3211,
+    "cas": "sha256:f91f67f86cd12096a4cae7191030c00b54ead2cdcc37069c5693dad3294a09ae",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b05c3bb3273f4d5369534c4c70167f1b"
+    },
+    "sha256": "sha256:f91f67f86cd12096a4cae7191030c00b54ead2cdcc37069c5693dad3294a09ae"
+   },
+   "role": "builder",
+   "sequence_id": "sq_d4f1590b2c7109c80841d3bc3210e0d9",
+   "session_id": "50f9722f-a4ec-46da-b111-818dc91fc773",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 1740095,
+    "cas": "sha256:ed0985b66dd766251c4af8187ff954a081aadf93b056c04d53e5f1d126165f0e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b05c3bb3273f4d5369534c4c70167f1b"
+    },
+    "sha256": "sha256:ed0985b66dd766251c4af8187ff954a081aadf93b056c04d53e5f1d126165f0e"
+   },
+   "worktree": null
+  }
+ ]
+}

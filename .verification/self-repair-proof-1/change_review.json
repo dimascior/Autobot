@@ -1,0 +1,397 @@
+{
+ "document": "change_review.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "located": {
+  "facts": {
+   "document": "facts/changes.json",
+   "pointer": ""
+  },
+  "verdicts": {
+   "document": "verdicts/objectives.json",
+   "pointer": "/changes"
+  }
+ },
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "readings": {
+  "CHANGE_REVIEW": {
+   "items": [
+    {
+     "subject": "run_6bb5eec7dceeac49706f5ee12c1b559c",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-100",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-100]"
+   },
+   "verdict": "PASS"
+  },
+  "REVIEW_BEFORE_PUBLICATION": {
+   "items": [
+    {
+     "subject": "sq_686d561d422b81ecebe8b5d379bb9cae",
+     "verdict": "PASS"
+    },
+    {
+     "subject": "sq_9f78a016613be1d1ed1536e49e2d8689",
+     "verdict": "PASS"
+    },
+    {
+     "subject": "sq_b59f8f34c1b269a80e31dd044064094d",
+     "verdict": "PASS"
+    },
+    {
+     "subject": "sq_b9771148fac49af0316895f107227ca6",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "PASS"
+  },
+  "SELF_UPDATE_REVIEWED": {
+   "items": [
+    {
+     "subject": "sq_c61ae11933909df2b602e23a1dffe69a",
+     "verdict": "PASS"
+    }
+   ],
+   "requirement": "D-TF-101",
+   "requirement_row": {
+    "document": "verdicts/reconciliation.json",
+    "pointer": "/rows[requirement=D-TF-101]"
+   },
+   "verdict": "PASS"
+  }
+ },
+ "reviews": [
+  {
+   "accepted_seq": 11680,
+   "accepted_utc": "2026-12-03T18:10:52.175Z",
+   "attempt_id": "at_96a0a8b5e2e2a6dcf1e5af118b53dce8",
+   "before_publication": true,
+   "candidate": [
+    "sq_1415819a28159002465b1c780a11f233",
+    "at_3e25e6f3f1fce8c2b757bd971642c9cf",
+    "09e16afbfc2e8dab9dfd58bf3b8a56a958ff8306",
+    false
+   ],
+   "commit_shown": true,
+   "examined": "EXAMINED",
+   "judgment": "REJECT",
+   "prompt_names_record": true,
+   "reviews_record": "sha256:789a2fbc9429dfc71afcccf246e81c1877752dd3d4adaca3375e64a6d3cdcec8",
+   "sequence_id": "sq_686d561d422b81ecebe8b5d379bb9cae",
+   "source_revision": "09e16afbfc2e8dab9dfd58bf3b8a56a958ff8306",
+   "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "waits_for_acceptance": false
+  },
+  {
+   "accepted_seq": 11575,
+   "accepted_utc": "2026-12-03T17:29:15.681Z",
+   "attempt_id": "at_92d67842cde13cde34c54e194c185df9",
+   "before_publication": true,
+   "candidate": [
+    "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+    "at_e1eaabc9a79542b36cb985e10dafaa23",
+    "1df3c84ac8503253557b8cec7d0150031eda9bd4",
+    false
+   ],
+   "commit_shown": true,
+   "examined": "EXAMINED",
+   "judgment": "REJECT",
+   "prompt_names_record": true,
+   "reviews_record": "sha256:b91896a741e4c859a2ae349a191550e9c7b6e3da83619c1fed6e7f49e54640d1",
+   "sequence_id": "sq_9f78a016613be1d1ed1536e49e2d8689",
+   "source_revision": "1df3c84ac8503253557b8cec7d0150031eda9bd4",
+   "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "waits_for_acceptance": false
+  },
+  {
+   "accepted_seq": 11792,
+   "accepted_utc": "2026-12-03T18:55:19.673Z",
+   "attempt_id": "at_5a40d79fbff263e9d2ea6936bcf0579b",
+   "before_publication": true,
+   "candidate": [
+    "sq_5c21c034466544c22b61b5fe91475da6",
+    "at_64c84dd2340bcc531cd7e899584ff000",
+    "78f1309678e753391cfa41aaa8cd2a236aaf6ee3",
+    false
+   ],
+   "commit_shown": true,
+   "examined": "EXAMINED",
+   "judgment": "REJECT",
+   "prompt_names_record": true,
+   "reviews_record": "sha256:5a9a68401e076bf2761dba5f3869940c4527a7dca247bce30279bd59e686270f",
+   "sequence_id": "sq_b59f8f34c1b269a80e31dd044064094d",
+   "source_revision": "78f1309678e753391cfa41aaa8cd2a236aaf6ee3",
+   "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "waits_for_acceptance": false
+  },
+  {
+   "accepted_seq": 11894,
+   "accepted_utc": "2026-12-03T19:33:55.316Z",
+   "attempt_id": "at_a8ff175e202e2e2574473e189dd96710",
+   "before_publication": true,
+   "candidate": [
+    "sq_c61ae11933909df2b602e23a1dffe69a",
+    "at_5e1665ea9362e805da38ff50b839fae6",
+    "5ba37a77e1f151465b95b5080403ae786d6c42ae",
+    false
+   ],
+   "commit_shown": true,
+   "examined": "EXAMINED",
+   "judgment": "ACCEPT",
+   "prompt_names_record": true,
+   "reviews_record": "sha256:98fe26fcfe7fb95ec9935e99b8cd602c8a70283c9cb066af1519abc149c55299",
+   "sequence_id": "sq_b9771148fac49af0316895f107227ca6",
+   "source_revision": "5ba37a77e1f151465b95b5080403ae786d6c42ae",
+   "specialist_id": "sp_e6e6ac70dbb917bdcf9124b3d0bd45ee",
+   "waits_for_acceptance": false
+  }
+ ],
+ "runs": [
+  {
+   "changes": [
+    [
+     "fix_recurrence",
+     "COMPLETED",
+     [
+      [
+       "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+       "sha256:b91896a741e4c859a2ae349a191550e9c7b6e3da83619c1fed6e7f49e54640d1",
+       1,
+       "SUPERSEDED"
+      ],
+      [
+       "sq_1415819a28159002465b1c780a11f233",
+       "sha256:789a2fbc9429dfc71afcccf246e81c1877752dd3d4adaca3375e64a6d3cdcec8",
+       2,
+       "SUPERSEDED"
+      ],
+      [
+       "sq_5c21c034466544c22b61b5fe91475da6",
+       "sha256:5a9a68401e076bf2761dba5f3869940c4527a7dca247bce30279bd59e686270f",
+       3,
+       "SUPERSEDED"
+      ],
+      [
+       "sq_c61ae11933909df2b602e23a1dffe69a",
+       "sha256:98fe26fcfe7fb95ec9935e99b8cd602c8a70283c9cb066af1519abc149c55299",
+       4,
+       "COMPLETED"
+      ]
+     ],
+     [
+      [
+       "review_fix",
+       "COMPLETED",
+       "sq_9f78a016613be1d1ed1536e49e2d8689",
+       1,
+       "2026-12-03T16:55:55.830Z",
+       "SUPERSEDED"
+      ],
+      [
+       "review_fix",
+       "COMPLETED",
+       "sq_686d561d422b81ecebe8b5d379bb9cae",
+       2,
+       "2026-12-03T17:29:22.261Z",
+       "SUPERSEDED"
+      ],
+      [
+       "review_fix",
+       "COMPLETED",
+       "sq_b59f8f34c1b269a80e31dd044064094d",
+       3,
+       "2026-12-03T18:10:58.093Z",
+       "SUPERSEDED"
+      ],
+      [
+       "review_fix",
+       "COMPLETED",
+       "sq_b9771148fac49af0316895f107227ca6",
+       4,
+       "2026-12-03T18:55:24.410Z",
+       "COMPLETED"
+      ]
+     ]
+    ]
+   ],
+   "located": {
+    "fact": {
+     "document": "facts/changes.json",
+     "pointer": "/runs[orchestration_id=run_6bb5eec7dceeac49706f5ee12c1b559c]"
+    }
+   },
+   "orchestration_id": "run_6bb5eec7dceeac49706f5ee12c1b559c",
+   "received": true,
+   "recorded": {
+    "changes": [
+     [
+      "fix_recurrence",
+      "sq_c61ae11933909df2b602e23a1dffe69a",
+      "ACCEPTED",
+      true,
+      "sq_b9771148fac49af0316895f107227ca6",
+      "ACCEPT"
+     ]
+    ],
+    "completion_policy": "change-review/v1",
+    "fulfillment": "FULFILLED",
+    "own_fulfillment": null
+   },
+   "run_completed_utc": "2026-12-03T19:34:16.845Z",
+   "run_status": "COMPLETED"
+  }
+ ],
+ "subjects": [
+  {
+   "checks": {
+    "CHANGE_REVIEW": "PASS"
+   },
+   "derived": {
+    "changes": [
+     [
+      "fix_recurrence",
+      "sq_c61ae11933909df2b602e23a1dffe69a",
+      "ACCEPTED",
+      true,
+      "sq_b9771148fac49af0316895f107227ca6",
+      "ACCEPT"
+     ]
+    ]
+   },
+   "kind": "run",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=run,subject=run_6bb5eec7dceeac49706f5ee12c1b559c]"
+    }
+   },
+   "problems": [],
+   "subject": "run_6bb5eec7dceeac49706f5ee12c1b559c",
+   "when": "2026-12-03T19:34:16.845Z"
+  },
+  {
+   "checks": {
+    "REVIEW_BEFORE_PUBLICATION": "PASS"
+   },
+   "derived": {
+    "candidate": [
+     "sq_1415819a28159002465b1c780a11f233",
+     "at_3e25e6f3f1fce8c2b757bd971642c9cf",
+     "09e16afbfc2e8dab9dfd58bf3b8a56a958ff8306",
+     false
+    ],
+    "judgment": "REJECT"
+   },
+   "kind": "review",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=review,subject=sq_686d561d422b81ecebe8b5d379bb9cae]"
+    }
+   },
+   "problems": [],
+   "subject": "sq_686d561d422b81ecebe8b5d379bb9cae",
+   "when": "2026-12-03T18:10:52.175Z"
+  },
+  {
+   "checks": {
+    "REVIEW_BEFORE_PUBLICATION": "PASS"
+   },
+   "derived": {
+    "candidate": [
+     "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+     "at_e1eaabc9a79542b36cb985e10dafaa23",
+     "1df3c84ac8503253557b8cec7d0150031eda9bd4",
+     false
+    ],
+    "judgment": "REJECT"
+   },
+   "kind": "review",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=review,subject=sq_9f78a016613be1d1ed1536e49e2d8689]"
+    }
+   },
+   "problems": [],
+   "subject": "sq_9f78a016613be1d1ed1536e49e2d8689",
+   "when": "2026-12-03T17:29:15.681Z"
+  },
+  {
+   "checks": {
+    "REVIEW_BEFORE_PUBLICATION": "PASS"
+   },
+   "derived": {
+    "candidate": [
+     "sq_5c21c034466544c22b61b5fe91475da6",
+     "at_64c84dd2340bcc531cd7e899584ff000",
+     "78f1309678e753391cfa41aaa8cd2a236aaf6ee3",
+     false
+    ],
+    "judgment": "REJECT"
+   },
+   "kind": "review",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=review,subject=sq_b59f8f34c1b269a80e31dd044064094d]"
+    }
+   },
+   "problems": [],
+   "subject": "sq_b59f8f34c1b269a80e31dd044064094d",
+   "when": "2026-12-03T18:55:19.673Z"
+  },
+  {
+   "checks": {
+    "REVIEW_BEFORE_PUBLICATION": "PASS"
+   },
+   "derived": {
+    "candidate": [
+     "sq_c61ae11933909df2b602e23a1dffe69a",
+     "at_5e1665ea9362e805da38ff50b839fae6",
+     "5ba37a77e1f151465b95b5080403ae786d6c42ae",
+     false
+    ],
+    "judgment": "ACCEPT"
+   },
+   "kind": "review",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=review,subject=sq_b9771148fac49af0316895f107227ca6]"
+    }
+   },
+   "problems": [],
+   "subject": "sq_b9771148fac49af0316895f107227ca6",
+   "when": "2026-12-03T19:33:55.316Z"
+  },
+  {
+   "checks": {
+    "SELF_UPDATE_REVIEWED": "PASS"
+   },
+   "derived": {
+    "review": "sq_b9771148fac49af0316895f107227ca6"
+   },
+   "kind": "grant",
+   "located": {
+    "verdict": {
+     "document": "verdicts/objectives.json",
+     "pointer": "/changes[kind=grant,subject=sq_c61ae11933909df2b602e23a1dffe69a]"
+    }
+   },
+   "problems": [],
+   "subject": "sq_c61ae11933909df2b602e23a1dffe69a",
+   "when": "2026-12-03T19:34:00.551Z"
+  }
+ ],
+ "verdict": "PASS"
+}

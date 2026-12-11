@@ -1,0 +1,56 @@
+{
+ "budget": {
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "max_attempts",
+    "max_contracts",
+    "max_outside_specialists",
+    "max_repairs",
+    "max_retention_decisions",
+    "objective_id",
+    "set_by",
+    "set_utc"
+   ],
+   "primary_key": {
+    "objective_id": "obj-standing-engineering"
+   },
+   "row_sha256": "sha256:b943584e37d3263c7dbd05000828848cc94f8f82c225be037b65e84df370a578",
+   "table": "objective_budgets"
+  },
+  "max_attempts": 12,
+  "max_contracts": 6,
+  "max_outside_specialists": 6,
+  "max_repairs": 4,
+  "max_retention_decisions": 12
+ },
+ "document": "objective.json",
+ "generation": "gen:sha256:b8662337165ebec08cccfaf564cd8026ade34b0e20a0bfa6a3f8252f91ddfad0",
+ "objective": {
+  "completed_utc": null,
+  "created_utc": "2026-12-03T16:48:17.878Z",
+  "located": {
+   "database": "intelligence.db",
+   "fields": [
+    "authored_by",
+    "completed_utc",
+    "constraints",
+    "consumed_in_cycle",
+    "created_utc",
+    "objective_id",
+    "realization",
+    "status",
+    "text"
+   ],
+   "primary_key": {
+    "objective_id": "obj-standing-engineering"
+   },
+   "row_sha256": "sha256:8bb295f510f5904e6c96a0efd1ea7d079cf61bc529c91633fee159375bff91d2",
+   "table": "objectives"
+  },
+  "status": "ACTIVE",
+  "text_sha256": "sha256:34d4109ab767e7c3d72bf3cb86be91cdd542130edff8d2abc5f7a59cae058ce9"
+ },
+ "objective_id": "obj-standing-engineering",
+ "package": "scan-package/v1"
+}

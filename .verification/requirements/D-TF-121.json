@@ -1,0 +1,28 @@
+{
+ "id": "D-TF-121",
+ "build": "B27-series",
+ "decision": "The user's work order 6 (2026-12-04), sections 19, 20, 32 and 38: under a policy of independent reviews, the missing review can be staffed and the Delegator is told what each review said. Launch B (C30) showed both.",
+ "commit": "4c0d838d0fdc5df9340eb0cbdefeae6bb01842cc",
+ "requirement": "Under a review policy whose reviews must be independent of each other, a review is staffed apart from the work's authors, from reviewers of the same record whose reviews are still running, and from reviewers whose reviews count. A reviewer whose finished review counts for nothing (it did not examine, stated no judgment, or its evidence did not hold) is not yet counted and may review the record again. The O12 outcome names, for each review, what it said, what it judged and whether its evidence held, and says when the policy still needs more accepting reviews.",
+ "mechanism": [
+  {"path": "src/intelligence/query.py",
+   "commit_contains": "def _counts_for_nothing(execution):"},
+  {"path": "src/intelligence/outcomes.py",
+   "commit_contains": "lead = \"its reviews do not yet satisfy its review policy\""}
+ ],
+ "tests": [
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_a_reviewer_whose_review_counted_for_nothing_reviews_again",
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_the_delegator_is_told_what_each_review_said"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_identical_wording_two_obligations_two_sessions",
+  "tests/autobot/test_review_evidence.py::TwoReviewDrivenTests::test_one_accepting_review_is_not_enough"
+ ],
+ "production": [
+  {"check": "REVIEW_POLICY_RESULT", "era_basis": "event_recorded"}
+ ],
+ "expectations": {
+  "before": "No policy result was recorded in production before this commit; launch B ended with its policy unsatisfied for the reasons this commit fixes (C30): OPEN.",
+  "after": "No launch has run this commit, so production has nothing to read: OPEN. The two tests fail on the parent and pass here."
+ }
+}

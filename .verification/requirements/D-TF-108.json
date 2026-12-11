@@ -1,0 +1,33 @@
+{
+ "id": "D-TF-108",
+ "build": "B27-series",
+ "decision": "The user's routing design (their words of 2026-12-02 and work order 5: an objective with design constraints is the Engineer's; the Delegator alone plans one that needs no design), and work order 5 (2026-12-03), sections 4, 29 and 30.",
+ "commit": "262f475240e0443d79545166ba6769357b2ed20f",
+ "era_start_utc": "2026-12-03T20:17:58.968Z",
+ "era_basis": "The start of ln_3d52acfac14a7e14c612c584b60eefcd (code 074c6e1), the first launch whose code holds this commit. The two launches between the commit and it ran 0a20d83 and 5ba37a7, which do not.",
+ "requirement": "A candidate states design constraints only with ENGINEER_ELEVATED, the one route whose planner reads them; any other is refused, and both planners' instructions say so. The Engineer is told why in the same cycle; the Delegator is by D-TF-109. A run of another route whose objective has design constraints completes with that in the record its fulfillment rests on.",
+ "mechanism": [
+  {"path": "src/intelligence/candidates.py",
+   "commit_contains": "need(not constraints or candidate[\"proposed_realization\"] =="},
+  {"path": "src/intelligence/closure.py",
+   "commit_contains": "basis[\"constraints_no_planner_read\"] = unread"}
+ ],
+ "tests": [
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_design_constraints_are_the_engineers",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_a_candidate_refused_for_its_constraints_is_not_recorded",
+  "tests/autobot/test_objective_realization.py::RunClosureTests::test_a_run_whose_constraints_nobody_read_says_so",
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_constraints_on_a_route_without_a_design_planner_are_found",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization"
+ ],
+ "guard_tests": [
+  "tests/autobot/test_objective_realization.py::DeclaredRouteTests::test_constraints_on_a_route_without_a_design_planner_are_found",
+  "tests/autobot/test_objective_candidates.py::CandidateTests::test_admission_mints_an_objective_with_its_declared_realization"
+ ],
+ "production": [
+  {"check": "CANDIDATE_CONSTRAINTS", "era_basis": "candidate_created"}
+ ],
+ "expectations": {
+  "before": "Four candidates state design constraints on a route nobody reads them on, and FAIL: oc_99e7bdd3… (2026-12-02, ORCHESTRATOR_ELEVATED, two) and oc_ff48e109… (2026-12-03, DIRECT, three), which the Engineer proposed by itself, and oc_e2781e7b… (DIRECT, the same three) and the first self-repair run's (oc_e55391da580f5…, obj-sr-20261203164817, ORCHESTRATOR_ELEVATED, six), which their launches' own words asked for. Each objective was admitted so, with the Coordinator's finding DESIGN_CONSTRAINTS_WITHOUT_DESIGN_PLANNER recorded and nothing done about it. In the self-repair run neither the session that built the fix nor the one that reviewed it was shown one of the six.",
+  "after": "No candidate states constraints on a route nobody reads them on. One that states none has nothing to read here, so with none stated the reading is OPEN; the tests show the refusal and the run record."
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "document": "requirement_identity.json",
+ "generation": "gen:sha256:8451f592a66d9957b5087e6f78184f769e16b4c8a72c8ac8e6bdbe9cb4f149ac",
+ "located": {
+  "document": "facts/generation.json",
+  "pointer": "/requirements"
+ },
+ "objective_id": "obj-eng-20261202180811",
+ "package": "scan-package/v1",
+ "requirements": {
+  "files": [
+   [
+    "D-TF-69.json",
+    "sha256:7257555d8c25aaf3dc99875325f7a11dd0c4f240e9b93af0317b85c9e4962874"
+   ],
+   [
+    "D-TF-70.json",
+    "sha256:9a88adb782c5b161b291246cfcdac1883861ed615a77a77264e4dcda5f759876"
+   ],
+   [
+    "D-TF-71.json",
+    "sha256:e823897f5ad767678ad7660315bd839bc1efdc9599e59fe703e358c7e638621d"
+   ],
+   [
+    "D-TF-72.json",
+    "sha256:1425acbc71c860d9a1204da86704f59fac91e577a4d3be615958c8b4a0bad191"
+   ],
+   [
+    "D-TF-73.json",
+    "sha256:89402d6fb0f86f87d5b9aea2b624a078be2bdf079de129b8475ac187776c1ccd"
+   ],
+   [
+    "D-TF-74.json",
+    "sha256:56425bb1667cd0fe436a0daa9ec85233c4b1eb106369b6e064b26468de7e69dc"
+   ],
+   [
+    "D-TF-75.json",
+    "sha256:a3e25e1bc976f7032b194b677bbd33e6749f0e8895cbd32cee60ff87f7ab6de7"
+   ],
+   [
+    "D-TF-76.json",
+    "sha256:b9fc0f77bbc2f0c906133410316f7b150330554a42c56ef39a014060de3fa6b7"
+   ],
+   [
+    "D-TF-77.json",
+    "sha256:1a406747da82953b090221abf6db2d7fe94c8c5e7b7cd9643d0584f3e2319917"
+   ],
+   [
+    "D-TF-78.json",
+    "sha256:4a1bbf2c293c8422a4e6d565eded5fcc1ffc005a9ee17438c9f6a9ae7e89bfac"
+   ],
+   [
+    "D-TF-79.json",
+    "sha256:3134943cfb177c9017da531a5865cd07ced71c667cb2b4c0f659cd376b10b48d"
+   ],
+   [
+    "D-TF-80.json",
+    "sha256:aa9c9256123d4cb0d6ff5ae8b64a8b65097c5cce6da9212ee10b5ea083dbd869"
+   ],
+   [
+    "D-TF-81.json",
+    "sha256:fac2c989361fa7f428c98f8e6c3481dea635088e175c68aa5dfbaf983846bcd1"
+   ],
+   [
+    "D-TF-82.json",
+    "sha256:d5c7fc82294d5afe2bba4345c0281bd012da47406473f4dd0e2f9a0780bb7e5d"
+   ],
+   [
+    "D-TF-83.json",
+    "sha256:e505ba1334f0f4bbb1c4c3173bb3323b9d7700fa794f2833cdca7ab08b27797e"
+   ],
+   [
+    "D-TF-84.json",
+    "sha256:e928e86a4cb135ab4ed90e08c99bd1630a80ef731d514429e881a691735f6c4f"
+   ],
+   [
+    "D-TF-85.json",
+    "sha256:c5e8209cfdea963e1f251d2c50805e21cc3acdba7351f66d391019ffd069b1cb"
+   ],
+   [
+    "D-TF-86.json",
+    "sha256:415c4b07219922ddbe79b24550639b9e1722981afbc2beb25da1c9c5ad1d8dd7"
+   ],
+   [
+    "D-TF-87.json",
+    "sha256:f4d53e490009d9e3d8e536e0192eb6aeff991998f95ee780211d75294ba16ecc"
+   ],
+   [
+    "D-TF-88.json",
+    "sha256:4737ad562db3e893177546bc2353b10cfab3bcc7920b440d2d05b2c236333ade"
+   ],
+   [
+    "D-TF-89.json",
+    "sha256:f47c0adfe8327897948a7e9101b7e1124796078b73275ac29734737721117680"
+   ],
+   [
+    "D-TF-90.json",
+    "sha256:800ca034da5fc231df0fd1c49f1889e468a619f6d9ddc8d2697ab35585eb7059"
+   ]
+  ],
+  "folder": "C:\\Users\\dimas\\autobot-b27-series\\.verification\\requirements",
+  "root": "C:\\Users\\dimas\\autobot-b27-series",
+  "set_sha256": "sha256:5b56e0f0826a896f1ffa1a1986bb15b0cb78c04352eeb2d727e467142032df0c"
+ }
+}

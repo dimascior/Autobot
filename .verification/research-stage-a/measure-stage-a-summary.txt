@@ -1,0 +1,8 @@
+at_5c748ea73067e sq_8a86378295288: 109 commands, 0 refused (0 before the first admitted at 1.24 min), 0.0 min in refused cycles, 76.46 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.24, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 75.22}
+at_b28cb597c4d8b sq_fa42b5503348a: 33 commands, 0 refused (0 before the first admitted at 1.13 min), 0.0 min in refused cycles, 29.87 min in all; route identity PASS
+  split: {"gate_learning": 0.0, "provider_runtime": 1.13, "refusal": 0.0, "terminal_replacement": 0.0, "useful_execution": 28.74}
+unit sq_8a86378295288 operator-word-history (luna-6-max): 1 session(s), ready 2026-12-04T22:09:25.804000+00:00, staffing wait 0.19 min, between sessions 0 min, verification/collection 0.21 min, accepted 2026-12-04T23:26:17.523Z
+unit sq_fa42b5503348a operator-word-documentation (luna-6-max): 1 session(s), ready 2026-12-04T22:09:25.744000+00:00, staffing wait 0.28 min, between sessions 0 min, verification/collection 0.09 min, accepted 2026-12-04T22:39:39.802Z
+objective: {"completed_utc": "2026-12-04T23:26:22.174Z", "created_utc": "2026-12-04T22:08:10.613Z", "planning": 1.25, "span": 78.19}
+totals: {"admitted": 142, "duration_minutes": 106.33, "governed_commands": 142, "refusals_before_first_admitted": 0, "refusals_in_all": 0, "refused_cycle_minutes": 0, "split": {"gate_learning": 0, "provider_runtime": 2.37, "refusal": 0, "terminal_replacement": 0, "useful_execution": 103.96}}

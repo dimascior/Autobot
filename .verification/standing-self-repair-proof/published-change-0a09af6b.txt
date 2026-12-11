@@ -1,0 +1,139 @@
+commit 0a09af6be4f837eced4b191b155bd2d79e78cb19
+tree 0823c3f3f21803556751d8979252b856c922ab6c
+parent b628647c03abbd0175e500d069f30987c22bfd48
+
+    Read supersede_sequence, close and force with getattr in cmd_objectives
+
+
+diff --git a/src/intelligence/cli.py b/src/intelligence/cli.py
+index d1216f6..8c0b23e 100644
+--- a/src/intelligence/cli.py
++++ b/src/intelligence/cli.py
+@@ -1426,8 +1426,8 @@ def cmd_objectives(args):
+         return 1
+     try:
+         now = instant(SystemClock().now())
+-        if args.supersede_sequence:
+-            seq_id = args.supersede_sequence
++        if getattr(args, "supersede_sequence", None):
++            seq_id = getattr(args, "supersede_sequence", None)
+             from autobot import Database
+             authority_db_path, _ = _data_paths(args)
+             db = Database(str(authority_db_path))
+@@ -1518,10 +1518,10 @@ def cmd_objectives(args):
+             else:
+                 print("  no scope recorded: no repository to bind (give"
+                       " --standing-repo, or [authority] repo_path)")
+-        if args.close:
+-            row = plan.objective(args.close)
++        if getattr(args, "close", None):
++            row = plan.objective(getattr(args, "close", None))
+             if row is None:
+-                print("no objective %r" % args.close, file=sys.stderr)
++                print("no objective %r" % getattr(args, "close", None), file=sys.stderr)
+                 return 1
+             lease = plan.conn.execute(
+                 "SELECT holder, expires_utc FROM driver_lease").fetchone()
+@@ -1532,18 +1532,18 @@ def cmd_objectives(args):
+                       file=sys.stderr)
+                 return 1
+             from .closure import can_complete_objective
+-            eligible, reason = can_complete_objective(plan, ro, args.close)
+-            if not eligible and not args.force:
++            eligible, reason = can_complete_objective(plan, ro, getattr(args, "close", None))
++            if not eligible and not getattr(args, "force", False):
+                 print("refused: %s (use --force to override)"
+                       % reason, file=sys.stderr)
+                 return 1
+-            if not eligible and args.force:
++            if not eligible and getattr(args, "force", False):
+                 print("warning: closing with unmet obligations"
+                       " (operator override: %s)" % reason,
+                       file=sys.stderr)
+             if row["status"] == "ACTIVE":
+-                plan.complete_objective(args.close, now)
+-                print("closed: %s" % args.close)
++                plan.complete_objective(getattr(args, "close", None), now)
++                print("closed: %s" % getattr(args, "close", None))
+                 # DEC-28: the completion names the sequences its units
+                 # replaced that the ledger still holds (OPEN-12 closes
+                 # them), and DEC-27 the units its runs gave up.
+@@ -1551,7 +1551,7 @@ def cmd_objectives(args):
+                 for run in plan.conn.execute(
+                         "SELECT orchestration_id FROM orchestration_runs"
+                         " WHERE objective_id = ? ORDER BY created_utc",
+-                        (args.close,)).fetchall():
++                        (getattr(args, "close", None),)).fetchall():
+                     run_id = run["orchestration_id"]
+                     for unit in retired_units(plan, run_id):
+                         print("  retired: %s (%s)" % (unit["node_key"],
+@@ -1562,7 +1562,7 @@ def cmd_objectives(args):
+                               % (left["node_key"], left["sequence_id"],
+                                  left["state"], left["binding"]))
+             else:
+-                print("already %s: %s" % (row["status"], args.close))
++                print("already %s: %s" % (row["status"], getattr(args, "close", None)))
+         for row in plan.conn.execute(
+                 "SELECT objective_id, status, authored_by, created_utc,"
+                 " completed_utc, text FROM objectives ORDER BY"
+diff --git a/src/intelligence/test_cli_objectives_args.py b/src/intelligence/test_cli_objectives_args.py
+new file mode 100644
+index 0000000..13bd333
+--- /dev/null
++++ b/src/intelligence/test_cli_objectives_args.py
+@@ -0,0 +1,55 @@
++"""Tests that cmd_objectives reads its optional arguments with getattr.
++
++Before the fix, calling cmd_objectives with an argparse.Namespace that
++lacks supersede_sequence, close or force raises AttributeError.  After,
++getattr supplies the parser's default and the call completes normally.
++"""
++
++import argparse
++import io
++import os
++import sys
++import tempfile
++import unittest
++
++import autobot
++import intelligence.cli
++
++
++class TestCmdObjectivesArgs(unittest.TestCase):
++
++    def _make_root(self, tmpdir):
++        """Create the authority database the command expects."""
++        db_path = os.path.join(tmpdir, "autobot.db")
++        db = autobot.Database(db_path)
++        db.close()
++        return tmpdir
++
++    def test_bare_root_no_optional_args(self):
++        """Namespace with only root: returns 0, no AttributeError."""
++        with tempfile.TemporaryDirectory() as tmpdir:
++            self._make_root(tmpdir)
++            args = argparse.Namespace(root=tmpdir)
++            result = intelligence.cli.cmd_objectives(args)
++            self.assertEqual(result, 0)
++
++    def test_close_nonexistent_objective(self):
++        """Namespace with root and close naming a missing objective:
++        returns 1, stderr says there is no such objective."""
++        with tempfile.TemporaryDirectory() as tmpdir:
++            self._make_root(tmpdir)
++            args = argparse.Namespace(root=tmpdir,
++                                      close="nonexistent_objective_xyz")
++            captured = io.StringIO()
++            old_stderr = sys.stderr
++            sys.stderr = captured
++            try:
++                result = intelligence.cli.cmd_objectives(args)
++            finally:
++                sys.stderr = old_stderr
++            self.assertEqual(result, 1)
++            self.assertIn("no objective", captured.getvalue())
++
++
++if __name__ == "__main__":
++    unittest.main()

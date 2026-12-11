@@ -1,0 +1,56 @@
+Finding: implementation_defect  
+Summary: Evidence admitted before or at a completed objective’s `completed_utc` is treated as a recurrence and creates new work.  
+Path: `src/intelligence/candidates.py:365-397, 409-413`; `src/intelligence/planstore.py:45-53, 108-123, 936-947`  
+Detail: In the stated single-prior-objective case, the candidate query excludes the promoted candidate because its objective is COMPLETE, so the `if earlier` linking branch is skipped. The fallback sees the completed base objective, chooses the `-1` suffix, and decides MINTED with the note `minted objective <new objective id>`. It does not compare any finding’s `admitted_utc` with the objective’s `completed_utc`. For Case 2, the candidate therefore gets `obj-cand-<first 16 key hex chars>-1` instead of linking to the completed objective with a reuse note; a new objective is created.
+
+Finding: implementation_defect  
+Summary: A post-completion recurrence gets a new MINTED objective, but admission creates no durable record identifying it as a recurrence linked to the prior completed objective.  
+Path: `src/intelligence/candidates.py:62-99, 384-414, 417-436, 452-461`  
+Detail: For Case 1, the same fallback creates `obj-cand-<first 16 key hex chars>-1`, decides MINTED, and stores the note `minted objective <new objective id>`. `_admit` records the decision, the candidate-declared parent relation, and the candidate receipt in its transaction. The candidate module’s DDL defines `objective_candidates` and `objective_relations`; the relation row records the candidate’s declared relation and does not identify a recurrence or link the new objective to the prior completed objective. No recurrence row is written.
+
+**Coverage and ID checks**
+
+`test_recurrence_after_complete_is_visible` does not exercise Case 1: `_seed_finding` sets every finding’s `admitted_utc` to `2026-01-01T00:00:00Z`, while the test completes the first objective at `00:03:00Z`; it then expects the second candidate to be MINTED with a new objective. This covers Case 2 with the behavior D-TF-95 forbids, and does not check a recurrence row (`src/intelligence/test_candidate_recurrence.py:23-41, 70-106`). The active-objective test covers linking while the objective remains open (`src/intelligence/test_candidate_recurrence.py:108-126`); the broader tests also cover open-objective deduplication (`tests/autobot/test_objective_candidates.py:270-291`). Neither test file covers a post-completion finding with a durable recurrence record or the required no-recurrence reuse note and no new objective.
+
+The ID extraction is correct: `dedup_key` returns `ock_` plus the first 32 digest hex characters, and the objective ID expression strips that prefix before taking the first 16 hex characters (`src/intelligence/candidates.py:133-148, 384`). The recurrence branch then appends `-1` when no such suffixed objective exists (`src/intelligence/candidates.py:387-396`).
+
+The assigned terminal remained busy at an interactive pager. The local bridge did not expose a terminal creation route, so I could not leave it at a prompt; I read the files with gated, read-only commands in the worktree.
+
+AUTOBOT_FINDINGS_BEGIN
+[
+  {
+    "finding_class": "implementation_defect",
+    "affected_component": "src/intelligence/candidates.py",
+    "statement": "Evidence admitted before or at a completed objective's completed_utc is treated as a recurrence and creates new work. The candidate is MINTED to a new suffixed objective instead of LINKED to the completed objective with a reuse note.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "",
+    "evidence_refs": [
+      "src/intelligence/candidates.py:365-397",
+      "src/intelligence/candidates.py:409-413",
+      "src/intelligence/candidates.py:340-345",
+      "src/intelligence/planstore.py:45-53",
+      "src/intelligence/planstore.py:108-123",
+      "src/intelligence/planstore.py:936-947"
+    ]
+  },
+  {
+    "finding_class": "implementation_defect",
+    "affected_component": "src/intelligence/candidates.py",
+    "statement": "A post-completion recurrence gets a new MINTED objective, but admission creates no durable record identifying it as a recurrence linked to the prior completed objective.",
+    "significance": "high",
+    "confidence": "high",
+    "relation_to_requirement": "within",
+    "suggested_follow_up": "",
+    "evidence_refs": [
+      "src/intelligence/candidates.py:62-99",
+      "src/intelligence/candidates.py:384-414",
+      "src/intelligence/candidates.py:417-436",
+      "src/intelligence/candidates.py:452-461"
+    ]
+  }
+]
+AUTOBOT_FINDINGS_END
+
+AUTOBOT_TERMINAL: 47338 tmx7os89mx

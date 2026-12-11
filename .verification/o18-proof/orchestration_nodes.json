@@ -1,0 +1,217 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:316c98f669675e1eb10edead0e3fcf57f762d0c7e532baac92610dbe16bbf634",
+ "nodes": [
+  {
+   "description_sha256": "sha256:c3ef1e703cd2d72a56f6b83a69ff3ef785413c9a3dbce31fdf63bf74b8fa3479",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d"
+    },
+    "row_sha256": "sha256:d5dff7c8aa621c75b46a187dc7f87ca93f69b9b41500de61a7d37e2f536601fe",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_8507c77f9dd584e1a2e38f6f45c7f90d",
+   "node_key": "implement-fix",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "CANCELLED"
+  },
+  {
+   "description_sha256": "sha256:4431a0c0d0a478025db6d8eaf524705a5561a06e38fd30eed86dc3a313cc4583",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_98684f611228728ea73e547394567ab3"
+    },
+    "row_sha256": "sha256:6f8f6afa53a9ee17ce0cdb39e48b24aa14a04329d8c35909a51676b2fa250663",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_98684f611228728ea73e547394567ab3",
+   "node_key": "implement-fix-v2",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "CANCELLED"
+  },
+  {
+   "description_sha256": "sha256:2ee80ef924acfd6672afba9e2411b9d7bfd3133a7c1868a6e912bfaf77c80c8d",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_d2d2f11006391b2a8d96b07071fc781c"
+    },
+    "row_sha256": "sha256:aee45f99611578970e48fc0cb560bed865c349506af3250a56f3ca8597c0ff1d",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_d2d2f11006391b2a8d96b07071fc781c",
+   "node_key": "investigate-constraint-bug",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:d9acc9ea35d06654624ab78f22999a78c400186d8045ee8f56fb6012988f8017",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a"
+    },
+    "row_sha256": "sha256:0bcbcfca0cc303db9428a23526088ca9ddac71f8b3ab80de6c7eb5bb334bc0ba",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_b3d482f74cba168eedbcb1379fa8fc1a",
+   "node_key": "review-fix",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "CANCELLED"
+  },
+  {
+   "description_sha256": "sha256:e104620e937a51c3939d25848d1844ab49c7e719adfc5eaffb6e089d56a394d6",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_7d62f74bb9118fd868522b662b212ad4"
+    },
+    "row_sha256": "sha256:0daf1b931d60deceeba3ea8bb97affaa5ac055301c71c51b32744c00fa449360",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_7d62f74bb9118fd868522b662b212ad4",
+   "node_key": "review-fix-v2",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "CANCELLED"
+  },
+  {
+   "description_sha256": "sha256:8d89846d80bf000285bdc8a67103975de1cc1fbcf2f3e682756e1bc72b52e580",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_6d02d29ffcd650bd1801ba86d7767db8"
+    },
+    "row_sha256": "sha256:e3773fa5973f9a734ab5f86b1fd834d4236df04aace1be415db649ac8d1a6e6e",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_6d02d29ffcd650bd1801ba86d7767db8",
+   "node_key": "review-investigation",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [
+  "implement-fix-v2"
+ ],
+ "objective_id": "obj-cand-48d747df2c7c1a21",
+ "package": "scan-package/v1",
+ "reviewer": "review-fix-v2",
+ "revised_unit": "implement-fix-v2"
+}

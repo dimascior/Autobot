@@ -1,0 +1,359 @@
+{
+ "document": "review_history.json",
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-cand-67febadee8a11794",
+ "package": "scan-package/v1",
+ "reviews": [
+  {
+   "attempt_id": "at_92d67842cde13cde34c54e194c185df9",
+   "findings": [
+    {
+     "affected_component": "src/intelligence/test_candidate_recurrence.py",
+     "content_sha256": "sha256:ebc6c116884d5d74c28f8c9a410a0f707887425cb5e3c36643e95a0e492392c5",
+     "evidence_refs": [
+      "src/intelligence/candidates.py:381",
+      "src/intelligence/test_candidate_recurrence.py:108",
+      "src/intelligence/test_candidate_recurrence.py:96",
+      "src/intelligence/test_candidate_recurrence.py:97"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921",
+     "follow_up": "Seed the completed objective under the ID derived by the production formula and assert the recurrence gets a different objective ID.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:28fd95f8f355acb2bcf12bd1e5319b01c2ebf47ebdb27e78e48cafacf6ee5921"
+      },
+      "row_sha256": "sha256:acae1702e6be65885fa8285c6fa47eb0d5c7c7030cc1ded6e0c8ff3b372e4a01",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "The COMPLETE test seeds an objective ID that does not match the deterministic ID generated from its dedup key. The test therefore takes the no-existing-object path and passes without checking the production collision.",
+     "tokens": []
+    },
+    {
+     "affected_component": "src/intelligence/candidates.py",
+     "content_sha256": "sha256:f71aede52a46e6212ccc62bfe69705e0df1aafcf7116a882901c4fde54262afe",
+     "evidence_refs": [
+      "src/intelligence/candidates.py:363",
+      "src/intelligence/candidates.py:381",
+      "src/intelligence/candidates.py:394",
+      "src/intelligence/planstore.py:916",
+      "src/intelligence/planstore.py:947"
+     ],
+     "finding_class": "implementation_defect",
+     "finding_id": "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12",
+     "follow_up": "Ensure a recurrence after COMPLETE is assigned and persists a distinct objective ID, then verify its admission result and objective status.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:8aa1a239a73d0e0f844f6ddd07f3b658a7e4debfbe4fbd3de9db35f7c3bc6c12"
+      },
+      "row_sha256": "sha256:968d59592b675f7484d9f0e398bba4792c8048432a7995c59288a57d836363f2",
+      "table": "findings"
+     },
+     "significance": "high",
+     "statement": "After the new filter skips a COMPLETE prior candidate, the mint path derives the same objective ID from the recurrence's dedup key. When that completed objective exists, admission links the recurrence to it instead of creating a new visible objective.",
+     "tokens": []
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_9f78a016613be1d1ed1536e49e2d8689]"
+   },
+   "result": {
+    "byte_count": 5680,
+    "cas": "sha256:1c324db4eaf8d5cf96a8eebb1b8ba5fcf5d998a024b694226140931a2fd4002e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_92d67842cde13cde34c54e194c185df9",
+     "sequence_id": "sq_9f78a016613be1d1ed1536e49e2d8689"
+    },
+    "sha256": "sha256:1c324db4eaf8d5cf96a8eebb1b8ba5fcf5d998a024b694226140931a2fd4002e"
+   },
+   "review_binding": 1,
+   "reviewed_binding": 1,
+   "reviewed_record": "sha256:b91896a741e4c859a2ae349a191550e9c7b6e3da83619c1fed6e7f49e54640d1",
+   "reviewed_sequence_id": "sq_88f32bc38ce59c9a42fe15fca30f8bc0",
+   "sequence_id": "sq_9f78a016613be1d1ed1536e49e2d8689"
+  },
+  {
+   "attempt_id": "at_96a0a8b5e2e2a6dcf1e5af118b53dce8",
+   "findings": [
+    {
+     "affected_component": "src/intelligence/test_candidate_recurrence.py",
+     "content_sha256": "sha256:e58bfb3f1513c84417c99957fd5adef30e3cba181250621302a026561e285c0e",
+     "evidence_refs": [
+      "src/intelligence/test_candidate_recurrence.py:18",
+      "src/intelligence/test_candidate_recurrence.py:7"
+     ],
+     "finding_class": "implementation_defect",
+     "finding_id": "fnd:cf181390fce926b40ac7cc8c72c7fa2c30384f688d7aa044bf9b76a6996f79c4",
+     "follow_up": "Remove the unused imports at lines 7 and 18.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:cf181390fce926b40ac7cc8c72c7fa2c30384f688d7aa044bf9b76a6996f79c4"
+      },
+      "row_sha256": "sha256:086464520b18d35727aa2713138438b9d6dd0b453c81b02bd98abb82728cca8e",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "The added test file contains unused imports for json and _digest. Remove both imports to meet the minimality requirement.",
+     "tokens": []
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_686d561d422b81ecebe8b5d379bb9cae]"
+   },
+   "result": {
+    "byte_count": 5830,
+    "cas": "sha256:590da4b1dcfe15dc6f13a3923440c7fee5ef982a655a507c68bd33d3ea3c6ca2",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_96a0a8b5e2e2a6dcf1e5af118b53dce8",
+     "sequence_id": "sq_686d561d422b81ecebe8b5d379bb9cae"
+    },
+    "sha256": "sha256:590da4b1dcfe15dc6f13a3923440c7fee5ef982a655a507c68bd33d3ea3c6ca2"
+   },
+   "review_binding": 2,
+   "reviewed_binding": 2,
+   "reviewed_record": "sha256:789a2fbc9429dfc71afcccf246e81c1877752dd3d4adaca3375e64a6d3cdcec8",
+   "reviewed_sequence_id": "sq_1415819a28159002465b1c780a11f233",
+   "sequence_id": "sq_686d561d422b81ecebe8b5d379bb9cae"
+  },
+  {
+   "attempt_id": "at_5a40d79fbff263e9d2ea6936bcf0579b",
+   "findings": [
+    {
+     "affected_component": "src/intelligence/test_candidate_recurrence.py",
+     "content_sha256": "sha256:eb2ebb6a345863c52621ad0dda94ce7279dd0a406b23e61bcf8f7f28bf9c37ca",
+     "evidence_refs": [
+      "command: rg -n _unit src/intelligence/test_candidate_recurrence.py",
+      "src/intelligence/test_candidate_recurrence.py:16",
+      "src/intelligence/test_candidate_recurrence.py:53"
+     ],
+     "finding_class": "implementation_defect",
+     "finding_id": "fnd:c2402ad77f86b1d20d6ac0fcb8baa92971e858a1ee63d58df8623eaefdd1b4dd",
+     "follow_up": "Remove the unused import and uncalled helper.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:c2402ad77f86b1d20d6ac0fcb8baa92971e858a1ee63d58df8623eaefdd1b4dd"
+      },
+      "row_sha256": "sha256:1acab46752b3676cbe0633ccd9b71ccae787a09fa4d3ca9c0918e02e487aca79",
+      "table": "findings"
+     },
+     "significance": "low",
+     "statement": "The new test module includes an unused realization import and an _unit helper with no call sites, adding dead code.",
+     "tokens": []
+    },
+    {
+     "affected_component": "src/intelligence/test_candidate_recurrence.py",
+     "content_sha256": "sha256:1ae35e29460cc38ea93f44b94aa856d73b00a7678da3301789e452888a63feef",
+     "evidence_refs": [
+      "src/intelligence/candidates.py:363",
+      "src/intelligence/test_candidate_recurrence.py:126",
+      "src/intelligence/test_candidate_recurrence.py:129"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:ef64895bef9ab5786a59676355338b959ae250b92dc7821bcd735b55723c4fba",
+     "follow_up": "Admit an initial candidate, complete its objective, then admit a same-dedup-key recurrence and assert that a new visible objective is minted.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:ef64895bef9ab5786a59676355338b959ae250b92dc7821bcd735b55723c4fba"
+      },
+      "row_sha256": "sha256:ca9046ef4a1a8a331f357cc1f0727a1cd8b07f2c11e97227b6fe659897f4987d",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The COMPLETE recurrence test seeds a completed objective directly without a prior MINTED or LINKED candidate row, so it does not cover the changed filter that skips completed objectives during deduplication.",
+     "tokens": []
+    },
+    {
+     "affected_component": "src/intelligence/test_candidate_recurrence.py",
+     "content_sha256": "sha256:3a39da52a476021d79d8459b7fdd0728dd6e181f035407b3c408fc37d8b96a38",
+     "evidence_refs": [
+      "command: (Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/tmx7os89mx/read?tail=20000').buffer",
+      "command: Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term' -Method Post -ContentType 'application/json' -Body '{}'",
+      "command: Invoke-RestMethod -Uri 'http://127.0.0.1:47338/term/new' -Method Post -ContentType 'application/json' -Body '{}'"
+     ],
+     "finding_class": "verification_gap",
+     "finding_id": "fnd:fbc269f5d2bc47000ef13f83c5840883d2435da0c5a36ab0f89fd70236ea7bba",
+     "follow_up": "Run python -I -m pytest src/intelligence/test_candidate_recurrence.py -v using a working assigned terminal.",
+     "in_review_result": true,
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "admitted_utc",
+       "affected_component",
+       "attempt_id",
+       "call_id",
+       "confidence",
+       "consumed_in_cycle",
+       "evidence_refs",
+       "finding_class",
+       "finding_id",
+       "relation_to_requirement",
+       "role",
+       "sequence_id",
+       "significance",
+       "statement",
+       "suggested_follow_up"
+      ],
+      "primary_key": {
+       "finding_id": "fnd:fbc269f5d2bc47000ef13f83c5840883d2435da0c5a36ab0f89fd70236ea7bba"
+      },
+      "row_sha256": "sha256:2b063a0d7a2c0d0592454c4ba7fe88475b8c24f32581cd8ad241bb1643132775",
+      "table": "findings"
+     },
+     "significance": "medium",
+     "statement": "The requested pytest command was not run because the assigned terminal remained markerless and the local terminal creation routes returned Cannot POST. The author reports passing tests, but that result was not independently verified.",
+     "tokens": []
+    }
+   ],
+   "judgment": "REJECT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_b59f8f34c1b269a80e31dd044064094d]"
+   },
+   "result": {
+    "byte_count": 7810,
+    "cas": "sha256:25ee137412ea4c285f6c5fb24b2419aeca1bd1d283f9a4a764457e357ddb1ec6",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5a40d79fbff263e9d2ea6936bcf0579b",
+     "sequence_id": "sq_b59f8f34c1b269a80e31dd044064094d"
+    },
+    "sha256": "sha256:25ee137412ea4c285f6c5fb24b2419aeca1bd1d283f9a4a764457e357ddb1ec6"
+   },
+   "review_binding": 3,
+   "reviewed_binding": 3,
+   "reviewed_record": "sha256:5a9a68401e076bf2761dba5f3869940c4527a7dca247bce30279bd59e686270f",
+   "reviewed_sequence_id": "sq_5c21c034466544c22b61b5fe91475da6",
+   "sequence_id": "sq_b59f8f34c1b269a80e31dd044064094d"
+  },
+  {
+   "attempt_id": "at_a8ff175e202e2e2574473e189dd96710",
+   "findings": [],
+   "judgment": "ACCEPT",
+   "judgment_rule": "line",
+   "located": {
+    "document": "facts/reviews.json",
+    "pointer": "/reviews[sequence_id=sq_b9771148fac49af0316895f107227ca6]"
+   },
+   "result": {
+    "byte_count": 4938,
+    "cas": "sha256:4eca59d0d4577653cccb8fbb9b6fa6862082ceb6ff8aa4315fdc8fcdf57e18a0",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_a8ff175e202e2e2574473e189dd96710",
+     "sequence_id": "sq_b9771148fac49af0316895f107227ca6"
+    },
+    "sha256": "sha256:4eca59d0d4577653cccb8fbb9b6fa6862082ceb6ff8aa4315fdc8fcdf57e18a0"
+   },
+   "review_binding": 4,
+   "reviewed_binding": 4,
+   "reviewed_record": "sha256:98fe26fcfe7fb95ec9935e99b8cd602c8a70283c9cb066af1519abc149c55299",
+   "reviewed_sequence_id": "sq_c61ae11933909df2b602e23a1dffe69a",
+   "sequence_id": "sq_b9771148fac49af0316895f107227ca6"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "bindings": [
+  {
+   "binding_ordinal": 1,
+   "bound_utc": "2026-12-03T05:39:06.825Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "binding_id",
+     "binding_ordinal",
+     "bound_utc",
+     "contract_digest",
+     "node_id",
+     "proposal_id",
+     "record_hash",
+     "requirement_digest",
+     "sequence_id",
+     "status",
+     "superseded_utc",
+     "task_contract_id"
+    ],
+    "primary_key": {
+     "binding_id": "ab_0ce20b39d06afa50c2390078b063850e"
+    },
+    "row_sha256": "sha256:e2d35e21880283f016e8e3df1250849d5a23ed145b9fb8d75e7ee93d7493b040",
+    "table": "orchestration_authority_bindings"
+   },
+   "node_key": "direct-work",
+   "sequence_id": "sq_43f7483dc1e25109116dcf8fc4240577",
+   "status": "COMPLETED",
+   "superseded_utc": null
+  }
+ ],
+ "document": "authority_bindings.json",
+ "generation": "gen:sha256:5237550543f35a80a5e36df2751c7703b2dd119261bfae4a3503e8121e1c0305",
+ "objective_id": "obj-direct-20261203053905",
+ "package": "scan-package/v1"
+}

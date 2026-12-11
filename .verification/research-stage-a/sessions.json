@@ -1,0 +1,122 @@
+{
+ "document": "sessions.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "objective_id": "obj-rfa-20261204220810",
+ "package": "scan-package/v1",
+ "sessions": [
+  {
+   "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86",
+   "binding": [
+    "operator-word-history",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-hiy74edo",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_5c748ea73067e66e8aee90c21f81aa86]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 109,
+   "governed_calls": 109,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "row_sha256": "sha256:6e22d7a3cb4ba7bbc121cf5307003aaac9f7da9caa495ee6ae969d2b13ae08f1",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 43692,
+    "cas": "sha256:7e2087086e51837980102d07ca6026ad6354014b767967f15a4cdc1e1985925e",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:7e2087086e51837980102d07ca6026ad6354014b767967f15a4cdc1e1985925e"
+   },
+   "role": "historian",
+   "sequence_id": "sq_8a86378295288e9c9e5a3741715b9520",
+   "session_id": "01a2431b-1fb8-7801-ae81-7340cf051c55",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 4166356,
+    "cas": "sha256:3d7b120682ba6a80207c484cc9c93835940c3ef144978477fd467dc7268ff9f3",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_5c748ea73067e66e8aee90c21f81aa86"
+    },
+    "sha256": "sha256:3d7b120682ba6a80207c484cc9c93835940c3ef144978477fd467dc7268ff9f3"
+   },
+   "worktree": null
+  },
+  {
+   "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762",
+   "binding": [
+    "operator-word-documentation",
+    1
+   ],
+   "cwd": "C:\\Users\\dimas\\swarm-coordinator\\autobot-wt-9e3ijp29",
+   "facts": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_b28cb597c4d8b8b21f913a501c2ba762]"
+   },
+   "format": "codex-rollout",
+   "gate_decisions_admitted": 33,
+   "governed_calls": 33,
+   "judgment": null,
+   "located": {
+    "database": "autobot.db",
+    "primary_key": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "row_sha256": "sha256:832b437164e1496d61c1fb0a091eda29ca72336ef3dd9ace396a027f7a01c465",
+    "table": "attempts"
+   },
+   "provider": "codex",
+   "result": {
+    "byte_count": 18522,
+    "cas": "sha256:167c881d45ec96287b28beef1dcd0d3890dd450135c6345e2772c9ddabbaf888",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:167c881d45ec96287b28beef1dcd0d3890dd450135c6345e2772c9ddabbaf888"
+   },
+   "role": "librarian",
+   "sequence_id": "sq_fa42b5503348a80a9acac3c5f6eaf882",
+   "session_id": "01a2431b-2f4f-7d11-9aa2-6052e2b7527e",
+   "staged_inputs": [],
+   "terminal": {
+    "created": [],
+    "lent": null,
+    "lent_calls": 0,
+    "probes": [],
+    "reported": null,
+    "result": "NOT_LENT",
+    "stated": null
+   },
+   "transcript": {
+    "byte_count": 3530471,
+    "cas": "sha256:b23799c26bfb9f9e1414578739ad36b3595fd71c4700e7f04f750955b11f6e9b",
+    "present": true,
+    "produced_by": {
+     "attempt_id": "at_b28cb597c4d8b8b21f913a501c2ba762"
+    },
+    "sha256": "sha256:b23799c26bfb9f9e1414578739ad36b3595fd71c4700e7f04f750955b11f6e9b"
+   },
+   "worktree": null
+  }
+ ]
+}

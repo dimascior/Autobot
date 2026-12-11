@@ -1,0 +1,70 @@
+{
+ "document": "engineering_projects.json",
+ "family": [
+  "obj-cand-c00be70f04329bac",
+  "obj-sr-20261203201758"
+ ],
+ "generation": "gen:sha256:884f452c58fa36818aa016d2dd63c87ffab81e38855b70cae0c3ba4704f7caa9",
+ "objective_id": "obj-sr-20261203201758",
+ "package": "scan-package/v1",
+ "projects": [
+  {
+   "closed_utc": "2026-12-03T20:58:44.821Z",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "closed_by",
+     "closed_utc",
+     "objective_id",
+     "opened_by",
+     "opened_by_proposal",
+     "opened_utc",
+     "ordinal",
+     "project_id",
+     "solution",
+     "status",
+     "title"
+    ],
+    "primary_key": {
+     "project_id": "pj_c2656966879f87861c073b98c6eb0401"
+    },
+    "row_sha256": "sha256:621fab1b8bc18d5434416f2998725e6c5e6ec2796e2881b1cf8d256cd08be95d",
+    "table": "projects"
+   },
+   "objective_id": "obj-sr-20261203201758",
+   "opened_by": "PROJECT_MANAGER",
+   "opened_by_proposal": "prop:41c5608d3955d5b3c1514e5b9d746fb67e7895c320771000792360d842fe429d",
+   "opened_utc": "2026-12-03T20:18:00.480Z",
+   "project_id": "pj_c2656966879f87861c073b98c6eb0401",
+   "status": "COMPLETED",
+   "title": "D-TF-95 recurrence review",
+   "workstreams": [
+    {
+     "located": {
+      "database": "intelligence.db",
+      "fields": [
+       "completion_policy",
+       "created_utc",
+       "execution_profile",
+       "organizational_role",
+       "project_id",
+       "proposal_id",
+       "resource_scope",
+       "status",
+       "work_profile",
+       "workstream_id",
+       "workstream_key"
+      ],
+      "primary_key": {
+       "workstream_id": "ws_6179b3815c0423bb5c2da8c4ddcc792c"
+      },
+      "row_sha256": "sha256:1ceca0e5653b8bb597d79ca83d27042b7878ca65ffb38d3ae5ed6254dee9e63c",
+      "table": "project_workstreams"
+     },
+     "proposal_id": "prop:sha256:0754cd8b3302b5206fc532d1e3668e5d0448d4cf9a46ea1b094732a7ab0685f7",
+     "workstream_key": "investigate-recurrence"
+    }
+   ]
+  }
+ ]
+}

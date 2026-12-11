@@ -1,0 +1,351 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:b4727d4db9de4e79170e5ed8c6eaedc66a473cdee851f5f24dc5343b76d98767",
+ "nodes": [
+  {
+   "description_sha256": "sha256:0464f3b838e68474094588b0583096bd019e7463fa2523817a25957bffec407e",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_0e12448642e0b57fe39d28ad5785501e"
+    },
+    "row_sha256": "sha256:fef990b41d633651968d364ecd526e7ddcdf84e6d508c7e0965f399aa6a7c6bb",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_0e12448642e0b57fe39d28ad5785501e",
+   "node_key": "stage-b-request-documentation",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:6b99c17f74c7d783d23fb53c60f678ff654f3dd312c10f290558b341afe71f92",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_1711f22bcc91c93b8b8029943e45099b"
+    },
+    "row_sha256": "sha256:43c06521a955e4a1b6ac9b7c3d69cfef4d14a1103aad8891371309aa62fc3bef",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_1711f22bcc91c93b8b8029943e45099b",
+   "node_key": "stage-b-request-history",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:eb8374a3dd50b68caef30e06719890093570d909d54f10d3b45e9446e9a1c649",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_8a09cdaa9ef50e1aa713152fa410ad5e"
+    },
+    "row_sha256": "sha256:e183d79dc40ecd38b47ac02a985a884b600a2af3af2467c35ed652fe324d75ab",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_8a09cdaa9ef50e1aa713152fa410ad5e",
+   "node_key": "stage-b-request-source",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:9b38addb246a73b77ee019269c8ef0188e2aebedbdc2f4e113fb47e315f7eeef",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_0150f3975d940be58f1e600b5b5a5057"
+    },
+    "row_sha256": "sha256:0706a587ad3c254cd43137b8f95c6a5de3f8ae710f7a7d8d66f8ec15598f4864",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_0150f3975d940be58f1e600b5b5a5057",
+   "node_key": "stage-b-request-state",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:47cb170dcbaf87eb12f1cc914feacf8657e01f0e84f74546b080fadb87a3a441",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_7593f005b16f82807e9a1610cae181ec"
+    },
+    "row_sha256": "sha256:553bf5609b84143112844fa7164aea5049dafb1ba08581dcfae3c21139470292",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_7593f005b16f82807e9a1610cae181ec",
+   "node_key": "stage-c-review-challenge",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:8200e811150bff30f56735076856ce0bfc1922a8ae6a650ccffd6cba786b8544",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_c75b2b509d54ddaca24e77fea774a1e6"
+    },
+    "row_sha256": "sha256:d0760987358647397c5e9bb355f9b96f4d719aca3d668c4997e258a56909b1eb",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_c75b2b509d54ddaca24e77fea774a1e6",
+   "node_key": "stage-c-review-evidence",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:fcf52c6b12e80721dafa27890d76fbd32797364513d467ecaa420d4c0ea68bd2",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_62a39f800047711a6b714930700fe4ee"
+    },
+    "row_sha256": "sha256:9dd1cd2dc5027a54a9955683d417c7dd0564df2f6fe3afbf0ea8c3da03525374",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_62a39f800047711a6b714930700fe4ee",
+   "node_key": "stage-c-review-runtime",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:53cec4f547bb140ff94a6127f951b5141a0873d927818c2b824d7d92f683d161",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_2114418ebb1f90881c2a19653db84a35"
+    },
+    "row_sha256": "sha256:489c0204e38266fda9ec4d95efbacf0113173da9bf06f522f15a7ca700a8eb77",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_2114418ebb1f90881c2a19653db84a35",
+   "node_key": "stage-c-review-source",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:3a5c6ec06b8cad603aae4a0f99569be2cdf77259de5bef72a955410f3e8682ce",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_cd4861a538a4b2c331b0b68bb3efaa12"
+    },
+    "row_sha256": "sha256:2744125a4df4ecffdb0095807bd06399cb91ed98318b3a15af6f39bb27f0fe3e",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_cd4861a538a4b2c331b0b68bb3efaa12",
+   "node_key": "stage-c-review-state",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:3399a4ccae416c1f052801f6c07e9dc637117df037cec8c590adc449c9039448",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_c4c23b01c274c1d18c964b021340d032"
+    },
+    "row_sha256": "sha256:04981632d07b22b375f2f4bff055f23ccfec2511139985c2d8927f0a03772e8a",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_c4c23b01c274c1d18c964b021340d032",
+   "node_key": "stage-c-review-tester",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [],
+ "objective_id": "obj-rfb-20261204234644",
+ "package": "scan-package/v1",
+ "reviewer": null,
+ "revised_unit": null
+}
