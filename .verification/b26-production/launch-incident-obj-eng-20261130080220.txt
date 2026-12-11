@@ -1,0 +1,92 @@
+{
+ "experiment": "b26-production-proof",
+ "objective_id": "obj-eng-20261130080220",
+ "experiment_record": "experiment-obj-eng-20261130080220.json",
+ "recorded": "after the end scan drv-20261130T093925Z-end, before any resume or relaunch; nothing in the ledgers was changed to write it",
+ "ending": {
+  "end_scan": "drv-20261130T093925Z-end",
+  "end_scan_copied_utc": "2026-11-30T09:39:25.001396Z",
+  "error": "IntegrityHalt: registered interpreter 'cpython-3.8.10-windows-x86_64' is not available (live identity 'cpython-3.12.11-windows-x86_64'): the closure executes the EXACT registered interpreter or HALTs (INV-66, never a PATH substitute)",
+  "raised_in": "taskforce.verify_evidence_complete -> verifier_runner.verify_attempt -> _check_role_transform -> transforms.execute_transform -> resolve_closure (transforms.py:198-204)",
+  "attempt": "at_cc1c106830fe775e4a79453d3d3764eb: record_and_trace, sq_5a2994fec7caa5d6550cfc7bb0ab9254, the run's first finished attempt",
+  "driver": "the exception left the driver; the supervisor took the end scan with the lease released"
+ },
+ "cause": {
+  "launched_with": "C:\\Users\\dimas\\swarm-coordinator\\.venv\\Scripts\\python.exe, CPython 3.12.11 (the experiment record's python and executable): the VS Code terminal had activated the swarm-coordinator venv",
+  "closures_pin": "cpython-3.8.10-windows-x86_64: production_seed._make_closure stamps the seeding interpreter into every registered python closure (the identity-projection transform; the registry, vector and research checkers); the seed ran under PATH python 3.8.10",
+  "contracts_frozen_with": "runtime.from_config -> production_seed.production_defaults() puts the RUNNING interpreter into assertion a1's environment_constraint, so every contract this driver admitted requires cpython 3.12.11",
+  "contract_evidence": {
+   "record_and_trace record body sha256:b0122019f44a8c2c1a02c03c59f44c26f2c1c25ac1c5c5210c5ab5a84e6eb038": "interpreter versions [3.12.11]",
+   "search_surfaces record body sha256:5af975bc4214c4555f9eee7f325c4b5145c15ebfb1a28ca66db955383c39da79": "interpreter versions [3.12.11]",
+   "pilot 1 record body sha256:430bd99e674617b1e5f0596212441233f809f86e72b25d87399c8160bc93e137 (frozen 2026-11-27)": "interpreter versions [3.8.10]"
+  },
+  "earlier_pilots": "ran under PATH python 3.8.10: their contracts name 3.8.10 and 43 attempts carry a passed role-transform verification",
+  "launcher": "its docstring said to run it in a normal VS Code terminal and it did not check the interpreter; it recorded 3.12.11 without comparing it to the closures"
+ },
+ "state_at_end_scan": {
+  "record_and_trace": "attempt EVIDENCE_COMPLETE, sequence VERIFYING, no verification rows; an obj-18 environment capture WAS admitted under 3.12.11 before the halt (autobot.db:attempt_environments grew by one row between drv-20261130T093235Z-boundary and drv-20261130T093925Z-end)",
+  "digest_traversal": "sq_9b9b50234e16a9a08b5f100f7f54c1ad, at_edcd596c578c398f37c4c88b0cdec7d0, RUNNING (native session 01a22b81-76a8-71a3-9976-7d48625d445c)",
+  "search_surfaces": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff, at_e0dea26611106cfdcb6440f319171735, RUNNING (native session 01a22b81-8360-7d13-96af-d809d042a045)",
+  "currency_and_runtime": "sq_fd50b4625466281f3add362f377d05c6, at_8f00e375522c6604564309b16e49d26c, RUNNING (native session 01a22b81-8dd2-77c1-93e5-3ab918b8559e)",
+  "command_synthesis and review_command_synthesis": "BLOCKED on their predecessors",
+  "after_the_crash": "the investigator sessions outlived the driver: 01a22b81-76a8-71a3-9976-7d48625d445c had 213 gate decisions at the end scan and 349 when this was written"
+ },
+ "consequence": "No interpreter can verify this objective's six contracts as frozen. Under 3.12.11 every role-transform closure halts the driver (INV-66). Under 3.8.10 an attempt captured afresh fails a1's 3.12.11 constraint (t-s12 env_mismatch HALT), and record_and_trace, whose capture is already admitted, is verified against a 3.12.11 capture while its closures execute on 3.8.10. Any later driver will do the latter for record_and_trace, since verification takes every EVIDENCE_COMPLETE attempt whatever its objective.",
+ "scans": [
+  {"scan_id": "drv-20261130T080221Z-start", "reason": "start", "step": 0, "previous": "b26-gen-2", "generation": "gen:sha256:6d3826cc7522447ad2865c3cac6883b5a1e7fd3871ec7e2206657471ec263592", "integrity_failures": 0},
+  {"scan_id": "drv-20261130T081226Z-boundary", "reason": "boundary", "step": 10, "previous": "drv-20261130T080221Z-start", "generation": "gen:sha256:ee878b7cd68a81030bcc5737d56fd36f5c0c66a38971c640fcf8c279278e49ad", "integrity_failures": 0},
+  {"scan_id": "drv-20261130T083229Z-boundary", "reason": "boundary", "step": 90, "previous": "drv-20261130T081226Z-boundary", "generation": "gen:sha256:9ce5182210a26eacb01ae59310d3edee97a9444a36c5cc1effcd06793d816bbd", "integrity_failures": 12},
+  {"scan_id": "drv-20261130T090232Z-boundary", "reason": "boundary", "step": 210, "previous": "drv-20261130T083229Z-boundary", "generation": "gen:sha256:bf4d9bbd572cc6fff7176b20bf26d75186c1c34de4402f730183f3c1757c9f6e", "integrity_failures": 12},
+  {"scan_id": "drv-20261130T093235Z-boundary", "reason": "boundary", "step": 330, "previous": "drv-20261130T090232Z-boundary", "generation": "gen:sha256:e5e1b965e62a73085b75c3c7ee5a74d832e8115e8d9de1e272311dc6a09af5a8", "integrity_failures": 12},
+  {"scan_id": "drv-20261130T093925Z-end", "reason": "end", "step": null, "previous": "drv-20261130T093235Z-boundary", "generation": "gen:sha256:117c5c6a5e9ff8e2cf65bd0cb9dc33e15ba72a94a5cd8c66f50603ee9f752afc", "integrity_failures": 12, "runner_exit": 1, "verify_exit": 1, "freeze": "lease-absent"}
+ ],
+ "scan_code": "every scan names commit 1b50c156042662360a2dd3a1a987088114ad5d53, tree b1ce1efdee2449a02b309b7029c626411e670dbd, no changed files",
+ "integrity_failures_note": "all FACT_MISMATCH in one running investigator's gate folder: a decision written between the extractor's read and the verifier's re-read; 12 is the count reported, not the count of shifted entries",
+ "criteria": {
+  "D-TF-76": "shown by this instance: a start, four boundary and an end scan, each naming the code's commit and tree and the scan it follows; the end scan names the ending",
+  "D-TF-74": "not reached: no review ran",
+  "D-TF-75": "not reached: the run did not complete"
+ },
+ "post_run_generation": {
+  "scan_id": "b26-prod-1",
+  "gates": ["20261127-roimpl-341: extract.py --requirements C:/Users/dimas/autobot-b26/.verification/requirements", "20261127-roimpl-342: verify.py --previous drv-20261130T093925Z-end --matrix --run-tests"],
+  "generation": "gen:sha256:ad5ddb44aa6ec22c0c97555c166cf67019bf73958c3f823d6069c988a1ffab5b",
+  "verified_utc": "2026-11-30T13:12:17Z",
+  "freeze": "lease-absent; journal head 5405, unchanged since the end scan; pair guard STABLE",
+  "integrity_failures": 0,
+  "faults_caught": "28 of 28, covering 24 check kinds",
+  "continuity": "PASS against drv-20261130T093925Z-end",
+  "D-TF-76": "mechanism PASS, fix PASS, proof PASS: SCAN_LIFECYCLE passes for all 6 of this run's scans",
+  "D-TF-74": "mechanism PASS, fix OPEN, proof PASS: CORRECTIONS_LEDGER fails for the 7 revisions before the era (defect shown); none after it",
+  "D-TF-75": "mechanism PASS, fix OPEN, proof PASS: FULFILLMENT_RECORDED fails for the 4 runs completed before the era (defect shown); none after it"
+ },
+ "continuation": {
+  "decided": "the user, 2026-11-30: run the driver again. It resumes THIS instance (--resume) on CPython 3.8.10; no new objective",
+  "why_not_a_new_instance": "closing an objective (objectives --close --force) ends its objective and project only (planstore.complete_objective, close_project), not its orchestration run; the driver orchestrates every ACTIVE run whatever its objective's status (driver._run_orchestration_cycles), and no operator command ends a run. A new launch would carry this run on beside the new one: Pilot 4's workload twice",
+  "interpreter": "C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions\\3.8.10\\python.exe, cpython-3.8.10-windows-x86_64, the registered closures' pin; the launcher file is unchanged (sha256:a7983840899ea8312acf3f4dcadf1683e6e74247175ff7a09c857d5530e71170)",
+  "preflight": "20261127-roimpl-343: --check under 3.8.10 imported the B26 code, passed the 1b50c15 check and stopped at the active-objective guard",
+  "expected": "the investigators that outlived the driver are collected; record_and_trace verifies against its 3.12.11 capture; the other three HALT at verification (t-s12 env_mismatch: their contracts require 3.12.11); the Orchestrator must replace them with new contracts, which this interpreter freezes as 3.8.10",
+  "observed": {
+   "resumed": "13:47:09Z, start scan drv-20261130T134708Z-start: previous b26-prod-1, 1b50c15/b1ce1ef, lease held, step 0, 0 integrity failures, journal head 5406",
+   "step_1": "13:47:32Z the three investigators collected (FINISHED); 13:47:33Z at_cc1c1068 VERIFIED, at_8f00e375, at_e0dea266 and at_edcd596c HALTED; record_and_trace accepted, released and completed (asg_181b3cea VERIFIED_ACCEPTED, QUALIFYING)",
+   "orchestration_cycle_69": "13:51:22Z REVISE_UNIT search_surfaces, digest_traversal and currency_and_runtime: each re-admitted as a new sequence, compiled by this 3.8.10 driver",
+   "d_tf_74_note": "these three revisions follow no rejecting review: their correction ledgers are empty, so the verifier's CORRECTIONS_LEDGER counts them PASS with 0 expected. D-TF-74's proof needs a revision after a REJECT (expected >= 1)",
+   "revised_prompts": {
+    "search_surfaces": "sha256:b66ce2788c1b3d2e6fed4888fcab57d56da9dd9f62f3ba63c4d3b7c1e098c1a7 (486 lines)",
+    "digest_traversal": "sha256:21b74f7511eebe3b7486a86e4763e54b7a4b010783d4a0ca6f5cbe3a7b37c137 (489 lines)",
+    "currency_and_runtime": "sha256:6614373b5b63d684bff653f8566edbe80ea765dadf598dbbc5b630a894b3850c (471 lines)",
+    "structure": "prompts.compose_specialist_prompt: the Engineer's assessment guidance, then the complete objective text, the Delegator's task words, the repository, then the governed read-only, findings and claims contracts; .autobot/inputs/TERMINAL.md named relative to the working directory",
+    "control_comparison": "Pilot 4's search_surfaces prompt sha256:78913630da275053c20f0f9a26cc84559aa39533ba71f6246058f7d365b7edaf (418 lines) has the same layers; its guidance named TERMINAL.md in the parent checkout (the defect B23 fixed)",
+    "deviation_from_control": "each revision's task words add a requirement the control's investigators did not have: embed the complete verbatim terminal output of every catalog command as numbered appendices. An EXTERNAL diagnosis permits REVISE_UNIT only (DEC-33), so the Delegator had to write new words for what was a re-run"
+   }
+  }
+ },
+ "findings_for_after_the_proof": [
+  "the scans read gate evidence folders live, so a running session makes FACT_MISMATCH",
+  "the runtime freezes contracts with the live interpreter (production_defaults) while its registered closures pin the seeding interpreter, and nothing checks that the two agree at start-up: this run admitted contracts no interpreter can verify and failed at its first verification, 89 minutes in",
+  "the obj-18 capture is admitted before the closure's interpreter is checked, and admission never compares the capture's interpreter with the closure's pin, so a restart under the pinned interpreter verifies against a capture from another interpreter",
+  "the verifier's CORRECTIONS_LEDGER reads a revision that follows no rejecting review as PASS (0 expected), so D-TF-74's production row can turn PASS without any correction carried",
+  "an EXTERNAL diagnosis permits REVISE_UNIT but not RETRY_UNIT (DEC-33): a re-run after the operator fixed the environment cannot keep the unit's instruction, and the Delegator's new words changed the work (here, an added appendix requirement)",
+  "the sessions' prompts cite command-awareness.md Part I (250-506) and the execution cycle (1313-1427) but not its 'Gate schema reference' (1510-1565) or 'SHA round-trip procedure' (1566-1606); the first run's digest_traversal session (01a22b81-76a8...) recorded 144 ALLOW against 204 DENY (143 GATE_REJECTED, 61 GATE_REQUIRED), about 0.4 refusals per admitted command beyond the one round trip the procedure needs"
+ ]
+}

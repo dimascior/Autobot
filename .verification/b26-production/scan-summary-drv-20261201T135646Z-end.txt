@@ -1,0 +1,57 @@
+scan drv-20261201T135646Z-end  verified 2026-12-01T13:59:36Z by scan-verifier/v2
+snapshot freeze: lease-absent; journal head 7884
+generation: gen:sha256:d2786ef91f1406410395ce48b4808ca7499bcb383278c719bdb0e2b64c2bcf96; pair guard STABLE
+integrity failures: 0 []
+faults caught: 29 of 29, covering 25 check kinds
+time: derivation 15.5 s, comparison and checks 2.2 s, the rest (tests, matrix, writing) 70.6 s
+ledger: 5 objectives, 60 sequences, 56 sessions
+
+checks (PASS / FAIL / OPEN / NOT_APPLICABLE):
+  ARTIFACT_IN_STORE      56 / 0 / 0 / 0
+  AUTHORITY_PATH         51 / 0 / 0 / 9
+  CORRECTIONS_CARRIED    1 / 7 / 0 / 7
+  GATE_COVERAGE          54 / 0 / 1 / 1
+  INPUTS_AS_ACCEPTED     32 / 0 / 0 / 24
+  INPUTS_READ            25 / 6 / 1 / 24
+  REASONING_APPLIED      66 / 0 / 0 / 54
+  REVIEW_JUDGMENT        18 / 0 / 0 / 38
+  REVISION_SELECTION     4 / 3 / 0 / 0
+  SESSION_IDENTITY       55 / 0 / 0 / 1
+  STAGED_PARTS           6 / 0 / 0 / 50
+  TERMINAL_CLAIM         15 / 13 / 1 / 27
+  TERMINAL_EXACT_PATH    19 / 10 / 0 / 27
+  UNIT_CHAIN             10 / 1 / 0 / 4
+  CONTINUITY             PASS
+  JOURNAL_CHAIN          PASS
+  ORPHAN_SEQUENCE        PASS
+  SNAPSHOT_FREEZE        PASS
+
+requirements (mechanism, fix shown, proof):
+  D-TF-69   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      CONTRACT_MARK            era consistent PASS (56 units)
+      TERMINAL_CLAIM           before FAIL after FAIL (12/17)  defect shown
+  D-TF-70   B23  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T04:13:00Z)
+      REVISION_SELECTION       before FAIL after PASS (3/4)  defect shown
+      INPUTS_AS_ACCEPTED       before OPEN after PASS (0/4)
+      INPUTS_READ              before OPEN after FAIL (0/4)
+      CORRECTIONS_CARRIED      before FAIL after FAIL (3/8)
+  D-TF-71   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+      CONTRACT_MARK            era consistent PASS (56 units)
+      TERMINAL_CLAIM           before FAIL after FAIL (16/13)  defect shown
+      TERMINAL_EXACT_PATH      before FAIL after PASS (16/13)
+  D-TF-72   B24  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T14:09:52Z)
+      STAGED_PARTS             before FAIL after PASS (26/6)  defect shown
+      INPUTS_READ              before FAIL after FAIL (2/2)  defect shown
+  D-TF-73   B25  mechanism PASS fix FAIL proof PASS  (era from 2026-11-29T15:51:55Z)
+      NOTE_MARK                era consistent PASS (7 units)
+      RESULT_NAMES_NO_REVIEW   before FAIL after FAIL (5/2)  defect shown
+
+first failing session checks:
+  INPUTS_READ at_74d0f23443e5f291abded53623f8c9f2
+  INPUTS_READ at_ff0c9745c6240d9a06e5e9b60ab77e14
+  TERMINAL_CLAIM at_37b05fccb7a27572a835480e02090783
+  TERMINAL_EXACT_PATH at_37b05fccb7a27572a835480e02090783
+  TERMINAL_CLAIM at_c95eddfc2e82cd0588d04e616f0cac2a
+  TERMINAL_EXACT_PATH at_c95eddfc2e82cd0588d04e616f0cac2a
+  INPUTS_READ at_7285daa5840be8a1075d0aa68301942f
+  TERMINAL_CLAIM at_455a21fd6e0de2e84f92690d10e9a5a6

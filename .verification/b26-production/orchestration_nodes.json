@@ -1,0 +1,220 @@
+{
+ "document": "orchestration_nodes.json",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "nodes": [
+  {
+   "description_sha256": "sha256:0576ad1ae698d27794abb118e9c12227afd2c243d8fb5d09607027b7dd994026",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_1a52328e533c8293dcf41d605da7cbf2"
+    },
+    "row_sha256": "sha256:33fa1a1908c03be32f5a89e79b7495a2dea3375da8dbba5909a8aee176185df4",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_1a52328e533c8293dcf41d605da7cbf2",
+   "node_key": "command_synthesis",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "CANCELLED"
+  },
+  {
+   "description_sha256": "sha256:967f3bae6fcd7885b6fa0b9538e573937aaf0275bb4770e4682daf1bcdb6380a",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_3e72a8ab4ef8ee37aa4a6ef05f893ce4"
+    },
+    "row_sha256": "sha256:99d4066e71b81ec305fb4d5a025a419d17f30007ba9a938857d81b3acc363cae",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_3e72a8ab4ef8ee37aa4a6ef05f893ce4",
+   "node_key": "currency_and_runtime",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:8eeb848811a2c40dd49e86fd5bcd7922e6041d44b980f70326af5c97add67940",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_626c5bfde4c08ed382ca6617fa392763"
+    },
+    "row_sha256": "sha256:a7725213741da5a066109914c437fa15b2f80219fdd07fc1c5983459609b9d07",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_626c5bfde4c08ed382ca6617fa392763",
+   "node_key": "digest_traversal",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:425ae8161f4594e5f10bafaab6edfa3a8a282d05b7ba3b413045cfef4d2980d8",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_cbe9dd40af76785d5ff9c438c1424ab6"
+    },
+    "row_sha256": "sha256:b4e234dfc151f2d5d1ce0292c66df1d617e9a6f991a0c208d05fdc03edace356",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_cbe9dd40af76785d5ff9c438c1424ab6",
+   "node_key": "record_and_trace",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:24884f36972015deddd930a5004f4b902b7640f258adf3f028cfe3f09f83abc1",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_9b9c496d09f3888d44a2740cd498b013"
+    },
+    "row_sha256": "sha256:e945d07692d5a321c53edfe9a4096fdfb96ec20add136939ef854964684cbcdd",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_9b9c496d09f3888d44a2740cd498b013",
+   "node_key": "review_command_synthesis",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  },
+  {
+   "description_sha256": "sha256:25b723371d256a3e5de4160b54d4c833ef1ee3c2c0f433bfe1f3c3cd8aa7f1bc",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "capability",
+     "completed_utc",
+     "completion_policy",
+     "created_by_decision",
+     "created_utc",
+     "description",
+     "execution_profile",
+     "node_id",
+     "node_key",
+     "orchestration_id",
+     "organizational_role",
+     "realization_kind",
+     "resource_scope",
+     "status",
+     "supersedes_node_id",
+     "title",
+     "work_profile"
+    ],
+    "primary_key": {
+     "node_id": "nd_e4a39f6ce73d5376e4c21103c1818d7b"
+    },
+    "row_sha256": "sha256:8fa72f678029f8da5d9d2c2bbfc84db2afbb4626736b80cc01a4d02414830206",
+    "table": "orchestration_nodes"
+   },
+   "node_id": "nd_e4a39f6ce73d5376e4c21103c1818d7b",
+   "node_key": "search_surfaces",
+   "realization_kind": "TASK_CONTRACT",
+   "status": "COMPLETED"
+  }
+ ],
+ "nodes_named_by_decisions": [
+  "command_synthesis",
+  "currency_and_runtime",
+  "digest_traversal",
+  "search_surfaces"
+ ],
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "reviewer": "review_command_synthesis",
+ "revised_unit": "command_synthesis"
+}

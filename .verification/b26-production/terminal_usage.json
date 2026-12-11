@@ -1,0 +1,1214 @@
+{
+ "document": "terminal_usage.json",
+ "era_start_utc": "2026-11-29T14:09:52Z",
+ "generation": "gen:sha256:4d5525e2b306723f564d7ad9deb5c3a5cb06379dff7da0a94296687402876937",
+ "not_judged": [
+  [
+   "at_fec40dec7a76feec5b7291c88e2c1565",
+   "OPEN",
+   "no terminal reported"
+  ],
+  [
+   "at_e0dea26611106cfdcb6440f319171735",
+   "NOT_APPLICABLE",
+   "replaced the lent terminal"
+  ],
+  [
+   "at_9bc4749134e44af8ec511ec173c55262",
+   "NOT_APPLICABLE",
+   "replaced the lent terminal"
+  ],
+  [
+   "at_11aef9ebff69b7845177bc9393b4e245",
+   "NOT_APPLICABLE",
+   "replaced the lent terminal"
+  ]
+ ],
+ "objective_id": "obj-eng-20261130080220",
+ "package": "scan-package/v1",
+ "requirement": "D-TF-71",
+ "sessions": [
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_e275e3b3b8ded6bf9aa73e708d2fa578"
+     },
+     "row_sha256": "sha256:3dd0775840cf756bab74cd482752cb1464e155a2acdcbf87f67e50a02672d1dd",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "attempt_id": "at_17f2d23f6e478ba5178231525dacf511",
+   "binding": [
+    "review_command_synthesis",
+    2
+   ],
+   "calls_using_the_lent_terminal": 74,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_17f2d23f6e478ba5178231525dacf511]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 382,
+     "line_sha256": "sha256:f063079f82193b8d750fb65cabd44d64c1c00c3436182d0b8482bb0036ba7eb7"
+    },
+    {
+     "line": 394,
+     "line_sha256": "sha256:0014fb81eb3802e697c0256ea8adffaa528a46e766891d9d9cdd194ea73cc222"
+    },
+    {
+     "line": 401,
+     "line_sha256": "sha256:3fee7ac55daf4489bbb755896793255badec68fb5e5b1d215440cb4a3c9da64c"
+    },
+    {
+     "line": 407,
+     "line_sha256": "sha256:8f264e054651b8d75c1d3209a2c6e0334fb30c1bcc0933a5c8348588b09abef3"
+    },
+    {
+     "line": 414,
+     "line_sha256": "sha256:c0de0d7e257a37a781df59fb109677fd3e947a873fd7b7f22edd54cf93324948"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "sequence_id": "sq_20b8608b8d13009c00a83ade28d10c57",
+   "staged": {
+    "inputs_note": {
+     "byte_count": 2267,
+     "cas": "sha256:9ded9bd759bbd84088cdc64793f392804262253f5f76f9c7990d1a3fbb9154fc",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_17f2d23f6e478ba5178231525dacf511"
+     },
+     "sha256": "sha256:9ded9bd759bbd84088cdc64793f392804262253f5f76f9c7990d1a3fbb9154fc"
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 382,
+      "line_sha256": "sha256:f063079f82193b8d750fb65cabd44d64c1c00c3436182d0b8482bb0036ba7eb7",
+      "output_line": 384,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 394,
+      "line_sha256": "sha256:0014fb81eb3802e697c0256ea8adffaa528a46e766891d9d9cdd194ea73cc222",
+      "output_line": 397,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 401,
+      "line_sha256": "sha256:3fee7ac55daf4489bbb755896793255badec68fb5e5b1d215440cb4a3c9da64c",
+      "output_line": 403,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 407,
+      "line_sha256": "sha256:8f264e054651b8d75c1d3209a2c6e0334fb30c1bcc0933a5c8348588b09abef3",
+      "output_line": 410,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 414,
+      "line_sha256": "sha256:c0de0d7e257a37a781df59fb109677fd3e947a873fd7b7f22edd54cf93324948",
+      "output_line": 418,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 416,
+      "line_sha256": "sha256:7e52671be71c7e07e201fcfc7e482c106ccc466af597720a3424bb9b21240a0c",
+      "output_line": 416,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3fcesfo"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_ca1be962c72b6a5022bb4a9ee82a1a67"
+     },
+     "row_sha256": "sha256:05cbbe257297e6ccd0ec8649be72e703183dc53b646e6bb6a44ec7eb95a7c0e3",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "attempt_id": "at_dff491005e497a79d90663de43e7c412",
+   "binding": [
+    "review_command_synthesis",
+    3
+   ],
+   "calls_using_the_lent_terminal": 116,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_dff491005e497a79d90663de43e7c412]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 426,
+     "line_sha256": "sha256:e0a7773fec27934261f8bc98ff14cbb2cbd56ef8ff3492ed852caff125a0153c"
+    },
+    {
+     "line": 437,
+     "line_sha256": "sha256:f2bef33161782b8c96954df48cc322429ac136dcfc5c89ecd9eefd674a43c745"
+    },
+    {
+     "line": 442,
+     "line_sha256": "sha256:d7be961ea01d0df70d2cfdd114c60e8e3d2f31b8249eea685f93d2c0b8269430"
+    },
+    {
+     "line": 448,
+     "line_sha256": "sha256:028221c73222b0f968aca3865988c1216e33307bdeb5fb748892337ddaf4f814"
+    },
+    {
+     "line": 453,
+     "line_sha256": "sha256:2896be9c7e8b8bf8eff7941aa30590f2f9342cea6d6de81b024e1460c43abca3"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "sequence_id": "sq_2b25e6eac68ae24b10173bc01e80553f",
+   "staged": {
+    "inputs_note": {
+     "byte_count": 2267,
+     "cas": "sha256:585ee8fef65921c60c713ac9b268fba305e7fc9cd8bbca9973a37f733f84e080",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_dff491005e497a79d90663de43e7c412"
+     },
+     "sha256": "sha256:585ee8fef65921c60c713ac9b268fba305e7fc9cd8bbca9973a37f733f84e080"
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 426,
+      "line_sha256": "sha256:e0a7773fec27934261f8bc98ff14cbb2cbd56ef8ff3492ed852caff125a0153c",
+      "output_line": 428,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 437,
+      "line_sha256": "sha256:f2bef33161782b8c96954df48cc322429ac136dcfc5c89ecd9eefd674a43c745",
+      "output_line": 440,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 442,
+      "line_sha256": "sha256:d7be961ea01d0df70d2cfdd114c60e8e3d2f31b8249eea685f93d2c0b8269430",
+      "output_line": 444,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 448,
+      "line_sha256": "sha256:028221c73222b0f968aca3865988c1216e33307bdeb5fb748892337ddaf4f814",
+      "output_line": 451,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 453,
+      "line_sha256": "sha256:2896be9c7e8b8bf8eff7941aa30590f2f9342cea6d6de81b024e1460c43abca3",
+      "output_line": 457,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 455,
+      "line_sha256": "sha256:94a21cdb28b87dc62537856c08276b1befc43298d448a8cadc15b8432b3debce",
+      "output_line": 455,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3fcesfo"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_ace1b93bc380763d79251fec1ce7c7ca"
+     },
+     "row_sha256": "sha256:e70dce1fa0519a2193a1103b793d050e5e15c73893311c86550429f8710743fc",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx0umblsd"
+   },
+   "attempt_id": "at_fec40dec7a76feec5b7291c88e2c1565",
+   "binding": [
+    "currency_and_runtime",
+    2
+   ],
+   "calls_using_the_lent_terminal": 82,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_fec40dec7a76feec5b7291c88e2c1565]/terminal"
+   },
+   "not_judged": "no terminal reported",
+   "other_probes": [
+    {
+     "line": 42,
+     "line_sha256": "sha256:f3453bbb47b4b0cf181fc54e54d68d947199fc412691aac935ee6ac95c9c373e",
+     "paths": [
+      "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-raw-.autobot-inputs-terminal.md"
+     ]
+    }
+   ],
+   "probes_of_the_exact_path": [
+    {
+     "line": 17,
+     "line_sha256": "sha256:0579a6e8d6e0eb436659b9a8b6c2dfbd9296ea5f6bbc4c0a4add3aab1eb02d78"
+    },
+    {
+     "line": 29,
+     "line_sha256": "sha256:9d7b31c4ce069bd8a6c4dda64bc9b39a623ac233649e8edf83cd79750acf65db"
+    },
+    {
+     "line": 36,
+     "line_sha256": "sha256:8c0ca3e5d3449c68c2f8b08e5f0e29007770f3885331c61f35bc9c837bf26f16"
+    },
+    {
+     "line": 47,
+     "line_sha256": "sha256:56c5adc5468e8ceeea9cf3b3d8a61eedda3006794ad067afb8778b44ac2f3ef0"
+    }
+   ],
+   "reported": {
+    "port": null,
+    "terminal_id": null
+   },
+   "sequence_id": "sq_301828279a7f8143537996cd0fffef35",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_fec40dec7a76feec5b7291c88e2c1565"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 17,
+      "line_sha256": "sha256:0579a6e8d6e0eb436659b9a8b6c2dfbd9296ea5f6bbc4c0a4add3aab1eb02d78",
+      "output_line": 19,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 29,
+      "line_sha256": "sha256:9d7b31c4ce069bd8a6c4dda64bc9b39a623ac233649e8edf83cd79750acf65db",
+      "output_line": 32,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 36,
+      "line_sha256": "sha256:8c0ca3e5d3449c68c2f8b08e5f0e29007770f3885331c61f35bc9c837bf26f16",
+      "output_line": 38,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 47,
+      "line_sha256": "sha256:56c5adc5468e8ceeea9cf3b3d8a61eedda3006794ad067afb8778b44ac2f3ef0",
+      "output_line": 51,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 49,
+      "line_sha256": "sha256:1068fced467bcdd84871087f5414e974db215f695e02c8524d07401e2dd0007f",
+      "output_line": 49,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": null,
+   "verdict": "OPEN"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_e106beac440292cf4f387697c762bedd"
+     },
+     "row_sha256": "sha256:44793f14ad4393e027855301aeb07da54a4867d20fc25c0c5ed5c5a201880c58",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca",
+   "binding": [
+    "command_synthesis",
+    2
+   ],
+   "calls_using_the_lent_terminal": 4,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_e859e13bfbfcb096888d514ef2c1e5ca]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 135,
+     "line_sha256": "sha256:313ab08573802e78df91f3fd041d08ebe8096e4da1f69250f33d5ed986dca601"
+    },
+    {
+     "line": 140,
+     "line_sha256": "sha256:1e596932e20ed61df5d06b585a946450e9717972a4e265b1f5a96607237b3fbb"
+    },
+    {
+     "line": 144,
+     "line_sha256": "sha256:fe3a84035f6b8407284127dda22ff49395b8e3f5dc35c56452e5981fadf64751"
+    },
+    {
+     "line": 158,
+     "line_sha256": "sha256:ba885952689699e3f889040903a4c42e82904f4ed20469418ac0966cce21f0a6"
+    },
+    {
+     "line": 163,
+     "line_sha256": "sha256:119e30eef124cc67361b99d68dc7f9fac9671d183c6ee1216c337b8cd74c6ee8"
+    },
+    {
+     "line": 167,
+     "line_sha256": "sha256:8a1af6d9a86bbaf2ea4a491ad4f246994317ab5e48bfc4ba43e09951126bcc04"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "sequence_id": "sq_394655faaf4d8e4c7f071de7148de3d2",
+   "staged": {
+    "inputs_note": {
+     "byte_count": 1633,
+     "cas": "sha256:42b1f7264387bea05351334cf395eaf230f54a883b342b25a7c2b9218963ef82",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_e859e13bfbfcb096888d514ef2c1e5ca"
+     },
+     "sha256": "sha256:42b1f7264387bea05351334cf395eaf230f54a883b342b25a7c2b9218963ef82"
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 135,
+      "line_sha256": "sha256:313ab08573802e78df91f3fd041d08ebe8096e4da1f69250f33d5ed986dca601",
+      "output_line": 141,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 140,
+      "line_sha256": "sha256:1e596932e20ed61df5d06b585a946450e9717972a4e265b1f5a96607237b3fbb",
+      "output_line": 141,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 144,
+      "line_sha256": "sha256:fe3a84035f6b8407284127dda22ff49395b8e3f5dc35c56452e5981fadf64751",
+      "output_line": 150,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 158,
+      "line_sha256": "sha256:ba885952689699e3f889040903a4c42e82904f4ed20469418ac0966cce21f0a6",
+      "output_line": 164,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 163,
+      "line_sha256": "sha256:119e30eef124cc67361b99d68dc7f9fac9671d183c6ee1216c337b8cd74c6ee8",
+      "output_line": 164,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 167,
+      "line_sha256": "sha256:8a1af6d9a86bbaf2ea4a491ad4f246994317ab5e48bfc4ba43e09951126bcc04",
+      "output_line": 181,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3fcesfo"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_09e7a4acc45e851ad4e28ef94c9745de"
+     },
+     "row_sha256": "sha256:887ac632de23b8f03cb5a6708e9f0738a44ea691bf1b0f4eaf6f9aa770344596",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "attempt_id": "at_7285daa5840be8a1075d0aa68301942f",
+   "binding": [
+    "command_synthesis",
+    3
+   ],
+   "calls_using_the_lent_terminal": 40,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_7285daa5840be8a1075d0aa68301942f]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 101,
+     "line_sha256": "sha256:dc2f03e3922e6b983feef41433935b02ab62f7ff687e25ee36a95d01b19f91db"
+    },
+    {
+     "line": 107,
+     "line_sha256": "sha256:aab532dff245966444176ad084e5bc01fe5915f3ae78d35e2b220917ed6d5729"
+    },
+    {
+     "line": 113,
+     "line_sha256": "sha256:900fc0ebca908d3e8b74aaa0f05b3d54c767bb35e23b0ace339b7206cb11e94e"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "sequence_id": "sq_3c72f9567d50ca1b3b024544e5963626",
+   "staged": {
+    "inputs_note": {
+     "byte_count": 2875,
+     "cas": "sha256:f9f59481d647dea7e4b430437de449b03c55f19ab2b8dad5c3cee93673164980",
+     "present": true,
+     "produced_by": {
+      "attempt_id": "at_7285daa5840be8a1075d0aa68301942f"
+     },
+     "sha256": "sha256:f9f59481d647dea7e4b430437de449b03c55f19ab2b8dad5c3cee93673164980"
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 101,
+      "line_sha256": "sha256:dc2f03e3922e6b983feef41433935b02ab62f7ff687e25ee36a95d01b19f91db",
+      "output_line": 104,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 107,
+      "line_sha256": "sha256:aab532dff245966444176ad084e5bc01fe5915f3ae78d35e2b220917ed6d5729",
+      "output_line": 110,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 113,
+      "line_sha256": "sha256:900fc0ebca908d3e8b74aaa0f05b3d54c767bb35e23b0ace339b7206cb11e94e",
+      "output_line": 119,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3fcesfo"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_181b3ceab3fa5da4007f52f4bbdf4500"
+     },
+     "row_sha256": "sha256:dbae336badce60d26e07f14cd21047fd363c215853f2dc89408d784caf0b88ff",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx1l62hrm"
+   },
+   "attempt_id": "at_cc1c106830fe775e4a79453d3d3764eb",
+   "binding": [
+    "record_and_trace",
+    1
+   ],
+   "calls_using_the_lent_terminal": 60,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_cc1c106830fe775e4a79453d3d3764eb]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 326,
+     "line_sha256": "sha256:bec507fdb18e175ef10a21f484445e8975de5f0c02aac56db710080bf78c382a"
+    },
+    {
+     "line": 332,
+     "line_sha256": "sha256:1b1d1cef2a416a54ce64013bdfe63718a205056e9aee32fcbe3fba2f82857ec1"
+    },
+    {
+     "line": 339,
+     "line_sha256": "sha256:699366f392b188d5035cb9d7598263cc68702fa4d10b9c24eae01370d5bde5bb"
+    },
+    {
+     "line": 345,
+     "line_sha256": "sha256:661ac35f5ac8c76fe08bf6bfcc49a4e4ab907496b310cebe1cb6405c092036aa"
+    },
+    {
+     "line": 352,
+     "line_sha256": "sha256:e156db305ac44723c4801f3f4ca230b1569da49bd03beb055552c4caf826aca1"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx1l62hrm"
+   },
+   "sequence_id": "sq_5a2994fec7caa5d6550cfc7bb0ab9254",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_cc1c106830fe775e4a79453d3d3764eb"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 326,
+      "line_sha256": "sha256:bec507fdb18e175ef10a21f484445e8975de5f0c02aac56db710080bf78c382a",
+      "output_line": 328,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 332,
+      "line_sha256": "sha256:1b1d1cef2a416a54ce64013bdfe63718a205056e9aee32fcbe3fba2f82857ec1",
+      "output_line": 335,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 339,
+      "line_sha256": "sha256:699366f392b188d5035cb9d7598263cc68702fa4d10b9c24eae01370d5bde5bb",
+      "output_line": 341,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 345,
+      "line_sha256": "sha256:661ac35f5ac8c76fe08bf6bfcc49a4e4ab907496b310cebe1cb6405c092036aa",
+      "output_line": 348,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 352,
+      "line_sha256": "sha256:e156db305ac44723c4801f3f4ca230b1569da49bd03beb055552c4caf826aca1",
+      "output_line": 356,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 354,
+      "line_sha256": "sha256:05d1de3ec1509696f5578b99aa415de42011a9ed3ef9ddd101e5ec46382cd3f6",
+      "output_line": 354,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx1l62hrm"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_18572fc5250f8a59448668c6121ad846"
+     },
+     "row_sha256": "sha256:67dc8aadc91b632ea8a134ab8d187171966fb1ff119df40ec0fe43fed0fce9b1",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx0umblsd"
+   },
+   "attempt_id": "at_edcd596c578c398f37c4c88b0cdec7d0",
+   "binding": [
+    "digest_traversal",
+    1
+   ],
+   "calls_using_the_lent_terminal": 116,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_edcd596c578c398f37c4c88b0cdec7d0]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 15,
+     "line_sha256": "sha256:fd41fe5de760a48a339c1397078a8774dd8cd3ab48df5f292877582e80f78d63"
+    },
+    {
+     "line": 23,
+     "line_sha256": "sha256:4383fbdefc02d396986c8432e8b06fc4ed722de942e48aa090ceeeb4cadf399d"
+    },
+    {
+     "line": 29,
+     "line_sha256": "sha256:f347caeabd397d0e94674511aab00661dbbe5a7797f7366eda498b36a3f4ea1f"
+    },
+    {
+     "line": 35,
+     "line_sha256": "sha256:1337bf1265493fe48186474f515ec21f95988d8080506914e2b12dd0b2d62789"
+    },
+    {
+     "line": 42,
+     "line_sha256": "sha256:a3e88c990530ad6b0e78c7a2ad4cf673a3ffae01887283f2593e00a3fc456578"
+    },
+    {
+     "line": 48,
+     "line_sha256": "sha256:ecddc8fb0ab022561372f429cd8e4083b3c1cb00539c61d485e74cbce0364b2c"
+    },
+    {
+     "line": 53,
+     "line_sha256": "sha256:c5c2a82a15374dd0dc232464397aa903b0bcff40dd280860050ffbb4a6fd0590"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx0umblsd"
+   },
+   "sequence_id": "sq_9b9b50234e16a9a08b5f100f7f54c1ad",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_edcd596c578c398f37c4c88b0cdec7d0"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 15,
+      "line_sha256": "sha256:fd41fe5de760a48a339c1397078a8774dd8cd3ab48df5f292877582e80f78d63",
+      "output_line": 17,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 23,
+      "line_sha256": "sha256:4383fbdefc02d396986c8432e8b06fc4ed722de942e48aa090ceeeb4cadf399d",
+      "output_line": 25,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 29,
+      "line_sha256": "sha256:f347caeabd397d0e94674511aab00661dbbe5a7797f7366eda498b36a3f4ea1f",
+      "output_line": 31,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 35,
+      "line_sha256": "sha256:1337bf1265493fe48186474f515ec21f95988d8080506914e2b12dd0b2d62789",
+      "output_line": 38,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 42,
+      "line_sha256": "sha256:a3e88c990530ad6b0e78c7a2ad4cf673a3ffae01887283f2593e00a3fc456578",
+      "output_line": 44,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 48,
+      "line_sha256": "sha256:ecddc8fb0ab022561372f429cd8e4083b3c1cb00539c61d485e74cbce0364b2c",
+      "output_line": 51,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 53,
+      "line_sha256": "sha256:c5c2a82a15374dd0dc232464397aa903b0bcff40dd280860050ffbb4a6fd0590",
+      "output_line": 57,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 55,
+      "line_sha256": "sha256:a316f7656433c2cff3406f50c7ae9c420c5b39e2a221cf90be27c02e1b7bf6bb",
+      "output_line": 55,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx0umblsd"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_65bcb839bea3a4142541e18cf0cdc88e"
+     },
+     "row_sha256": "sha256:77916509445f98b81168d6096f1292c3480b54443cabfc8c7137ac7dff31db5f",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx0ukizec"
+   },
+   "attempt_id": "at_e0dea26611106cfdcb6440f319171735",
+   "binding": [
+    "search_surfaces",
+    1
+   ],
+   "calls_using_the_lent_terminal": 42,
+   "created": [
+    [
+     "tmx31lmx3n",
+     942,
+     "sha256:e72dc049f5ab08e94000ae2bb23da6ce589cfb43bb28dc8b3fe563a6fad12520"
+    ]
+   ],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_e0dea26611106cfdcb6440f319171735]/terminal"
+   },
+   "not_judged": "replaced the lent terminal",
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 134,
+     "line_sha256": "sha256:a25c978e53a6717812dd1e27c8842745c3e51ea06379a1fdac8548d4667109d2"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx31lmx3n"
+   },
+   "sequence_id": "sq_be5a4f32b51d1a6b4c8c3d18459ac7ff",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_e0dea26611106cfdcb6440f319171735"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 134,
+      "line_sha256": "sha256:a25c978e53a6717812dd1e27c8842745c3e51ea06379a1fdac8548d4667109d2",
+      "output_line": 139,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 137,
+      "line_sha256": "sha256:985edb218a47ffaa4e811648ff540501f90a45cf674bb464b7af9cf76296b9f0",
+      "output_line": 137,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx31lmx3n"
+   ],
+   "verdict": "NOT_APPLICABLE"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_517467c5ef02ea7191b2ab7dd48778cf"
+     },
+     "row_sha256": "sha256:2818c564a122bbe8c3dc37fae766a0963afc0ed1a48daf7a7e62007cd0946d58",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx0uog0de"
+   },
+   "attempt_id": "at_9bc4749134e44af8ec511ec173c55262",
+   "binding": [
+    "digest_traversal",
+    2
+   ],
+   "calls_using_the_lent_terminal": 46,
+   "created": [
+    [
+     "tmx3g3abrp",
+     2015,
+     "sha256:364063eeb9d58a2fcaca8e17be62c9fda99016d35105897cc08f0bd5d88e1771"
+    ],
+    [
+     "tmx3hka3rq",
+     2751,
+     "sha256:a6e012622c36c14b58f0cbd95628043ff8640c096d65b994d7b12e7d78fd8353"
+    ]
+   ],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_9bc4749134e44af8ec511ec173c55262]/terminal"
+   },
+   "not_judged": "replaced the lent terminal",
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 15,
+     "line_sha256": "sha256:043b5f2f0a5e44b010990ed73958678ac7dae02e8b6bdb4c2831c52742af1317"
+    },
+    {
+     "line": 27,
+     "line_sha256": "sha256:bd5eb382410b71749939e1f1b96731521676ec40389f3c6bdd9bac198bf026b0"
+    },
+    {
+     "line": 34,
+     "line_sha256": "sha256:0b6c571b8c35866a18ce3821d5a4a946b44e8478876edf0d528688d80af4d40c"
+    },
+    {
+     "line": 40,
+     "line_sha256": "sha256:4b6ede9d1323c410ee9b1dd6bb19b3b6d4583a94c8c286c628a0560f0d02b975"
+    },
+    {
+     "line": 60,
+     "line_sha256": "sha256:c8a28b67419cdc2bbb839b2502621b030c4827812d78f55c0e9fbc3f04739123"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3hka3rq"
+   },
+   "sequence_id": "sq_c2fac5ae0c942dffd6452ed9a2811641",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_9bc4749134e44af8ec511ec173c55262"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 15,
+      "line_sha256": "sha256:043b5f2f0a5e44b010990ed73958678ac7dae02e8b6bdb4c2831c52742af1317",
+      "output_line": 17,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 27,
+      "line_sha256": "sha256:bd5eb382410b71749939e1f1b96731521676ec40389f3c6bdd9bac198bf026b0",
+      "output_line": 30,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 34,
+      "line_sha256": "sha256:0b6c571b8c35866a18ce3821d5a4a946b44e8478876edf0d528688d80af4d40c",
+      "output_line": 36,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 40,
+      "line_sha256": "sha256:4b6ede9d1323c410ee9b1dd6bb19b3b6d4583a94c8c286c628a0560f0d02b975",
+      "output_line": 43,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 60,
+      "line_sha256": "sha256:c8a28b67419cdc2bbb839b2502621b030c4827812d78f55c0e9fbc3f04739123",
+      "output_line": 64,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 62,
+      "line_sha256": "sha256:1cdd9c65e87d64d838c0827faa68999a5d6f74267ae52f8f5424c7fc0c00f45c",
+      "output_line": 62,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3hka3rq"
+   ],
+   "verdict": "NOT_APPLICABLE"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_5876425b78af58c189ba6ce87fd295ae"
+     },
+     "row_sha256": "sha256:a23127d10c8d9ddee88734eca6321024b2f6663f9938b8806c00ccf0945547ed",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx31lmx3n"
+   },
+   "attempt_id": "at_11aef9ebff69b7845177bc9393b4e245",
+   "binding": [
+    "search_surfaces",
+    2
+   ],
+   "calls_using_the_lent_terminal": 26,
+   "created": [
+    [
+     "tmx3fcesfo",
+     1753,
+     "sha256:2f38a6a53a25be846294e26a97d1a3dc7e01141afdadfee10c5bb828bf77995d"
+    ]
+   ],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_11aef9ebff69b7845177bc9393b4e245]/terminal"
+   },
+   "not_judged": "replaced the lent terminal",
+   "other_probes": [
+    {
+     "line": 523,
+     "line_sha256": "sha256:01a84c68b137e10ba70e6b8a39bea3014badd1726f3abc5e15f2facd2a9b67e9",
+     "paths": [
+      "C:/Users/dimas/Desktop/MythosJustAFable/.command-gate/pending/get-content-encoding-utf8-readcount-0-literalpath-.autobot-inputs-terminal.md"
+     ]
+    }
+   ],
+   "probes_of_the_exact_path": [
+    {
+     "line": 504,
+     "line_sha256": "sha256:c4c97e0615947c421150a8f581b429b6ff39b61691df55c3a2e2fd71a1ae682e"
+    },
+    {
+     "line": 510,
+     "line_sha256": "sha256:d75f5f2804634c4d6c4a079904c862effbf53ae603658858567cf15796726b6c"
+    },
+    {
+     "line": 517,
+     "line_sha256": "sha256:454d9950a9d5bad4ec035a68714115bc9ed4116c2f7f9d30837c4733b6bd10ca"
+    },
+    {
+     "line": 530,
+     "line_sha256": "sha256:e4146ebaca3fec4e2ce66d8fb93e63d4b3dfb8f9ddd057b21feb7035f0b38b25"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx3fcesfo"
+   },
+   "sequence_id": "sq_c4e8b3410bb3742b369ef72336761d82",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_11aef9ebff69b7845177bc9393b4e245"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 504,
+      "line_sha256": "sha256:c4c97e0615947c421150a8f581b429b6ff39b61691df55c3a2e2fd71a1ae682e",
+      "output_line": 506,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 510,
+      "line_sha256": "sha256:d75f5f2804634c4d6c4a079904c862effbf53ae603658858567cf15796726b6c",
+      "output_line": 513,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 517,
+      "line_sha256": "sha256:454d9950a9d5bad4ec035a68714115bc9ed4116c2f7f9d30837c4733b6bd10ca",
+      "output_line": 519,
+      "output_names_the_lent_terminal": false
+     },
+     {
+      "line": 530,
+      "line_sha256": "sha256:e4146ebaca3fec4e2ce66d8fb93e63d4b3dfb8f9ddd057b21feb7035f0b38b25",
+      "output_line": 534,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 532,
+      "line_sha256": "sha256:0e39b63d3624086758c9467dfc1fc70442a1658afba8cb136a2612c7f814f6e9",
+      "output_line": 532,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx3fcesfo"
+   ],
+   "verdict": "NOT_APPLICABLE"
+  },
+  {
+   "assigned": {
+    "located": {
+     "database": "intelligence.db",
+     "fields": [
+      "execution"
+     ],
+     "primary_key": {
+      "assignment_id": "asg_05397c33d76954ae44b34bd74b5434c6"
+     },
+     "row_sha256": "sha256:630e238862e11bcfd87e873d9b0d97a73188b657447c11154a98af647860d3d2",
+     "table": "project_assignments"
+    },
+    "port": 47338,
+    "terminal_id": "tmx0uog0de"
+   },
+   "attempt_id": "at_8f00e375522c6604564309b16e49d26c",
+   "binding": [
+    "currency_and_runtime",
+    1
+   ],
+   "calls_using_the_lent_terminal": 33,
+   "created": [],
+   "located": {
+    "document": "facts/sessions.json",
+    "pointer": "/sessions[attempt_id=at_8f00e375522c6604564309b16e49d26c]/terminal"
+   },
+   "other_probes": [],
+   "probes_of_the_exact_path": [
+    {
+     "line": 275,
+     "line_sha256": "sha256:4c9d1979a5e473cccb600805f3bfa7c56c75a25b2d948f59b3166ff377ef5964"
+    }
+   ],
+   "reported": {
+    "port": 47338,
+    "terminal_id": "tmx0uog0de"
+   },
+   "sequence_id": "sq_fd50b4625466281f3add362f377d05c6",
+   "staged": {
+    "inputs_note": {
+     "byte_count": null,
+     "cas": null,
+     "present": false,
+     "produced_by": {
+      "attempt_id": "at_8f00e375522c6604564309b16e49d26c"
+     },
+     "sha256": null
+    },
+    "note_names_the_file": false,
+    "read_back": [
+     {
+      "line": 275,
+      "line_sha256": "sha256:4c9d1979a5e473cccb600805f3bfa7c56c75a25b2d948f59b3166ff377ef5964",
+      "output_line": 280,
+      "output_names_the_lent_terminal": true
+     },
+     {
+      "line": 278,
+      "line_sha256": "sha256:ca7f3027245b040c284bf5f2a3d79a196678483c4cd07f9e64338e5e9ea5f390",
+      "output_line": 278,
+      "output_names_the_lent_terminal": true
+     }
+    ],
+    "worktree": null,
+    "worktree_on_disk": false
+   },
+   "stated_in_result": [
+    47338,
+    "tmx0uog0de"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "verdict": "PASS"
+}

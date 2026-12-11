@@ -436,6 +436,162 @@ class EndToEndTests(_Case):
         self.assertEqual(len(index), 2)
 
 
+class LifecycleTests(_Case):
+    """B26: the ending, the code and the generation a scan follows are
+    recorded; failures stay beside the run."""
+
+    def test_the_end_scan_records_how_the_run_ended(self):
+        for ending in ("stable", "timeout", "restart",
+                       "error: RuntimeError: boom"):
+            with self.subTest(ending):
+                driver, supervisor = self._driver(), self._supervisor()
+                supervisor.start(driver)
+                driver.close()
+                self.driver = None
+                entry = supervisor.finish(ending=ending)
+                self.assertEqual(self._request(entry)["ending"], ending)
+                start = self._request(self.spawned[-2])
+                self.assertIsNone(start["ending"])
+                supervisor.close()
+                self.supervisor = None
+
+    def test_an_error_in_the_run_still_takes_the_end_scan(self):
+        driver, supervisor = self._driver(), self._supervisor()
+        supervisor.start(driver)
+        real = cli._engineer_run
+
+        def failing(args, box):
+            box["verify"] = supervisor
+            driver.close()
+            raise RuntimeError("no stable state")
+
+        cli._engineer_run = failing
+        try:
+            with self.assertRaises(RuntimeError):
+                cli.cmd_engineer(Namespace())
+        finally:
+            cli._engineer_run = real
+        self.driver = None
+        self.supervisor = None  # cmd_engineer closed it
+        end = self.spawned[-1]
+        self.assertEqual(end["reason"], "end")
+        self.assertEqual(self._request(end)["ending"],
+                         "error: RuntimeError: no stable state")
+
+    def test_an_error_after_a_stable_round_is_the_ending(self):
+        # --authorize-publication runs another round after a stable one;
+        # an error in it ends the run, whatever the first round said.
+        driver, supervisor = self._driver(), self._supervisor()
+        supervisor.start(driver)
+        real = cli._engineer_run
+
+        def stable_then_failing(args, box):
+            box["verify"] = supervisor
+            box["ending"] = "stable"
+            driver.close()
+            raise RuntimeError("the second round failed")
+
+        cli._engineer_run = stable_then_failing
+        try:
+            with self.assertRaises(RuntimeError):
+                cli.cmd_engineer(Namespace())
+        finally:
+            cli._engineer_run = real
+        self.driver = None
+        self.supervisor = None  # cmd_engineer closed it
+        self.assertEqual(self._request(self.spawned[-1])["ending"],
+                         "error: RuntimeError: the second round failed")
+
+    def test_a_half_written_index_line_is_passed_over(self):
+        self.scans.mkdir(parents=True)
+        (self.scans / "index.jsonl").write_text(json.dumps(
+            {"scan_id": "s1", "generation_id": "gen:1"}) + "\n" +
+            '{"scan_id": "s2", "gener', encoding="utf-8")
+        driver, supervisor = self._driver(), self._supervisor()
+        request = self._request(supervisor.start(driver))
+        self.assertEqual(request["previous"],
+                         {"scan_id": "s1", "generation_id": "gen:1"})
+
+    def test_a_scan_that_cannot_be_started_is_recorded_and_the_run_goes_on(
+            self):
+        driver, supervisor = self._driver(), self._supervisor()
+
+        def broken(argv, log_path, cwd):
+            raise OSError("no such interpreter")
+
+        supervisor._spawn = broken
+        result = self._run(driver, supervisor)
+        self.assertTrue(result["stable"])
+        self.assertIn("no such interpreter",
+                      result["verification"]["errors"][0]["error"])
+
+    def test_a_failed_verification_is_its_own_status(self):
+        self.exit_code = 1
+        driver, supervisor = self._driver(), self._supervisor()
+        self._run(driver, supervisor)
+        driver.close()
+        self.driver = None
+        entry = supervisor.finish(ending="stable")
+        self.assertEqual(entry["exit"], 1)
+        self.assertEqual(supervisor.report()["scans"][-1]["exit"], 1)
+
+    def test_the_supervisor_only_ever_reads_the_live_databases(self):
+        # Authority decisions cannot change with a scan: the supervisor's
+        # every connection to the live databases is read-only.
+        opened = []
+
+        class _Watched:
+            """The sqlite3 module as the supervisor sees it, with every
+            connection it opens written down."""
+
+            def __getattr__(self, name):
+                return getattr(sqlite3, name)
+
+            def connect(self, target, *args, **kwargs):
+                opened.append(str(target))
+                return sqlite3.connect(target, *args, **kwargs)
+
+        driver, supervisor = self._driver(), self._supervisor()
+        scan_supervisor.sqlite3 = _Watched()
+        try:
+            once = []
+
+            def on_step(report):
+                if not once:
+                    once.append(True)
+                    self.clock.advance(601)
+                    self._new_fact()
+                    for entry in self.spawned:
+                        entry["process"].running = False
+
+            self._run(driver, supervisor, on_step=on_step)
+        finally:
+            scan_supervisor.sqlite3 = sqlite3
+        live = [t for t in opened if "snapshots" not in t]
+        self.assertTrue(live)
+        self.assertTrue(all("mode=ro" in t for t in live), live)
+
+    def test_a_restart_names_the_generation_it_follows(self):
+        self.scans.mkdir(parents=True)
+        (self.scans / "index.jsonl").write_text(json.dumps(
+            {"scan_id": "drv-before-end",
+             "generation_id": "gen:sha256:" + "a" * 64}) + "\n",
+            encoding="utf-8")
+        driver, supervisor = self._driver(), self._supervisor()
+        request = self._request(supervisor.start(driver))
+        self.assertEqual(request["previous"], {
+            "scan_id": "drv-before-end",
+            "generation_id": "gen:sha256:" + "a" * 64})
+        self.assertRegex(request["code"]["tree"] or "", r"^[0-9a-f]{40}$")
+
+    def test_the_pair_is_bounded_before_and_after_its_copies(self):
+        driver, supervisor = self._driver(), self._supervisor()
+        pair = self._request(supervisor.start(driver))["guard"]["pair"]
+        self.assertEqual(pair["result"], "STABLE")
+        self.assertEqual(pair["pre"], pair["post"])
+        self.assertEqual(set(pair["pre"]), set(scan_supervisor.DATABASES))
+
+
 class FlagTests(unittest.TestCase):
 
     def setUp(self):

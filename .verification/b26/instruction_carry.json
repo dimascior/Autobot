@@ -1,0 +1,1360 @@
+{
+ "c8_demonstrated": true,
+ "document": "instruction_carry.json",
+ "generation": "gen:sha256:e7c29250e26a75cd691620a3e0d1e05f7b37b42a5cfe7aa231415fc6ace8f11f",
+ "instructions": [
+  {
+   "absent": [
+    "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5"
+   ],
+   "created_utc": "2026-11-29T00:28:49.590Z",
+   "findings": [
+    {
+     "carried": false,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 0.375,
+     "review_binding": 1,
+     "statement_share": 0.235,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 0.5,
+     "review_binding": 1,
+     "statement_share": 0.737,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 0.556,
+     "review_binding": 1,
+     "statement_share": 0.647,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.562,
+     "review_binding": 1,
+     "statement_share": 0.636,
+     "tokens_named": [
+      "C12"
+     ]
+    }
+   ],
+   "instruction_sha256": "sha256:cff2ae86a97d1d6dad1efade023a82591bec1f38bf91ebbf0ab85500897d8829",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df"
+    },
+    "row_sha256": "sha256:6894b6016735e2d4ca5d4c4837b811c423902897fa2c528246c0cec39ce44db7",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+   "provenance": null,
+   "replaced_sequence": "sq_de7d29283e4800726651be044d2e44fc",
+   "revises_binding": [
+    "command_synthesis",
+    1
+   ]
+  },
+  {
+   "absent": [
+    "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+    "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+    "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257"
+   ],
+   "created_utc": "2026-11-29T02:22:06.469Z",
+   "findings": [
+    {
+     "carried": false,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 0.25,
+     "review_binding": 1,
+     "statement_share": 0.176,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 0.1,
+     "review_binding": 1,
+     "statement_share": 0.316,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 0.556,
+     "review_binding": 1,
+     "statement_share": 0.353,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.625,
+     "review_binding": 1,
+     "statement_share": 0.364,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.364,
+     "review_binding": 2,
+     "statement_share": 0.8,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 0.818,
+     "review_binding": 2,
+     "statement_share": 0.75,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.667,
+     "tokens_named": [
+      "C1",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 0.556,
+     "review_binding": 2,
+     "statement_share": 0.913,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 0.286,
+     "review_binding": 2,
+     "statement_share": 0.143,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:5209c6822cd25981e5274f717551983ca3c10df66c5010eae91ac4d1f44b006c",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd"
+    },
+    "row_sha256": "sha256:8830d2d39331c5eb20fd1859e9254f593a353079010479187382f2d4d6882e0f",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+   "provenance": null,
+   "replaced_sequence": "sq_3b210ac8fceb1eb19733a3963a790592",
+   "revises_binding": [
+    "command_synthesis",
+    2
+   ]
+  },
+  {
+   "absent": [
+    "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+    "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+    "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+    "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+    "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+    "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+    "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2"
+   ],
+   "created_utc": "2026-11-29T03:45:27.803Z",
+   "findings": [
+    {
+     "carried": false,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 0.375,
+     "review_binding": 1,
+     "statement_share": 0.412,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 0.3,
+     "review_binding": 1,
+     "statement_share": 0.368,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 0.556,
+     "review_binding": 1,
+     "statement_share": 0.588,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.438,
+     "review_binding": 1,
+     "statement_share": 0.364,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.273,
+     "review_binding": 2,
+     "statement_share": 0.48,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 0.273,
+     "review_binding": 2,
+     "statement_share": 0.2,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 0.6,
+     "review_binding": 2,
+     "statement_share": 0.5,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 0.222,
+     "review_binding": 2,
+     "statement_share": 0.217,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 0.429,
+     "review_binding": 2,
+     "statement_share": 0.214,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up_share": 0.5,
+     "review_binding": 3,
+     "statement_share": 0.824,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up_share": 0.889,
+     "review_binding": 3,
+     "statement_share": 0.864,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up_share": 0.7,
+     "review_binding": 3,
+     "statement_share": 0.7,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up_share": 0.462,
+     "review_binding": 3,
+     "statement_share": 0.828,
+     "tokens_named": []
+    },
+    {
+     "carried": false,
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up_share": 0.143,
+     "review_binding": 3,
+     "statement_share": 0.222,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:a0b8492f40da43f7ae3af6e6a024e11bc4fa71308c3f27bb0110869290ba112d",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93"
+    },
+    "row_sha256": "sha256:dcf7b1a245f913d3916fd5bf7b8f15e899b693b2fc3fe61dea8ad6524ce4a2e5",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93",
+   "provenance": null,
+   "replaced_sequence": "sq_fb832135fea0c253136015b7b62fc28b",
+   "revises_binding": [
+    "command_synthesis",
+    3
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-29T06:20:09.355Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.471,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.684,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.765,
+     "tokens_named": [
+      "305873"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.938,
+     "review_binding": 1,
+     "statement_share": 0.864,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.636,
+     "review_binding": 2,
+     "statement_share": 0.84,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.55,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.833,
+     "tokens_named": [
+      "C1",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.826,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 0.857,
+     "review_binding": 2,
+     "statement_share": 0.643,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up_share": 0.75,
+     "review_binding": 3,
+     "statement_share": 0.706,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.864,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up_share": 0.8,
+     "review_binding": 3,
+     "statement_share": 0.45,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.759,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.778,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "follow_up_share": 0.75,
+     "review_binding": 4,
+     "statement_share": 0.783,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "follow_up_share": 0.778,
+     "review_binding": 4,
+     "statement_share": 0.773,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "follow_up_share": 0.833,
+     "review_binding": 4,
+     "statement_share": 0.75,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "follow_up_share": 0.727,
+     "review_binding": 4,
+     "statement_share": 0.824,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "follow_up_share": 0.818,
+     "review_binding": 4,
+     "statement_share": 0.667,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.867,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "follow_up_share": 0.917,
+     "review_binding": 4,
+     "statement_share": 0.556,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:bf0172afe34ff5d77a923c3393e7c790bb7aee74a5c97b9aac0503125873dbb6",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680"
+    },
+    "row_sha256": "sha256:5d07775d5a3f44bf0c86fe03c3e56ff1131a08ed354005ecf5fbf58c4f9de1b8",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680",
+   "provenance": null,
+   "replaced_sequence": "sq_40e93cd77ea16f41cdda497e0fc76775",
+   "revises_binding": [
+    "command_synthesis",
+    4
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-29T07:48:42.087Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.529,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.737,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.706,
+     "tokens_named": [
+      "305873"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.938,
+     "review_binding": 1,
+     "statement_share": 0.864,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.545,
+     "review_binding": 2,
+     "statement_share": 0.84,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.5,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.778,
+     "tokens_named": [
+      "C1",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.696,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.643,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up_share": 0.75,
+     "review_binding": 3,
+     "statement_share": 0.706,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.773,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.45,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up_share": 0.846,
+     "review_binding": 3,
+     "statement_share": 0.724,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.667,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "follow_up_share": 0.833,
+     "review_binding": 4,
+     "statement_share": 0.739,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "follow_up_share": 0.889,
+     "review_binding": 4,
+     "statement_share": 0.636,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.438,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.588,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.611,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.867,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "follow_up_share": 0.833,
+     "review_binding": 4,
+     "statement_share": 0.556,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f",
+     "follow_up_share": 0.929,
+     "review_binding": 5,
+     "statement_share": 1.0,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db",
+     "follow_up_share": 1.0,
+     "review_binding": 5,
+     "statement_share": 0.81,
+     "tokens_named": []
+    }
+   ],
+   "instruction_sha256": "sha256:70e6d0ea86e21d57c5df5ed6df68a131c22f27bfe00c93507b8ef0c4d09a5432",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302"
+    },
+    "row_sha256": "sha256:ef628093754378eddcbdb6b5905df6388ed4d0b645cd76334a831eeb4f577e42",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302",
+   "provenance": null,
+   "replaced_sequence": "sq_1998c6d919dc67625e84e3c6eebac6df",
+   "revises_binding": [
+    "command_synthesis",
+    5
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-29T19:24:04.334Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.529,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.895,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 0.889,
+     "review_binding": 1,
+     "statement_share": 0.706,
+     "tokens_named": [
+      "305873"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 0.938,
+     "review_binding": 1,
+     "statement_share": 0.773,
+     "tokens_named": [
+      "C12",
+      "C8"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.636,
+     "review_binding": 2,
+     "statement_share": 0.8,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.55,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 0.8,
+     "review_binding": 2,
+     "statement_share": 0.722,
+     "tokens_named": [
+      "C1",
+      "C12",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.565,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 0.714,
+     "review_binding": 2,
+     "statement_share": 0.643,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up_share": 0.75,
+     "review_binding": 3,
+     "statement_share": 0.706,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up_share": 0.778,
+     "review_binding": 3,
+     "statement_share": 0.909,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up_share": 0.8,
+     "review_binding": 3,
+     "statement_share": 0.5,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up_share": 0.615,
+     "review_binding": 3,
+     "statement_share": 0.759,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.778,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "follow_up_share": 0.583,
+     "review_binding": 4,
+     "statement_share": 0.696,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "follow_up_share": 0.889,
+     "review_binding": 4,
+     "statement_share": 0.682,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.5,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.412,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "follow_up_share": 0.818,
+     "review_binding": 4,
+     "statement_share": 0.611,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.8,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "follow_up_share": 0.5,
+     "review_binding": 4,
+     "statement_share": 0.889,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f",
+     "follow_up_share": 0.857,
+     "review_binding": 5,
+     "statement_share": 0.625,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db",
+     "follow_up_share": 1.0,
+     "review_binding": 5,
+     "statement_share": 0.619,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:0157efeeeab3fe0b0e30c0d2338f6dc76ca92de706e9e41e5fcfeeb53aadb2c3",
+     "follow_up_share": 0.875,
+     "review_binding": 6,
+     "statement_share": 0.81,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:2b45fe34176cce3a0b7d16b6e98e54ed3232d65947a78b823070fefb00925447",
+     "follow_up_share": 1.0,
+     "review_binding": 6,
+     "statement_share": 0.444,
+     "tokens_named": [
+      "C10"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:8fa1fb6debec7e0775337403bbc5ef1a040dbec440bfd288e6d713a2e0cd6096",
+     "follow_up_share": 0.429,
+     "review_binding": 6,
+     "statement_share": 0.579,
+     "tokens_named": [
+      "305873",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:9c1519820b12abde414bbb5ca6989bf4ccdce08c7254fa51566d74046adf9c70",
+     "follow_up_share": 0.929,
+     "review_binding": 6,
+     "statement_share": 0.556,
+     "tokens_named": [
+      "303583",
+      "C4"
+     ]
+    }
+   ],
+   "instruction_sha256": "sha256:798756f08e0d3d1368ff6cfad18e94026e3d5f368411c1c48ef8ce3acb0362e6",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:9dae4bbd8366cdc36ee5ee680d9918ee20d500dab55e3a7e52cf92d1b6186f12"
+    },
+    "row_sha256": "sha256:6dbaba0200088f2330a8ef00ab910b32487fd3414b434b36664c304e80706375",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:9dae4bbd8366cdc36ee5ee680d9918ee20d500dab55e3a7e52cf92d1b6186f12",
+   "provenance": null,
+   "replaced_sequence": "sq_e5735d82044f55187adf4f6e7e7e087e",
+   "revises_binding": [
+    "command_synthesis",
+    6
+   ]
+  },
+  {
+   "absent": [],
+   "created_utc": "2026-11-29T21:31:43.905Z",
+   "findings": [
+    {
+     "carried": true,
+     "finding_id": "fnd:0f2b1b214ed5c58d06fbfff9e8f1c86b58df5a4423d346f20ce408b8f876b9e5",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.588,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:17417a2b6fce8f0c4de701a8ef0490abe9230f91ac72c4068a513e6d53fc6d28",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.789,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:25b898821a19e2fc91f1953b81447ac359bee93f093ca07082ceb210c5450442",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.824,
+     "tokens_named": [
+      "305873"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:a6847af4391d7dc70a851c983f00a0081f50a44e202c2b142de4a8b08818b653",
+     "follow_up_share": 1.0,
+     "review_binding": 1,
+     "statement_share": 0.864,
+     "tokens_named": [
+      "C8"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:3969b5ff6b1e95e1d833e4ddc3497b1c9a756aad79fcb1527778691932e0c085",
+     "follow_up_share": 0.818,
+     "review_binding": 2,
+     "statement_share": 0.76,
+     "tokens_named": [
+      "303583"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4ac4d2e4edf4d12efa279a2a87aee311dadc3fc9de4fdaaf8801d67b2579c6c8",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.5,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7754e5714e6a0553412321ce97bde7561aa7b458d1177d035b30fd76a37e8338",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.778,
+     "tokens_named": [
+      "C1",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7bce6879336be86ba15222ada0d850a736118cc3d0efc833428e2b7e5a5972ce",
+     "follow_up_share": 1.0,
+     "review_binding": 2,
+     "statement_share": 0.957,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f4c78ecdd73cd47755bb62b9836f48fd433a7c14b1ea8d18dafee96fa6591257",
+     "follow_up_share": 0.714,
+     "review_binding": 2,
+     "statement_share": 0.857,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:282c8fe0ae35c57f59861eaea213bb670172b36af00d0643b7bb9d8d8483d822",
+     "follow_up_share": 0.75,
+     "review_binding": 3,
+     "statement_share": 0.706,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:39ad7637ddddc9c5e54f24cfd7d0f0e14654ff7d088e227316d39c4c53ac7f91",
+     "follow_up_share": 1.0,
+     "review_binding": 3,
+     "statement_share": 0.909,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:5c108978b35a1995a7c5ca9e4ecf5e25ec81600a7fc48d736874f0713baa72eb",
+     "follow_up_share": 0.8,
+     "review_binding": 3,
+     "statement_share": 0.65,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7ee6b89f39323b2178991d1db5c90d40d007e0507c743fefda979c5b73e3b682",
+     "follow_up_share": 0.846,
+     "review_binding": 3,
+     "statement_share": 0.69,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:cd8438f63ce8145f3ca2452d6c4955de1d0527ef5e2042a19aba64debcc721b2",
+     "follow_up_share": 0.857,
+     "review_binding": 3,
+     "statement_share": 0.889,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:286ca7b7d07248c3a248bae3f2227561411354b87ca6b5f6e20b69bce41c3cc6",
+     "follow_up_share": 0.583,
+     "review_binding": 4,
+     "statement_share": 0.826,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:44129deefbf3402f9e71c3390805035c8203485e51eb63893a1ad806682a98f9",
+     "follow_up_share": 0.778,
+     "review_binding": 4,
+     "statement_share": 0.864,
+     "tokens_named": [
+      "303583",
+      "303587",
+      "303589",
+      "303603"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4a59325f3b83fae724e5f86861a8bea960e310fec38574590671a4af984c2850",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.562,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:79e9465717c15170e3731e43fa2e6ff767825c7de68be95cd4accf3ad17f0b7a",
+     "follow_up_share": 0.818,
+     "review_binding": 4,
+     "statement_share": 0.706,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:99b49e91d4ea3fd56d5965061f1330b94f0d37ce2c5b53ac59cabf49a7c8ab61",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.722,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:b755670a8938d3576c19cc2a3617700cd5ab7fa83b505d8ad7bd31e1ee24f93a",
+     "follow_up_share": 1.0,
+     "review_binding": 4,
+     "statement_share": 0.867,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:f1e0440f63c3dcb199c4b2bf9752f75c09307a6b20fefd70dbd99907286d09f1",
+     "follow_up_share": 0.833,
+     "review_binding": 4,
+     "statement_share": 0.833,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:03804e71e9c77befd0062bb08c94d65c15c0e8e02bbedd1c64886bbc5b93ff6f",
+     "follow_up_share": 1.0,
+     "review_binding": 5,
+     "statement_share": 0.938,
+     "tokens_named": [
+      "C5"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:7f58e7f0a0451e2f6dbf58a2a025002cc95cda650698940a2f11cb2ce0b330db",
+     "follow_up_share": 1.0,
+     "review_binding": 5,
+     "statement_share": 0.667,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:0157efeeeab3fe0b0e30c0d2338f6dc76ca92de706e9e41e5fcfeeb53aadb2c3",
+     "follow_up_share": 1.0,
+     "review_binding": 6,
+     "statement_share": 0.762,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:2b45fe34176cce3a0b7d16b6e98e54ed3232d65947a78b823070fefb00925447",
+     "follow_up_share": 1.0,
+     "review_binding": 6,
+     "statement_share": 0.611,
+     "tokens_named": [
+      "C10"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:8fa1fb6debec7e0775337403bbc5ef1a040dbec440bfd288e6d713a2e0cd6096",
+     "follow_up_share": 0.857,
+     "review_binding": 6,
+     "statement_share": 0.737,
+     "tokens_named": [
+      "305873",
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:9c1519820b12abde414bbb5ca6989bf4ccdce08c7254fa51566d74046adf9c70",
+     "follow_up_share": 1.0,
+     "review_binding": 6,
+     "statement_share": 0.704,
+     "tokens_named": [
+      "303583",
+      "C4"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:040006f70cb7978434e48c1e5be7dcf2f0f21edfcfc6515a1af237fbf123eb72",
+     "follow_up_share": 0.7,
+     "review_binding": 7,
+     "statement_share": 0.706,
+     "tokens_named": [
+      "C15"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:4191cd444a7b454ff5ddafaf89a66c37d037079fe1ee4cbd2605728ec3c52530",
+     "follow_up_share": 1.0,
+     "review_binding": 7,
+     "statement_share": 0.786,
+     "tokens_named": [
+      "C8"
+     ]
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:48ccbc19f5ac7a329761c45a8c7bbc3a6c7ba6daa9ebe9e4558ef8a88fb7ff1f",
+     "follow_up_share": 0.667,
+     "review_binding": 7,
+     "statement_share": 0.529,
+     "tokens_named": []
+    },
+    {
+     "carried": true,
+     "finding_id": "fnd:c3622b50c528ec893d9e6923ba1790f5c9573ab2b8cb28f2056c58d9ad6c58b3",
+     "follow_up_share": 0.75,
+     "review_binding": 7,
+     "statement_share": 0.778,
+     "tokens_named": [
+      "C1"
+     ]
+    }
+   ],
+   "instruction_sha256": "sha256:13790d8227a9e0f1f9b1955827a130705fc06d324578f44d16ebc9f2e60b4e3b",
+   "located": {
+    "database": "intelligence.db",
+    "fields": [
+     "body"
+    ],
+    "primary_key": {
+     "proposal_id": "prop:185606387bc5209f72a51df55098f24dc8cc3c6233de718f8cd45804a2aae212"
+    },
+    "row_sha256": "sha256:81b89fb9da4b1faf1c4484edffe73624d996799ca86778a2457eef559c2cbfeb",
+    "table": "proposals"
+   },
+   "proposal_id": "prop:185606387bc5209f72a51df55098f24dc8cc3c6233de718f8cd45804a2aae212",
+   "provenance": null,
+   "replaced_sequence": "sq_85b49b9ee7d80e525b4b0fc8c33cc666",
+   "revises_binding": [
+    "command_synthesis",
+    7
+   ]
+  }
+ ],
+ "instructions_with_absent_findings": [
+  "prop:81310b098a03789b34ceebbd33c4860167aba1dd3a5d0db737e141d893aec5df",
+  "prop:f60651a52bd82077399863957a98e8f3f93c2d4ce60ac02ed00f1a61560177fd",
+  "prop:6168a1aa6fd20d7eda704695ec35d90792f4d54bc7263ca1b9961ccdb4874d93"
+ ],
+ "objective_id": "obj-eng-20261128195156",
+ "package": "scan-package/v1",
+ "rule": "an instruction carries a finding of a REJECT review accepted before it when at least 50% of the content words (four or more characters, less a stop list) of the finding's statement or of its follow-up are in the instruction, or the instruction names a claim id or six-digit record its statement, follow-up or component names. A paraphrase below the share reads absent: an instruction without provenance cannot be proved to carry what it rewords"
+}

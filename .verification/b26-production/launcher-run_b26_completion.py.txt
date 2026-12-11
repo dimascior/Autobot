@@ -1,0 +1,249 @@
+"""Complete the B26 production run on the fix commit: resume the run that
+could not end on 1b50c15, with the code that lets it end.
+
+    python run_b26_completion.py --check
+    python run_b26_completion.py
+
+Why a second launcher. The proof ran on 1b50c15 through
+run_b26_production_proof.py. That file refuses any other commit and the
+experiment record names it by hash, so it is left as it is. Its run,
+run_3c5ebf0feda72889d2752de843c6f819, could not end on that code: three
+sequences halted in verification kept the closure rule from discharging
+them, every completion was refused "3 unfinished", and the driver's end
+state repeated until it was stopped by hand (2026-12-01T04:24:58Z; end scan
+drv-20261201T042458Z-end; b27-series\\p2\\reproduction.md). The fix is
+commit 1a7f7cd and its requirement row 168308e (D-TF-79), both on
+autobot/b26-evidence above 1b50c15. Commit e1f99c4 above them corrects two
+scan readings (verification/scan only) and changes no driver code.
+
+This launcher resumes that same run and adds no objective. It refuses:
+- an interpreter other than CPython 3.8.10 (the registered closures pin it;
+  3.12.11 crashed the first launch);
+- a B26 checkout that is not at e1f99c4 with no tracked file changed;
+- a ledger in which obj-eng-20261130080220 is not the one ACTIVE objective,
+  or its run is not ACTIVE, or a driver holds the lease.
+
+Before the driver's first step it writes completion-<UTC>.json here: the
+code's commit and tree, the generation the launch follows, the interpreter,
+the launch's controls, what the rehearsal showed and what each requirement
+needs. --check prints that record and exits: nothing is written or
+launched.
+
+What to expect: no specialist session. The run's six units are done or
+retired, so the driver goes quiet, its end state completes the run, the
+objective completes with it, the steward decides retention, and the launch
+ends "stable" with its closing-<UTC>.json and an end scan.
+
+Run it in the terminal the proof was run in, with the 3.8.10 interpreter.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sqlite3
+import subprocess
+import sys
+
+CODE = r"C:\Users\dimas\autobot-b26"
+DATA = r"C:\Users\dimas\swarm-coordinator"
+SCANS = r"E:\Users\dimas\autobot-proof-snapshots\scans"
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROOF_COMMIT = "1b50c156042662360a2dd3a1a987088114ad5d53"
+FIX_COMMIT = "1a7f7cda3c8c4e5a5086b9259bc4be91eef3e521"
+ROW_COMMIT = "168308e020d4c74622b67827b7fb8db2bb1ec8b2"
+HEAD = "e1f99c4abfd6d1a1e2be976f8994534cb78f6261"
+OBJECTIVE = "obj-eng-20261130080220"
+RUN = "run_3c5ebf0feda72889d2752de843c6f819"
+PYTHON = (3, 8, 10)
+# Nothing should be in flight; if something is, the launch stops waiting
+# for it after half an hour and a later launch carries it on.
+WALL_SECONDS = 1800
+REHEARSAL = {
+    "gate": "20261130-b27route-039",
+    "on": "a scratch copy of scan b26-prod-2's two frozen databases, with"
+          " the code of 168308e and no content store (the check for units"
+          " whose session admitted no command is skipped without one);"
+          " this launch's commit differs from 168308e in verification/scan"
+          " only",
+    "contracts": "13 admitted, 0 not discharged; the three halted sequences"
+                 " have EVIDENCE_COMPLETE attempts, none in flight",
+    "can_complete_run_end_state": True,
+    "end_run": {"status": "APPLIED", "fulfillment": "LIMIT_EXHAUSTED",
+                "objective_status": "COMPLETE",
+                "retired_units": ["command_synthesis"],
+                "left_in_ledger": 5},
+}
+CRITERIA = {
+    "D-TF-75": "the run completes, its lifecycle completion and its"
+               " fulfillment outcome recorded apart; LIMIT_EXHAUSTED is"
+               " expected: the synthesis was retired after the repairs"
+               " budget refused its revision",
+    "D-TF-79": "the run that could not end on 1b50c15 is COMPLETED, and the"
+               " launch ends without repeating its end state",
+    "D-TF-76": "this launch's start and end scans name commit e1f99c4 and"
+               " its tree, each the generation it follows, and the end scan"
+               " how the launch ended",
+}
+
+
+def git(*args):
+    proc = subprocess.run(
+        ["git", "-c", "safe.directory=*", "-C", CODE] + list(args),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"))
+    if proc.returncode != 0:
+        sys.exit("refused: git %s failed in %s: %s" % (
+            " ".join(args), CODE,
+            proc.stderr.decode("utf-8", "replace").strip()))
+    return proc.stdout.decode("utf-8", "replace").strip()
+
+
+def sha256(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    """A file's identity, or None when it is not there."""
+    try:
+        with open(path, "rb") as fh:
+            return sha256(fh.read())
+    except OSError:
+        return None
+
+
+def newest_generation():
+    """The scans index's newest entry: the generation this launch's start
+    scan follows. Half-written lines are passed over."""
+    newest = None
+    try:
+        with open(os.path.join(SCANS, "index.jsonl"), "r",
+                  encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    newest = entry
+    except OSError:
+        return None
+    return newest and {"scan_id": newest.get("scan_id"),
+                       "generation_id": newest.get("generation_id")}
+
+
+parser = argparse.ArgumentParser(
+    description="complete the B26 production run on the fix commit")
+parser.add_argument("--check", action="store_true")
+opts = parser.parse_args()
+
+if sys.version_info[:3] != PYTHON:
+    sys.exit("refused: this is Python %s; the run's closures pin CPython"
+             " %s. Run it with C:\\Users\\dimas\\.pyenv\\pyenv-win\\versions"
+             "\\3.8.10\\python.exe" % (sys.version.split()[0],
+                                      ".".join(str(n) for n in PYTHON)))
+
+head = git("rev-parse", "HEAD")
+changed = git("status", "--porcelain", "--untracked-files=no")
+if head != HEAD or changed:
+    sys.exit("refused: the B26 checkout is at %s%s; the completion runs"
+             " only on %s as committed"
+             % (head, " with tracked files changed" if changed else "",
+                HEAD[:7]))
+tree = git("rev-parse", "HEAD^{tree}")
+for older in (PROOF_COMMIT, FIX_COMMIT, ROW_COMMIT):
+    git("merge-base", "--is-ancestor", older, "HEAD")
+
+sys.path.insert(0, os.path.join(CODE, "src"))
+from intelligence.cli import _data_paths, main  # noqa: E402
+
+authority_db, plan_db = _data_paths(
+    argparse.Namespace(root=pathlib.Path(DATA)))
+
+
+def ledger(query, params=()):
+    """The ledger the CLI itself opens, through a read-only connection."""
+    db = sqlite3.connect("file:%s?mode=ro" % plan_db.as_posix(), uri=True)
+    try:
+        return db.execute(query, params).fetchall()
+    finally:
+        db.close()
+
+
+now = datetime.datetime.utcnow()
+active = [row[0] for row in ledger(
+    "SELECT objective_id FROM objectives WHERE status = 'ACTIVE'")]
+if active != [OBJECTIVE]:
+    sys.exit("refused: the active objectives are %s; this launch completes"
+             " %s and nothing else" % (active or "none", OBJECTIVE))
+runs = ledger("SELECT status FROM orchestration_runs WHERE"
+              " orchestration_id = ?", (RUN,))
+if not runs or runs[0][0] != "ACTIVE":
+    sys.exit("refused: run %s is %s, not ACTIVE"
+             % (RUN, runs[0][0] if runs else "not in the ledger"))
+for holder, expires in ledger("SELECT holder, expires_utc FROM driver_lease"):
+    if expires and expires > now.strftime("%Y-%m-%dT%H:%M:%S"):
+        sys.exit("refused: a driver (%s) holds the lease until %s"
+                 % (holder, expires))
+
+stamp = now.strftime("%Y%m%dT%H%M%SZ")
+argv = ["intelligence.cli", "--root", DATA, "engineer",
+        "--coordinator", "--orchestrator", "--trace",
+        "--max-wall-seconds", str(WALL_SECONDS),
+        "--verify", "--verify-dir", SCANS,
+        "--report", os.path.join(HERE, "closing-%s.json" % stamp)]
+
+with open(os.path.abspath(__file__), "rb") as fh:
+    launcher_sha256 = sha256(fh.read())
+record = {
+    "experiment": "b26-production-proof",
+    "step": "completion of the proof's run on the fix commit",
+    "recorded_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "recorded": "check only: nothing written, nothing launched"
+                if opts.check else "before the driver's first step",
+    "objective_id": OBJECTIVE,
+    "orchestration_id": RUN,
+    "proof": {"commit": PROOF_COMMIT,
+              "experiment_record": "experiment-%s.json" % OBJECTIVE,
+              "incident_record": "incident-%s.json" % OBJECTIVE,
+              "ended": "stopped by hand 2026-12-01T04:24:58Z; end scan"
+                       " drv-20261201T042458Z-end; post-run generation"
+                       " b26-prod-2"},
+    "code": {"checkout": CODE, "commit": head, "tree": tree,
+             "tracked_changes": [], "fix_commit": FIX_COMMIT,
+             "requirement_row_commit": ROW_COMMIT,
+             "above": PROOF_COMMIT},
+    "data_root": DATA,
+    # The run root's configuration as this launch reads it. The proof's
+    # experiment record named no configuration identity; its files were
+    # read afterwards as cd6990d7... and 64e99eb7... (gate roimpl-340).
+    "config": {name: file_sha256(os.path.join(DATA, name))
+               for name in ("config.toml", "config.local.toml")},
+    "databases": {"intelligence.db": str(plan_db),
+                  "autobot.db": str(authority_db)},
+    "predecessor_generation": newest_generation(),
+    "ledger_before": {"active_objectives": active, "run_status": "ACTIVE"},
+    "controls": {"argv": argv[1:], "max_wall_seconds": WALL_SECONDS,
+                 "adds_objective": False, "budget": "the objective's own,"
+                 " unchanged"},
+    "python": sys.version.split()[0],
+    "executable": sys.executable,
+    "launcher_sha256": launcher_sha256,
+    "rehearsal": REHEARSAL,
+    "expected": "no specialist session; the driver's end state completes"
+                " the run as LIMIT_EXHAUSTED and the objective with it;"
+                " the launch ends stable",
+    "criteria": CRITERIA,
+}
+text = json.dumps(record, indent=1, sort_keys=True)
+if opts.check:
+    print(text)
+    sys.exit(0)
+path = os.path.join(HERE, "completion-%s.json" % stamp)
+with open(path, "x", encoding="utf-8") as fh:
+    fh.write(text + "\n")
+print("completion recorded: %s" % path)
+
+sys.argv = argv
+sys.exit(main())

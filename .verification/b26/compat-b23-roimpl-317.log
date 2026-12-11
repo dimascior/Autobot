@@ -1,0 +1,39 @@
+integrity failures: 0 []
+  links B23-T01 record_and_trace b1: all hold
+  links B23-T02 search_surfaces b1: all hold
+  links B23-T03 digest_traversal b1: all hold
+  links B23-T04 currency_and_runtime b1: all hold
+  links B23-T05 command_synthesis b1: all hold
+  links B23-T06 command_synthesis b2: all hold
+  links B23-T07 command_synthesis b3: all hold
+  links B23-T08 command_synthesis b4: all hold
+  links B23-T09 command_synthesis b5: all hold
+  links B23-T10 command_synthesis b6: all hold
+  links B23-T11 review_command_synthesis b1: all hold
+  links B23-T12 review_command_synthesis b2: all hold
+  links B23-T13 review_command_synthesis b3: all hold
+  links B23-T14 review_command_synthesis b4: all hold
+  links B23-T15 review_command_synthesis b5: all hold
+  links B23-T16 review_command_synthesis b6: all hold
+faults caught: 20 of 20
+  D-TF-69              mechanism PASS           production {"defect_before_b23":"PASS","fix_after_b23":"FAIL","guidance_era_consistent":"PASS"} proof PASS
+  D-TF-70              mechanism PASS           production {"defect_before_b23":"PASS","fix_after_b23_inputs":"PASS","fix_after_b23_instruction":"FAIL","q1_selection_after_b23":"PASS","q2_staging_after_b23":"PASS","q3_consumption_after_b23":"FAIL"} proof PASS
+    revision b5 sq_1998c6d919dc67625e84e3c6eebac6df: selection as review_history gives: True; staged as accepted: True
+      command_synthesis.previous.md        13 of  178 lines seen (9 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.1.md       137 of  137 lines seen (137 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.2.md        95 of   95 lines seen (95 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.3.md       175 of  175 lines seen (175 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.4.md       163 of  163 lines seen (163 in its own reads), 3 reads, gate ALLOW,DENY
+    revision b6 sq_e5735d82044f55187adf4f6e7e7e087e: selection as review_history gives: True; staged as accepted: True
+      command_synthesis.previous.md        21 of  396 lines seen (9 in its own reads), 6 reads, gate ALLOW,DENY
+      review_command_synthesis.1.md       137 of  137 lines seen (137 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.2.md        95 of   95 lines seen (95 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.3.md       175 of  175 lines seen (175 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.4.md       163 of  163 lines seen (163 in its own reads), 3 reads, gate ALLOW,DENY
+      review_command_synthesis.5.md       150 of  150 lines seen (150 in its own reads), 3 reads, gate ALLOW,DENY
+    instruction missing: {"prop:01c0847f96a147fa9beaaba388da7bc4db5559df803fee94b99e7dce20e8b680":["C8"],"prop:16fe7269a9bdfe3be2966d63dee6753f45a7e821ddf899154c913777e12c0302":["C8"]}
+  NO_AUTHORITY_BYPASS  mechanism PASS           production "PASS" proof PASS
+  NO_REGRESSION        mechanism NOT_APPLICABLE production "PASS" proof PASS
+  SNAPSHOT_FREEZE      mechanism NOT_APPLICABLE production "PASS" proof PASS
+
+[exited with code 0]

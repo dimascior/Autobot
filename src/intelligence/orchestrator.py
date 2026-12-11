@@ -1358,6 +1358,9 @@ class OrchestrationApplicator:
 
         project_id = decision.get("project_id")
         objective_status = objective_note = None
+        outcome = self._run_outcome(run_id, objective_id, decision_id, now,
+                                    end_state, rejected, unreviewed, blocked) \
+            if closure_checked else None
         if run_id and hasattr(self.plan, "complete_orchestration_run"):
             with self.plan.transaction() as cur:
                 self.plan.complete_orchestration_run(cur, run_id, now)
@@ -1368,6 +1371,15 @@ class OrchestrationApplicator:
                     objective_status, objective_note = \
                         _complete_projectless_objective(
                             cur, objective_id, now)
+                if outcome is not None:
+                    # D-TF-75: the lifecycle ended; whether the work was
+                    # done is recorded beside it, once.
+                    from .closure import OUTCOME_KEY
+                    cur.execute(
+                        "INSERT OR IGNORE INTO meta (key, value)"
+                        " VALUES (?, ?)", (OUTCOME_KEY + run_id,
+                                           json.dumps(outcome,
+                                                      sort_keys=True)))
 
         if project_id:
             with self.plan.transaction() as cur:
@@ -1413,7 +1425,40 @@ class OrchestrationApplicator:
             result["objective_status"] = objective_status
             if objective_note:
                 result["note"] = "objective stays ACTIVE: " + objective_note
+        if outcome is not None:
+            result["fulfillment"] = outcome["fulfillment"]
         return result
+
+    def _run_outcome(self, run_id, objective_id, decision_id, now, end_state,
+                     rejected, unreviewed, blocked):
+        """D-TF-75: the completing run's fulfillment record. What the end
+        state named is used as it is; a Delegator's completion is read the
+        same way, from the run's units."""
+        from . import outcomes as units
+        from .closure import (fulfillment_of, no_command_units,
+                              rejected_research_units,
+                              unreviewed_research_units)
+        nodes = self.plan.orchestration_nodes(run_id)
+        run = dict(self.plan.orchestration_run(run_id) or {})
+        run.setdefault("objective_id", objective_id)
+        if not end_state:
+            rejected = [{"node_key": r["node"].get("node_key"),
+                         "review": r["review_key"]}
+                        for r in rejected_research_units(self.plan, nodes)]
+            unreviewed = [n.get("node_key") or n["node_id"]
+                          for n in unreviewed_research_units(self.plan,
+                                                             nodes)]
+            blocked = [b["node"].get("node_key") for b in no_command_units(
+                self.plan, self._ro, self._store, nodes)]
+        outcome = fulfillment_of(self.plan, run,
+                                 units.retired_units(self.plan, run_id),
+                                 rejected, unreviewed, blocked)
+        outcome.update(orchestration_id=run_id,
+                       objective_id=run.get("objective_id"),
+                       decision_id=decision_id, recorded_utc=now,
+                       ended_by="driver/end-state (DEC-36)" if end_state
+                       else "COMPLETE_RUN")
+        return outcome
 
     def _apply_bind_to_project(self, decision, decision_id, now):
         node_id = decision.get("node_id")
